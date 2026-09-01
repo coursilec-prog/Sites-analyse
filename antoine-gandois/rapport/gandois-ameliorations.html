@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gandois Améliorations — Audit stratégique UX/UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C1613; --ink-soft:#4A413B; --muted:#8A7E74;
+    --paper:#FBF8F3; --dark:#171210; --dark2:#1E1813;
+    --gold:#C0904F; --gold-soft:#D9B98A; --brick:#B03A2A; --green:#2F7D4E;
+    --line:#E8E0D3; --hl:#F8F0E3; --card:#F7F3EC;
+    --serif:'Instrument Serif', Georgia, serif;
+    --sans:'Instrument Sans','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{width:210mm;height:297mm;background:var(--paper);margin:0 auto;position:relative;overflow:hidden;
+        padding:18mm 19mm 16mm;page-break-after:always;display:flex;flex-direction:column}
+  .page.dark{background:var(--dark);color:#EDE7DE}
+  @media print{ body{background:none} .page{margin:0} }
+
+  /* ---------- running header / footer ---------- */
+  .rh{display:flex;justify-content:space-between;align-items:baseline;font-size:8.2pt;letter-spacing:.28em;
+      text-transform:uppercase;color:var(--gold);font-weight:600;padding-bottom:4.5mm;border-bottom:1px solid var(--line);margin-bottom:9mm}
+  .rh .right{color:#B7AB9C;font-weight:500;letter-spacing:.24em}
+  .rf{position:absolute;left:19mm;right:19mm;bottom:9mm;display:flex;justify-content:space-between;
+      font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:#B7AB9C}
+
+  /* ---------- typography ---------- */
+  h1.display{font-family:var(--serif);font-weight:400;font-size:31pt;line-height:1.06;letter-spacing:-.01em;margin-bottom:5.5mm}
+  h1.display em{font-style:italic;color:var(--gold)}
+  p.lede{font-size:10.2pt;line-height:1.6;color:var(--ink-soft);max-width:158mm;margin-bottom:6mm}
+  .slabel{display:flex;align-items:center;gap:3mm;font-size:8.6pt;font-weight:700;letter-spacing:.22em;
+          text-transform:uppercase;margin:6mm 0 4mm}
+  .slabel::before{content:"";width:.9mm;height:4.2mm;background:var(--gold);display:block}
+
+  /* ---------- stat tiles ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+  .tile{border:1px solid var(--line);background:var(--card);padding:6.5mm 4mm 5.5mm;text-align:center}
+  .tile .n{font-family:var(--serif);font-size:24pt;color:var(--brick);line-height:1;margin-bottom:3mm}
+  .tile .l{font-size:7.4pt;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+
+  /* ---------- dark quote ---------- */
+  .dq{background:var(--dark);color:#EDE7DE;padding:7.5mm 9mm;margin-top:6mm}
+  .dq p{font-family:var(--serif);font-style:italic;font-size:12pt;line-height:1.48}
+  .dq p b{font-weight:400;color:var(--gold-soft)}
+  .dq .cap{font-family:var(--sans);font-style:normal;font-size:7.6pt;letter-spacing:.26em;text-transform:uppercase;color:#8F857A;margin-top:5mm}
+
+  /* ---------- priority / fact lists ---------- */
+  .plist .item{padding:3.4mm 0;border-bottom:1px solid var(--line);display:flex;gap:4mm;align-items:flex-start}
+  .plist .item:last-child{border-bottom:none}
+  .plist .dot{width:2.2mm;height:2.2mm;border-radius:50%;background:var(--gold);margin-top:1.8mm;flex-shrink:0}
+  .plist h4{font-size:10pt;font-weight:700;margin-bottom:1.4mm}
+  .plist p{font-size:8.8pt;line-height:1.55;color:var(--ink-soft)}
+
+  /* ---------- two-column diagnostic ---------- */
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}
+  .fact{padding:3.6mm 0;border-bottom:1px solid var(--line);display:flex;gap:3.5mm;align-items:flex-start}
+  .fact .dot{width:2mm;height:2mm;border-radius:50%;background:var(--gold);margin-top:1.7mm;flex-shrink:0}
+  .fact h5{font-size:9.2pt;font-weight:700;margin-bottom:1mm}
+  .fact p{font-size:8.2pt;line-height:1.5;color:var(--ink-soft)}
+
+  /* ---------- leak blocks ---------- */
+  .leak h4{font-size:9.4pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:6mm 0 2.4mm;
+           padding-left:3mm;border-left:.9mm solid var(--gold)}
+  .leak p{font-size:9pt;line-height:1.55;color:var(--ink-soft)}
+  .cite{background:var(--hl);padding:5.5mm 6mm;margin-top:3.5mm}
+  .cite p{font-family:var(--serif);font-style:italic;font-size:10.6pt;line-height:1.5;color:var(--ink)}
+  .cite .src{font-family:var(--sans);font-style:normal;font-size:7.2pt;letter-spacing:.2em;text-transform:uppercase;color:#A2937F;margin-top:2.6mm}
+
+  /* ---------- benchmark table ---------- */
+  table.bench{width:100%;border-collapse:collapse;font-size:8pt}
+  table.bench th{background:var(--dark);color:#EDE7DE;text-align:left;font-size:7.6pt;letter-spacing:.14em;
+                 text-transform:uppercase;padding:3.4mm 3mm;font-weight:700}
+  table.bench th.me{background:#3A2A1C;color:var(--gold-soft)}
+  table.bench td{padding:3mm;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45;color:var(--ink-soft)}
+  table.bench td.crit{font-weight:700;color:var(--ink);width:30mm}
+  table.bench td.me{background:var(--hl);color:var(--brick);font-weight:600;width:33mm}
+  table.bench td.good{color:var(--green);font-weight:600}
+
+  /* ---------- levier cards ---------- */
+  .levs{display:grid;grid-template-columns:1fr 1fr;gap:4.5mm}
+  .lev{border:1px solid var(--line);background:var(--card);padding:6.5mm 7mm 6mm;display:flex;flex-direction:column;min-height:44mm}
+  .lev .k{font-size:7.4pt;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:3.2mm}
+  .lev h4{font-family:var(--serif);font-weight:400;font-size:12.5pt;line-height:1.3;flex:1}
+  .lev .v{font-family:var(--serif);font-size:19pt;color:var(--gold);margin-top:5mm;line-height:1}
+  .lev .vl{font-size:7.2pt;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:1.8mm}
+
+  /* ---------- chantiers ---------- */
+  .ch{display:flex;gap:6mm;padding:3.7mm 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .ch:last-child{border-bottom:none}
+  .ch .num{font-family:var(--serif);font-size:16.5pt;color:var(--gold);width:11mm;flex-shrink:0;line-height:1.1}
+  .ch .bd{flex:1}
+  .ch h4{font-size:9.8pt;font-weight:700;margin-bottom:1.4mm}
+  .ch p{font-size:8.2pt;line-height:1.5;color:var(--ink-soft)}
+  .ch .side{width:31mm;flex-shrink:0;text-align:right}
+  .ch .prio{display:inline-block;background:var(--dark);color:#EDE7DE;font-size:6.8pt;letter-spacing:.16em;padding:1.2mm 2.4mm;font-weight:700}
+  .ch .gain{font-size:7.6pt;font-weight:700;letter-spacing:.14em;margin-top:1.6mm;color:var(--ink)}
+  .ch .dur{font-size:7.2pt;letter-spacing:.14em;color:var(--muted);margin-top:1mm;text-transform:uppercase}
+
+  /* ---------- vision box ---------- */
+  .vbox{border:1px solid var(--line);background:#FDFBF7;padding:8mm 9mm}
+  .vbox .vk{font-size:7.8pt;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:3.4mm}
+  .vbox h3{font-family:var(--serif);font-weight:400;font-size:15.5pt;margin-bottom:4.5mm;line-height:1.25}
+  .vrow{display:flex;gap:4.5mm;padding:2.9mm 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .vrow:last-child{border-bottom:none}
+  .vrow .n{font-family:var(--serif);color:var(--gold);font-size:9.5pt;width:6.5mm;flex-shrink:0}
+  .vrow p{font-size:8.4pt;line-height:1.5;color:var(--ink-soft)}
+  .vrow p b{color:var(--ink)}
+
+  /* ---------- roadmap ---------- */
+  .phase{display:flex;gap:9mm;padding:6.5mm 0;border-top:1px solid var(--line)}
+  .phase .ph{width:34mm;flex-shrink:0}
+  .phase .ph .big{font-family:var(--serif);font-size:26pt;color:var(--gold);line-height:1}
+  .phase .ph .t{font-size:8.4pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-top:2.6mm}
+  .phase .ph .d{font-size:7.4pt;letter-spacing:.16em;color:var(--muted);margin-top:1.6mm;text-transform:uppercase}
+  .phase .items{flex:1}
+  .ritem{display:flex;justify-content:space-between;gap:6mm;padding:2.7mm 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .ritem:last-child{border-bottom:none}
+  .ritem p{font-size:8.4pt;line-height:1.5;color:var(--ink-soft)}
+  .ritem p b{color:var(--ink)}
+  .ritem .tag{font-size:7pt;font-weight:700;letter-spacing:.16em;color:var(--gold);white-space:nowrap;text-transform:uppercase}
+
+  /* ---------- cover ---------- */
+  .cover-top{display:flex;justify-content:space-between;font-size:8.4pt;letter-spacing:.3em;text-transform:uppercase;color:#A79C8E}
+  .cover-top .date{color:var(--gold-soft)}
+  .cover-title{margin-top:56mm}
+  .cover-title h1{font-family:var(--serif);font-weight:400;font-size:52pt;line-height:1.02;color:#F4EFE7;letter-spacing:-.01em}
+  .cover-title h1 em{display:block;color:var(--gold-soft);font-style:italic}
+  .cover-rule{width:16mm;height:.5mm;background:var(--gold);margin:9mm 0 8mm}
+  .cover-lede{font-size:11.5pt;line-height:1.65;color:#C9C0B2;max-width:120mm}
+  .cover-foot{margin-top:auto;border-top:1px solid #3A322A;padding-top:6mm;display:grid;grid-template-columns:1.1fr 1.5fr 1.2fr 1fr;gap:6mm}
+  .cover-foot h6{font-size:7.6pt;letter-spacing:.18em;text-transform:uppercase;color:#EDE7DE;margin-bottom:2.2mm}
+  .cover-foot p{font-size:8pt;color:#9A9083;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 · COUVERTURE ============ -->
+<section class="page dark">
+  <div class="cover-top">
+    <span>Audit stratégique &nbsp;·&nbsp; UX / UI</span>
+    <span class="date">Septembre 2026</span>
+  </div>
+  <div class="cover-title">
+    <h1>Gandois <em>Améliorations.</em></h1>
+    <div class="cover-rule"></div>
+    <p class="cover-lede">Audit stratégique du site antoinegandois.fr.
+    Diagnostic factuel, benchmark des sites modèles cités, priorités
+    d'évolution et vision des trois pages clés.</p>
+  </div>
+  <div class="cover-foot">
+    <div><h6>Site audité</h6><p>antoinegandois.fr</p></div>
+    <div><h6>Modèles de référence</h6><p>C. Mignaux · Marketing Square · GDIY · La Martingale</p></div>
+    <div><h6>Méthode</h6><p>Vérification page par page</p></div>
+    <div><h6>Format</h6><p>Rapport en 9 volets</p></div>
+  </div>
+</section>
+
+<!-- ============ PAGE 2 · 01 LE VERDICT ============ -->
+<section class="page">
+  <div class="rh"><span>01 · Le verdict</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">Une voix installée,<br>un site <em>en retrait.</em></h1>
+  <p class="lede">Antoine Gandois dispose d'un capital rare — élu Talent de l'assurance 2026,
+  un podcast de niche installé sur cinq plateformes, 58 articles publiés, une newsletter suivie
+  sur LinkedIn. Mais l'exécution digitale reste au stade d'un assemblage Wix générique, loin de
+  ce que font aujourd'hui Caroline Mignaux, Marketing Square ou GDIY. Ce constat s'appuie sur
+  des faits vérifiés page par page.</p>
+
+  <div class="slabel">Les chiffres du diagnostic</div>
+  <div class="tiles">
+    <div class="tile"><div class="n">10</div><div class="l">Items dans le<br>menu principal</div></div>
+    <div class="tile"><div class="n">0</div><div class="l">Chiffre d'audience<br>affiché</div></div>
+    <div class="tile"><div class="n">0</div><div class="l">Capture e-mail<br>propriétaire</div></div>
+    <div class="tile"><div class="n">3</div><div class="l">Pages pour une<br>seule newsletter</div></div>
+  </div>
+
+  <div class="dq">
+    <p>« Le fond est là — un positionnement de niche unique, un podcast installé, 58 articles.
+    La couche design, conversion et cohérence est <b>sous-investie de manière critique</b>.
+    Sans intervention, le site restera en retrait de la marque qu'Antoine a déjà construite
+    sur LinkedIn. »</p>
+    <div class="cap">Verdict de l'audit</div>
+  </div>
+
+  <div class="slabel">Les trois priorités absolues</div>
+  <div class="plist">
+    <div class="item"><div class="dot"></div><div>
+      <h4>Exposer la preuve d'autorité dès le premier écran</h4>
+      <p>La distinction Talents de l'assurance 2026, les passages médias et les logos (France Assureurs,
+      UBPartner) existent — mais sont enfouis. Aucun chiffre d'audience n'apparaît sur le site.</p>
+    </div></div>
+    <div class="item"><div class="dot"></div><div>
+      <h4>Simplifier la navigation et fusionner les doublons</h4>
+      <p>Le menu compte 10 items à plat. Trois pages quasi identiques se partagent la newsletter,
+      « Articles » et « Épisodes » affichent des listes similaires. Le visiteur ne sait pas où aller.</p>
+    </div></div>
+    <div class="item"><div class="dot"></div><div>
+      <h4>Créer la page « Travailler avec moi » et une capture e-mail propriétaire</h4>
+      <p>Conseil reporting, interventions, sponsoring, interviews : quatre offres réelles, aucune page dédiée.
+      La newsletter dépend à 100&nbsp;% de LinkedIn — aucune adresse e-mail n'est détenue en propre.</p>
+    </div></div>
+  </div>
+  <div class="rf"><span>Gandois × Audit</span><span>02</span></div>
+</section>
+
+<!-- ============ PAGE 3 · 02 DIAGNOSTIC PAGE PAR PAGE ============ -->
+<section class="page">
+  <div class="rh"><span>02 · Ce que le site montre</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">Diagnostic <em>page par page.</em></h1>
+  <p class="lede">Les constats ci-dessous sont issus d'une vérification directe des pages du site
+  le jour de l'audit. Chaque point est factuel et observable.</p>
+
+  <div class="cols2">
+    <div>
+      <div class="slabel">Page d'accueil</div>
+      <div class="fact"><div class="dot"></div><div><h5>Menu à 10 items, à plat</h5>
+        <p>ACCUEIL · À PROPOS · NEWSLETTER · ARTICLES · ASSURANCE EN COULISSES · ÉPISODES · MÉDIAS ·
+        BOÎTE À OUTILS · CONTACT + recherche. Aucune hiérarchie.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Aucun H1 sur la page</h5>
+        <p>Structure de titres H4 → H6, sans H1. Pénalise SEO et lecteurs d'écran.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Hero sans preuve</h5>
+        <p>« Spécialisé dans le reporting prudentiel… » — aucun chiffre, aucune distinction,
+        un seul CTA « En savoir plus ».</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Player relégué — et sous cookies</h5>
+        <p>Le dernier épisode se charge en lazy-load sous la ligne de flottaison, et reste
+        une zone vide si les cookies marketing sont refusés.</p></div></div>
+
+      <div class="slabel">Newsletter « Le Débrief d'Antoine »</div>
+      <div class="fact"><div class="dot"></div><div><h5>Trois pages concurrentes</h5>
+        <p>/ledebriefdantoine, /articlesledebriefdantoine, /articles — titles et meta descriptions
+        quasi dupliqués. Cannibalisation.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Abonnement 100 % LinkedIn</h5>
+        <p>Aucune capture d'e-mail propriétaire. Aucun nombre d'abonnés affiché.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Sponsor présent, offre invisible</h5>
+        <p>UBPartner est cité (« Ils m'ont fait confiance ») mais aucune page sponsoring structurée.</p></div></div>
+    </div>
+    <div>
+      <div class="slabel">Page podcast — Assurance en coulisses</div>
+      <div class="fact"><div class="dot"></div><div><h5>12 sections empilées</h5>
+        <p>Backstages, dernier épisode, témoignages, vidéos, live, club WhatsApp, sponsoring…
+        La page la plus riche du site — et la plus longue (1,05 Mo de HTML).</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Meta description en Unicode stylisé</h5>
+        <p>« 𝗔𝘀𝘀𝘂𝗿𝗮𝗻𝗰𝗲… » — caractères décoratifs illisibles pour Google.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>« Prochain live » périmé</h5>
+        <p>Daté du 18/08/2026, encore affiché le jour de l'audit.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Témoignages anonymisés</h5>
+        <p>Signés « Little Actuary », « Futur Growth Consulting » — pas de nom, pas de fonction.</p></div></div>
+
+      <div class="slabel">À propos · Contact · Médias · Outils</div>
+      <div class="fact"><div class="dot"></div><div><h5>Le pitch commercial enfoui</h5>
+        <p>« Travaillons ensemble » vit en bas de /à-propos. Pages /contact et /à-propos : 2 H1 chacune.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Aucun formulaire natif</h5>
+        <p>Contact = lien sortant Tally + popup Calendly. En mobile, la page est servie
+        en layout desktop (980 px) — texte minuscule.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>La preuve dort sur /media</h5>
+        <p>Talents de l'assurance 2026, AFGES, ZoomAssurance, Sage… présentés en liste de liens bruts.</p></div></div>
+      <div class="fact"><div class="dot"></div><div><h5>Doublons et scories éditoriales</h5>
+        <p>2 articles quasi identiques par épisode, un slug /post/_test, mentions légales en PDF,
+        fautes (« Veille réglementaires », « Newsleter »).</p></div></div>
+    </div>
+  </div>
+  <div class="rf"><span>Gandois × Audit</span><span>03</span></div>
+</section>
+
+<!-- ============ PAGE 4 · 03 LES FUITES ============ -->
+<section class="page">
+  <div class="rh"><span>03 · Les fuites de conversion</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">Où le site<br><em>perd l'auditeur.</em></h1>
+  <p class="lede">Chaque visite traverse une série de moments-clés où le visiteur décide de rester
+  ou de partir. Voici les six moments où le site laisse aujourd'hui filer l'auditeur, l'abonné
+  ou le client — extraits du site lui-même.</p>
+
+  <div class="cols2">
+    <div>
+      <div class="leak"><h4>L'atterrissage — pas de preuve</h4>
+        <p>Aucun chiffre, aucune distinction, aucun logo au premier écran. Le hero pose une question
+        à laquelle rien ne répond visuellement.</p>
+        <div class="cite"><p>« Envie de savoir comment je suis arrivé là et ce que je peux apporter
+        à votre organisation ? »</p><div class="src">Cité depuis la page d'accueil</div></div>
+      </div>
+      <div class="leak"><h4>L'écoute — retardée</h4>
+        <p>Le player du dernier épisode est en milieu de page, en lazy-load. Marketing Square et GDIY
+        font écouter dès le hero. Chaque scroll avant l'écoute coûte des auditeurs.</p></div>
+      <div class="leak"><h4>La newsletter — sous dépendance</h4>
+        <p>Abonnement 100&nbsp;% LinkedIn : zéro e-mail détenu en propre. Si LinkedIn change ses règles,
+        l'audience disparaît. Le standard du marché tient en une ligne&nbsp;:</p>
+        <div class="cite"><p>« Un seul mail par semaine. Du bon contenu. Des bons plans. »</p>
+        <div class="src">Promesse newsletter — gdiy.fr, dès le hero</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="leak"><h4>Les offres — invisibles</h4>
+        <p>Quatre offres réelles, aucune page. Tout est résumé dans une phrase en bas de page,
+        derrière un lien Tally.</p>
+        <div class="cite"><p>« …un partenariat média, une interview podcast, une intervention
+        événementielle (…) ou une opportunité autour du reporting réglementaire. »</p>
+        <div class="src">Cité depuis /contact — quatre offres, zéro page</div></div>
+      </div>
+      <div class="leak"><h4>Le mobile — alourdi</h4>
+        <p>725 Ko à 1,1 Mo de HTML par page, page Contact servie en layout desktop (980 px),
+        ordre des blocs du hero cassé, listes de 15 000 px sans pagination. L'expérience mobile —
+        là où vit l'audience LinkedIn qu'Antoine convertit — est la plus dégradée.</p></div>
+      <div class="leak"><h4>La cohérence — diluée</h4>
+        <p>6 à 8 bleus différents (#0B409C, #4B6285, #116DFF…), 5 à 6 familles de polices,
+        liens bruts non stylés (#0000EE), text-shadows et surlignages datés. L'image rendue est
+        en deçà du positionnement média — et de la pochette du podcast, déjà réussie.</p></div>
+    </div>
+  </div>
+  <div class="rf"><span>Gandois × Audit</span><span>04</span></div>
+</section>
+
+<!-- ============ PAGE 5 · 04 LE NIVEAU DU MARCHÉ ============ -->
+<section class="page">
+  <div class="rh"><span>04 · Le niveau du marché</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">La barre que<br><em>les modèles fixent.</em></h1>
+  <p class="lede">Les quatre sites cités par Antoine posent chacun un standard. Le tableau compare
+  le site actuel aux trois exécutions les plus transposables.</p>
+
+  <table class="bench">
+    <tr><th>Critère</th><th class="me">antoinegandois.fr</th><th>C. Mignaux</th><th>Mkt Square</th><th>GDIY</th></tr>
+    <tr><td class="crit">Chiffres d'audience affichés</td><td class="me">Aucun</td>
+        <td class="good">180K LinkedIn · 2M écoutes · 100K news.</td><td class="good">N°1 · 2,5M écoutes · 500K abonnés</td><td class="good">#562 épisodes</td></tr>
+    <tr><td class="crit">Player intégré</td><td class="me">Enfoui, lazy-load</td>
+        <td>— (renvoie au site du podcast)</td><td class="good">Oui, dernier épisode</td><td class="good">Oui, dès le hero</td></tr>
+    <tr><td class="crit">Capture newsletter</td><td class="me">LinkedIn uniquement</td>
+        <td class="good">Oui + « 100K abonnés »</td><td>— (gérée sur le site perso)</td><td class="good">Hero + footer</td></tr>
+    <tr><td class="crit">Page offres / sponsoring</td><td class="me">Absente</td>
+        <td class="good">Escalier complet (Bundle 1 590 €, agence)</td><td class="good">Sponsoring tarifé 3 990–10 000 €</td><td class="good">Sponsors + booking</td></tr>
+    <tr><td class="crit">Page « Devenir invité »</td><td class="me">Une ligne de texte</td>
+        <td>Non</td><td class="good">Oui, process en 4 étapes</td><td>Non</td></tr>
+    <tr><td class="crit">Témoignages incarnés</td><td class="me">Anonymisés</td>
+        <td class="good">Logos Google, Meta, SNCF…</td><td class="good">Verbatim sponsor cité</td><td class="good">8+ auditeurs nommés (EY, BPI)</td></tr>
+    <tr><td class="crit">Navigation</td><td class="me">10 items à plat</td>
+        <td class="good">6 items</td><td class="good">5 items + thèmes chiffrés</td><td class="good">Méga-menu 20 thèmes</td></tr>
+    <tr><td class="crit">Identité visuelle</td><td class="me">≈ 8 polices, casse mixte</td>
+        <td class="good">1 police, accent fuchsia</td><td class="good">1 police, thème sombre signé</td><td class="good">2 polices, vert signature</td></tr>
+  </table>
+
+  <div class="dq" style="margin-top:8mm">
+    <p>« Marketing Square annonce <b>« n°1, 2,5 M d'écoutes »</b> à la première seconde. GDIY fait
+    écouter dès le hero. Caroline Mignaux vend en trois mots — <b>« visible, crédible, bankable »</b>.
+    Antoine, aujourd'hui, ne dit ni qui écoute, ni combien, ni pourquoi s'abonner. »</p>
+    <div class="cap">Constat du benchmark</div>
+  </div>
+  <div class="rf"><span>Gandois × Benchmark</span><span>05</span></div>
+</section>
+
+<!-- ============ PAGE 6 · 05 L'OPPORTUNITÉ ============ -->
+<section class="page">
+  <div class="rh"><span>05 · L'opportunité</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">Ce qu'il y a<br><em>à gagner.</em></h1>
+  <p class="lede">Les fourchettes ci-dessous s'appuient sur les ratios observés chez les sites modèles
+  et sur la littérature CRO. Elles sont indicatives et prudentes : des ordres de grandeur documentés,
+  aucune sur-promesse.</p>
+
+  <div class="levs">
+    <div class="lev"><div class="k">Levier 01</div>
+      <h4>Hero refait : preuve d'autorité + player du dernier épisode dès le premier écran.</h4>
+      <div class="v">+ 30 à 50 %</div><div class="vl">Écoutes lancées depuis le site</div></div>
+    <div class="lev"><div class="k">Levier 02</div>
+      <h4>Capture e-mail propriétaire avec promesse d'une ligne, en plus de LinkedIn.</h4>
+      <div class="v">× 3 à × 5</div><div class="vl">Capture de leads (base détenue vs zéro)</div></div>
+    <div class="lev"><div class="k">Levier 03</div>
+      <h4>Menu ramené de 10 à 6 items et fusion des trois pages newsletter.</h4>
+      <div class="v">− 25 à 40 %</div><div class="vl">Taux de rebond</div></div>
+    <div class="lev"><div class="k">Levier 04</div>
+      <h4>Page « Travailler avec moi » : quatre offres nommées, process, prise de RDV intégrée.</h4>
+      <div class="v">× 2 à × 4</div><div class="vl">Leads B2B qualifiés</div></div>
+    <div class="lev"><div class="k">Levier 05</div>
+      <h4>Page sponsoring avec métriques par canal — le modèle marketingsquare.fr/sponsors.</h4>
+      <div class="v">+ 30 à 60 %</div><div class="vl">Valeur par partenariat</div></div>
+    <div class="lev"><div class="k">Levier 06</div>
+      <h4>Assainissement SEO (H1, doublons, metas) puis migration technique hors Wix.</h4>
+      <div class="v">+ 20 à 35 %</div><div class="vl">Trafic organique à 6 mois</div></div>
+  </div>
+  <div class="rf"><span>Gandois × Audit</span><span>06</span></div>
+</section>
+
+<!-- ============ PAGE 7 · 06 LES 8 CHANTIERS ============ -->
+<section class="page">
+  <div class="rh"><span>06 · Les 8 chantiers</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">Ce qu'il faut<br><em>lancer d'abord.</em></h1>
+  <p class="lede">Huit chantiers classés par ratio impact / effort. Conformément au souhait d'Antoine
+  de faire évoluer l'existant plutôt que de repartir de zéro, les chantiers 01 à 06 sont actionnables
+  sans quitter la plateforme Wix actuelle.</p>
+
+  <div class="ch"><div class="num">01</div><div class="bd"><h4>Refonte du menu principal</h4>
+    <p>De 10 items à 6 : Accueil · Podcast · Newsletter · Articles · À propos · Travailler avec moi.
+    « Épisodes » et « Articles newsletter » deviennent des sections de leurs hubs. Médias et Boîte à outils passent au footer ou sous À propos.</p></div>
+    <div class="side"><span class="prio">Priorité 0</span><div class="gain">+ Clarté</div><div class="dur">1 semaine</div></div></div>
+  <div class="ch"><div class="num">02</div><div class="bd"><h4>Hero avec preuve et écoute immédiate</h4>
+    <p>Accroche claire + badge « Talent de l'assurance 2026 » + chiffres (épisodes, articles) +
+    player du dernier épisode + 5 badges plateformes. Double CTA « Écouter » / « Travailler avec moi ».</p></div>
+    <div class="side"><span class="prio">Priorité 0</span><div class="gain">+ Autorité</div><div class="dur">1 semaine</div></div></div>
+  <div class="ch"><div class="num">03</div><div class="bd"><h4>Fusion newsletter + capture e-mail propriétaire</h4>
+    <p>Trois pages fusionnées en une seule /newsletter. Champ e-mail natif (Brevo, Kit…) avec promesse
+    d'une ligne ; LinkedIn devient canal secondaire. Redirections 301 sur les anciennes URLs.</p></div>
+    <div class="side"><span class="prio">Priorité 0</span><div class="gain">+ Base e-mail</div><div class="dur">1 semaine</div></div></div>
+  <div class="ch"><div class="num">04</div><div class="bd"><h4>Page « Travailler avec moi »</h4>
+    <p>Quatre offres nommées — conseil reporting S2, intervention / conférence, sponsoring,
+    interview — chacune avec livrables, références et CTA. Calendly intégré dans la page.</p></div>
+    <div class="side"><span class="prio">Priorité 0</span><div class="gain">+ Conversion</div><div class="dur">1 semaine</div></div></div>
+  <div class="ch"><div class="num">05</div><div class="bd"><h4>Preuve sociale exposée</h4>
+    <p>Badge Talents de l'assurance 2026 sur la home, logos (France Assureurs, UBPartner, AFGES…),
+    témoignages avec noms et fonctions. Cesser d'enterrer la preuve sur /media.</p></div>
+    <div class="side"><span class="prio">Priorité 1</span><div class="gain">+ Confiance</div><div class="dur">3 jours</div></div></div>
+  <div class="ch"><div class="num">06</div><div class="bd"><h4>Nettoyage SEO et éditorial</h4>
+    <p>H1 unique par page, metas sans Unicode stylisé, fusion des doublons fiche épisode / article,
+    slug /post/_test corrigé, contenus périmés retirés (live du 18/08), fautes corrigées.</p></div>
+    <div class="side"><span class="prio">Priorité 1</span><div class="gain">+ SEO</div><div class="dur">1 semaine</div></div></div>
+  <div class="ch"><div class="num">07</div><div class="bd"><h4>Cohérence visuelle</h4>
+    <p>Deux familles de polices maximum, palette resserrée dérivée de la pochette (beige poudré ·
+    bleu ardoise) — suppression des 6 bleus parasites, des text-shadows, des surlignages et des
+    MAJUSCULES. La marque s'aligne sur le média. Voir la maquette livrée.</p></div>
+    <div class="side"><span class="prio">Priorité 1</span><div class="gain">+ Image</div><div class="dur">2 semaines</div></div></div>
+  <div class="ch"><div class="num">08</div><div class="bd"><h4>Pages légales HTML + mesure d'audience</h4>
+    <p>Mentions légales et confidentialité converties en pages, GA4 ou Matomo derrière la CMP,
+    suivi des conversions (écoutes, abonnements, formulaires) — inexistant aujourd'hui.</p></div>
+    <div class="side"><span class="prio">Priorité 1</span><div class="gain">+ Pilotage</div><div class="dur">2 jours</div></div></div>
+  <div class="rf"><span>Gandois × Audit</span><span>07</span></div>
+</section>
+
+<!-- ============ PAGE 8 · 07 LA VISION · HOME ============ -->
+<section class="page">
+  <div class="rh"><span>07 · La vision · Home</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">Ce que la home<br><em>doit devenir.</em></h1>
+  <p class="lede">La page d'accueil doit transformer un visiteur en auditeur, en abonné ou en client
+  en moins de trois scrolls. Voici la structure éditoriale proposée — matérialisée dans la maquette
+  livrée avec ce rapport.</p>
+
+  <div class="vbox">
+    <div class="vk">antoinegandois.fr — Accueil</div>
+    <h3>Un premier écran qui fait écouter, pas patienter.</h3>
+    <div class="vrow"><div class="n">01</div><p><b>Header épuré 6 items.</b> CTA « Écouter » persistant, logo sobre, menu burger soigné en mobile.</p></div>
+    <div class="vrow"><div class="n">02</div><p><b>Hero éditorial.</b> « Les coulisses de l'assurance, racontées par ceux qui la font. » Portrait, double CTA « Écouter le podcast » / « Travailler avec moi ».</p></div>
+    <div class="vrow"><div class="n">03</div><p><b>Barre de preuve.</b> Talent de l'assurance 2026 · épisodes publiés · 58 articles · 5 plateformes d'écoute.</p></div>
+    <div class="vrow"><div class="n">04</div><p><b>Dernier épisode + player intégré.</b> Trois épisodes récents au format « #N — Invité · Société · question concrète ».</p></div>
+    <div class="vrow"><div class="n">05</div><p><b>Newsletter — un champ, une promesse.</b> « L'essentiel de l'assurance, décrypté. Un e-mail par mois. » Capture native + option LinkedIn.</p></div>
+    <div class="vrow"><div class="n">06</div><p><b>Portrait express.</b> 10 ans de reporting Solvabilité 2, phrase-manifeste, CTA « Mon parcours ».</p></div>
+    <div class="vrow"><div class="n">07</div><p><b>Trois cartes offres.</b> Conseil reporting · Interventions &amp; conférences · Sponsoring &amp; partenariats.</p></div>
+    <div class="vrow"><div class="n">08</div><p><b>Témoignages incarnés.</b> Auditeurs et partenaires avec nom, fonction, entreprise.</p></div>
+    <div class="vrow"><div class="n">09</div><p><b>Logos.</b> « Ils ont participé au podcast · Ils m'ont fait confiance » — France Assureurs, UBPartner, AFGES, Carac…</p></div>
+    <div class="vrow"><div class="n">10</div><p><b>Derniers articles.</b> Trois vignettes avec temps de lecture, lien vers le blog unifié.</p></div>
+    <div class="vrow"><div class="n">11</div><p><b>Communauté.</b> Club des auditeurs + prochain live — avec une date maintenue à jour.</p></div>
+    <div class="vrow"><div class="n">12</div><p><b>Footer éditorial complet.</b> Plateformes d'écoute, réseaux, pages légales HTML, contact direct.</p></div>
+  </div>
+  <div class="rf"><span>Gandois × Vision</span><span>08</span></div>
+</section>
+
+<!-- ============ PAGE 9 · 07 LA VISION · 2 AUTRES PAGES ============ -->
+<section class="page">
+  <div class="rh"><span>07 · La vision · Podcast &amp; Offres</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">Ce que les deux autres pages<br><em>doivent devenir.</em></h1>
+
+  <div class="cols2" style="margin-top:2mm">
+    <div class="vbox">
+      <div class="vk">/podcast</div>
+      <h3>Un hub média. Le podcast devient une destination.</h3>
+      <div class="vrow"><div class="n">01</div><p><b>Hero chiffré.</b> Pochette, promesse, badges 5 plateformes, chiffres clés.</p></div>
+      <div class="vrow"><div class="n">02</div><p><b>Player du dernier épisode</b> en tête de page, sans lazy-load pénalisant.</p></div>
+      <div class="vrow"><div class="n">03</div><p><b>Bibliothèque filtrable par thème.</b> Actuariat, insurtech, mutualité, réglementaire… — le modèle Marketing Square.</p></div>
+      <div class="vrow"><div class="n">04</div><p><b>Devenir invité.</b> Process en 4 étapes : candidature → sélection → enregistrement → diffusion.</p></div>
+      <div class="vrow"><div class="n">05</div><p><b>Témoignages d'auditeurs nommés.</b></p></div>
+      <div class="vrow"><div class="n">06</div><p><b>Club des auditeurs &amp; lives.</b> WhatsApp, replays YouTube, prochain rendez-vous.</p></div>
+      <div class="vrow"><div class="n">07</div><p><b>CTA sponsoring</b> vers la page offres.</p></div>
+    </div>
+    <div class="vbox">
+      <div class="vk">/travailler-avec-moi</div>
+      <h3>Une page qui vend. Chaque offre a sa porte d'entrée.</h3>
+      <div class="vrow"><div class="n">01</div><p><b>Hero direct.</b> « Mettez votre marque au cœur de l'assurance » — à qui, pour quoi.</p></div>
+      <div class="vrow"><div class="n">02</div><p><b>Quatre offres en cartes.</b> Conseil reporting S2 · Intervention / conférence · Sponsoring newsletter + podcast · Interview.</p></div>
+      <div class="vrow"><div class="n">03</div><p><b>Métriques par canal.</b> Podcast, newsletter, LinkedIn — le modèle marketingsquare.fr/sponsors.</p></div>
+      <div class="vrow"><div class="n">04</div><p><b>Références.</b> UBPartner, France Assureurs, AFGES, Sage, ZoomAssurance…</p></div>
+      <div class="vrow"><div class="n">05</div><p><b>Process en 3 étapes</b> + formulaire intégré à la page.</p></div>
+      <div class="vrow"><div class="n">06</div><p><b>Prise de RDV embarquée.</b> Calendly 30 min dans la page, plus de popup.</p></div>
+    </div>
+  </div>
+
+  <div class="dq" style="margin-top:7mm">
+    <p>« Chaque page doit répondre à une question précise : la home dit <b>« pourquoi Antoine »</b>,
+    le podcast dit <b>« écoutez maintenant »</b>, les offres disent <b>« travaillons ensemble »</b>.
+    Trois questions, trois réponses, trois conversions. »</p>
+    <div class="cap">Principe directeur de la refonte</div>
+  </div>
+  <div class="rf"><span>Gandois × Vision</span><span>09</span></div>
+</section>
+
+<!-- ============ PAGE 10 · 08 LA ROADMAP ============ -->
+<section class="page">
+  <div class="rh"><span>08 · La roadmap</span><span class="right">Gandois Améliorations</span></div>
+  <h1 class="display">Ce qu'on fait,<br><em>et dans quel ordre.</em></h1>
+  <p class="lede">Un plan en trois phases. Les deux premières s'exécutent sur le site Wix actuel —
+  conformément au souhait d'actualiser l'existant. La troisième ouvre la migration technique,
+  si les résultats la justifient.</p>
+
+  <div class="phase">
+    <div class="ph"><div class="big">01</div><div class="t">Quick wins</div><div class="d">Jours 1 → 30</div></div>
+    <div class="items">
+      <div class="ritem"><p><b>Menu 10 → 6 items.</b> Fusion Épisodes / Articles sous leurs hubs.</p><span class="tag">+ Clarté</span></div>
+      <div class="ritem"><p><b>Hero + preuve + player.</b> Distinction 2026, chiffres, écoute immédiate.</p><span class="tag">+ Autorité</span></div>
+      <div class="ritem"><p><b>Fusion des 3 pages newsletter</b> + capture e-mail native.</p><span class="tag">× 3 leads</span></div>
+      <div class="ritem"><p><b>Corrections SEO.</b> H1 uniques, metas propres, doublons, /post/_test.</p><span class="tag">+ SEO</span></div>
+      <div class="ritem"><p><b>Pages légales HTML</b> + retrait des contenus périmés.</p><span class="tag">+ Conformité</span></div>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="ph"><div class="big">02</div><div class="t">Conversion</div><div class="d">Jours 30 → 60</div></div>
+    <div class="items">
+      <div class="ritem"><p><b>Page « Travailler avec moi ».</b> 4 offres, process, Calendly intégré.</p><span class="tag">+ Leads B2B</span></div>
+      <div class="ritem"><p><b>Page sponsoring métriquée.</b> Audience par canal, formats, références.</p><span class="tag">+ Monétisation</span></div>
+      <div class="ritem"><p><b>Témoignages incarnés</b> + logos exposés sur home et podcast.</p><span class="tag">+ Confiance</span></div>
+      <div class="ritem"><p><b>Page médias éditorialisée.</b> La preuve mise en scène, plus en liste.</p><span class="tag">+ Image</span></div>
+      <div class="ritem"><p><b>Analytics + CMP.</b> GA4 / Matomo, suivi des conversions clés.</p><span class="tag">+ Pilotage</span></div>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="ph"><div class="big">03</div><div class="t">Marque &amp; plateforme</div><div class="d">Jours 60 → 90</div></div>
+    <div class="items">
+      <div class="ritem"><p><b>Charte graphique complète.</b> 2 polices, palette pochette, composants.</p><span class="tag">+ Cohérence</span></div>
+      <div class="ritem"><p><b>Migration hors Wix</b> (Astro / Next + CMS) si validée — maquette à l'appui.</p><span class="tag">Perf × 3</span></div>
+      <div class="ritem"><p><b>Redirections 301 exhaustives.</b> 91+ URLs inventoriées, zéro 404.</p><span class="tag">SEO préservé</span></div>
+      <div class="ritem"><p><b>Données structurées.</b> PodcastSeries, PodcastEpisode, Person, BlogPosting.</p><span class="tag">+ Rich results</span></div>
+      <div class="ritem"><p><b>Objectif Lighthouse mobile &gt; 90</b> — impossible sur le Wix actuel.</p><span class="tag">+ Core Web Vitals</span></div>
+    </div>
+  </div>
+  <div class="rf"><span>Gandois × Roadmap</span><span>10</span></div>
+</section>
+
+</body>
+</html>
