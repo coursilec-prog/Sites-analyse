@@ -49,7 +49,7 @@ Contraste AA obligatoire. Blanc sur `--track` interdit pour du petit texte.
 - Rayons `--r` 14 px, `--r-lg` 28 px, `--r-pill`. Cartes de prix : `border-radius: 6px 44px 6px 44px` (clin d'œil aux cartes du site actuel).
 - Coins coupés : classes `.cut` et `.cut-a` (variable `--cut`). Contour pointillé : attribut `data-notch` (dessiné en JS).
 - `.btn` + variantes `--light` `--dark` (défaut) `--track` `--ghost` `--sm` : pilule avec pastille fléchée qui pivote. Helper `btn(label, href, { variant })`.
-- `.chip`, `.glass` (verre avec repli opaque), `.tag` (marqueur `//` orange), `.link`, `.marquee`, `.prose`, `.form` (helper `form()`), `.phead` (helper `pageHead()`), `.cta` (helper `ctaBand()`), `.shead` (en tête de section à deux colonnes, défini dans `home.css`).
+- `.chip`, `.glass` (verre avec repli opaque), `.tag` (marqueur `//` orange), `.link`, `.marquee`, `.prose`, `.form` (helper `form()`), `.phead` (helper `pageHead()`), `.cta` (helper `ctaBand()`), `.faq` (helper `faq([{ q, a }])`), `.shead` (en tête de section à deux colonnes).
 - En tête flottant en pilule de verre, menu plein écran, raccourcis flottants à gauche (à partir de 1500 px), barre d'action fixe en bas sur téléphone.
 
 ## 6. Mouvement : le vocabulaire du sport

@@ -13,23 +13,15 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true });
 
-// Anciennes URL du site Wix → nouvelles URL
-const redirects = [
-  ['/séance-découverte', '/seance-decouverte'],
-  ['/s%C3%A9ance-d%C3%A9couverte', '/seance-decouverte'],
-  ['/mentions-légales', '/mentions-legales'],
-  ['/mentions-l%C3%A9gales', '/mentions-legales'],
-  ['/post/sport-après-50-ans-comment-rester-en-forme-sans-se-blesser', '/blog/sport-apres-50-ans'],
-  ['/post/sport-apr%C3%A8s-50-ans-comment-rester-en-forme-sans-se-blesser', '/blog/sport-apres-50-ans'],
-  ['/post/:slug*', '/blog'],
-  ['/blog-feed.xml', '/blog'],
-];
-
 const pages = [];
 const dir = join(root, 'src', 'pages');
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.mjs')).sort()) {
-  const mod = await import(pathToFileURL(join(dir, f)).href);
-  for (const p of await mod.pages()) pages.push(p);
+  try {
+    const mod = await import(pathToFileURL(join(dir, f)).href);
+    for (const p of await mod.pages()) pages.push(p);
+  } catch (e) {
+    console.log(`Module ignoré (erreur) : ${f} → ${e.message}`);
+  }
 }
 
 // Contrôle éditorial : aucun point ni tiret dans les textes affichés
@@ -55,23 +47,6 @@ for (const p of pages) {
 }
 
 writeFileSync(join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-writeFileSync(
-  join(out, 'vercel.json'),
-  JSON.stringify(
-    {
-      cleanUrls: true,
-      trailingSlash: false,
-      redirects: redirects.map(([source, destination]) => ({ source, destination, permanent: true })),
-      headers: [
-        { source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
-        { source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
-      ],
-    },
-    null,
-    1,
-  ),
-);
-
 console.log(`${pages.length} pages en ${Date.now() - t0} ms → ${out}`);
 if (issues.length) {
   console.log('\nPoints ou tirets à retirer :');

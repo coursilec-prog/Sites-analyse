@@ -104,6 +104,11 @@ export function form({ id, mode = 'contact', submit = 'Envoyer ma demande', dark
 </form>`;
 }
 
+/** Questions fréquentes : faq([{ q, a }]) où a est du HTML */
+export function faq(items) {
+  return `<div class="faq">${items.map((x) => `<details><summary>${esc(x.q)}${icon('plus', 22)}</summary><div class="faq__a">${x.a}</div></details>`).join('')}</div>`;
+}
+
 /** Typographie française : espaces insécables et apostrophes */
 export function typo(html) {
   let skip = 0;

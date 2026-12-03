@@ -303,6 +303,20 @@ textarea.field__i { resize: vertical; min-height: 130px; border-radius: 22px; }
 @keyframes pop { from { opacity: 0; transform: scale(.96); } }
 @media (max-width: 620px) { .form__grid { grid-template-columns: 1fr; } }
 
+/* ---------- Questions fréquentes ---------- */
+.faq { border-top: 2px solid currentColor; }
+.faq details { border-bottom: 1px solid var(--line); }
+.dark .faq details, .night .faq details { border-color: var(--line-d); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: clamp(18px, 2vw, 26px) 0; font-size: clamp(1.2rem, 1.8vw, 1.55rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .i { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: var(--green); color: #fff; transition: transform .4s var(--ease), background .3s; }
+.dark .faq summary .i, .night .faq summary .i { background: #fff; color: var(--ink); }
+.faq details[open] summary .i { transform: rotate(45deg); background: var(--track); color: var(--night); }
+.faq__a { padding: 0 64px clamp(20px, 2.4vw, 30px) 0; max-width: 62ch; color: var(--mute); display: grid; gap: .7em; }
+.dark .faq__a, .night .faq__a { color: var(--mute-d); }
+.faq__a a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+.dark .faq__a a, .night .faq__a a { color: #fff; }
+
 /* ---------- Pied de page ---------- */
 .foot { background: var(--night); color: #fff; padding-top: clamp(56px, 7vw, 100px); overflow: hidden; }
 .foot__top { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.1fr; gap: 40px clamp(24px, 4vw, 64px); }
