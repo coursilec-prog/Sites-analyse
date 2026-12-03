@@ -28,7 +28,7 @@ Tous les intervenants lisent ce fichier avant d'écrire une ligne. L'étalon de 
 | Titres et texte | **Switzer** (auto hébergée) | titres 600, interlettrage de −0,045em à −0,03em, interligne 0,92 à 1 |
 | Chiffres, étiquettes, bandeaux | **Barlow Condensed** (proche du logo) | 600 ou 700, capitales, interlettrage +0,06em à +0,09em pour les étiquettes |
 
-Classes : `.h1` `.h2` `.h3` `.lead` `.label` `.num` `.tag` `.mute`. Corps à 18 px minimum (1.125rem). Jamais de texte sous 15 px.
+Classes : `.h1` `.h2` `.h3` `.lead` `.label` `.num` `.tag` `.mute`. Corps à 18 px minimum (1.125rem). **Jamais de texte sous 16 px** (1rem), étiquettes comprises. Toute zone cliquable fait au moins 44 px de côté (`node tools/small.cjs <chemin>` liste les écarts).
 
 ## 4. Couleurs (jetons CSS, ne pas en ajouter)
 
