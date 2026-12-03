@@ -9,7 +9,7 @@
 .eh__lanes { position: absolute; z-index: -1; right: 0; bottom: 0; width: min(92%, 1280px); aspect-ratio: 1; background: repeating-radial-gradient(circle at 100% 100%, transparent 0 78px, rgba(255, 255, 255, .1) 78px 80px); -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 24%, transparent 70%); mask-image: radial-gradient(circle at 100% 100%, #000 24%, transparent 70%); }
 .eh__in { flex: 1; display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); gap: clamp(36px, 6vw, 100px); align-items: center; padding-top: clamp(108px, 9vw, 132px); padding-bottom: clamp(30px, 3.4vw, 52px); }
 .eh__copy { display: grid; gap: clamp(16px, 2vw, 26px); justify-items: start; }
-.eh__t { font-size: clamp(3rem, 7.6vw, 7.5rem); font-weight: 600; line-height: .92; letter-spacing: -.045em; }
+.eh__t { font-size: clamp(3rem, 7.3vw, 6.6rem); font-weight: 600; line-height: .92; letter-spacing: -.045em; }
 .eh__lead { font-size: clamp(1.15rem, 1.55vw, 1.45rem); line-height: 1.42; max-width: 36ch; color: #e6ede6; text-wrap: pretty; }
 .eh__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 6px; }
 .eh__tel { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-family: var(--num); font-weight: 600; font-size: 1.55rem; letter-spacing: .03em; }
@@ -30,7 +30,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .eh__foot { display: flex; align-items: center; gap: 12px 22px; padding-block: 16px clamp(18px, 2vw, 28px); border-top: 1px solid var(--line-d); }
-.eh__for { font-family: var(--num); font-weight: 600; font-size: 1.08rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.eh__for { display: flex; gap: .55em; align-items: baseline; font-family: var(--num); font-weight: 600; font-size: 1.08rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .eh__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .eh__chips .chip { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); }
 

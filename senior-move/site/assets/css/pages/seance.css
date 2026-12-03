@@ -10,11 +10,11 @@
 .sh__copy { display: grid; gap: clamp(14px, 1.7vw, 22px); justify-items: start; }
 .sh__t { font-size: clamp(2.7rem, 5.9vw, 5.9rem); font-weight: 600; line-height: .94; letter-spacing: -.045em; }
 .sh__t em { font-style: normal; color: var(--track-2); }
-.sh__lead { font-size: clamp(1.12rem, 1.5vw, 1.4rem); line-height: 1.42; max-width: 34ch; color: #e6ede6; text-wrap: pretty; }
+.sh__lead { font-size: clamp(1.12rem, 1.5vw, 1.4rem); line-height: 1.42; max-width: 40ch; color: #e6ede6; text-wrap: pretty; }
 .sh__ticks { display: flex; flex-wrap: wrap; gap: 8px 22px; font-weight: 500; font-size: 1.08rem; }
 .sh__ticks li { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; }
 .sh__ticks i { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--track); color: var(--night); }
-.sh__direct { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; width: 100%; margin-top: clamp(10px, 2vw, 30px); padding-top: clamp(16px, 2vw, 26px); border-top: 1px solid var(--line-d); }
+.sh__direct { position: relative; width: 100%; margin-top: clamp(10px, 2vw, 30px); padding-top: clamp(16px, 2vw, 26px); border-top: 1px solid var(--line-d); }
 .sh__direct .label { color: var(--mute-d); }
 .sh__tel { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; }
 .sh__tel .i { color: var(--track-2); }
@@ -25,7 +25,7 @@
 @keyframes shUp { from { opacity: 0; transform: translateY(24px); } }
 
 /* Le dossard */
-.bib { position: relative; flex: none; width: 190px; margin: 0 6px 4px 0; padding: 0 0 12px; border-radius: 10px; background: var(--paper); color: var(--night); text-align: center; transform: rotate(-5deg); box-shadow: 0 22px 40px -18px rgba(0, 0, 0, .7); transition: transform .6s var(--ease); }
+.bib { position: absolute; right: 8px; bottom: -30px; width: 184px; padding: 0 0 12px; border-radius: 10px; background: var(--paper); color: var(--night); text-align: center; transform: rotate(-5deg); box-shadow: 0 22px 40px -18px rgba(0, 0, 0, .7); transition: transform .6s var(--ease); }
 .sh__direct:hover .bib { transform: rotate(-2deg) translateY(-4px); }
 .bib > i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5); }
 .bib > i:nth-child(1) { left: 9px; top: 9px; } .bib > i:nth-child(2) { right: 9px; top: 9px; }
@@ -36,12 +36,20 @@
 .bib__b { font-family: var(--num); font-weight: 600; font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; padding-inline: 22px; line-height: 1.15; }
 
 /* La carte du formulaire */
-.sh__form { display: grid; gap: 6px; padding: clamp(20px, 2.4vw, 36px); border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); }
+.sh__form { align-self: start; display: grid; gap: 6px; padding: clamp(20px, 2.4vw, 36px); border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); }
 .sh__form-p { color: var(--mute); font-size: 1.02rem; line-height: 1.42; margin-bottom: 12px; max-width: 46ch; }
 .sh__form textarea.field__i { min-height: 104px; }
 .sh__form .form__foot { margin-top: 16px; }
 .sh__form .form__ok { inset: -12px; border-radius: 22px; }
 @media (max-width: 1240px) { .bib { display: none; } }
+@media (min-width: 901px) and (max-height: 780px) {
+  .sh__in { padding-top: 96px; }
+  .sh__t { font-size: clamp(2.7rem, 5.2vw, 4.8rem); }
+  .sh__form { padding-block: 20px; }
+  .sh__form .field__i { min-height: 52px; padding-block: 10px; }
+  .sh__form textarea.field__i { min-height: 84px; }
+  .sh__form-p { margin-bottom: 6px; }
+}
 @media (max-width: 900px) {
   .sh__card { min-height: 0; }
   .sh__in { grid-template-columns: 1fr; gap: 22px; padding-top: 92px; padding-bottom: 26px; }
