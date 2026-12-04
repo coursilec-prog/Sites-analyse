@@ -61,7 +61,7 @@
     const inputs = $$('input[name="offre"]', sim);
     inputs.forEach((i) => i.addEventListener('change', () => i.checked && show(i, true)));
     /* À l'entrée dans l'écran, les chiffres attendent que le tableau se soit fendu */
-    board.style.setProperty('--w0', '.5s');
+    board.style.setProperty('--w0', '.4s');
     show(inputs.find((i) => i.checked) || inputs[0], false);
   }
 
@@ -115,10 +115,11 @@
     sync();
   });
 
-  /* ---------- Questions : la réponse s'ouvre, tout ce qui suit glisse à sa place (transform seulement) ---------- */
+  /* ---------- Questions : la réponse se déroule, tout ce qui suit glisse avec elle (transform et clip-path seulement) ---------- */
   const list = $('[data-qa]');
   if (list && !calm && 'animate' in Element.prototype) {
     const sec = list.closest('section');
+    const ease = 'cubic-bezier(.16, 1, .3, 1)';
     const movers = (det) => {
       const out = [];
       for (let el = det.nextElementSibling; el; el = el.nextElementSibling) out.push(el);
@@ -127,19 +128,47 @@
       if (foot) out.push(foot);
       return out;
     };
+    const tops = (els) => els.map((el) => el.getBoundingClientRect().top);
+    const busy = new WeakMap();
     list.addEventListener('click', (e) => {
       const sum = e.target.closest('summary');
-      if (!sum || e.target.closest('a')) return;
+      if (!sum) return;
       const det = sum.parentElement;
+      const ans = $('.faq__a', det);
       e.preventDefault();
+      if (busy.has(det)) { busy.get(det)(); return; }
       const els = movers(det);
-      const before = els.map((el) => el.getBoundingClientRect().top);
-      det.open = !det.open;
-      els.forEach((el, i) => {
-        const dy = before[i] - el.getBoundingClientRect().top;
-        if (Math.abs(dy) < 1) return;
-        el.animate([{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-      });
+      const before = tops(els);
+      if (!det.open) {
+        /* ouverture : la mise en page change tout de suite, les suivants partent de leur ancienne place */
+        det.open = true;
+        const after = tops(els);
+        els.forEach((el, i) => {
+          const dy = before[i] - after[i];
+          if (Math.abs(dy) > 1) el.animate([{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'none' }], { duration: 520, easing: ease });
+        });
+        ans.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 0.4 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { duration: 520, easing: ease });
+        return;
+      }
+      /* fermeture : on mesure la place d'arrivée, on y glisse, puis seulement la mise en page change */
+      det.open = false;
+      const after = tops(els);
+      det.open = true;
+      det.classList.add('is-closing');
+      const opt = { duration: 380, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' };
+      const anims = els.map((el, i) => el.animate([{ transform: 'none' }, { transform: `translate3d(0, ${after[i] - before[i]}px, 0)` }], opt));
+      anims.push(ans.animate([{ clipPath: 'inset(0 0 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 100% 0)', opacity: 0.4 }], opt));
+      let done = false;
+      const end = () => {
+        if (done) return;
+        done = true;
+        busy.delete(det);
+        det.open = false;
+        det.classList.remove('is-closing');
+        anims.forEach((a) => a.cancel());
+      };
+      busy.set(det, end);
+      anims[anims.length - 1].finished.then(end, end);
     });
   }
 })();

@@ -1,62 +1,85 @@
-/* Contact */
+/* Contact : les quatre couloirs */
 
-/* ---------- En tête : les couloirs de contact et le formulaire ---------- */
-.ch { padding-top: clamp(118px, 11vw, 168px); padding-bottom: var(--sec); }
+.media { display: block; width: 100%; height: 100%; overflow: hidden; }
+.media img { width: 100%; height: 100%; object-fit: cover; }
+.media img[data-parallax] { --ps: 1.2; }
+
+/* ---------- En tête : la piste de contact et le formulaire ---------- */
+.ch { padding-top: clamp(118px, 10vw, 156px); padding-bottom: var(--sec); }
 .ch__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(430px, 44vw, 600px)); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .ch__copy { display: grid; gap: clamp(16px, 2vw, 24px); }
 .ch__t { font-size: clamp(2.7rem, 6vw, 6rem); font-weight: 600; line-height: .94; letter-spacing: -.045em; }
 .ch__lead { font-size: clamp(1.15rem, 1.5vw, 1.4rem); line-height: 1.45; color: var(--mute); max-width: 44ch; text-wrap: pretty; }
-.ch__tag, .ch__t, .ch__lead, .cl, .ch__card { animation: chUp 1s var(--ease-out) both; }
-.ch__t { animation-delay: .08s; } .ch__lead { animation-delay: .18s; } .cl { animation-delay: .28s; } .ch__card { animation-delay: .2s; }
-@keyframes chUp { from { opacity: 0; transform: translateY(24px); } }
 
-.cl { margin-top: clamp(14px, 2vw, 28px); border-top: 2px solid var(--ink); }
-.cl li { border-bottom: 1px solid var(--line); }
-.cl__row { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: clamp(38px, 4.4vw, 64px) minmax(0, 1fr) auto; gap: clamp(10px, 1.6vw, 22px); align-items: center; min-height: 92px; padding: 14px clamp(8px, 1vw, 14px) 14px 0; transition: padding .5s var(--ease), color .3s; }
-.cl__row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--track); transform: scaleX(0); transform-origin: 0 50%; transition: transform .55s var(--ease); }
-a.cl__row:hover, a.cl__row:focus-visible { padding-left: clamp(10px, 1.4vw, 20px); color: var(--night); }
+/* La piste : quatre couloirs orange, lignes blanches. Le téléphone prend le premier couloir, deux fois plus haut */
+.cl { position: relative; margin-top: clamp(10px, 1.6vw, 22px); border-radius: var(--r-lg); overflow: hidden; background: var(--track); color: var(--night); }
+.cl li + li { border-top: 3px solid var(--paper); }
+.cl__row { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(10px, 1.6vw, 22px); align-items: center; min-height: clamp(76px, 6.4vw, 88px); padding: 10px clamp(14px, 1.8vw, 26px) 10px clamp(18px, 2.4vw, 34px); transition: color .3s; }
+.cl__row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--night); transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--ease); }
+a.cl__row:hover, a.cl__row:focus-visible { color: #fff; }
 a.cl__row:hover::before, a.cl__row:focus-visible::before { transform: scaleX(1); }
-.cl__n { font-size: clamp(2.4rem, 3.6vw, 3.4rem); color: #ad411d; transition: color .3s; }
-a.cl__row:hover .cl__n, a.cl__row:focus-visible .cl__n { color: var(--night); }
-.cl__b { display: grid; gap: 2px; min-width: 0; }
-.cl__k { font-family: var(--num); font-weight: 600; font-size: 1rem; letter-spacing: .09em; text-transform: uppercase; color: var(--mute); transition: color .3s; }
-a.cl__row:hover .cl__k, a.cl__row:focus-visible .cl__k { color: var(--night); }
-.cl__v { font-size: clamp(2.3rem, 3.9vw, 3.7rem); letter-spacing: .01em; line-height: .95; white-space: nowrap; }
-.cl__v--txt { font-size: clamp(1.2rem, 1.9vw, 1.65rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
-.cl__go { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; transition: background .3s, transform .5s var(--ease); }
-a.cl__row:hover .cl__go, a.cl__row:focus-visible .cl__go { background: var(--night); transform: rotate(-12deg); }
-.cl__row--plain .cl__go { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+a.cl__row:focus-visible { outline-offset: -5px; outline-color: #fff; }
+.cl__b { display: grid; gap: 2px; min-width: 0; transition: transform .5s var(--ease); }
+a.cl__row:hover .cl__b, a.cl__row:focus-visible .cl__b { transform: translateX(8px); }
+.cl__k { font-family: var(--num); font-weight: 600; font-size: 1.02rem; letter-spacing: .09em; text-transform: uppercase; }
+.cl__v { font-size: clamp(1.2rem, 1.8vw, 1.55rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.cl__go { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--night); color: #fff; transition: background .3s, color .3s, transform .5s var(--ease); }
+a.cl__row:hover .cl__go, a.cl__row:focus-visible .cl__go { background: var(--track); color: var(--night); transform: rotate(-12deg) scale(1.08); }
+a.cl__row:active .cl__go { transform: scale(.94); }
+.cl__row--plain .cl__go { background: none; color: var(--night); box-shadow: inset 0 0 0 1.5px rgba(19, 28, 22, .5); }
+.cl__row--tel { min-height: clamp(150px, 13.6vw, 190px); align-items: end; padding-block: clamp(16px, 1.8vw, 24px); }
+.cl__row--tel .cl__b { gap: 8px; }
+.cl__tel { font-size: clamp(3.3rem, 6.5vw, 6.3rem); letter-spacing: 0; line-height: .86; white-space: nowrap; }
+.cl__row--tel .cl__go { width: 68px; height: 68px; }
+/* Au survol, le numéro se compose de nouveau, paire par paire (toujours les vrais chiffres) */
+.fine a.cl__row--tel:hover .w__i { animation: pair .6s var(--ease-out) backwards; animation-delay: calc(var(--w, 0) * 50ms); }
+@keyframes pair { from { transform: translate3d(0, 112%, 0); } }
 
-.ch__card { position: sticky; top: 104px; isolation: isolate; overflow: hidden; display: grid; gap: 6px; padding: clamp(22px, 3vw, 44px); border-radius: var(--r-lg); }
+/* La carte du formulaire */
+.ch__card { position: sticky; top: 104px; isolation: isolate; overflow: hidden; display: grid; gap: 14px; padding: clamp(22px, 3vw, 44px); border-radius: var(--r-lg); }
 .ch__mark { position: absolute; z-index: -1; right: -46px; top: -30px; width: 250px; height: auto; color: rgba(255, 255, 255, .07); }
+.ch__card-head { display: grid; gap: 6px; }
 .ch__card .label { color: var(--mute-d); }
-.ch__card-t { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; margin-bottom: 16px; }
-.ch__card .form__ok { inset: -14px; }
-.ch__card .field:has([name="objet"]) { grid-column: 1 / -1; }
+.ch__card-t { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.ch__card .form { position: static; }
+.ch__card .form__ok { inset: 0; border-radius: 0; }
+.ch__card .field:has([name='ville']) { order: 1; grid-column: 1 / -1; }
+.ch__card .field:has(textarea) { order: 2; }
+.ch__card .field:has([name='mail']), .ch__card .field:has([name='objet']) { order: 3; grid-column: auto; }
+.ch__card .form__ok .mark { width: 132px; }
+.ch__card .field:has([name='objet']) .field__l::after, .ch__card .field:has([name='mail']) .field__l::after { content: ' (facultatif)'; font-weight: 400; color: var(--mute-d); }
 @media (max-width: 900px) {
   .ch { padding-top: 104px; }
   .ch__in { grid-template-columns: 1fr; gap: 40px; }
   .ch__t { font-size: clamp(2.7rem, 12.4vw, 4.6rem); }
   .ch__card { position: static; margin-inline: calc(var(--gut) * -.45); padding: 26px 18px; }
   .ch__card .btn { width: 100%; justify-content: space-between; }
-  .cl__row { min-height: 84px; }
-  .cl__go { width: 46px; height: 46px; }
+  .cl { margin-inline: calc(var(--gut) * -.45); border-radius: 22px; }
+  .cl__row--tel { min-height: 132px; }
+  .cl__tel { font-size: clamp(2.9rem, 13.4vw, 4.6rem); }
+  .cl__row--tel .cl__go { width: 56px; height: 56px; }
+  .cl__go { width: 48px; height: 48px; }
 }
 
 /* ---------- Questions fréquentes ---------- */
 .cf { background: var(--paper-2); }
 .cf__in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 100px); align-items: start; }
 .cf__head { position: sticky; top: 118px; display: grid; gap: 22px; }
-.cf__pic > span { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper); }
-.cf__pic img { width: 100%; height: 100%; object-fit: cover; }
-.cf__more { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 28px; color: var(--mute); }
+.cf__pic { aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper); }
+.cf__more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 28px; color: var(--mute); }
 .cf__more .link { color: var(--ink); }
 .cf .faq__a p + p { margin-top: 0; }
+.cf .faq__a a { display: inline-flex; align-items: center; min-height: 44px; }
+.cf .faq__a { gap: .2em; }
+.cf .faq summary { transition: color .25s; }
+.fine .cf .faq summary:hover { color: #ad411d; }
+.fine .cf .faq summary:hover .i { transform: rotate(90deg); }
+.fine .cf .faq details[open] summary:hover .i { transform: rotate(45deg) scale(1.08); }
+.cf .faq details[open] .faq__a { animation: faqIn .5s var(--ease-out); }
+@keyframes faqIn { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width: 900px) {
   .cf__in { grid-template-columns: 1fr; }
   .cf__head { position: static; }
   .cf__pic { display: none; }
   .cf .faq__a { padding-right: 0; }
 }
-.cf .faq__a a { display: inline-flex; align-items: center; min-height: 44px; }
-.cf .faq__a { gap: .2em; }

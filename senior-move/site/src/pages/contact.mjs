@@ -1,4 +1,5 @@
 // Contact
+// Idée directrice : les quatre couloirs. Quatre façons de joindre Senior Move, posées sur une piste, le numéro se compose
 import { site, offers } from '../site.mjs';
 import { img, icon, mark, tag, form, faq, ctaBand } from '../lib.mjs';
 
@@ -38,48 +39,38 @@ const questions = [
   },
 ];
 
+const lane = ({ href = '', k, v, ic, ext = false }) => {
+  const inner = `<span class="cl__b"><span class="cl__k">${k}</span><b class="cl__v">${v}</b></span><i class="cl__go">${icon(ic, 22)}</i>`;
+  return href
+    ? `<li><a class="cl__row" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${inner}</a></li>`
+    : `<li><div class="cl__row cl__row--plain">${inner}</div></li>`;
+};
+
 const hero = () => `
 <section class="ch">
   <div class="wrap ch__in">
     <div class="ch__copy">
       ${tag('Contact', 'ch__tag')}
-      <h1 class="ch__t">Une question ?<br>Votre coach<br>vous répond</h1>
+      <h1 class="ch__t" data-split>Une question ?<br>Votre coach<br>vous répond</h1>
       <p class="ch__lead">Poser vos questions, mieux comprendre l’avance immédiate, réserver votre séance ou en savoir plus sur les offres : on vous recontacte rapidement</p>
       <ul class="cl">
         <li>
-          <a class="cl__row" href="${site.phoneHref}">
-            <span class="cl__n num" aria-hidden="true">1</span>
-            <span class="cl__b"><span class="cl__k">Téléphone</span><b class="cl__v num">${site.phone}</b></span>
-            <i class="cl__go">${icon('phone', 22)}</i>
+          <a class="cl__row cl__row--tel" href="${site.phoneHref}">
+            <span class="cl__b"><span class="cl__k">Téléphone</span><b class="cl__tel num" data-split>${site.phone}</b></span>
+            <i class="cl__go">${icon('phone', 26)}</i>
           </a>
         </li>
-        <li>
-          <a class="cl__row" href="mailto:${site.email}">
-            <span class="cl__n num" aria-hidden="true">2</span>
-            <span class="cl__b"><span class="cl__k">Mail</span><b class="cl__v cl__v--txt">${site.email}</b></span>
-            <i class="cl__go">${icon('mail', 22)}</i>
-          </a>
-        </li>
-        <li>
-          <a class="cl__row" href="${site.instagram}" target="_blank" rel="noopener">
-            <span class="cl__n num" aria-hidden="true">3</span>
-            <span class="cl__b"><span class="cl__k">Instagram</span><b class="cl__v cl__v--txt">Suivre Senior Move</b></span>
-            <i class="cl__go">${icon('insta', 22)}</i>
-          </a>
-        </li>
-        <li>
-          <div class="cl__row cl__row--plain">
-            <span class="cl__n num" aria-hidden="true">4</span>
-            <span class="cl__b"><span class="cl__k">Secteur</span><b class="cl__v cl__v--txt">${site.zone}</b></span>
-            <i class="cl__go">${icon('pin', 22)}</i>
-          </div>
-        </li>
+        ${lane({ href: `mailto:${site.email}`, k: 'Mail', v: site.email, ic: 'mail' })}
+        ${lane({ href: site.instagram, k: 'Instagram', v: 'Suivre Senior Move', ic: 'insta', ext: true })}
+        ${lane({ k: 'Secteur', v: site.zone, ic: 'pin' })}
       </ul>
     </div>
     <div class="ch__card dark">
       ${mark('ch__mark')}
-      <p class="label">Écrire à Senior Move</p>
-      <p class="ch__card-t">Votre message</p>
+      <div class="ch__card-head">
+        <p class="label">Écrire à Senior Move</p>
+        <h2 class="ch__card-t">Votre message</h2>
+      </div>
       ${form({ id: 'form-contact', mode: 'contact', submit: 'Envoyer mon message', dark: true })}
     </div>
   </div>
@@ -90,11 +81,11 @@ const questionsBlock = () => `
   <div class="wrap cf__in">
     <div class="cf__head">
       ${tag('Questions fréquentes')}
-      <h2 class="h2" data-reveal>Les réponses avant d’appeler</h2>
-      <figure class="cf__pic"><span class="cut">${img('pause', { alt: 'Un senior boit de l’eau, assis après son effort', sizes: '(max-width: 900px) 100vw, 34vw', pos: '70% 40%' })}</span></figure>
+      <h2 class="h2" data-split>Les réponses avant d’appeler</h2>
+      <figure class="cf__pic cut" data-reveal="wipe"><span class="media">${img('pause', { alt: 'Un senior boit de l’eau, assis après son effort', sizes: '(max-width: 900px) 100vw, 34vw', pos: '70% 40%' }).replace('<img', '<img data-parallax="0.05"')}</span></figure>
     </div>
     <div class="cf__list" data-reveal>
-      ${faq(questions)}
+      ${faq(questions).replace('<details>', '<details open>')}
       <p class="cf__more">Une autre question ? <a class="link" href="${site.phoneHref}">Appelez le ${site.phone} ${icon('arrow', 18)}</a></p>
     </div>
   </div>
@@ -108,6 +99,7 @@ export const pages = () => [
     description:
       'Posez vos questions à Senior Move, réservez votre séance découverte ou renseignez vous sur l’avance immédiate : téléphone 06 23 21 18 85, mail contact@seniormove.fr, on vous recontacte rapidement',
     css: ['contact'],
+    js: ['contact'],
     body: [hero(), questionsBlock(), ctaBand()].join('\n'),
   },
 ];

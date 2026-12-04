@@ -1,7 +1,7 @@
 // Avance immédiate du crédit d'impôt
 // Tout le contenu vient de la page actuelle seniormove.fr/avance-immediate et de site.mjs
 import { site, offers } from '../site.mjs';
-import { img, icon, mark, btn, tag, faq, ctaBand } from '../lib.mjs';
+import { img, icon, mark, btn, tag, faq, pulse, ctaBand } from '../lib.mjs';
 
 const URSSAF = 'https://www.particulier.urssaf.fr';
 
@@ -148,7 +148,7 @@ const seal = () => `
 <section class="seal" id="principe">
   <div class="wrap seal__in">
     <div class="seal__say">
-      <p class="seal__big num" data-reveal><span class="sr">50 %</span><span aria-hidden="true"><b data-count="50" data-dur="1100">50</b><small>%</small></span></p>
+      <p class="seal__big num" data-reveal><span class="sr">50 %</span><span class="seal__mask" aria-hidden="true"><span class="seal__rise"><b>50</b><small>%</small></span></span></p>
       <p class="lead seal__p" data-reveal>Grâce au dispositif Avance immédiate, mis en place par l’Urssaf et la Direction générale des Finances publiques, vous profitez tout de suite de votre avantage fiscal : 50 % de réduction sur le montant de vos séances de coaching</p>
     </div>
     <ul class="seal__list">
@@ -235,11 +235,11 @@ const run = () => `
           .map(
             (s, i) => `
         <li class="stp${s.chrono ? ' stp--chrono' : ''}">
-          <span class="stp__n num" aria-hidden="true">${i + 1}</span>
           <div class="stp__side" aria-hidden="true">
             ${s.chrono ? chrono() : `<p class="stp__w" data-w="${s.word}">${s.word}</p>`}
             ${s.flag ? '<i class="stp__flag"></i>' : ''}
           </div>
+          <span class="stp__n num" aria-hidden="true">${i + 1}</span>
           <article class="stp__card" data-reveal>
             <p class="label stp__k"><span>Étape ${i + 1}</span> / ${s.k}</p>
             <h3 class="stp__t">${s.t}</h3>
@@ -267,8 +267,8 @@ const elig = () => `
       ${tag('Pour qui')}
       <h2 class="h2" data-split>Qui peut<br>en profiter ?</h2>
       <p class="lead mute" data-reveal>Pour profiter de l’avance immédiate du crédit d’impôt, vous devez remplir ces ${conditions.length} conditions</p>
-      <div class="elig__photo" data-reveal="wipe">
-        <div class="media"><figure class="cut">${drift(img('etirement', { alt: 'Un senior souriant étire son bras avant sa séance', sizes: '(max-width: 900px) 100vw, 38vw', pos: '50% 30%' }), '0.08')}</figure></div>
+      <div class="elig__photo" data-reveal="zoom">
+        <figure class="cut">${drift(img('etirement', { alt: 'Un senior souriant étire son bras avant sa séance', sizes: '(max-width: 900px) 1px, 38vw', pos: '50% 30%' }), '0.08')}</figure>
       </div>
     </div>
     <div class="chk" data-chk data-reveal>
@@ -308,9 +308,9 @@ const space = () => `
       ${tag('L’inscription')}
       <h2 class="h2" data-split>Senior Move<br>s’occupe de tout</h2>
       <ol class="join">
-        <li data-reveal><span class="num" aria-hidden="true">1</span><p><b>Senior Move vous inscrit</b>Via une interface sécurisée de l’Urssaf</p></li>
-        <li data-reveal style="--i:1"><span class="num" aria-hidden="true">2</span><p><b>L’Urssaf vérifie</b>En lien avec l’administration fiscale, qu’un numéro fiscal unique est bien associé à votre état civil et que vous avez déjà effectué une déclaration de revenus</p></li>
-        <li data-reveal style="--i:2"><span class="num" aria-hidden="true">3</span><p><b>Vous activez votre compte</b>Vous recevez un mail de l’Urssaf qui vous invite à activer votre compte personnel</p></li>
+        <li data-reveal><span class="join__i" aria-hidden="true">${ico('lock', 26)}</span><p><b>Senior Move vous inscrit</b>Via une interface sécurisée de l’Urssaf</p></li>
+        <li data-reveal style="--i:1"><span class="join__i" aria-hidden="true">${icon('check', 26)}</span><p><b>L’Urssaf vérifie</b>En lien avec l’administration fiscale, qu’un numéro fiscal unique est bien associé à votre état civil et que vous avez déjà effectué une déclaration de revenus</p></li>
+        <li data-reveal style="--i:2"><span class="join__i" aria-hidden="true">${icon('mail', 26)}</span><p><b>Vous activez votre compte</b>Vous recevez un mail de l’Urssaf qui vous invite à activer votre compte personnel</p></li>
       </ol>
       <div class="space__act" data-reveal>
         <a class="btn btn--light" href="${URSSAF}" target="_blank" rel="noopener"><span class="btn__label">Mon espace particulier Urssaf</span><span class="btn__dot">${ico('ext', 20)}</span></a>
@@ -325,7 +325,7 @@ const space = () => `
             <h3 class="phone__t">Votre espace personnel vous permet de</h3>
           </div>
           <ul class="phone__list">
-            <li><span class="phone__i phone__i--on">${icon('check', 24)}<i class="phone__ping" data-loop></i></span><p>Valider les demandes de paiement envoyées par Senior Move</p></li>
+            <li><span class="phone__i phone__i--on">${icon('check', 24)}<i class="phone__ping"></i></span><p>Valider les demandes de paiement envoyées par Senior Move</p></li>
             <li><span class="phone__i">${ico('list')}</span><p>Suivre l’historique de vos paiements auprès de tous vos prestataires</p></li>
             <li><span class="phone__i">${ico('doc')}</span><p>Accéder à un récapitulatif annuel de vos dépenses</p></li>
             <li><span class="phone__i">${ico('gauge')}</span><p>Suivre en temps réel l’utilisation de votre crédit d’impôt</p></li>
@@ -336,37 +336,27 @@ const space = () => `
   </div>
 </section>`;
 
+const wins = [
+  'Des démarches simplifiées pour profiter de votre crédit d’impôt',
+  'Des prix attractifs dès votre première séance',
+  'Le paiement de vos séances en quelques clics',
+];
+
 const perks = () => `
 <section class="perks sec" id="avantages">
-  <div class="wrap">
-    <div class="shead">
-      <div>
-        ${tag('Les avantages')}
-        <h2 class="h2" data-split>Les avantages de<br>l’avance immédiate</h2>
-      </div>
-      <p class="lead mute" data-reveal>Profitez du coaching sportif Senior Move à domicile tout en réduisant vos impôts</p>
+  <div class="wrap perks__in">
+    <div class="perks__photo" data-reveal>
+      <figure class="cut-a">${drift(img('pause', { alt: 'Un senior se désaltère après sa séance', sizes: '(max-width: 900px) 100vw, 44vw', pos: '70% 40%' }), '0.07')}</figure>
     </div>
-    <ul class="bibs">
-      <li class="bibs__pic" data-reveal="wipe">
-        <div class="media"><figure class="cut-a">${drift(img('pause', { alt: 'Un senior se désaltère après sa séance', sizes: '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw', pos: '70% 40%' }), '0.06')}</figure></div>
-      </li>
-      ${[
-        'Des démarches simplifiées pour profiter de votre crédit d’impôt',
-        'Des prix attractifs dès votre première séance',
-        'Le paiement de vos séances en quelques clics',
-      ]
-        .map(
-          (t, i) => `
-      <li class="bibs__it" data-reveal style="--i:${i + 1}">
-        <div class="bib" data-tilt>
-          <p class="bib__top">${mark()}<span class="label">Avantage</span></p>
-          <p class="bib__n num" aria-hidden="true">${i + 1}</p>
-          <p class="bib__t">${t}</p>
-        </div>
-      </li>`,
-        )
-        .join('')}
-    </ul>
+    <div class="perks__body">
+      ${tag('Les avantages')}
+      <h2 class="h2" data-split>Les avantages de<br>l’avance immédiate</h2>
+      <p class="lead mute" data-reveal>Profitez du coaching sportif Senior Move à domicile tout en réduisant vos impôts</p>
+      ${pulse('perks__pulse')}
+      <ul class="wins" data-reveal>
+        ${wins.map((t, i) => `<li style="--k:${i}"><span class="wins__i" aria-hidden="true">${icon('check', 26)}</span><p>${t}</p></li>`).join('')}
+      </ul>
+    </div>
   </div>
 </section>`;
 

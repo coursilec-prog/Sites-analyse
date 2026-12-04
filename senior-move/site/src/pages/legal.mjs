@@ -12,20 +12,29 @@ const www = 'www.seniormove.fr'; // Correction : le site actuel cite « www.seni
 const address = '6 Chemin du Pont à l’Oie, 49150 Baugé-en-Anjou';
 const n2 = (i) => String(i + 1).padStart(2, '0');
 
-/** Gabarit commun aux pages juridiques : sommaire collant et articles numérotés */
-const legalBody = ({ intro = '', sections, also }) => `
-<div class="lg wrap">
+/** Gabarit commun aux pages juridiques : sommaire collant (replié sur téléphone) et articles numérotés */
+const legalBody = ({ intro = '', sections, also, unit = 'rubriques' }) => {
+  const items = (attr) => sections.map((s, i) => `<li><a href="#${s.id}" ${attr}><span class="num" aria-hidden="true">${n2(i)}</span>${s.t}</a></li>`).join('');
+  const more = also.map((a) => `<li><a class="link" href="${a.href}">${a.label} ${icon('arrow', 18)}</a></li>`).join('');
+  return `
+<div class="lg wrap" data-spy>
   <nav class="lg__toc" aria-label="Sommaire">
     <p class="label">Sommaire</p>
     <ol>
-      ${sections.map((s, i) => `<li><a href="#${s.id}"><span class="num" aria-hidden="true">${n2(i)}</span>${s.t}</a></li>`).join('')}
+      ${items('data-spy-a')}
     </ol>
     <p class="label lg__also-l">Voir aussi</p>
     <ul class="lg__also">
-      ${also.map((a) => `<li><a class="link" href="${a.href}">${a.label} ${icon('arrow', 18)}</a></li>`).join('')}
+      ${more}
     </ul>
   </nav>
   <div class="lg__body">
+    <details class="lg__fold" data-fold>
+      <summary><span class="label">Sommaire</span><span class="lg__fold-c">${sections.length} ${unit}</span>${icon('plus', 22)}</summary>
+      <ol>
+        ${items('')}
+      </ol>
+    </details>
     ${intro ? `<div class="lg__intro prose">${intro}</div>` : ''}
     ${sections
       .map(
@@ -36,9 +45,16 @@ const legalBody = ({ intro = '', sections, also }) => `
     </section>`,
       )
       .join('')}
-    <p class="lg__help">Une question sur ces informations ? <a class="link" href="/contact">Écrire à Senior Move ${icon('arrow', 18)}</a></p>
+    <footer class="lg__end">
+      <p class="lg__help">Une question sur ces informations ? <a class="link" href="/contact">Écrire à Senior Move ${icon('arrow', 18)}</a></p>
+      <ul class="lg__more" aria-label="Voir aussi">
+        ${more}
+        <li><a class="link lg__up" href="#contenu">Haut de page ${icon('arrow', 18)}</a></li>
+      </ul>
+    </footer>
   </div>
 </div>`;
+};
 
 const dl = (rows) => `<dl class="lg__dl">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 
@@ -112,19 +128,21 @@ const mentions = () =>
 /* ------------------------------------------------------------------ */
 
 // Correction : montants alignés sur ceux de la page d'accueil (offers, site.mjs)
+// Chaque cellule sépare le montant de sa précision : sur téléphone, le montant passe en grand
 const priceRows = () => {
   const [unit, ...packs] = offers;
+  const cell = (v, s = '') => `<span class="lg__v">${v}</span>${s ? ` <span class="lg__x">${s}</span>` : ''}`;
   const rows = [
-    ['Séance découverte', 'Offerte', 'Offerte'],
-    ['Séance à l’unité', `${unit.full} €`, `${unit.price} € avec l’AI*`],
-    ...packs.map((o) => [`Pack ${o.title.replace('Pack ', '')} (${o.sessions})`, `${o.packFull} € (${o.full} €/séance)`, `${o.pack} € avec l’AI*`]),
+    ['Séance découverte', cell('Offerte'), cell('Offerte')],
+    ['Séance à l’unité', cell(`${unit.full} €`), cell(`${unit.price} €`, 'avec l’AI*')],
+    ...packs.map((o) => [`Pack ${o.title.replace('Pack ', '')} (${o.sessions})`, cell(`${o.packFull} €`, `(${o.full} €/séance)`), cell(`${o.pack} €`, 'avec l’AI*')]),
   ];
   return `
 <div class="lg__prices">
   <table>
     <thead><tr><th scope="col">Offre</th><th scope="col">Tarif</th><th scope="col">Avec l’avance immédiate</th></tr></thead>
     <tbody>
-      ${rows.map((r) => `<tr><th scope="row">${r[0]}</th><td data-l="Tarif">${r[1]}</td><td data-l="Avec l’avance immédiate"><b>${r[2]}</b></td></tr>`).join('')}
+      ${rows.map((r) => `<tr><th scope="row">${r[0]}</th><td data-l="Tarif">${r[1]}</td><td class="lg__ai" data-l="Avec l’avance immédiate">${r[2]}</td></tr>`).join('')}
     </tbody>
   </table>
 </div>`;
@@ -132,6 +150,7 @@ const priceRows = () => {
 
 const cgv = () =>
   legalBody({
+    unit: 'articles',
     also: [
       { href: '/mentions-legales', label: 'Mentions légales' },
       { href: '/avance-immediate', label: 'Comprendre l’avance immédiate' },
@@ -209,15 +228,22 @@ const cgv = () =>
 /* Crédits                                                            */
 /* ------------------------------------------------------------------ */
 
-const creditCard = (c, i) => `
-<li class="cr__c" data-reveal style="--i:${i % 4}">
-  <div class="cr__img">${images[c.image] ? img(c.image, { alt: '', sizes: '(max-width: 620px) 50vw, 320px', pos: ['sante', 'coach'].includes(c.image) ? '50% 18%' : '' }) : ''}</div>
-  <div class="cr__b">
-    <h3 class="cr__t">${esc(c.titre)}</h3>
-    <p class="cr__by">${esc(c.auteur)} / ${esc(c.source)}</p>
-    <p class="cr__lic">${esc(c.licence)}</p>
-    <a class="cr__go" href="${esc(c.url)}" target="_blank" rel="noopener"><span>Voir la source<span class="sr"> de la photo ${i + 1}, ${esc(c.titre)} (nouvel onglet)</span></span>${icon('up', 18)}</a>
-  </div>
+// Planche contact : les photos sont regroupées par auteur, source et licence, numérotées dans l'ordre du fichier
+const groups = [];
+credits.forEach((c, i) => {
+  const k = `${c.auteur}|${c.source}|${c.licence}`;
+  let g = groups.find((x) => x.k === k);
+  if (!g) groups.push((g = { k, auteur: c.auteur, source: c.source, licence: c.licence, items: [] }));
+  g.items.push({ ...c, n: i + 1 });
+});
+
+const frame = (c, i) => `
+<li data-reveal style="--i:${i % 5}">
+  <a class="cs__f" href="${esc(c.url)}" target="_blank" rel="noopener">
+    <span class="cs__img">${images[c.image] ? img(c.image, { alt: '', sizes: '(max-width: 620px) 46vw, 240px', pos: ['sante', 'coach'].includes(c.image) ? '50% 16%' : '' }) : ''}</span>
+    <span class="cs__cap"><b class="num" aria-hidden="true">${String(c.n).padStart(2, '0')}</b><span class="cs__t">${esc(c.titre)}</span>${icon('up', 18)}</span>
+    <span class="sr">Photo ${c.n}, voir la source (nouvel onglet)</span>
+  </a>
 </li>`;
 
 const creditsBody = () => `
@@ -227,19 +253,33 @@ const creditsBody = () => `
       <h2 class="lg__h"><span class="num" aria-hidden="true">01</span>Photos</h2>
       <p class="cr__n"><b class="num">${credits.length}</b> photos, toutes créditées</p>
     </div>
-    <ul class="cr__grid">
-      ${credits.map(creditCard).join('')}
-    </ul>
+    <div class="cs">
+      ${groups
+        .map(
+          (g) => `
+      <div class="cs__g">
+        <div class="cs__gh">
+          <h3 class="cs__src">${esc(g.auteur)} / ${esc(g.source)}</h3>
+          <p class="cs__lic">${esc(g.licence)}</p>
+          <p class="cs__cnt"><b class="num">${g.items.length}</b> ${g.items.length > 1 ? 'photos' : 'photo'}</p>
+        </div>
+        <ol class="cs__grid">
+          ${g.items.map(frame).join('')}
+        </ol>
+      </div>`,
+        )
+        .join('')}
+    </div>
   </section>
 
   <section class="cr__s" id="polices">
     <h2 class="lg__h"><span class="num" aria-hidden="true">02</span>Polices</h2>
     <ul class="cr__fonts">
-      <li data-reveal>
+      <li>
         <p class="cr__aa cr__aa--switzer" aria-hidden="true">Aa</p>
         <div><h3 class="cr__t">Switzer</h3><p class="cr__by">Par Indian Type Foundry, distribuée par Fontshare</p><p class="cr__lic">Titres et textes</p></div>
       </li>
-      <li data-reveal style="--i:1">
+      <li>
         <p class="cr__aa cr__aa--barlow" aria-hidden="true">50</p>
         <div><h3 class="cr__t">Barlow Condensed</h3><p class="cr__by">Par Jeremy Tribby, sous licence SIL Open Font License</p><p class="cr__lic">Chiffres et étiquettes</p></div>
       </li>
@@ -258,7 +298,14 @@ const creditsBody = () => `
     </div>
   </section>
 
-  <p class="lg__help">Voir aussi <a class="link" href="/mentions-legales">Mentions légales ${icon('arrow', 18)}</a></p>
+  <footer class="lg__end">
+    <p class="lg__help">Une question sur ces informations ? <a class="link" href="/contact">Écrire à Senior Move ${icon('arrow', 18)}</a></p>
+    <ul class="lg__more" aria-label="Voir aussi">
+      <li><a class="link" href="/mentions-legales">Mentions légales ${icon('arrow', 18)}</a></li>
+      <li><a class="link" href="/cgv">Conditions générales de vente ${icon('arrow', 18)}</a></li>
+      <li><a class="link lg__up" href="#contenu">Haut de page ${icon('arrow', 18)}</a></li>
+    </ul>
+  </footer>
 </div>`;
 
 /* ------------------------------------------------------------------ */
@@ -267,13 +314,13 @@ const creditsBody = () => `
 
 const notFound = () => `
 <section class="nf">
-  <div class="nf__card">
+  <div class="nf__card" data-tilt>
     <div class="nf__lanes" aria-hidden="true"><i><b>1</b></i><i><b>2</b></i><i><b>3</b></i><i><b>4</b></i><i><b>5</b></i></div>
     <p class="nf__ghost" aria-hidden="true">404</p>
-    <div class="nf__run" aria-hidden="true">${mark('nf__mark')}</div>
+    <div class="nf__run" aria-hidden="true" data-loop>${mark('nf__mark')}</div>
     <div class="nf__in wrap">
       ${tag('Erreur 404')}
-      <h1 class="nf__t h1">Faux départ</h1>
+      <h1 class="nf__t h1" data-split>Faux départ</h1>
       <p class="nf__lead">Cette page est sortie de la piste : elle n’existe pas ou elle a changé d’adresse<br>On reprend ensemble sur la ligne de départ</p>
       <div class="nf__act">
         ${btn('Retour à l’accueil', '/', { variant: 'light' })}
@@ -296,6 +343,7 @@ export const pages = () => [
     title: 'Mentions légales, Senior Move',
     description: 'Mentions légales du site Senior Move, coaching sportif à domicile pour les seniors à Dieppe et Rouen',
     css: ['legal'],
+    js: ['legal'],
     body: [pageHead({ kicker: 'Informations', title: 'Mentions légales', lead: `Éditeur, hébergeur, propriété intellectuelle, données personnelles et cookies du site ${www}` }), mentions()].join('\n'),
   },
   {
@@ -305,6 +353,7 @@ export const pages = () => [
     title: 'Conditions générales de vente, Senior Move',
     description: 'Conditions générales de vente des séances de coaching sportif à domicile Senior Move',
     css: ['legal'],
+    js: ['legal'],
     body: [pageHead({ kicker: 'Informations', title: 'Conditions générales de vente', lead: 'Services, offres et tarifs, commande, paiement, annulation et report des séances Senior Move' }), cgv()].join('\n'),
   },
   {
