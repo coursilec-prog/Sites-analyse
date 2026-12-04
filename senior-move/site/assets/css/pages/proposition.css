@@ -96,3 +96,73 @@
   .nxt__lane { grid-template-columns: 56px minmax(0, 1fr); }
   .nxt__p { grid-column: 2; }
 }
+
+/* ==========================================================================
+   Mouvement (moteur commun, voir DESIGN.md partie 6)
+   ========================================================================== */
+
+/* Onglets : la pastille glisse */
+.ba__tabs { position: relative; isolation: isolate; }
+.ba__tabs::before { content: ''; position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 7px); border-radius: var(--r-pill); background: var(--green); transition: transform .55s var(--ease-out); }
+.ba__tabs[data-on='mobile']::before { transform: translateX(calc(100% + 4px)); }
+.ba__tabs button { flex: 1; }
+.ba__tabs button[aria-selected='true'] { background: none; }
+.ba__grid:not([hidden]) .ba__f { animation: ba-in .7s var(--ease-out) both; }
+.ba__grid:not([hidden]) .ba__f--apres { animation-delay: .09s; }
+@keyframes ba-in { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(.985); } }
+.ba__dev { transition: transform .6s var(--ease-out), box-shadow .6s; }
+.fine .ba__f--apres:hover .ba__dev { transform: translate3d(0, -6px, 0); }
+
+/* Tableau d'affichage : l'ancien chiffre se barre, le nouveau monte */
+.board__pulse { color: var(--track-2); margin-bottom: clamp(10px, 1.6vw, 22px); opacity: .9; }
+.board__a, .board__b { overflow: hidden; padding-block: .08em; }
+.board__a { text-decoration: none; }
+.board__a > span, .board__b > span { display: inline-block; position: relative; }
+.board__a > span::after { content: ''; position: absolute; left: -4%; right: -4%; top: 52%; height: 2px; background: var(--track); transform: scaleX(1); transform-origin: 0 50%; }
+.js .board__r .board__a > span::after { transform: scaleX(0); transition: transform .6s var(--ease-out) calc(.35s + var(--i, 0) * 80ms); }
+.js .board__r .board__b > span { transform: translate3d(0, 112%, 0); transition: transform .9s var(--ease-out) calc(.5s + var(--i, 0) * 80ms); }
+.js .board__r.is-in .board__a > span::after { transform: scaleX(1); }
+.js .board__r.is-in .board__b > span { transform: none; }
+.board__r { position: relative; }
+.board__r::after { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--track-2); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.1s var(--ease-out) calc(var(--i, 0) * 80ms); }
+.board__r.is-in::after { transform: scaleX(1); opacity: .5; }
+
+/* Ce qui change : cartes */
+.chg__c { transition: border-color .3s, box-shadow .5s; will-change: transform; }
+.fine .chg__c:hover { border-color: var(--green); box-shadow: 0 26px 50px -30px rgba(38, 55, 38, .55); }
+.chg__n { transition: transform .5s var(--ease-out); transform-origin: 0 100%; }
+.fine .chg__c:hover .chg__n { transform: scale(1.18); }
+.chg__link .i { transition: transform .35s var(--ease-out); }
+.chg__link:hover .i { transform: translate(3px, -3px); }
+
+/* À valider : cases que l'on coche */
+.val__count { display: flex; align-items: center; gap: 16px; line-height: 1.3; color: var(--mute); }
+.val__count .num { font-size: clamp(3.2rem, 5vw, 4.6rem); line-height: 1; color: #ad411d; min-width: 1ch; }
+.val__box { position: relative; flex: none; width: 44px; height: 44px; margin-top: -2px; border: 2px solid var(--ink); border-radius: 12px; display: grid; place-items: center; transition: background .3s, border-color .3s, transform .35s var(--ease-out); }
+.val__box::after { content: ''; position: absolute; inset: -6px; }
+.val__box svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .45s var(--ease-out); }
+.val__box:hover { border-color: var(--green-2); background: rgba(38, 55, 38, .08); }
+.val__box:active { transform: scale(.92); }
+.val__box[aria-pressed='true'] { background: var(--green); border-color: var(--green); }
+.val__box[aria-pressed='true'] svg { stroke-dashoffset: 0; }
+.val__i > div { transition: opacity .4s; }
+.val__i.is-done > div { opacity: .62; }
+.val__i.is-done .h3 { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #ad411d; }
+
+/* La suite : le symbole court jusqu'au damier */
+.nxt__run { position: relative; height: 48px; margin-bottom: 6px; overflow: hidden; }
+.nxt__dot { position: absolute; left: 0; bottom: 4px; width: 100%; transform: translate3d(calc(var(--p, 0) * (100% - 108px)), 0, 0); color: var(--track-2); pointer-events: none; }
+.nxt__dot .mark { display: block; width: 58px; height: auto; }
+.nxt__flag { position: absolute; right: 0; bottom: 0; width: 42px; height: 42px; border-radius: 4px; background: repeating-conic-gradient(#fff 0 25%, transparent 0 50%) 0 0 / 14px 14px; opacity: calc(.25 + var(--p, 0) * .75); }
+.nxt__lane { position: relative; padding-inline: clamp(12px, 2vw, 28px); }
+.nxt__lane::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 100%; background: rgba(255, 255, 255, .05); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.2s var(--ease-out) calc(.15s + var(--i, 0) * 120ms); pointer-events: none; }
+.nxt__lane.is-in::before { transform: scaleX(1); }
+.nxt__lane > * { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ba__grid:not([hidden]) .ba__f { animation: none; }
+  .js .board__r .board__b > span { transform: none; }
+  .js .board__r .board__a > span::after { transform: scaleX(1); }
+  .nxt__dot { transform: translate3d(calc(100% - 108px), 0, 0); }
+  .nxt__flag { opacity: 1; }
+}

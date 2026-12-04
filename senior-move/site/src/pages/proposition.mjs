@@ -3,7 +3,7 @@
 // Les chiffres « après » viennent de src/data/mesures.json (node tools/measure.cjs, même méthode)
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { pageHead, tag, btn, icon, esc } from '../lib.mjs';
+import { pageHead, tag, btn, icon, esc, mark, pulse } from '../lib.mjs';
 
 const read = (rel) => {
   const f = fileURLToPath(new URL(rel, import.meta.url));
@@ -74,7 +74,7 @@ const frame = (kind, when, name, alt) => `
   <figcaption class="ba__cap"><span class="label">${when === 'avant' ? 'Avant' : 'Après'}</span><span>${when === 'avant' ? 'Votre site aujourd’hui' : 'La maquette'}</span></figcaption>
   <div class="ba__dev ba__dev--${kind}">
     <div class="ba__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="ba__win" tabindex="0" data-ba-win aria-label="${esc(alt)}, faites défiler"><img src="/assets/img/prop/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async"></div>
+    <div class="ba__win" tabindex="0" data-ba-win${when === 'apres' ? ' data-ba-lead' : ''} aria-label="${esc(alt)}, faites défiler"><img src="/assets/img/prop/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async"></div>
   </div>
 </figure>`;
 
@@ -84,7 +84,7 @@ const compare = () => `
     <div class="shead">
       <div>
         ${tag('Avant, après')}
-        <h2 class="h2" data-reveal>Le même coach, un tout autre site</h2>
+        <h2 class="h2" data-split>Le même coach, un tout autre site</h2>
       </div>
       <p class="lead mute" data-reveal>Faites défiler dans un cadre, l’autre suit<br>Même contenu, mêmes prix, même logo</p>
     </div>
@@ -92,6 +92,7 @@ const compare = () => `
       <button type="button" role="tab" id="ba-t-bureau" aria-selected="true" aria-controls="ba-bureau" data-ba-tab="bureau">Ordinateur</button>
       <button type="button" role="tab" id="ba-t-mobile" aria-selected="false" aria-controls="ba-mobile" data-ba-tab="mobile" tabindex="-1">Téléphone</button>
     </div>
+    <div class="ba__views" data-reveal>
     <div class="ba__grid" id="ba-bureau" role="tabpanel" aria-labelledby="ba-t-bureau" data-ba-view="bureau">
       ${frame('bureau', 'avant', 'avant-bureau', 'Capture de l’accueil actuel sur ordinateur')}
       ${frame('bureau', 'apres', 'apres-bureau', 'Capture du nouvel accueil sur ordinateur')}
@@ -99,6 +100,7 @@ const compare = () => `
     <div class="ba__grid ba__grid--mobile" id="ba-mobile" role="tabpanel" aria-labelledby="ba-t-mobile" data-ba-view="mobile" hidden>
       ${frame('mobile', 'avant', 'avant-mobile', 'Capture de l’accueil actuel sur téléphone')}
       ${frame('mobile', 'apres', 'apres-mobile', 'Capture du nouvel accueil sur téléphone')}
+    </div>
     </div>
   </div>
 </section>`;
@@ -109,17 +111,18 @@ const board = () => `
     <div class="shead">
       <div>
         ${tag('Le tableau d’affichage')}
-        <h2 class="h2" data-reveal>Ce que disent les mesures</h2>
+        <h2 class="h2" data-split>Ce que disent les mesures</h2>
       </div>
       <p class="lead" data-reveal>Votre site a été mesuré page par page le 3 décembre 2026<br>La maquette a été mesurée de la même façon</p>
     </div>
+    ${pulse('board__pulse')}
     <div class="board__t" role="table" aria-label="Mesures avant et après">
       <div class="board__h" role="row"><span role="columnheader">Mesure</span><span role="columnheader">Avant</span><span role="columnheader">Après</span></div>
       ${score.map(([l, a, b, note], i) => `
       <div class="board__r" role="row" data-reveal style="--i:${i % 4}">
         <p class="board__l" role="cell"><strong>${esc(l)}</strong><span>${esc(note)}</span></p>
-        <p class="board__a num" role="cell">${esc(a)}</p>
-        <p class="board__b num" role="cell">${esc(b)}</p>
+        <p class="board__a num" role="cell"><span>${esc(a)}</span></p>
+        <p class="board__b num" role="cell"><span>${esc(b)}</span></p>
       </div>`).join('')}
     </div>
   </div>
@@ -131,13 +134,13 @@ const what = () => `
     <div class="shead">
       <div>
         ${tag('Ce qui change')}
-        <h2 class="h2" data-reveal>Plus envie, moins IA</h2>
+        <h2 class="h2" data-split>Plus envie, moins IA</h2>
       </div>
       <p class="lead mute" data-reveal>Vos deux demandes, prises au mot</p>
     </div>
     <ol class="chg__grid">
       ${changes.map(([t, p], i) => `
-      <li class="chg__c" data-reveal style="--i:${i % 3}">
+      <li class="chg__c" data-reveal data-tilt style="--i:${i % 3}">
         <span class="chg__n num" aria-hidden="true">0${i + 1}</span>
         <h3 class="h3">${esc(t)}</h3>
         <p class="chg__p">${lines(p)}</p>
@@ -157,13 +160,14 @@ const validate = () => `
   <div class="wrap val__grid">
     <div class="val__head">
       ${tag('À valider ensemble')}
-      <h2 class="h2" data-reveal>Sept points où vous seul avez la réponse</h2>
+      <h2 class="h2" data-split>Sept points où vous seul avez la réponse</h2>
       <p class="lead mute" data-reveal>Rien n’a été inventé dans la maquette<br>Ce qui manque est listé ici</p>
+      <p class="val__count" data-reveal aria-live="polite"><span class="num" data-val-n>0</span><span>sur ${todo.length} points réglés<br>Cochez au fil de notre échange</span></p>
     </div>
     <ul class="val__list">
       ${todo.map(([t, p], i) => `
       <li class="val__i" data-reveal style="--i:${i % 4}">
-        <span class="val__box" aria-hidden="true"></span>
+        <button class="val__box" type="button" aria-pressed="false" aria-label="${esc(t)} : marquer comme réglé" data-val><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
         <div><h3 class="h3">${esc(t)}</h3><p class="val__p">${lines(p)}</p></div>
       </li>`).join('')}
     </ul>
@@ -176,9 +180,10 @@ const next = () => `
     <div class="shead">
       <div>
         ${tag('La suite')}
-        <h2 class="h2" data-reveal>Trois foulées jusqu’à la ligne d’arrivée</h2>
+        <h2 class="h2" data-split>Trois foulées jusqu’à la ligne d’arrivée</h2>
       </div>
     </div>
+    <div class="nxt__run" data-scrub data-scrub-start="0.9" data-scrub-end="0.3" aria-hidden="true"><span class="nxt__dot">${mark()}</span><i class="nxt__flag"></i></div>
     <ol class="nxt__lanes">
       ${steps.map(([t, p], i) => `
       <li class="nxt__lane" data-reveal="left" style="--i:${i}">
