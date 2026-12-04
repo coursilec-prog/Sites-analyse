@@ -20,6 +20,7 @@ PHOTOS = {
 }
 WIDTHS = [640, 1100, 1920]
 meta = {}
+made = set()
 for name, (pid, crop) in PHOTOS.items():
     src = os.path.join(x2, f'{pid}-x2.jpg')
     if not os.path.exists(src):
@@ -32,6 +33,7 @@ for name, (pid, crop) in PHOTOS.items():
     for wd in sorted(set(min(w_, im.width) for w_ in WIDTHS)):
         r = im if wd >= im.width else im.resize((wd, round(im.height * wd / im.width)), Image.LANCZOS)
         r.save(os.path.join(out, f'{name}-{r.width}.webp'), 'WEBP', quality=80, method=6)
+        made.add(f'{name}-{r.width}.webp')
         meta[name]['widths'].append(r.width)
 
 # portrait du coach (photo du client)
@@ -40,6 +42,7 @@ meta['coach'] = {'w': im.width, 'h': im.height, 'widths': []}
 for wd in [520, 900]:
     r = im.resize((wd, round(im.height * wd / im.width)), Image.LANCZOS)
     r.save(os.path.join(out, f'coach-{wd}.webp'), 'WEBP', quality=82, method=6)
+    made.add(f'coach-{wd}.webp')
     meta['coach']['widths'].append(wd)
 
 # logos officiels fournis par le client
@@ -49,7 +52,14 @@ for src, name, wd in [('sap.webp', 'sap', 360), ('urssaf.webp', 'urssaf', 520), 
     if im.width > wd:
         im = im.resize((wd, round(im.height * wd / im.width)), Image.LANCZOS)
     im.save(os.path.join(out, f'{name}.webp'), 'WEBP', quality=86, method=6)
+    made.add(f'{name}.webp')
     meta[name] = {'w': im.width, 'h': im.height, 'widths': [im.width]}
+
+# on retire les anciennes déclinaisons qui ne sont plus produites (le sous dossier prop/ n'est pas concerné)
+for f in os.listdir(out):
+    if f.endswith('.webp') and f not in made:
+        os.remove(os.path.join(out, f))
+        print('retiré', f)
 
 json.dump(meta, open(os.path.join(os.path.dirname(__file__), '..', 'src', 'data', 'images.json'), 'w'), indent=1)
 print(json.dumps({k: v['widths'] for k, v in meta.items()}))

@@ -40,7 +40,7 @@ Classes : `.h1` `.h2` `.h3` `.lead` `.label` `.num` `.tag` `.mute`. Corps à 18 
 | `--ink` / `--mute` | `#141c17` / `#55615a` | textes sur clair |
 | `--mute-d` | `#b9c6bb` | texte secondaire sur vert |
 | `--track` / `--track-2` | `#ea6338` / `#f5894f` | orange « piste d'athlétisme », aplats et pastilles (texte `--night` dessus) |
-| `#bd4925` | | orange foncé pour le **texte** sur fond clair et pour les aplats portant du texte blanc |
+| `#ad411d` | | orange foncé pour le **texte** sur fond clair et pour les aplats portant du texte blanc |
 
 Contraste AA obligatoire. Blanc sur `--track` interdit pour du petit texte.
 
