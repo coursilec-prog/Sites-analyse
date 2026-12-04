@@ -1,61 +1,50 @@
-/* Avance immédiate : simulateur, parcours en 5 étapes, liste à cocher */
+/* Avance immédiate : simulateur, parcours en 5 étapes, liste à cocher, questions
+   Tout le mouvement lié au défilement passe par le moteur commun (window.SM) : aucun écouteur de défilement ici */
 (() => {
   const d = document;
   const $ = (s, c = d) => c.querySelector(s);
   const $$ = (s, c = d) => [...c.querySelectorAll(s)];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const seen = (el, fn, margin = '0px 0px -12% 0px') => {
-    if (!('IntersectionObserver' in window)) return fn();
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); }
-    }, { rootMargin: margin, threshold: 0.01 });
-    io.observe(el);
-  };
+  const SM = window.SM || {};
+  const calm = SM.calm !== undefined ? SM.calm : matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Simulateur ---------- */
+  /* ---------- Simulateur : tambours de chiffres, anneau et moitiés qui se fendent ---------- */
   const sim = $('[data-sim]');
   if (sim) {
     const SIZE = 3;
+    const board = $('.sb', sim);
     const rolls = {};
-    /* Un tambour de 0 à 9 par chiffre, façon tableau d'affichage */
+    /* Un tambour par chiffre : une case vide puis 0 à 9. Seule la variable --d change, le CSS fait rouler */
     $$('[data-roll]', sim).forEach((el) => {
       el.textContent = '';
-      const cells = [];
+      const strips = [];
       for (let i = 0; i < SIZE; i++) {
         const cell = d.createElement('span');
-        cell.className = 'dg is-off';
+        cell.className = 'dg';
         const strip = d.createElement('span');
         strip.className = 'dg__s';
-        strip.style.setProperty('--k', SIZE - 1 - i);
-        for (let n = 0; n < 10; n++) { const b = d.createElement('i'); b.textContent = n; strip.append(b); }
+        strip.style.setProperty('--k', i);
+        for (let n = -1; n < 10; n++) { const b = d.createElement('i'); b.textContent = n < 0 ? '' : n; strip.append(b); }
         cell.append(strip);
         el.append(cell);
-        cells.push(cell);
+        strips.push(strip);
       }
-      cells[SIZE - 1].classList.remove('is-off');
-      rolls[el.dataset.roll] = { el, cells };
+      el.classList.add('is-built');
+      rolls[el.dataset.roll] = { amt: el.closest('.amt'), strips };
     });
     const roll = (key, value) => {
       const r = rolls[key];
       if (!r) return;
-      const txt = String(value).padStart(SIZE, ' ');
-      r.cells.forEach((cell, i) => {
-        const ch = txt[i];
-        cell.classList.toggle('is-off', ch === ' ');
-        cell.dataset.d = ch.trim();
-        cell.firstChild.style.transform = `translateY(-${(ch === ' ' ? 0 : Number(ch)) * 10}%)`;
-      });
-      r.el.dataset.value = value;
-    };
-
-    const ring = $('.sb__ring', sim);
-    const split = () => {
-      ring.classList.remove('is-go');
-      void ring.offsetWidth;
-      ring.classList.add('is-go');
+      const s = String(value);
+      r.amt.style.setProperty('--n', s.length);
+      r.strips.forEach((strip, i) => strip.style.setProperty('--d', i < s.length ? Number(s[i]) + 1 : 0));
     };
     const txt = (sel, v) => { const n = $(sel, sim); if (n && n.textContent !== v) n.textContent = v; };
-    const show = (input, announce) => {
+    const hit = () => {
+      board.classList.remove('is-hit');
+      void board.offsetWidth;
+      board.classList.add('is-hit');
+    };
+    const show = (input, live) => {
       const o = input.dataset;
       roll('total', o.total); roll('urssaf', o.urssaf); roll('you', o.you);
       $$('[data-sim-sr]', sim).forEach((n) => { n.textContent = `${o[n.dataset.simSr]} €`; });
@@ -63,33 +52,47 @@
       txt('[data-sim-sessions]', o.sessions);
       txt('[data-sim-line]', o.line);
       sim.dataset.offer = input.value;
-      if (announce) { txt('[data-sim-say]', o.say); split(); }
+      if (live) {
+        board.style.setProperty('--w0', '0s');
+        txt('[data-sim-say]', o.say);
+        if (!calm) hit();
+      }
     };
     const inputs = $$('input[name="offre"]', sim);
     inputs.forEach((i) => i.addEventListener('change', () => i.checked && show(i, true)));
-    const start = () => { show(inputs.find((i) => i.checked) || inputs[0], false); split(); };
-    /* Les chiffres partent de zéro quand le tableau entre dans l'écran */
-    if (calm) start(); else seen($('.sb', sim), () => setTimeout(start, 250));
+    /* À l'entrée dans l'écran, les chiffres attendent que le tableau se soit fendu */
+    board.style.setProperty('--w0', '.5s');
+    show(inputs.find((i) => i.checked) || inputs[0], false);
   }
 
-  /* ---------- Parcours : chaque étape s'allume au passage de la balle ---------- */
+  /* ---------- Parcours : chaque étape s'allume au passage du coureur ----------
+     La position vient de --p, écrite et lissée par le moteur (data-scrub) : on ne lit aucune mise en page par image */
   const lap = $('[data-lap]');
   if (lap) {
     const steps = $$('.stp', lap);
-    const at = Number(lap.dataset.scrubStart || 0.6);
-    let wait = false;
-    const mark = () => {
-      wait = false;
-      const line = innerHeight * at;
-      steps.forEach((s) => {
-        const r = $('.stp__n', s).getBoundingClientRect();
-        s.classList.toggle('is-done', calm || r.top + r.height * 0.5 <= line);
+    const light = (p) => steps.forEach((s, i) => s.classList.toggle('is-done', p >= marks[i]));
+    let marks = steps.map(() => 2);
+    if (calm || !SM.onFrame) steps.forEach((s) => s.classList.add('is-done'));
+    else {
+      const measure = () => {
+        const box = lap.getBoundingClientRect();
+        const h = Math.max(1, box.height - 16);
+        marks = steps.map((s) => {
+          const n = $('.stp__n', s).getBoundingClientRect();
+          return (n.top + n.height / 2 - box.top) / h - 0.012;
+        });
+        last = -1;
+        SM.wake();
+      };
+      let last = -1;
+      SM.onFrame(() => {
+        const p = parseFloat(lap.style.getPropertyValue('--p')) || 0;
+        if (p === last) return;
+        last = p;
+        light(p);
       });
-    };
-    const ask = () => { if (!wait) { wait = true; requestAnimationFrame(mark); } };
-    addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', ask);
-    mark();
+      if ('ResizeObserver' in window) new ResizeObserver(measure).observe(lap); else measure();
+    }
   }
 
   /* ---------- Conditions : la liste à cocher ---------- */
@@ -101,7 +104,7 @@
     const done = $('[data-chk-done]', box);
     const sync = () => {
       const k = inputs.filter((i) => i.checked).length;
-      n.textContent = k;
+      n.style.setProperty('--d', k);
       bars.forEach((b, i) => b.classList.toggle('is-on', i < k));
       const full = k === inputs.length;
       box.classList.toggle('is-full', full);
@@ -111,4 +114,32 @@
     inputs.forEach((i) => i.addEventListener('change', sync));
     sync();
   });
+
+  /* ---------- Questions : la réponse s'ouvre, tout ce qui suit glisse à sa place (transform seulement) ---------- */
+  const list = $('[data-qa]');
+  if (list && !calm && 'animate' in Element.prototype) {
+    const sec = list.closest('section');
+    const movers = (det) => {
+      const out = [];
+      for (let el = det.nextElementSibling; el; el = el.nextElementSibling) out.push(el);
+      for (let el = sec.nextElementSibling; el; el = el.nextElementSibling) out.push(el);
+      const foot = $('footer.foot');
+      if (foot) out.push(foot);
+      return out;
+    };
+    list.addEventListener('click', (e) => {
+      const sum = e.target.closest('summary');
+      if (!sum || e.target.closest('a')) return;
+      const det = sum.parentElement;
+      e.preventDefault();
+      const els = movers(det);
+      const before = els.map((el) => el.getBoundingClientRect().top);
+      det.open = !det.open;
+      els.forEach((el, i) => {
+        const dy = before[i] - el.getBoundingClientRect().top;
+        if (Math.abs(dy) < 1) return;
+        el.animate([{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+      });
+    });
+  }
 })();

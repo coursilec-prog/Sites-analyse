@@ -16,6 +16,9 @@ const ICO = {
 const ico = (name, size = 24) =>
   `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[name]}</svg>`;
 
+/* Image avec parallaxe du moteur commun (dans un cadre à overflow: hidden) */
+const drift = (html, k) => html.replace('<img', `<img data-parallax="${k}"`);
+
 /* Montants du simulateur : uniquement les tarifs de site.mjs */
 const rows = offers.map((o) => {
   const total = o.packFull ?? o.full;
@@ -34,82 +37,48 @@ const rows = offers.map((o) => {
 const ex = rows.find((r) => r.id === 'progression');
 const say = (r) => `${r.title}, ${r.sessions} : ${r.kind.toLowerCase()} ${r.total} €, l’Urssaf règle ${r.urssaf} €, vous réglez ${r.you} €`;
 
-/* Anneau partagé en deux : la moitié de l'Urssaf à gauche, la vôtre à droite */
-const ring = (cls = '') => `
-<svg class="halo ${cls}" viewBox="0 0 120 120" aria-hidden="true">
+/* Anneau partagé en deux : la moitié de l'Urssaf à gauche, la vôtre à droite
+   Chaque demi arc tourne derrière un cache : on n'anime que transform */
+const ring = () => `
+<svg class="halo" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <clipPath id="halo-l"><rect x="-10" y="-10" width="69.2" height="140"/></clipPath>
+    <clipPath id="halo-r"><rect x="60.8" y="-10" width="69.2" height="140"/></clipPath>
+  </defs>
   <circle class="halo__bg" cx="60" cy="60" r="50"/>
-  <circle class="halo__u" cx="60" cy="60" r="50" pathLength="100" transform="matrix(-1 0 0 1 120 0) rotate(-90 60 60)"/>
-  <circle class="halo__y" cx="60" cy="60" r="50" pathLength="100" transform="rotate(-90 60 60)"/>
+  <g clip-path="url(#halo-l)"><path class="halo__u" d="M60 10A50 50 0 0 0 60 110"/></g>
+  <g clip-path="url(#halo-r)"><path class="halo__y" d="M60 10A50 50 0 0 1 60 110"/></g>
 </svg>`;
 
 const hero = () => `
 <section class="phead phead--img avh">
   <div class="phead__card avh__card">
-    <div class="phead__media avh__media">${img('geste', { alt: 'Le coach guide le geste d’un senior pendant un exercice pour les épaules', sizes: '100vw', lazy: false, pos: '66% 22%' })}</div>
+    <div class="phead__media avh__media">${drift(img('geste', { alt: 'Le coach guide le geste d’un senior pendant un exercice pour les épaules', sizes: '100vw', lazy: false, pos: '66% 22%' }), '0.07')}</div>
     <div class="phead__in wrap avh__in">
       <div class="avh__copy">
-        ${tag('L’avance immédiate du crédit d’impôt')}
-        <h1 class="phead__t avh__t"><span>Le coaching</span> <span>sportif</span> <span class="avh__half">à moitié prix</span></h1>
-        <p class="phead__lead">Senior Move est agréé Services à la personne<br>L’Urssaf règle directement la moitié de chaque séance à domicile</p>
+        ${tag('L’avance immédiate du crédit d’impôt', 'avh__tag')}
+        <h1 class="phead__t avh__t" data-split>Le coaching sportif<br><span class="avh__half">à moitié prix</span></h1>
+        <p class="phead__lead avh__lead"><span class="avh__sap">Senior Move est agréé Services à la personne<br></span>L’Urssaf règle directement la moitié de chaque séance à domicile</p>
         <div class="avh__cta">
           ${btn('Calculer mon tarif', '#simulateur', { variant: 'light', ic: 'arrow' })}
           <a class="avh__more" href="#etapes">Voir les 5 étapes ${icon('arrow', 20)}</a>
         </div>
       </div>
       <aside class="tkt" aria-label="Exemple avec le ${ex.title}">
-        <div class="tkt__h">
-          <p><span class="label">Exemple</span><b>${ex.title}</b></p>
-          ${ring('halo--sm')}
-        </div>
-        <dl>
-          <div class="tkt__r"><dt>${ex.kind}, ${ex.sessions}</dt><dd>${ex.total} €</dd></div>
-          <div class="tkt__r"><dt>Réglé par l’Urssaf</dt><dd>${ex.urssaf} €</dd></div>
-          <div class="tkt__r tkt__r--you"><dt>Vous réglez</dt><dd>${ex.you} €</dd></div>
+        <p class="tkt__h"><span class="label">Exemple</span><b>${ex.title}</b></p>
+        <dl class="tkt__dl">
+          <div class="tkt__full"><dt>${ex.kind}, ${ex.sessions}</dt><dd>${ex.total} €</dd></div>
+          <div class="tkt__half tkt__half--u"><dt>L’Urssaf règle</dt><dd>${ex.urssaf} €</dd></div>
+          <div class="tkt__half tkt__half--y"><dt>Vous réglez</dt><dd>${ex.you} €</dd></div>
         </dl>
       </aside>
     </div>
   </div>
 </section>`;
 
-const why = () => `
-<section class="why sec" id="principe">
-  <div class="wrap">
-    <div class="shead">
-      <div>
-        ${tag('Le principe')}
-        <h2 class="h2" data-reveal>L’Urssaf règle une moitié<br>Vous réglez l’autre</h2>
-      </div>
-      <p class="lead mute" data-reveal>Grâce au dispositif Avance immédiate, mis en place par l’Urssaf et la Direction générale des Finances publiques, vous profitez tout de suite de votre avantage fiscal : 50 % de réduction sur le montant de vos séances de coaching</p>
-    </div>
-    <div class="split" data-reveal>
-      <div class="split__h split__h--a">
-        <p class="split__v num"><span class="sr">50 %</span><span aria-hidden="true"><b data-count="50">50</b><small>%</small></span></p>
-        <div><p class="split__k">Réglés par l’Urssaf</p><p class="split__t">L’Urssaf prend directement en charge cette moitié</p></div>
-      </div>
-      <div class="split__h split__h--b">
-        <p class="split__v num"><span class="sr">50 %</span><span aria-hidden="true"><b data-count="50">50</b><small>%</small></span></p>
-        <div><p class="split__k">Réglés par vous</p><p class="split__t">Senior Move applique automatiquement la réduction sur vos factures</p></div>
-      </div>
-      <p class="split__seam" aria-hidden="true">Moitié / Moitié</p>
-    </div>
-    <ul class="trust">
-      <li data-reveal>
-        <span class="trust__logo">${img('sap', { alt: 'Logo Services à la personne' })}</span>
-        <p><b>Agréé Services à la personne</b><span>Numéro ${site.sap}</span></p>
-      </li>
-      <li data-reveal style="--i:1">
-        <span class="trust__logo">${img('urssaf', { alt: 'Logo de l’Urssaf' })}</span>
-        <p><b>Un dispositif de l’Urssaf</b><span>Elle règle directement la moitié de vos séances</span></p>
-      </li>
-      <li data-reveal style="--i:2">
-        <span class="trust__logo">${img('impots', { alt: 'Logo de la Direction générale des Finances publiques' })}</span>
-        <p><b>Et des Finances publiques</b><span>C’est votre crédit d’impôt de 50 %, sans attendre</span></p>
-      </li>
-    </ul>
-  </div>
-</section>`;
-
-const digits = (key, value) => `<span class="roll" data-roll="${key}">${value}</span>`;
+/* Montant en tambours de chiffres : le texte reste lisible sans JS */
+const amt = (key, value) =>
+  `<span class="sr" data-sim-sr="${key}">${value} €</span><span class="amt" aria-hidden="true"><span class="roll" data-roll="${key}">${value}</span><span class="amt__e"><small>€</small></span></span>`;
 
 const sim = () => `
 <section class="sim" id="simulateur">
@@ -118,12 +87,13 @@ const sim = () => `
       <div class="shead sim__head">
         <div>
           ${tag('Le simulateur')}
-          <h2 class="h2" data-reveal>Faites le calcul</h2>
+          <h2 class="h2" data-split>L’Urssaf règle une moitié<br>Vous réglez l’autre</h2>
         </div>
         <p class="lead mute" data-reveal>Choisissez une offre et regardez ce qui reste vraiment à votre charge</p>
       </div>
       <fieldset class="pick" data-reveal>
         <legend class="sr">Choisissez une offre</legend>
+        <span class="pick__thumb" aria-hidden="true"></span>
         ${rows
           .map(
             (r) => `
@@ -137,20 +107,20 @@ const sim = () => `
       <div class="sb" data-reveal>
         <div class="sb__part sb__part--u">
           <p class="sb__k">L’Urssaf règle</p>
-          <p class="sb__v num"><span class="sr" data-sim-sr="urssaf">${ex.urssaf} €</span><span aria-hidden="true">${digits('urssaf', ex.urssaf)}<small>€</small></span></p>
+          <p class="sb__v num">${amt('urssaf', ex.urssaf)}</p>
           <p class="sb__d">La moitié, prise en charge directement</p>
         </div>
         <div class="sb__ring">
           ${ring()}
           <p class="sb__c">
             <span class="sb__ck" data-sim-kind>${ex.kind}</span>
-            <span class="sb__cv num"><span class="sr" data-sim-sr="total">${ex.total} €</span><span aria-hidden="true">${digits('total', ex.total)}<small>€</small></span></span>
+            <span class="sb__cv num">${amt('total', ex.total)}</span>
             <span class="sb__cs" data-sim-sessions>${ex.sessions}</span>
           </p>
         </div>
         <div class="sb__part sb__part--y">
           <p class="sb__k">Vous réglez</p>
-          <p class="sb__v num"><span class="sr" data-sim-sr="you">${ex.you} €</span><span aria-hidden="true">${digits('you', ex.you)}<small>€</small></span></p>
+          <p class="sb__v num">${amt('you', ex.you)}</p>
           <p class="sb__d" data-sim-line>${ex.line}</p>
         </div>
       </div>
@@ -164,6 +134,34 @@ const sim = () => `
         ${btn('Réserver ma séance offerte', '/seance-decouverte', { variant: 'track' })}
       </div>
     </div>
+  </div>
+</section>`;
+
+/* Le principe, en une phrase, et les trois organismes qui le garantissent */
+const seals = [
+  { img: 'sap', alt: 'Logo Services à la personne', k: 'Agréé Services à la personne', t: `Numéro ${site.sap}` },
+  { img: 'urssaf', alt: 'Logo de l’Urssaf', k: 'Un dispositif de l’Urssaf', t: 'Elle règle directement la moitié de vos séances' },
+  { img: 'impots', alt: 'Logo de la Direction générale des Finances publiques', k: 'Et des Finances publiques', t: 'C’est votre crédit d’impôt de 50 %, sans attendre' },
+];
+
+const seal = () => `
+<section class="seal" id="principe">
+  <div class="wrap seal__in">
+    <div class="seal__say">
+      <p class="seal__big num" data-reveal><span class="sr">50 %</span><span aria-hidden="true"><b data-count="50" data-dur="1100">50</b><small>%</small></span></p>
+      <p class="lead seal__p" data-reveal>Grâce au dispositif Avance immédiate, mis en place par l’Urssaf et la Direction générale des Finances publiques, vous profitez tout de suite de votre avantage fiscal : 50 % de réduction sur le montant de vos séances de coaching</p>
+    </div>
+    <ul class="seal__list">
+      ${seals
+        .map(
+          (s, i) => `
+      <li class="stamp" data-reveal style="--i:${i * 2}">
+        <span class="stamp__logo">${img(s.img, { alt: s.alt })}</span>
+        <p><b>${s.k}</b><span>${s.t}</span></p>
+      </li>`,
+        )
+        .join('')}
+    </ul>
   </div>
 </section>`;
 
@@ -207,8 +205,9 @@ const chrono = () => `
   <svg viewBox="0 0 120 134" aria-hidden="true">
     <path class="chrono__top" d="M50 4h20M60 4v12M96 26l8-8"/>
     <circle class="chrono__bg" cx="60" cy="74" r="50"/>
-    <circle class="chrono__p" cx="60" cy="74" r="50" pathLength="100" transform="rotate(-90 60 74)"/>
-    <path class="chrono__hand" d="M60 74V36"/>
+    <circle class="chrono__on" cx="60" cy="74" r="50"/>
+    <path class="chrono__tick" d="M60 30v7M104 74h-7M60 118v-7M16 74h7"/>
+    <path class="chrono__hand" d="M60 74V40"/>
     <circle class="chrono__pin" cx="60" cy="74" r="5"/>
   </svg>
   <p class="chrono__v num">48<small>h</small></p>
@@ -220,7 +219,7 @@ const run = () => `
     <div class="shead">
       <div>
         ${tag('Le parcours')}
-        <h2 class="h2" data-reveal>5 étapes, du départ<br>à l’arrivée</h2>
+        <h2 class="h2" data-split>5 étapes, du départ<br>à l’arrivée</h2>
       </div>
       <p class="lead mute" data-reveal>Une fois votre compte activé, le paiement de vos séances se fait en quelques clics</p>
     </div>
@@ -229,8 +228,8 @@ const run = () => `
         <i class="lap__fill"></i>
         <i class="lap__dash"></i>
         <i class="lap__end"></i>
-        <span class="lap__ball">${mark()}</span>
       </div>
+      <div class="lap__run" aria-hidden="true"><span class="lap__ball">${mark()}</span></div>
       <ol class="lap__list">
         ${laps
           .map(
@@ -238,7 +237,7 @@ const run = () => `
         <li class="stp${s.chrono ? ' stp--chrono' : ''}">
           <span class="stp__n num" aria-hidden="true">${i + 1}</span>
           <div class="stp__side" aria-hidden="true">
-            ${s.chrono ? chrono() : `<p class="stp__w">${s.word}</p>`}
+            ${s.chrono ? chrono() : `<p class="stp__w" data-w="${s.word}">${s.word}</p>`}
             ${s.flag ? '<i class="stp__flag"></i>' : ''}
           </div>
           <article class="stp__card" data-reveal>
@@ -266,16 +265,16 @@ const elig = () => `
   <div class="wrap elig__in">
     <div class="elig__head">
       ${tag('Pour qui')}
-      <h2 class="h2" data-reveal>Qui peut<br>en profiter ?</h2>
+      <h2 class="h2" data-split>Qui peut<br>en profiter ?</h2>
       <p class="lead mute" data-reveal>Pour profiter de l’avance immédiate du crédit d’impôt, vous devez remplir ces ${conditions.length} conditions</p>
-      <div class="elig__photo" data-reveal="zoom">
-        <figure class="cut">${img('etirement', { alt: 'Un senior souriant étire son bras avant sa séance', sizes: '(max-width: 900px) 100vw, 38vw', pos: '50% 30%' })}</figure>
+      <div class="elig__photo" data-reveal="wipe">
+        <div class="media"><figure class="cut">${drift(img('etirement', { alt: 'Un senior souriant étire son bras avant sa séance', sizes: '(max-width: 900px) 100vw, 38vw', pos: '50% 30%' }), '0.08')}</figure></div>
       </div>
     </div>
     <div class="chk" data-chk data-reveal>
       <div class="chk__top">
         <p class="label">Faites le point, cochez chaque ligne</p>
-        <p class="chk__n num" aria-hidden="true"><b data-chk-n>0</b><span>/</span>${conditions.length}</p>
+        <p class="chk__n num" aria-hidden="true"><span class="chk__d"><span class="chk__ds" data-chk-n>${conditions.map((_, i) => `<i>${i}</i>`).join('')}<i>${conditions.length}</i></span></span><span class="chk__sl">/</span>${conditions.length}</p>
       </div>
       <div class="chk__bar" aria-hidden="true">${conditions.map(() => '<i></i>').join('')}</div>
       <ul class="chk__list">
@@ -293,6 +292,7 @@ const elig = () => `
       <div class="chk__out" role="status" aria-live="polite">
         <p class="chk__wait" data-chk-wait>Si vous êtes éligible et que vous acceptez ce service, Senior Move vous inscrit</p>
         <div class="chk__done" data-chk-done hidden>
+          <i class="chk__flag" aria-hidden="true"></i>
           <p><b>Les ${conditions.length} conditions sont réunies</b><span>Si vous acceptez ce service, Senior Move vous inscrit</span></p>
           ${btn('Réserver ma séance offerte', '/seance-decouverte', { variant: 'dark', cls: 'btn--sm' })}
         </div>
@@ -306,7 +306,7 @@ const space = () => `
   <div class="wrap space__in">
     <div class="space__body">
       ${tag('L’inscription')}
-      <h2 class="h2" data-reveal>Senior Move<br>s’occupe de tout</h2>
+      <h2 class="h2" data-split>Senior Move<br>s’occupe de tout</h2>
       <ol class="join">
         <li data-reveal><span class="num" aria-hidden="true">1</span><p><b>Senior Move vous inscrit</b>Via une interface sécurisée de l’Urssaf</p></li>
         <li data-reveal style="--i:1"><span class="num" aria-hidden="true">2</span><p><b>L’Urssaf vérifie</b>En lien avec l’administration fiscale, qu’un numéro fiscal unique est bien associé à votre état civil et que vous avez déjà effectué une déclaration de revenus</p></li>
@@ -317,18 +317,20 @@ const space = () => `
         <p class="space__note">${ico('lock', 20)}Le site de l’Urssaf s’ouvre dans un nouvel onglet</p>
       </div>
     </div>
-    <div class="phone" data-reveal="zoom">
-      <div class="phone__scr">
-        <div class="phone__top">
-          <span class="phone__logo">${img('urssaf', { alt: 'Urssaf' })}</span>
-          <h3 class="phone__t">Votre espace personnel vous permet de</h3>
+    <div class="space__phone" data-parallax="0.06">
+      <div class="phone" data-reveal="zoom">
+        <div class="phone__scr">
+          <div class="phone__top">
+            <span class="phone__logo">${img('urssaf', { alt: 'Urssaf' })}</span>
+            <h3 class="phone__t">Votre espace personnel vous permet de</h3>
+          </div>
+          <ul class="phone__list">
+            <li><span class="phone__i phone__i--on">${icon('check', 24)}<i class="phone__ping" data-loop></i></span><p>Valider les demandes de paiement envoyées par Senior Move</p></li>
+            <li><span class="phone__i">${ico('list')}</span><p>Suivre l’historique de vos paiements auprès de tous vos prestataires</p></li>
+            <li><span class="phone__i">${ico('doc')}</span><p>Accéder à un récapitulatif annuel de vos dépenses</p></li>
+            <li><span class="phone__i">${ico('gauge')}</span><p>Suivre en temps réel l’utilisation de votre crédit d’impôt</p></li>
+          </ul>
         </div>
-        <ul class="phone__list">
-          <li><span class="phone__i phone__i--on">${icon('check', 24)}</span><p>Valider les demandes de paiement envoyées par Senior Move</p></li>
-          <li><span class="phone__i">${ico('list')}</span><p>Suivre l’historique de vos paiements auprès de tous vos prestataires</p></li>
-          <li><span class="phone__i">${ico('doc')}</span><p>Accéder à un récapitulatif annuel de vos dépenses</p></li>
-          <li><span class="phone__i">${ico('gauge')}</span><p>Suivre en temps réel l’utilisation de votre crédit d’impôt</p></li>
-        </ul>
       </div>
     </div>
   </div>
@@ -340,13 +342,13 @@ const perks = () => `
     <div class="shead">
       <div>
         ${tag('Les avantages')}
-        <h2 class="h2" data-reveal>Les avantages de<br>l’avance immédiate</h2>
+        <h2 class="h2" data-split>Les avantages de<br>l’avance immédiate</h2>
       </div>
       <p class="lead mute" data-reveal>Profitez du coaching sportif Senior Move à domicile tout en réduisant vos impôts</p>
     </div>
     <ul class="bibs">
-      <li class="bibs__pic" data-reveal="zoom">
-        <figure class="cut-a">${img('pause', { alt: 'Un senior se désaltère après sa séance', sizes: '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw', pos: '70% 40%' })}</figure>
+      <li class="bibs__pic" data-reveal="wipe">
+        <div class="media"><figure class="cut-a">${drift(img('pause', { alt: 'Un senior se désaltère après sa séance', sizes: '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw', pos: '70% 40%' }), '0.06')}</figure></div>
       </li>
       ${[
         'Des démarches simplifiées pour profiter de votre crédit d’impôt',
@@ -355,10 +357,12 @@ const perks = () => `
       ]
         .map(
           (t, i) => `
-      <li class="bib" data-reveal style="--i:${i + 1}">
-        <p class="bib__top">${mark()}<span class="label">Avantage</span></p>
-        <p class="bib__n num" aria-hidden="true">${i + 1}</p>
-        <p class="bib__t">${t}</p>
+      <li class="bibs__it" data-reveal style="--i:${i + 1}">
+        <div class="bib" data-tilt>
+          <p class="bib__top">${mark()}<span class="label">Avantage</span></p>
+          <p class="bib__n num" aria-hidden="true">${i + 1}</p>
+          <p class="bib__t">${t}</p>
+        </div>
       </li>`,
         )
         .join('')}
@@ -402,14 +406,14 @@ const qa = () => `
   <div class="wrap qa__in">
     <div class="qa__head">
       ${tag('Questions fréquentes')}
-      <h2 class="h2" data-reveal>Vos questions,<br>nos réponses</h2>
+      <h2 class="h2" data-split>Vos questions,<br>nos réponses</h2>
       <p class="lead mute" data-reveal>En cas de question, contactez nous</p>
       <div class="qa__act" data-reveal>
         ${btn('Posez nous vos questions', '/contact')}
         <a class="qa__tel" href="${site.phoneHref}">${icon('phone', 22)}<span>${site.phone}</span></a>
       </div>
     </div>
-    <div class="qa__list" data-reveal>${faq(questions)}</div>
+    <div class="qa__list" data-reveal data-qa>${faq(questions).replace('<details>', '<details open>')}</div>
   </div>
 </section>`;
 
@@ -421,6 +425,6 @@ export const pages = () => [
       'Senior Move est agréé Services à la personne : grâce à l’avance immédiate du crédit d’impôt, l’Urssaf règle directement la moitié de vos séances de coaching sportif à domicile',
     css: ['avance'],
     js: ['avance'],
-    body: [hero(), why(), sim(), run(), elig(), space(), perks(), qa(), ctaBand()].join('\n'),
+    body: [hero(), sim(), seal(), run(), elig(), space(), perks(), qa(), ctaBand()].join('\n'),
   },
 ];
