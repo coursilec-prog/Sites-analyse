@@ -52,15 +52,54 @@ Contraste AA obligatoire. Blanc sur `--track` interdit pour du petit texte.
 - `.chip`, `.glass` (verre avec repli opaque), `.tag` (marqueur `//` orange), `.link`, `.marquee`, `.prose`, `.form` (helper `form()`), `.phead` (helper `pageHead()`), `.cta` (helper `ctaBand()`), `.faq` (helper `faq([{ q, a }])`), `.shead` (en tête de section à deux colonnes).
 - En tête flottant en pilule de verre, menu plein écran, raccourcis flottants à gauche (à partir de 1500 px), barre d'action fixe en bas sur téléphone.
 
-## 6. Mouvement : le vocabulaire du sport
+## 6. Mouvement : le vocabulaire du sport, un seul moteur
+
+**Principe** : tout mouvement passe par le moteur de `assets/js/main.js` (une seule boucle `requestAnimationFrame` qui lit, lisse, puis écrit). Aucun script de page n'ajoute son propre écouteur de défilement. On n'anime que `transform`, `opacity` et `clip-path`. Jamais `top`, `left`, `width`, `height`, `margin`, ni de `filter: blur` animé.
+
+### Ce que le moteur fournit (attributs HTML)
+
+| Attribut | Effet |
+|---|---|
+| `data-reveal` (variantes `left`, `zoom`) | apparition douce, décalage avec `style="--i:1"` |
+| `data-split` | titre dont les mots montent un à un derrière un cache (sur `h1`, `h2`, grandes phrases). Remplace `data-reveal` sur les titres. Préserve `<br>` et les `<span>` de couleur |
+| `data-reveal="wipe"` | sur un cadre (`figure`, `div` avec `overflow: hidden`) : son enfant direct `img` se dévoile de bas en haut en se posant |
+| `data-reveal="draw"` | pour un tracé SVG (`pulse()`), sans fondu |
+| `data-parallax="0.12"` | translation lissée proportionnelle au défilement (variable `--py`). Sur une `img` dans un cadre à `overflow: hidden` (l'image est agrandie de 16 %). **Jamais sur un élément qui porte aussi `data-reveal`** |
+| `data-scrub` (+ `data-scrub-start`, `data-scrub-end`) | expose `--p` de 0 à 1, **lissé**, pendant la traversée de l'écran. `data-scrub-raw` pour la valeur brute |
+| `data-count="50"` | compteur de tableau d'affichage |
+| `data-tilt` | carte qui s'incline sous la souris (variables `--mx`, `--my` de −0,5 à 0,5), souris uniquement |
+| `data-loop` | à poser sur tout élément animé en boucle : il est mis en pause hors écran (classe `is-off`) |
+| `data-notch` | contour pointillé à coins coupés |
+
+Automatique partout : couloir de progression lissé, en tête en pilule, menu qui s'ouvre en cercle depuis le bouton, rubrique en cours soulignée, boutons aimantés dont la flèche s'envole, bandeau défilant qui accélère avec le défilement, transitions entre pages (`@view-transition`), préchargement des pages au survol, formulaires guidés (message sous chaque champ, numéro mis en forme, coche).
+
+### Pour les scripts de page : `window.SM`
+
+```js
+const { calm, fine, clamp, lerp, onFrame, track, wake, split } = window.SM;
+onFrame(({ y, v, vh, max }) => { /* appelé à chaque image active ; renvoyer true pour garder la boucle éveillée */ });
+track(el);   // enregistre après coup un élément data-scrub ou data-parallax
+wake();      // relance la boucle après un changement d'état
+```
+
+`calm` vaut vrai si le visiteur a demandé moins d'animations : dans ce cas on affiche l'état final, sans mouvement. `fine` vaut vrai avec une souris.
+
+### Le vocabulaire
 
 - **Le symbole du logo se trace** d'un seul trait (`mark('mark--draw')`).
-- **La piste** : couloirs numérotés, lignes blanches, damier d'arrivée, remplissage lié au défilement (`data-scrub` expose `--p` de 0 à 1).
-- **Le tableau d'affichage** : chiffres Barlow qui comptent (`data-count="50"`).
+- **La piste** : couloirs numérotés, lignes blanches, damier d'arrivée, remplissage lié au défilement, **piste ovale avec un coureur** (`stadium()`).
+- **Le tableau d'affichage** : chiffres Barlow qui comptent, tambours de chiffres.
 - **Le chrono** : anneau à moitié rempli pour l'avance immédiate.
+- **Le battement** : ligne de pouls qui se trace (`pulse()`), en séparateur.
 - **La balle qui rebondit**, le bandeau défilant, la carte avec impulsions sur Dieppe et Rouen.
-- Apparitions : `data-reveal` (variantes `left`, `zoom`), décalage avec `style="--i:1"`. **Ne jamais mettre `clip-path` sur l'élément observé.**
-- Sobre, rapide, jamais gratuit. `prefers-reduced-motion` respecté partout.
+
+### Règles de qualité du mouvement
+
+- Durées : 0,2 à 0,35 s pour un survol, 0,6 à 1,1 s pour une apparition, courbe `--ease-out`. Rien ne dépasse 1,8 s sauf un tracé.
+- Une apparition ne retarde jamais la lecture : le texte principal d'un écran est lisible en moins de 0,6 s.
+- **Ne jamais mettre `clip-path` ni `overflow: hidden` animé sur l'élément observé** (`data-reveal`), seulement sur un enfant.
+- `node tools/fluid.cjs <chemin> <largeur>` : 0 tâche longue, 0 image au dessus de 50 ms, décalage cumulé sous 0,02.
+- `prefers-reduced-motion` respecté partout (le moteur s'en charge pour ses propres effets, chaque page pour les siens).
 
 ## 7. Images
 
@@ -82,13 +121,13 @@ Contraste AA obligatoire. Blanc sur `--track` interdit pour du petit texte.
 site/
 ├── build.mjs            node build.mjs  (SM_OUT=dossier pour une sortie isolée)
 ├── src/site.mjs         données : coordonnées, navigation, coachings, étapes, offres
-├── src/lib.mjs          helpers (img, icon, mark, btn, tag, marquee, form, pageHead, ctaBand) et gabarit
+├── src/lib.mjs          helpers (img, icon, mark, btn, tag, marquee, form, faq, pulse, stadium, pageHead, ctaBand) et gabarit
 ├── src/data/*.json      logo, images, carte, crédits
 ├── src/pages/*.mjs      1 module par rubrique : export const pages = () => [{ path, title, description, body, css, js, theme, legal }]
 ├── assets/css/base.css  système de design (propriétaire unique)
 ├── assets/css/pages/    styles par rubrique
 ├── assets/js/main.js    interactions communes (propriétaire unique)
-└── tools/               serve.mjs, shot.cjs, overflow.cjs, build-assets.py
+└── tools/               serve.mjs, shot.cjs, overflow.cjs, small.cjs, qa.cjs, behave.cjs, fluid.cjs, links.mjs, measure.cjs
 ```
 
 `theme` : `photo` (en tête blanc posé sur une photo, accueil), `paper` (défaut, avec `pageHead()` sombre), `plain` (page sans bandeau sombre).

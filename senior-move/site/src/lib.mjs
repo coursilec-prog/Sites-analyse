@@ -76,18 +76,18 @@ export function form({ id, mode = 'contact', submit = 'Envoyer ma demande', dark
   return `
 <form class="form${dark ? ' form--dark' : ''}" id="${id}" data-form novalidate>
   <div class="form__grid">
-    ${f('nom', 'Nom et prénom', 'text', 'autocomplete="name" required')}
-    ${f('tel', 'Téléphone', 'tel', 'autocomplete="tel" inputmode="tel" required')}
+    ${f('nom', 'Nom et prénom', 'text', 'autocomplete="name" required data-need="Indiquez votre nom"')}
+    ${f('tel', 'Téléphone', 'tel', 'autocomplete="tel" inputmode="tel" required data-need="Indiquez votre numéro pour être rappelé"')}
     ${f('mail', 'Adresse mail', 'email', 'autocomplete="email"')}
     <label class="field"><span class="field__l">Ville</span>
-      <select class="field__i" name="ville" required>
+      <select class="field__i" name="ville" required data-need="Choisissez votre secteur">
         <option value="" selected disabled>Choisir</option>
         <option>Dieppe et ses alentours</option>
         <option>Rouen et ses alentours</option>
         <option>Une autre ville</option>
       </select>
     </label>
-    ${mode === 'etablissement' ? f('structure', 'Nom de votre établissement', 'text', 'autocomplete="organization" required', true) : ''}
+    ${mode === 'etablissement' ? f('structure', 'Nom de votre établissement', 'text', 'autocomplete="organization" required data-need="Indiquez le nom de votre établissement"', true) : ''}
     ${mode === 'contact' ? f('objet', 'Objet de votre message', 'text', '', true) : ''}
     <label class="field field--wide"><span class="field__l">${mode === 'seance' ? 'Vos objectifs, vos disponibilités' : 'Votre message'}</span><textarea class="field__i" name="message" rows="4"></textarea></label>
   </div>
@@ -103,6 +103,14 @@ export function form({ id, mode = 'contact', submit = 'Envoyer ma demande', dark
   </div>
 </form>`;
 }
+
+/** Battement de cœur qui se trace (séparateur) */
+export const pulse = (cls = '') =>
+  `<svg class="pulse ${cls}" viewBox="0 0 600 56" preserveAspectRatio="none" aria-hidden="true" data-reveal="draw"><path pathLength="1" d="M0 30h214l12-14 14 30 18-44 20 58 14-30h34l10-9 10 9h254"/></svg>`;
+
+/** Piste ovale avec un coureur qui fait ses tours (ornement) */
+export const stadium = (cls = '') =>
+  `<svg class="stadium ${cls}" viewBox="0 0 240 140" aria-hidden="true" data-loop><rect class="stadium__l" x="10" y="10" width="220" height="120" rx="60"/><rect class="stadium__l" x="24" y="24" width="192" height="92" rx="46"/><rect class="stadium__l" x="38" y="38" width="164" height="64" rx="32"/><circle class="stadium__r" r="6"/></svg>`;
 
 /** Questions fréquentes : faq([{ q, a }]) où a est du HTML */
 export function faq(items) {
@@ -231,6 +239,7 @@ export function layout({ path, title, description, body, css = [], js = [], them
 <meta property="og:type" content="website">
 <meta property="og:image" content="/assets/img/hero-1100.webp">
 <script>document.documentElement.classList.add('js')</script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -260,7 +269,7 @@ export function pageHead({ kicker, title, lead = '', image = null, alt = '', pos
     ${image ? `<div class="phead__media">${img(image, { alt, sizes: '100vw', lazy: false, pos })}</div>` : ''}
     <div class="phead__in wrap">
       ${tag(kicker)}
-      <h1 class="phead__t">${title}</h1>
+      <h1 class="phead__t" data-split>${title}</h1>
       ${lead ? `<p class="phead__lead">${lead}</p>` : ''}
     </div>
   </div>
@@ -273,7 +282,7 @@ export function ctaBand({ title = 'Votre première séance est offerte', text = 
 <section class="cta">
   <div class="wrap cta__in">
     <div class="cta__lanes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <h2 class="cta__t" data-reveal>${title}</h2>
+    <h2 class="cta__t" data-split>${title}</h2>
     <p class="cta__p" data-reveal>${text}</p>
     <div class="cta__act" data-reveal>
       ${btn('Réserver ma séance découverte', '/seance-decouverte', { variant: 'track' })}
