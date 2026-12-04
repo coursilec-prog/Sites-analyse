@@ -66,7 +66,7 @@ Contraste AA obligatoire. Blanc sur `--track` interdit pour du petit texte.
 
 - Le site actuel n'a que des images générées par IA (sauf le portrait d'Alexandre). **On ne les reprend pas** : c'est précisément ce qui « fait IA ».
 - On utilise de vraies photos sous licence CC0 (une série cohérente coach + senior, et des séances collectives), listées dans `site/src/data/credits.json`. Helper `img(nom, { alt, sizes, pos })`.
-- Photos disponibles : `hero` `duo` `kine` `sante` `forme` `poids` `bilan` `geste` `pause` `etirement` `final` `pompes` `appui` `groupe-1` à `groupe-4` `plage` `blog` `coach`, logos `sap` `urssaf` `impots`, schéma `synthese-urssaf`.
+- Photos disponibles : `hero` `duo` `sante` `forme` `poids` `bilan` `geste` `pause` `etirement` `final` `pompes` `appui` `groupe-1` à `groupe-4` `plage` `blog` `coach`, logos `sap` `urssaf` `impots`, schéma `synthese-urssaf`.
 - À terme : une vraie séance photo d'Alexandre avec ses clients (point à proposer au client).
 
 ## 8. Qualité exigée

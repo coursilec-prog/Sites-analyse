@@ -71,8 +71,8 @@ export function marquee(words, cls = '') {
 
 /** Formulaire commun (démo : validation et écran de confirmation, sans envoi réel) */
 export function form({ id, mode = 'contact', submit = 'Envoyer ma demande', dark = false }) {
-  const f = (name, label, type = 'text', extra = '') =>
-    `<label class="field"><span class="field__l">${label}</span><input class="field__i" type="${type}" name="${name}" ${extra}></label>`;
+  const f = (name, label, type = 'text', extra = '', wide = false) =>
+    `<label class="field${wide ? ' field--wide' : ''}"><span class="field__l">${label}</span><input class="field__i" type="${type}" name="${name}" ${extra}></label>`;
   return `
 <form class="form${dark ? ' form--dark' : ''}" id="${id}" data-form novalidate>
   <div class="form__grid">
@@ -87,11 +87,11 @@ export function form({ id, mode = 'contact', submit = 'Envoyer ma demande', dark
         <option>Une autre ville</option>
       </select>
     </label>
-    ${mode === 'etablissement' ? f('structure', 'Nom de votre établissement', 'text', 'autocomplete="organization" required') : ''}
-    ${mode === 'contact' ? f('objet', 'Objet de votre message', 'text') : ''}
+    ${mode === 'etablissement' ? f('structure', 'Nom de votre établissement', 'text', 'autocomplete="organization" required', true) : ''}
+    ${mode === 'contact' ? f('objet', 'Objet de votre message', 'text', '', true) : ''}
     <label class="field field--wide"><span class="field__l">${mode === 'seance' ? 'Vos objectifs, vos disponibilités' : 'Votre message'}</span><textarea class="field__i" name="message" rows="4"></textarea></label>
   </div>
-  <p class="form__err" role="alert" hidden>Merci d’indiquer votre nom, votre téléphone et votre ville</p>
+  <p class="form__err" role="alert" hidden>${mode === 'etablissement' ? 'Merci d’indiquer votre nom, votre téléphone, votre ville et le nom de votre établissement' : 'Merci d’indiquer votre nom, votre téléphone et votre ville'}</p>
   <div class="form__foot">
     <button class="btn btn--track" type="submit"><span class="btn__label">${esc(submit)}</span><span class="btn__dot">${icon('up', 20)}</span></button>
     <p class="form__note">Vos coordonnées servent uniquement à vous répondre</p>
