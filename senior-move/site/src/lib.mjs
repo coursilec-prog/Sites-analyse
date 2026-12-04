@@ -138,7 +138,7 @@ const header = (path) => `
       ${nav.map((n) => `<a href="${n.href}"${path === n.href ? ' aria-current="page"' : ''}>${n.label}</a>`).join('')}
     </nav>
     <div class="top__act">
-      <a class="top__tel" href="${site.phoneHref}">${icon('phone', 18)}<span>${site.phone}</span></a>
+      <a class="top__tel" href="${site.phoneHref}" aria-label="Appeler le ${site.phone}">${icon('phone', 18)}<span>${site.phone}</span></a>
       <a class="btn btn--light btn--sm top__cta" href="/seance-decouverte"><span class="btn__label">Séance offerte</span><span class="btn__dot">${icon('up', 18)}</span></a>
       <button class="top__burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu" data-menu-open>${icon('menu', 24)}</button>
     </div>

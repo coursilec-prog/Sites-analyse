@@ -56,6 +56,25 @@ node tools/deploy.mjs <sha complet du commit>   # écrit .cache/deploy.json (ver
 
 Ces deux fichiers sont ensuite envoyés à Vercel. Les anciennes adresses du site Wix (avec accents, articles `/post/…`) sont redirigées en 308.
 
+## Résultats mesurés
+
+Accueil, téléphone simulé, Lighthouse 13.7 (médiane de 3 passes), même méthode pour les deux sites.
+
+| Mesure | Site actuel | Maquette |
+|---|---|---|
+| Performance | 64 sur 100 | 99 sur 100 |
+| Plus grand élément affiché (LCP) | 4,0 s | 1,4 s |
+| Temps avant interactivité | 8,3 s | 2,0 s |
+| Blocage du fil principal (TBT) | 998 ms | 96 ms |
+| Requêtes au chargement | 179 | 22 |
+| Poids au chargement | 1,55 Mo | 0,42 Mo |
+| Titre `h1` sur l'accueil | 0 | 1 |
+| Texte sous 16 px sur téléphone | 97 % | 0 % |
+| Zones cliquables sous 44 px | 17 sur 26 | 0 sur 47 |
+| Liens d'appel sur ordinateur | 0 | 6 |
+
+Contrôles passés avant livraison : 12 pages sur 7 largeurs (360 à 1920 px) sans débordement, sans erreur console, sans image cassée, sans apparition bloquée ; 0 lien interne cassé ; 18 tests de comportement (menu, bascule des tarifs, volets, formulaires, comparateur, page 404) en local et en production. La note SEO Lighthouse de la maquette est volontairement basse (66) : elle est fermée à l'indexation.
+
 ## Avant la mise en ligne réelle
 
 1. Faire arbitrer les tarifs (accueil ou conditions de vente) et les autres contradictions.
