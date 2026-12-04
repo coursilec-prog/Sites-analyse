@@ -109,7 +109,7 @@
 /* ---------- Bénéfices : la grande phrase ---------- */
 .eb__marquee { margin-top: 0; }
 .eb .tag { margin-bottom: clamp(18px, 2.4vw, 32px); }
-.eb__say { font-size: clamp(1.95rem, 4.5vw, 4.2rem); font-weight: 500; line-height: 1.14; letter-spacing: -.035em; color: var(--mute); max-width: 24ch; text-wrap: pretty; }
+.eb__say { font-size: clamp(1.95rem, 4.5vw, 4.2rem); font-weight: 500; line-height: 1.14; letter-spacing: -.035em; color: var(--mute); max-width: 27ch; text-wrap: pretty; }
 .eb__say b { font-weight: 600; color: var(--ink); }
 .eb__pic { display: inline-block; width: 1.75em; height: .84em; margin-inline: .04em; border-radius: var(--r-pill); overflow: hidden; vertical-align: -.09em; background: var(--paper-2); }
 .eb__pic img { width: 100%; height: 100%; object-fit: cover; }
@@ -167,6 +167,7 @@
 }
 @media (max-width: 520px) {
   .ec__stats { grid-template-columns: 1fr 1fr; }
+  .ec__stats li:last-child { grid-column: 1 / -1; }
 }
 
 /* ---------- Demande de devis ---------- */
