@@ -128,7 +128,7 @@
 .cr__aa--barlow { font-family: var(--num); font-weight: 700; color: #ad411d; }
 @media (max-width: 800px) { .cr__fonts { grid-template-columns: 1fr; } }
 
-.cr__logos { display: grid; gap: 22px; }
+.cr__logos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .cr__logos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); max-width: 800px; gap: clamp(10px, 1.5vw, 20px); }
 .cr__logos li { display: grid; place-items: center; height: 132px; padding: 18px 22px; border-radius: var(--r); background: #fff; box-shadow: 0 1px 2px rgba(19, 28, 22, .08); }
 .cr__logos img { width: auto; max-width: 100%; height: auto; max-height: 92px; object-fit: contain; }

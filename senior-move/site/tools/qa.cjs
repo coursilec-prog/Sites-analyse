@@ -24,6 +24,8 @@ const path = require('path');
       page.on('response', (res) => { if (res.status() >= 400 && !(r === '/404' && res.url().endsWith('/404'))) errors.push(res.status() + ' ' + res.url()); });
       await page.goto(base + r, { waitUntil: 'load' });
       await page.waitForTimeout(350);
+      // débordement dès le chargement, avant tout défilement (un élément agrandi avant son apparition peut dépasser)
+      const early = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       const h = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y <= h; y += 600) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(70); }
       await page.waitForTimeout(1300);
@@ -50,6 +52,7 @@ const path = require('path');
       }, mobile);
       const pb = [];
       if (res.overflow > 0) pb.push(`débordement ${res.overflow}px (${res.wide.join(', ')})`);
+      if (early > 0) pb.push(`débordement au chargement ${early}px`);
       if (res.stuck) pb.push(`${res.stuck} apparition(s) bloquée(s)`);
       if (res.h1 !== 1) pb.push(`${res.h1} h1`);
       if (res.broken.length) pb.push(`images cassées ${res.broken.join(' ')}`);

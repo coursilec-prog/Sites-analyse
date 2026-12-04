@@ -70,7 +70,7 @@ const how = () => `
           (s, i) => `
       <li class="ss__step" style="--s:${(i / 3).toFixed(3)}">
         <div class="ss__lane" aria-hidden="true"><span class="ss__fill"></span><b class="num">${s.n}</b></div>
-        <figure class="ss__pic" data-reveal="wipe" style="--i:${i}"><span class="media">${img(stepPics[i].img, { alt: stepPics[i].alt, sizes: '(max-width: 800px) 100vw, 32vw', pos: stepPics[i].pos })}</span></figure>
+        <figure class="ss__pic" data-reveal="zoom" style="--i:${i}"><span class="media">${img(stepPics[i].img, { alt: stepPics[i].alt, sizes: '(max-width: 800px) 100vw, 32vw', pos: stepPics[i].pos })}</span></figure>
         <div class="ss__b">
           <h3 class="ss__t">${s.title}</h3>
           <p class="ss__p">${br(s.text)}</p>

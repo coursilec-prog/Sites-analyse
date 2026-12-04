@@ -164,6 +164,18 @@
     reveals.forEach((el) => io.observe(el));
   } else reveals.forEach(show);
 
+  /* ---------- Photos dévoilées : une image différée se charge avant que son cadre n'arrive à l'écran ---------- */
+  if ('IntersectionObserver' in window) {
+    const lz = new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (!e.isIntersecting) continue;
+        lz.unobserve(e.target);
+        $$('img[loading="lazy"]', e.target).forEach((im) => { im.loading = 'eager'; });
+      }
+    }, { rootMargin: '120% 0px 120% 0px' });
+    $$('[data-reveal="wipe"]').forEach((el) => lz.observe(el));
+  }
+
   /* ---------- Chiffres : la valeur exacte monte derrière un cache ----------
      Jamais de valeur intermédiaire : un prix ou un taux faux ne s'affiche à aucun moment */
   const roll = (el, next) => {

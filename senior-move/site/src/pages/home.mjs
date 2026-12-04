@@ -254,12 +254,12 @@ const places = () => `
       </div>
     </div>
   </div>
-  <div class="org__strip" data-scrub data-scrub-start="1" data-scrub-end="0">
+  <div class="org__strip" data-reveal data-scrub data-scrub-start="1" data-scrub-end="0">
     <div class="org__row">
       ${groups
         .map(
           ([n, alt, pos], i) =>
-            `<figure class="${i % 2 ? 'cut' : 'cut-a'}" data-reveal="wipe" style="--i:${i}"><div class="media">${img(n, { alt, sizes: '(max-width: 900px) 60vw, 32vw', pos })}</div></figure>`,
+            `<figure class="${i % 2 ? 'cut' : 'cut-a'}"><div class="media">${img(n, { alt, sizes: '(max-width: 900px) 60vw, 32vw', pos })}</div></figure>`,
         )
         .join('')}
     </div>
@@ -283,7 +283,7 @@ const about = () => `
     </div>
     <div class="me__side">
       <figure class="me__photo cut-a" data-reveal="wipe">
-        <div class="media">${par(img('coach', { alt: 'Alexandre Steineur, coach sportif Senior Move', sizes: '(max-width: 900px) 100vw, 38vw', pos: '50% 12%' }), '0.08')}</div>
+        <div class="media">${img('coach', { alt: 'Alexandre Steineur, coach sportif Senior Move', sizes: '(max-width: 900px) 100vw, 38vw', pos: '50% 12%' })}</div>
       </figure>
       <ul class="board" data-reveal>
         <li><p class="board__v num"><span data-count="${facts[1].v}">${facts[1].v}</span></p><p class="board__k">Coach sportif diplômé</p></li>
@@ -335,7 +335,7 @@ const blog = () => `
       <a class="link" href="/blog" data-reveal>Tous les conseils ${icon('arrow', 20)}</a>
     </div>
     <a class="post" href="/blog/sport-apres-50-ans">
-      <figure class="post__img cut" data-reveal="wipe"><div class="media">${img('blog', { alt: 'Un senior s’étire contre une rambarde avant sa séance', sizes: '(max-width: 900px) 100vw, 30vw' })}</div></figure>
+      <figure class="post__img cut" data-reveal><div class="media">${img('blog', { alt: 'Un senior s’étire contre une rambarde avant sa séance', sizes: '(max-width: 900px) 100vw, 30vw' })}</div></figure>
       <div class="post__b" data-reveal style="--i:1">
         <p class="label mute">30 décembre 2025 / 3 min de lecture</p>
         <h3 class="post__t">Sport après 50 ans : comment rester en forme sans se blesser</h3>

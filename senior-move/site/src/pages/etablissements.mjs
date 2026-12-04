@@ -84,7 +84,7 @@ const hero = () => `
       </div>
       <div class="eh__pics">
         <figure class="eh__main cut" data-reveal="wipe" style="--i:1">${media('groupe-3', { alt: 'Séance collective : un groupe de seniors étire des bandes élastiques, bras levés', sizes: '(max-width: 900px) 100vw, 46vw', lazy: false, pos: '46% 40%' }, 0.05)}</figure>
-        <div class="eh__small" data-parallax="-0.07"><figure class="cut" data-reveal="wipe" style="--i:3">${media('groupe-1', { alt: 'Deux participantes souriantes avec des haltères légers', sizes: '(max-width: 900px) 44vw, 20vw', lazy: false, pos: '66% 30%' })}</figure></div>
+        <div class="eh__small" data-parallax="-0.07"><figure class="cut" data-reveal="zoom" style="--i:3">${media('groupe-1', { alt: 'Deux participantes souriantes avec des haltères légers', sizes: '(max-width: 900px) 44vw, 20vw', lazy: false, pos: '66% 30%' })}</figure></div>
         ${stamp()}
       </div>
     </div>
@@ -111,7 +111,7 @@ const who = () => `
         .map(
           (k, i) => `
       <li class="ew__row">
-        <span class="ew__pic cut${i % 2 ? '-a' : ''}" data-reveal="wipe" style="--i:${i % 2}">${media(k.img, { alt: k.alt, sizes: '(max-width: 800px) 40vw, 300px', pos: k.pos })}</span>
+        <span class="ew__pic cut${i % 2 ? '-a' : ''}" data-reveal="zoom" style="--i:${i % 2}">${media(k.img, { alt: k.alt, sizes: '(max-width: 800px) 40vw, 300px', pos: k.pos })}</span>
         <div class="ew__b" data-reveal style="--i:${(i % 2) + 1}">
           <span class="ew__n num" aria-hidden="true">0${i + 1}</span>
           <h3 class="ew__t">${k.t}</h3>
@@ -234,7 +234,7 @@ const coach = () => `
 <section class="ec" id="intervenant">
   <div class="wrap">
     <div class="ec__card night">
-      <figure class="ec__photo" data-reveal="wipe">${media('coach', { alt: 'Alexandre Steineur, coach sportif Senior Move', sizes: '(max-width: 900px) 100vw, 36vw', pos: '50% 10%' })}</figure>
+      <figure class="ec__photo" data-reveal="zoom">${media('coach', { alt: 'Alexandre Steineur, coach sportif Senior Move', sizes: '(max-width: 900px) 100vw, 36vw', pos: '50% 10%' })}</figure>
       <div class="ec__body">
         ${tag('Votre intervenant')}
         <h2 class="h2" data-split>Alexandre<br>Steineur</h2>
