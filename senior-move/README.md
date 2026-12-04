@@ -30,6 +30,8 @@ node build.mjs              # construit dist/
 node tools/serve.mjs 4180   # aperçu local
 node tools/links.mjs        # liens internes, ancres et fichiers
 node tools/qa.cjs           # toutes les pages de 360 à 1920 px : débordement, erreurs, apparitions, titres, tailles
+node tools/behave.cjs       # 18 tests de comportement (menu, tarifs, volets, formulaires, comparateur, 404)
+node tools/fluid.cjs <chemins> <largeur>   # fluidité au défilement : images lentes, tâches longues, décalages
 node tools/measure.cjs      # mesures du nouvel accueil, même méthode que l'audit
 ```
 
@@ -41,6 +43,10 @@ Pages : accueil, avance immédiate, établissements, séance découverte, contac
 - Aucun texte sous 16 px, aucune zone cliquable sous 44 px.
 - Aucun contenu inventé : tout vient de `analyse/CONTENT.md`. Ce qui a dû être rédigé (page établissements, descriptions des coachings) est signalé au client dans `/proposition`.
 - `noindex` partout et `robots.txt` fermé tant que la maquette n'a pas remplacé le site.
+
+### Mouvement
+
+Un seul moteur d'animation (`site/assets/js/main.js`) : une boucle qui lit, lisse puis écrit, sans aucune dépendance. Les pages s'y branchent par attributs (`data-split`, `data-reveal`, `data-scrub`, `data-parallax`, `data-tilt`) et par `window.SM`. Le vocabulaire vient du sport : symbole du logo qui court dans un couloir jusqu'au damier, tableau à volets pour les prix, dossard poinçonné à l'envoi d'un formulaire, témoin de relais, pouls qui se trace. Règles tenues : on n'anime que `transform`, `opacity` et `clip-path` ; aucun prix, taux ou numéro faux ne s'affiche pendant une animation ; tout s'efface si le visiteur a demandé moins d'animations. Détail dans `DESIGN.md`, partie 6.
 
 ### Images
 
@@ -62,18 +68,18 @@ Accueil, téléphone simulé, Lighthouse 13.7 (médiane de 3 passes), même mét
 
 | Mesure | Site actuel | Maquette |
 |---|---|---|
-| Performance | 64 sur 100 | 99 sur 100 |
-| Plus grand élément affiché (LCP) | 4,0 s | 1,4 s |
-| Temps avant interactivité | 8,3 s | 2,0 s |
-| Blocage du fil principal (TBT) | 998 ms | 96 ms |
-| Requêtes au chargement | 179 | 22 |
-| Poids au chargement | 1,55 Mo | 0,42 Mo |
+| Performance | 64 sur 100 | 100 sur 100 |
+| Plus grand élément affiché (LCP) | 4,0 s | 1,3 s |
+| Temps avant interactivité | 8,3 s | 1,3 s |
+| Blocage du fil principal (TBT) | 998 ms | 28 ms |
+| Requêtes au chargement | 179 | 21 |
+| Poids au chargement | 1,55 Mo | 0,40 Mo |
 | Titre `h1` sur l'accueil | 0 | 1 |
 | Texte sous 16 px sur téléphone | 97 % | 0 % |
-| Zones cliquables sous 44 px | 17 sur 26 | 0 sur 47 |
+| Zones cliquables sous 44 px | 17 sur 26 | 0 sur 46 |
 | Liens d'appel sur ordinateur | 0 | 6 |
 
-Contrôles passés avant livraison : 12 pages sur 7 largeurs (360 à 1920 px) sans débordement, sans erreur console, sans image cassée, sans apparition bloquée ; 0 lien interne cassé ; 18 tests de comportement (menu, bascule des tarifs, volets, formulaires, comparateur, page 404) en local et en production. La note SEO Lighthouse de la maquette est volontairement basse (66) : elle est fermée à l'indexation.
+Accessibilité Lighthouse : 100 sur 100. Contrôles passés avant livraison : 12 pages sur 7 largeurs (360 à 1920 px) sans débordement (au chargement comme après défilement), sans erreur console, sans image cassée, sans apparition bloquée ; 0 lien interne cassé ; 18 tests de comportement (menu, bascule des tarifs, volets, formulaires, comparateur, page 404) en local et en production ; fluidité au défilement mesurée sur les 12 pages à 1440 et 390 px : aucune tâche longue, aucun décalage de mise en page, des images isolées à 50 ms ou plus sur les pages à grandes photos selon les passages (mesure en rendu logiciel, à confirmer sur de vrais appareils). La note SEO Lighthouse de la maquette est volontairement basse (66) : elle est fermée à l'indexation.
 
 ## Avant la mise en ligne réelle
 
