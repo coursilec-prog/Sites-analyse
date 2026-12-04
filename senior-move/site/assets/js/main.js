@@ -332,6 +332,7 @@
       done.hidden = false;
       form.classList.add('is-sent');
       done.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      done.focus({ preventScroll: true });
     });
     form.addEventListener('focusout', (e) => { if (e.target.matches('.field__i') && e.target.value.trim()) check(e.target); });
     form.addEventListener('input', (e) => {

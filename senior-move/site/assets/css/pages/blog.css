@@ -260,7 +260,14 @@
 }
 
 .fig { margin-block: 2.2em !important; }
-.fig__img { aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper-2); --cut: clamp(24px, 3.4vw, 46px); }
+.fig__img { aspect-ratio: 16 / 9; position: relative; overflow: hidden; background: var(--paper-2); --cut: clamp(24px, 3.4vw, 46px); }
+/* Pans coupés des photos de l'article : deux petits triangles couleur papier, sans masque sur la grande image qui bouge */
+.fig__img.cut, .fig__img.cut-a { clip-path: none; }
+.fig__img::before, .fig__img::after { content: ''; position: absolute; z-index: 2; width: var(--cut); height: var(--cut); background: var(--paper); pointer-events: none; }
+.fig__img.cut::before { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.fig__img.cut::after { right: 0; bottom: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.fig__img.cut-a::before { top: 0; right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.fig__img.cut-a::after { left: 0; bottom: 0; clip-path: polygon(0 0, 100% 100%, 0 100%); }
 .fig figcaption { display: flex; align-items: baseline; gap: .55em; margin-top: 14px; font-family: var(--num); font-weight: 600; font-size: 1.08rem; letter-spacing: .07em; text-transform: uppercase; line-height: 1.3; color: var(--mute); }
 @media (max-width: 700px) { .fig__img { aspect-ratio: 4 / 3; } }
 

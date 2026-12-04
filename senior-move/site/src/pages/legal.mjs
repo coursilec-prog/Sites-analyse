@@ -330,7 +330,7 @@ const notFound = () => `
     <div class="nf__in wrap">
       ${tag('Erreur 404')}
       <h1 class="nf__t h1" data-split>Faux départ</h1>
-      <p class="nf__lead">Cette page est sortie de la piste : elle n’existe pas ou elle a changé d’adresse<br>On reprend ensemble sur la ligne de départ</p>
+      <p class="nf__lead">Cette page est sortie de la piste : elle n’existe pas ou elle a changé d’adresse<br>On reprend ensemble sur la ligne&nbsp;de&nbsp;départ</p>
       <div class="nf__act">
         ${btn('Retour à l’accueil', '/', { variant: 'light' })}
         <a class="nf__tel" href="${site.phoneHref}">${icon('phone', 22)}<span class="num">${site.phone}</span></a>

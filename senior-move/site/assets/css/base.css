@@ -291,6 +291,7 @@ a.chip:hover { background: rgba(255, 255, 255, .3); transform: translateY(-2px);
 .field__i { width: 100%; min-height: 58px; padding: 14px 20px; border-radius: 18px; border: 1.5px solid var(--line); background: #fff; font-size: 1.1rem; transition: border-color .25s, box-shadow .25s; -webkit-appearance: none; appearance: none; }
 select.field__i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23141c17' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 20px center; padding-right: 48px; }
 textarea.field__i { resize: vertical; min-height: 130px; border-radius: 22px; }
+.field { scroll-margin-top: 110px; }
 .field__i:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px rgba(38, 55, 38, .16); }
 .field__i[aria-invalid='true'] { border-color: #b3261e; box-shadow: 0 0 0 4px rgba(179, 38, 30, .14); }
 .form--dark .field__i { background-color: #fff; border-color: transparent; color: var(--ink); }
@@ -303,6 +304,7 @@ textarea.field__i { resize: vertical; min-height: 130px; border-radius: 22px; }
 .form--dark .form__err { color: #ffb4a6; }
 .form__ok { position: absolute; inset: -8px; z-index: 2; border-radius: var(--r-lg); background: var(--paper); color: var(--ink); display: grid; place-content: center; justify-items: center; text-align: center; gap: 12px; padding: 28px; animation: pop .6s var(--ease-out); }
 .form__ok[hidden] { display: none; }
+.form__ok:focus { outline: none; }
 .form__ok .mark { width: 120px; height: auto; color: var(--track); margin-bottom: 8px; }
 .form__ok-t { font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
 .form__ok p:last-child { max-width: 34ch; color: var(--mute); }
@@ -368,6 +370,8 @@ textarea.field__i { resize: vertical; min-height: 130px; border-radius: 22px; }
 
 /* Images : data-reveal="wipe" sur le cadre, l'image se dévoile de bas en haut en se posant */
 .js [data-reveal='wipe'], .js [data-reveal='draw'] { opacity: 1; transform: none; }
+/* le cadre retient l'image agrandie avant son dévoilement : aucun débordement de page, même avant le défilement */
+[data-reveal='wipe'] { overflow: hidden; overflow: clip; }
 .js [data-reveal='wipe'] > :is(img, picture, .media) { clip-path: inset(100% 0 0 0); transform: scale(1.16); transition: clip-path 1.2s var(--ease-out), transform 1.7s var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
 .js [data-reveal='wipe'].is-in > :is(img, picture, .media) { clip-path: inset(0 0 0 0); transform: none; }
 

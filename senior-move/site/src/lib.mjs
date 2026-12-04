@@ -96,10 +96,10 @@ export function form({ id, mode = 'contact', submit = 'Envoyer ma demande', dark
     <button class="btn btn--track" type="submit"><span class="btn__label">${esc(submit)}</span><span class="btn__dot">${icon('up', 20)}</span></button>
     <p class="form__note">Vos coordonnées servent uniquement à vous répondre</p>
   </div>
-  <div class="form__ok" role="status" hidden>
+  <div class="form__ok" role="status" tabindex="-1" hidden>
     ${mark('mark--draw')}
     <p class="form__ok-t">Merci, c’est bien reçu</p>
-    <p>Votre coach vous rappelle rapidement pour échanger et fixer votre premier rendez vous</p>
+    <p>${{ seance: 'Votre coach vous rappelle rapidement pour échanger et fixer votre premier rendez vous', etablissement: 'Votre coach vous rappelle rapidement pour parler de votre établissement et préparer votre devis', contact: 'Votre coach vous répond rapidement' }[mode] || 'Votre coach vous répond rapidement'}</p>
   </div>
 </form>`;
 }
