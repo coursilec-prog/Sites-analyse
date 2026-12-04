@@ -56,15 +56,17 @@
         const t0 = performance.now() + 700;
         const dist = Math.min(520, w.scrollHeight - w.clientHeight);
         const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-        let done = false;
+        let done = false, last = w.scrollTop;
         SM.onFrame(() => {
           if (done) return false;
-          if (touched) { done = true; return false; }
+          // le visiteur a pris la main (ou le cadre a bougé sans nous) : on s'arrête là
+          if (touched || Math.abs(w.scrollTop - last) > 3) { done = true; return false; }
           const t = (performance.now() - t0) / 2600;
           if (t < 0) return true;
-          if (t >= 1) { w.scrollTop = 0; done = true; return false; }
-          w.scrollTop = dist * ease(t < .5 ? t * 2 : (1 - t) * 2);
-          return true;
+          w.scrollTop = t >= 1 ? 0 : dist * ease(t < .5 ? t * 2 : (1 - t) * 2);
+          last = w.scrollTop;
+          if (t >= 1) done = true;
+          return !done;
         });
         SM.wake();
       }, { threshold: 0.45 });

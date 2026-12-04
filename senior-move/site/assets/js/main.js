@@ -21,7 +21,8 @@
   const frames = new Set(); // fonctions de page appelées à chaque image active : fn({ y, v, vh, max })
   const items = []; // éléments pilotés par le défilement
   let y = scrollY, lastY = y, v = 0, vh = innerHeight, max = 1;
-  let laneP = 0, running = false, idle = 0;
+  let laneP = 0, running = false, idle = 0, typing = false;
+  const barAway = new Set(); // formulaires et bandeaux d'appel visibles : la barre mobile s'efface
 
   const measure = () => { vh = innerHeight; max = Math.max(1, root.scrollHeight - vh); };
 
@@ -72,7 +73,7 @@
     if (lane && laneDirty) lane.style.setProperty('--lp', laneP.toFixed(4));
     top && top.classList.toggle('is-stuck', y > 24);
     dock && dock.classList.toggle('is-on', y > vh * 0.55);
-    bar && bar.classList.toggle('is-on', y > vh * 0.6 && y < max - 220);
+    bar && bar.classList.toggle('is-on', y > vh * 0.6 && y < max - 220 && !barAway.size && !typing);
     for (const fn of frames) if (fn({ y, v, vh, max }) === true) moving = true;
     idle = moving ? 0 : idle + 1;
     if (idle < 12) requestAnimationFrame(step); else running = false;
@@ -163,28 +164,32 @@
     reveals.forEach((el) => io.observe(el));
   } else reveals.forEach(show);
 
-  /* ---------- Compteurs façon tableau d'affichage ---------- */
+  /* ---------- Chiffres : la valeur exacte monte derrière un cache ----------
+     Jamais de valeur intermédiaire : un prix ou un taux faux ne s'affiche à aucun moment */
+  const roll = (el, next) => {
+    let inner = el.firstElementChild;
+    if (!inner || !inner.classList.contains('roll__i')) {
+      inner = d.createElement('span'); inner.className = 'roll__i'; inner.textContent = el.textContent.trim();
+      el.textContent = ''; el.append(inner); el.classList.add('roll');
+    }
+    const enter = () => inner.animate([{ transform: 'translate3d(0,108%,0)' }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.16,1,.3,1)' });
+    if (next === undefined) return enter();
+    if (inner._out) inner._out.cancel();
+    inner._next = String(next);
+    inner._out = inner.animate([{ transform: 'none' }, { transform: 'translate3d(0,-108%,0)' }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)' });
+    inner._out.onfinish = () => { inner._out = null; inner.textContent = inner._next; enter(); };
+  };
   function count(el) {
-    const to = Number(el.dataset.count);
-    const from = Number(el.dataset.from || 0);
-    if (calm || el.dataset.done) { el.textContent = String(to); return; }
+    if (el.dataset.done) return;
     el.dataset.done = '1';
-    const dur = Number(el.dataset.dur || 1400);
-    const t0 = performance.now();
-    let shown = null;
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / dur);
-      const e = 1 - Math.pow(1 - k, 4);
-      const val = Math.round(from + (to - from) * e);
-      if (val !== shown) { shown = val; el.textContent = String(val); }
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    el.textContent = String(el.dataset.count);
+    if (!calm && el.animate) roll(el);
   }
   window.smCount = (el, to) => {
-    const from = Number(el.textContent.replace(/\D/g, '')) || 0;
-    el.dataset.from = from; el.dataset.count = to; el.dataset.dur = 700; delete el.dataset.done;
-    count(el);
+    const now = (el.firstElementChild && el.firstElementChild._next) || el.textContent.trim();
+    el.dataset.count = to; el.dataset.done = '1';
+    if (calm || !el.animate) { el.textContent = String(to); return; }
+    if (String(to) !== now) roll(el, to);
   };
 
   /* ---------- Menu plein écran ---------- */
@@ -222,6 +227,30 @@
       else if (!e.shiftKey && d.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     });
   }
+
+  /* ---------- Barre mobile : elle ne recouvre jamais un formulaire ni un champ en cours de saisie ---------- */
+  if (bar && 'IntersectionObserver' in window) {
+    const bo = new IntersectionObserver((es) => {
+      for (const e of es) { if (e.isIntersecting) barAway.add(e.target); else barAway.delete(e.target); }
+      wake();
+    }, { rootMargin: '-12% 0px -18% 0px' });
+    $$('form[data-form], .cta, [data-bar-away]').forEach((el) => bo.observe(el));
+    d.addEventListener('focusin', (e) => { typing = !!(e.target.closest && e.target.closest('input, select, textarea')); wake(); });
+    d.addEventListener('focusout', () => { typing = false; wake(); });
+  }
+
+  /* ---------- Ancres : un long trajet commence par un saut, seule la fin est glissée ---------- */
+  d.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || calm || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    const u = new URL(a.href, location.href);
+    if (u.pathname !== location.pathname || u.hash.length < 2) return;
+    const t = d.getElementById(decodeURIComponent(u.hash.slice(1)));
+    if (!t) return;
+    const dist = t.getBoundingClientRect().top;
+    if (Math.abs(dist) < innerHeight * 1.6) return;
+    scrollTo({ top: scrollY + dist - Math.sign(dist) * innerHeight * 0.9, behavior: 'instant' });
+  });
 
   /* ---------- Rubrique en cours dans le menu de l'accueil ---------- */
   const spy = $$('.top__nav a[href^="/#"]').map((a) => ({ a, sec: location.pathname === '/' ? d.getElementById(a.getAttribute('href').slice(2)) : null })).filter((x) => x.sec);
@@ -346,7 +375,7 @@
 
   /* ---------- Interface pour les scripts de page ---------- */
   window.SM = {
-    calm, fine, clamp, lerp, wake,
+    calm, fine, clamp, lerp, wake, roll,
     onFrame: (fn) => { frames.add(fn); wake(); return () => frames.delete(fn); },
     track: (el) => { const it = track(el); wake(); return it; },
     split,

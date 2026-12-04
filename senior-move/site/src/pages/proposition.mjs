@@ -15,18 +15,18 @@ const has = (v) => v !== undefined && v !== null;
 
 // [libellé, avant, après, précision]
 const score = [
-  ['Titre principal sur l’accueil', '0', has(m.h1) ? String(m.h1) : '1', 'Le repère numéro un pour Google'],
+  ['Vraies photos', '1 sur 13', 'Toutes', 'Fini les images générées par IA'],
+  has(m.lh_performance) && ['Note de performance sur téléphone', '64 sur 100', `${m.lh_performance} sur 100`, 'Mesure Lighthouse, réseau 4G lent simulé'],
+  has(m.lh_interactif_s) && ['Attente avant de pouvoir agir', '8,3 s', `${fr(m.lh_interactif_s)} s`, 'Mesure Lighthouse, même téléphone simulé'],
   ['Texte de moins de 16 px sur téléphone', '97 %', has(m.part_texte_sous_16px) ? `${m.part_texte_sous_16px} %` : '0 %', 'Lisible sans lunettes, sans zoomer'],
   ['Boutons trop petits pour le doigt', '17 sur 26', has(m.cibles_sous_44px) ? `${m.cibles_sous_44px} sur ${m.elements_cliquables}` : '0', 'Repère de 44 px recommandé sur téléphone'],
   ['Liens pour appeler depuis un ordinateur', '0', has(m.liens_tel_bureau) ? String(m.liens_tel_bureau) : '6', 'Votre numéro, cliquable partout'],
-  has(m.lh_performance) && ['Note de performance sur téléphone', '64 sur 100', `${m.lh_performance} sur 100`, 'Mesure Lighthouse, réseau 4G lent simulé'],
-  has(m.lh_interactif_s) && ['Attente avant de pouvoir agir', '8,3 s', `${fr(m.lh_interactif_s)} s`, 'Mesure Lighthouse, même téléphone simulé'],
-  has(m.lh_requetes) && ['Fichiers chargés pour afficher l’accueil', '179', String(m.lh_requetes), 'Moins de fichiers, un site plus vif'],
-  has(m.lh_poids_mo) && ['Poids de l’accueil au chargement', '1,55 Mo', `${fr(m.lh_poids_mo)} Mo`, 'Moins de données, même sur un petit forfait'],
-  ['Vraies photos', '1 sur 13', 'Toutes', 'Fini les images générées par IA'],
+  ['Page pour les établissements', '0', '1', 'Le second marché que vous visez'],
   ['Tarifs qui se contredisent', '3', '0', 'Entre l’accueil et les conditions de vente'],
   ['Fautes relevées', '22', '0', 'Dont « agrée » au lieu de « agréé »'],
-  ['Page pour les établissements', '0', '1', 'Le second marché que vous visez'],
+  ['Titre principal sur l’accueil', '0', has(m.h1) ? String(m.h1) : '1', 'Le repère numéro un pour Google'],
+  has(m.lh_requetes) && ['Fichiers chargés pour afficher l’accueil', '179', String(m.lh_requetes), 'Moins de fichiers, un site plus vif'],
+  has(m.lh_poids_mo) && ['Poids de l’accueil au chargement', '1,55 Mo', `${fr(m.lh_poids_mo)} Mo`, 'Moins de données, même sur un petit forfait'],
 ].filter(Boolean);
 
 const changes = [
@@ -214,6 +214,7 @@ export const pages = () => [
         lead: 'Alexandre, voici la maquette complète de votre nouveau site, construite à partir du vôtre : votre logo, votre vert, vos mots, vos prix',
         image: 'geste',
         alt: 'Un coach accompagne le geste d’une pratiquante en extérieur',
+        actions: `${btn('Ouvrir la maquette', '/', { variant: 'track' })}<a class="link phead__more" href="#avant-apres">Voir l’avant et l’après</a>`,
       }),
       compare(),
       board(),

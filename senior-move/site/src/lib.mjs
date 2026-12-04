@@ -262,7 +262,7 @@ ${js.map((j) => `<script src="/assets/js/${j}.js" defer></script>`).join('\n')}
 }
 
 /** En-tête de page intérieure */
-export function pageHead({ kicker, title, lead = '', image = null, alt = '', pos = '' }) {
+export function pageHead({ kicker, title, lead = '', image = null, alt = '', pos = '', actions = '' }) {
   return `
 <section class="phead${image ? ' phead--img' : ''}">
   <div class="phead__card">
@@ -271,6 +271,7 @@ export function pageHead({ kicker, title, lead = '', image = null, alt = '', pos
       ${tag(kicker)}
       <h1 class="phead__t" data-split>${title}</h1>
       ${lead ? `<p class="phead__lead">${lead}</p>` : ''}
+      ${actions ? `<div class="phead__act">${actions}</div>` : ''}
     </div>
   </div>
 </section>`;

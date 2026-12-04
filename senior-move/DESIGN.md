@@ -66,20 +66,22 @@ Contraste AA obligatoire. Blanc sur `--track` interdit pour du petit texte.
 | `data-reveal="draw"` | pour un tracé SVG (`pulse()`), sans fondu |
 | `data-parallax="0.12"` | translation lissée proportionnelle au défilement (variable `--py`). Sur une `img` dans un cadre à `overflow: hidden` (l'image est agrandie de 16 %). **Jamais sur un élément qui porte aussi `data-reveal`** |
 | `data-scrub` (+ `data-scrub-start`, `data-scrub-end`) | expose `--p` de 0 à 1, **lissé**, pendant la traversée de l'écran. `data-scrub-raw` pour la valeur brute |
-| `data-count="50"` | compteur de tableau d'affichage |
+| `data-count="50"` | la valeur exacte monte derrière un cache. **Jamais de comptage** : aucun prix, aucun taux, aucun numéro faux ne s'affiche, même 200 ms |
 | `data-tilt` | carte qui s'incline sous la souris (variables `--mx`, `--my` de −0,5 à 0,5), souris uniquement |
 | `data-loop` | à poser sur tout élément animé en boucle : il est mis en pause hors écran (classe `is-off`) |
 | `data-notch` | contour pointillé à coins coupés |
+| `data-bar-away` | tant que ce bloc est à l'écran, la barre d'action mobile s'efface (automatique pour `form[data-form]` et `.cta`, et dès qu'un champ a le focus) |
 
-Automatique partout : couloir de progression lissé, en tête en pilule, menu qui s'ouvre en cercle depuis le bouton, rubrique en cours soulignée, boutons aimantés dont la flèche s'envole, bandeau défilant qui accélère avec le défilement, transitions entre pages (`@view-transition`), préchargement des pages au survol, formulaires guidés (message sous chaque champ, numéro mis en forme, coche).
+Automatique partout : couloir de progression lissé, en tête en pilule (largeur fixe, seul le fond de verre change d'opacité), ancres dont seul le dernier écran est glissé, polices de repli réglées sur les métriques des vraies polices, menu qui s'ouvre en cercle depuis le bouton, rubrique en cours soulignée, boutons aimantés dont la flèche s'envole, bandeau défilant qui accélère avec le défilement, transitions entre pages (`@view-transition`), préchargement des pages au survol, formulaires guidés (message sous chaque champ, numéro mis en forme, coche).
 
 ### Pour les scripts de page : `window.SM`
 
 ```js
-const { calm, fine, clamp, lerp, onFrame, track, wake, split } = window.SM;
+const { calm, fine, clamp, lerp, onFrame, track, wake, split, roll } = window.SM;
 onFrame(({ y, v, vh, max }) => { /* appelé à chaque image active ; renvoyer true pour garder la boucle éveillée */ });
 track(el);   // enregistre après coup un élément data-scrub ou data-parallax
 wake();      // relance la boucle après un changement d'état
+roll(el, 80); // change une valeur : l'ancienne sort par le haut, la nouvelle monte, sans valeur intermédiaire
 ```
 
 `calm` vaut vrai si le visiteur a demandé moins d'animations : dans ce cas on affiche l'état final, sans mouvement. `fine` vaut vrai avec une souris.
@@ -95,7 +97,9 @@ wake();      // relance la boucle après un changement d'état
 
 ### Règles de qualité du mouvement
 
-- Durées : 0,2 à 0,35 s pour un survol, 0,6 à 1,1 s pour une apparition, courbe `--ease-out`. Rien ne dépasse 1,8 s sauf un tracé.
+- Durées : 0,2 à 0,35 s pour un survol, 0,45 à 0,9 s pour une apparition, courbe `--ease-out`. Rien ne dépasse 1,8 s sauf un tracé.
+- Une animation en boucle joue deux ou trois cycles puis se repose, ou porte `data-loop`.
+- Une transition ne passe jamais par un état cassé : on ne fait pas varier en même temps la couleur du texte et celle de son fond.
 - Une apparition ne retarde jamais la lecture : le texte principal d'un écran est lisible en moins de 0,6 s.
 - **Ne jamais mettre `clip-path` ni `overflow: hidden` animé sur l'élément observé** (`data-reveal`), seulement sur un enfant.
 - `node tools/fluid.cjs <chemin> <largeur>` : 0 tâche longue, 0 image au dessus de 50 ms, décalage cumulé sous 0,02.
