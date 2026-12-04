@@ -421,8 +421,9 @@ img[data-parallax] { --ps: 1.16; }
 /* Ornements sportifs : battement (pulse) et piste ovale (stadium) */
 .pulse { width: 100%; height: 56px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; overflow: visible; }
 .pulse path { vector-effect: non-scaling-stroke; }
-.js .pulse path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.js .pulse.is-in path { animation: draw 2s var(--ease) forwards; }
+/* le tracé se dévoile de gauche à droite par un cache : juste à toutes les largeurs, même étiré */
+.js .pulse path { clip-path: inset(-30% 101% -30% -1%); transition: clip-path 1.9s var(--ease); }
+.js .pulse.is-in path { clip-path: inset(-30% -1% -30% -1%); }
 .stadium { width: 100%; height: auto; overflow: visible; }
 .stadium__l { fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .5; }
 .stadium__r { fill: var(--track); offset-path: path('M70 17H170a53 53 0 0 1 0 106H70a53 53 0 0 1 0-106Z'); offset-rotate: 0deg; animation: lap 7s linear infinite; }
@@ -444,7 +445,7 @@ img[data-parallax] { --ps: 1.16; }
   @view-transition { navigation: none; }
   .w__i, [data-parallax] { transform: none !important; }
   .js [data-reveal='wipe'] > :is(img, picture, .media) { clip-path: none; transform: none; }
-  .js .pulse path { stroke-dashoffset: 0; }
+  .js .pulse path { clip-path: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .js [data-reveal] { opacity: 1; transform: none; }

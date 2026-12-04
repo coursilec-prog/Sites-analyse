@@ -29,15 +29,19 @@
     pick(matchMedia('(max-width: 760px)').matches ? 'mobile' : 'bureau');
 
     // Défilement synchronisé des deux cadres
+    let demo = false; // pendant la démonstration, c'est elle qui place les deux cadres
+    const follow = (w, wins) => {
+      const r = w.scrollTop / Math.max(1, w.scrollHeight - w.clientHeight);
+      wins.forEach((o) => { if (o !== w) o.scrollTop = r * (o.scrollHeight - o.clientHeight); });
+    };
     views.forEach((v) => {
       const wins = [...v.querySelectorAll('[data-ba-win]')];
       let lock = null;
       wins.forEach((w) => {
         w.addEventListener('scroll', () => {
-          if (lock && lock !== w) return;
+          if (demo || (lock && lock !== w)) return;
           lock = w;
-          const r = w.scrollTop / Math.max(1, w.scrollHeight - w.clientHeight);
-          wins.forEach((o) => { if (o !== w) o.scrollTop = r * (o.scrollHeight - o.clientHeight); });
+          follow(w, wins);
           clearTimeout(w._t);
           w._t = setTimeout(() => { lock = null; }, 120);
         }, { passive: true });
@@ -45,27 +49,31 @@
       });
     });
 
-    // Démonstration : à la première apparition, le cadre « après » descend un peu puis remonte
+    // Démonstration : à la première apparition, les deux cadres descendent un peu puis remontent
     if (!SM.calm && SM.onFrame && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
         if (!es.some((e) => e.isIntersecting)) return;
         io.disconnect();
         const view = views.find((v) => !v.hidden);
-        const w = view && view.querySelector('[data-ba-lead]');
-        if (!w) return;
+        const wins = view ? [...view.querySelectorAll('[data-ba-win]')] : [];
+        const lead = wins.find((w) => w.hasAttribute('data-ba-lead'));
+        if (!lead) return;
         const t0 = performance.now() + 700;
-        const dist = Math.min(520, w.scrollHeight - w.clientHeight);
+        const top = Math.min(520, lead.scrollHeight - lead.clientHeight) / Math.max(1, lead.scrollHeight - lead.clientHeight);
         const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-        let done = false, last = w.scrollTop;
+        const last = new Map(wins.map((w) => [w, w.scrollTop]));
+        let done = false;
+        demo = true;
         SM.onFrame(() => {
           if (done) return false;
-          // le visiteur a pris la main (ou le cadre a bougé sans nous) : on s'arrête là
-          if (touched || Math.abs(w.scrollTop - last) > 3) { done = true; return false; }
+          // le visiteur a pris la main (ou un cadre a bougé sans nous) : on lui rend, l'autre cadre le suit
+          const moved = wins.find((w) => Math.abs(w.scrollTop - last.get(w)) > 3);
+          if (touched || moved) { done = true; demo = false; if (moved) follow(moved, wins); return false; }
           const t = (performance.now() - t0) / 2600;
           if (t < 0) return true;
-          w.scrollTop = t >= 1 ? 0 : dist * ease(t < .5 ? t * 2 : (1 - t) * 2);
-          last = w.scrollTop;
-          if (t >= 1) done = true;
+          const r = t >= 1 ? 0 : top * ease(t < .5 ? t * 2 : (1 - t) * 2);
+          wins.forEach((w) => { w.scrollTop = r * (w.scrollHeight - w.clientHeight); last.set(w, w.scrollTop); });
+          if (t >= 1) { done = true; demo = false; }
           return !done;
         });
         SM.wake();
