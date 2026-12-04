@@ -11,22 +11,23 @@
     if (go.firstChild && go.firstChild.nodeType === 3) go.firstChild.textContent = 'Demander un devis ';
   }
 
-  /* La barre s'efface tant que le formulaire est à l'écran */
-  const card = $('.ed__card');
-  if (card && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => d.body.classList.toggle('is-form', e.isIntersecting), { rootMargin: '-12% 0px -12% 0px' }).observe(card);
-    card.addEventListener('focusin', () => d.body.classList.add('is-form'));
-  }
+  /* Formulaire : la ville passe avant le mail (l'ordre du clavier suit l'ordre à l'écran), clavier adapté */
   const form = $('#form-etablissement');
   if (form) {
     const el = form.elements;
+    const grid = $('.form__grid', form);
+    for (const n of ['nom', 'tel', 'ville', 'mail', 'structure', 'message']) {
+      if (el[n] && grid) grid.append(el[n].closest('.field'));
+    }
     if (el.nom) { el.nom.setAttribute('autocapitalize', 'words'); el.nom.setAttribute('enterkeyhint', 'next'); }
     if (el.tel) el.tel.setAttribute('enterkeyhint', 'next');
     if (el.mail) { el.mail.setAttribute('enterkeyhint', 'next'); el.mail.setAttribute('autocapitalize', 'off'); }
     if (el.structure) el.structure.setAttribute('enterkeyhint', 'next');
     form.addEventListener('submit', () => {
       if (!form.classList.contains('is-sent')) return;
-      for (const part of [$('.form__grid', form), $('.form__foot', form)]) if (part) part.inert = true;
+      for (const part of [grid, $('.form__foot', form)]) if (part) part.inert = true;
+      const done = $('.form__ok', form);
+      if (done) { done.tabIndex = -1; done.focus({ preventScroll: true }); }
     });
   }
 
@@ -48,15 +49,7 @@
   const say = $('[data-read]');
   if (say) {
     SM.split(say);
-    let n = 0;
-    const walk = (node) => {
-      for (const c of node.children) {
-        if (c.classList.contains('w__i')) n = Number(c.style.getPropertyValue('--w')) + 1;
-        else if (c.classList.contains('eb__pic')) c.style.setProperty('--w', n);
-        else walk(c);
-      }
-    };
-    walk(say);
+    const n = say.querySelectorAll('.w__i').length;
     say.style.setProperty('--n', n + 3);
     say.classList.add('is-read');
   }

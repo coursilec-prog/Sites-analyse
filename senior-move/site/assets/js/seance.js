@@ -66,5 +66,10 @@
       done.append(p);
     }
     for (const part of [$('.form__grid', form), $('.form__foot', form)]) if (part) part.inert = true;
+    /* Le dossard entier revient à l'écran, poinçon compris, et la confirmation reçoit le focus */
+    const top = card.getBoundingClientRect().top + window.scrollY;
+    const calm = window.SM ? window.SM.calm : matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: top < 260 ? 0 : top - 100, behavior: calm ? 'auto' : 'smooth' });
+    if (done) { done.tabIndex = -1; done.focus({ preventScroll: true }); }
   });
 })();

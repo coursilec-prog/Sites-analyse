@@ -123,6 +123,10 @@
   .go { margin: 12px 16px 0; padding-top: 10px; }
   .sh__form .form { padding-inline: 16px; }
   .sh__form textarea.field__i { min-height: 72px; }
+  /* Après l'envoi, le dossard se replie sur sa confirmation : le poinçon reste sous les yeux */
+  .sh__form .form.is-sent { padding: 0; }
+  .sh__form .form.is-sent .form__grid, .sh__form .form.is-sent .form__foot, .sh__form .form.is-sent .form__err { display: none; }
+  .sh__form .form.is-sent .form__ok { position: relative; inset: auto; margin-top: 14px; padding: 50px 20px 46px; }
 }
 @media (max-width: 520px) {
   .go li { padding: 0 10px 0 6px; gap: 6px; }
@@ -199,8 +203,8 @@
 .sn__b .label { color: var(--mute); }
 .sn__price { display: flex; align-items: flex-start; gap: 10px; margin-top: 8px; }
 .sn__price b { font-size: clamp(6.4rem, 9.4vw, 9rem); min-width: 1.02em; }
-.sn__price span { display: grid; padding-top: .5em; font-family: var(--num); font-weight: 600; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; line-height: 1.1; }
-.sn__price i { font-style: normal; font-size: 2.6rem; letter-spacing: 0; line-height: 1; color: #ad411d; }
+.sn__price > span { display: grid; padding-top: .5em; font-family: var(--num); font-weight: 600; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; line-height: 1.1; }
+.sn__price > span > i { font-style: normal; font-size: 2.6rem; letter-spacing: 0; line-height: 1; color: #ad411d; }
 .sn__was { color: var(--mute); margin-bottom: auto; }
 .sn__go { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; margin-top: 22px; }
 .sn__go i { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; transition: transform .45s var(--ease), background .3s; }
@@ -211,3 +215,5 @@
   .ss__fill { transform: none; }
   .is-punched .bib__n::after { transition: none; }
 }
+.form__ok:focus { outline: none; }
+.field__i { scroll-margin: 132px 0 96px; }

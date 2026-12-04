@@ -16,6 +16,8 @@
   const foldK = fold && fold.querySelector('[data-tocm-k]');
   const foldT = fold && fold.querySelector('[data-tocm-t]');
   const n = heads.length;
+  /* La variable ne vit que sur la piste du sommaire : le reste de l'article n'est jamais recalculé */
+  const lane = d.querySelector('.toc__track') || art;
   const idle = foldK ? [foldK.textContent, foldT.textContent] : null;
 
   /* Repères mesurés une fois (puis à chaque changement de taille), jamais pendant le défilement */
@@ -54,7 +56,7 @@
     const to = knots[i] + (knots[i + 1] - knots[i]) * t;
     const next = run < 0 || calm ? to : lerp(run, to, 0.14);
     const busy = Math.abs(to - next) > 0.002;
-    if (Math.abs(next - run) > 0.001) { run = next; art.style.setProperty('--run', run.toFixed(3)); }
+    if (Math.abs(next - run) > 0.001) { run = next; lane.style.setProperty('--run', run.toFixed(3)); }
     const now = line >= marks[1] ? i - 1 : -1;
     if (now !== part) setPart(now);
     /* Pastille du téléphone : elle s'efface quand on descend, revient quand on remonte */

@@ -27,10 +27,12 @@ a.cl__row:hover .cl__b, a.cl__row:focus-visible .cl__b { transform: translateX(8
 a.cl__row:hover .cl__go, a.cl__row:focus-visible .cl__go { background: var(--track); color: var(--night); transform: rotate(-12deg) scale(1.08); }
 a.cl__row:active .cl__go { transform: scale(.94); }
 .cl__row--plain .cl__go { background: none; color: var(--night); box-shadow: inset 0 0 0 1.5px rgba(19, 28, 22, .5); }
-.cl__row--tel { min-height: clamp(150px, 13.6vw, 190px); align-items: end; padding-block: clamp(16px, 1.8vw, 24px); }
-.cl__row--tel .cl__b { gap: 8px; }
-.cl__tel { font-size: clamp(3.3rem, 6.5vw, 6.3rem); letter-spacing: 0; line-height: .86; white-space: nowrap; }
-.cl__row--tel .cl__go { width: 68px; height: 68px; }
+.cl { container-type: inline-size; }
+.cl__row--tel { grid-template-columns: minmax(0, 1fr); align-items: start; padding-block: clamp(16px, 1.8vw, 24px) clamp(18px, 2vw, 28px); }
+.cl__row--tel .cl__b { gap: clamp(14px, 2vw, 26px); }
+.cl__row--tel .cl__k { display: flex; align-items: center; min-height: 56px; }
+.cl__tel { font-size: clamp(2.6rem, 6vw, 5.4rem); font-size: clamp(2.6rem, 14.6cqw, 6.6rem); letter-spacing: 0; line-height: .82; white-space: nowrap; }
+.cl__row--tel .cl__go { position: absolute; right: clamp(14px, 1.8vw, 26px); top: clamp(16px, 1.8vw, 24px); width: 56px; height: 56px; }
 /* Au survol, le numéro se compose de nouveau, paire par paire (toujours les vrais chiffres) */
 .fine a.cl__row--tel:hover .w__i { animation: pair .6s var(--ease-out) backwards; animation-delay: calc(var(--w, 0) * 50ms); }
 @keyframes pair { from { transform: translate3d(0, 112%, 0); } }
@@ -42,7 +44,7 @@ a.cl__row:active .cl__go { transform: scale(.94); }
 .ch__card .label { color: var(--mute-d); }
 .ch__card-t { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; }
 .ch__card .form { position: static; }
-.ch__card .form__ok { inset: 0; border-radius: 0; }
+.ch__card .form__ok { inset: 10px; border-radius: calc(var(--r-lg) - 8px); }
 .ch__card .field:has([name='ville']) { order: 1; grid-column: 1 / -1; }
 .ch__card .field:has(textarea) { order: 2; }
 .ch__card .field:has([name='mail']), .ch__card .field:has([name='objet']) { order: 3; grid-column: auto; }
@@ -52,12 +54,12 @@ a.cl__row:active .cl__go { transform: scale(.94); }
   .ch { padding-top: 104px; }
   .ch__in { grid-template-columns: 1fr; gap: 40px; }
   .ch__t { font-size: clamp(2.7rem, 12.4vw, 4.6rem); }
-  .ch__card { position: static; margin-inline: calc(var(--gut) * -.45); padding: 26px 18px; }
+  .ch__card { position: relative; top: auto; margin-inline: calc(var(--gut) * -.45); padding: 26px 18px; }
   .ch__card .btn { width: 100%; justify-content: space-between; }
+  /* Après l'envoi, la carte se replie sur sa confirmation */
+  .ch__card .form.is-sent .form__grid, .ch__card .form.is-sent .form__foot, .ch__card .form.is-sent .form__err { display: none; }
+  .ch__card .form.is-sent { min-height: 330px; }
   .cl { margin-inline: calc(var(--gut) * -.45); border-radius: 22px; }
-  .cl__row--tel { min-height: 132px; }
-  .cl__tel { font-size: clamp(2.9rem, 13.4vw, 4.6rem); }
-  .cl__row--tel .cl__go { width: 56px; height: 56px; }
   .cl__go { width: 48px; height: 48px; }
 }
 
@@ -80,6 +82,8 @@ a.cl__row:active .cl__go { transform: scale(.94); }
 @media (max-width: 900px) {
   .cf__in { grid-template-columns: 1fr; }
   .cf__head { position: static; }
-  .cf__pic { display: none; }
+  .cf__pic { aspect-ratio: 16 / 9; }
   .cf .faq__a { padding-right: 0; }
 }
+.form__ok:focus { outline: none; }
+.field__i { scroll-margin: 132px 0 96px; }

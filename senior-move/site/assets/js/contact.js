@@ -21,5 +21,7 @@
   form.addEventListener('submit', () => {
     if (!form.classList.contains('is-sent')) return;
     for (const part of [grid, $('.form__foot', form)]) if (part) part.inert = true;
+    const done = $('.form__ok', form);
+    if (done) { done.tabIndex = -1; done.focus({ preventScroll: true }); }
   });
 })();

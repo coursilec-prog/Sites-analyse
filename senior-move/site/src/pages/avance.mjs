@@ -78,12 +78,12 @@ const hero = () => `
 
 /* Montant en tambours de chiffres : le texte reste lisible sans JS */
 const amt = (key, value) =>
-  `<span class="sr" data-sim-sr="${key}">${value} €</span><span class="amt" aria-hidden="true"><span class="roll" data-roll="${key}">${value}</span><span class="amt__e"><small>€</small></span></span>`;
+  `<span class="sr" data-sim-sr="${key}">${value} €</span><span class="amt" aria-hidden="true"><span class="flap" data-roll="${key}">${value}</span><span class="amt__e"><small>€</small></span></span>`;
 
 const sim = () => `
 <section class="sim" id="simulateur">
   <div class="sim__card night">
-    <div class="wrap" data-sim>
+    <div class="wrap" data-sim data-bar-away>
       <div class="shead sim__head">
         <div>
           ${tag('Le simulateur')}
@@ -207,8 +207,7 @@ const chrono = () => `
     <circle class="chrono__bg" cx="60" cy="74" r="50"/>
     <circle class="chrono__on" cx="60" cy="74" r="50"/>
     <path class="chrono__tick" d="M60 30v7M104 74h-7M60 118v-7M16 74h7"/>
-    <path class="chrono__hand" d="M60 74V40"/>
-    <circle class="chrono__pin" cx="60" cy="74" r="5"/>
+    <circle class="chrono__hand" cx="60" cy="24" r="9"/>
   </svg>
   <p class="chrono__v num">48<small>h</small></p>
 </div>`;
@@ -271,7 +270,7 @@ const elig = () => `
         <figure class="cut">${drift(img('etirement', { alt: 'Un senior souriant étire son bras avant sa séance', sizes: '(max-width: 900px) 1px, 38vw', pos: '50% 30%' }), '0.08')}</figure>
       </div>
     </div>
-    <div class="chk" data-chk data-reveal>
+    <div class="chk" data-chk data-bar-away data-reveal>
       <div class="chk__top">
         <p class="label">Faites le point, cochez chaque ligne</p>
         <p class="chk__n num" aria-hidden="true"><span class="chk__d"><span class="chk__ds" data-chk-n>${conditions.map((_, i) => `<i>${i}</i>`).join('')}<i>${conditions.length}</i></span></span><span class="chk__sl">/</span>${conditions.length}</p>
@@ -280,8 +279,8 @@ const elig = () => `
       <ul class="chk__list">
         ${conditions
           .map(
-            (c) => `
-        <li><label class="chk__row">
+            (c, i) => `
+        <li style="--k:${i}"><label class="chk__row">
           <input type="checkbox">
           <span class="chk__box" aria-hidden="true">${icon('check', 28)}</span>
           <span class="chk__txt"><b>${c.t}</b>${c.d ? `<span>${c.d}</span>` : ''}</span>

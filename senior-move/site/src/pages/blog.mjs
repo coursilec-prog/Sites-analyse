@@ -93,7 +93,7 @@ const ask = () => `
 <section class="ask sec">
   <div class="wrap ask__in">
     <figure class="ask__photo cut-a" data-reveal="wipe">
-      ${img('coach', { alt: 'Alexandre Steineur, coach sportif Senior Move', sizes: '(max-width: 900px) 90vw, 34vw', pos: '50% 18%' })}
+      <div class="media">${img('coach', { alt: 'Alexandre Steineur, coach sportif Senior Move', sizes: '(max-width: 900px) 90vw, 34vw', pos: '50% 18%' })}</div>
     </figure>
     <div class="ask__card" data-notch data-reveal>
       ${tag('Votre coach vous répond')}

@@ -2,7 +2,7 @@
 // Règle de vérité : aucun tarif, aucune durée, aucune taille de groupe, aucun témoignage
 // Idée directrice : le relais. L'offre se lit en une minute, le témoin passe de l'échange au devis puis à la séance
 import { site } from '../site.mjs';
-import { img, icon, mark, btn, tag, marquee, form, pulse, stadium } from '../lib.mjs';
+import { img, icon, mark, btn, tag, marquee, form, pulse } from '../lib.mjs';
 
 const kinds = [
   {
@@ -76,21 +76,21 @@ const hero = () => `
       <div class="eh__copy">
         ${tag('Établissements et associations', 'eh__tag')}
         <h1 class="eh__t" data-split>Faites bouger<br>vos résidents</h1>
-        <p class="eh__lead" data-reveal style="--i:2">Senior Move anime des séances collectives d’activité physique dans votre établissement, à Dieppe, Rouen et leurs alentours</p>
-        <div class="eh__cta" data-reveal style="--i:3">
+        <p class="eh__lead" data-reveal style="--i:1">Senior Move anime des séances collectives d’activité physique dans votre établissement, à Dieppe, Rouen et leurs alentours</p>
+        <div class="eh__cta" data-reveal style="--i:2">
           ${btn('Demander un devis', '#devis', { variant: 'light' })}
           <a class="eh__tel" href="${site.phoneHref}">${icon('phone', 20)}<span>${site.phone}</span></a>
         </div>
       </div>
       <div class="eh__pics">
         <figure class="eh__main cut" data-reveal="wipe" style="--i:1">${media('groupe-3', { alt: 'Séance collective : un groupe de seniors étire des bandes élastiques, bras levés', sizes: '(max-width: 900px) 100vw, 46vw', lazy: false, pos: '46% 40%' }, 0.05)}</figure>
-        <div class="eh__small" data-parallax="-0.07"><figure class="cut" data-reveal="wipe" style="--i:5">${media('groupe-1', { alt: 'Deux participantes souriantes avec des haltères légers', sizes: '(max-width: 900px) 44vw, 20vw', lazy: false, pos: '66% 30%' })}</figure></div>
+        <div class="eh__small" data-parallax="-0.07"><figure class="cut" data-reveal="wipe" style="--i:3">${media('groupe-1', { alt: 'Deux participantes souriantes avec des haltères légers', sizes: '(max-width: 900px) 44vw, 20vw', lazy: false, pos: '66% 30%' })}</figure></div>
         ${stamp()}
       </div>
     </div>
     <div class="eh__foot wrap">
       <dl class="eh__brief">
-        ${brief.map(([k, v], i) => `<div data-reveal style="--i:${4 + i}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+        ${brief.map(([k, v], i) => `<div data-reveal style="--i:${(2 + i * 0.6).toFixed(1)}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
       </dl>
     </div>
   </div>
@@ -111,10 +111,12 @@ const who = () => `
         .map(
           (k, i) => `
       <li class="ew__row">
-        <span class="ew__n num" aria-hidden="true">0${i + 1}</span>
-        <h3 class="ew__t" data-reveal="left">${k.t}</h3>
-        <p class="ew__p" data-reveal style="--i:1">${k.p}</p>
-        <span class="ew__pic cut${i % 2 ? '-a' : ''}" data-reveal="wipe" style="--i:1">${media(k.img, { alt: k.alt, sizes: '(max-width: 800px) 40vw, 300px', pos: k.pos })}</span>
+        <span class="ew__pic cut${i % 2 ? '-a' : ''}" data-reveal="wipe" style="--i:${i % 2}">${media(k.img, { alt: k.alt, sizes: '(max-width: 800px) 40vw, 300px', pos: k.pos })}</span>
+        <div class="ew__b" data-reveal style="--i:${(i % 2) + 1}">
+          <span class="ew__n num" aria-hidden="true">0${i + 1}</span>
+          <h3 class="ew__t">${k.t}</h3>
+          <p class="ew__p">${k.p}</p>
+        </div>
       </li>`,
         )
         .join('')}
@@ -140,12 +142,12 @@ const session = () => `
         ${tag('Dans une séance')}
         <h2 class="h2" data-split>Une activité physique douce et encadrée</h2>
         <p class="lead mute" data-reveal>Les séances sont animées par un coach sportif diplômé, spécialisé dans l’accompagnement des seniors</p>
-        <div class="es__rules" data-reveal style="--i:1">
-          <p class="label">Les principes</p>
+        <div class="es__rules">
+          <p class="label" data-reveal>Les principes</p>
           <ul>
-            <li>${icon('check', 20)}Progressivité</li>
-            <li>${icon('check', 20)}Respect du rythme de chacun</li>
-            <li>${icon('check', 20)}Un contenu construit avec vous</li>
+            <li data-reveal="left" style="--i:1">${icon('check', 20)}Progressivité</li>
+            <li data-reveal="left" style="--i:3">${icon('check', 20)}Respect du rythme de chacun</li>
+            <li data-reveal="left" style="--i:5">${icon('check', 20)}Un contenu construit avec vous</li>
           </ul>
         </div>
       </div>
@@ -172,13 +174,11 @@ const session = () => `
   </div>
 </section>`;
 
-const pic = (name, pos) => `<span class="eb__pic" aria-hidden="true">${img(name, { alt: '', sizes: '200px', pos })}</span>`;
-
 const benefits = () => `
 <section class="eb sec" id="benefices">
   <div class="wrap">
     ${tag('Pour vos résidents')}
-    <h2 class="eb__say" data-read data-scrub data-scrub-start="0.82" data-scrub-end="0.5">Des séances pour <b>entretenir sa force</b> ${pic('groupe-2', '72% 30%')}, <b>travailler son équilibre</b> ${pic('sante', '50% 22%')}, <b>garder souplesse et mobilité</b> ${pic('groupe-4', '70% 40%')} et <b>partager un moment en groupe</b> ${pic('groupe-3', '46% 46%')}</h2>
+    <h2 class="eb__say" data-read data-scrub data-scrub-start="0.82" data-scrub-end="0.5">Des séances pour <b>entretenir sa force</b>, <b>travailler son équilibre</b>, <b>garder souplesse et mobilité</b> et <b>partager un moment en groupe</b></h2>
     <ul class="eb__cols">
       <li data-reveal>
         <h3 class="eb__k">Au quotidien</h3>
@@ -224,6 +224,7 @@ const steps3 = () => `
     </div>
     <div class="em__cta" data-reveal>
       ${btn('Demander un devis', '#devis')}
+      <a class="em__tel" href="${site.phoneHref}">${icon('phone', 22)}<b class="num">${site.phone}</b></a>
       <p class="mute">Tarif sur devis, selon votre projet</p>
     </div>
   </div>
@@ -244,7 +245,6 @@ const coach = () => `
         <ul class="ec__stats">
           <li data-reveal><b class="num">2017</b><span>Diplômé coach sportif</span></li>
           <li data-reveal style="--i:1"><b class="num"><span data-count="8">8</span> ans</b><span>De coaching à domicile à Paris</span></li>
-          <li data-reveal style="--i:2"><b class="num"><span data-count="50">50</span> ans</b><span>Spécialiste des seniors dès 50 ans</span></li>
         </ul>
         <div data-reveal>${btn('Découvrir son parcours', '/#coach', { variant: 'light' })}</div>
       </div>
@@ -253,29 +253,31 @@ const coach = () => `
 </section>`;
 
 const quote = () => `
-<section class="ed sec" id="devis">
-  <div class="wrap ed__in">
-    <div class="ed__info">
-      ${tag('Demande de devis')}
-      <h2 class="h2" data-split>Parlons de votre établissement</h2>
-      <p class="lead mute" data-reveal>Chaque structure est différente : le format, le rythme et le tarif se définissent ensemble<br>Décrivez votre projet, votre coach vous rappelle rapidement</p>
-      <div class="ed__direct" data-reveal>
-        <p class="label mute">Vous préférez en parler de vive voix ?</p>
-        <a class="ed__tel" href="${site.phoneHref}">${icon('phone', 30)}<b class="num">${site.phone}</b></a>
-        <a class="ed__mail" href="mailto:${site.email}">${icon('mail', 22)}<span>${site.email}</span></a>
+<section class="ed" id="devis">
+  <div class="ed__band">
+    <div class="ed__lanes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap ed__in">
+      <div class="ed__info">
+        ${tag('Demande de devis')}
+        <h2 class="ed__t" data-split>Parlons de votre établissement</h2>
+        <p class="ed__lead" data-reveal>Chaque structure est différente : le format, le rythme et le tarif se définissent ensemble<br>Décrivez votre projet, votre coach vous rappelle rapidement</p>
+        <div class="ed__direct" data-reveal>
+          <p class="label">Vous préférez en parler de vive voix ?</p>
+          <a class="ed__tel" href="${site.phoneHref}">${icon('phone', 30)}<b class="num">${site.phone}</b></a>
+          <a class="ed__mail" href="mailto:${site.email}">${icon('mail', 22)}<span>${site.email}</span></a>
+        </div>
       </div>
-      ${stadium('ed__stadium')}
-    </div>
-    <div class="ed__card" data-reveal>
-      <div class="ed__card-head">
-        <p class="label">Votre demande de devis</p>
-        <p class="ed__card-p mute">Quelques lignes suffisent pour un premier échange</p>
+      <div class="ed__card" data-reveal>
+        <div class="ed__card-head">
+          <p class="label">Votre demande de devis</p>
+          <p class="ed__card-p mute">Quelques lignes suffisent pour un premier échange</p>
+        </div>
+        ${form({ id: 'form-etablissement', mode: 'etablissement', submit: 'Demander un devis' })}
       </div>
-      ${form({ id: 'form-etablissement', mode: 'etablissement', submit: 'Demander un devis' })}
     </div>
-  </div>
-  <div class="wrap">
-    <p class="ed__alt" data-reveal>Vous êtes un particulier ? <a class="link" href="/">Découvrir le coaching à domicile ${icon('arrow', 18)}</a></p>
+    <div class="wrap">
+      <p class="ed__alt">Vous êtes un particulier ? <a class="link" href="/">Découvrir le coaching à domicile ${icon('arrow', 18)}</a></p>
+    </div>
   </div>
 </section>`;
 

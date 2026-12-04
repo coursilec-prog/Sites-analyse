@@ -87,7 +87,7 @@ const mentions = () =>
         id: 'hebergeur',
         t: 'Hébergeur',
         // Correction : le nouveau site ne sera plus hébergé par Wix
-        html: `<p class="lg__todo">Hébergeur : à compléter à la mise en ligne du nouveau site</p>`,
+        html: `<p>Ce site est une maquette de refonte. Les coordonnées de l’hébergeur seront indiquées ici lors de la mise en ligne du nouveau site.</p>`,
       },
       {
         id: 'propriete',
@@ -134,15 +134,15 @@ const priceRows = () => {
   const cell = (v, s = '') => `<span class="lg__v">${v}</span>${s ? ` <span class="lg__x">${s}</span>` : ''}`;
   const rows = [
     ['Séance découverte', cell('Offerte'), cell('Offerte')],
-    ['Séance à l’unité', cell(`${unit.full} €`), cell(`${unit.price} €`, 'avec l’AI*')],
-    ...packs.map((o) => [`Pack ${o.title.replace('Pack ', '')} (${o.sessions})`, cell(`${o.packFull} €`, `(${o.full} €/séance)`), cell(`${o.pack} €`, 'avec l’AI*')]),
+    ['Séance à l’unité', cell(`${unit.full} €`), cell(`${unit.price} €`, 'avec l’avance immédiate*')],
+    ...packs.map((o) => [`Pack ${o.title.replace('Pack ', '')} (${o.sessions})`, cell(`${o.packFull} €`, `(${o.full} €/séance)`), cell(`${o.pack} €`, 'avec l’avance immédiate*')]),
   ];
   return `
 <div class="lg__prices">
   <table>
     <thead><tr><th scope="col">Offre</th><th scope="col">Tarif</th><th scope="col">Avec l’avance immédiate</th></tr></thead>
     <tbody>
-      ${rows.map((r) => `<tr><th scope="row">${r[0]}</th><td data-l="Tarif">${r[1]}</td><td class="lg__ai" data-l="Avec l’avance immédiate">${r[2]}</td></tr>`).join('')}
+      ${rows.map((r) => `<tr><th scope="row">${r[0]}</th><td data-l="Tarif">${r[1]}</td><td class="lg__ai" data-l="Avec l’avance immédiate${r[2].includes('lg__x') ? '*' : ''}">${r[2]}</td></tr>`).join('')}
     </tbody>
   </table>
 </div>`;
@@ -228,23 +228,45 @@ const cgv = () =>
 /* Crédits                                                            */
 /* ------------------------------------------------------------------ */
 
-// Planche contact : les photos sont regroupées par auteur, source et licence, numérotées dans l'ordre du fichier
-const groups = [];
-credits.forEach((c, i) => {
-  const k = `${c.auteur}|${c.source}|${c.licence}`;
-  let g = groups.find((x) => x.k === k);
-  if (!g) groups.push((g = { k, auteur: c.auteur, source: c.source, licence: c.licence, items: [] }));
-  g.items.push({ ...c, n: i + 1 });
-});
+// Ce que montre chaque photo (le titre anglais de la banque d'images passe en petit, avec l'auteur et la licence)
+const shows = {
+  hero: 'Exercice avec une kettlebell, guidé par le coach',
+  duo: 'Le coach et son client, haltères en main',
+  sante: 'Exercice d’équilibre sur une jambe',
+  forme: 'Haltères levés, face au coach',
+  poids: 'Bras levés après la séance',
+  bilan: 'Le point sur la tablette avec le coach',
+  geste: 'Le coach guide le geste de son client',
+  pause: 'Pause pour boire pendant la séance',
+  etirement: 'Étirement du bras',
+  final: 'Exercice avec des haltères',
+  pompes: 'Pompes sur une passerelle',
+  appui: 'Étirement en appui sur un muret',
+  'groupe-1': 'Séance collective avec haltères légers',
+  'groupe-2': 'Groupe de seniors en plein exercice',
+  'groupe-3': 'Séance collective avec élastiques',
+  'groupe-4': 'Étirements au sol en groupe',
+  plage: 'Marche à deux au bord de la mer',
+  blog: 'Étirement contre une rambarde',
+  coach: 'Portrait d’Alexandre Steineur',
+};
 
-const frame = (c, i) => `
-<li data-reveal style="--i:${i % 5}">
-  <a class="cs__f" href="${esc(c.url)}" target="_blank" rel="noopener">
-    <span class="cs__img">${images[c.image] ? img(c.image, { alt: '', sizes: '(max-width: 620px) 46vw, 240px', pos: ['sante', 'coach'].includes(c.image) ? '50% 16%' : '' }) : ''}</span>
-    <span class="cs__cap"><b class="num" aria-hidden="true">${String(c.n).padStart(2, '0')}</b><span class="cs__t">${esc(c.titre)}</span>${icon('up', 18)}</span>
-    <span class="sr">Photo ${c.n}, voir la source (nouvel onglet)</span>
+const creditRow = (c, i) => {
+  const own = c.image === 'coach';
+  return `
+<li>
+  <a class="cl__r" href="${esc(c.url)}" target="_blank" rel="noopener">
+    <span class="cl__img">${images[c.image] ? img(c.image, { alt: '', sizes: '132px', pos: ['sante', 'coach'].includes(c.image) ? '50% 16%' : '' }) : ''}</span>
+    <span class="cl__n num" aria-hidden="true">${n2(i)}</span>
+    <span class="cl__b">
+      <span class="cl__t">${esc(shows[c.image] || c.titre)}</span>
+      <span class="cl__s">${own ? '' : `« ${esc(c.titre)} », `}${esc(c.auteur)} / ${esc(c.source)}, ${esc(c.licence)}</span>
+    </span>
+    ${icon('up', 18)}
+    <span class="sr">Voir la source (nouvel onglet)</span>
   </a>
 </li>`;
+};
 
 const creditsBody = () => `
 <div class="cr wrap">
@@ -253,23 +275,9 @@ const creditsBody = () => `
       <h2 class="lg__h"><span class="num" aria-hidden="true">01</span>Photos</h2>
       <p class="cr__n"><b class="num">${credits.length}</b> photos, toutes créditées</p>
     </div>
-    <div class="cs">
-      ${groups
-        .map(
-          (g) => `
-      <div class="cs__g">
-        <div class="cs__gh">
-          <h3 class="cs__src">${esc(g.auteur)} / ${esc(g.source)}</h3>
-          <p class="cs__lic">${esc(g.licence)}</p>
-          <p class="cs__cnt"><b class="num">${g.items.length}</b> ${g.items.length > 1 ? 'photos' : 'photo'}</p>
-        </div>
-        <ol class="cs__grid">
-          ${g.items.map(frame).join('')}
-        </ol>
-      </div>`,
-        )
-        .join('')}
-    </div>
+    <ol class="cl">
+      ${credits.map(creditRow).join('')}
+    </ol>
   </section>
 
   <section class="cr__s" id="polices">
@@ -315,9 +323,10 @@ const creditsBody = () => `
 const notFound = () => `
 <section class="nf">
   <div class="nf__card" data-tilt>
-    <div class="nf__lanes" aria-hidden="true"><i><b>1</b></i><i><b>2</b></i><i><b>3</b></i><i><b>4</b></i><i><b>5</b></i></div>
+    <div class="nf__lanes" aria-hidden="true" data-loop>
+      <i><b>1</b></i><i><b>2</b></i><i class="nf__lane"><b>3</b><span class="nf__run">${mark('nf__mark')}</span></i><i><b>4</b></i><i><b>5</b></i>
+    </div>
     <p class="nf__ghost" aria-hidden="true">404</p>
-    <div class="nf__run" aria-hidden="true" data-loop>${mark('nf__mark')}</div>
     <div class="nf__in wrap">
       ${tag('Erreur 404')}
       <h1 class="nf__t h1" data-split>Faux départ</h1>
@@ -327,9 +336,9 @@ const notFound = () => `
         <a class="nf__tel" href="${site.phoneHref}">${icon('phone', 22)}<span class="num">${site.phone}</span></a>
       </div>
       <ul class="nf__links" aria-label="Pages utiles">
-        <li><a class="chip" href="/seance-decouverte">Séance découverte offerte</a></li>
-        <li><a class="chip" href="/blog">Conseils</a></li>
-        <li><a class="chip" href="/contact">Contact</a></li>
+        <li><a class="link" href="/seance-decouverte">Séance découverte offerte ${icon('arrow', 20)}</a></li>
+        <li><a class="link" href="/blog">Conseils ${icon('arrow', 20)}</a></li>
+        <li><a class="link" href="/contact">Contact ${icon('arrow', 20)}</a></li>
       </ul>
     </div>
   </div>

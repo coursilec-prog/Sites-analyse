@@ -21,11 +21,17 @@
     let at = 0;
 
     const set = (p) => { if (wide.matches) panels.forEach((x) => x.classList.toggle('is-on', x === p)); };
+    let wait = 0;
+    let keys = false; // au clavier, un volet qui glisse sous une souris immobile ne doit pas reprendre la main
+    box.addEventListener('mousemove', () => { keys = false; }, { passive: true });
     panels.forEach((p, i) => {
-      p.addEventListener('mouseenter', () => set(p));
-      p.addEventListener('focus', () => set(p));
-      p.addEventListener('click', () => set(p));
+      /* le survol n'ouvre un volet qu'après un court arrêt : on peut traverser la rangée sans tout faire bouger */
+      p.addEventListener('mouseenter', () => { clearTimeout(wait); if (!keys) wait = setTimeout(() => set(p), 120); });
+      p.addEventListener('mouseleave', () => clearTimeout(wait));
+      p.addEventListener('focus', () => { clearTimeout(wait); set(p); });
+      p.addEventListener('click', () => { clearTimeout(wait); set(p); });
       p.addEventListener('keydown', (e) => {
+        keys = true;
         const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         const next = panels[i + step];
         if (step && next) { e.preventDefault(); next.focus(); }
@@ -62,7 +68,7 @@
     fromHash();
   });
 
-  /* ---------- Tarifs avec ou sans avance immédiate : les prix roulent, le chrono se remplit ---------- */
+  /* ---------- Tarifs avec ou sans avance immédiate : les prix basculent, l'aiguille du chrono tourne ---------- */
   $$('[data-offers]').forEach((grid) => {
     const btns = $$('[data-price-mode]');
     const sw = btns[0] && btns[0].closest('.switch');
@@ -77,23 +83,14 @@
       sw.classList.add('is-live');
       if ('ResizeObserver' in window) new ResizeObserver(thumb).observe(sw);
     }
-    const swap = (n, txt) => {
-      n.textContent = txt;
-      if (!calm && n.animate) n.animate([{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-    };
     btns.forEach((b) => b.addEventListener('click', () => {
       const mode = b.dataset.priceMode;
       if (grid.dataset.mode === mode) return;
       grid.dataset.mode = mode;
       btns.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
       thumb();
-      $$('[data-half]', grid).forEach((n) => {
-        const v = String(n.dataset[mode]);
-        n.textContent = v;
-        const cols = $$('.reel__c', n.parentElement);
-        cols.forEach((c, i) => c.style.setProperty('--d', v[i + v.length - cols.length] || 0));
-      });
-      $$('[data-half-txt]', grid).forEach((n) => swap(n, n.dataset[mode + 'Txt']));
+      /* le prix exact pour les lecteurs d'écran ; le volet visible bascule en CSS, sans valeur intermédiaire */
+      $$('[data-half]', grid).forEach((n) => { n.textContent = n.dataset[mode]; });
     }));
   });
 })();

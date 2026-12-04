@@ -7,61 +7,78 @@
   const SM = window.SM || {};
   const calm = SM.calm !== undefined ? SM.calm : matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Simulateur : tambours de chiffres, anneau et moitiés qui se fendent ---------- */
+  /* ---------- Simulateur : tableau à volets, anneau et moitiés qui se fendent ----------
+     Les montants justes sont affichés dès le départ. Au changement d'offre, tous les volets se ferment ensemble,
+     la valeur change pendant qu'ils sont de profil, puis ils se rouvrent : aucun montant faux n'est lisible */
   const sim = $('[data-sim]');
   if (sim) {
     const SIZE = 3;
     const board = $('.sb', sim);
-    const rolls = {};
-    /* Un tambour par chiffre : une case vide puis 0 à 9. Seule la variable --d change, le CSS fait rouler */
+    const P = 'perspective(5em) ';
+    const flaps = {};
     $$('[data-roll]', sim).forEach((el) => {
+      const now = el.textContent.trim();
       el.textContent = '';
-      const strips = [];
+      const faces = [];
       for (let i = 0; i < SIZE; i++) {
         const cell = d.createElement('span');
         cell.className = 'dg';
-        const strip = d.createElement('span');
-        strip.className = 'dg__s';
-        strip.style.setProperty('--k', i);
-        for (let n = -1; n < 10; n++) { const b = d.createElement('i'); b.textContent = n < 0 ? '' : n; strip.append(b); }
-        cell.append(strip);
+        const face = d.createElement('i');
+        face.className = 'dg__f';
+        cell.append(face);
         el.append(cell);
-        strips.push(strip);
+        faces.push(face);
       }
-      el.classList.add('is-built');
-      rolls[el.dataset.roll] = { amt: el.closest('.amt'), strips };
+      flaps[el.dataset.roll] = { amt: el.closest('.amt'), faces, now: '', next: now, out: null, ins: [] };
     });
-    const roll = (key, value) => {
-      const r = rolls[key];
+    const put = (r) => {
+      r.now = r.next;
+      r.amt.style.setProperty('--n', r.now.length);
+      r.faces.forEach((f, i) => { f.textContent = r.now[i] || ''; });
+    };
+    const flip = (key, value, live, then) => {
+      const r = flaps[key];
       if (!r) return;
-      const s = String(value);
-      r.amt.style.setProperty('--n', s.length);
-      r.strips.forEach((strip, i) => strip.style.setProperty('--d', i < s.length ? Number(s[i]) + 1 : 0));
+      r.next = String(value);
+      if (then) r.then = then;
+      const end = () => { put(r); if (r.then) { r.then(); r.then = null; } };
+      if (!live || calm || !r.faces[0].animate) { end(); return; }
+      if (r.out) return;
+      if (r.next === r.now) { end(); return; }
+      r.ins.forEach((a) => a.cancel());
+      r.out = r.faces.map((f) => f.animate([{ transform: `${P}rotateX(0deg)` }, { transform: `${P}rotateX(-90deg)` }], { duration: 150, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }));
+      r.out[0].onfinish = () => {
+        end();
+        r.out.forEach((a) => a.cancel());
+        r.out = null;
+        r.ins = r.faces.map((f) => f.animate([{ transform: `${P}rotateX(90deg)` }, { transform: `${P}rotateX(0deg)` }], { duration: 460, easing: 'cubic-bezier(.3, 1.3, .4, 1)' }));
+      };
     };
     const txt = (sel, v) => { const n = $(sel, sim); if (n && n.textContent !== v) n.textContent = v; };
-    const hit = () => {
-      board.classList.remove('is-hit');
+    const again = (cls) => {
+      board.classList.remove(cls);
       void board.offsetWidth;
-      board.classList.add('is-hit');
+      board.classList.add(cls);
     };
     const show = (input, live) => {
       const o = input.dataset;
-      roll('total', o.total); roll('urssaf', o.urssaf); roll('you', o.you);
+      /* Les libellés changent au même instant que les chiffres, quand les volets sont de profil */
+      const words = () => {
+        txt('[data-sim-kind]', o.kind);
+        txt('[data-sim-sessions]', o.sessions);
+        txt('[data-sim-line]', o.line);
+        if (live && !calm) again('is-swap');
+      };
+      flip('total', o.total, live, words); flip('urssaf', o.urssaf, live); flip('you', o.you, live);
       $$('[data-sim-sr]', sim).forEach((n) => { n.textContent = `${o[n.dataset.simSr]} €`; });
-      txt('[data-sim-kind]', o.kind);
-      txt('[data-sim-sessions]', o.sessions);
-      txt('[data-sim-line]', o.line);
       sim.dataset.offer = input.value;
       if (live) {
-        board.style.setProperty('--w0', '0s');
         txt('[data-sim-say]', o.say);
-        if (!calm) hit();
+        if (!calm) again('is-hit');
       }
     };
     const inputs = $$('input[name="offre"]', sim);
     inputs.forEach((i) => i.addEventListener('change', () => i.checked && show(i, true)));
-    /* À l'entrée dans l'écran, les chiffres attendent que le tableau se soit fendu */
-    board.style.setProperty('--w0', '.4s');
     show(inputs.find((i) => i.checked) || inputs[0], false);
   }
 

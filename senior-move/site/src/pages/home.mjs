@@ -13,14 +13,6 @@ const words = (lines) => {
     .join('<br>');
 };
 
-/** Tambour de chiffres façon tableau d'affichage : une colonne par chiffre */
-const DIGITS = '0\n1\n2\n3\n4\n5\n6\n7\n8\n9';
-const reel = (value, { turn = false, cls = '' } = {}) =>
-  `<span class="reel${cls ? ` ${cls}` : ''}" aria-hidden="true">${String(value)
-    .split('')
-    .map((d, n) => `<span class="reel__c" style="--d:${d};--n:${n}"><span class="reel__s">${turn ? `${DIGITS}\n${DIGITS}` : DIGITS}</span></span>`)
-    .join('')}</span>`;
-
 /** Prix à volet : l'ancien prix sort, le nouveau entre, sans valeur intermédiaire */
 const flip = (a, b) => `<span class="flip num" aria-hidden="true"><span class="flip__s">${a}\n${b}</span></span>`;
 
@@ -82,7 +74,7 @@ const half = () => `
         </svg>
         ${sapLogo()}
       </div>
-      <p class="half__key" data-split>L’Urssaf règle directement la moitié de chaque séance<br><span>Vous ne payez que l’autre moitié</span></p>
+      <p class="half__key" data-split><span class="half__k1">L’Urssaf règle directement la moitié de chaque séance</span> <span class="half__k2">Vous ne payez que l’autre moitié</span></p>
       <p class="half__big" data-reveal="draw"><span class="sr">50 % de réduction immédiate</span><span class="half__mask" aria-hidden="true"><span class="half__rise"><b>50</b><i>%</i></span></span></p>
     </div>
     <div class="half__row">
@@ -293,9 +285,9 @@ const about = () => `
       <figure class="me__photo cut-a" data-reveal="wipe">
         <div class="media">${par(img('coach', { alt: 'Alexandre Steineur, coach sportif Senior Move', sizes: '(max-width: 900px) 100vw, 38vw', pos: '50% 12%' }), '0.08')}</div>
       </figure>
-      <ul class="board" data-reveal="draw">
-        <li style="--i:0"><p class="board__v"><span class="sr">${facts[1].v}</span>${reel(facts[1].v, { turn: true })}</p><p class="board__k">Coach sportif diplômé</p></li>
-        <li style="--i:2"><p class="board__v"><span class="sr">${facts[2].v}${facts[2].suffix}</span>${reel(facts[2].v, { turn: true })}<small aria-hidden="true">${facts[2].suffix.trim()}</small></p><p class="board__k">${facts[2].label}</p></li>
+      <ul class="board" data-reveal>
+        <li><p class="board__v num"><span data-count="${facts[1].v}">${facts[1].v}</span></p><p class="board__k">Coach sportif diplômé</p></li>
+        <li><p class="board__v num"><span data-count="${facts[2].v}">${facts[2].v}</span><small>${facts[2].suffix.trim()}</small></p><p class="board__k">${facts[2].label}</p></li>
       </ul>
     </div>
   </div>

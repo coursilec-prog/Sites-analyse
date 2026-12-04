@@ -40,9 +40,8 @@
 .une { animation-delay: .35s; }
 
 /* À la une : l'article, posé en bas de la couverture */
-.une { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px clamp(28px, 5vw, 80px); align-items: end; padding: clamp(20px, 2.6vw, 36px); border-radius: 26px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(19, 28, 22, .56); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); transition: background .35s, translate .5s var(--ease); }
-.une:hover { background: rgba(19, 28, 22, .72); translate: 0 -4px; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .une { background: rgba(19, 28, 22, .88); } }
+.une { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px clamp(28px, 5vw, 80px); align-items: end; padding: clamp(20px, 2.6vw, 36px); border-radius: 26px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(19, 28, 22, .8); transition: background .35s, translate .5s var(--ease); }
+.une:hover { background: rgba(19, 28, 22, .92); translate: 0 -4px; }
 .une__a { display: grid; gap: clamp(12px, 1.4vw, 18px); }
 .une__flag { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--num); font-weight: 600; font-size: 1.08rem; letter-spacing: .09em; text-transform: uppercase; }
 .une__flag i { width: 12px; height: 12px; border-radius: 50%; background: var(--track-2); animation: b-blink 1.8s ease-in-out infinite; }
@@ -55,7 +54,7 @@
 .une:hover .btn__dot .i { animation: fly .55s var(--ease); }
 @media (max-width: 900px) {
   .cover__card { min-height: calc(100svh - 16px); }
-  .cover__media { inset: 26% 0 22% 0; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 70%, transparent 100%); }
+  .cover__media { inset: 37% 0 20% 0; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 70%, transparent 100%); }
   .cover__media img { object-position: 50% 0 !important; }
   .cover__card::before { background: none; }
   .cover__in { padding-top: 96px; padding-bottom: 0; width: 100%; gap: clamp(150px, 34svh, 300px); }
@@ -104,7 +103,7 @@
 /* Une question pour le coach */
 .ask__in { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: clamp(14px, 2vw, 26px); align-items: stretch; }
 .ask__photo { position: relative; min-height: 440px; background: var(--green); overflow: hidden; }
-.ask__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ask__photo .media { position: absolute; inset: 0; }
 .ask__card { position: relative; --cut: clamp(26px, 3.4vw, 50px); display: grid; gap: 22px; align-content: center; justify-items: start; padding: clamp(40px, 6vw, 96px) clamp(24px, 6vw, 96px); }
 .ask__card .lead { max-width: 36ch; }
 .ask__act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 8px; }
@@ -226,7 +225,7 @@
 }
 
 /* Les énumérations du texte : un rendu par partie */
-.art__em { font-weight: 600; font-size: 1.08em; line-height: 1.42; letter-spacing: -.012em; }
+.art__em { font-weight: 500; font-size: 1.14em; line-height: 1.4; letter-spacing: -.014em; color: var(--ink); }
 .art__say { position: relative; margin-block: 1.5em .2em !important; padding-top: 26px; font-size: clamp(1.6rem, 3.4vw, 2.75rem); font-weight: 600; line-height: 1.08; letter-spacing: -.038em; text-wrap: balance; }
 .art__say::before { content: ''; position: absolute; left: 0; top: 0; width: 64px; height: 6px; border-radius: 3px; background: var(--track); }
 .plain { display: grid; }
@@ -245,7 +244,7 @@
 .pills li { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 20px; border-radius: var(--r-pill); background: var(--paper-2); font-weight: 500; line-height: 1.2; }
 .lines { display: grid; border-top: 2px solid var(--ink); }
 .lines li { display: flex; align-items: baseline; gap: clamp(14px, 2vw, 26px); padding: .42em 0 .46em; border-bottom: 2px solid var(--ink); font-size: clamp(1.7rem, 3.7vw, 2.9rem); font-weight: 600; line-height: 1.06; letter-spacing: -.04em; }
-.lines .num { flex: none; width: 1.3em; font-size: .56em; letter-spacing: .02em; color: #ad411d; }
+.lines .num { flex: none; width: 1.3em; font-size: max(1rem, .56em); letter-spacing: .02em; color: #ad411d; }
 
 /* Débords : encadrés, photos, exercices et invitation prennent toute la largeur */
 .art__s > .key, .art__s > .fig, .art__s > .trio, .art__s > .art__say, .art__s > .lines, .art__body > .mid, .art__body > .sign { max-width: none; }
