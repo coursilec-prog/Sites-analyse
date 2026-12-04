@@ -102,6 +102,8 @@ roll(el, 80); // change une valeur : l'ancienne sort par le haut, la nouvelle mo
 - Une transition ne passe jamais par un état cassé : on ne fait pas varier en même temps la couleur du texte et celle de son fond.
 - Une apparition ne retarde jamais la lecture : le texte principal d'un écran est lisible en moins de 0,6 s.
 - **Ne jamais mettre `clip-path` ni `overflow: hidden` animé sur l'élément observé** (`data-reveal`), seulement sur un enfant.
+- **Photo dévoilée** : dans un cadre `data-reveal="wipe"`, l'image est enveloppée dans `<span class="media">` (c'est l'enveloppe qui se dévoile). Une ou deux photos dévoilées par page, jamais de `filter` ni de `mix-blend-mode` sur une image qui bouge.
+- **Contrôle au chargement** : `qa.cjs` mesure aussi le débordement avant tout défilement (un élément agrandi avant son apparition ne doit pas élargir la page).
 - `node tools/fluid.cjs <chemin> <largeur>` : 0 tâche longue, 0 image au dessus de 50 ms, décalage cumulé sous 0,02.
 - `prefers-reduced-motion` respecté partout (le moteur s'en charge pour ses propres effets, chaque page pour les siens).
 
