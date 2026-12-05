@@ -53,8 +53,7 @@ const RESEAUX = /komilfo|rénoval|renoval|akena|concept alu|caséo|caseo|univert
 // « obat » écarte obat.fr mais pas inobat-design.fr : on compare les morceaux du domaine, pas une sous-chaîne
 function domaineExclu(d) {
   const morceaux = d.split(/[.-]/);
-  return DOMAINES_EXCLUS.some((x) => (/[.-]/.test(x) ? d.includes(x)
-    : morceaux.includes(x) || (x.length >= 6 && morceaux.some((m) => m.startsWith(x)))));
+  return DOMAINES_EXCLUS.some((x) => (/[.-]/.test(x) ? d.includes(x) : morceaux.includes(x)));
 }
 
 function domaine(url) {
@@ -140,11 +139,12 @@ async function main() {
       if (e.site_repond && e.score != null) avant.set(e.domaine, e);
     }
   }
-  const CHAMPS_AUDIT = ['site_repond', 'statut_http', 'site', 'score', 'constats', 'emails', 'plateforme', 'tel_cliquable', 'formulaire', 'nb_photos', 'audit_erreur'];
+  const CHAMPS_AUDIT = ['site_repond', 'statut_http', 'site', 'score', 'constats', 'emails', 'plateforme', 'tel_cliquable', 'formulaire', 'nb_photos', 'audit_erreur', 'audit_v'];
   const nouveaux = garde.filter((e) => {
     const a = avant.get(e.domaine);
     // 0 photo : souvent une page d'erreur prise pour le site (avant la détection des pages en échec) → on refait
-    if (!a || a.nb_photos === 0 || (a.statut_http ?? 200) >= 400) return true;
+    // Score élevé d'un audit antérieur à la détection des pages en échec : peut venir d'une page d'erreur → on refait
+    if (!a || a.nb_photos === 0 || (a.statut_http ?? 200) >= 400 || (!a.audit_v && a.score >= 40)) return true;
     for (const c of CHAMPS_AUDIT) e[c] = a[c];
     return false;
   });
@@ -171,8 +171,11 @@ async function main() {
       e.formulaire = a.releve?.formulaire ?? null;
       e.nb_photos = a.releve?.nb_photos ?? null;
       e.audit_erreur = a.ok ? null : a.erreur;
+      e.audit_v = 2;
       fait++;
       if (fait % 10 === 0) console.log(`  audit ${fait}/${enLigne.length}`);
+      // Sauvegarde régulière : un arrêt en cours de route ne fait pas perdre les audits déjà faits
+      if (fait % 100 === 0) ecrireJSON(fichierListe, { genere_le: new Date().toISOString().slice(0, 10), partiel: true, entreprises: garde, ecartes });
     });
     await navigateur.close();
   }
