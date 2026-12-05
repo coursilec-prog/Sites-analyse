@@ -1,0 +1,12 @@
+{
+  "name": "prospection-btp",
+  "private": true,
+  "description": "Machine de prospection : sourcing Google Places, audit automatique, maquettes et e-mails personnalisés",
+  "scripts": {
+    "lot": "NODE_USE_ENV_PROXY=1 node scripts/run.js",
+    "lot:sans-sourcing": "NODE_USE_ENV_PROXY=1 node scripts/run.js --sans-sourcing",
+    "sourcing": "NODE_USE_ENV_PROXY=1 node scripts/1-sourcing.js",
+    "audit": "NODE_USE_ENV_PROXY=1 node scripts/2-audit.js",
+    "maquettes": "node scripts/3-maquettes.js"
+  }
+}
