@@ -133,9 +133,12 @@ async function main() {
 
   // Réutilise les sites déjà vérifiés et audités lors d'un passage précédent
   const fichierListe = path.join(chemins.data, 'liste-france.json');
+  // Sauvegarde intermédiaire (non versionnée) : reprise après un arrêt en cours d'audit
+  const fichierPartiel = path.join(chemins.data, 'liste-france.partiel.json');
   const avant = new Map();
-  if (fs.existsSync(fichierListe)) {
-    for (const e of JSON.parse(fs.readFileSync(fichierListe, 'utf8')).entreprises || []) {
+  for (const f of [fichierListe, fichierPartiel]) {
+    if (!fs.existsSync(f)) continue;
+    for (const e of JSON.parse(fs.readFileSync(f, 'utf8')).entreprises || []) {
       if (e.site_repond && e.score != null) avant.set(e.domaine, e);
     }
   }
@@ -175,7 +178,7 @@ async function main() {
       fait++;
       if (fait % 10 === 0) console.log(`  audit ${fait}/${enLigne.length}`);
       // Sauvegarde régulière : un arrêt en cours de route ne fait pas perdre les audits déjà faits
-      if (fait % 100 === 0) ecrireJSON(fichierListe, { genere_le: new Date().toISOString().slice(0, 10), partiel: true, entreprises: garde, ecartes });
+      if (fait % 100 === 0) ecrireJSON(fichierPartiel, { genere_le: new Date().toISOString().slice(0, 10), partiel: true, entreprises: garde, ecartes });
     });
     await navigateur.close();
   }
