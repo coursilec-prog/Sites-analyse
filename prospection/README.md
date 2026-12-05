@@ -64,7 +64,13 @@ le plus faible (meilleur prospect) au plus solide. S'ouvre directement dans Exce
 | `email_trouve` | Adresse trouvée sur le site |
 | `a_verifier` | Appartenance possible à un réseau, ou entreprise de grande taille |
 
-`data/a-appeler-annuaire.csv` : installateurs bien notés **sans site** (à appeler).
+`data/liste-france-top.csv` : les meilleurs prospects pour commencer (pergola, véranda ou store, site faible
+avec un score ≥ 40, ou site perdu). `data/a-appeler-annuaire.csv` : installateurs bien notés **sans site**
+ou avec seulement une page Facebook (à appeler).
+
+Sources : 8 agents de recherche (un par grande région) et l'annuaire public pergola-france.fr, parcouru en
+entier (19 189 fiches). Sont écartés : enseignes nationales, franchises et réseaux, magasins, fabricants,
+annuaires, entreprises notées moins de 4/5 ou avec moins de 8 avis.
 
 Pour la mettre à jour :
 

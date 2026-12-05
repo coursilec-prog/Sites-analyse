@@ -231,6 +231,13 @@ function ecrireSorties(garde, ecartes) {
     e.email_trouve, e.plateforme || '', e.site_repond ? 'oui' : 'non', e.a_verifier, e.url_incertaine ? 'oui' : '', e.source,
   ].map(csvCell).join(','));
   fs.writeFileSync(path.join(chemins.data, 'liste-france.csv'), '\uFEFF' + [entetes.join(','), ...lignes].join('\n') + '\n');
+
+  // Les meilleurs prospects pour commencer : cœur de cible (pergola, véranda, store), site faible (score ≥ 40) ou perdu
+  const top = liste.map((e, k) => [e, lignes[k]])
+    .filter(([e]) => e.site_repond && NIVEAU(e) === 0 && (e.score ?? 0) >= 40)
+    .sort(([a], [b]) => b.score - a.score);
+  fs.writeFileSync(path.join(chemins.data, 'liste-france-top.csv'), '\uFEFF' + [entetes.join(','), ...top.map(([, l]) => l)].join('\n') + '\n');
+  console.log(`✓ data/liste-france-top.csv : ${top.length} meilleurs prospects (cœur de cible, score ≥ 40)`);
   console.log(`\n✓ data/liste-france.csv : ${liste.length} entreprises (${liste.filter((e) => e.site_repond).length} sites en ligne)`);
 }
 
