@@ -2,8 +2,9 @@
 // installateurs de toute la France avec leur note Google, leur nombre d'avis, leur téléphone et leur site.
 // Le site n'a pas de robots.txt : on reste poli (2 requêtes à la fois, une pause entre chaque).
 //
-// Usage : node scripts/annuaire-pergola.js <dossier-sortie> [--max-pages 1500] [--reprendre]
+// Usage : node scripts/annuaire-pergola.js <dossier-sortie> [--max-pages 1500] [--reprendre] [--exporter]
 //         --reprendre : continue là où le passage précédent s'est arrêté (data/annuaire-etat.json)
+//         --exporter  : n'explore rien, exporte seulement les fiches déjà collectées
 // Sortie : <dossier>/annuaire.json (fiches avec site, note et nombre d'avis suffisants, au format de liste-web.js)
 //          data/annuaire-brut.json (toutes les fiches) et data/a-appeler-annuaire.csv (bien notés, sans site)
 const fs = require('fs');
@@ -40,6 +41,22 @@ function lireFiches(html) {
   return fiches;
 }
 
+// Pertinence : l'annuaire mélange poseurs, menuisiers, enseignes nationales et magasins de bricolage
+const FORT = /pergola|v[ée]randa|bioclimat|abris? de terrasse|auvent|\bstores?\b|carport|abris? voiture|kiosque|pavillon|jardin d'hiver|marquise|ombrage|outdoor/i;
+const MOYEN = /menuis|fen[êe]tre|fermeture|alumin|\balu\b|m[ée]tallerie|miroiterie|vitr|portail|baie|paysag|terrasse|charpent/i;
+const COMMERCE = /bricolage|animalerie|jardinerie|quincaillerie|outillage|peinture|revêtements de sol|motoculture|ameublement|pépinière|poteries|parc de loisirs/i;
+const CHAINES = /leroy merlin|castorama|brico|point p\b|lapeyre|gamm vert|truffaut|jardiland|botanic|weldom|tryba|k par k|kpark|art (&|et) fen|franciaflex|komilfo|monsieur store|akena|gustave rideau|vie (&|et) v[ée]randa|ca[sz][ée]o|veranco|mister menuiserie|azenco|daniel moquet|eurobaie|homnia|profileo|clair de baie|d[ée]costory|solembra|soleyade|lorenove|grosfillex|r[ée]noval|concept alu|france fen[êe]tres|hauteur largeur|solabaie|ahomea|avenir r[ée]novations|cauchi|lamaison\.fr|centrakor|delbard|point vert|chaletenbois|castor\b|mr\.? bricolage|bricomarch|abrisud|soliso|biossun|renson|brustor/i;
+
+function pertinence(f) {
+  if (CHAINES.test(f.nom) || CHAINES.test(f.site || '')) return null;
+  const t = `${f.nom} ${f.description || ''}`;
+  if (FORT.test(t)) return 'pergola / véranda / store';
+  if (COMMERCE.test(f.description || '')) return null;
+  if (MOYEN.test(t)) return 'menuiserie / alu (pergola à vérifier)';
+  if (!f.description) return 'activité à vérifier';
+  return null;
+}
+
 async function charger(url) {
   for (let essai = 0; essai < 3; essai++) {
     try {
@@ -60,8 +77,9 @@ async function main() {
   const cfg = config();
 
   const fichierEtat = path.join(chemins.data, 'annuaire-etat.json');
+  const exporterSeulement = process.argv.includes('--exporter');
   let file; let vues; let fiches;
-  if (process.argv.includes('--reprendre') && fs.existsSync(fichierEtat)) {
+  if ((process.argv.includes('--reprendre') || exporterSeulement) && fs.existsSync(fichierEtat)) {
     const etat = JSON.parse(fs.readFileSync(fichierEtat, 'utf8'));
     file = etat.file; vues = new Set(etat.vues); fiches = new Map(etat.fiches.map((f) => [f.id, f]));
     console.log(`Reprise : ${fiches.size} fiches déjà connues, ${file.length} pages en attente`);
@@ -94,22 +112,26 @@ async function main() {
       if (pages % 250 === 0) ecrireJSON(fichierEtat, { file, vues: [...vues], fiches: [...fiches.values()] });
     }
   }
-  await Promise.all([travailleur(), travailleur()]);
-  console.log(`${pages} pages lues → ${fiches.size} fiches distinctes`);
+  if (!exporterSeulement) {
+    await Promise.all([travailleur(), travailleur()]);
+    console.log(`${pages} pages lues → ${fiches.size} fiches distinctes`);
+  }
 
   const toutes = [...fiches.values()];
-  ecrireJSON(fichierEtat, { file, vues: [...vues], fiches: toutes });
+  if (!exporterSeulement) ecrireJSON(fichierEtat, { file, vues: [...vues], fiches: toutes });
   ecrireJSON(path.join(chemins.data, 'annuaire-brut.json'), { genere_le: new Date().toISOString().slice(0, 10), pages_lues: pages, fiches: toutes });
 
   const noteMin = cfg.filtres?.note_min ?? 4;
   const avisMin = cfg.filtres?.avis_min ?? 8;
-  const bienNotees = toutes.filter((f) => (f.note ?? 0) >= noteMin && f.nb_avis >= avisMin);
+  for (const f of toutes) f.pertinence = pertinence(f);
+  const horsCible = toutes.filter((f) => !f.pertinence).length;
+  const bienNotees = toutes.filter((f) => f.pertinence && (f.note ?? 0) >= noteMin && f.nb_avis >= avisMin);
   const avecSite = bienNotees.filter((f) => f.site);
   const sansSite = bienNotees.filter((f) => !f.site);
 
   fs.mkdirSync(sortie, { recursive: true });
   ecrireJSON(path.join(sortie, 'annuaire.json'), avecSite.map((f) => ({
-    nom: f.nom, site: f.site, ville: f.ville, departement: f.departement, activites: f.description,
+    nom: f.nom, site: f.site, ville: f.ville, departement: f.departement, activites: f.description, pertinence: f.pertinence,
     note_google: f.note, nb_avis: f.nb_avis, telephone: f.telephone, adresse: f.adresse, source: f.source, url_incertaine: false,
   })));
 
@@ -119,6 +141,7 @@ async function main() {
   fs.writeFileSync(path.join(chemins.data, 'a-appeler-annuaire.csv'),
     '﻿' + ['nom,telephone,adresse,departement,note_google,nb_avis,activites', ...lignes].join('\n') + '\n');
 
+  console.log(`${toutes.length} fiches, dont ${horsCible} hors cible (enseignes nationales, réseaux, magasins)`);
   console.log(`✓ ${bienNotees.length} fiches avec note ≥ ${noteMin} et ≥ ${avisMin} avis : ${avecSite.length} avec site, ${sansSite.length} sans site (à appeler)`);
 }
 

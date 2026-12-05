@@ -161,7 +161,8 @@ async function main() {
     const navigateur = await chromium.launch();
     let fait = 0;
     await parLots(enLigne, paralleles, async (e) => {
-      const a = await auditer(navigateur, e.site, slug(e.domaine), { nb_avis: 0 });
+      // Note et nombre d'avis Google quand on les connaît (annuaire) : l'audit vérifie s'ils sont mis en avant
+      const a = await auditer(navigateur, e.site, slug(e.domaine), { nb_avis: e.nb_avis || 0, note: e.note_google });
       e.score = a.ok ? a.score : null;
       e.constats = (a.constats || []).map((c) => c.texte);
       e.emails = a.releve?.emails || [];
@@ -185,9 +186,9 @@ async function main() {
   }
   ecrireJSON(path.join(chemins.data, 'liste-france.json'), { genere_le: new Date().toISOString().slice(0, 10), entreprises: liste, ecartes });
 
-  const entetes = ['nom', 'site', 'ville', 'departement', 'region', 'activites', 'note_google', 'nb_avis', 'telephone', 'score_opportunite', 'constats', 'email_trouve', 'plateforme', 'site_repond', 'a_verifier', 'url_a_verifier', 'source'];
+  const entetes = ['nom', 'site', 'ville', 'departement', 'region', 'activites', 'pertinence', 'note_google', 'nb_avis', 'telephone', 'score_opportunite', 'constats', 'email_trouve', 'plateforme', 'site_repond', 'a_verifier', 'url_a_verifier', 'source'];
   const lignes = liste.map((e) => [
-    e.nom, e.site, e.ville, e.departement, e.region, e.activites, e.note_google ?? '', e.nb_avis ?? '', e.telephone || '',
+    e.nom, e.site, e.ville, e.departement, e.region, e.activites, e.pertinence || 'pergola / véranda (recherche)', e.note_google ?? '', e.nb_avis ?? '', e.telephone || '',
     e.score ?? '', (e.constats || []).join(' · '),
     (e.emails || [])[0] || '', e.plateforme || '', e.site_repond ? 'oui' : 'non', e.a_verifier, e.url_incertaine ? 'oui' : '', e.source,
   ].map(csvCell).join(','));
