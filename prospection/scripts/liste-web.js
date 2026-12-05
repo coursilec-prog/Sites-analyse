@@ -2,7 +2,7 @@
 // franchises et annuaires, vérifie que chaque site répond, puis lance l'audit automatique
 // (score d'opportunité) avec plusieurs navigateurs en parallèle.
 //
-// Usage : node scripts/liste-web.js <dossier-des-json> [--sans-audit] [--paralleles 4]
+// Usage : node scripts/liste-web.js <dossier-des-json> [--sans-audit] [--paralleles 4] [--sans-pagespeed]
 // Sortie : data/liste-france.json et data/liste-france.csv (triés par score décroissant)
 const fs = require('fs');
 const path = require('path');
@@ -116,6 +116,7 @@ async function main() {
   const dossier = process.argv[2];
   if (!dossier) { console.log('Usage : node scripts/liste-web.js <dossier-des-json>'); process.exit(1); }
   const sansAudit = process.argv.includes('--sans-audit');
+  if (process.argv.includes('--sans-pagespeed')) process.env.AUDIT_SANS_PAGESPEED = '1';
   const iP = process.argv.indexOf('--paralleles');
   const paralleles = iP > -1 ? Number(process.argv[iP + 1]) : 4;
 

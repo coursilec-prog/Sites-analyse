@@ -176,6 +176,8 @@ function analyser(mobile, ordi, lead, psi) {
 // Note de vitesse officielle Google (PageSpeed Insights), si l'API répond.
 // Clé : secret réseau sur www.googleapis.com (X-Goog-Api-Key) ou variable PAGESPEED_API_KEY.
 async function pageSpeed(url) {
+  // Pour les gros volumes (liste France) : PageSpeed sans clé est lent et limité, on peut s'en passer
+  if (process.env.AUDIT_SANS_PAGESPEED) return null;
   try {
     const cle = process.env.PAGESPEED_API_KEY ? `&key=${process.env.PAGESPEED_API_KEY}` : '';
     const rep = await fetch(
