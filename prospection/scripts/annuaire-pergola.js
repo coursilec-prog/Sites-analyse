@@ -126,8 +126,16 @@ async function main() {
   for (const f of toutes) f.pertinence = pertinence(f);
   const horsCible = toutes.filter((f) => !f.pertinence).length;
   const bienNotees = toutes.filter((f) => f.pertinence && (f.note ?? 0) >= noteMin && f.nb_avis >= avisMin);
-  const avecSite = bienNotees.filter((f) => f.site);
-  const sansSite = bienNotees.filter((f) => !f.site);
+  // Une page Facebook ou Instagram n'est pas un site : ces entreprises vont dans la liste « à appeler »
+  const vraiSite = (f) => f.site && !/facebook\.com|instagram\.com|linktr\.ee|tiktok\.com/i.test(f.site);
+  const avecSite = bienNotees.filter(vraiSite);
+  // Une même entreprise a souvent plusieurs fiches (une par ville desservie) : une ligne par téléphone
+  const dejaVu = new Set();
+  const sansSite = bienNotees.filter((f) => !vraiSite(f)).sort((a, b) => b.nb_avis - a.nb_avis).filter((f) => {
+    const cle = f.telephone || f.nom.toLowerCase();
+    if (dejaVu.has(cle)) return false;
+    dejaVu.add(cle); return true;
+  });
 
   fs.mkdirSync(sortie, { recursive: true });
   ecrireJSON(path.join(sortie, 'annuaire.json'), avecSite.map((f) => ({
