@@ -50,6 +50,13 @@ const region = (dep) => {
 // Mentions d'un réseau ou d'une taille à vérifier avant de contacter
 const RESEAUX = /komilfo|rénoval|renoval|akena|concept alu|caséo|caseo|univerture|calibaie|4tro|réseau|reseau|concessionnaire|agences|plus de 50|groupe régional/i;
 
+// « obat » écarte obat.fr mais pas inobat-design.fr : on compare les morceaux du domaine, pas une sous-chaîne
+function domaineExclu(d) {
+  const morceaux = d.split(/[.-]/);
+  return DOMAINES_EXCLUS.some((x) => (/[.-]/.test(x) ? d.includes(x)
+    : morceaux.includes(x) || (x.length >= 6 && morceaux.some((m) => m.startsWith(x)))));
+}
+
 function domaine(url) {
   try {
     const u = new URL(/^https?:\/\//.test(url) ? url : `https://${url}`);
@@ -78,7 +85,7 @@ function filtrer(tous, cfg) {
     // Comparaison mot à mot : « point p » n'écarte pas « Le Point Pergola »
     const nom = ` ${String(e.nom || '').toLowerCase().replace(/[^a-z0-9à-ÿ&]+/g, ' ').trim()} `;
     if (!d) { ecartes.push({ ...e, raison: 'URL invalide' }); continue; }
-    if (DOMAINES_EXCLUS.some((x) => d.includes(x))) { ecartes.push({ ...e, raison: 'réseau, fabricant ou annuaire' }); continue; }
+    if (domaineExclu(d)) { ecartes.push({ ...e, raison: 'réseau, fabricant ou annuaire' }); continue; }
     if (noms.some((x) => nom.includes(` ${x.replace(/[^a-z0-9à-ÿ&]+/g, ' ').trim()} `))) { ecartes.push({ ...e, raison: 'réseau ou enseigne' }); continue; }
     if (parDomaine.has(d)) { // doublon : on complète la fiche existante
       const x = parDomaine.get(d);
@@ -136,7 +143,8 @@ async function main() {
   const CHAMPS_AUDIT = ['site_repond', 'statut_http', 'site', 'score', 'constats', 'emails', 'plateforme', 'tel_cliquable', 'formulaire', 'nb_photos', 'audit_erreur'];
   const nouveaux = garde.filter((e) => {
     const a = avant.get(e.domaine);
-    if (!a) return true;
+    // 0 photo : souvent une page d'erreur prise pour le site (avant la détection des pages en échec) → on refait
+    if (!a || a.nb_photos === 0 || (a.statut_http ?? 200) >= 400) return true;
     for (const c of CHAMPS_AUDIT) e[c] = a[c];
     return false;
   });

@@ -108,10 +108,21 @@ async function mesurer(contexte, url, capture) {
     ecran: window.innerWidth,
   }));
   const releve = await page.evaluate(releverPage);
+  const texte = await page.evaluate(() => (document.body?.innerText || '').trim().slice(0, 400));
   if (capture) await page.screenshot({ path: capture, type: 'jpeg', quality: 70 });
   const finale = page.url();
   await page.close();
-  return { statut: rep ? rep.status() : null, url_finale: finale, temps_s: tempsChargement, mo: +(octets / 1e6).toFixed(1), largeur, releve };
+  const statut = rep ? rep.status() : null;
+  return { statut, url_finale: finale, temps_s: tempsChargement, mo: +(octets / 1e6).toFixed(1), largeur, releve, page_ko: pageEnEchec(statut, texte) };
+}
+
+// Page d'erreur du proxy, protection anti-robot ou page vide : on ne note pas un site qu'on n'a pas vraiment vu
+const TEXTES_ECHEC = /upstream request failed|request blocked|no rule allows host|bad gateway|service unavailable|gateway time-?out|access denied|attention required|just a moment|checking your browser|enable javascript and cookies|vérification de sécurité|403 forbidden|404 not found|site (en|under) (construction|maintenance)/i;
+function pageEnEchec(statut, texte) {
+  if (statut && statut >= 400) return `réponse HTTP ${statut}`;
+  if (texte.length < 400 && TEXTES_ECHEC.test(texte)) return `page d'erreur : « ${texte.slice(0, 60)} »`;
+  if (texte.length < 20) return 'page vide';
+  return null;
 }
 
 // Transforme les mesures en constats compréhensibles par un artisan + score.
@@ -201,8 +212,13 @@ async function auditer(navigateur, url, id, lead) {
   const ctxMobile = await navigateur.newContext({ ...devices['iPhone 13'], locale: 'fr-FR', ignoreHTTPSErrors: true });
   const ctxOrdi = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR', ignoreHTTPSErrors: true });
   try {
-    const mobile = await mesurer(ctxMobile, url, `${base}-mobile.jpg`);
-    const ordi = await mesurer(ctxOrdi, url, `${base}-ordi.jpg`);
+    // Une page d'erreur passagère (proxy, protection) est retentée une fois avant d'abandonner
+    let mobile = await mesurer(ctxMobile, url, `${base}-mobile.jpg`);
+    if (mobile.page_ko) { await new Promise((r) => setTimeout(r, 4000)); mobile = await mesurer(ctxMobile, url, `${base}-mobile.jpg`); }
+    if (mobile.page_ko) throw new Error(`Site non audité (${mobile.page_ko})`);
+    let ordi = await mesurer(ctxOrdi, url, `${base}-ordi.jpg`);
+    if (ordi.page_ko) { await new Promise((r) => setTimeout(r, 4000)); ordi = await mesurer(ctxOrdi, url, `${base}-ordi.jpg`); }
+    if (ordi.page_ko) throw new Error(`Site non audité (${ordi.page_ko})`);
     const psi = await pageSpeed(mobile.url_finale);
     const { score, constats } = analyser(mobile, ordi, lead, psi);
     return {
