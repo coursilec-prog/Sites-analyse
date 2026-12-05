@@ -14,6 +14,10 @@ Chaque semaine, la machine :
 
 Toi, tu relis, tu importes le fichier dans ton outil d'envoi, et tu prends les appels.
 
+> **Envoi et réponses automatiques :** Sellbird (voir `../sellbird-config/INSTALLATION.md`) peut prendre en
+> charge la recherche, l'envoi et les réponses. Cette machine sert alors à **générer la maquette** des
+> prospects qui disent oui.
+
 ## Avant le premier lot
 
 | À faire | Où |
