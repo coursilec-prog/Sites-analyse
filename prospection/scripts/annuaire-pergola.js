@@ -2,7 +2,8 @@
 // installateurs de toute la France avec leur note Google, leur nombre d'avis, leur téléphone et leur site.
 // Le site n'a pas de robots.txt : on reste poli (2 requêtes à la fois, une pause entre chaque).
 //
-// Usage : node scripts/annuaire-pergola.js <dossier-sortie> [--max-pages 1500]
+// Usage : node scripts/annuaire-pergola.js <dossier-sortie> [--max-pages 1500] [--reprendre]
+//         --reprendre : continue là où le passage précédent s'est arrêté (data/annuaire-etat.json)
 // Sortie : <dossier>/annuaire.json (fiches avec site, note et nombre d'avis suffisants, au format de liste-web.js)
 //          data/annuaire-brut.json (toutes les fiches) et data/a-appeler-annuaire.csv (bien notés, sans site)
 const fs = require('fs');
@@ -58,13 +59,20 @@ async function main() {
   const maxPages = iM > -1 ? Number(process.argv[iM + 1]) : 1500;
   const cfg = config();
 
-  const listeDeps = await charger(`${BASE}/departement/`);
-  const deps = new Set([...(listeDeps || '').matchAll(/href="\/departement\/([^"/]+)\/"/g)].map((m) => m[1]));
-  DEPS_EN_PLUS.forEach((d) => deps.add(d));
-
-  const file = [...deps].map((d) => `/departement/${d}/`);
-  const vues = new Set(file);
-  const fiches = new Map();
+  const fichierEtat = path.join(chemins.data, 'annuaire-etat.json');
+  let file; let vues; let fiches;
+  if (process.argv.includes('--reprendre') && fs.existsSync(fichierEtat)) {
+    const etat = JSON.parse(fs.readFileSync(fichierEtat, 'utf8'));
+    file = etat.file; vues = new Set(etat.vues); fiches = new Map(etat.fiches.map((f) => [f.id, f]));
+    console.log(`Reprise : ${fiches.size} fiches déjà connues, ${file.length} pages en attente`);
+  } else {
+    const listeDeps = await charger(`${BASE}/departement/`);
+    const deps = new Set([...(listeDeps || '').matchAll(/href="\/departement\/([^"/]+)\/"/g)].map((m) => m[1]));
+    DEPS_EN_PLUS.forEach((d) => deps.add(d));
+    file = [...deps].map((d) => `/departement/${d}/`);
+    vues = new Set(file);
+    fiches = new Map();
+  }
   let pages = 0; let sansNouveau = 0;
 
   async function travailleur() {
@@ -83,12 +91,14 @@ async function main() {
         if (!vues.has(m[1])) { vues.add(m[1]); file.push(m[1]); }
       }
       if (pages % 50 === 0) console.log(`  ${pages} pages lues, ${fiches.size} fiches, ${file.length} pages en attente`);
+      if (pages % 250 === 0) ecrireJSON(fichierEtat, { file, vues: [...vues], fiches: [...fiches.values()] });
     }
   }
   await Promise.all([travailleur(), travailleur()]);
   console.log(`${pages} pages lues → ${fiches.size} fiches distinctes`);
 
   const toutes = [...fiches.values()];
+  ecrireJSON(fichierEtat, { file, vues: [...vues], fiches: toutes });
   ecrireJSON(path.join(chemins.data, 'annuaire-brut.json'), { genere_le: new Date().toISOString().slice(0, 10), pages_lues: pages, fiches: toutes });
 
   const noteMin = cfg.filtres?.note_min ?? 4;
