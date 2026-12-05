@@ -118,7 +118,10 @@ async function mesurer(contexte, url, capture) {
 
 // Page d'erreur du proxy, protection anti-robot ou page vide : on ne note pas un site qu'on n'a pas vraiment vu
 const TEXTES_ECHEC = /upstream request failed|request blocked|no rule allows host|bad gateway|service unavailable|gateway time-?out|access denied|attention required|just a moment|checking your browser|enable javascript and cookies|vérification de sécurité|403 forbidden|404 not found|site (en|under) (construction|maintenance)/i;
+// Domaine expiré, racheté ou parqué : l'entreprise n'a plus de site (prospect très chaud, à appeler)
+const DOMAINE_PERDU = /domain (is |may be )?for sale|buy this domain|this domain (was|has been|is) (successfully )?registered|domainorder|sedo(parking)?|hugedomains|afternic|dan\.com|domain has expired|domaine (a )?expir|nom de domaine (est )?(à|a) vendre|ce domaine (est )?(à|a) vendre|parked (free|domain)|godaddy\.com\/domainsearch|this page is parked/i;
 function pageEnEchec(statut, texte) {
+  if (DOMAINE_PERDU.test(texte)) return 'domaine expiré ou en vente';
   if (statut && statut >= 400) return `réponse HTTP ${statut}`;
   if (texte.length < 400 && TEXTES_ECHEC.test(texte)) return `page d'erreur : « ${texte.slice(0, 60)} »`;
   if (texte.length < 20) return 'page vide';
@@ -214,7 +217,7 @@ async function auditer(navigateur, url, id, lead) {
   try {
     // Une page d'erreur passagère (proxy, protection) est retentée une fois avant d'abandonner
     let mobile = await mesurer(ctxMobile, url, `${base}-mobile.jpg`);
-    if (mobile.page_ko) { await new Promise((r) => setTimeout(r, 4000)); mobile = await mesurer(ctxMobile, url, `${base}-mobile.jpg`); }
+    if (mobile.page_ko && mobile.page_ko !== 'domaine expiré ou en vente') { await new Promise((r) => setTimeout(r, 4000)); mobile = await mesurer(ctxMobile, url, `${base}-mobile.jpg`); }
     if (mobile.page_ko) throw new Error(`Site non audité (${mobile.page_ko})`);
     let ordi = await mesurer(ctxOrdi, url, `${base}-ordi.jpg`);
     if (ordi.page_ko) { await new Promise((r) => setTimeout(r, 4000)); ordi = await mesurer(ctxOrdi, url, `${base}-ordi.jpg`); }
