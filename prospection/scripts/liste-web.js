@@ -18,6 +18,29 @@ const DOMAINES_EXCLUS = [
   'houzz', 'travaux.com', 'starofservice', 'yelp', 'mappy', 'cylex', 'justacote', 'laprimeenergie', 'ootravaux',
 ];
 
+// Région à partir du numéro de département
+const REGIONS = {
+  'Hauts-de-France': ['02', '59', '60', '62', '80'],
+  'Grand Est': ['08', '10', '51', '52', '54', '55', '57', '67', '68', '88'],
+  'Île-de-France': ['75', '77', '78', '91', '92', '93', '94', '95'],
+  'Normandie': ['14', '27', '50', '61', '76'],
+  'Bretagne': ['22', '29', '35', '56'],
+  'Pays de la Loire': ['44', '49', '53', '72', '85'],
+  'Centre-Val de Loire': ['18', '28', '36', '37', '41', '45'],
+  'Bourgogne-Franche-Comté': ['21', '25', '39', '58', '70', '71', '89', '90'],
+  'Nouvelle-Aquitaine': ['16', '17', '19', '23', '24', '33', '40', '47', '64', '79', '86', '87'],
+  'Occitanie': ['09', '11', '12', '30', '31', '32', '34', '46', '48', '65', '66', '81', '82'],
+  'Auvergne-Rhône-Alpes': ['01', '03', '07', '15', '26', '38', '42', '43', '63', '69', '73', '74'],
+  "Provence-Alpes-Côte d'Azur": ['04', '05', '06', '13', '83', '84'],
+  'Corse': ['2A', '2B', '20'],
+};
+const region = (dep) => {
+  const d = String(dep || '').trim().toUpperCase().padStart(2, '0');
+  return Object.keys(REGIONS).find((r) => REGIONS[r].includes(d)) || '';
+};
+// Mentions d'un réseau ou d'une taille à vérifier avant de contacter
+const RESEAUX = /komilfo|rénoval|renoval|akena|concept alu|caséo|caseo|univerture|calibaie|4tro|réseau|reseau|concessionnaire|agences|plus de 50|groupe régional/i;
+
 function domaine(url) {
   try {
     const u = new URL(/^https?:\/\//.test(url) ? url : `https://${url}`);
@@ -86,11 +109,28 @@ async function main() {
   const { garde, ecartes } = filtrer(tous, cfg);
   console.log(`${tous.length} entrées → ${garde.length} entreprises uniques (${ecartes.length} écartées)`);
 
+  // Réutilise les sites déjà vérifiés et audités lors d'un passage précédent
+  const fichierListe = path.join(chemins.data, 'liste-france.json');
+  const avant = new Map();
+  if (fs.existsSync(fichierListe)) {
+    for (const e of JSON.parse(fs.readFileSync(fichierListe, 'utf8')).entreprises || []) {
+      if (e.site_repond && e.score != null) avant.set(e.domaine, e);
+    }
+  }
+  const CHAMPS_AUDIT = ['site_repond', 'statut_http', 'site', 'score', 'constats', 'emails', 'plateforme', 'tel_cliquable', 'formulaire', 'nb_photos', 'audit_erreur'];
+  const nouveaux = garde.filter((e) => {
+    const a = avant.get(e.domaine);
+    if (!a) return true;
+    for (const c of CHAMPS_AUDIT) e[c] = a[c];
+    return false;
+  });
+  if (avant.size) console.log(`${garde.length - nouveaux.length} déjà audités (réutilisés), ${nouveaux.length} à traiter`);
+
   // 1. Le site répond-il ?
-  const http = await parLots(garde, 8, (e) => verifierHttp(e));
-  garde.forEach((e, k) => { e.site_repond = http[k].ok; e.statut_http = http[k].statut ?? null; if (http[k].ok) e.site = http[k].url_finale; });
-  const enLigne = garde.filter((e) => e.site_repond);
-  console.log(`${enLigne.length} sites en ligne, ${garde.length - enLigne.length} injoignables`);
+  const http = await parLots(nouveaux, 8, (e) => verifierHttp(e));
+  nouveaux.forEach((e, k) => { e.site_repond = http[k].ok; e.statut_http = http[k].statut ?? null; if (http[k].ok) e.site = http[k].url_finale; });
+  const enLigne = nouveaux.filter((e) => e.site_repond);
+  console.log(`${enLigne.length} sites en ligne, ${nouveaux.length - enLigne.length} injoignables`);
 
   // 2. Audit automatique (score d'opportunité)
   if (!sansAudit) {
@@ -113,15 +153,21 @@ async function main() {
   }
 
   const liste = garde.sort((a, b) => (b.site_repond - a.site_repond) || ((b.score ?? -1) - (a.score ?? -1)));
+
+  for (const e of liste) {
+    e.region = region(e.departement);
+    const indices = [e.remarque, e.activites].filter(Boolean).join(' ; ');
+    e.a_verifier = RESEAUX.test(indices) ? (e.remarque || 'réseau ou taille à vérifier (voir activités)') : (e.remarque || '');
+  }
   ecrireJSON(path.join(chemins.data, 'liste-france.json'), { genere_le: new Date().toISOString().slice(0, 10), entreprises: liste, ecartes });
 
-  const entetes = ['nom', 'site', 'ville', 'departement', 'activites', 'score_opportunite', 'constats', 'email_trouve', 'plateforme', 'site_repond', 'url_a_verifier', 'source'];
+  const entetes = ['nom', 'site', 'ville', 'departement', 'region', 'activites', 'score_opportunite', 'constats', 'email_trouve', 'plateforme', 'site_repond', 'a_verifier', 'url_a_verifier', 'source'];
   const lignes = liste.map((e) => [
-    e.nom, e.site, e.ville, e.departement, e.activites, e.score ?? '', (e.constats || []).join(' · '),
-    (e.emails || [])[0] || '', e.plateforme || '', e.site_repond ? 'oui' : 'non', e.url_incertaine ? 'oui' : '', e.source,
+    e.nom, e.site, e.ville, e.departement, e.region, e.activites, e.score ?? '', (e.constats || []).join(' · '),
+    (e.emails || [])[0] || '', e.plateforme || '', e.site_repond ? 'oui' : 'non', e.a_verifier, e.url_incertaine ? 'oui' : '', e.source,
   ].map(csvCell).join(','));
   fs.writeFileSync(path.join(chemins.data, 'liste-france.csv'), '﻿' + [entetes.join(','), ...lignes].join('\n') + '\n');
-  console.log(`\n✓ data/liste-france.csv : ${liste.length} entreprises (${enLigne.length} sites en ligne)`);
+  console.log(`\n✓ data/liste-france.csv : ${liste.length} entreprises (${liste.filter((e) => e.site_repond).length} sites en ligne)`);
 }
 
 main().catch((e) => { console.error('✗', e.message); process.exit(1); });
