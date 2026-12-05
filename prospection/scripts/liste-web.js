@@ -16,7 +16,16 @@ const DOMAINES_EXCLUS = [
   'renson', 'soliso', 'biossun', 'la-toulousaine', 'brustor', 'habitatpresto', 'obat', 'quelleenergie', 'effy',
   'pagesjaunes', '118712', 'hellopro', 'facebook', 'instagram', 'linkedin', 'google', 'societe.com', 'pappers',
   'houzz', 'travaux.com', 'starofservice', 'yelp', 'mappy', 'cylex', 'justacote', 'laprimeenergie', 'ootravaux',
+  'komilfo', 'renoval-veranda', 'concept-alu', 'caseo', 'veranco', 'mistermenuiserie', 'azenco', 'pergola-france',
+  'pro-pergola', 'veranda-pergola-pro', 'votre-veranda', 'bilik', 'creavis', 'daniel-moquet', 'danielmoquet',
+  'eurobaie', 'homnia', 'profileo', 'clairdebaie', 'decostory', 'solembra', 'soleyade', 'lorenove', 'godstore',
+  'wondercode',
 ];
+// Enseignes nationales, franchises et réseaux reconnaissables au nom (en plus de config.filtres.exclure_noms)
+const NOMS_EXCLUS = ['komilfo', 'akena', 'gustave rideau', 'monsieur store', 'tryba', 'caséo', 'caseo', 'veranco',
+  'mister menuiserie', 'azenco', 'daniel moquet', 'eurobaie', 'homnia', 'profileo', 'clair de baie', 'décostory',
+  'decostory', 'solembra', 'soleyade', 'lorenove', 'art & fenêtres', 'art et fenêtres', 'franciaflex', 'k par k',
+  'kpark', 'grosfillex', 'leroy merlin', 'castorama', 'brico', 'point p', 'lapeyre', 'vie & véranda', 'vie et véranda'];
 
 // Région à partir du numéro de département
 const REGIONS = {
@@ -61,16 +70,22 @@ function charger(dossier) {
 }
 
 function filtrer(tous, cfg) {
-  const noms = (cfg.filtres?.exclure_noms || []).map((n) => n.toLowerCase());
+  const noms = [...NOMS_EXCLUS, ...(cfg.filtres?.exclure_noms || []).map((n) => n.toLowerCase())];
   const parDomaine = new Map();
   const ecartes = [];
   for (const e of tous) {
     const d = domaine(e.site || '');
-    const nom = String(e.nom || '').toLowerCase();
+    // Comparaison mot à mot : « point p » n'écarte pas « Le Point Pergola »
+    const nom = ` ${String(e.nom || '').toLowerCase().replace(/[^a-z0-9à-ÿ&]+/g, ' ').trim()} `;
     if (!d) { ecartes.push({ ...e, raison: 'URL invalide' }); continue; }
     if (DOMAINES_EXCLUS.some((x) => d.includes(x))) { ecartes.push({ ...e, raison: 'réseau, fabricant ou annuaire' }); continue; }
-    if (noms.some((x) => nom.includes(x))) { ecartes.push({ ...e, raison: 'réseau ou enseigne' }); continue; }
-    if (parDomaine.has(d)) continue; // doublon
+    if (noms.some((x) => nom.includes(` ${x.replace(/[^a-z0-9à-ÿ&]+/g, ' ').trim()} `))) { ecartes.push({ ...e, raison: 'réseau ou enseigne' }); continue; }
+    if (parDomaine.has(d)) { // doublon : on complète la fiche existante
+      const x = parDomaine.get(d);
+      for (const [k, v] of Object.entries(e)) if ((x[k] === undefined || x[k] === '' || x[k] === null) && v) x[k] = v;
+      if (e.fichier !== x.fichier) x.trouve_par = [...new Set([...(x.trouve_par || [x.fichier]), e.fichier])];
+      continue;
+    }
     parDomaine.set(d, { ...e, domaine: d, site: `https://${d}` });
   }
   return { garde: [...parDomaine.values()], ecartes };
@@ -161,9 +176,10 @@ async function main() {
   }
   ecrireJSON(path.join(chemins.data, 'liste-france.json'), { genere_le: new Date().toISOString().slice(0, 10), entreprises: liste, ecartes });
 
-  const entetes = ['nom', 'site', 'ville', 'departement', 'region', 'activites', 'score_opportunite', 'constats', 'email_trouve', 'plateforme', 'site_repond', 'a_verifier', 'url_a_verifier', 'source'];
+  const entetes = ['nom', 'site', 'ville', 'departement', 'region', 'activites', 'note_google', 'nb_avis', 'telephone', 'score_opportunite', 'constats', 'email_trouve', 'plateforme', 'site_repond', 'a_verifier', 'url_a_verifier', 'source'];
   const lignes = liste.map((e) => [
-    e.nom, e.site, e.ville, e.departement, e.region, e.activites, e.score ?? '', (e.constats || []).join(' · '),
+    e.nom, e.site, e.ville, e.departement, e.region, e.activites, e.note_google ?? '', e.nb_avis ?? '', e.telephone || '',
+    e.score ?? '', (e.constats || []).join(' · '),
     (e.emails || [])[0] || '', e.plateforme || '', e.site_repond ? 'oui' : 'non', e.a_verifier, e.url_incertaine ? 'oui' : '', e.source,
   ].map(csvCell).join(','));
   fs.writeFileSync(path.join(chemins.data, 'liste-france.csv'), '﻿' + [entetes.join(','), ...lignes].join('\n') + '\n');
