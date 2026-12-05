@@ -49,6 +49,33 @@ Ou simplement demander à Claude : « lance la machine » (skill `.claude/skills
 | `import-envoi.csv` | À importer dans lemlist / Brevo / La Growth Machine (colonnes `objet_1`, `message_1`…) |
 | `a-appeler.csv` | Installateurs bien notés **sans site** : à appeler directement |
 
+## La liste France (`data/liste-france.csv`)
+
+Tous les installateurs indépendants de pergolas et vérandas trouvés en France, avec leur site, triés du site
+le plus faible (meilleur prospect) au plus solide. S'ouvre directement dans Excel ou Google Sheets.
+
+| Colonne | Ce que c'est |
+|---|---|
+| `nom`, `site`, `ville`, `departement`, `region` | Qui et où |
+| `pertinence` | « pergola / véranda / store » = cœur de cible ; « menuiserie / alu » = à vérifier |
+| `note_google`, `nb_avis`, `telephone` | Quand ils sont connus (annuaire) |
+| `score_opportunite` | 0 à 100 : plus c'est haut, plus le site a besoin d'une refonte |
+| `constats` | Ce que l'audit a relevé (mobile, devis, téléphone, photos, HTTPS…) |
+| `email_trouve` | Adresse trouvée sur le site |
+| `a_verifier` | Appartenance possible à un réseau, ou entreprise de grande taille |
+
+`data/a-appeler-annuaire.csv` : installateurs bien notés **sans site** (à appeler).
+
+Pour la mettre à jour :
+
+```bash
+node scripts/annuaire-pergola.js <dossier> --reprendre      # continue l'exploration de l'annuaire
+NODE_USE_ENV_PROXY=1 node scripts/liste-web.js <dossier> --paralleles 10 --sans-pagespeed
+```
+
+`<dossier>` contient des fichiers JSON (une liste d'entreprises chacun : `nom`, `site`, `ville`,
+`departement`, `activites`). Les sites déjà audités ne sont pas refaits.
+
 ## Règles
 
 - **Jamais de démarchage à froid par WhatsApp, SMS, LinkedIn ou Malt** : comptes bannis.
