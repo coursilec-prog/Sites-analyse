@@ -62,6 +62,7 @@ skl-security/
 - inventer des chiffres (années d'expérience, nombre d'événements, de clients, d'agents), des références clients, des logos, des avis ou témoignages, des labels ou certifications ;
 - affirmer des prestations non listées comme acquises (SSIAP, cynophile, vidéosurveillance, transport de fonds…). On peut les mentionner seulement comme « bon à savoir » réglementaire ;
 - un ton anxiogène : on rassure, on ne fait pas peur.
+- **CNAPS** : jamais « protection rapprochée », « garde du corps » ni « rapproché(e) ». La protection physique des personnes est une activité distincte, soumise à une autorisation spécifique et non cumulable. L'accompagnement VIP se décrit comme une présence de sécurité discrète pendant l'événement. L'accueil se présente toujours comme une mission de sécurité (filtrage, contrôle, orientation), jamais comme de l'hôtesse d'accueil. On écrit « sécurité des personnes et des biens » plutôt que « protection des personnes ».
 
 **Ton** :
 - vouvoiement, phrases nettes et élégantes ;

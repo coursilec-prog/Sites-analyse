@@ -182,7 +182,7 @@
       equipe.raisons.push(postesAcces + (postesAcces > 1 ? ' postes' : ' poste') + ' au contrôle des accès (' + acces + (acces > 1 ? ' entrées' : ' entrée') + (c.palpation ? ', équipes mixtes pour les palpations' : '') + ')');
       if (c.missions && c.missions.accueil) {
         var acc = Math.max(1, Math.ceil(simultanes / 400));
-        agents += acc; equipe.raisons.push(acc + ' agent' + (acc > 1 ? 's' : '') + ' dédié' + (acc > 1 ? 's' : '') + ' à l’accueil et à l’orientation');
+        agents += acc; equipe.raisons.push(acc + ' agent' + (acc > 1 ? 's' : '') + ' dédié' + (acc > 1 ? 's' : '') + ' à l’accueil sécurisé et à l’orientation');
       }
       if (c.missions && c.missions.flux) {
         var fl = Math.max(1, Math.ceil(simultanes / 600));
