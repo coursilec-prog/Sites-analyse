@@ -1,274 +1,271 @@
 /* ==========================================================================
-   SKL Security — page « L’agence »
-   Styles propres à la page, chargés après style.css
-   Maquette de refonte — conception : Levan Olhesashvili
+   SKL Security, page L’agence (V2)
+   Chargée après style.css. Classes propres à la page : .agence-…
+   1. Qui nous sommes : texte éditorial, grand portrait, fiche d’identité
+   2. Manière de travailler : photo à fond perdu, liste typographique
+   3. Engagements : tableau sobre
+   4. Avant, pendant, après : grandes lignes typographiques
+   5. Profession réglementée : plaque, registre, citation
    ========================================================================== */
 
-/* ---------- Réglages communs ---------- */
-sup { font-size: 0.6em; line-height: 0; }
-.agence-insecable { white-space: nowrap; }
-/* Accent doré lisible sur le bandeau final (fond sombre) */
-.cta-final .titre-l em { color: var(--or-clair); }
-.cta-final .eyebrow { color: var(--or); }
-
-/* ---------- Héros ---------- */
-.agence-hero .hero-page__media img { opacity: 0.78; object-position: center 45%; }
-
-/* ---------- Manifeste ---------- */
-.agence-manifeste__grille {
+/* --------------------------------------------------------------------------
+   1. Qui nous sommes
+   -------------------------------------------------------------------------- */
+.agence-qui__grille {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(2.5rem, 1rem + 5vw, 6.5rem);
-  align-items: center;
-}
-.agence-manifeste__visuel { isolation: isolate; padding: 0 1.4rem 1.4rem 0; }
-.agence-manifeste__visuel .media-cadre img { aspect-ratio: 4 / 4.75; object-position: 58% center; }
-.agence-manifeste__corps { margin-top: 2rem; max-width: 60ch; }
-.agence-manifeste__corps p { font-size: 1.04rem; line-height: 1.8; }
-.agence-lettrine::first-letter {
-  float: left;
-  margin: 0.08em 0.14em 0 0;
-  font-family: var(--police-titre);
-  font-size: 4.4em;
-  font-weight: 500;
-  line-height: 0.8;
-  color: var(--or-texte);
-}
-.agence-manifeste__signature {
-  display: flex; align-items: center; gap: 1rem;
-  max-width: 60ch;
-  margin-top: 2.2rem; padding-top: 1.6rem;
-  border-top: 1px solid var(--ligne-claire);
-}
-.agence-manifeste__signature img { width: 54px; height: auto; }
-.agence-manifeste__signature span {
-  font-family: var(--police-titre); font-style: italic; font-size: 1.4rem; line-height: 1.2;
-  color: var(--encre);
-}
-.agence-manifeste__signature small {
-  display: block; margin-top: 0.25rem;
-  font-family: var(--police-texte); font-style: normal; font-size: 0.7rem; font-weight: 700;
-  letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--or-texte);
-}
-
-/* Grande citation */
-.agence-citation {
-  max-width: 1000px;
-  margin: clamp(4.5rem, 3rem + 5vw, 7.5rem) auto 0;
-  padding-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
-  border-top: 1px solid var(--ligne-claire);
-  text-align: center;
-}
-.agence-citation__orne {
-  display: block;
-  height: 0.62em;
-  margin-bottom: 0.3em;
-  font-family: var(--police-titre);
-  font-size: clamp(4.5rem, 3.5rem + 3vw, 6.5rem);
-  line-height: 1;
-  color: var(--or);
-}
-.agence-citation blockquote { margin: 0; }
-.agence-citation blockquote p {
-  font-family: var(--police-titre);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(2.1rem, 1.15rem + 3.2vw, 4.2rem);
-  line-height: 1.1;
-  letter-spacing: -0.012em;
-  color: var(--encre);
-  text-wrap: balance;
-}
-.agence-citation blockquote em { color: var(--or-texte); }
-.agence-citation figcaption {
-  display: inline-flex; align-items: center; gap: 0.85rem;
-  margin-top: 1.8rem;
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--or-texte);
-}
-.agence-citation figcaption::before,
-.agence-citation figcaption::after { content: ""; width: 34px; height: 1px; background: currentColor; opacity: 0.8; }
-
-@media (max-width: 920px) {
-  .agence-manifeste__grille { grid-template-columns: 1fr; }
-  .agence-manifeste__visuel { max-width: 560px; }
-}
-
-/* ---------- Engagements : quatre piliers ---------- */
-.agence-piliers {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--ligne-sombre);
-}
-.agence-pilier {
-  --pad: clamp(1.5rem, 0.9rem + 1.6vw, 2.5rem);
-  padding: var(--pad) var(--pad) var(--pad) 0;
-}
-.agence-pilier + .agence-pilier { padding-left: var(--pad); border-left: 1px solid var(--ligne-sombre); }
-.agence-pilier:last-child { padding-right: 0; }
-.agence-pilier__num {
-  display: block;
-  margin-bottom: 1.4rem;
-  font-family: var(--police-titre);
-  font-size: clamp(3.3rem, 2.6rem + 2vw, 4.6rem);
-  font-weight: 500;
-  line-height: 0.95;
-  background: var(--or-degrade);
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent;
-}
-.agence-pilier__titre {
-  font-family: var(--police-titre);
-  font-weight: 600;
-  font-size: clamp(1.6rem, 1.4rem + 0.6vw, 1.95rem);
-  line-height: 1.12;
-  color: #fff;
-  text-wrap: balance;
-}
-.agence-pilier__accroche {
-  margin: 0.5rem 0 1.2rem;
-  font-family: var(--police-titre); font-style: italic; font-size: 1.22rem; line-height: 1.3;
-  color: var(--or-clair);
-}
-.agence-pilier__texte { font-size: 0.98rem; }
-.agence-pilier .liste-check {
-  gap: 0.75rem;
-  margin-top: 1.7rem; padding-top: 1.6rem;
-  border-top: 1px solid var(--ligne-sombre);
-  font-size: 0.92rem; line-height: 1.55;
-  color: #d2d3d8;
-}
-
-@media (min-width: 1021px) {
-  .agence-piliers { grid-template-rows: repeat(5, auto); }
-  .agence-pilier { display: grid; grid-row: span 5; grid-template-rows: subgrid; align-content: start; }
-  .agence-pilier .agence-pilier__titre { align-self: end; }
-  .agence-pilier .liste-check { align-self: start; }
-}
-
-.agence-pilier-iv {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 1.75rem clamp(2rem, 1rem + 4vw, 5rem);
-  align-items: center;
-  margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
-  padding: clamp(2rem, 1.4rem + 2.4vw, 3.4rem);
-  border: 1px solid transparent;
-  border-radius: var(--rayon-l);
-  background:
-    linear-gradient(var(--noir-2), var(--noir-2)) padding-box,
-    linear-gradient(120deg, rgba(211, 161, 72, 0.85), rgba(211, 161, 72, 0.14) 35%, rgba(211, 161, 72, 0.14) 65%, rgba(211, 161, 72, 0.85)) border-box;
-}
-.agence-pilier-iv__tete { display: flex; align-items: center; gap: 1.6rem; }
-.agence-pilier-iv__tete .agence-pilier__num { margin: 0; }
-.agence-pilier-iv__label {
-  margin-bottom: 0.5rem;
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--or);
-}
-.agence-pilier-iv__corps p { font-size: 1.02rem; color: #c9cad0; }
-.agence-pilier-iv__corps .btn--lien { margin-top: 1.5rem; }
-
-@media (max-width: 1020px) {
-  .agence-piliers { grid-template-columns: 1fr; }
-  .agence-pilier, .agence-pilier + .agence-pilier { padding: 2.2rem 0; border-left: 0; }
-  .agence-pilier + .agence-pilier { border-top: 1px solid var(--ligne-sombre); }
-  .agence-pilier {
-    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.75rem;
-  }
-  .agence-pilier__num { grid-row: span 4; min-width: 2.6ch; margin-bottom: 0; }
-  .agence-pilier-iv { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .agence-pilier { display: block; }
-  .agence-pilier__num { margin-bottom: 1rem; }
-  .agence-pilier-iv__tete { flex-direction: column; align-items: flex-start; gap: 1rem; }
-  .agence-pilier__titre { overflow-wrap: break-word; }
-}
-
-/* ---------- Nos agents ---------- */
-.agence-agents__chapo { margin-top: 1.4rem; }
-.agence-atouts {
-  list-style: none;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.2rem 2.4rem;
-  margin-top: 2.6rem; padding-top: 2.4rem;
-  border-top: 1px solid var(--ligne-claire);
-}
-.agence-atout__icone {
-  display: grid; place-items: center;
-  width: 50px; height: 50px; margin-bottom: 1.1rem;
-  border-radius: 50%;
-  background: linear-gradient(145deg, rgba(211, 161, 72, 0.16), rgba(211, 161, 72, 0.04));
-  border: 1px solid rgba(211, 161, 72, 0.35);
-  color: var(--or-texte);
-}
-.agence-atout__icone .icone { width: 1.4rem; height: 1.4rem; }
-.agence-atout h3 {
-  margin-bottom: 0.45rem;
-  font-family: var(--police-titre); font-weight: 600; font-size: 1.45rem; line-height: 1.2;
-  color: var(--encre);
-}
-.agence-atout p { font-size: 0.95rem; line-height: 1.65; color: var(--gris); }
-.agence-agents__visuel { isolation: isolate; padding: 0 0 1.4rem 1.4rem; }
-.agence-agents__visuel .media-cadre img { aspect-ratio: 4 / 5; object-position: center 40%; }
-.agence-agents__visuel .media-cadre__legende { left: auto; right: -1px; border-left: 0; border-right: 2px solid var(--or); text-align: right; }
-@media (max-width: 920px) { .agence-agents__visuel { max-width: 520px; } }
-@media (max-width: 560px) { .agence-atouts { grid-template-columns: 1fr; gap: 1.8rem; } }
-
-/* ---------- Méthode ---------- */
-.agence-etapes .etape { display: flex; flex-direction: column; }
-.agence-etapes .etape p { font-size: 0.95rem; }
-.etape .agence-etape__livrable { margin-top: auto; padding-top: 1.4rem; }
-
-/* ---------- Conformité ---------- */
-.agence-conformite {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 3rem clamp(3rem, 1rem + 6vw, 7.5rem);
   align-items: start;
 }
-.agence-conformite__chapo { margin-top: 1.4rem; }
-.agence-cadre { list-style: none; display: grid; margin-top: 2.6rem; border-top: 1px solid var(--ligne-sombre); }
-.agence-cadre__item {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem;
-  padding-block: 1.7rem;
-  border-bottom: 1px solid var(--ligne-sombre);
+.agence-qui__texte > * { margin: 0; }
+.agence-qui__texte > * + * { margin-top: 1.25rem; }
+.agence-qui__texte > .titre-l + * { margin-top: 2.25rem; }
+.agence-qui__texte p { max-width: 58ch; }
+.agence-qui__texte .agence-qui__attaque {
+  max-width: 24ch;
+  margin-bottom: 2.25rem;
+  font-size: clamp(1.375rem, 1.05rem + 1.2vw, 2.125rem);
+  font-weight: 300;
+  line-height: 1.3;
+  color: var(--ardoise);
+  text-wrap: balance;
 }
-.agence-cadre__icone {
-  display: grid; place-items: center;
-  width: 46px; height: 46px;
-  border-radius: 50%;
-  border: 1px solid rgba(211, 161, 72, 0.45);
-  color: var(--or);
+.agence-qui__photo { margin: 0; }
+.agence-qui__photo img { width: 100%; aspect-ratio: 900 / 1134; object-fit: cover; }
+
+/* Fiche d’identité : bandeau à filets or verticaux */
+.agence-fiche {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(3.5rem, 2rem + 4vw, 6rem) 0 0;
+  border-top: 1px solid var(--or);
 }
-.agence-cadre__icone .icone { width: 1.3rem; height: 1.3rem; }
-.agence-cadre__item h3 { margin-bottom: 0.4rem; font-family: var(--police-titre); font-weight: 600; font-size: 1.5rem; line-height: 1.2; }
-.agence-cadre__item p { font-size: 0.96rem; }
-.agence-conformite__preuves { display: grid; gap: 1.5rem; position: sticky; top: calc(var(--hauteur-entete) + 2rem); }
-.agence-l612 {
-  margin: 0;
-  padding: 1.7rem 1.9rem;
-  border-left: 2px solid var(--or);
-  border-radius: 0 var(--rayon-l) var(--rayon-l) 0;
-  background: rgba(255, 255, 255, 0.03);
+.agence-fiche__item {
+  container-type: inline-size;
+  min-width: 0;
+  padding: 1.5rem clamp(1rem, 0.4rem + 1.6vw, 2.25rem) 1.65rem;
+  border-bottom: 1px solid var(--ligne-claire);
 }
-.agence-l612 blockquote { margin: 0; }
-.agence-l612 blockquote p {
-  font-family: var(--police-titre); font-style: italic;
-  font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem); line-height: 1.4;
-  color: #fff;
+.agence-fiche__item:nth-child(3n + 1) { padding-left: 0; }
+.agence-fiche__item:nth-child(3n) { padding-right: 0; }
+.agence-fiche__item:not(:nth-child(3n + 1)) { border-left: 1px solid var(--or); }
+.agence-fiche dt {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--or-texte);
 }
-.agence-l612 figcaption {
-  margin-top: 0.9rem;
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--or);
+.agence-fiche dd { margin: 0; font-size: 1.0625rem; line-height: 1.55; color: var(--ardoise); }
+.agence-fiche dd .insecable { font-size: min(1.0625rem, 5.4cqi); }
+.agence-fiche__tel {
+  display: inline-block;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--or);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: color var(--transition);
 }
-@media (max-width: 960px) {
-  .agence-conformite { grid-template-columns: 1fr; }
-  .agence-conformite__preuves { position: static; }
+.agence-fiche__tel:hover { color: var(--or-texte); }
+
+@media (max-width: 920px) {
+  .agence-qui__grille { grid-template-columns: minmax(0, 1fr); }
+  .agence-qui__photo { max-width: 32rem; }
+  .agence-fiche { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agence-fiche__item:nth-child(n) { padding-left: clamp(1rem, 0.4rem + 1.6vw, 2.25rem); padding-right: clamp(1rem, 0.4rem + 1.6vw, 2.25rem); border-left: 0; }
+  .agence-fiche__item:nth-child(2n + 1) { padding-left: 0; }
+  .agence-fiche__item:nth-child(2n) { padding-right: 0; border-left: 1px solid var(--or); }
+}
+@media (max-width: 560px) {
+  .agence-fiche { grid-template-columns: minmax(0, 1fr); }
+  .agence-fiche__item:nth-child(n) { padding: 1.1rem 0 1.2rem; border-left: 0; }
 }
 
-/* ---------- Zones ---------- */
-.agence-zones .chapo { margin-top: 1.4rem; }
+/* --------------------------------------------------------------------------
+   2. Manière de travailler : la photo occupe toute la moitié gauche
+   -------------------------------------------------------------------------- */
+.agence-methode { padding-block: 0; }
+.agence-methode__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.agence-methode__photo { position: relative; min-height: 34rem; margin: 0; background: var(--anthracite); }
+.agence-methode__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 30%; }
+.agence-methode__texte {
+  padding-block: var(--section);
+  padding-left: clamp(2.5rem, 1rem + 5vw, 6.5rem);
+  padding-right: max(var(--gouttiere), calc((100vw - var(--conteneur)) / 2));
+}
+.agence-methode__texte .chapo { max-width: 34ch; margin-top: 1.5rem; color: var(--gris-sur-noir); }
+.agence-methode__liste { margin-top: 2.5rem; }
+.agence-methode__liste li { padding-block: 1.3rem 1.4rem; }
+.agence-methode__liste h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blanc);
+}
+.agence-methode__liste p { max-width: 46ch; margin-top: 0.4rem; color: var(--c-texte); }
+
+@media (max-width: 920px) {
+  .agence-methode__grille { grid-template-columns: minmax(0, 1fr); }
+  .agence-methode__photo { min-height: 0; aspect-ratio: 4 / 3; }
+  .agence-methode__texte { padding: var(--section) var(--gouttiere); }
+}
+
+/* --------------------------------------------------------------------------
+   3. Engagements : tableau sobre à filets
+   -------------------------------------------------------------------------- */
+.agence-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--or);
+  text-align: left;
+}
+.agence-table thead th {
+  padding: 1.1rem 2rem 1.1rem 0;
+  border-bottom: 1px solid var(--ligne-claire);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--or-texte);
+}
+.agence-table tbody tr { border-bottom: 1px solid var(--ligne-claire); }
+.agence-table tbody th {
+  width: 38%;
+  padding: 1.6rem 2rem 1.6rem 0;
+  vertical-align: top;
+  font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3125rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ardoise);
+}
+.agence-table td { padding: 1.6rem 0; vertical-align: top; line-height: 1.6; }
+.agence-table td { max-width: 62ch; }
+
+@media (max-width: 680px) {
+  .agence-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .agence-table tbody tr { display: grid; gap: 0.35rem; padding-block: 1.25rem 1.35rem; }
+  .agence-table tbody th, .agence-table td { display: block; width: auto; padding: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Avant, pendant, après
+   -------------------------------------------------------------------------- */
+.agence-temps__liste { list-style: none; border-top: 1px solid var(--or); }
+.agence-temps__ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1.5rem clamp(2rem, 1rem + 4vw, 6rem);
+  align-items: start;
+  padding-block: clamp(2rem, 1.4rem + 2vw, 3.5rem);
+  border-bottom: 1px solid var(--ligne-sombre);
+}
+.agence-temps__mot {
+  font-size: clamp(2.5rem, 1.2rem + 4vw, 5rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--or);
+}
+.agence-temps__points { list-style: none; }
+.agence-temps__points li { padding-block: 0.9rem; border-top: 1px solid var(--ligne-sombre); line-height: 1.6; }
+.agence-temps__points li:first-child { padding-top: 0.2rem; border-top: 0; }
+.agence-temps__points li:last-child { padding-bottom: 0; }
+.agence-temps__ligne--photo .agence-temps__points { grid-column: 2; grid-row: 1 / span 2; }
+.agence-temps__photo { grid-column: 1; grid-row: 2; max-width: 22rem; margin: 0.5rem 0 0; }
+.agence-temps__photo img { width: 100%; aspect-ratio: 500 / 415; object-fit: cover; filter: brightness(0.85); }
+
+@media (max-width: 760px) {
+  .agence-temps__ligne { grid-template-columns: minmax(0, 1fr); }
+  .agence-temps__ligne--photo .agence-temps__points { grid-column: 1; grid-row: auto; }
+  .agence-temps__photo { grid-column: 1; grid-row: auto; max-width: none; margin-top: 0.75rem; }
+}
+
+/* --------------------------------------------------------------------------
+   5. Profession réglementée
+   -------------------------------------------------------------------------- */
+.agence-cadre__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem clamp(3rem, 1rem + 6vw, 7.5rem);
+  align-items: start;
+}
+.agence-cadre__intro > p { max-width: 38ch; margin-top: 1.75rem; }
+
+/* Plaque : le numéro d’autorisation sur un aplat noir */
+.agence-plaque {
+  container-type: inline-size;
+  margin-top: 2.5rem;
+  padding: clamp(1.4rem, 1rem + 1.2vw, 2rem);
+  background: var(--noir);
+  border-left: 2px solid var(--or);
+}
+.agence-plaque p { margin: 0; }
+.agence-plaque__intitule,
+.agence-plaque__source {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gris-sur-noir);
+}
+.agence-plaque .agence-plaque__numero {
+  margin-block: 0.85rem 0.6rem;
+  font-size: min(1.5rem, 5.4cqi);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--or);
+}
+
+.agence-registre { margin: 0; border-top: 1px solid var(--or); }
+.agence-registre__ligne { padding-block: 1.35rem 1.5rem; border-bottom: 1px solid var(--ligne-claire); }
+.agence-registre dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ardoise);
+}
+.agence-registre dd { max-width: 62ch; margin: 0.45rem 0 0; }
+.agence-registre__lien { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.25rem; }
+
+/* Citation de la mention légale, sous la plaque */
+.agence-citation { margin: 2.75rem 0 0; }
+.agence-citation blockquote { margin: 0; padding-left: 1.5rem; border-left: 1px solid var(--or); }
+.agence-citation blockquote p {
+  max-width: 34ch;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--ardoise);
+}
+.agence-citation figcaption {
+  margin-top: 0.85rem;
+  padding-left: 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--or-texte);
+}
+
+@media (min-width: 921px) {
+  .agence-cadre__intro { position: sticky; top: calc(var(--hauteur-entete) + 2.5rem); }
+}
+@media (max-width: 920px) {
+  .agence-cadre__grille { grid-template-columns: minmax(0, 1fr); }
+  .agence-plaque { max-width: 30rem; }
+}
