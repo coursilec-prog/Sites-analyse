@@ -18,6 +18,20 @@ Les cartes ont besoin d’une connexion pour leurs fonds et la recherche d’adr
 
 Ajouter `?capture=1` à une adresse masque la fenêtre « maquette », pratique pour les captures d’écran
 
+## Le lien de démonstration
+
+La maquette est en ligne sur **https://skl-security-maquette.vercel.app**, dans le projet Vercel `skl-security-maquette`
+
+| | |
+|---|---|
+| Contenu | Le dossier `maquette` du dépôt, à la version notée dans `demo/preparer.sh` |
+| Différences | L’image d’aperçu a une adresse complète pour que WhatsApp, iMessage ou LinkedIn l’affichent sous le lien, et les adresses canoniques pointent vers le lien de démonstration |
+| Moteurs de recherche | Aucune page n’est indexée : balise `robots` et entête HTTP `X-Robots-Tag` en `noindex` |
+
+Pour publier une nouvelle version : pousser les changements, reporter l’identifiant du commit dans `VERSION` en haut de `demo/preparer.sh`, puis lancer `npx vercel --prod` depuis le dossier `skl-security/demo` et choisir le projet `skl-security-maquette`
+
+Vercel lance alors `preparer.sh`, qui télécharge la maquette depuis le dépôt GitHub public : si le dépôt passe en privé, le lien actuel reste en ligne mais un nouveau déploiement échouera
+
 ## La charte
 
 | | |
@@ -52,6 +66,7 @@ Le détail se trouve dans `GUIDE-DESIGN.md`, et `gabarit-page.html` sert de sque
 | `proposition-skl-security.pdf` | La même proposition mise en page, 6 pages A4 |
 | `proposition/` | La source HTML du PDF |
 | `captures/` | Les captures d’écran pour présenter la maquette |
+| `demo/` | Le lien de démonstration : la configuration Vercel et le script qui prépare la copie en ligne |
 | `GUIDE-DESIGN.md`, `gabarit-page.html` | La charte détaillée et le squelette de page |
 | `maquette/*.html` | Les pages du site |
 | `maquette/assets/css/style.css` | Les styles communs à toutes les pages |
