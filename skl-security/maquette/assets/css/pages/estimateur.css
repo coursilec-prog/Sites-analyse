@@ -222,7 +222,7 @@
 .estim-etape.est-entrant, .estim-resultat.est-entrant { animation: estim-entree 0.55s var(--courbe) both; }
 .estim-etape.est-entrant--retour { animation: estim-entree-retour 0.55s var(--courbe) both; }
 .estim-etape.est-sortant { animation: estim-sortie 0.2s ease-in both; }
-.estim-etape.est-sortant--retour { animation: estim-sortie-retour 0.2s ease-in both; }
+.estim-etape.est-sortant--retour, .estim-resultat.est-sortant--retour { animation: estim-sortie-retour 0.2s ease-in both; }
 .estim-etape.est-entrant .estim-etape__entete > *,
 .estim-etape.est-entrant--retour .estim-etape__entete > * { animation: estim-monte 0.6s var(--courbe) both; }
 .estim-etape__entete > :nth-child(2) { animation-delay: 0.05s !important; }
@@ -630,6 +630,7 @@
   white-space: nowrap; overflow: hidden;
 }
 .estim-frise__vacation.est-etroit span { display: none; }
+.estim-frise__vacation.est-seule { border-radius: 5px; }
 .estim-frise__minuit { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(22, 23, 27, 0.5); }
 .estim-frise__graduations { position: relative; height: 1.35rem; margin-top: 0.45rem; }
 .estim-frise__graduation {
@@ -1115,7 +1116,11 @@
 .estim-tableau tfoot tr:first-child > * { border-top: 1px solid var(--encre); padding-top: 0.95rem; }
 .estim-tableau tfoot .estim-tableau__ttc > * { font-size: 0.95rem; }
 .estim-tableau tfoot th { text-align: left; }
-.estim-tableau__note { margin-top: 0.9rem; font-size: 0.76rem; color: var(--gris); }
+.estim-tableau__note { margin-top: 0.9rem; font-size: 0.76rem; line-height: 1.55; color: var(--gris); }
+.estim-tableau__mobile { display: none; }
+.estim-tableau tfoot .estim-tableau__tva > * { font-weight: 500; color: var(--gris); }
+.estim-tableau tfoot .est-principal > * { font-size: 0.98rem; color: var(--encre); }
+.estim-tableau tfoot .est-principal td { color: var(--or-texte); font-family: var(--police-titre); font-size: 1.25rem; font-weight: 600; }
 
 /* Bon à savoir */
 .estim-notes__titre { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1rem; font-family: var(--police-titre); font-size: clamp(1.45rem, 1.3rem + 0.5vw, 1.7rem); font-weight: 600; color: var(--encre); }
@@ -1244,6 +1249,16 @@
 .estim-facteur__icone .icone { width: 1.45rem; height: 1.45rem; }
 .estim-facteur__titre { margin: 1.3rem 0 0.7rem; font-family: var(--police-titre); font-size: 1.38rem; font-weight: 600; line-height: 1.18; color: var(--encre); }
 .estim-facteur p { font-size: 0.9rem; line-height: 1.65; color: var(--gris); }
+.estim-facteur .estim-facteur__repere {
+  margin-top: 1.1rem; padding-top: 0.95rem;
+  border-top: 1px dashed rgba(211, 161, 72, 0.5);
+  font-size: 0.8rem; line-height: 1.6; color: var(--texte);
+}
+.estim-facteur__repere strong {
+  display: block; margin-bottom: 0.3rem;
+  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--or-texte);
+}
 .estim-facteurs__appel {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
   margin-top: clamp(2.5rem, 1.8rem + 2vw, 3.5rem);
@@ -1360,6 +1375,7 @@
     transition: transform 0.5s var(--courbe);
   }
   .estim-barre-active .estim-config[data-etape="5"] .estim-recap__cta-mobile { transform: none; }
+  .estim-barre-active.estim-devis-visible .estim-config[data-etape="5"] .estim-recap__cta-mobile { transform: translateY(105%); }
   .estim-recap__cta-mobile .btn { --h: 50px; padding-inline: 0.8rem; font-size: 0.72rem; letter-spacing: 0.1em; }
 
   /* La barre d'action générique s'efface devant celle de l'estimateur */
@@ -1391,22 +1407,19 @@
   .estim-facteur { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.1rem; }
   .estim-facteur__icone { grid-row: 1 / span 2; width: 46px; height: 46px; }
   .estim-facteur__titre { margin-top: 0.3rem; }
+  /* Tableau empilé : libellé et résumé à gauche, montant à droite */
   .estim-tableau thead { display: none; }
   .estim-tableau, .estim-tableau tbody, .estim-tableau tfoot { display: block; }
-  .estim-tableau tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--ligne-claire); }
-  .estim-tableau tbody td, .estim-tableau th, .estim-tableau td { padding: 0; border: 0; }
-  .estim-tableau .estim-tableau__libelle { grid-column: 1; }
-  .estim-tableau td[data-col="montant"] { grid-column: 2; grid-row: 1; text-align: right; font-weight: 700; color: var(--encre); }
-  .estim-tableau td[data-col="qte"], .estim-tableau td[data-col="heures"], .estim-tableau td[data-col="base"] { display: inline; grid-column: 1; font-size: 0.78rem; color: var(--gris); text-align: left; }
-  .estim-tableau td[data-col="qte"]:empty, .estim-tableau td[data-col="heures"]:empty, .estim-tableau td[data-col="base"]:empty { display: none; }
-  .estim-tableau td[data-col="qte"]::before { content: attr(data-label) " : "; }
-  .estim-tableau td[data-col="heures"]::before { content: attr(data-label) " : "; }
-  .estim-tableau td[data-col="base"]::before { content: attr(data-label) " : "; }
-  .estim-tableau__groupe { border-bottom: 0 !important; padding-bottom: 0 !important; }
-  .estim-tableau__groupe th { padding-top: 0.6rem; }
-  .estim-tableau tfoot tr:first-child { border-top: 1px solid var(--encre); }
+  .estim-tableau tr { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--ligne-claire); }
+  .estim-tableau th, .estim-tableau td, .estim-tableau tbody td { padding: 0; border: 0; }
+  .estim-tableau td[data-col="qte"], .estim-tableau td[data-col="heures"], .estim-tableau td[data-col="base"] { display: none; }
+  .estim-tableau td[data-col="montant"] { flex: none; font-weight: 700; color: var(--encre); }
+  .estim-tableau__mobile { display: block; margin-top: 0.2rem; font-size: 0.76rem; font-weight: 500; color: var(--gris); }
+  .estim-tableau__groupe { padding: 0.9rem 0 0 !important; border-bottom: 0 !important; }
+  .estim-tableau__groupe th { padding: 0; }
+  .estim-tableau tfoot tr { padding: 0.45rem 0; border-bottom: 0; }
+  .estim-tableau tfoot tr:first-child { margin-top: 0.3rem; padding-top: 0.85rem; border-top: 1px solid var(--encre); }
   .estim-tableau tfoot tr:first-child > * { border-top: 0; padding-top: 0; }
-  .estim-tableau tfoot tr { border-bottom: 0; padding: 0.45rem 0; }
 }
 
 @media (max-width: 640px) {
@@ -1437,6 +1450,15 @@
   .estim-frise__jour { font-size: 0.6rem; letter-spacing: 0.04em; }
   .estim-facteurs__appel { padding: 1.3rem; }
   .estim-facteurs__appel .btn { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .estim-recap__barre { gap: 0.7rem; }
+  .estim-recap__barre-action { width: 38px; height: 38px; padding: 0; justify-content: center; }
+  .estim-recap__barre-action [data-barre-libelle] {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+  }
+  .estim-recap__barre-picto { width: 36px; height: 36px; }
 }
 
 @media (max-width: 400px) {
