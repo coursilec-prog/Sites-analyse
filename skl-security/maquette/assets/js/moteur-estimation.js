@@ -53,13 +53,13 @@
     },
     ajustementLieu: { interieur: 0, mixte: 0.1, exterieur: 0.2 }, // agents pour 100 personnes, en plus
     deplacement: {
-      lyon:   { libelle: 'Lyon & Métropole',       aide: 'Déplacement inclus.',
+      lyon:   { libelle: 'Lyon et Métropole',       aide: 'Déplacement inclus',
                 parAgentJour: { bas: 0, typ: 0, haut: 0 }, hebergement: false },
-      rhone:  { libelle: 'Rhône (hors Métropole)', aide: 'Forfait de déplacement par agent et par jour.',
+      rhone:  { libelle: 'Rhône hors Métropole',   aide: 'Forfait de déplacement par agent et par jour',
                 parAgentJour: { bas: 20, typ: 30, haut: 40 }, hebergement: false },
-      aura:   { libelle: 'Auvergne-Rhône-Alpes',   aide: 'Forfait par agent et par jour ; hébergement si la mission finit après 2 h ou dure plusieurs jours.',
+      aura:   { libelle: 'Auvergne Rhône Alpes',   aide: 'Forfait par agent et par jour, hébergement si la mission finit après 2 h ou dure plusieurs jours',
                 parAgentJour: { bas: 45, typ: 60, haut: 75 }, hebergement: 'tardif' },
-      france: { libelle: 'Reste de la France',     aide: 'Aller-retour par agent, hébergement des équipes en sus.',
+      france: { libelle: 'Reste de la France',     aide: 'Aller et retour par agent, hébergement des équipes en plus',
                 parAgentJour: { bas: 0, typ: 0, haut: 0 }, parAgentMission: { bas: 110, typ: 150, haut: 200 }, hebergement: true }
     },
     hebergementParNuit: { bas: 90, typ: 100, haut: 120 },    // € HT par agent et par nuit, repas compris
@@ -90,14 +90,14 @@
   });
 
   var EVENEMENTS = {
-    'soiree-entreprise': { libelle: 'Soirée d’entreprise / séminaire', public: 'invitation',    debut: '19:00', fin: '01:00', invites: 150,  alcool: true },
-    'inauguration':      { libelle: 'Inauguration / lancement',        public: 'invitation',    debut: '18:00', fin: '22:00', invites: 120,  alcool: true },
-    'salon-congres':     { libelle: 'Salon professionnel / congrès',   public: 'professionnel', partPointe: 0.25, debut: '08:00', fin: '19:00', invites: 1500, alcool: false },
+    'soiree-entreprise': { libelle: 'Soirée d’entreprise, séminaire',  public: 'invitation',    debut: '19:00', fin: '01:00', invites: 150,  alcool: true },
+    'inauguration':      { libelle: 'Inauguration, lancement',         public: 'invitation',    debut: '18:00', fin: '22:00', invites: 120,  alcool: true },
+    'salon-congres':     { libelle: 'Salon professionnel, congrès',    public: 'professionnel', partPointe: 0.25, debut: '08:00', fin: '19:00', invites: 1500, alcool: false },
     'sport-culture':     { libelle: 'Concert, spectacle, sport',       public: 'grand-public',  debut: '18:00', fin: '23:30', invites: 1000, alcool: true },
     'soiree-etudiante':  { libelle: 'Soirée étudiante',                public: 'festif',        facteur: 1.25, debut: '22:00', fin: '04:00', invites: 400, alcool: true },
-    'soiree-privee':     { libelle: 'Soirée privée / mariage',         public: 'invitation',    debut: '19:00', fin: '02:00', invites: 100,  alcool: true },
+    'soiree-privee':     { libelle: 'Soirée privée, mariage',          public: 'invitation',    debut: '19:00', fin: '02:00', invites: 100,  alcool: true },
     'vip':               { libelle: 'Accompagnement VIP',              public: 'invitation',    debut: '10:00', fin: '20:00', invites: 0,    alcool: false, vip: 1 },
-    'surveillance-site': { libelle: 'Surveillance de lieu / de biens', public: 'aucun',         miseEnPlace: 0, debut: '19:00', fin: '07:00', invites: 0, alcool: false }
+    'surveillance-site': { libelle: 'Surveillance de site',            public: 'aucun',         miseEnPlace: 0, debut: '19:00', fin: '07:00', invites: 0, alcool: false }
   };
   // Repères affichables : nombre de personnes par agent, sans et avec alcool
   Object.keys(EVENEMENTS).forEach(function (k) {
@@ -109,8 +109,8 @@
 
   // Accompagnement VIP : présence de sécurité discrète pendant l'événement
   var NIVEAUX_VIP = {
-    discret:  { libelle: 'Présence discrète',  texte: 'Un agent attitré par personnalité, en retrait.', agentsParPersonnalite: 1 },
-    renforce: { libelle: 'Présence renforcée', texte: 'Deux agents par personnalité, en relais.',      agentsParPersonnalite: 2 }
+    discret:  { libelle: 'Présence discrète',  texte: 'Un agent attitré par personnalité, en retrait',  agentsParPersonnalite: 1 },
+    renforce: { libelle: 'Présence renforcée', texte: 'Deux agents par personnalité, en relais',       agentsParPersonnalite: 2 }
   };
   function niveauVip(code) { return code === 'renforce' ? NIVEAUX_VIP.renforce : NIVEAUX_VIP.discret; }
 
@@ -226,7 +226,7 @@
       equipe.agents = agents; equipe.files = files; equipe.agentsRatio = agentsRatio; equipe.agentsAcces = postes;
 
       var pourUn = Math.round(100 / parCent);
-      equipe.raisons.push('Repère de surveillance : 1 agent pour ' + pourUn + ' personnes (' + profil.libelle.toLowerCase() + (c.alcool ? ', avec alcool' : '') + (c.lieu === 'exterieur' ? ', en plein air' : c.lieu === 'mixte' ? ', intérieur et extérieur' : '') + ')');
+      equipe.raisons.push('Repère de surveillance\u00A0: 1 agent pour ' + pourUn + ' personnes (' + profil.libelle.toLowerCase() + (c.alcool ? ', avec alcool' : '') + (c.lieu === 'exterieur' ? ', en plein air' : c.lieu === 'mixte' ? ', intérieur et extérieur' : '') + ')');
       equipe.raisons.push(pluriel(files, 'file', 'files') + ' de contrôle à l’entrée, ' + parFile + ' agents par file' + (c.palpation ? ', dont une femme et un homme pour les palpations' : ''));
       if (accueil) equipe.raisons.push(pluriel(accueil, 'agent dédié', 'agents dédiés') + ' à l’accueil sécurisé et à l’orientation');
       if (flux) equipe.raisons.push(pluriel(flux, 'agent', 'agents') + ' pour la gestion des flux et des files');
@@ -291,7 +291,7 @@
       ['nuit', 'dimanche', 'ferie', 'premierMai'].forEach(function (k) { cumul[k] += a[k]; });
       Object.keys(a.jours).forEach(function (k) { cumul.jours[k] = a.jours[k]; });
     }
-    if (releve) equipe.raisons.push('Au-delà de ' + CONFIG.dureeMaxVacation + ' h, une relève est organisée : deux agents se succèdent sur chaque poste');
+    if (releve) equipe.raisons.push('Vacation de plus de ' + CONFIG.dureeMaxVacation + ' h, une relève est organisée et deux agents se succèdent sur chaque poste');
 
     var lignes = [];
     var somme = { bas: 0, typ: 0, haut: 0 };
@@ -318,7 +318,7 @@
       var tr = CONFIG.taux.rondier;
       var hr = equipe.rondiers * c.nuitsSurveillance * 12;
       var nuitR = equipe.rondiers * c.nuitsSurveillance * 9;
-      ajouter({ libelle: tr.libelle + ' — nuits de montage / démontage', quantite: equipe.rondiers, heures: c.nuitsSurveillance * 12, taux: tr.typ,
+      ajouter({ libelle: tr.libelle + ', nuits de montage et de démontage', quantite: equipe.rondiers, heures: c.nuitsSurveillance * 12, taux: tr.typ,
         bas: hr * tr.bas + nuitR * tr.bas * CONFIG.majorations.nuit,
         typ: hr * tr.typ + nuitR * tr.typ * CONFIG.majorations.nuit,
         haut: hr * tr.haut + nuitR * tr.haut * CONFIG.majorations.nuit, type: 'poste', detail: pluriel(c.nuitsSurveillance, 'nuit', 'nuits') + ' de 12 h, majoration de nuit incluse' });
@@ -338,10 +338,10 @@
       ajouter({ libelle: libelle, quantite: effectif, heures: heures, part: part, type: 'majoration',
         bas: h * tauxMoyen.bas * part, typ: h * tauxMoyen.typ * part, haut: h * tauxMoyen.haut * part });
     }
-    ajouterMajoration('Majoration heures de nuit (' + CONFIG.debutNuit + ' h – ' + CONFIG.finNuit + ' h, +' + Math.round(CONFIG.majorations.nuit * 100) + ' %)', cumul.nuit, CONFIG.majorations.nuit);
-    ajouterMajoration('Majoration dimanche (+' + Math.round(CONFIG.majorations.dimanche * 100) + ' %)', cumul.dimanche, CONFIG.majorations.dimanche);
-    ajouterMajoration('Majoration jour férié (+' + Math.round(CONFIG.majorations.ferie * 100) + ' %)', cumul.ferie, CONFIG.majorations.ferie);
-    ajouterMajoration('Majoration 1er mai (+' + Math.round(CONFIG.majorations.premierMai * 100) + ' %)', cumul.premierMai, CONFIG.majorations.premierMai);
+    ajouterMajoration('Majoration de nuit, de ' + CONFIG.debutNuit + ' h à ' + CONFIG.finNuit + ' h (+' + Math.round(CONFIG.majorations.nuit * 100) + '\u00A0%)', cumul.nuit, CONFIG.majorations.nuit);
+    ajouterMajoration('Majoration du dimanche (+' + Math.round(CONFIG.majorations.dimanche * 100) + '\u00A0%)', cumul.dimanche, CONFIG.majorations.dimanche);
+    ajouterMajoration('Majoration jour férié (+' + Math.round(CONFIG.majorations.ferie * 100) + '\u00A0%)', cumul.ferie, CONFIG.majorations.ferie);
+    ajouterMajoration('Majoration du 1er mai (+' + Math.round(CONFIG.majorations.premierMai * 100) + '\u00A0%)', cumul.premierMai, CONFIG.majorations.premierMai);
 
     // Agents bilingues
     if (equipe.bilingues) {
@@ -359,7 +359,7 @@
         var forte = delaiHeures < CONFIG.delaiUrgenceForteHeures;
         urgenceTaux = forte ? CONFIG.majorations.urgenceForte : CONFIG.majorations.urgence;
         var mo = { bas: somme.bas, typ: somme.typ, haut: somme.haut };
-        ajouter({ libelle: 'Mobilisation express (moins de ' + (forte ? CONFIG.delaiUrgenceForteHeures : CONFIG.delaiUrgenceHeures) + ' h, +' + Math.round(urgenceTaux * 100) + ' %)', type: 'majoration', part: urgenceTaux,
+        ajouter({ libelle: 'Mobilisation express, moins de ' + (forte ? CONFIG.delaiUrgenceForteHeures : CONFIG.delaiUrgenceHeures) + ' h avant le début (+' + Math.round(urgenceTaux * 100) + '\u00A0%)', type: 'majoration', part: urgenceTaux,
           bas: mo.bas * urgenceTaux, typ: mo.typ * urgenceTaux, haut: mo.haut * urgenceTaux });
       }
     }
@@ -369,12 +369,12 @@
     var personnesDeplacees = (equipe.total + equipe.rondiers) * (releve ? 2 : 1);
     if (zone.parAgentJour && zone.parAgentJour.typ > 0) {
       var pj = zone.parAgentJour;
-      ajouter({ libelle: 'Frais de déplacement — ' + zone.libelle, quantite: personnesDeplacees, type: 'frais', detail: 'forfait par personne et par jour',
+      ajouter({ libelle: 'Déplacement, ' + zone.libelle, quantite: personnesDeplacees, type: 'frais', detail: 'forfait par personne et par jour',
         bas: personnesDeplacees * jours * pj.bas, typ: personnesDeplacees * jours * pj.typ, haut: personnesDeplacees * jours * pj.haut });
     }
     if (zone.parAgentMission && zone.parAgentMission.typ > 0) {
       var pm = zone.parAgentMission;
-      ajouter({ libelle: 'Frais de déplacement — ' + zone.libelle, quantite: personnesDeplacees, type: 'frais', detail: 'aller-retour par personne',
+      ajouter({ libelle: 'Déplacement, ' + zone.libelle, quantite: personnesDeplacees, type: 'frais', detail: 'aller et retour par personne',
         bas: personnesDeplacees * pm.bas, typ: personnesDeplacees * pm.typ, haut: personnesDeplacees * pm.haut });
     }
     var finMin = minutes(c.fin), debMin = minutes(c.debut);
@@ -386,7 +386,7 @@
     else if (zone.hebergement) nuitsHeb = (jours - 1) + (finTardive || debutMatinal ? 1 : 0);
     if (nuitsHeb > 0) {
       var hb2 = CONFIG.hebergementParNuit;
-      ajouter({ libelle: 'Hébergement des équipes (' + pluriel(nuitsHeb, 'nuit', 'nuits') + ')', quantite: personnesDeplacees, type: 'frais', detail: 'chambre, petit-déjeuner et repas',
+      ajouter({ libelle: 'Hébergement des équipes (' + pluriel(nuitsHeb, 'nuit', 'nuits') + ')', quantite: personnesDeplacees, type: 'frais', detail: 'chambre et repas compris',
         bas: personnesDeplacees * nuitsHeb * hb2.bas, typ: personnesDeplacees * nuitsHeb * hb2.typ, haut: personnesDeplacees * nuitsHeb * hb2.haut });
     }
 
@@ -466,38 +466,77 @@
     if (fin !== null && (fin < 6 * 60 || fin >= 23 * 60)) p += 1;
     // Le texte s'adapte à la nature de la mission : public, accompagnement VIP ou surveillance de site.
     var textes = c.evenement === 'vip' ? [
-      'Une présence discrète et attentive auprès de vos personnalités, de leur arrivée à leur départ.',
-      'Un accompagnement renforcé, coordonné avec votre organisation et le lieu de l’événement.',
-      'Un accompagnement complet et encadré, pour plusieurs personnalités et un public nombreux.'
+      'Une présence discrète auprès de vos personnalités, de leur arrivée à leur départ',
+      'Un accompagnement renforcé, coordonné avec votre organisation et le lieu de l’événement',
+      'Un accompagnement complet et encadré, pour plusieurs personnalités et un public nombreux'
     ] : c.evenement === 'surveillance-site' ? [
-      'Une présence dissuasive sur votre site, avec des rondes et le contrôle des accès.',
-      'Une surveillance continue de votre site, avec des postes fixes et des rondes.',
-      'Un dispositif de surveillance complet et encadré, pour un site étendu ou sensible.'
+      'Une présence dissuasive sur votre site, avec des rondes et le contrôle des accès',
+      'Une surveillance continue de votre site, avec des postes fixes et des rondes',
+      'Un dispositif de surveillance complet et encadré, pour un site étendu ou sensible'
     ] : [
-      'Un dispositif léger et discret, centré sur l’accueil et le contrôle des accès.',
-      'Un dispositif structuré : postes d’accès, surveillance des espaces et encadrement.',
-      'Un dispositif complet et encadré, dimensionné pour un public nombreux ou festif.'
+      'Un dispositif léger et discret, centré sur l’accueil et le contrôle des accès',
+      'Un dispositif structuré avec postes d’accès, surveillance des espaces et encadrement',
+      'Un dispositif complet et encadré, dimensionné pour un public nombreux ou festif'
     ];
     if (p <= 2) return { code: 'essentiel', libelle: 'Essentiel', score: p, texte: textes[0] };
     if (p <= 5) return { code: 'renforce', libelle: 'Renforcé', score: p, texte: textes[1] };
     return { code: 'haute', libelle: 'Haute vigilance', score: p, texte: textes[2] };
   }
 
+  /* Notes « Bon à savoir » : une ou deux lignes courtes par note (lignes),
+     et le même contenu en un seul texte (texte, lignes séparées par un saut de ligne). */
+  function note(titre, lignes) { return { titre: titre, lignes: lignes, texte: lignes.join('\n') }; }
   function notes(c, equipe, cumul, releve) {
     var n = [], evenementPublic = c.evenement !== 'vip' && c.evenement !== 'surveillance-site';
-    if (c.palpation) n.push({ titre: 'Palpations de sécurité', texte: 'Elles se font avec le consentement exprès de la personne, par un agent du même sexe, dans les cas prévus par le Code de la sécurité intérieure (art. L613-2 et L613-3). Votre dispositif prévoit une femme et un homme à chaque file.' });
-    if (evenementPublic && c.invites > 300 && (c.evenement === 'sport-culture' || c.evenement === 'soiree-etudiante' || c.profilPublic === 'festif')) n.push({ titre: 'Plus de 300 spectateurs', texte: 'À l’entrée d’une manifestation sportive, récréative ou culturelle de plus de 300 spectateurs, les palpations sont possibles par des agents agréés, sous le contrôle d’un officier de police judiciaire (art. L613-3 CSI). Nous préparons ce point avec vous.' });
-    if (evenementPublic && c.invites > 1500) n.push({ titre: 'Déclaration de la manifestation', texte: 'Une manifestation à but lucratif de plus de 1 500 personnes (public et personnel) se déclare au maire, au moins un mois avant, avec la description du service d’ordre (art. L211-11 et R211-22 CSI).' });
-    if (evenementPublic && c.invites > 500 && (c.evenement === 'soiree-etudiante' || c.profilPublic === 'festif')) n.push({ titre: 'Rassemblement festif', texte: 'Un rassemblement festif à caractère musical de plus de 500 personnes, annoncé publiquement, peut devoir être déclaré au préfet un mois avant (art. R211-2 CSI). À vérifier selon le lieu.' });
-    if (evenementPublic && c.invites >= 500) n.push({ titre: 'Poste de secours', texte: 'Seules les associations agréées de sécurité civile peuvent tenir un dispositif prévisionnel de secours (DPS). Selon l’ampleur de l’événement, prévoyez-le en complément de la sécurité : nous coordonnons nos équipes avec les leurs.' });
-    if (c.lieu !== 'interieur') n.push({ titre: 'Voie publique', texte: 'Nos agents interviennent dans l’enceinte de votre événement et dans les lieux dont vous avez la garde. Une file d’attente sur le trottoir ou la surveillance des abords demande une autorisation préfectorale à anticiper (art. L613-1 CSI).' });
-    if (c.evenement === 'vip') n.push({ titre: 'Cadre de la mission', texte: 'L’accompagnement VIP s’exerce sur le lieu de votre événement : nos agents accueillent, orientent et veillent sur vos personnalités avec discrétion. Le déroulé précis se prépare avec vous lors du devis.' });
-    if (c.evenement === 'surveillance-site') n.push({ titre: 'Consignes de poste', texte: 'Avant la mission, nous établissons avec vous les consignes : accès autorisés, fréquence des rondes, conduite à tenir et personnes à prévenir en cas d’incident.' });
-    if (c.alcool && evenementPublic) n.push({ titre: 'Service d’alcool', texte: 'Le dimensionnement tient compte du service d’alcool : vigilance renforcée en fin de soirée et au moment des départs.' });
-    if (cumul.complement > 0) n.push({ titre: 'Vacation minimale', texte: 'Chaque agent est mobilisé et facturé ' + CONFIG.minimumHeuresVacation + ' heures au minimum par vacation, comme le prévoit la convention collective de la prévention-sécurité.' });
-    if (releve) n.push({ titre: 'Relève des équipes', texte: 'Une vacation ne dépasse pas ' + CONFIG.dureeMaxVacation + ' heures : au-delà, deux agents se succèdent sur chaque poste, sans surcoût horaire.' });
-    if (cumul.ferie || cumul.premierMai) n.push({ titre: 'Jour férié', texte: 'Votre événement tombe un jour férié : les heures de ce jour (de 0 h à 24 h) sont majorées, conformément à la convention collective.' });
-    if (evenementPublic) n.push({ titre: 'Sécurité incendie', texte: 'Si votre lieu est un établissement recevant du public, un service de sécurité incendie (SSIAP) peut être exigé selon sa catégorie : renseignez-vous auprès du gestionnaire du lieu.' });
+    if (c.palpation) n.push(note('Palpations de sécurité', [
+      'Elles se font avec le consentement de la personne et par un agent du même sexe, dans les cas prévus par le Code de la sécurité intérieure',
+      'Votre dispositif prévoit une femme et un homme à chaque file'
+    ]));
+    if (evenementPublic && c.invites > 300 && (c.evenement === 'sport-culture' || c.evenement === 'soiree-etudiante' || c.profilPublic === 'festif')) n.push(note('Plus de 300 spectateurs', [
+      'À l’entrée d’une manifestation sportive, récréative ou culturelle de plus de 300 spectateurs, les palpations suivent un cadre fixé par le Code de la sécurité intérieure',
+      'Nous préparons ce point avec vous avant l’événement'
+    ]));
+    if (evenementPublic && c.invites > 1500) n.push(note('Déclaration de la manifestation', [
+      'Une manifestation à but lucratif de plus de 1 500 personnes, public et personnel compris, se déclare au maire au moins un mois avant',
+      'Nous vous fournissons la description du dispositif de sécurité à joindre'
+    ]));
+    if (evenementPublic && c.invites > 500 && (c.evenement === 'soiree-etudiante' || c.profilPublic === 'festif')) n.push(note('Rassemblement festif', [
+      'Un rassemblement festif à caractère musical de plus de 500 personnes, annoncé publiquement, peut devoir être déclaré au préfet un mois avant',
+      'À vérifier selon le lieu et le format'
+    ]));
+    if (evenementPublic && c.invites >= 500) n.push(note('Poste de secours', [
+      'Seules les associations agréées de sécurité civile peuvent tenir un dispositif prévisionnel de secours (DPS)',
+      'Selon l’ampleur de l’événement, il complète la sécurité et nous coordonnons nos équipes avec les leurs'
+    ]));
+    if (c.lieu !== 'interieur') n.push(note('Voie publique', [
+      'Nos agents interviennent dans l’enceinte de l’événement et dans les lieux dont vous avez la garde',
+      'Une file d’attente sur le trottoir ou la surveillance des abords demande une autorisation préfectorale, à anticiper'
+    ]));
+    if (c.evenement === 'vip') n.push(note('Cadre de la mission', [
+      'L’accompagnement VIP est une présence de sécurité discrète sur le lieu de votre événement',
+      'Le déroulé se prépare avec vous lors du devis'
+    ]));
+    if (c.evenement === 'surveillance-site') n.push(note('Consignes de poste', [
+      'Avant la mission, nous fixons avec vous les consignes de poste',
+      'Accès autorisés, fréquence des rondes, conduite à tenir et personnes à prévenir en cas d’incident'
+    ]));
+    if (c.alcool && evenementPublic) n.push(note('Service d’alcool', [
+      'Le dimensionnement tient compte du service d’alcool, avec une vigilance renforcée en fin de soirée et au moment des départs'
+    ]));
+    if (cumul.complement > 0) n.push(note('Vacation minimale', [
+      'Chaque agent est mobilisé et facturé ' + CONFIG.minimumHeuresVacation + ' heures au minimum par vacation, comme le prévoit la convention collective des entreprises de prévention et de sécurité'
+    ]));
+    if (releve) n.push(note('Relève des équipes', [
+      'Une vacation ne dépasse pas ' + CONFIG.dureeMaxVacation + ' heures',
+      'Pour une durée plus longue, deux agents se succèdent sur chaque poste, sans surcoût horaire'
+    ]));
+    if (cumul.ferie || cumul.premierMai) n.push(note('Jour férié', [
+      'Votre événement tombe un jour férié, les heures de ce jour sont majorées de 0 h à 24 h, selon la convention collective'
+    ]));
+    if (evenementPublic) n.push(note('Sécurité incendie', [
+      'Si votre lieu est un établissement recevant du public, un service de sécurité incendie (SSIAP) peut être exigé selon sa catégorie',
+      'Le gestionnaire du lieu vous indique ce qui s’applique'
+    ]));
     return n;
   }
 
@@ -516,7 +555,14 @@
     parts.push(e.agents + (e.agents > 1 ? ' agents de sécurité' : ' agent de sécurité'));
     if (e.chefsEquipe) parts.push(e.chefsEquipe + (e.chefsEquipe > 1 ? ' chefs d’équipe' : ' chef d’équipe'));
     if (e.coordinateurs) parts.push('1 responsable de dispositif');
-    return { total: e.total, agents: e.agents, chefs: e.chefsEquipe + e.coordinateurs, niveau: r.niveau, libelle: parts.join(' + ') + ' · horaires types ' + ev.debut.replace(':', 'h') + ' – ' + ev.fin.replace(':', 'h'), htMin: r.ht.min, htMax: r.ht.max, ht: r.ht, ttc: r.ttc };
+    var equipeTexte = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' et ' + parts[parts.length - 1] : parts[0];
+    return { total: e.total, agents: e.agents, chefs: e.chefsEquipe + e.coordinateurs, niveau: r.niveau, libelle: equipeTexte + ', horaires types de ' + heureLisible(ev.debut) + ' à ' + heureLisible(ev.fin), htMin: r.ht.min, htMax: r.ht.max, ht: r.ht, ttc: r.ttc };
+  }
+  /* « 18:00 » → « 18 h », « 23:30 » → « 23 h 30 » */
+  function heureLisible(hhmm) {
+    var m = minutes(hhmm); if (m === null) return hhmm;
+    var h = Math.floor(m / 60), mm = m % 60;
+    return h + '\u00A0h' + (mm ? '\u00A0' + String(mm).padStart(2, '0') : '');
   }
   function prochainSamedi() {
     var d = new Date(); d.setDate(d.getDate() + 21);
