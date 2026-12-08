@@ -294,7 +294,9 @@
         if (r) {
           sortieDispositif.textContent = r.total + (r.total > 1 ? ' agents' : ' agent');
           sortieDetail.textContent = r.libelle || '';
-          if (sortieBudget) sortieBudget.textContent = 'à partir de ' + nf.format(Math.round(r.htMin / 10) * 10) + ' € HT';
+          // Soirée privée ou mariage : clientèle de particuliers, le prix s'affiche TTC (comme dans l'estimateur).
+          var particulier = p.evenement === 'soiree-privee' && r.ttc;
+          if (sortieBudget) sortieBudget.textContent = 'à partir de ' + nf.format(particulier ? r.ttc.min : Math.round(r.htMin / 10) * 10) + (particulier ? ' € TTC' : ' € HT');
           var pictos = mini.querySelector('[data-sortie-pictos]');
           if (pictos) {
             var html = '', max = 18, affiches = Math.min(r.total, max);

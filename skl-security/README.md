@@ -116,6 +116,7 @@ Le prix (11 900 € HT), les options et le calendrier sont des propositions : à
    - un service RGPD hébergé en Europe.
 3. **Faire valider par SKL :**
    - la grille tarifaire de l'estimateur ;
+   - l'affichage public des repères chiffrés de la page Estimateur (par exemple 25 à 35 € HT de l'heure pour un agent) : à garder ou à masquer ;
    - les intitulés « accueil sécurisé » et « accompagnement VIP » au regard de l'autorisation CNAPS ;
    - le délai de rappel annoncé ;
    - les étapes de la méthode ;

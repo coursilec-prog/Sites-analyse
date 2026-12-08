@@ -65,10 +65,16 @@
   var F_JOUR = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' });
   var F_JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  function nombre(n) { return NF.format(n); }
-  function euros(n) { return NF.format(n) + ' €'; }
-  function pourcent(x) { return PCT.format(x); }
-  function fourchette(a, b) { return a === b ? euros(a) : NF.format(a) + ' – ' + euros(b); }
+  // Intl sépare les milliers par une espace fine insécable (U+202F). Dans la
+  // police du texte (Manrope), elle ne mesure que 0,1 em et « 1 000 » se lit
+  // « 1000 » : le texte courant utilise donc l'espace insécable ordinaire.
+  // Les grands compteurs, composés dans la police de titre, gardent l'espace fine.
+  function insecable(t) { return t.replace(/\u202F/g, '\u00A0'); }
+  function nombre(n) { return insecable(NF.format(n)); }
+  function chiffreFin(n) { return NF.format(n); }
+  function euros(n) { return nombre(n) + ' €'; }
+  function pourcent(x) { return insecable(PCT.format(x)); }
+  function fourchette(a, b) { return a === b ? euros(a) : nombre(a) + ' – ' + euros(b); }
 
   /* Dates ISO (AAAA-MM-JJ) traitées en UTC pour éviter tout décalage de fuseau */
   function dateUtc(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
@@ -77,7 +83,7 @@
   function isoLocal(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function aujourdhui() { return isoLocal(new Date()); }
   function dateMax() { var d = new Date(); d.setFullYear(d.getFullYear() + 3); return isoLocal(d); }
-  function dateValide(iso) { return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') && !isNaN(dateUtc(iso).getTime()); }
+  function dateValide(iso) { return /^\d{4}-\d{2}-\d{2}$/.test(iso || '') && !isNaN(dateUtc(iso).getTime()) && isoUtc(dateUtc(iso)) === iso; }
   /* « samedi 16 janvier 2027 », avec « 1er » pour le premier jour du mois */
   function formaterDate(iso, format) {
     return (format || F_DATE).formatToParts(dateUtc(iso)).map(function (p) {
@@ -93,7 +99,7 @@
   }
 
   /* Heures : « 19 h 00 », « 21 h », durées « 6 h 30 » ou « 30 min » */
-  function minutesDe(hhmm) { var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  function minutesDe(hhmm) { var m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(hhmm || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   function versHhmm(min) { min = ((min % 1440) + 1440) % 1440; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
   function formaterHeure(hhmm) {
     var m = minutesDe(hhmm); if (m === null) return '';
@@ -359,14 +365,16 @@
   var resultatsVus = false;    // l'écran de résultat a déjà été affiché (compteurs animés depuis zéro)
 
   /* Contrôle et nettoyage d'une configuration venant du stockage ou d'une adresse */
-  function assainir(brut) {
-    var c = configVierge();
+  // « base » fournit les valeurs de repli (par défaut, une configuration vierge ;
+  // pour une adresse venue de l'accueil, les valeurs types de l'événement).
+  function assainir(brut, base) {
+    var c = base ? Object.assign({}, base) : configVierge();
     if (!brut || typeof brut !== 'object') return c;
     function entier(v, b, defaut) { var n = parseInt(v, 10); return isNaN(n) ? defaut : borne(n, b.min, b.max); }
     function bool(v, defaut) { return v === true || v === 1 || v === '1' ? true : v === false || v === 0 || v === '0' ? false : defaut; }
     if (EVENEMENTS[brut.evenement]) c.evenement = brut.evenement;
     if (valeurConnue(CLIENTS, brut.client)) c.client = brut.client;
-    c.clientManuel = bool(brut.clientManuel, false);
+    c.clientManuel = bool(brut.clientManuel, c.clientManuel === true);
     c.invites = entier(brut.invites, BORNES.invites, c.invites);
     if (PROFILS_UI[brut.profilPublic] && PROFILS[brut.profilPublic]) c.profilPublic = brut.profilPublic;
     c.alcool = bool(brut.alcool, c.alcool);
@@ -382,7 +390,7 @@
     if (minutesDe(brut.debut) !== null) c.debut = versHhmm(minutesDe(brut.debut));
     if (minutesDe(brut.fin) !== null) c.fin = versHhmm(minutesDe(brut.fin));
     c.jours = entier(brut.jours, BORNES.jours, c.jours);
-    OPTIONS.forEach(function (o) { c[o] = bool(brut[o], false); });
+    OPTIONS.forEach(function (o) { c[o] = bool(brut[o], c[o] === true); });
     c.bilingues = entier(brut.bilingues, BORNES.bilingues, c.bilingues);
     c.nuits = entier(brut.nuits, BORNES.nuits, c.nuits);
     c.agentsNuit = entier(brut.agentsNuit, BORNES.agentsNuit, c.agentsNuit);
@@ -667,6 +675,7 @@
   function majTout() {
     dernier = calculSur(etat.config);
     rendreRecap(dernier);
+    majDefilementRecap();
     if (etat.etape === 2) rendreEtape2(dernier);
     if (etat.etape === 3) rendreEtape3(dernier);
     if (etat.etape === 4) rendreEtape4(dernier);
@@ -749,12 +758,19 @@
     ancien.classList.add(sens > 0 ? 'est-sortant' : 'est-sortant--retour');
     minuterie = setTimeout(basculer, 180);
   }
-  function defilerEtFocaliser(n) {
+  function defilerEtFocaliser(n, instantane) {
     var entete = q('.entete'), hauteur = entete ? entete.getBoundingClientRect().height : 84;
     var cible = el.principal.getBoundingClientRect().top + window.pageYOffset - hauteur - 16;
-    if (Math.abs(window.pageYOffset - cible) > 24) window.scrollTo({ top: cible, behavior: reduit() ? 'auto' : 'smooth' });
+    if (Math.abs(window.pageYOffset - cible) > 24) window.scrollTo({ top: cible, behavior: reduit() || instantane ? 'auto' : 'smooth' });
     var titre = q('#estim-titre-' + n);
-    if (titre) { try { titre.focus({ preventScroll: true }); } catch (e) { titre.focus(); } }
+    if (!titre) return;
+    // À l'ouverture de la page, le focus est posé sans anneau visible : le visiteur
+    // n'a encore rien fait ; la touche Tab repart néanmoins de l'étape affichée.
+    if (instantane) {
+      titre.classList.add('est-sans-anneau');
+      titre.addEventListener('blur', function retirer() { titre.classList.remove('est-sans-anneau'); titre.removeEventListener('blur', retirer); });
+    }
+    try { titre.focus({ preventScroll: true }); } catch (e) { titre.focus(); }
   }
   function majIndicateur() {
     el.etapes.forEach(function (b) {
@@ -1050,12 +1066,12 @@
     var depart = typeof noeud._valeur === 'number' ? noeud._valeur : 0;
     if (noeud._raf) { cancelAnimationFrame(noeud._raf); noeud._raf = null; }
     noeud._valeur = cible;
-    if (reduit() || depart === cible || document.hidden) { noeud.textContent = nombre(cible); return; }
+    if (reduit() || depart === cible || document.hidden) { noeud.textContent = chiffreFin(cible); return; }
     var t0 = null, duree = 650;
     function pas(t) {
       if (t0 === null) t0 = t;
       var p = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - p, 3);
-      noeud.textContent = nombre(p < 1 ? Math.round((depart + (cible - depart) * e) / 10) * 10 : cible);
+      noeud.textContent = chiffreFin(p < 1 ? Math.round((depart + (cible - depart) * e) / 10) * 10 : cible);
       noeud._raf = p < 1 ? requestAnimationFrame(pas) : null;
     }
     noeud._raf = requestAnimationFrame(pas);
@@ -1119,6 +1135,17 @@
     el.barreAgents.textContent = 'Dispositif ' + r.niveau.libelle.toLowerCase();
     el.barreBudget.innerHTML = pluriel(n, 'agent', 'agents') + ' · <b>' + fourchette(p.principal.min, p.principal.max) + ' ' + p.unite + '</b>';
     annoncer('Estimation mise à jour : ' + pluriel(n, 'agent', 'agents') + ', de ' + euros(p.principal.min) + ' à ' + euros(p.principal.max) + ' ' + p.unite + '.');
+  }
+
+  // Sur ordinateur, le récapitulatif collant défile à l'intérieur de son cadre
+  // lorsqu'il dépasse la hauteur de l'écran : un fondu en bas signale alors
+  // la suite du contenu, et disparaît une fois le bas atteint.
+  function majDefilementRecap() {
+    var a = el.recap;
+    if (!a) return;
+    var defilable = a.scrollHeight > a.clientHeight + 2;
+    a.classList.toggle('est-defilable', defilable);
+    a.classList.toggle('est-fin', !defilable || a.scrollTop + a.clientHeight >= a.scrollHeight - 2);
   }
 
   /* ------------------------------------------------------------------
@@ -1390,8 +1417,10 @@
       var liste = p.get('options').split(',');
       OPTIONS.forEach(function (o) { brut[o] = liste.indexOf(OPTIONS_URL[o]) >= 0; });
     }
-    var config = assainir(brut);
+    var config = assainir(brut, c);
     config.evenement = type;
+    // Date illisible dans le lien : vidée, pour être remplacée et signalée à l'étape 3
+    if (p.has('date') && !dateValide(p.get('date'))) config.date = '';
     return { config: config, etape: complet ? 5 : 2, etapeMax: complet ? 5 : 2 };
   }
   function nettoyerUrl() {
@@ -1496,7 +1525,7 @@
   function remplirReperes() {
     var reperes = {};
     var t = CONFIG.taux && CONFIG.taux.agent, enc = CONFIG.encadrement, maj = CONFIG.majorations, a = CONFIG.acces, tva = 1 + CONFIG.tva;
-    if (t && enc) reperes.agents = 'Agent de sécurité événementielle : ' + NF.format(t.bas) + ' à ' + euros(t.haut) + ' HT de l’heure (' + NF.format(Math.round(t.bas * tva)) + ' à ' + euros(Math.round(t.haut * tva)) + ' TTC). Un chef d’équipe dès ' + enc.chefEquipeDes + ' agents, un responsable de dispositif dès ' + enc.coordinateurDes + '.';
+    if (t && enc) reperes.agents = 'Agent de sécurité événementielle : ' + nombre(t.bas) + ' à ' + euros(t.haut) + ' HT de l’heure (' + nombre(Math.round(t.bas * tva)) + ' à ' + euros(Math.round(t.haut * tva)) + ' TTC). Un chef d’équipe dès ' + enc.chefEquipeDes + ' agents, un responsable de dispositif dès ' + enc.coordinateurDes + '.';
     if (maj) reperes.horaires = 'Nuit (' + heureCourte(CONFIG.debutNuit * 60) + ' – ' + heureCourte(CONFIG.finNuit * 60) + ') +' + pourcent(maj.nuit) + ', dimanche +' + pourcent(maj.dimanche) + ', jour férié +' + pourcent(maj.ferie) + '. Vacation minimale de ' + CONFIG.minimumHeuresVacation + ' h par agent.';
     var profils = Object.keys(PROFILS).filter(function (k) { return PROFILS[k].agentsPour100 > 0; });
     if (profils.length > 1) {
@@ -1563,8 +1592,9 @@
   var minuterieRedim = null;
   window.addEventListener('resize', function () {
     clearTimeout(minuterieRedim);
-    minuterieRedim = setTimeout(function () { if (etat.etape === 3) rendreFrise(dernier, etat.config); }, 150);
+    minuterieRedim = setTimeout(function () { if (etat.etape === 3) rendreFrise(dernier, etat.config); majDefilementRecap(); }, 150);
   });
+  el.recap.addEventListener('scroll', majDefilementRecap, { passive: true });
 
   /* ------------------------------------------------------------------
      20. Initialisation : adresse (accueil ou lien partagé), sinon sauvegarde
@@ -1586,7 +1616,7 @@
   // Une date passée (estimation ancienne) est remplacée et signalée à l'étape 3
   if (etat.config.evenement && (!dateValide(etat.config.date) || etat.config.date < aujourdhui())) {
     etat.config.date = dateParDefaut();
-    if (cible > 3) { cible = 3; messageDate = 'La date de votre estimation précédente étant passée, nous l’avons remplacée : vérifiez-la.'; }
+    if (cible > 3) { cible = 3; messageDate = 'La date indiquée étant passée, nous l’avons remplacée par une date à venir : vérifiez-la.'; }
   }
   if (!etat.config.evenement) { cible = 1; etat.etapeMax = 1; }
   etat.etape = cible;
@@ -1601,4 +1631,7 @@
     q('[data-erreur="3"]', racine).hidden = false;
     el.erreurTexte3.textContent = messageDate;
   }
+  // Arrivée depuis l'accueil ou par un lien partagé : le visiteur poursuit son
+  // estimation, la page s'ouvre donc directement sur le configurateur.
+  if (depuisUrl && cible > 1) requestAnimationFrame(function () { defilerEtFocaliser(etat.etape, true); });
 })();

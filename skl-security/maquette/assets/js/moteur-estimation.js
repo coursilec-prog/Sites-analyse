@@ -4,7 +4,7 @@
 
    API publique (window.SKLMoteur) :
      - calculer(config)          → estimation détaillée (équipe, heures, lignes, fourchette HT/TTC, notes)
-     - estimationRapide(params)  → { total, libelle, htMin, htMax } pour l'aperçu de l'accueil
+     - estimationRapide(params)  → { total, libelle, htMin, htMax, ttc } pour l'aperçu de l'accueil
      - EVENEMENTS, CONFIG        → référentiels (libellés, horaires types, ratios, taux)
      - PROFILS_PUBLIC, NIVEAUX_VIP → profils de public et niveaux d'accompagnement VIP
      - joursFeries(annee)        → liste des jours fériés français (dates ISO)
@@ -112,7 +112,7 @@
     discret:  { libelle: 'Présence discrète',  texte: 'Un agent attitré par personnalité, en retrait.', agentsParPersonnalite: 1 },
     renforce: { libelle: 'Présence renforcée', texte: 'Deux agents par personnalité, en relais.',      agentsParPersonnalite: 2 }
   };
-  function niveauVip(code) { return code === 'renforce' || code === 'rapproche' ? NIVEAUX_VIP.renforce : NIVEAUX_VIP.discret; }
+  function niveauVip(code) { return code === 'renforce' ? NIVEAUX_VIP.renforce : NIVEAUX_VIP.discret; }
 
   /* ------------------------------------------------------------------
      3. Calendrier : jours fériés français (dont Pâques, Ascension, Pentecôte)
@@ -437,7 +437,7 @@
       palpation: !!e.palpation,
       missions: e.missions || {},
       vip: e.vip != null ? parseInt(e.vip, 10) || 0 : (ref.vip || 0),
-      vipNiveau: e.vipNiveau === 'renforce' || e.vipNiveau === 'rapproche' ? 'renforce' : 'discret',
+      vipNiveau: e.vipNiveau === 'renforce' ? 'renforce' : 'discret',
       bilingues: parseInt(e.bilingues, 10) || 0,
       nuitsSurveillance: parseInt(e.nuitsSurveillance, 10) || 0,
       agentsNuit: parseInt(e.agentsNuit, 10) || 1,
@@ -460,11 +460,27 @@
     if (c.evenement === 'soiree-etudiante') p += 1;
     if (c.lieu !== 'interieur') p += 1;
     if (c.palpation) p += 1;
+    if (c.evenement === 'vip' && c.vipNiveau === 'renforce') p += 2;
+    if (c.evenement === 'surveillance-site' && c.agentsSite >= 3) p += 3;
     var fin = minutes(c.fin);
     if (fin !== null && (fin < 6 * 60 || fin >= 23 * 60)) p += 1;
-    if (p <= 2) return { code: 'essentiel', libelle: 'Essentiel', score: p, texte: 'Un dispositif léger et discret, centré sur l’accueil et le contrôle des accès.' };
-    if (p <= 5) return { code: 'renforce', libelle: 'Renforcé', score: p, texte: 'Un dispositif structuré : postes d’accès, surveillance des espaces et encadrement.' };
-    return { code: 'haute', libelle: 'Haute vigilance', score: p, texte: 'Un dispositif complet et encadré, dimensionné pour un public nombreux ou festif.' };
+    // Le texte s'adapte à la nature de la mission : public, accompagnement VIP ou surveillance de site.
+    var textes = c.evenement === 'vip' ? [
+      'Une présence discrète et attentive auprès de vos personnalités, de leur arrivée à leur départ.',
+      'Un accompagnement renforcé, coordonné avec votre organisation et le lieu de l’événement.',
+      'Un accompagnement complet et encadré, pour plusieurs personnalités et un public nombreux.'
+    ] : c.evenement === 'surveillance-site' ? [
+      'Une présence dissuasive sur votre site, avec des rondes et le contrôle des accès.',
+      'Une surveillance continue de votre site, avec des postes fixes et des rondes.',
+      'Un dispositif de surveillance complet et encadré, pour un site étendu ou sensible.'
+    ] : [
+      'Un dispositif léger et discret, centré sur l’accueil et le contrôle des accès.',
+      'Un dispositif structuré : postes d’accès, surveillance des espaces et encadrement.',
+      'Un dispositif complet et encadré, dimensionné pour un public nombreux ou festif.'
+    ];
+    if (p <= 2) return { code: 'essentiel', libelle: 'Essentiel', score: p, texte: textes[0] };
+    if (p <= 5) return { code: 'renforce', libelle: 'Renforcé', score: p, texte: textes[1] };
+    return { code: 'haute', libelle: 'Haute vigilance', score: p, texte: textes[2] };
   }
 
   function notes(c, equipe, cumul, releve) {
@@ -475,6 +491,8 @@
     if (evenementPublic && c.invites > 500 && (c.evenement === 'soiree-etudiante' || c.profilPublic === 'festif')) n.push({ titre: 'Rassemblement festif', texte: 'Un rassemblement festif à caractère musical de plus de 500 personnes, annoncé publiquement, peut devoir être déclaré au préfet un mois avant (art. R211-2 CSI). À vérifier selon le lieu.' });
     if (evenementPublic && c.invites >= 500) n.push({ titre: 'Poste de secours', texte: 'Seules les associations agréées de sécurité civile peuvent tenir un dispositif prévisionnel de secours (DPS). Selon l’ampleur de l’événement, prévoyez-le en complément de la sécurité : nous coordonnons nos équipes avec les leurs.' });
     if (c.lieu !== 'interieur') n.push({ titre: 'Voie publique', texte: 'Nos agents interviennent dans l’enceinte de votre événement et dans les lieux dont vous avez la garde. Une file d’attente sur le trottoir ou la surveillance des abords demande une autorisation préfectorale à anticiper (art. L613-1 CSI).' });
+    if (c.evenement === 'vip') n.push({ titre: 'Cadre de la mission', texte: 'L’accompagnement VIP s’exerce sur le lieu de votre événement : nos agents accueillent, orientent et veillent sur vos personnalités avec discrétion. Le déroulé précis se prépare avec vous lors du devis.' });
+    if (c.evenement === 'surveillance-site') n.push({ titre: 'Consignes de poste', texte: 'Avant la mission, nous établissons avec vous les consignes : accès autorisés, fréquence des rondes, conduite à tenir et personnes à prévenir en cas d’incident.' });
     if (c.alcool && evenementPublic) n.push({ titre: 'Service d’alcool', texte: 'Le dimensionnement tient compte du service d’alcool : vigilance renforcée en fin de soirée et au moment des départs.' });
     if (cumul.complement > 0) n.push({ titre: 'Vacation minimale', texte: 'Chaque agent est mobilisé et facturé ' + CONFIG.minimumHeuresVacation + ' heures au minimum par vacation, comme le prévoit la convention collective de la prévention-sécurité.' });
     if (releve) n.push({ titre: 'Relève des équipes', texte: 'Une vacation ne dépasse pas ' + CONFIG.dureeMaxVacation + ' heures : au-delà, deux agents se succèdent sur chaque poste, sans surcoût horaire.' });
@@ -498,7 +516,7 @@
     parts.push(e.agents + (e.agents > 1 ? ' agents de sécurité' : ' agent de sécurité'));
     if (e.chefsEquipe) parts.push(e.chefsEquipe + (e.chefsEquipe > 1 ? ' chefs d’équipe' : ' chef d’équipe'));
     if (e.coordinateurs) parts.push('1 responsable de dispositif');
-    return { total: e.total, agents: e.agents, chefs: e.chefsEquipe + e.coordinateurs, niveau: r.niveau, libelle: parts.join(' + ') + ' · horaires types ' + ev.debut.replace(':', 'h') + ' – ' + ev.fin.replace(':', 'h'), htMin: r.ht.min, htMax: r.ht.max, ht: r.ht };
+    return { total: e.total, agents: e.agents, chefs: e.chefsEquipe + e.coordinateurs, niveau: r.niveau, libelle: parts.join(' + ') + ' · horaires types ' + ev.debut.replace(':', 'h') + ' – ' + ev.fin.replace(':', 'h'), htMin: r.ht.min, htMax: r.ht.max, ht: r.ht, ttc: r.ttc };
   }
   function prochainSamedi() {
     var d = new Date(); d.setDate(d.getDate() + 21);
