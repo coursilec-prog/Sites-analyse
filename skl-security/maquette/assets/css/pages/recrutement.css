@@ -12,11 +12,7 @@
 /* --------------------------------------------------------------------------
    1. Héros
    -------------------------------------------------------------------------- */
-.recrut-hero .hero-page__media img { object-position: 50% 20%; }
-/* Voile plus dense en bas : le dos de l’agent porte une inscription qui ne doit pas gêner le renvoi */
-.recrut-hero:has(.hero-page__media)::before {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.9) 100%);
-}
+.recrut-hero .hero-page__media img { object-position: 50% 45%; }
 .recrut-zones__detail sup { font-size: 0.7em; line-height: 0; }
 .recrut-hero__aiguillage {
   display: flex;
@@ -93,7 +89,8 @@
   align-items: center;
 }
 .recrut-missions__photo { margin: 0; }
-.recrut-missions__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; }
+/* L’agente occupe la gauche de la photo : le cadrage vertical la garde entière */
+.recrut-missions__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 0% 50%; }
 .recrut-missions__texte .chapo { max-width: 44ch; margin-top: 1.5rem; color: var(--gris-sur-noir); }
 .recrut-missions__colonnes {
   display: grid;

@@ -164,9 +164,9 @@ Le prix de 11 900 € HT, les options et le calendrier sont des propositions à 
 |---|---|
 | 1 | Retirer la fenêtre et la pastille « maquette » : partie 2 de `assets/js/main.js`, styles `.maquette-modal` et `.pastille-maquette` |
 | 2 | Brancher les formulaires du contact, de l’estimateur et du recrutement, qui portent aujourd’hui l’attribut `data-demo` et n’envoient rien, vers une fonction serverless ou un service hébergé en Europe |
-| 3 | Faire valider par SKL Security la grille tarifaire de l’estimateur, les intitulés au regard de l’autorisation CNAPS, le délai de rappel annoncé, les langues des agents bilingues et la tenue décrite |
-| 4 | Compléter les mentions légales : forme juridique, capital, RCS, TVA intracommunautaire, hébergeur |
-| 5 | Relire la politique de confidentialité : prestataire de messagerie, durées de conservation, services de carte |
+| 3 | Faire valider par SKL Security la grille tarifaire de l’estimateur, les intitulés au regard de l’autorisation CNAPS, le délai de rappel annoncé, les langues des agents bilingues, la tenue décrite, les moments de la frise des prestations et la phrase « Un même interlocuteur suit votre événement » de la page L’agence |
+| 4 | Compléter les mentions légales, aux endroits marqués « À compléter » : forme juridique, capital, RCS, TVA intracommunautaire, hébergeur, médiateur de la consommation, crédits des photos, et confirmer le nom de la directrice de la publication |
+| 5 | Compléter la politique de confidentialité : prestataires d’envoi des formulaires et de messagerie, durées de conservation |
 | 6 | Cartes : garder les mentions de source, et pour une garantie de disponibilité, héberger ses propres fonds de carte ou passer à un fournisseur payant, seul `plan.js` change |
 | 7 | Ouvrir l’indexation : remplacer `robots.txt` (voir le commentaire du fichier), vérifier `sitemap.xml`, déclarer le site dans la Search Console |
 | 8 | Référencement local : fiche Google Business Profile avec le même nom, la même adresse et le même téléphone que le site, vrais avis clients |
@@ -178,6 +178,6 @@ Le prix de 11 900 € HT, les options et le calendrier sont des propositions à 
 |---|---|
 | Conception, design et intégration | Levan Olhesashvili |
 | Photos, vidéo et logo | SKL Security, depuis le site actuel, vidéo recompressée et images converties en WebP |
-| Polices | Montserrat et Cormorant, SIL Open Font License 1.1, hébergées avec le site |
+| Polices | Montserrat et Cormorant, sous licence SIL Open Font License (textes joints dans `assets/fonts`), hébergées avec le site |
 | Icônes | Tracés Lucide, licence ISC |
 | Cartes | MapLibre GL JS (licence BSD à 3 clauses), OpenFreeMap et OpenMapTiles, données © contributeurs OpenStreetMap (ODbL), IGN Géoplateforme (Licence Ouverte Etalab) |
