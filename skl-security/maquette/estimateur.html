@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devis sécurité événementielle Lyon en ligne | SKL Security</title>
+  <meta name="description" content="Estimez en quelques étapes le dispositif de sécurité de votre événement&nbsp;: date, horaires, nombre d’invités, options. Devis gratuit et sans engagement.">
+  <link rel="canonical" href="https://www.skl-security.fr/estimateur.html">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="SKL Security">
+  <meta property="og:title" content="Estimez votre dispositif de sécurité en 2 minutes — SKL Security">
+  <meta property="og:description" content="Équipe recommandée et fourchette de budget pour votre événement, à Lyon et partout en France. Gratuit, sans engagement, sans inscription.">
+  <meta property="og:image" content="assets/img/og-skl-security.jpg">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorant-garamond-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/pages/estimateur.css">
+</head>
+<body class="estim-page">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+  <!-- Pictogrammes propres à l'estimateur (silhouettes d'agents, lien) -->
+  <svg class="estim-sprite" aria-hidden="true" style="display:none">
+    <symbol id="estim-silhouette" viewBox="0 0 24 32">
+      <circle cx="12" cy="7.2" r="5.2"/>
+      <path d="M1.6 31.5v-5.6c0-6.3 4.6-10.6 10.4-10.6s10.4 4.3 10.4 10.6v5.6z"/>
+      <path style="fill:var(--estim-cravate, #121215)" d="M9.5 15.6 12 19l2.5-3.4c-.8-.2-1.6-.3-2.5-.3s-1.7.1-2.5.3zM12 19.6l-1.3 1.6L12 28l1.3-6.8z"/>
+    </symbol>
+    <symbol id="estim-lien" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </symbol>
+    <symbol id="estim-retour" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/>
+    </symbol>
+  </svg>
+
+  <!-- Bandeau légal -->
+  <div class="bandeau-legal">
+    <div class="conteneur">
+      <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-bouclier"/></svg><span class="bandeau-legal__long">Société autorisée par le CNAPS —&nbsp;</span><strong><span class="bandeau-legal__court">Autorisation CNAPS </span>n° AUT-069-2123-07-01-2024-094183</strong></span>
+      <span class="bandeau-legal__droite">
+        <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-lieu"/></svg>Lyon · Rhône-Alpes · Toute la France</span>
+        <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-horloge"/></svg>Joignable 24h/24 – 7j/7</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- En-tête -->
+  <header class="entete">
+    <div class="conteneur">
+      <a class="entete__logo" href="index.html" aria-label="SKL Security — accueil">
+        <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299">
+      </a>
+      <nav class="nav-principale" aria-label="Navigation principale">
+        <ul>
+          <li><a href="prestations.html">Prestations</a></li>
+          <li><a href="evenements.html">Événements</a></li>
+          <li><a href="agence.html">L’agence</a></li>
+          <li><a href="recrutement.html">Recrutement</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="entete__actions">
+        <a class="entete__tel" href="tel:+33744539250">
+          <svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>
+          <span><small>24h/24 – 7j/7</small>07 44 53 92 50</span>
+        </a>
+        <a class="btn btn--or" href="estimateur.html">Estimer mon dispositif</a>
+        <button class="bouton-menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">
+          <svg class="icone" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu mobile -->
+  <div class="menu-mobile" id="menu-mobile" aria-hidden="true">
+    <div class="menu-mobile__haut">
+      <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299">
+      <button class="bouton-menu" type="button" data-fermer-menu aria-label="Fermer le menu" style="display:grid">
+        <svg class="icone" aria-hidden="true"><use href="#i-fermer"/></svg>
+      </button>
+    </div>
+    <nav aria-label="Navigation mobile">
+      <ul>
+        <li><a href="index.html">Accueil <span>01</span></a></li>
+        <li><a href="prestations.html">Prestations <span>02</span></a></li>
+        <li><a href="evenements.html">Événements <span>03</span></a></li>
+        <li><a href="estimateur.html">Estimateur <span>04</span></a></li>
+        <li><a href="agence.html">L’agence <span>05</span></a></li>
+        <li><a href="recrutement.html">Recrutement <span>06</span></a></li>
+        <li><a href="contact.html">Contact <span>07</span></a></li>
+      </ul>
+    </nav>
+    <div class="menu-mobile__bas">
+      <a class="btn btn--or btn--plein" href="estimateur.html">Estimer mon dispositif</a>
+      <a class="btn btn--contour btn--plein" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>07 44 53 92 50</a>
+      <p class="mention">Joignable 24h/24 – 7j/7 · Lyon & toute la France</p>
+    </div>
+  </div>
+
+  <main id="contenu">
+
+    <!-- ============ HÉROS COMPACT ============ -->
+    <section class="hero-page estim-hero" aria-labelledby="titre-page">
+      <div class="hero-page__media" aria-hidden="true"><img src="assets/img/agents-hall-salon.webp" alt="" width="1280" height="720"></div>
+      <div class="conteneur">
+        <nav class="fil-ariane" aria-label="Fil d’Ariane">
+          <ol>
+            <li><a href="index.html">Accueil</a></li>
+            <li><span aria-current="page">Estimateur de devis</span></li>
+          </ol>
+        </nav>
+        <p class="eyebrow">Estimateur de devis en ligne</p>
+        <h1 class="titre-xl" id="titre-page">Estimez votre dispositif de sécurité <em>en 2 minutes.</em></h1>
+        <p class="chapo">Type d’événement, public, horaires, missions&nbsp;: répondez à quelques questions. Notre estimateur dimensionne l’équipe recommandée et calcule une fourchette de budget, selon les usages de la profession.</p>
+        <ul class="estim-garanties" aria-label="Nos garanties">
+          <li><svg class="icone" aria-hidden="true"><use href="#i-eclat"/></svg>Résultat immédiat</li>
+          <li><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Gratuit et sans engagement</li>
+          <li><svg class="icone" aria-hidden="true"><use href="#i-cadenas"/></svg>Sans inscription</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ CONFIGURATEUR ============ -->
+    <section class="section section--ivoire estim-section" id="estimateur" aria-label="Estimateur de devis">
+      <div class="conteneur">
+        <noscript>
+          <p class="estim-noscript">L’estimateur en ligne nécessite JavaScript. Pour une estimation immédiate, appelez-nous au <a href="tel:+33744539250">07 44 53 92 50</a> (24h/24 – 7j/7).</p>
+        </noscript>
+
+        <div class="estim-config" data-estimateur data-etape="1">
+
+          <div class="estim-principal" data-principal>
+
+            <!-- Étapes -->
+            <nav class="estim-etapes" aria-label="Étapes de l’estimation">
+              <ol class="estim-etapes__liste">
+                <li><button type="button" class="estim-etapes__bouton" data-aller="1"><span class="estim-etapes__num" aria-hidden="true"><span>1</span><svg class="icone"><use href="#i-check"/></svg></span><span class="estim-etapes__label">Événement</span><span class="sr-only" data-etat-etape></span></button></li>
+                <li><button type="button" class="estim-etapes__bouton" data-aller="2"><span class="estim-etapes__num" aria-hidden="true"><span>2</span><svg class="icone"><use href="#i-check"/></svg></span><span class="estim-etapes__label" data-label-etape-2>Public &amp; lieu</span><span class="sr-only" data-etat-etape></span></button></li>
+                <li><button type="button" class="estim-etapes__bouton" data-aller="3"><span class="estim-etapes__num" aria-hidden="true"><span>3</span><svg class="icone"><use href="#i-check"/></svg></span><span class="estim-etapes__label">Date &amp; horaires</span><span class="sr-only" data-etat-etape></span></button></li>
+                <li><button type="button" class="estim-etapes__bouton" data-aller="4"><span class="estim-etapes__num" aria-hidden="true"><span>4</span><svg class="icone"><use href="#i-check"/></svg></span><span class="estim-etapes__label">Missions</span><span class="sr-only" data-etat-etape></span></button></li>
+                <li><button type="button" class="estim-etapes__bouton" data-aller="5"><span class="estim-etapes__num" aria-hidden="true"><span>5</span><svg class="icone"><use href="#i-check"/></svg></span><span class="estim-etapes__label">Estimation</span><span class="sr-only" data-etat-etape></span></button></li>
+              </ol>
+              <div class="estim-etapes__piste" aria-hidden="true"><span class="estim-etapes__progression" data-progression></span></div>
+            </nav>
+
+            <!-- Estimation retrouvée (localStorage) -->
+            <div class="estim-restauration" data-restauration hidden>
+              <svg class="icone" aria-hidden="true"><use href="#estim-retour"/></svg>
+              <p><strong>Nous avons retrouvé votre estimation en cours.</strong> Reprenez là où vous vous étiez arrêté, ou repartez de zéro.</p>
+              <button type="button" class="estim-lien-action" data-recommencer-direct>Nouvelle estimation</button>
+              <button type="button" class="estim-restauration__fermer" data-fermer-restauration aria-label="Masquer ce message"><svg class="icone" aria-hidden="true"><use href="#i-fermer"/></svg></button>
+            </div>
+
+            <!-- Assistant (étapes 1 à 4) -->
+            <form class="estim-assistant" data-assistant novalidate aria-label="Questionnaire d’estimation">
+
+              <!-- ÉTAPE 1 -->
+              <section class="estim-etape" data-panneau="1" aria-labelledby="estim-titre-1">
+                <header class="estim-etape__entete">
+                  <p class="estim-etape__sur-titre">Étape 1 sur 5</p>
+                  <h2 class="estim-etape__titre" id="estim-titre-1" tabindex="-1">Quel est <em>votre événement&nbsp;?</em></h2>
+                  <p class="estim-etape__intro">Choisissez le format le plus proche du vôtre&nbsp;: nous pré-remplissons des valeurs types, que vous pourrez ajuster à chaque étape.</p>
+                </header>
+                <fieldset class="estim-question">
+                  <legend class="sr-only">Type d’événement</legend>
+                  <div class="estim-types" data-types></div>
+                </fieldset>
+                <p class="estim-astuce" data-astuce aria-live="polite"></p>
+                <fieldset class="estim-question estim-client">
+                  <legend class="estim-label">Vous organisez cet événement en tant que</legend>
+                  <div class="estim-tuiles estim-tuiles--2" data-clients></div>
+                </fieldset>
+                <p class="estim-erreur" data-erreur="1" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="#i-info"/></svg>Choisissez un type d’événement pour continuer.</p>
+              </section>
+
+              <!-- ÉTAPE 2 -->
+              <section class="estim-etape" data-panneau="2" aria-labelledby="estim-titre-2" hidden>
+                <header class="estim-etape__entete">
+                  <p class="estim-etape__sur-titre">Étape 2 sur 5</p>
+                  <h2 class="estim-etape__titre" id="estim-titre-2" tabindex="-1" data-titre-2>Votre public <em>et votre lieu.</em></h2>
+                  <p class="estim-etape__intro" data-intro-2>Le nombre de personnes et leur profil déterminent le ratio de surveillance&nbsp;; les accès, le nombre de postes de contrôle.</p>
+                </header>
+
+                <!-- Événements avec public -->
+                <div class="estim-bloc" data-pour="standard">
+                  <div class="estim-question estim-invites">
+                    <div class="estim-invites__haut">
+                      <label class="estim-label" for="estim-invites">Nombre d’invités</label>
+                      <span class="estim-invites__saisie">
+                        <input id="estim-invites" name="invites" type="number" min="20" max="10000" step="1" inputmode="numeric" aria-describedby="estim-invites-aide">
+                        <span aria-hidden="true">invités</span>
+                      </span>
+                    </div>
+                    <input class="curseur curseur--clair estim-invites__curseur" id="estim-invites-curseur" name="invites-curseur" type="range" min="0" max="1000" step="1" value="500" aria-label="Nombre d’invités" aria-describedby="estim-invites-aide">
+                    <div class="estim-graduations" data-graduations aria-hidden="true"></div>
+                    <p class="estim-aide" id="estim-invites-aide" data-aide-invites>Le nombre maximal de personnes attendues sur le lieu.</p>
+                  </div>
+
+                  <fieldset class="estim-question">
+                    <legend class="estim-label">Profil du public</legend>
+                    <div class="estim-tuiles estim-tuiles--4" data-profils></div>
+                  </fieldset>
+
+                  <div class="estim-question estim-duo">
+                    <fieldset class="estim-question estim-question--seule">
+                      <legend class="estim-label">Lieu de l’événement</legend>
+                      <div class="choix estim-choix" data-lieux></div>
+                    </fieldset>
+                    <div class="estim-question estim-question--seule">
+                      <span class="estim-label" id="estim-acces-label">Nombre d’entrées</span>
+                      <div class="estim-compteur" role="group" aria-labelledby="estim-acces-label">
+                        <button type="button" class="estim-compteur__btn" data-pas="-1" aria-label="Retirer une entrée"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                        <input class="estim-compteur__valeur" id="estim-acces" name="acces" type="number" min="1" max="20" inputmode="numeric" aria-labelledby="estim-acces-label" aria-describedby="estim-acces-aide">
+                        <button type="button" class="estim-compteur__btn" data-pas="1" aria-label="Ajouter une entrée"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                      </div>
+                      <p class="estim-aide" id="estim-acces-aide">Chaque entrée mobilise au moins un poste de contrôle.</p>
+                    </div>
+                  </div>
+
+                  <div class="estim-question">
+                    <label class="interrupteur interrupteur--clair estim-interrupteur">
+                      <input type="checkbox" name="alcool" aria-describedby="estim-alcool-aide">
+                      <span class="interrupteur__piste" aria-hidden="true"></span>
+                      <span><strong>Service d’alcool pendant l’événement</strong><span class="estim-aide" id="estim-alcool-aide">La vigilance est renforcée en fin de soirée et lors des départs.</span></span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Accompagnement VIP -->
+                <div class="estim-bloc" data-pour="vip" hidden>
+                  <div class="estim-question">
+                    <span class="estim-label" id="estim-personnalites-label">Nombre de personnalités</span>
+                    <div class="estim-compteur" role="group" aria-labelledby="estim-personnalites-label">
+                      <button type="button" class="estim-compteur__btn" data-pas="-1" aria-label="Retirer une personnalité"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                      <input class="estim-compteur__valeur" id="estim-personnalites" name="vipNombre" type="number" min="1" max="10" inputmode="numeric" aria-labelledby="estim-personnalites-label">
+                      <button type="button" class="estim-compteur__btn" data-pas="1" aria-label="Ajouter une personnalité"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                    </div>
+                  </div>
+                  <fieldset class="estim-question">
+                    <legend class="estim-label">Niveau d’accompagnement</legend>
+                    <div class="estim-tuiles estim-tuiles--2" data-niveaux-vip="vipNiveau"></div>
+                  </fieldset>
+                </div>
+
+                <!-- Surveillance de site -->
+                <div class="estim-bloc" data-pour="site" hidden>
+                  <div class="estim-question">
+                    <span class="estim-label" id="estim-agents-site-label">Nombre d’agents</span>
+                    <div class="estim-compteur" role="group" aria-labelledby="estim-agents-site-label">
+                      <button type="button" class="estim-compteur__btn" data-pas="-1" aria-label="Retirer un agent"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                      <input class="estim-compteur__valeur" id="estim-agents-site" name="agentsSite" type="number" min="1" max="20" inputmode="numeric" aria-labelledby="estim-agents-site-label" aria-describedby="estim-agents-site-aide">
+                      <button type="button" class="estim-compteur__btn" data-pas="1" aria-label="Ajouter un agent"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                    </div>
+                    <p class="estim-aide" id="estim-agents-site-aide">Nous affinons ce nombre avec vous selon la surface, les accès et la configuration du site.</p>
+                  </div>
+                  <fieldset class="estim-question">
+                    <legend class="estim-label">Type de site <span class="estim-facultatif">à titre indicatif</span></legend>
+                    <div class="choix estim-choix" data-sites></div>
+                  </fieldset>
+                </div>
+
+                <!-- Zone (tous les types) -->
+                <div class="estim-question estim-zone">
+                  <div class="champ">
+                    <label for="estim-zone">Zone d’intervention</label>
+                    <select id="estim-zone" name="zone" aria-describedby="estim-zone-aide" data-zones></select>
+                  </div>
+                  <div class="champ">
+                    <label for="estim-ville">Ville ou lieu <span class="estim-facultatif">facultatif</span></label>
+                    <input id="estim-ville" name="ville" type="text" autocomplete="address-level2" placeholder="Ex. Lyon 2e, Villeurbanne…" maxlength="80">
+                  </div>
+                  <p class="estim-aide estim-zone__aide" id="estim-zone-aide" data-aide-zone></p>
+                </div>
+              </section>
+
+              <!-- ÉTAPE 3 -->
+              <section class="estim-etape" data-panneau="3" aria-labelledby="estim-titre-3" hidden>
+                <header class="estim-etape__entete">
+                  <p class="estim-etape__sur-titre">Étape 3 sur 5</p>
+                  <h2 class="estim-etape__titre" id="estim-titre-3" tabindex="-1">Date <em>et horaires.</em></h2>
+                  <p class="estim-etape__intro">Nous analysons votre vacation au quart d’heure près&nbsp;: heures de nuit, dimanches et jours fériés sont détectés automatiquement.</p>
+                </header>
+
+                <div class="estim-question estim-horaires">
+                  <div class="champ estim-horaires__date">
+                    <label for="estim-date">Date de l’événement</label>
+                    <input id="estim-date" name="date" type="date" required aria-describedby="estim-date-lettres">
+                    <span class="estim-date-lettres" id="estim-date-lettres" data-date-lettres></span>
+                  </div>
+                  <div class="champ">
+                    <label for="estim-debut">Début</label>
+                    <input id="estim-debut" name="debut" type="time" step="900" required>
+                  </div>
+                  <div class="champ">
+                    <label for="estim-fin">Fin</label>
+                    <input id="estim-fin" name="fin" type="time" step="900" required>
+                  </div>
+                  <div class="estim-horaires__jours">
+                    <span class="estim-label" id="estim-jours-label">Nombre de jours</span>
+                    <div class="estim-compteur" role="group" aria-labelledby="estim-jours-label">
+                      <button type="button" class="estim-compteur__btn" data-pas="-1" aria-label="Retirer un jour"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                      <input class="estim-compteur__valeur" id="estim-jours" name="jours" type="number" min="1" max="14" inputmode="numeric" aria-labelledby="estim-jours-label">
+                      <button type="button" class="estim-compteur__btn" data-pas="1" aria-label="Ajouter un jour"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="estim-question">
+                  <span class="estim-label" id="estim-prereglages-label">Préréglages</span>
+                  <div class="estim-prereglages" role="group" aria-labelledby="estim-prereglages-label" data-prereglages></div>
+                </div>
+
+                <p class="estim-erreur" data-erreur="3" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="#i-info"/></svg><span data-erreur-texte></span></p>
+
+                <div class="estim-question">
+                  <h3 class="estim-label" id="estim-detection-titre">Ce que nous détectons</h3>
+                  <ul class="estim-puces" data-detection aria-live="polite" aria-labelledby="estim-detection-titre"></ul>
+                </div>
+
+                <figure class="estim-frise" data-frise-cadre>
+                  <figcaption class="estim-frise__entete">
+                    <span class="estim-label">Votre vacation</span>
+                    <span class="estim-frise__resume" data-frise-resume></span>
+                  </figcaption>
+                  <div class="estim-frise__corps" data-frise role="img"></div>
+                  <ul class="estim-frise__legende" aria-hidden="true">
+                    <li><span class="estim-frise__pastille estim-frise__pastille--mep"></span>Mise en place</li>
+                    <li><span class="estim-frise__pastille estim-frise__pastille--vacation"></span>Prestation</li>
+                    <li><span class="estim-frise__pastille estim-frise__pastille--nuit"></span><span data-legende-nuit>Heures de nuit</span></li>
+                  </ul>
+                </figure>
+              </section>
+
+              <!-- ÉTAPE 4 -->
+              <section class="estim-etape" data-panneau="4" aria-labelledby="estim-titre-4" hidden>
+                <header class="estim-etape__entete">
+                  <p class="estim-etape__sur-titre">Étape 4 sur 5</p>
+                  <h2 class="estim-etape__titre" id="estim-titre-4" tabindex="-1">Missions <em>et options.</em></h2>
+                  <p class="estim-etape__intro">Composez votre dispositif&nbsp;: l’impact de chaque option sur l’équipe et sur le budget s’affiche en direct.</p>
+                </header>
+
+                <p class="estim-note-type" data-note-type hidden></p>
+
+                <fieldset class="estim-question">
+                  <legend class="estim-label">Missions et options</legend>
+                  <div class="estim-options">
+
+                    <div class="estim-option" data-option="palpation" data-pour-options="standard">
+                      <label class="estim-option__entete">
+                        <input type="checkbox" name="palpation" aria-describedby="opt-palpation-texte opt-palpation-impact">
+                        <span class="estim-option__icone" aria-hidden="true"><svg class="icone"><use href="#i-controle"/></svg></span>
+                        <span class="estim-option__titre">Filtrage renforcé</span>
+                        <span class="estim-option__case" aria-hidden="true"><svg class="icone"><use href="#i-check"/></svg></span>
+                        <span class="estim-option__texte" id="opt-palpation-texte">Palpations de sécurité et fouille des sacs à l’entrée, par des équipes mixtes.</span>
+                        <span class="estim-option__impact" id="opt-palpation-impact" data-impact></span>
+                      </label>
+                    </div>
+
+                    <div class="estim-option" data-option="accueil" data-pour-options="standard">
+                      <label class="estim-option__entete">
+                        <input type="checkbox" name="accueil" aria-describedby="opt-accueil-texte opt-accueil-impact">
+                        <span class="estim-option__icone" aria-hidden="true"><svg class="icone"><use href="#i-accueil"/></svg></span>
+                        <span class="estim-option__titre">Accueil sécurisé &amp; orientation</span>
+                        <span class="estim-option__case" aria-hidden="true"><svg class="icone"><use href="#i-check"/></svg></span>
+                        <span class="estim-option__texte" id="opt-accueil-texte">Des agents postés à l’accueil assurent le filtrage et l’orientation de vos invités.</span>
+                        <span class="estim-option__impact" id="opt-accueil-impact" data-impact></span>
+                      </label>
+                    </div>
+
+                    <div class="estim-option" data-option="flux" data-pour-options="standard">
+                      <label class="estim-option__entete">
+                        <input type="checkbox" name="flux" aria-describedby="opt-flux-texte opt-flux-impact">
+                        <span class="estim-option__icone" aria-hidden="true"><svg class="icone"><use href="#i-flux"/></svg></span>
+                        <span class="estim-option__titre">Gestion des flux et des files</span>
+                        <span class="estim-option__case" aria-hidden="true"><svg class="icone"><use href="#i-check"/></svg></span>
+                        <span class="estim-option__texte" id="opt-flux-texte">Arrivées, files d’attente et départs fluides, sans engorgement.</span>
+                        <span class="estim-option__impact" id="opt-flux-impact" data-impact></span>
+                      </label>
+                    </div>
+
+                    <div class="estim-option" data-option="biens" data-pour-options="standard">
+                      <label class="estim-option__entete">
+                        <input type="checkbox" name="biens" aria-describedby="opt-biens-texte opt-biens-impact">
+                        <span class="estim-option__icone" aria-hidden="true"><svg class="icone"><use href="#i-oeil"/></svg></span>
+                        <span class="estim-option__titre">Surveillance des biens</span>
+                        <span class="estim-option__case" aria-hidden="true"><svg class="icone"><use href="#i-check"/></svg></span>
+                        <span class="estim-option__texte" id="opt-biens-texte">Vestiaires, loges, stands, matériel et espaces sensibles sous surveillance.</span>
+                        <span class="estim-option__impact" id="opt-biens-impact" data-impact></span>
+                      </label>
+                    </div>
+
+                    <div class="estim-option" data-option="optVip" data-pour-options="standard">
+                      <label class="estim-option__entete">
+                        <input type="checkbox" name="optVip" aria-describedby="opt-vip-texte opt-vip-impact" aria-controls="opt-vip-reglages">
+                        <span class="estim-option__icone" aria-hidden="true"><svg class="icone"><use href="#i-vip"/></svg></span>
+                        <span class="estim-option__titre">Accompagnement VIP</span>
+                        <span class="estim-option__case" aria-hidden="true"><svg class="icone"><use href="#i-check"/></svg></span>
+                        <span class="estim-option__texte" id="opt-vip-texte">Une présence de sécurité discrète auprès de vos personnalités, pendant l’événement.</span>
+                        <span class="estim-option__impact" id="opt-vip-impact" data-impact></span>
+                      </label>
+                      <div class="estim-option__reglages" id="opt-vip-reglages" data-reglages hidden>
+                        <div class="estim-reglage">
+                          <span class="estim-reglage__label" id="opt-vip-nombre-label">Personnalités</span>
+                          <div class="estim-compteur estim-compteur--petit" role="group" aria-labelledby="opt-vip-nombre-label">
+                            <button type="button" class="estim-compteur__btn" data-pas="-1" aria-label="Retirer une personnalité"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                            <input class="estim-compteur__valeur" id="opt-vip-nombre" name="vipNombre" type="number" min="1" max="10" inputmode="numeric" aria-labelledby="opt-vip-nombre-label">
+                            <button type="button" class="estim-compteur__btn" data-pas="1" aria-label="Ajouter une personnalité"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                          </div>
+                        </div>
+                        <fieldset class="estim-reglage estim-reglage--niveau">
+                          <legend class="estim-reglage__label">Niveau</legend>
+                          <div class="choix estim-choix estim-choix--petit" data-niveaux-vip="vipNiveauOption"></div>
+                          <p class="estim-aide" data-aide-vip-option></p>
+                        </fieldset>
+                      </div>
+                    </div>
+
+                    <div class="estim-option" data-option="optBilingues">
+                      <label class="estim-option__entete">
+                        <input type="checkbox" name="optBilingues" aria-describedby="opt-bilingues-texte opt-bilingues-impact" aria-controls="opt-bilingues-reglages">
+                        <span class="estim-option__icone" aria-hidden="true"><svg class="icone"><use href="#i-langues"/></svg></span>
+                        <span class="estim-option__titre">Agents bilingues</span>
+                        <span class="estim-option__case" aria-hidden="true"><svg class="icone"><use href="#i-check"/></svg></span>
+                        <span class="estim-option__texte" id="opt-bilingues-texte">Pour un public international&nbsp;: consignes et orientation dans sa langue.</span>
+                        <span class="estim-option__impact" id="opt-bilingues-impact" data-impact></span>
+                      </label>
+                      <div class="estim-option__reglages" id="opt-bilingues-reglages" data-reglages hidden>
+                        <div class="estim-reglage">
+                          <span class="estim-reglage__label" id="opt-bilingues-nombre-label">Agents bilingues</span>
+                          <div class="estim-compteur estim-compteur--petit" role="group" aria-labelledby="opt-bilingues-nombre-label">
+                            <button type="button" class="estim-compteur__btn" data-pas="-1" aria-label="Retirer un agent bilingue"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                            <input class="estim-compteur__valeur" id="opt-bilingues-nombre" name="bilingues" type="number" min="1" max="20" inputmode="numeric" aria-labelledby="opt-bilingues-nombre-label">
+                            <button type="button" class="estim-compteur__btn" data-pas="1" aria-label="Ajouter un agent bilingue"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="estim-option" data-option="optNuit" data-pour-options="standard">
+                      <label class="estim-option__entete">
+                        <input type="checkbox" name="optNuit" aria-describedby="opt-nuit-texte opt-nuit-impact" aria-controls="opt-nuit-reglages">
+                        <span class="estim-option__icone" aria-hidden="true"><svg class="icone"><use href="#i-lune"/></svg></span>
+                        <span class="estim-option__titre">Surveillance de nuit</span>
+                        <span class="estim-option__case" aria-hidden="true"><svg class="icone"><use href="#i-check"/></svg></span>
+                        <span class="estim-option__texte" id="opt-nuit-texte">Au montage et au démontage&nbsp;: votre site et votre matériel gardés la nuit.</span>
+                        <span class="estim-option__impact" id="opt-nuit-impact" data-impact></span>
+                      </label>
+                      <div class="estim-option__reglages" id="opt-nuit-reglages" data-reglages hidden>
+                        <div class="estim-reglage">
+                          <span class="estim-reglage__label" id="opt-nuits-label">Nuits</span>
+                          <div class="estim-compteur estim-compteur--petit" role="group" aria-labelledby="opt-nuits-label">
+                            <button type="button" class="estim-compteur__btn" data-pas="-1" aria-label="Retirer une nuit"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                            <input class="estim-compteur__valeur" id="opt-nuits" name="nuits" type="number" min="1" max="14" inputmode="numeric" aria-labelledby="opt-nuits-label">
+                            <button type="button" class="estim-compteur__btn" data-pas="1" aria-label="Ajouter une nuit"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                          </div>
+                        </div>
+                        <div class="estim-reglage">
+                          <span class="estim-reglage__label" id="opt-agents-nuit-label">Agents par nuit</span>
+                          <div class="estim-compteur estim-compteur--petit" role="group" aria-labelledby="opt-agents-nuit-label">
+                            <button type="button" class="estim-compteur__btn" data-pas="-1" aria-label="Retirer un agent de nuit"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                            <input class="estim-compteur__valeur" id="opt-agents-nuit" name="agentsNuit" type="number" min="1" max="10" inputmode="numeric" aria-labelledby="opt-agents-nuit-label">
+                            <button type="button" class="estim-compteur__btn" data-pas="1" aria-label="Ajouter un agent de nuit"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </fieldset>
+
+                <fieldset class="estim-question">
+                  <legend class="estim-label">Tenue souhaitée <span class="estim-facultatif">sans incidence sur l’estimation</span></legend>
+                  <div class="estim-tuiles estim-tuiles--3" data-tenues></div>
+                </fieldset>
+              </section>
+
+              <!-- Navigation entre les étapes -->
+              <div class="estim-nav">
+                <button type="button" class="btn btn--contour-sombre estim-nav__precedent" data-precedent><svg class="icone icone--retour" aria-hidden="true"><use href="#i-fleche"/></svg>Précédent</button>
+                <p class="estim-nav__info"><svg class="icone" aria-hidden="true"><use href="#i-cadenas"/></svg>Vos réponses restent sur cet appareil.</p>
+                <button type="submit" class="btn btn--or estim-nav__suivant" data-suivant><span data-suivant-libelle>Continuer</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></button>
+              </div>
+            </form>
+
+            <!-- ÉTAPE 5 : résultat -->
+            <div class="estim-resultat" data-panneau="5" hidden>
+              <header class="estim-resultat__entete">
+                <p class="estim-etape__sur-titre">Étape 5 sur 5 · Votre estimation</p>
+                <h2 class="estim-etape__titre" id="estim-titre-5" tabindex="-1">Votre dispositif <em>recommandé.</em></h2>
+                <p class="estim-resultat__resume" data-res-resume></p>
+              </header>
+
+              <!-- Synthèse -->
+              <div class="estim-synthese">
+                <div class="estim-synthese__dispositif">
+                  <div class="estim-synthese__niveau">
+                    <p class="estim-label-sombre">Niveau de dispositif</p>
+                    <div class="estim-synthese__niveau-ligne">
+                      <span class="estim-badge" data-res-badge><svg class="icone" aria-hidden="true"><use href="#i-bouclier"/></svg><span data-res-niveau></span></span>
+                      <span class="estim-jauge estim-jauge--grande" data-res-jauge aria-hidden="true"><span></span><span></span><span></span></span>
+                    </div>
+                    <p class="estim-synthese__phrase" data-res-niveau-texte></p>
+                  </div>
+                  <div class="estim-synthese__equipe">
+                    <p class="estim-label-sombre">Votre équipe<span class="estim-synthese__total" data-res-total></span></p>
+                    <div class="estim-pictos estim-pictos--grand" data-res-pictos aria-hidden="true"></div>
+                    <ul class="estim-composition" data-res-composition></ul>
+                    <p class="estim-synthese__heures" data-res-heures></p>
+                  </div>
+                </div>
+                <div class="estim-synthese__budget">
+                  <p class="estim-label-sombre">Budget estimé</p>
+                  <p class="estim-fourchette">
+                    <span aria-hidden="true"><span class="estim-fourchette__chiffre" data-compteur-res="min">0</span><span class="estim-fourchette__tiret">–</span><span class="estim-fourchette__chiffre" data-compteur-res="max">0</span></span>
+                    <span class="estim-fourchette__unite" aria-hidden="true" data-res-unite>€ HT</span>
+                    <span class="sr-only" data-res-budget-sr></span>
+                  </p>
+                  <dl class="estim-synthese__montants">
+                    <div><dt>Montant typique</dt><dd data-res-typique></dd></div>
+                    <div><dt data-res-autre-label>Soit, toutes taxes comprises</dt><dd data-res-autre></dd></div>
+                  </dl>
+                  <ul class="estim-puces estim-puces--sombre" data-res-puces></ul>
+                  <div class="estim-synthese__cta">
+                    <a class="btn btn--or btn--plein" href="#estim-devis" data-aller-devis>Recevoir mon devis détaillé <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+                    <a class="estim-synthese__tel" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>07 44 53 92 50 · 24h/24 – 7j/7</a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pourquoi + demande -->
+              <div class="estim-resultat__duo">
+                <section class="estim-carte-res estim-pourquoi" aria-labelledby="estim-pourquoi-titre">
+                  <h3 class="estim-carte-res__titre" id="estim-pourquoi-titre">Pourquoi ce dispositif&nbsp;?</h3>
+                  <ul class="liste-check estim-pourquoi__liste" data-res-raisons></ul>
+                </section>
+                <section class="estim-carte-res estim-demande" aria-labelledby="estim-demande-titre">
+                  <h3 class="estim-carte-res__titre" id="estim-demande-titre">Votre demande</h3>
+                  <dl class="estim-demande__liste" data-res-demande></dl>
+                </section>
+              </div>
+
+              <!-- Détail du calcul -->
+              <details class="estim-detail" data-res-detail>
+                <summary>
+                  <span class="estim-detail__titre"><svg class="icone" aria-hidden="true"><use href="#i-document"/></svg>Détail du calcul</span>
+                  <span class="estim-detail__aide">Postes, majorations, options et frais</span>
+                </summary>
+                <div class="estim-detail__corps" data-res-tableau></div>
+              </details>
+
+              <!-- Bon à savoir -->
+              <section class="estim-notes" aria-labelledby="estim-notes-titre" data-res-notes-bloc>
+                <h3 class="estim-notes__titre" id="estim-notes-titre">Bon à savoir</h3>
+                <div class="estim-notes__grille" data-res-notes></div>
+              </section>
+
+              <!-- Conversion -->
+              <section class="estim-conversion filigrane" id="estim-devis" aria-labelledby="estim-conversion-titre">
+                <div class="estim-conversion__intro">
+                  <p class="eyebrow eyebrow--clair">Devis gratuit</p>
+                  <h3 class="estim-conversion__titre" id="estim-conversion-titre">Recevoir mon devis <em>détaillé.</em></h3>
+                  <p class="estim-conversion__texte">Nos équipes étudient votre estimation, l’affinent avec vous et vous adressent un devis gratuit et sans engagement.</p>
+                  <ul class="estim-actions">
+                    <li><a class="estim-action" href="tel:+33744539250"><span class="estim-action__icone" aria-hidden="true"><svg class="icone"><use href="#i-tel"/></svg></span><span class="estim-action__texte"><strong>Être rappelé</strong><small>07 44 53 92 50 · 24h/24 – 7j/7</small></span></a></li>
+                    <li><button type="button" class="estim-action" data-imprimer><span class="estim-action__icone" aria-hidden="true"><svg class="icone"><use href="#i-imprimer"/></svg></span><span class="estim-action__texte"><strong>Imprimer / PDF</strong><small>Une page claire, prête à partager</small></span></button></li>
+                    <li><button type="button" class="estim-action" data-copier-lien><span class="estim-action__icone" aria-hidden="true"><svg class="icone" data-copier-icone><use href="#estim-lien"/></svg></span><span class="estim-action__texte"><strong data-copier-libelle>Copier le lien de cette estimation</strong><small data-copier-aide>Pour la retrouver ou la transmettre</small></span></button></li>
+                  </ul>
+                  <div class="estim-lien-secours" data-lien-secours hidden>
+                    <label for="estim-lien-champ">Lien de votre estimation</label>
+                    <input id="estim-lien-champ" type="text" readonly data-lien-champ>
+                  </div>
+                </div>
+
+                <form class="formulaire formulaire--sombre estim-formulaire" data-demo novalidate aria-labelledby="estim-conversion-titre">
+                  <div class="estim-piece-jointe champ--plein">
+                    <span class="estim-piece-jointe__icone" aria-hidden="true"><svg class="icone"><use href="#i-document"/></svg></span>
+                    <span class="estim-piece-jointe__texte">
+                      <small>Estimation jointe à votre demande</small>
+                      <strong data-pj-titre></strong>
+                      <span data-pj-detail></span>
+                    </span>
+                    <span class="estim-piece-jointe__montant" data-pj-montant></span>
+                  </div>
+                  <input type="hidden" name="estimation" data-champ-estimation>
+                  <div class="champ">
+                    <label for="devis-prenom">Prénom <span class="requis">*</span></label>
+                    <input id="devis-prenom" name="prenom" type="text" autocomplete="given-name" required>
+                    <span class="champ__erreur">Merci d’indiquer votre prénom.</span>
+                  </div>
+                  <div class="champ">
+                    <label for="devis-nom">Nom <span class="requis">*</span></label>
+                    <input id="devis-nom" name="nom" type="text" autocomplete="family-name" required>
+                    <span class="champ__erreur">Merci d’indiquer votre nom.</span>
+                  </div>
+                  <div class="champ champ--plein">
+                    <label for="devis-societe">Société <span class="estim-facultatif">facultatif</span></label>
+                    <input id="devis-societe" name="societe" type="text" autocomplete="organization">
+                  </div>
+                  <div class="champ">
+                    <label for="devis-mail">E-mail <span class="requis">*</span></label>
+                    <input id="devis-mail" name="email" type="email" autocomplete="email" placeholder="vous@exemple.fr" required>
+                    <span class="champ__erreur">Adresse e-mail invalide.</span>
+                  </div>
+                  <div class="champ">
+                    <label for="devis-tel">Téléphone <span class="requis">*</span></label>
+                    <input id="devis-tel" name="telephone" type="tel" autocomplete="tel" placeholder="06 00 00 00 00" required>
+                    <span class="champ__erreur">Numéro de téléphone invalide.</span>
+                  </div>
+                  <div class="champ champ--plein">
+                    <label for="devis-message">Votre message <span class="estim-facultatif">facultatif</span></label>
+                    <textarea id="devis-message" name="message" placeholder="Lieu, déroulé, contraintes particulières, attentes…"></textarea>
+                  </div>
+                  <div class="champ champ--plein">
+                    <label class="case"><input type="checkbox" name="rgpd" required><span>J’accepte que mes informations et mon estimation soient utilisées pour traiter ma demande, conformément à la <a class="texte-or" href="confidentialite.html">politique de confidentialité</a>.</span></label>
+                    <span class="champ__erreur">Votre accord est nécessaire pour traiter la demande.</span>
+                  </div>
+                  <div class="formulaire__pied">
+                    <p class="mention">Devis gratuit et sans engagement.</p>
+                    <button class="btn btn--or" type="submit">Recevoir mon devis <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-envoyer"/></svg></button>
+                  </div>
+                  <div class="formulaire__succes" role="status">
+                    <strong>Merci, votre demande est bien enregistrée.</strong>
+                    <p>Votre estimation y est jointe&nbsp;: dans la version en ligne, nos équipes vous recontacteraient pour établir votre devis détaillé. <em>Maquette&nbsp;: aucune donnée envoyée.</em></p>
+                  </div>
+                </form>
+              </section>
+
+              <p class="estim-mention-legale"><svg class="icone" aria-hidden="true"><use href="#i-info"/></svg><span>Estimation indicative et non contractuelle, établie selon les usages de la profession&nbsp;; le devis définitif est établi après échange avec nos équipes.</span></p>
+
+              <div class="estim-resultat__nav">
+                <button type="button" class="btn btn--contour-sombre" data-precedent><svg class="icone icone--retour" aria-hidden="true"><use href="#i-fleche"/></svg>Modifier ma demande</button>
+                <button type="button" class="estim-lien-action" data-recommencer><svg class="icone" aria-hidden="true"><use href="#estim-retour"/></svg><span data-recommencer-libelle>Recommencer</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Récapitulatif (collant en ordinateur, barre dépliable en mobile) -->
+          <aside class="estim-recap" data-recap aria-labelledby="estim-recap-titre">
+            <button type="button" class="estim-recap__barre" data-recap-bascule aria-expanded="false" aria-controls="estim-recap-corps">
+              <span class="estim-recap__barre-picto" aria-hidden="true"><svg><use href="#estim-silhouette"/></svg></span>
+              <span class="estim-recap__barre-texte">
+                <strong data-barre-agents>Votre estimation</strong>
+                <span data-barre-budget>Choisissez votre événement</span>
+              </span>
+              <span class="estim-recap__barre-action"><span data-barre-libelle>Détails</span><svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+            </button>
+            <div class="estim-recap__cta-mobile" data-recap-cta>
+              <a class="btn btn--contour" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
+              <a class="btn btn--or" href="#estim-devis" data-aller-devis>Recevoir mon devis</a>
+            </div>
+            <div class="estim-recap__corps" id="estim-recap-corps">
+              <div class="estim-recap__entete">
+                <h2 class="estim-recap__titre" id="estim-recap-titre">Votre estimation</h2>
+                <button type="button" class="estim-recap__recommencer" data-recommencer><svg class="icone" aria-hidden="true"><use href="#estim-retour"/></svg><span data-recommencer-libelle>Recommencer</span></button>
+              </div>
+
+              <div class="estim-recap__evenement">
+                <span class="estim-recap__icone" data-recap-icone aria-hidden="true"><svg class="icone"><use href="#i-bouclier"/></svg></span>
+                <div>
+                  <p class="estim-recap__type" data-recap-type>Votre événement</p>
+                  <p class="estim-recap__meta" data-recap-meta>Choisissez un type d’événement pour démarrer.</p>
+                </div>
+              </div>
+              <p class="estim-recap__quand" data-recap-quand hidden></p>
+
+              <div class="estim-recap__bloc">
+                <p class="estim-recap__label">Équipe recommandée <span class="estim-recap__total" data-recap-total></span></p>
+                <div class="estim-pictos" data-recap-pictos aria-hidden="true"></div>
+                <p class="estim-recap__equipe" data-recap-equipe>Votre équipe apparaîtra ici.</p>
+              </div>
+
+              <div class="estim-recap__bloc estim-recap__niveau">
+                <p class="estim-recap__label">Niveau de dispositif</p>
+                <div class="estim-recap__niveau-ligne">
+                  <span class="estim-jauge" data-recap-jauge aria-hidden="true"><span></span><span></span><span></span></span>
+                  <span class="estim-recap__niveau-libelle" data-recap-niveau>—</span>
+                </div>
+              </div>
+
+              <div class="estim-recap__bloc estim-recap__budget">
+                <p class="estim-recap__label">Budget estimé</p>
+                <p class="estim-recap__fourchette">
+                  <span aria-hidden="true" data-recap-fourchette><span data-compteur-recap="min">—</span><span class="estim-recap__tiret">–</span><span data-compteur-recap="max">—</span><span class="estim-recap__unite" data-recap-unite>€ HT</span></span>
+                  <span class="sr-only" data-recap-budget-sr>Budget non encore estimé.</span>
+                </p>
+                <p class="estim-recap__ttc" data-recap-ttc></p>
+              </div>
+
+              <div class="estim-recap__bloc estim-recap__horaires">
+                <p class="estim-recap__label">Horaires</p>
+                <p class="estim-recap__heures" data-recap-heures>—</p>
+                <ul class="estim-puces estim-puces--mini" data-recap-puces></ul>
+              </div>
+
+              <p class="estim-recap__mention">Estimation indicative et non contractuelle.</p>
+            </div>
+            <p class="sr-only" aria-live="polite" data-annonce></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CE QUI FAIT VARIER UN DEVIS ============ -->
+    <section class="section section--blanc estim-facteurs" aria-labelledby="titre-facteurs">
+      <div class="conteneur">
+        <div class="entete-section entete-section--duo">
+          <div>
+            <p class="eyebrow reveal">Comprendre votre devis</p>
+            <h2 class="titre-l reveal reveal--delai-1" id="titre-facteurs">Ce qui fait varier <em>un devis de sécurité.</em></h2>
+          </div>
+          <p class="chapo reveal reveal--delai-2">Un devis de sécurité événementielle ne se résume pas à un tarif horaire. Cinq facteurs déterminent le dispositif juste&nbsp;— ni sous-dimensionné, ni ostentatoire.</p>
+        </div>
+        <ol class="estim-facteurs__liste">
+          <li class="estim-facteur reveal">
+            <span class="estim-facteur__icone" aria-hidden="true"><svg class="icone"><use href="#i-utilisateurs"/></svg></span>
+            <h3 class="estim-facteur__titre">Le nombre et le profil des agents</h3>
+            <p>Agents de sécurité, chefs d’équipe, responsable de dispositif, agents dédiés à l’accompagnement VIP ou bilingues&nbsp;: chaque profil répond à une mission précise. L’encadrement s’ajoute dès que l’équipe s’étoffe.</p>
+            <p class="estim-facteur__repere" data-repere="agents" hidden></p>
+          </li>
+          <li class="estim-facteur reveal reveal--delai-1">
+            <span class="estim-facteur__icone" aria-hidden="true"><svg class="icone"><use href="#i-horloge"/></svg></span>
+            <h3 class="estim-facteur__titre">La durée et les horaires</h3>
+            <p>La vacation inclut la mise en place et le briefing avant l’ouverture. Les heures de nuit, les dimanches et les jours fériés sont majorés selon les usages de la profession, tout comme une mobilisation de dernière minute.</p>
+            <p class="estim-facteur__repere" data-repere="horaires" hidden></p>
+          </li>
+          <li class="estim-facteur reveal reveal--delai-2">
+            <span class="estim-facteur__icone" aria-hidden="true"><svg class="icone"><use href="#i-verre"/></svg></span>
+            <h3 class="estim-facteur__titre">Le public et le service d’alcool</h3>
+            <p>Des invités sur liste, un public professionnel, le grand public ou un public festif n’appellent pas la même vigilance. Le service d’alcool renforce la présence en fin de soirée et lors des départs.</p>
+            <p class="estim-facteur__repere" data-repere="public" hidden></p>
+          </li>
+          <li class="estim-facteur reveal reveal--delai-3">
+            <span class="estim-facteur__icone" aria-hidden="true"><svg class="icone"><use href="#i-controle"/></svg></span>
+            <h3 class="estim-facteur__titre">La configuration des accès</h3>
+            <p>Chaque entrée demande au moins un poste de contrôle&nbsp;; le filtrage renforcé, avec palpations et fouille des sacs, mobilise des équipes mixtes. Un lieu extérieur étend le périmètre à surveiller.</p>
+            <p class="estim-facteur__repere" data-repere="acces" hidden></p>
+          </li>
+          <li class="estim-facteur reveal reveal--delai-4">
+            <span class="estim-facteur__icone" aria-hidden="true"><svg class="icone"><use href="#i-voiture"/></svg></span>
+            <h3 class="estim-facteur__titre">Les déplacements</h3>
+            <p>Basés à Lyon, nous intervenons dans toute la région Auvergne-Rhône-Alpes et partout en France. Selon la distance, un forfait de déplacement et, si nécessaire, l’hébergement des équipes complètent le devis.</p>
+            <p class="estim-facteur__repere" data-repere="deplacements" hidden></p>
+          </li>
+        </ol>
+        <div class="estim-facteurs__appel reveal">
+          <p>Chaque facteur est pris en compte par notre estimateur, puis affiné avec vous lors de l’échange préalable.</p>
+          <a class="btn btn--noir" href="#estimateur">Lancer mon estimation <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APPEL FINAL ============ -->
+    <section class="cta-final" aria-labelledby="titre-cta">
+      <div class="cta-final__media" aria-hidden="true"><img src="assets/img/concert-foule.webp" alt="" width="905" height="922" loading="lazy"></div>
+      <div class="conteneur">
+        <p class="eyebrow">Un conseiller à votre écoute</p>
+        <h2 class="titre-l" id="titre-cta">Un événement hors norme&nbsp;? <em>Parlons-en.</em></h2>
+        <p class="chapo">Plusieurs sites, une configuration atypique, des contraintes particulières&nbsp;: nos équipes étudient votre projet avec vous et établissent un devis gratuit, sur-mesure.</p>
+        <div class="groupe-btn">
+          <a class="btn btn--or btn--grand" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>07 44 53 92 50</a>
+          <a class="btn btn--contour btn--grand" href="contact.html">Nous contacter</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="pied filigrane">
+    <div class="conteneur">
+      <div class="pied__haut">
+        <div class="pied__marque">
+          <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299" loading="lazy">
+          <p class="pied__devise">Votre sérénité&nbsp;: <span>notre mission.</span></p>
+        </div>
+        <div>
+          <h3>Prestations</h3>
+          <ul>
+            <li><a href="prestations.html#accueil">Accueil sécurisé &amp; orientation</a></li>
+            <li><a href="prestations.html#controle-acces">Contrôle d’accès &amp; filtrage</a></li>
+            <li><a href="prestations.html#gestion-flux">Gestion des flux</a></li>
+            <li><a href="prestations.html#surveillance">Surveillance</a></li>
+            <li><a href="prestations.html#accompagnement-vip">Accompagnement VIP</a></li>
+            <li><a href="prestations.html#secours">Secours &amp; assistance</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>SKL Security</h3>
+          <ul>
+            <li><a href="evenements.html">Événements</a></li>
+            <li><a href="estimateur.html">Estimateur de devis</a></li>
+            <li><a href="agence.html">L’agence</a></li>
+            <li><a href="recrutement.html">Recrutement</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <ul class="pied__contact">
+            <li><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg><a href="tel:+33744539250">07 44 53 92 50</a></li>
+            <li><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:contact@skl-security.fr">contact@skl-security.fr</a></li>
+            <li><svg class="icone" aria-hidden="true"><use href="#i-lieu"/></svg><span>254 rue Vendome<br>69003 Lyon</span></li>
+            <li><svg class="icone" aria-hidden="true"><use href="#i-horloge"/></svg><span>24h/24 – 7j/7</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pied__legal">
+        <p><strong>Autorisation administrative d’exercer n° AUT-069-2123-07-01-2024-094183</strong> délivrée par le CNAPS. SIREN&nbsp;: 980&nbsp;440&nbsp;960.</p>
+        <p>Article L612-14 du Code de la sécurité intérieure&nbsp;: «&nbsp;L’autorisation d’exercice ne confère aucune prérogative de puissance publique à l’entreprise ou aux personnes qui en bénéficient.&nbsp;»</p>
+      </div>
+      <div class="pied__bas">
+        <p>© <span data-annee>2026</span> SKL Security — Tous droits réservés</p>
+        <nav aria-label="Liens légaux">
+          <a href="mentions-legales.html">Mentions légales</a>
+          <a href="confidentialite.html">Politique de confidentialité</a>
+        </nav>
+        <p class="signature"><span class="signature__trait" aria-hidden="true"></span>Conception &amp; design <span class="signature__nom">Levan Olhesashvili</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Barre d'action mobile (masquée tant que le récapitulatif de l'estimateur est affiché) -->
+  <div class="barre-mobile" aria-label="Actions rapides">
+    <a class="btn btn--contour" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
+    <a class="btn btn--or" href="#estimateur">Estimer mon dispositif</a>
+  </div>
+
+  <!-- Voile du récapitulatif mobile -->
+  <div class="estim-voile" data-voile hidden></div>
+
+  <!-- Message de confirmation (copie du lien…) -->
+  <div class="estim-toast" data-toast role="status" aria-live="polite"></div>
+
+  <!-- Version imprimable de l'estimation (générée par estimateur.js, visible uniquement à l'impression) -->
+  <div class="estim-impression" data-impression aria-hidden="true"></div>
+
+  <script src="assets/js/moteur-estimation.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/estimateur.js" defer></script>
+</body>
+</html>
