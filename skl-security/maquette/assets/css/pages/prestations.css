@@ -225,7 +225,10 @@ html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) 
 }
 
 .presta-mission__action { margin-top: 2.25rem; }
-@media (max-width: 420px) { .presta-mission__action { width: 100%; } }
+@media (max-width: 420px) {
+  .presta-mission__action { width: 100%; padding-inline: 1rem; font-size: 0.75rem; letter-spacing: 0.08em; }
+  .presta-mission__action .icone { display: none; }
+}
 
 /* ==========================================================================
    5. Mission en colonnes : texte à gauche, photo à droite (ou l'inverse)
@@ -304,6 +307,24 @@ html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) 
 .presta-moitie--inverse .presta-moitie__photo { grid-column: milieu / plein-fin; }
 .presta-moitie--inverse .presta-moitie__texte { grid-column: contenu-debut / milieu; padding-left: 0; padding-right: clamp(2.5rem, 0.5rem + 5vw, 6rem); }
 .presta-moitie--inverse .presta-moitie__photo img { object-position: 42% 50%; }
+/* Variante cadre : la photo du hall vient d’une vidéo en 1280 sur 720, trop petite pour un fond perdu.
+   Elle reste entière, alignée sur le titre, et son format 11:6 retire les deux fines bandes noires du fichier */
+.presta-moitie--cadre .presta-moitie__photo {
+  grid-column: milieu / contenu-fin;
+  min-height: 0;
+  align-self: start;
+  padding-top: calc(var(--section) + 0.4rem);
+  background: none;
+  overflow: visible;
+}
+.presta-moitie--cadre .presta-moitie__photo img {
+  position: static;
+  display: block;
+  height: auto;
+  aspect-ratio: 11 / 6;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
 @media (max-width: 960px) {
   .presta-moitie,
   .presta-moitie--inverse {
@@ -311,11 +332,13 @@ html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) 
   }
   .presta-moitie__photo,
   .presta-moitie--inverse .presta-moitie__photo { grid-column: plein-debut / plein-fin; grid-row: 1; min-height: 0; aspect-ratio: 16 / 10; }
+  .presta-moitie--cadre .presta-moitie__photo { padding-top: 0; aspect-ratio: auto; }
   .presta-moitie__texte,
   .presta-moitie--inverse .presta-moitie__texte { grid-column: contenu-debut / contenu-fin; grid-row: 2; padding: clamp(2.5rem, 1.5rem + 4vw, 4rem) 0 var(--section); }
 }
 @media (max-width: 560px) {
   .presta-moitie__photo, .presta-moitie--inverse .presta-moitie__photo { aspect-ratio: 4 / 3; }
+  .presta-moitie--cadre .presta-moitie__photo { aspect-ratio: auto; }
 }
 
 /* ==========================================================================
@@ -483,7 +506,7 @@ html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) 
   font-size: 1.0625rem;
   font-weight: 300;
   line-height: 1.55;
-  color: var(--blanc);
+  color: var(--c-titre);
 }
 .presta-legal__mention { margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
 @media (max-width: 1100px) {
@@ -502,11 +525,19 @@ html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) 
    11. Impression : page lisible en noir sur blanc, sans navigation
    ========================================================================== */
 @media print {
-  .presta-sommaire, .presta-mission__action, .faq-accueil__contact, .cta-final .groupe-btn { display: none !important; }
-  .presta-moitie, .presta-legal, .presta-secours { background: #fff !important; --c-titre: #000; --c-texte: #000; --c-texte-doux: #000; color: #000; }
+  html { scroll-padding-top: 0; }
+  .presta-sommaire, .presta-mission__action, .faq-accueil__contact, .cta-final .groupe-btn, .presta-hero .btn { display: none !important; }
+  .presta-hero { padding-top: 0; background: #fff !important; color: #000 !important; }
+  .presta-hero::before, .presta-hero .hero-page__media, .cta-final::before, .cta-final__media { display: none !important; }
+  .presta-hero, .presta-frise, .presta-mission, .presta-legal {
+    background: #fff !important; color: #000;
+    --c-titre: #000; --c-texte: #000; --c-texte-doux: #000; --c-accent: #000; --c-ligne: rgba(0, 0, 0, 0.25);
+  }
+  .presta-mission h2, .presta-legal h2, .presta-secours__titre, .presta-legal__titre { break-after: avoid; }
+  .presta-fiche__ligne, .presta-frise__tableau tr, .presta-legal__points li { break-inside: avoid; }
   .presta-frise__barre { border: 1px solid #000; }
   .presta-colonne__photo, .presta-bandeau__intro { position: static; }
   .presta-moitie__photo { display: none; }
-  .presta-moitie__texte { grid-column: 1 / -1 !important; padding: 2rem 0 !important; }
+  .presta-moitie__texte, .presta-moitie--inverse .presta-moitie__texte { grid-column: contenu-debut / contenu-fin !important; padding: 2rem 0 !important; }
   .presta-legal__numero { color: #000; }
 }

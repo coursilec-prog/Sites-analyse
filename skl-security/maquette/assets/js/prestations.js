@@ -39,6 +39,8 @@
   function activer(index) {
     if (index === actif) return;
     actif = index;
+    // Avant le premier chapitre, la barre revient à son début
+    if (index === -1 && liste.scrollLeft > 0) liste.scrollLeft = 0;
     liens.forEach(function (lien, i) {
       if (i === index) {
         lien.setAttribute('aria-current', 'true');
@@ -54,7 +56,8 @@
   function recalculer() {
     enAttente = false;
     if (Date.now() < verrouJusqua) return;
-    var basBarre = sommaire.getBoundingClientRect().bottom;
+    // Bas de la barre une fois collée sous l'en tête, même avant qu'elle ne colle
+    var basBarre = (parseFloat(window.getComputedStyle(sommaire).top) || 0) + sommaire.offsetHeight;
     var ligne = Math.max(basBarre + 48, window.innerHeight * 0.4);
     var index = -1;
     for (var i = 0; i < cibles.length; i++) {

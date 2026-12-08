@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sécurité mariage, soirée privée et salon à Lyon | SKL</title>
-  <meta name="description" content="Mariage, soirée privée, gala, salon, séminaire, soirée étudiante&nbsp;: un dispositif de sécurité adapté à votre événement, à Lyon et partout en France.">
-  <link rel="canonical" href="https://www.skl-security.fr/evenements.html">
+  <title>Sécurité par type d’événement à Lyon | SKL Security</title>
+  <meta name="description" content="Soirée d’entreprise, inauguration, salon, concert, soirée étudiante ou mariage, le dispositif de sécurité type et la liste de contrôle de l’organisateur">
+  <link rel="canonical" href="https://www.skl-security.fr/evenements/">
   <meta name="theme-color" content="#000000">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="SKL Security">
-  <meta property="og:url" content="https://www.skl-security.fr/evenements.html">
-  <meta property="og:title" content="Une sécurité taillée pour chaque événement — SKL Security">
-  <meta property="og:description" content="Soirée d’entreprise, inauguration, salon, concert, soirée étudiante, mariage ou gala&nbsp;: les enjeux, le dispositif type et les points d’attention de chaque événement.">
+  <meta property="og:url" content="https://www.skl-security.fr/evenements/">
+  <meta property="og:title" content="Sécurité par type d’événement, SKL Security">
+  <meta property="og:description" content="Pour chaque type d’événement, ce qui compte et les postes habituels, avec la liste de contrôle de l’organisateur à imprimer">
   <meta property="og:image" content="assets/img/og-skl-security.jpg">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -25,7 +25,7 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://www.skl-security.fr/" },
-      { "@type": "ListItem", "position": 2, "name": "Événements", "item": "https://www.skl-security.fr/evenements.html" }
+      { "@type": "ListItem", "position": 2, "name": "Événements", "item": "https://www.skl-security.fr/evenements/" }
     ]
   }
   </script>
@@ -33,7 +33,7 @@
 <body>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
-  <!-- En-tête (bloc commun, voir GUIDE-DESIGN.md) -->
+  <!-- En-tête (bloc commun) -->
   <header class="entete">
     <div class="conteneur">
       <a class="entete__logo" href="index.html">
@@ -90,9 +90,9 @@
 
   <main id="contenu">
 
-    <!-- ============ HÉROS ============ -->
-    <section class="hero-page" aria-labelledby="titre-page">
-      <div class="hero-page__media" aria-hidden="true"><img src="assets/video/hero-poster.jpg" alt="" width="1280" height="720"></div>
+    <!-- Héros -->
+    <section class="hero-page even-hero" aria-labelledby="titre-page">
+      <div class="hero-page__media" aria-hidden="true"><img src="assets/video/hero-poster.jpg" alt="" width="1280" height="720" fetchpriority="high"></div>
       <div class="conteneur">
         <nav class="fil-ariane" aria-label="Fil d’Ariane">
           <ol>
@@ -100,510 +100,284 @@
             <li><span aria-current="page">Événements</span></li>
           </ol>
         </nav>
-        <p class="eyebrow">Sécurité par type d’événement</p>
-        <h1 class="titre-xl" id="titre-page">Une sécurité taillée <em>pour chaque événement.</em></h1>
-        <p class="chapo">Un mariage ne se sécurise pas comme un salon professionnel, ni un concert comme un séminaire. Public, lieu, horaires, alcool, personnalités&nbsp;: nous concevons chaque dispositif à la mesure de votre événement, à Lyon et partout en France.</p>
+        <h1 class="titre-xl" id="titre-page">Sécurité <strong>par type d’événement</strong></h1>
+        <p class="chapo">Un mariage ne se sécurise pas comme un salon, ni un concert comme un séminaire</p>
         <div class="groupe-btn">
           <a class="btn btn--or btn--grand" href="estimateur.html">Estimer mon dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-          <a class="btn btn--contour btn--grand" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>07 44 53 92 50</a>
+          <a class="tel-cadre" href="tel:+33744539250">
+            <span class="tel-cadre__numero">07 44 53 92 50</span>
+            <span class="tel-cadre__info">Joignables 24h/24 et 7j/7</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- ============ LES SIX UNIVERS ============ -->
-    <section class="section section--ivoire even-univers" aria-labelledby="titre-univers">
-      <div class="conteneur">
-        <div class="entete-section entete-section--duo">
-          <div>
-            <p class="eyebrow reveal">Vos événements</p>
-            <h2 class="titre-l reveal reveal--delai-1" id="titre-univers">À chaque événement, <em>son dispositif.</em></h2>
-          </div>
-          <p class="chapo reveal reveal--delai-2">Pour chaque type d’événement, nous détaillons les enjeux, le dispositif que nous mettons en place et les points à anticiper. Pour préparer le vôtre, <a class="texte-or even-lien" href="#check-list">une check-list à imprimer</a> vous attend en fin de page.</p>
-        </div>
+    <!-- Six dispositifs types et la liste de contrôle, avec une navigation collante -->
+    <div class="even-chapitres">
 
-        <ul class="even-grille">
-          <li class="even-grille__item even-grille__item--large reveal">
-            <a class="carte-photo even-carte" href="#soiree-entreprise">
-              <img src="assets/img/agents-dos.webp" alt="" width="1200" height="1014" loading="lazy">
-              <span class="even-carte__numero" aria-hidden="true">01</span>
-              <h3 class="carte__titre">Soirée d’entreprise &amp; séminaire</h3>
-              <p class="even-carte__texte">Collaborateurs, clients, partenaires, dirigeants.</p>
-              <span class="even-carte__lien">Voir le dispositif <svg class="icone" aria-hidden="true"><use href="#i-fleche-bas"/></svg></span>
-            </a>
-          </li>
-          <li class="even-grille__item reveal reveal--delai-1">
-            <a class="carte-photo even-carte" href="#inauguration">
-              <img src="assets/img/agent-accueil-cordon.webp" alt="" width="500" height="415" loading="lazy">
-              <span class="even-carte__numero" aria-hidden="true">02</span>
-              <h3 class="carte__titre">Inauguration &amp; lancement</h3>
-              <p class="even-carte__texte">Ouverture d’un lieu, lancement de produit, coupé de ruban.</p>
-              <span class="even-carte__lien">Voir le dispositif <svg class="icone" aria-hidden="true"><use href="#i-fleche-bas"/></svg></span>
-            </a>
-          </li>
-          <li class="even-grille__item reveal reveal--delai-2">
-            <a class="carte-photo even-carte even-carte--salon" href="#salon-congres">
-              <img src="assets/img/agents-hall-salon.webp" alt="" width="1280" height="720" loading="lazy">
-              <span class="even-carte__numero" aria-hidden="true">03</span>
-              <h3 class="carte__titre">Salon professionnel &amp; congrès</h3>
-              <p class="even-carte__texte">Visiteurs, exposants, stands et matériel, sur plusieurs jours.</p>
-              <span class="even-carte__lien">Voir le dispositif <svg class="icone" aria-hidden="true"><use href="#i-fleche-bas"/></svg></span>
-            </a>
-          </li>
-          <li class="even-grille__item reveal">
-            <a class="carte-photo even-carte" href="#sport-culture">
-              <img src="assets/img/concert-foule.webp" alt="" width="905" height="922" loading="lazy">
-              <span class="even-carte__numero" aria-hidden="true">04</span>
-              <h3 class="carte__titre">Sport, concert &amp; culture</h3>
-              <p class="even-carte__texte">Concerts, spectacles, rencontres sportives, festivals.</p>
-              <span class="even-carte__lien">Voir le dispositif <svg class="icone" aria-hidden="true"><use href="#i-fleche-bas"/></svg></span>
-            </a>
-          </li>
-          <li class="even-grille__item reveal reveal--delai-1">
-            <a class="carte-photo even-carte even-carte--etudiante" href="#soiree-etudiante">
-              <img src="assets/img/agent-concert.webp" alt="" width="800" height="533" loading="lazy">
-              <span class="even-carte__numero" aria-hidden="true">05</span>
-              <h3 class="carte__titre">Soirée étudiante</h3>
-              <p class="even-carte__texte">Galas, soirées d’intégration, événements associatifs.</p>
-              <span class="even-carte__lien">Voir le dispositif <svg class="icone" aria-hidden="true"><use href="#i-fleche-bas"/></svg></span>
-            </a>
-          </li>
-          <li class="even-grille__item even-grille__item--large reveal reveal--delai-2">
-            <a class="carte-photo even-carte even-carte--privee" href="#soiree-privee">
-              <img src="assets/img/agent-showroom-luxe.webp" alt="" width="900" height="1134" loading="lazy">
-              <span class="even-carte__numero" aria-hidden="true">06</span>
-              <h3 class="carte__titre">Soirée privée, mariage &amp; gala</h3>
-              <p class="even-carte__texte">Mariages, réceptions, anniversaires, lieux d’exception.</p>
-              <span class="even-carte__lien">Voir le dispositif <svg class="icone" aria-hidden="true"><use href="#i-fleche-bas"/></svg></span>
-            </a>
-          </li>
+      <nav class="even-sommaire theme-sombre" aria-label="Types d’événements" data-sommaire>
+        <ul class="even-sommaire__liste">
+          <li><a href="#soiree-entreprise">Entreprise</a></li>
+          <li><a href="#inauguration">Inauguration</a></li>
+          <li><a href="#salon-congres">Salon et congrès</a></li>
+          <li><a href="#sport-culture">Concert et sport</a></li>
+          <li><a href="#soiree-etudiante">Soirée étudiante</a></li>
+          <li><a href="#soiree-privee">Soirée privée</a></li>
+          <li class="even-sommaire__liste-controle"><a href="#liste-controle">Liste de contrôle</a></li>
         </ul>
-      </div>
-    </section>
+      </nav>
 
-    <!-- ============ 01 — SOIRÉE D'ENTREPRISE & SÉMINAIRE ============ -->
-    <section class="section section--blanc even-fiche" id="soiree-entreprise" aria-labelledby="titre-soiree-entreprise">
-      <div class="conteneur even-fiche__grille">
-        <div class="even-fiche__intro">
-          <p class="even-fiche__repere reveal" aria-hidden="true"><span class="even-fiche__icone"><svg class="icone"><use href="#i-entreprise"/></svg></span><span class="even-fiche__numero">01</span><span class="even-fiche__total">/ 06</span></p>
-          <h2 class="titre-l even-fiche__titre reveal" id="titre-soiree-entreprise"><span class="eyebrow">Soirée d’entreprise &amp; séminaire</span> Votre image, <em>jusqu’au dernier invité.</em></h2>
-          <h3 class="even-label reveal">Les enjeux</h3>
-          <p class="even-fiche__enjeux reveal">Collaborateurs, clients, partenaires, dirigeants&nbsp;: une soirée d’entreprise ou un séminaire engage directement votre image. La sécurité doit y être irréprochable et presque invisible&nbsp;: un accueil élégant, des accès maîtrisés et une vigilance de chaque instant, sans jamais rompre la convivialité.</p>
+      <!-- Soirée d'entreprise : photo à fond perdu à gauche -->
+      <section class="even-type even-moitie section--blanc" id="soiree-entreprise" aria-labelledby="titre-soiree-entreprise">
+        <div class="even-moitie__photo">
+          <img src="assets/img/agents-dos.webp" alt="Deux agents de SKL Security en costume, de dos, dans le hall d’une réception" width="1200" height="1014" loading="lazy">
         </div>
-        <div class="even-dispositif reveal">
-          <h3 class="even-dispositif__titre">Notre dispositif type</h3>
-          <p class="even-dispositif__intro">Les postes et missions mobilisés, ajustés ensuite à votre lieu et à votre programme.</p>
+        <div class="even-moitie__texte">
+          <h2 class="titre-l" id="titre-soiree-entreprise">Soirée d’entreprise <strong>et séminaire</strong></h2>
+          <p class="chapo">Une soirée qui engage l’image de votre entreprise, avec une sécurité attentive et presque invisible</p>
+          <h3 class="even-type__intertitre">Ce qui compte</h3>
+          <dl class="even-facteurs">
+            <div class="even-facteurs__ligne"><dt>Public</dt><dd>Collaborateurs, clients, partenaires et dirigeants, sur une liste que nos agents traitent avec réserve</dd></div>
+            <div class="even-facteurs__ligne"><dt>Alcool</dt><dd>Souvent servi, il fixe avec l’heure de fin la vigilance à prévoir en fin de soirée</dd></div>
+            <div class="even-facteurs__ligne"><dt>Horaires</dt><dd>Les départs se préparent autant que l’accueil, sortie progressive, taxis et VTC, parking</dd></div>
+            <div class="even-facteurs__ligne"><dt>Lieu</dt><dd>Espaces de réception, vestiaires et zones techniques, à couvrir sans gêner la soirée</dd></div>
+          </dl>
+        </div>
+        <div class="even-moitie__suite">
+          <h3 class="even-type__intertitre">Les postes habituels</h3>
           <ul class="even-postes">
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-accueil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#accueil">Accueil sécurisé &amp; orientation</a></h4><p>Premier filtre à l’entrée&nbsp;: contrôle des invitations sur liste et orientation vers les espaces de réception.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-controle"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#controle-acces">Contrôle des accès</a></h4><p>Entrées réservées aux seuls invités et prestataires attendus, accès techniques maîtrisés.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-oeil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#surveillance">Surveillance</a></h4><p>Rondes discrètes dans les espaces de réception, les vestiaires et les zones techniques.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-vip"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#accompagnement-vip">Accompagnement VIP</a></h4><p>Présence discrète autour des dirigeants et invités de marque&nbsp;: accompagnement jusqu’aux espaces réservés, accès maîtrisés.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-secours"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#secours">Secours &amp; assistance</a></h4><p>Attention portée à chacun et réaction immédiate en cas de malaise ou d’incident.</p></div>
-            </li>
+            <li><a class="even-postes__nom" href="prestations.html#accueil">Accueil et orientation</a><p>Invitations contrôlées sur liste, orientation vers les espaces de réception</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#controle-acces">Contrôle des accès</a><p>Entrées réservées aux invités et aux prestataires attendus</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#surveillance">Surveillance</a><p>Rondes discrètes dans les salons, les vestiaires et les zones techniques</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#accompagnement-vip">Accompagnement VIP</a><p>Présence discrète auprès des dirigeants et des invités de marque</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#secours">Secours et assistance</a><p>Réaction immédiate en cas de malaise ou d’incident</p></li>
           </ul>
-        </div>
-        <div class="even-attention reveal">
-          <h3 class="even-label">Points d’attention</h3>
-          <ul>
-            <li><strong>L’alcool et l’heure de fin</strong>&nbsp;: ils déterminent la vigilance à prévoir en fin de soirée.</li>
-            <li><strong>Les départs</strong>&nbsp;: sortie progressive, attente des taxis et VTC, accès au parking — la fin de soirée se prépare autant que l’accueil.</li>
-            <li><strong>La discrétion</strong>&nbsp;: liste d’invités, programme, présence de dirigeants — autant d’informations que nos agents traitent avec la plus grande réserve.</li>
-            <li><strong>La tenue</strong>&nbsp;: costume sombre ou tenue de soirée, en accord avec le code vestimentaire de l’événement.</li>
-          </ul>
-        </div>
-        <div class="even-fiche__action reveal">
-          <a class="btn btn--or" href="estimateur.html?evenement=soiree-entreprise">Estimer ce dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 02 — INAUGURATION & LANCEMENT ============ -->
-    <section class="section section--sombre filigrane even-fiche even-fiche--inverse" id="inauguration" aria-labelledby="titre-inauguration">
-      <div class="conteneur even-fiche__grille">
-        <div class="even-fiche__intro">
-          <p class="even-fiche__repere reveal" aria-hidden="true"><span class="even-fiche__icone"><svg class="icone"><use href="#i-ciseaux"/></svg></span><span class="even-fiche__numero">02</span><span class="even-fiche__total">/ 06</span></p>
-          <h2 class="titre-l even-fiche__titre reveal" id="titre-inauguration"><span class="eyebrow">Inauguration &amp; lancement</span> Un moment unique, <em>maîtrisé de bout en bout.</em></h2>
-          <h3 class="even-label reveal">Les enjeux</h3>
-          <p class="even-fiche__enjeux reveal">Ouverture d’un lieu, lancement d’un produit, coupé de ruban&nbsp;: une inauguration concentre en quelques heures invités, partenaires, presse et parfois personnalités. Il faut absorber l’afflux de l’ouverture, veiller sur les lieux et les biens exposés, et préserver l’élégance du moment — sous l’objectif des photographes.</p>
-        </div>
-        <div class="even-dispositif reveal">
-          <h3 class="even-dispositif__titre">Notre dispositif type</h3>
-          <p class="even-dispositif__intro">Les postes et missions mobilisés, ajustés ensuite à votre lieu et à votre programme.</p>
-          <ul class="even-postes">
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-controle"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#controle-acces">Contrôle des accès</a></h4><p>Vérification des invitations et filtrage à l’entrée, pour une file d’attente fluide et soignée.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-accueil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#accueil">Accueil sécurisé &amp; orientation</a></h4><p>Accueil et orientation des invités et de la presse vers les espaces qui leur sont ouverts.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-flux"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#gestion-flux">Gestion des flux</a></h4><p>Arrivées et circulation organisées lors des temps forts&nbsp;: discours, coupé de ruban, visite des lieux.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-vip"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#accompagnement-vip">Accompagnement VIP</a></h4><p>Accueil et accompagnement des personnalités jusqu’aux espaces réservés, à l’intérieur du site.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-oeil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#surveillance">Surveillance</a></h4><p>Surveillance des biens exposés, du matériel et des espaces fermés au public.</p></div>
-            </li>
-          </ul>
-        </div>
-        <div class="even-attention reveal">
-          <h3 class="even-label">Points d’attention</h3>
-          <ul>
-            <li><strong>Le pic d’affluence</strong>&nbsp;: l’ouverture des portes conditionne l’organisation des points d’accueil et de contrôle.</li>
-            <li><strong>Les biens exposés</strong>&nbsp;: produits, véhicules, œuvres, à surveiller avant, pendant et après l’événement.</li>
-            <li><strong>Un lieu tout juste livré</strong>&nbsp;: accès techniques et zones non finalisées à sécuriser.</li>
-            <li><strong>La presse</strong>&nbsp;: la posture de chaque agent participe à l’image du lancement.</li>
-          </ul>
-        </div>
-        <div class="even-fiche__action reveal">
-          <a class="btn btn--or" href="estimateur.html?evenement=inauguration">Estimer ce dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 03 — SALON PROFESSIONNEL & CONGRÈS ============ -->
-    <section class="section section--ivoire even-fiche" id="salon-congres" aria-labelledby="titre-salon-congres">
-      <div class="conteneur even-fiche__grille">
-        <div class="even-fiche__intro">
-          <p class="even-fiche__repere reveal" aria-hidden="true"><span class="even-fiche__icone"><svg class="icone"><use href="#i-salon"/></svg></span><span class="even-fiche__numero">03</span><span class="even-fiche__total">/ 06</span></p>
-          <h2 class="titre-l even-fiche__titre reveal" id="titre-salon-congres"><span class="eyebrow">Salon professionnel &amp; congrès</span> Plusieurs jours, <em>une vigilance constante.</em></h2>
-          <h3 class="even-label reveal">Les enjeux</h3>
-          <p class="even-fiche__enjeux reveal">Montage, ouverture au public, conférences, soirée exposants, démontage&nbsp;: un salon ou un congrès se vit sur plusieurs jours et dans de grands volumes. Visiteurs, exposants, intervenants et prestataires s’y croisent en permanence, au milieu de stands et de matériel de valeur. L’enjeu&nbsp;: orienter, contrôler et surveiller sans jamais ralentir l’activité.</p>
-        </div>
-        <div class="even-dispositif reveal">
-          <h3 class="even-dispositif__titre">Notre dispositif type</h3>
-          <p class="even-dispositif__intro">Les postes et missions mobilisés, ajustés ensuite à votre lieu et à votre programme.</p>
-          <ul class="even-postes">
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-accueil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#accueil">Accueil sécurisé &amp; orientation</a></h4><p>Premier filtre à l’entrée, orientation et renseignement des visiteurs, des exposants et des intervenants.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-controle"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#controle-acces">Contrôle des accès</a></h4><p>Contrôle des badges, des accès exposants et des espaces réservés&nbsp;: salles de conférence, salons VIP, réserves.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-flux"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#gestion-flux">Gestion des flux</a></h4><p>Entrées, files d’attente et circulations fluides aux heures de pointe.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-oeil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#surveillance">Surveillance</a></h4><p>Surveillance des stands, des biens et des lieux, y compris la nuit, au montage et au démontage.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-langues"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#agents-bilingues">Agents bilingues</a></h4><p>Sur demande, pour vos visiteurs et intervenants internationaux.</p></div>
-            </li>
-          </ul>
-        </div>
-        <div class="even-attention reveal">
-          <h3 class="even-label">Points d’attention</h3>
-          <ul>
-            <li><strong>Le montage et le démontage</strong>&nbsp;: nombreux intervenants, allées ouvertes, matériel déballé — des phases souvent sous-estimées.</li>
-            <li><strong>Les nuits entre deux journées</strong>&nbsp;: stands et matériel restent sur place.</li>
-            <li><strong>Les temps forts</strong>&nbsp;: ouverture des portes, conférences très suivies, soirée exposants.</li>
-            <li><strong>Un public international</strong>&nbsp;: la langue d’accueil fait partie de l’expérience.</li>
-          </ul>
-        </div>
-        <div class="even-fiche__action reveal">
-          <a class="btn btn--or" href="estimateur.html?evenement=salon-congres">Estimer ce dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 04 — SPORT, CONCERT & CULTURE ============ -->
-    <section class="section section--sombre-2 filigrane even-fiche even-fiche--inverse" id="sport-culture" aria-labelledby="titre-sport-culture">
-      <div class="conteneur even-fiche__grille">
-        <div class="even-fiche__intro">
-          <p class="even-fiche__repere reveal" aria-hidden="true"><span class="even-fiche__icone"><svg class="icone"><use href="#i-musique"/></svg></span><span class="even-fiche__numero">04</span><span class="even-fiche__total">/ 06</span></p>
-          <h2 class="titre-l even-fiche__titre reveal" id="titre-sport-culture"><span class="eyebrow">Manifestation sportive, concert &amp; culture</span> Que la fête <em>reste une fête.</em></h2>
-          <h3 class="even-label reveal">Les enjeux</h3>
-          <p class="even-fiche__enjeux reveal">Grand public, forte affluence, émotion collective&nbsp;: concerts, spectacles, rencontres sportives et festivals réunissent une foule qu’il faut accueillir, filtrer et accompagner du début à la fin. La sécurité doit être ferme sur les règles, fluide aux entrées et attentive à chacun.</p>
-        </div>
-        <div class="even-dispositif reveal">
-          <h3 class="even-dispositif__titre">Notre dispositif type</h3>
-          <p class="even-dispositif__intro">Les postes et missions mobilisés, ajustés ensuite à votre lieu et à votre programme.</p>
-          <ul class="even-postes">
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-controle"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#controle-acces">Contrôle des accès &amp; filtrage</a></h4><p>Contrôle des billets, inspection visuelle des sacs et palpations de sécurité dans le cadre prévu par la loi.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-flux"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#gestion-flux">Gestion des flux</a></h4><p>Files d’attente, circulations, zones de forte densité et sortie du public.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-oeil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#surveillance">Surveillance</a></h4><p>Surveillance de la scène, des loges, des accès techniques et des espaces réservés.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-vip"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#accompagnement-vip">Accompagnement VIP</a></h4><p>Accompagnement des artistes, des sportifs et des invités entre loges, scène et espaces réservés.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-secours"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#secours">Secours &amp; assistance</a></h4><p>Assistance aux personnes en difficulté et lien permanent avec le dispositif de secours.</p></div>
-            </li>
-          </ul>
-        </div>
-        <div class="even-attention reveal">
-          <h3 class="even-label">Points d’attention</h3>
-          <ul>
-            <li><strong>La jauge et la configuration du site</strong>&nbsp;: entrées, sorties, zones debout, espaces réservés.</li>
-            <li><strong>Les démarches préalables</strong>&nbsp;: déclaration de la manifestation et dispositif prévisionnel de secours, selon sa nature et sa taille.</li>
-            <li><strong>Les palpations de sécurité</strong>&nbsp;: des équipes mixtes, pour qu’elles soient toujours réalisées par un agent du même sexe.</li>
-            <li><strong>La sortie du public</strong>&nbsp;: souvent le moment le plus dense, à préparer autant que l’entrée.</li>
-          </ul>
-        </div>
-        <div class="even-fiche__action reveal">
-          <a class="btn btn--or" href="estimateur.html?evenement=sport-culture">Estimer ce dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 05 — SOIRÉE ÉTUDIANTE ============ -->
-    <section class="section section--blanc even-fiche" id="soiree-etudiante" aria-labelledby="titre-soiree-etudiante">
-      <div class="conteneur even-fiche__grille">
-        <div class="even-fiche__intro">
-          <p class="even-fiche__repere reveal" aria-hidden="true"><span class="even-fiche__icone"><svg class="icone"><use href="#i-diplome"/></svg></span><span class="even-fiche__numero">05</span><span class="even-fiche__total">/ 06</span></p>
-          <h2 class="titre-l even-fiche__titre reveal" id="titre-soiree-etudiante"><span class="eyebrow">Soirée étudiante</span> Une soirée festive, <em>un cadre rassurant.</em></h2>
-          <h3 class="even-label reveal">Les enjeux</h3>
-          <p class="even-fiche__enjeux reveal">Gala de fin d’année, soirée d’intégration, événement associatif&nbsp;: les soirées étudiantes réunissent un public jeune et nombreux, dans un contexte festif où l’alcool est souvent présent. Les associations et BDE qui les organisent en portent la responsabilité&nbsp;: nous les aidons à l’assumer sereinement, avec des agents fermes, bienveillants et attentifs à chacun.</p>
-        </div>
-        <div class="even-dispositif reveal">
-          <h3 class="even-dispositif__titre">Notre dispositif type</h3>
-          <p class="even-dispositif__intro">Les postes et missions mobilisés, ajustés ensuite à votre lieu et à votre programme.</p>
-          <ul class="even-postes">
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-controle"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#controle-acces">Contrôle des accès &amp; filtrage</a></h4><p>Contrôle des billets et des listes, inspection visuelle des sacs, application des conditions d’accès fixées par les organisateurs.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-flux"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#gestion-flux">Gestion des flux</a></h4><p>Une entrée fluide, des pics d’affluence maîtrisés et une sortie accompagnée jusqu’au départ des derniers participants.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-oeil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#surveillance">Surveillance</a></h4><p>Rondes dans l’ensemble des espaces et prévention des débordements.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-secours"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#secours">Secours &amp; assistance</a></h4><p>Attention aux personnes vulnérables et réaction immédiate face à un malaise ou à une alcoolisation importante, en lien avec les secours.</p></div>
-            </li>
-          </ul>
-        </div>
-        <div class="even-attention reveal">
-          <h3 class="even-label">Points d’attention</h3>
-          <ul>
-            <li><strong>L’alcool</strong>&nbsp;: modalités et horaires du bar, arrêt du service avant la fin de la soirée.</li>
-            <li><strong>Le repos et les secours</strong>&nbsp;: un espace calme pour se mettre à l’écart, et un dispositif prévisionnel de secours si l’événement le nécessite.</li>
-            <li><strong>Le retour des participants</strong>&nbsp;: transports, horaires, capitaines de soirée désignés à l’avance.</li>
-            <li><strong>La prévention des violences sexistes et sexuelles</strong>&nbsp;: un référent identifié côté organisation et des consignes claires transmises à nos agents.</li>
-          </ul>
-        </div>
-        <div class="even-fiche__action reveal">
-          <a class="btn btn--or" href="estimateur.html?evenement=soiree-etudiante">Estimer ce dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 06 — SOIRÉES PRIVÉES, MARIAGES & GALAS ============ -->
-    <section class="section section--sombre filigrane even-fiche even-fiche--inverse" id="soiree-privee" aria-labelledby="titre-soiree-privee">
-      <div class="conteneur even-fiche__grille">
-        <div class="even-fiche__intro">
-          <p class="even-fiche__repere reveal" aria-hidden="true"><span class="even-fiche__icone"><svg class="icone"><use href="#i-eclat"/></svg></span><span class="even-fiche__numero">06</span><span class="even-fiche__total">/ 06</span></p>
-          <h2 class="titre-l even-fiche__titre reveal" id="titre-soiree-privee"><span class="eyebrow">Soirées privées, mariages &amp; galas</span> Vous recevez, <em>nous veillons.</em></h2>
-          <h3 class="even-label reveal">Les enjeux</h3>
-          <p class="even-fiche__enjeux reveal">Mariage, réception à domicile, anniversaire, gala, soirée dans un lieu d’exception&nbsp;: vous recevez vos proches ou vos invités et souhaitez en profiter pleinement. Notre présence se veut élégante et discrète&nbsp;: veiller sur vos invités, vos biens et votre tranquillité, sans jamais s’imposer.</p>
-        </div>
-        <div class="even-dispositif reveal">
-          <h3 class="even-dispositif__titre">Notre dispositif type</h3>
-          <p class="even-dispositif__intro">Les postes et missions mobilisés, ajustés ensuite à votre lieu et à votre programme.</p>
-          <ul class="even-postes">
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-accueil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#accueil">Accueil sécurisé &amp; orientation</a></h4><p>Premier filtre à l’arrivée&nbsp;: contrôle discret de la liste et orientation de vos invités.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-controle"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#controle-acces">Contrôle des accès</a></h4><p>Une réception réservée aux seules personnes invitées, du vin d’honneur à la fin de soirée.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-oeil"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#surveillance">Surveillance</a></h4><p>Surveillance du lieu, des espaces privés, des véhicules, des cadeaux et des biens de valeur.</p></div>
-            </li>
-            <li class="even-poste">
-              <span class="even-poste__icone" aria-hidden="true"><svg class="icone"><use href="#i-vip"/></svg></span>
-              <div><h4 class="even-poste__titre"><a href="prestations.html#accompagnement-vip">Accompagnement VIP</a></h4><p>Présence discrète autour de vos invités de marque et accompagnement jusqu’aux espaces réservés.</p></div>
-            </li>
-          </ul>
-        </div>
-        <div class="even-attention reveal">
-          <h3 class="even-label">Points d’attention</h3>
-          <ul>
-            <li><strong>Le déroulé</strong>&nbsp;: cérémonie, vin d’honneur, dîner, soirée — un mariage se vit en plusieurs temps, parfois en plusieurs lieux.</li>
-            <li><strong>Les espaces privés</strong>&nbsp;: pièces, étages ou dépendances fermés aux invités, à signaler et à surveiller.</li>
-            <li><strong>Les arrivées et les départs</strong>&nbsp;: accueil à l’entrée, stationnement sur place, attente des véhicules en fin de soirée.</li>
-            <li><strong>La tenue</strong>&nbsp;: costume sombre ou tenue de soirée, selon le code vestimentaire de la réception.</li>
-          </ul>
-        </div>
-        <div class="even-fiche__action reveal">
-          <a class="btn btn--or" href="estimateur.html?evenement=soiree-privee">Estimer ce dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ CHECK-LIST DE L'ORGANISATEUR ============ -->
-    <section class="section section--ivoire-2 even-checklist" id="check-list" aria-labelledby="titre-checklist">
-      <div class="conteneur">
-        <div class="entete-section entete-section--duo even-checklist__entete">
-          <div>
-            <p class="eyebrow reveal">Préparer votre événement</p>
-            <h2 class="titre-l reveal reveal--delai-1" id="titre-checklist">La check-list sécurité <em>de l’organisateur.</em></h2>
+          <div class="even-moitie__pied">
+            <p class="even-type__mention">Agents en costume sombre ou en tenue de soirée, selon votre code vestimentaire</p>
+            <a class="btn btn--or even-type__action" href="estimateur.html?evenement=soiree-entreprise">Estimer ce dispositif<span class="sr-only"> de soirée d’entreprise</span> <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
           </div>
-          <div class="reveal reveal--delai-2">
-            <p class="chapo">Dix points à valider avant le jour J. Cochez-les ici ou imprimez la liste&nbsp;: nous la passerons en revue ensemble lors de notre premier échange.</p>
-            <div class="groupe-btn even-checklist__actions">
-              <button class="btn btn--noir" type="button" data-imprimer-checklist hidden><svg class="icone" aria-hidden="true"><use href="#i-imprimer"/></svg>Imprimer la check-list</button>
+        </div>
+      </section>
+
+      <!-- Inauguration : texte à gauche, portrait collant à droite -->
+      <section class="section section--noir even-type even-portrait" id="inauguration" aria-labelledby="titre-inauguration">
+        <div class="conteneur even-portrait__grille">
+          <div class="even-portrait__texte">
+            <h2 class="titre-l" id="titre-inauguration">Inauguration <strong>et lancement</strong></h2>
+            <p class="chapo">Ouverture d’un lieu, lancement d’un produit ou coupé de ruban, tout se joue en quelques heures et devant les photographes</p>
+            <h3 class="even-type__intertitre">Ce qui compte</h3>
+            <dl class="even-facteurs even-facteurs--grille">
+              <div class="even-facteurs__ligne"><dt>Public</dt><dd>Invités et partenaires sur invitation, la presse et parfois des personnalités</dd></div>
+              <div class="even-facteurs__ligne"><dt>Alcool</dt><dd>Quand un cocktail suit les discours, la vigilance se prolonge jusqu’au départ des invités</dd></div>
+              <div class="even-facteurs__ligne"><dt>Horaires</dt><dd>Tout se joue à l’ouverture des portes, dont le pic d’affluence fixe les points d’accueil et de contrôle</dd></div>
+              <div class="even-facteurs__ligne"><dt>Lieu</dt><dd>Un lieu parfois tout juste livré, avec des accès techniques à fermer et des biens exposés à surveiller avant, pendant et après</dd></div>
+            </dl>
+            <h3 class="even-type__intertitre">Les postes habituels</h3>
+            <ul class="even-postes">
+              <li><a class="even-postes__nom" href="prestations.html#controle-acces">Contrôle des accès</a><p>Invitations vérifiées et filtrage à l’entrée, pour une file fluide</p></li>
+              <li><a class="even-postes__nom" href="prestations.html#accueil">Accueil et orientation</a><p>Invités et presse orientés vers les espaces qui leur sont ouverts</p></li>
+              <li><a class="even-postes__nom" href="prestations.html#gestion-flux">Gestion des flux</a><p>Circulation pendant les temps forts, discours, coupé de ruban, visite des lieux</p></li>
+              <li><a class="even-postes__nom" href="prestations.html#accompagnement-vip">Accompagnement VIP</a><p>Personnalités accueillies et accompagnées jusqu’aux espaces réservés</p></li>
+              <li><a class="even-postes__nom" href="prestations.html#surveillance">Surveillance</a><p>Biens exposés, matériel et espaces fermés au public</p></li>
+            </ul>
+            <p class="even-type__mention">Devant la presse, la posture de chaque agent participe à l’image du lancement</p>
+            <a class="btn btn--or even-type__action" href="estimateur.html?evenement=inauguration">Estimer ce dispositif<span class="sr-only"> d’inauguration</span> <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+          </div>
+          <div class="even-portrait__photo">
+            <img src="assets/img/agent-showroom-luxe.webp" alt="Agent de SKL Security en costume dans un showroom automobile, entre deux voitures exposées" width="900" height="1134" loading="lazy">
+          </div>
+        </div>
+      </section>
+
+      <!-- Salon et congrès : bandeau photo puis trois colonnes -->
+      <section class="section section--gris even-type even-bandeau" id="salon-congres" aria-labelledby="titre-salon-congres">
+        <div class="conteneur">
+          <div class="even-bandeau__photo">
+            <img src="assets/img/agents-hall-salon.webp" alt="Deux agents de SKL Security dans le grand hall d’un salon avant l’ouverture" width="1280" height="720" loading="lazy">
+          </div>
+          <div class="even-bandeau__colonnes">
+            <div class="even-bandeau__colonne">
+              <h2 class="titre-l" id="titre-salon-congres">Salon <strong>et congrès</strong></h2>
+              <p class="chapo">Montage, ouverture, conférences, soirée exposants et démontage, un salon se vit sur plusieurs jours et dans de grands volumes</p>
+              <a class="btn btn--or even-type__action" href="estimateur.html?evenement=salon-congres">Estimer ce dispositif<span class="sr-only"> de salon ou de congrès</span> <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </div>
+            <div class="even-bandeau__colonne">
+              <h3 class="even-type__intertitre">Ce qui compte</h3>
+              <dl class="even-facteurs">
+                <div class="even-facteurs__ligne"><dt>Public</dt><dd>Visiteurs, exposants, intervenants et prestataires qui se croisent en permanence, parfois venus de l’étranger</dd></div>
+                <div class="even-facteurs__ligne"><dt>Alcool</dt><dd>Si un bar ou une soirée exposants est prévu, il se prépare comme un temps fort à part</dd></div>
+                <div class="even-facteurs__ligne"><dt>Horaires</dt><dd>Plusieurs jours, avec des nuits où stands et matériel restent sur place</dd></div>
+                <div class="even-facteurs__ligne"><dt>Lieu</dt><dd>Grands volumes, allées ouvertes et salles de conférence, avec un montage et un démontage à ne pas négliger</dd></div>
+              </dl>
+            </div>
+            <div class="even-bandeau__colonne">
+              <h3 class="even-type__intertitre">Les postes habituels</h3>
+              <ul class="even-postes">
+                <li><a class="even-postes__nom" href="prestations.html#accueil">Accueil et orientation</a><p>Visiteurs, exposants et intervenants accueillis et orientés</p></li>
+                <li><a class="even-postes__nom" href="prestations.html#controle-acces">Contrôle des accès</a><p>Badges, accès exposants, salles de conférence, salons VIP et réserves</p></li>
+                <li><a class="even-postes__nom" href="prestations.html#gestion-flux">Gestion des flux</a><p>Entrées, files et circulation aux heures de pointe</p></li>
+                <li><a class="even-postes__nom" href="prestations.html#surveillance">Surveillance</a><p>Stands, biens et lieux, y compris la nuit, au montage et au démontage</p></li>
+                <li><a class="even-postes__nom" href="prestations.html#agents-bilingues">Agents bilingues</a><p>Sur demande, pour les visiteurs et intervenants internationaux</p></li>
+              </ul>
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="even-feuille reveal">
-          <div class="even-impression even-feuille__marque">
-            <img src="assets/img/logo-skl-security-sombre.webp" alt="SKL Security" width="765" height="299">
-            <p>Sécurité événementielle · Lyon &amp; toute la France · 07 44 53 92 50</p>
-          </div>
-          <div class="even-feuille__haut">
-            <div>
-              <p class="even-feuille__surtitre">SKL Security · Document de préparation</p>
-              <h3 class="even-feuille__titre">Check-list sécurité de l’organisateur</h3>
+      <!-- Concert et sport : photo et facteurs côte à côte, postes en bandeau -->
+      <section class="section section--noir even-type even-scene" id="sport-culture" aria-labelledby="titre-sport-culture">
+        <div class="conteneur">
+          <div class="even-scene__haut">
+            <div class="even-scene__photo">
+              <img src="assets/img/agent-concert.webp" alt="Agente de sécurité privée de SKL Security face à la scène d’un concert" width="800" height="533" loading="lazy">
             </div>
-            <p class="even-feuille__compteur" aria-live="polite" data-checklist-compteur>10 points à valider</p>
+            <div class="even-scene__texte">
+              <h2 class="titre-l" id="titre-sport-culture">Concert, spectacle <strong>et sport</strong></h2>
+              <p class="chapo">Concerts, spectacles, rencontres sportives et festivals réunissent une foule qu’il faut accueillir et accompagner du début à la fin</p>
+              <h3 class="even-type__intertitre">Ce qui compte</h3>
+              <dl class="even-facteurs">
+                <div class="even-facteurs__ligne"><dt>Public</dt><dd>Un grand public nombreux, qui arrive dans un temps court et repart d’un même mouvement</dd></div>
+                <div class="even-facteurs__ligne"><dt>Alcool</dt><dd>Avec une buvette ou un bar, le filtrage à l’entrée et la vigilance en fin d’événement comptent davantage</dd></div>
+                <div class="even-facteurs__ligne"><dt>Horaires</dt><dd>L’ouverture des portes et la sortie, souvent le moment le plus dense, se préparent autant l’une que l’autre</dd></div>
+                <div class="even-facteurs__ligne"><dt>Lieu</dt><dd>La jauge et la configuration du site, entrées, sorties, zones debout, scène et loges</dd></div>
+              </dl>
+              <p class="even-type__mention">Selon sa nature et sa taille, la manifestation se déclare et peut demander un dispositif prévisionnel de secours, deux points de la <a class="lien" href="#liste-controle">liste de contrôle</a></p>
+            </div>
           </div>
-          <div class="even-impression even-feuille__champs">
-            <p>Événement</p><p>Date</p><p>Lieu</p><p>Référent sécurité</p>
-          </div>
-          <ol class="even-checklist__liste" data-checklist>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="jauge">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">01</span>
-                <span class="even-check__texte"><strong>Jauge, public et accès</strong><span>Nombre de personnes attendues, profil du public, nombre d’entrées et de sorties&nbsp;: vérifiez que la jauge reste compatible avec la capacité autorisée du lieu.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="horaires">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">02</span>
-                <span class="even-check__texte"><strong>Horaires, montage et démontage</strong><span>L’ouverture au public, mais aussi l’arrivée des prestataires, le montage, le démontage et les nuits où le matériel reste sur place.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="alcool">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">03</span>
-                <span class="even-check__texte"><strong>Service d’alcool</strong><span>Bar, cocktail, horaires de service et heure d’arrêt&nbsp;: un paramètre déterminant pour le dispositif et la posture des agents.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="personnalites">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">04</span>
-                <span class="even-check__texte"><strong>Personnalités attendues</strong><span>Dirigeants, artistes, invités de marque&nbsp;: programme, horaires d’arrivée, accès et espaces réservés.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="plan">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">05</span>
-                <span class="even-check__texte"><strong>Plan du lieu et issues de secours</strong><span>Un plan à jour des entrées, des sorties, des issues de secours et des zones fermées au public.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="conditions">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">06</span>
-                <span class="even-check__texte"><strong>Conditions d’accès</strong><span>Billets ou invitations, objets interdits, contrôle des sacs, sortie définitive&nbsp;: des règles claires, communiquées à l’avance et affichées à l’entrée.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="secours">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">07</span>
-                <span class="even-check__texte"><strong>Dispositif de secours</strong><span>Selon la nature et la taille de l’événement, un dispositif prévisionnel de secours (DPS), assuré par une association agréée de sécurité civile, peut être nécessaire, voire obligatoire.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="declaration">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">08</span>
-                <span class="even-check__texte"><strong>Déclaration de la manifestation</strong><span>Selon sa nature et sa taille, elle doit être déclarée en mairie ou en préfecture&nbsp;: renseignez-vous tôt, certains délais se comptent en semaines.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="assurance">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">09</span>
-                <span class="even-check__texte"><strong>Assurance responsabilité civile</strong><span>Vérifiez que votre responsabilité civile d’organisateur couvre l’événement, et demandez les attestations du lieu et de vos prestataires.</span></span>
-              </label>
-            </li>
-            <li>
-              <label class="even-check">
-                <input type="checkbox" name="checklist" value="referent">
-                <span class="even-check__case" aria-hidden="true"></span>
-                <span class="even-check__num" aria-hidden="true">10</span>
-                <span class="even-check__texte"><strong>Référent sécurité</strong><span>Une personne de votre organisation, joignable pendant tout l’événement, interlocutrice de nos agents, des secours et des forces de l’ordre.</span></span>
-              </label>
-            </li>
-          </ol>
-          <p class="even-feuille__note">Check-list indicative&nbsp;: les obligations varient selon la nature, la taille et le lieu de votre événement. Nous vous aidons à les identifier.</p>
-          <div class="even-impression even-feuille__pied">
-            <p><strong>SKL Security</strong> — 254 rue Vendôme, 69003 Lyon — 07 44 53 92 50 — contact@skl-security.fr — www.skl-security.fr</p>
-            <p>Autorisation administrative d’exercer n° AUT-069-2123-07-01-2024-094183 délivrée par le CNAPS. Article L612-14 du Code de la sécurité intérieure&nbsp;: «&nbsp;L’autorisation d’exercice ne confère aucune prérogative de puissance publique à l’entreprise ou aux personnes qui en bénéficient.&nbsp;»</p>
+          <h3 class="even-type__intertitre even-scene__intertitre">Les postes habituels</h3>
+          <ul class="even-postes even-postes--bandeau">
+            <li><a class="even-postes__nom" href="prestations.html#controle-acces">Contrôle des accès et filtrage</a><p>Billets, inspection visuelle des sacs et palpations dans le cadre prévu par la loi, par des équipes mixtes</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#gestion-flux">Gestion des flux</a><p>Files d’attente, zones de forte densité et sortie du public</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#surveillance">Surveillance</a><p>Scène, loges, accès techniques et espaces réservés</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#accompagnement-vip">Accompagnement VIP</a><p>Artistes, sportifs et invités entre loges, scène et espaces réservés</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#secours">Secours et assistance</a><p>Assistance aux personnes en difficulté, en lien avec le poste de secours</p></li>
+          </ul>
+          <a class="btn btn--or even-type__action" href="estimateur.html?evenement=sport-culture">Estimer ce dispositif<span class="sr-only"> de concert, spectacle ou événement sportif</span> <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+        </div>
+      </section>
+
+      <!-- Soirée étudiante : photo à fond perdu à droite -->
+      <section class="even-type even-moitie even-moitie--inverse section--blanc" id="soiree-etudiante" aria-labelledby="titre-soiree-etudiante">
+        <div class="even-moitie__photo">
+          <img src="assets/img/concert-foule.webp" alt="Public en fête sous une pluie de confettis, face à la scène" width="905" height="922" loading="lazy">
+        </div>
+        <div class="even-moitie__texte">
+          <h2 class="titre-l" id="titre-soiree-etudiante">Soirée <strong>étudiante</strong></h2>
+          <p class="chapo">Gala, soirée d’intégration ou événement associatif, l’association ou le BDE qui organise en porte la responsabilité</p>
+          <h3 class="even-type__intertitre">Ce qui compte</h3>
+          <dl class="even-facteurs">
+            <div class="even-facteurs__ligne"><dt>Public</dt><dd>Un public jeune et nombreux, avec des pics d’affluence à l’entrée</dd></div>
+            <div class="even-facteurs__ligne"><dt>Alcool</dt><dd>Souvent présent, avec des modalités de bar claires et un arrêt du service avant la fin</dd></div>
+            <div class="even-facteurs__ligne"><dt>Horaires</dt><dd>Tard dans la nuit, le retour des participants se prépare, transports, horaires et capitaines de soirée</dd></div>
+            <div class="even-facteurs__ligne"><dt>Lieu</dt><dd>Un espace calme pour se mettre à l’écart, et un dispositif de secours si l’événement le demande</dd></div>
+            <div class="even-facteurs__ligne"><dt>Prévention</dt><dd>Un référent de votre équipe pour la prévention des violences sexistes et sexuelles, et des consignes claires transmises à nos agents</dd></div>
+          </dl>
+        </div>
+        <div class="even-moitie__suite">
+          <h3 class="even-type__intertitre">Les postes habituels</h3>
+          <ul class="even-postes">
+            <li><a class="even-postes__nom" href="prestations.html#controle-acces">Contrôle des accès et filtrage</a><p>Billets et listes, inspection visuelle des sacs, conditions d’accès fixées par les organisateurs</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#gestion-flux">Gestion des flux</a><p>Une entrée fluide et une sortie accompagnée jusqu’au départ des derniers</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#surveillance">Surveillance</a><p>Rondes dans tous les espaces et prévention des débordements</p></li>
+            <li><a class="even-postes__nom" href="prestations.html#secours">Secours et assistance</a><p>Attention aux personnes vulnérables, réaction immédiate face à un malaise ou une forte alcoolisation</p></li>
+          </ul>
+          <div class="even-moitie__pied">
+            <a class="btn btn--or even-type__action" href="estimateur.html?evenement=soiree-etudiante">Estimer ce dispositif<span class="sr-only"> de soirée étudiante</span> <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ============ APPEL FINAL ============ -->
+      <!-- Soirée privée : photo à gauche, texte à droite -->
+      <section class="section section--noir even-type even-reception" id="soiree-privee" aria-labelledby="titre-soiree-privee">
+        <div class="conteneur even-reception__grille">
+          <div class="even-reception__photo">
+            <img src="assets/img/agent-accueil-cordon.webp" alt="Agent de SKL Security ouvrant le cordon d’accès d’une réception" width="500" height="415" loading="lazy">
+          </div>
+          <div class="even-reception__texte">
+            <h2 class="titre-l" id="titre-soiree-privee">Soirée privée, <strong>mariage et gala</strong></h2>
+            <p class="chapo">Nos agents veillent sur vos invités et sur vos biens, avec la discrétion qu’une réception demande</p>
+            <h3 class="even-type__intertitre">Ce qui compte</h3>
+            <dl class="even-facteurs even-facteurs--grille">
+              <div class="even-facteurs__ligne"><dt>Public</dt><dd>Vos proches et vos invités, sur liste, parfois avec des invités de marque</dd></div>
+              <div class="even-facteurs__ligne"><dt>Alcool</dt><dd>Servi du vin d’honneur à la fin de soirée, il compte dans la vigilance des dernières heures</dd></div>
+              <div class="even-facteurs__ligne"><dt>Horaires</dt><dd>Une journée en plusieurs temps, cérémonie, vin d’honneur, dîner et soirée, parfois en plusieurs lieux</dd></div>
+              <div class="even-facteurs__ligne"><dt>Lieu</dt><dd>Espaces privés fermés aux invités, stationnement sur place et attente des véhicules en fin de soirée</dd></div>
+            </dl>
+            <h3 class="even-type__intertitre">Les postes habituels</h3>
+            <ul class="even-postes">
+              <li><a class="even-postes__nom" href="prestations.html#accueil">Accueil et orientation</a><p>Contrôle discret de la liste et orientation de vos invités</p></li>
+              <li><a class="even-postes__nom" href="prestations.html#controle-acces">Contrôle des accès</a><p>Une réception réservée aux personnes invitées, du vin d’honneur à la fin de soirée</p></li>
+              <li><a class="even-postes__nom" href="prestations.html#surveillance">Surveillance</a><p>Le lieu, les espaces privés, les véhicules, les cadeaux et les biens de valeur</p></li>
+              <li><a class="even-postes__nom" href="prestations.html#accompagnement-vip">Accompagnement VIP</a><p>Présence discrète auprès de vos invités de marque</p></li>
+            </ul>
+            <p class="even-type__mention">Agents en costume sombre ou en tenue de soirée, selon le code vestimentaire de la réception</p>
+            <a class="btn btn--or even-type__action" href="estimateur.html?evenement=soiree-privee">Estimer ce dispositif<span class="sr-only"> de soirée privée, de mariage ou de gala</span> <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Liste de contrôle de l'organisateur, à cocher ou à imprimer -->
+      <section class="section section--gris even-liste" id="liste-controle" aria-labelledby="titre-liste">
+        <div class="conteneur even-liste__grille">
+          <div class="even-liste__intro">
+            <h2 class="titre-l" id="titre-liste">Liste de contrôle <strong>de l’organisateur</strong></h2>
+            <p class="chapo">Dix points à régler avant le jour J, à cocher ici ou à imprimer</p>
+            <p>Nous la reprenons avec vous lors du premier échange</p>
+            <div class="even-liste__suivi">
+              <p class="even-liste__compteur" data-compteur aria-live="polite">10 points à valider</p>
+              <div class="even-liste__jauge" aria-hidden="true"><span data-jauge></span></div>
+            </div>
+            <button class="btn btn--noir even-liste__imprimer" type="button" data-imprimer hidden><svg class="icone" aria-hidden="true"><use href="#i-imprimer"/></svg>Imprimer la liste</button>
+          </div>
+          <div class="even-liste__feuille">
+            <div class="even-liste__entete-impression">
+              <img src="assets/img/logo-skl-security-sombre.webp" alt="SKL Security" width="765" height="299">
+              <p class="even-liste__titre-impression">Liste de contrôle de l’organisateur</p>
+              <dl class="even-liste__champs">
+                <div><dt>Événement</dt><dd></dd></div>
+                <div><dt>Date</dt><dd></dd></div>
+                <div><dt>Lieu</dt><dd></dd></div>
+                <div><dt>Référent sécurité</dt><dd></dd></div>
+              </dl>
+            </div>
+            <ul class="even-liste__points" data-liste>
+              <li><label class="even-case"><input type="checkbox" name="jauge"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">La jauge et les accès</span><span class="even-case__detail">Nombre de personnes attendues, profil du public, entrées et sorties, et une jauge compatible avec la capacité autorisée du lieu</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="horaires"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">Les horaires complets</span><span class="even-case__detail">L’ouverture au public, mais aussi l’arrivée des prestataires, le montage, le démontage et les nuits où le matériel reste sur place</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="alcool"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">Le service d’alcool</span><span class="even-case__detail">Bar ou cocktail, horaires de service et heure d’arrêt, qui pèsent sur le dispositif et la posture des agents</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="personnalites"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">Les personnalités attendues</span><span class="even-case__detail">Programme, heures d’arrivée, accès et espaces réservés de vos invités de marque</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="plan"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">Le plan du lieu</span><span class="even-case__detail">Un plan à jour des entrées, des sorties, des issues de secours et des zones fermées au public</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="conditions"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">Les conditions d’accès</span><span class="even-case__detail">Billets ou invitations, objets interdits, contrôle des sacs et sortie définitive, annoncés à l’avance et affichés à l’entrée</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="secours"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">Le dispositif de secours</span><span class="even-case__detail">Selon la nature et la taille de l’événement, un dispositif prévisionnel de secours tenu par une association agréée de sécurité civile peut être nécessaire, voire obligatoire</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="declaration"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">La déclaration de la manifestation</span><span class="even-case__detail">Selon sa nature et sa taille, elle se fait en mairie ou en préfecture, et certains délais se comptent en semaines</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="assurance"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">L’assurance responsabilité civile</span><span class="even-case__detail">Votre responsabilité civile d’organisateur couvre l’événement, et vous avez les attestations du lieu et de vos prestataires</span></span></label></li>
+              <li><label class="even-case"><input type="checkbox" name="referent"><span class="even-case__boite" aria-hidden="true"></span><span class="even-case__texte"><span class="even-case__titre">Le référent sécurité</span><span class="even-case__detail">Une personne de votre équipe, joignable pendant tout l’événement, interlocutrice de nos agents, des secours et des forces de l’ordre</span></span></label></li>
+            </ul>
+            <p class="mention even-liste__note">Liste indicative, les obligations varient selon la nature, la taille et le lieu de l’événement, et nous vous aidons à les identifier</p>
+            <div class="even-liste__pied-impression">
+              <p>SKL Security, 254 rue Vendôme, 69003 Lyon, 07 44 53 92 50, contact@skl-security.fr</p>
+              <p>Autorisation d’exercer délivrée par le CNAPS n°&nbsp;<span class="insecable">AUT-069-2123-07-01-2024-094183</span></p>
+              <p>L’autorisation d’exercice délivrée par le CNAPS ne confère aucune prérogative de puissance publique à l’entreprise ou aux personnes qui en bénéficient</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bandeau final -->
     <section class="cta-final" aria-labelledby="titre-cta">
-      <div class="cta-final__media" aria-hidden="true"><img src="assets/img/concert-foule.webp" alt="" width="905" height="922" loading="lazy"></div>
-      <div class="conteneur">
-        <p class="eyebrow">Devis gratuit</p>
-        <h2 class="titre-l" id="titre-cta">Votre événement mérite <em>un dispositif sur-mesure.</em></h2>
-        <p class="chapo">Type d’événement, lieu, date, nombre d’invités&nbsp;: décrivez-nous votre projet, nous revenons vers vous avec une proposition claire et un devis gratuit.</p>
-        <div class="groupe-btn">
-          <a class="btn btn--or btn--grand" href="estimateur.html">Estimer mon dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-          <a class="btn btn--contour btn--grand" href="contact.html">Nous contacter</a>
+      <div class="conteneur cta-final__grille">
+        <div>
+          <h2 class="titre-l" id="titre-cta">Préparons <strong>votre événement</strong></h2>
+          <p class="cta-final__texte">Indiquez le type d’événement, le lieu, la date et le nombre d’invités, un conseiller vous adresse un devis gratuit</p>
+        </div>
+        <div class="cta-final__actions">
+          <a class="cta-final__tel" href="tel:+33744539250">07 44 53 92 50</a>
+          <p class="cta-final__info">Joignables 24h/24 et 7j/7</p>
+          <div class="groupe-btn">
+            <a class="btn btn--or" href="estimateur.html">Estimer mon dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            <a class="btn btn--contour" href="contact.html#devis">Demander un devis</a>
+          </div>
         </div>
       </div>
     </section>

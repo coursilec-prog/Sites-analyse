@@ -2192,6 +2192,7 @@
     this._construireControles();
     this._ajusterMarges();
     this._poserBase();
+    if (this.mode === 'adresse') this._ajusterMarges();
 
     carte.addSource('plan-trajet', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     var P = o.theme === 'sombre';
@@ -2334,8 +2335,16 @@
       var c = this.dom.controles.getBoundingClientRect();
       if (badge.top < c.bottom + 8) limite = Math.min(limite, c.left - 8);
     }
+    /* Le nom part du côté qui a le plus de place, et se raccourcit s’il ne tient pas entre le repère et les commandes */
+    nom.style.maxWidth = '';
     var largeur = nom.offsetWidth;
-    el.classList.toggle('plan-repere--etiquette-gauche', badge.right + largeur > limite && badge.left - largeur > s.left + 8);
+    var droite = limite - badge.right, gauche = badge.left - (s.left + 8);
+    var aGauche = largeur > droite && gauche > droite;
+    var place = Math.floor(aGauche ? gauche : droite);
+    el.classList.toggle('plan-repere--etiquette-gauche', aGauche);
+    el.classList.toggle('plan-repere--sans-nom', place < 64);
+    el.classList.toggle('plan-repere--nom-coupe', largeur > place && place >= 64);
+    if (largeur > place && place >= 64) nom.style.maxWidth = place + 'px';
   };
 
   Plan.prototype._tracerTrajet = function (trajet) {
@@ -2476,7 +2485,27 @@
     m.bottom = Math.round(Math.min(m.bottom, s.height * 0.5));
     m.left = Math.round(Math.min(m.left, s.width * 0.55));
     m.right = Math.round(Math.min(m.right, s.width * 0.3));
+    /* En mode adresse, l’étiquette « SKL SECURITY » part vers la droite du repère : elle compte dans la marge
+       de droite, pour que le repère et son nom tiennent entre la fiche et les commandes, même sur une carte étroite */
+    if (this.mode === 'adresse' && avecControles !== false) {
+      var deport = this._deportRepereBase();
+      if (deport > 0) m.right = Math.round(Math.min(m.right + deport, s.width * 0.45));
+    }
     return m;
+  };
+
+  /* Débord horizontal du repère de l’agence et de son nom par rapport à sa pointe, en pixels */
+  Plan.prototype._deportRepereBase = function () {
+    var el = this._repereBase && this._repereBase.getElement();
+    if (!el || !el._nom || !el._nom.offsetWidth) return 0;
+    var r = el.getBoundingClientRect(), ax = r.left + r.width / 2, gauche = 0, droite = 0;
+    [el.querySelector('.plan-repere__badge'), el._nom].forEach(function (p) {
+      if (!p || !p.offsetWidth) return;
+      var b = p.getBoundingClientRect();
+      gauche = Math.min(gauche, b.left - ax);
+      droite = Math.max(droite, b.right - ax);
+    });
+    return Math.max(0, Math.round(droite + gauche));
   };
 
   /* Sur une petite carte, les commandes secondaires s’effacent pour ne pas passer sous les panneaux */

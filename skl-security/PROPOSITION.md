@@ -119,8 +119,8 @@ Le client tape une adresse ou le nom d’une salle, la carte s’y place, mesure
 | Où | Ce qu’elle fait |
 |---|---|
 | Dans l’estimateur | Recherche d’adresses et de lieux connus, plan, vue satellite et relief, itinéraire depuis votre siège, zone de déplacement automatique |
-| Sur l’accueil | Vos zones d’intervention, de la Métropole de Lyon à toute la France, sur une carte sobre à vos couleurs |
-| Sur la page contact | Votre adresse rue Vendôme, l’itinéraire depuis la position du visiteur et l’ouverture dans son application de navigation |
+| Sur l’accueil | Les temps de trajet depuis Lyon, de la Métropole à toute la région, sur une carte sombre à vos couleurs |
+| Sur la page contact | Votre siège rue Vendôme en plan, en satellite ou en relief, et l’itinéraire ouvert en un geste dans Google Maps, Apple Plans ou Waze |
 
 Fonds de carte OpenFreeMap, adresses, itinéraires et vues aériennes de l’IGN, sans clé ni cookie, chargés seulement quand une carte s’affiche
 

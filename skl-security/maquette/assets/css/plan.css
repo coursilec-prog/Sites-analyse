@@ -599,9 +599,11 @@
 .plan-repere--lieu { cursor: grab; }
 .plan-repere--lieu .plan-repere__badge { width: 36px; height: 36px; background: #d3a148; border-color: #000000; color: #000000; }
 .plan-repere--lieu .plan-repere__nom {
+  display: block;
   height: 36px;
   max-width: 15rem;
   padding: 0 12px;
+  line-height: 34px;
   border-color: #000000;
   background: #000000;
   font-family: "Montserrat", sans-serif;
@@ -616,11 +618,24 @@
 .plan--clair .plan-repere--lieu .plan-repere__tige { background: #000000; }
 .plan--clair .plan-repere--lieu .plan-repere__point { background: #000000; }
 .plan-repere--etiquette-gauche .plan-repere__nom { left: auto; right: calc(100% - 1px); }
+/* Nom raccourci faute de place : il s’efface en fondu, sans points de suspension */
+.plan-repere--nom-coupe .plan-repere__nom::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 36px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), #000000 70%);
+  pointer-events: none;
+}
+.plan--clair .plan-repere--nom-coupe .plan-repere__nom::after { background: linear-gradient(90deg, rgba(255, 255, 255, 0), #ffffff 70%); }
 .plan--clair .plan-repere--lieu.plan-repere--etiquette-gauche .plan-repere__nom { border-left-color: rgba(48, 53, 59, 0.55); border-right-color: #000000; }
 .plan-repere--deplace { cursor: grabbing; }
 .plan-repere--deplace .plan-repere__tete { transform: translateY(-6px); }
 .plan-repere--deplace .plan-repere__tige { height: 22px; }
-.plan-repere--deplace .plan-repere__nom { display: none; }
+.plan-repere--deplace .plan-repere__nom,
+.plan-repere--sans-nom .plan-repere__nom { display: none; }
 
 .plan-position {
   width: 18px;

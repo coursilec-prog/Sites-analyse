@@ -1,11 +1,8 @@
-# SKL Security — maquette de refonte
+# SKL Security, maquette de refonte
 
-Proposition de refonte complète du site [skl-security.fr](https://www.skl-security.fr/), conçue par **Levan Olhesashvili**.
+Proposition de refonte complète du site [skl-security.fr](https://www.skl-security.fr/), conçue par **Levan Olhesashvili**
 
-C'est une **maquette** :
-- une fenêtre l'annonce à la première visite ;
-- une pastille « Maquette — Levan Olhesashvili » reste visible ensuite ;
-- les formulaires ne transmettent aucune donnée.
+C’est une **maquette** : une fenêtre l’annonce à la première visite, une pastille « Maquette » reste ensuite visible en bas de l’écran, et les formulaires ne transmettent aucune donnée
 
 ## Ouvrir la maquette
 
@@ -15,73 +12,92 @@ python3 -m http.server 8000
 # puis ouvrir http://localhost:8000
 ```
 
-Le site est entièrement statique : HTML, CSS et JavaScript, sans dépendance, sans étape de compilation et sans service tiers.
+Le site est statique, en HTML, CSS et JavaScript, sans étape de compilation : il se dépose tel quel sur n’importe quel hébergement
 
-Il se dépose tel quel sur n'importe quel hébergement : Vercel, Netlify, OVH, o2switch…
+Les cartes ont besoin d’une connexion pour leurs fonds et la recherche d’adresses, sans connexion chaque carte affiche un repli lisible : l’adresse, les zones dessinées ou le champ de recherche seul
 
-Ajouter `?capture=1` à une adresse masque la fenêtre « maquette » (utile pour les captures d'écran).
+Ajouter `?capture=1` à une adresse masque la fenêtre « maquette », pratique pour les captures d’écran
+
+## La charte
+
+| | |
+|---|---|
+| Typographie | Montserrat pour tout le site, Cormorant 700 réservé au nom « SKL SECURITY », comme sur le logo |
+| Couleurs | L’or `#d3a148`, l’or foncé `#8a6421` pour le texte sur fond clair, le noir `#000`, l’anthracite `#222`, l’ardoise `#30353b`, le gris clair `#f9f9f9` et le gris `#a5a5a5` |
+| Formes | Angles droits, filets d’or de 1 px, séparateurs verticaux fins, titres en capitales qui alternent maigre et gras |
+| Rédaction | Vouvoiement, vocabulaire du métier, aucun point final ni tiret dans les textes, aucune formule creuse |
+
+Le détail se trouve dans `GUIDE-DESIGN.md`, et `gabarit-page.html` sert de squelette à toute nouvelle page
 
 ## Pages
 
-| Fichier | Rôle |
+| Fichier | Contenu |
 |---|---|
-| `index.html` | Accueil : vidéo, prestations, événements, mini-estimateur, méthode, engagements, zones, FAQ, contact |
-| `prestations.html` | Les sept missions en détail : accueil sécurisé, contrôle d’accès, flux, surveillance, accompagnement VIP, secours, agents bilingues ; cadre légal et FAQ |
-| `evenements.html` | Un dispositif type par événement : entreprise, inauguration, salon, culture et sport, étudiant, privé et mariage ; check-list imprimable de l’organisateur |
-| `estimateur.html` | Estimateur de dispositif et de budget, en étapes, avec récapitulatif imprimable |
-| `agence.html` | L'agence, sa posture, ses engagements et sa conformité |
-| `recrutement.html` | Candidature des agents, séparée du parcours client |
-| `contact.html` | Coordonnées, horaires et formulaire qualifié |
-| `mentions-legales.html`, `confidentialite.html` | Pages légales, rédigées pour SKL |
-| `404.html` | Page d'erreur |
+| `index.html` | Accueil : vidéo, devise, missions, événements, premier chiffrage en trois questions, déroulé d’une mission, carte des zones d’intervention, questions fréquentes |
+| `prestations.html` | Les sept missions en détail et le cadre légal expliqué simplement |
+| `evenements.html` | Un dispositif type par événement, du séminaire au mariage, et la liste de contrôle de l’organisateur |
+| `estimateur.html` | L’estimateur en six étapes, avec la carte du lieu et un récapitulatif imprimable |
+| `agence.html` | La manière de travailler de l’agence, ses engagements et son autorisation |
+| `recrutement.html` | La candidature des agents, séparée du parcours client |
+| `contact.html` | Le plan d’accès à l’agence, les coordonnées et la demande de devis guidée |
+| `mentions-legales.html`, `confidentialite.html` | Les pages légales, rédigées pour SKL Security |
+| `404.html` | La page d’erreur |
 
-## Structure
+## Organisation des fichiers
 
-```
-skl-security/
-├── README.md            ← ce fichier
-├── PROPOSITION.md       ← proposition commerciale (texte complet)
-├── proposition-skl-security.pdf ← la même, mise en page : 5 pages A4
-├── proposition/         ← source HTML du PDF
-├── captures/            ← captures d'écran pour présenter la maquette
-├── GUIDE-DESIGN.md      ← design system : couleurs, typographie, composants, règles de contenu
-├── gabarit-page.html    ← squelette d'une nouvelle page intérieure
-└── maquette/
-    ├── *.html
-    ├── robots.txt, sitemap.xml
-    └── assets/
-        ├── css/style.css          ← design system commun
-        ├── css/pages/*.css        ← styles propres à une page
-        ├── js/main.js             ← fenêtre maquette, menu, onglets, formulaires, mini-estimateur
-        ├── js/moteur-estimation.js← moteur de calcul (API window.SKLMoteur)
-        ├── js/estimateur.js       ← interface de l'estimateur
-        ├── img/, video/, fonts/
-```
+| Emplacement | Rôle |
+|---|---|
+| `README.md` | Ce fichier |
+| `PROPOSITION.md` | Le texte complet de la proposition commerciale |
+| `proposition-skl-security.pdf` | La même proposition mise en page, 6 pages A4 |
+| `proposition/` | La source HTML du PDF |
+| `captures/` | Les captures d’écran pour présenter la maquette |
+| `GUIDE-DESIGN.md`, `gabarit-page.html` | La charte détaillée et le squelette de page |
+| `maquette/*.html` | Les pages du site |
+| `maquette/assets/css/style.css` | Les styles communs à toutes les pages |
+| `maquette/assets/css/pages/` | Les styles propres à une page |
+| `maquette/assets/css/plan.css` | Les styles des cartes |
+| `maquette/assets/js/main.js` | Fenêtre « maquette », menu, barre mobile, vidéo, onglets, formulaires, premier chiffrage de l’accueil |
+| `maquette/assets/js/moteur-estimation.js` | Le moteur de calcul de l’estimateur, `window.SKLMoteur` |
+| `maquette/assets/js/estimateur.js` | L’interface de l’estimateur |
+| `maquette/assets/js/plan.js` | Le module des cartes, `window.SKLPlan` |
+| `maquette/assets/js/prestations.js`, `evenements.js`, `contact.js`, `recrutement.js` | Les scripts propres à une page |
+| `maquette/assets/data/` | Les lieux d’événements connus et les zones de trajet des cartes |
+| `maquette/assets/vendor/maplibre/` | MapLibre GL JS, servi depuis le site |
+| `maquette/assets/fonts/`, `img/`, `video/` | Polices, photos, logo et vidéo de SKL Security |
 
-## L'estimateur
+## L’estimateur
 
-Le calcul se trouve dans `assets/js/moteur-estimation.js`, isolé de l'interface. Il peut être testé sans navigateur :
+Six étapes : l’événement, le lieu sur la carte, le public, les horaires, les missions, puis l’estimation
+
+Le calcul se trouve dans `assets/js/moteur-estimation.js`, séparé de l’interface, et se teste sans navigateur :
 
 ```bash
 node -e "require('./skl-security/maquette/assets/js/moteur-estimation.js'); \
   console.log(SKLMoteur.estimationRapide({ evenement: 'soiree-entreprise', invites: 300, alcool: true }))"
 ```
 
-**Ce qu'il prend en compte :**
-- type d'événement, nombre d'invités, profil du public, alcool, lieu intérieur ou extérieur, mode d'accès ;
-- missions : accueil sécurisé, contrôle d'accès, palpation, gestion des flux, surveillance des biens ;
-- accompagnement VIP, agents bilingues, agents féminins pour les palpations ;
-- surveillance de nuit du site (montage et démontage).
+**Ce qu’il prend en compte**
 
-**Comment il calcule :**
-- un repère d'agents pour 100 personnes selon le public (sur invitation, professionnel, grand public, festif), majoré si l'alcool est servi ou si l'événement est en plein air ;
-- les files de contrôle à l'entrée, dimensionnées sur l'heure de pointe : 2 agents par file, 3 avec palpations, dont une femme et un homme. On retient le plus élevé des deux calculs ;
-- l'encadrement est automatique : un chef d'équipe à partir de 5 agents, puis un par tranche de 10 ; un responsable de dispositif à partir de 20 agents ou au-delà de 1 500 personnes ;
-- chaque vacation est découpée au quart d'heure ;
-- il applique les majorations de la convention collective de la prévention-sécurité : nuit de 21 h à 6 h (+10 %), dimanche (+10 %, cumulable), jour férié et 1er mai (+100 %), avec le calcul de Pâques, de l'Ascension et de la Pentecôte ;
-- il applique aussi la vacation minimale de 6 h, la relève au-delà de 12 h, la mise en place, l'urgence (+15 % à moins de 72 h, +30 % à moins de 24 h, sur la main-d'œuvre seulement), les déplacements et l'hébergement.
+| | |
+|---|---|
+| L’événement | Type, nombre d’invités, profil du public, alcool, lieu intérieur ou extérieur, nombre d’entrées |
+| Le lieu | Adresse choisie sur la carte, distance et temps de route depuis la rue Vendôme, zone de déplacement déduite automatiquement |
+| Les missions | Accueil sécurisé, contrôle d’accès, palpations, gestion des flux, surveillance des biens, accompagnement VIP, agents bilingues, surveillance de nuit du site |
 
-Les repères de calcul viennent de grilles publiques de concurrents et de guides professionnels. Contrôlé sur des budgets publiés, le moteur retombe dans leurs fourchettes, un peu sous les prix parisiens :
+**Comment il calcule**
+
+| | |
+|---|---|
+| Les effectifs | Un repère d’agents pour 100 personnes selon le public, majoré si l’alcool est servi ou si l’événement est en plein air, comparé aux files de contrôle nécessaires à l’heure de pointe, le plus élevé des deux est retenu |
+| Les files d’entrée | 2 agents par file, 3 avec palpations dont une femme et un homme |
+| L’encadrement | Un chef d’équipe à partir de 5 agents puis un par tranche de 10, un responsable de dispositif à partir de 20 agents ou au delà de 1 500 personnes |
+| Les heures | Découpées au quart d’heure, vacation minimale de 6 h, relève au delà de 12 h, mise en place avant l’ouverture |
+| Les majorations | Convention collective de la prévention et de la sécurité : nuit de 21 h à 6 h (+10 %), dimanche (+10 %, cumulable), jour férié et 1er mai (+100 %), avec le calcul de Pâques, de l’Ascension et de la Pentecôte |
+| L’urgence | +15 % à moins de 72 h, +30 % à moins de 24 h, sur la main d’œuvre seulement |
+| Le déplacement | Selon la zone : Lyon et Métropole inclus, forfaits pour le Rhône, la région et le reste de la France, hébergement si nécessaire |
+
+Contrôlé sur des budgets publiés par la profession, le moteur retombe dans leurs fourchettes, un peu sous les prix parisiens :
 
 | Cas | Estimateur | Repère publié |
 |---|---|---|
@@ -89,57 +105,79 @@ Les repères de calcul viennent de grilles publiques de concurrents et de guides
 | Concert de 1 500 personnes | 5 210 € HT | 5 000 à 5 600 € |
 | Salon de 2 jours | 1 830 € HT | 1 400 à 2 100 € |
 
-**Ce qu'il affiche :**
-- une fourchette HT et TTC ;
-- un niveau de dispositif ;
-- les notes réglementaires utiles : palpations, manifestations de plus de 300 ou 1 500 personnes, poste de secours (réservé aux associations agréées), voie publique, sécurité incendie, vacation minimale, jour férié.
+**Tous les tarifs sont réunis dans l’objet `CONFIG`**, en tête du fichier : SKL Security doit les valider avant la mise en ligne, les valeurs actuelles sont des moyennes de marché et non sa grille
 
-**Tous les tarifs sont réunis dans l'objet `CONFIG`**, en tête de fichier. SKL doit les valider avant la mise en ligne : les valeurs actuelles sont des moyennes de marché, pas la grille de SKL.
+Un résultat peut s’ouvrir directement par lien, par exemple `estimateur.html?evenement=sport-culture&invites=1500&profil=festif&alcool=1&zone=lyon&date=2027-01-16&debut=18:00&fin=03:00&etape=5`
 
-## Proposition commerciale
+## Les cartes
 
-- `PROPOSITION.md` : le texte complet (audit du site actuel, refonte, estimateur, investissement).
-- `proposition-skl-security.pdf` : la version mise en page, 5 pages A4, prête à envoyer.
-- `captures/` : captures de la maquette sur ordinateur et sur mobile.
-- `proposition/` : la source du PDF. Pour la modifier puis régénérer le PDF :
-  1. lancer `python3 -m http.server 8001` dans `skl-security/proposition` ;
-  2. ouvrir http://localhost:8001 dans Chrome ;
-  3. Imprimer, puis « Enregistrer au format PDF », marges « Aucune », « Graphiques d'arrière-plan » coché.
+Les trois cartes du site passent par le même module, `assets/js/plan.js` :
 
-Le prix (11 900 € HT), les options et le calendrier sont des propositions : à ajuster avant l'envoi.
+| Mode | Où | Ce qu’il fait |
+|---|---|---|
+| `lieu` | Estimateur | Recherche d’adresses et de lieux connus, fiche du lieu, plan, vue satellite et relief, itinéraire et temps de route depuis la rue Vendôme, zone de déplacement |
+| `zones` | Accueil | Les temps de trajet depuis Lyon, de la Métropole à toute la région, sur un fond sombre |
+| `adresse` | Contact | Le siège rue Vendôme en plan, en satellite ou en relief, et l’itinéraire ouvert dans Google Maps, Apple Plans ou Waze |
+
+Une carte s’ajoute sans JavaScript :
+
+```html
+<div class="plan" data-plan="adresse" data-theme="clair" aria-label="Plan d’accès à l’agence"></div>
+```
+
+Les options, les événements `plan:lieu` et `plan:etat` et la fonction `SKLPlan.creer` sont décrits en tête de `plan.js`
+
+**Les services utilisés**
+
+| Service | Rôle | Conditions |
+|---|---|---|
+| MapLibre GL JS 6 | Affichage des cartes, servi depuis le site | Licence BSD à 3 clauses |
+| OpenFreeMap | Fonds de carte, données OpenStreetMap | Gratuit, sans clé ni cookie, usage commercial autorisé, sans garantie de disponibilité |
+| IGN, Géoplateforme | Recherche d’adresses, adresse d’un point, itinéraire en voiture, vues aériennes | Service public gratuit, sans clé, données sous Licence Ouverte Etalab |
+
+Aucune carte ne se charge tant qu’elle n’approche pas de l’écran, et aucun de ces services ne pose de cookie
+
+Les mentions de source s’affichent dans chaque carte et doivent y rester
+
+**Les zones de déplacement**
+
+| Zone | Communes |
+|---|---|
+| Lyon et Métropole | Les communes de la Métropole de Lyon, arrondissements compris |
+| Rhône | Le reste du département du Rhône |
+| Auvergne Rhône Alpes | L’Ain, l’Allier, l’Ardèche, le Cantal, la Drôme, l’Isère, la Loire, la Haute Loire, le Puy de Dôme, la Savoie et la Haute Savoie |
+| France | Partout ailleurs |
+
+## La proposition commerciale
+
+`PROPOSITION.md` contient le texte complet : constat sur le site actuel, refonte, estimateur, carte interactive, performance, investissement
+
+`proposition-skl-security.pdf` est la version mise en page, 6 pages A4 prêtes à envoyer
+
+Pour modifier le PDF, lancer `python3 -m http.server 8001` dans `skl-security/proposition`, ouvrir http://localhost:8001 dans Chrome, puis Imprimer et « Enregistrer au format PDF », marges « Aucune » et « Graphiques d’arrière plan » coché
+
+Le prix de 11 900 € HT, les options et le calendrier sont des propositions à ajuster avant l’envoi
 
 ## Avant la mise en ligne
 
-1. **Retirer la fenêtre et la pastille « maquette »** : bloc `maquette` dans `assets/js/main.js` et styles `.maquette-modal` et `.pastille-maquette`.
-2. **Brancher les formulaires** (contact, estimateur, recrutement). Aujourd'hui, ils portent l'attribut `data-demo` et n'envoient rien. Options :
-   - une fonction serverless qui envoie un e-mail ;
-   - un service RGPD hébergé en Europe.
-3. **Faire valider par SKL :**
-   - la grille tarifaire de l'estimateur ;
-   - l'affichage public des repères chiffrés de la page Estimateur (par exemple 25 à 35 € HT de l'heure pour un agent) : à garder ou à masquer ;
-   - les intitulés « accueil sécurisé » et « accompagnement VIP » au regard de l'autorisation CNAPS ;
-   - le délai de rappel annoncé ;
-   - les étapes de la méthode ;
-   - les langues réellement proposées par les agents bilingues ;
-   - la tenue décrite sur la page L'agence (« costume sombre ») ;
-   - les mentions légales à compléter : forme juridique, capital, RCS, TVA intracommunautaire, hébergeur ;
-   - la politique de confidentialité : prestataire de messagerie, transferts hors Union européenne, durées de conservation (3 ans pour les prospects, 2 ans pour les candidatures) ;
-   - la taille maximale des pièces jointes du recrutement (5 Mo).
-4. **Ouvrir l'indexation :**
-   - remplacer `robots.txt` (voir le commentaire dans le fichier) ;
-   - vérifier `sitemap.xml` ;
-   - déclarer le site dans la Search Console.
-5. **Référencement local :**
-   - compléter la fiche Google Business Profile, avec le même nom, la même adresse et le même téléphone que le site ;
-   - collecter de vrais avis clients.
-6. **Version anglaise** native (balises `hreflang`) : à la place de Google Traduction.
+| Étape | À faire |
+|---|---|
+| 1 | Retirer la fenêtre et la pastille « maquette » : partie 2 de `assets/js/main.js`, styles `.maquette-modal` et `.pastille-maquette` |
+| 2 | Brancher les formulaires du contact, de l’estimateur et du recrutement, qui portent aujourd’hui l’attribut `data-demo` et n’envoient rien, vers une fonction serverless ou un service hébergé en Europe |
+| 3 | Faire valider par SKL Security la grille tarifaire de l’estimateur, les intitulés au regard de l’autorisation CNAPS, le délai de rappel annoncé, les langues des agents bilingues et la tenue décrite |
+| 4 | Compléter les mentions légales : forme juridique, capital, RCS, TVA intracommunautaire, hébergeur |
+| 5 | Relire la politique de confidentialité : prestataire de messagerie, durées de conservation, services de carte |
+| 6 | Cartes : garder les mentions de source, et pour une garantie de disponibilité, héberger ses propres fonds de carte ou passer à un fournisseur payant, seul `plan.js` change |
+| 7 | Ouvrir l’indexation : remplacer `robots.txt` (voir le commentaire du fichier), vérifier `sitemap.xml`, déclarer le site dans la Search Console |
+| 8 | Référencement local : fiche Google Business Profile avec le même nom, la même adresse et le même téléphone que le site, vrais avis clients |
+| 9 | Version anglaise native avec balises `hreflang`, à la place de Google Traduction |
 
 ## Crédits
 
-- **Conception, design et intégration :** Levan Olhesashvili.
-- **Photos, vidéo et logo :** SKL Security, depuis le site actuel. La vidéo a été recompressée et les images converties en WebP.
-- **Polices :**
-  - Cormorant Garamond (SIL Open Font License 1.1) ;
-  - Manrope (SIL Open Font License 1.1).
-  - Elles sont hébergées localement.
-- **Icônes :** dessins Lucide (licence ISC).
+| | |
+|---|---|
+| Conception, design et intégration | Levan Olhesashvili |
+| Photos, vidéo et logo | SKL Security, depuis le site actuel, vidéo recompressée et images converties en WebP |
+| Polices | Montserrat et Cormorant, SIL Open Font License 1.1, hébergées avec le site |
+| Icônes | Tracés Lucide, licence ISC |
+| Cartes | MapLibre GL JS (licence BSD à 3 clauses), OpenFreeMap et OpenMapTiles, données © contributeurs OpenStreetMap (ODbL), IGN Géoplateforme (Licence Ouverte Etalab) |
