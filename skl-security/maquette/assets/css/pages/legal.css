@@ -94,8 +94,10 @@
   font-family: var(--police-titre); font-size: 1.3rem; font-weight: 600; line-height: 1.25;
   color: var(--encre);
 }
+/* Rythme vertical du texte courant (les composants précisent ensuite leur propre marge) */
+.legal-article > * + * { margin-top: 1.1rem; }
+.legal-article .legal-espace { margin-top: 1.4rem; }
 .legal-article p { font-size: 1rem; line-height: 1.8; color: var(--texte); }
-.legal-article p + p, .legal-article p + .legal-liste, .legal-article .legal-liste + p { margin-top: 1rem; }
 .legal-article strong { color: var(--encre); }
 .legal-article a:not(.btn) {
   color: var(--or-texte);
