@@ -159,8 +159,6 @@ html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) 
   background: var(--or);
   transform: translateY(-50%);
 }
-/* Dernier élément : la marge de droite reste visible au bout du défilement */
-.presta-sommaire__liste li:last-child { padding-right: max(var(--gouttiere), (100vw - var(--conteneur)) / 2); }
 .presta-sommaire__liste a {
   position: relative;
   display: flex;
@@ -246,6 +244,8 @@ html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) 
   background: var(--anthracite);
 }
 .presta-colonne__photo img { width: 100%; }
+/* La photo du cordon est petite : elle ne dépasse pas sa taille d'origine */
+.presta-colonne:not(.presta-colonne--inverse) .presta-colonne__photo { max-width: 30rem; justify-self: end; }
 .presta-colonne--inverse .presta-colonne__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .presta-colonne--inverse .presta-colonne__photo { grid-column: 1; grid-row: 1; }
 .presta-colonne--inverse .presta-colonne__texte { grid-column: 2; grid-row: 1; }
@@ -257,6 +257,7 @@ html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) 
   .presta-colonne__texte,
   .presta-colonne--inverse .presta-colonne__texte { grid-row: 2; grid-column: 1; }
   .presta-colonne--inverse .presta-colonne__photo img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 40%; }
+  .presta-colonne:not(.presta-colonne--inverse) .presta-colonne__photo { justify-self: start; }
 }
 
 /* ==========================================================================

@@ -1,7 +1,8 @@
 /* ==========================================================================
-   SKL Security — page « Prestations »
-   Sommaire : surligne la prestation en cours de lecture (IntersectionObserver)
-   et, sur mobile, garde le lien actif visible dans la barre défilante.
+   SKL Security, page « Prestations » (V2)
+   Sommaire collant des sept missions : souligne la mission en cours de lecture
+   et, quand la barre défile (mobile), garde le lien actif visible.
+   Le défilement de la page n'est jamais modifié par ce script.
    ========================================================================== */
 (function () {
   'use strict';
@@ -9,21 +10,21 @@
   var sommaire = document.querySelector('[data-sommaire]');
   if (!sommaire) return;
 
-  var liste = sommaire.querySelector('ol');
+  var liste = sommaire.querySelector('ul');
   var liens = Array.prototype.slice.call(sommaire.querySelectorAll('a[href^="#"]'));
   var cibles = liens.map(function (lien) {
     return document.getElementById(lien.getAttribute('href').slice(1));
-  }).filter(Boolean);
-  if (!cibles.length) return;
+  });
+  if (!liste || cibles.indexOf(null) !== -1) return;
 
   var reduitMouvement = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LIGNE = 0.45;     // ligne de lecture : 45 % de la hauteur de l'écran
-  var actif = null;
-  var verrouJusqua = 0; // après un clic, on laisse le défilement se terminer avant de recalculer
+  var actif = -1;
+  var verrouJusqua = 0;   // après un clic, le défilement doux se termine avant tout recalcul
+  var enAttente = false;
 
-  /* Centre le lien actif dans la barre horizontale (mobile), sans faire défiler la page */
+  /* Centre le lien actif dans la barre, en ne faisant défiler que la barre */
   function centrer(lien) {
-    if (!liste || liste.scrollWidth <= liste.clientWidth + 1) return;
+    if (liste.scrollWidth <= liste.clientWidth + 1) return;
     var rLien = lien.getBoundingClientRect();
     var rListe = liste.getBoundingClientRect();
     var ecart = (rLien.left + rLien.width / 2) - (rListe.left + rListe.width / 2);
@@ -35,11 +36,11 @@
     }
   }
 
-  function activer(id) {
-    if (id === actif) return;
-    actif = id;
-    liens.forEach(function (lien) {
-      if (id && lien.getAttribute('href') === '#' + id) {
+  function activer(index) {
+    if (index === actif) return;
+    actif = index;
+    liens.forEach(function (lien, i) {
+      if (i === index) {
         lien.setAttribute('aria-current', 'true');
         centrer(lien);
       } else {
@@ -48,34 +49,37 @@
     });
   }
 
-  /* La prestation active est la dernière dont le haut a franchi la ligne de lecture.
-     Au-dessus de la première : aucune. Entre deux blocs : la précédente reste active. */
+  /* La mission active est la dernière dont le haut a passé la ligne de lecture,
+     placée sous la barre collante. Avant la première mission, aucune n'est active. */
   function recalculer() {
+    enAttente = false;
     if (Date.now() < verrouJusqua) return;
-    var ligne = window.innerHeight * LIGNE;
-    var id = null;
+    var basBarre = sommaire.getBoundingClientRect().bottom;
+    var ligne = Math.max(basBarre + 48, window.innerHeight * 0.4);
+    var index = -1;
     for (var i = 0; i < cibles.length; i++) {
-      if (cibles[i].getBoundingClientRect().top <= ligne) id = cibles[i].id;
+      if (cibles[i].getBoundingClientRect().top <= ligne) index = i;
       else break;
     }
-    activer(id);
+    activer(index);
   }
 
-  if ('IntersectionObserver' in window) {
-    // Une bande fine autour de la ligne de lecture : chaque entrée ou sortie d'un bloc déclenche le recalcul
-    var observateur = new IntersectionObserver(recalculer, {
-      rootMargin: '-' + (LIGNE * 100 - 3) + '% 0px -' + (100 - LIGNE * 100 - 3) + '% 0px',
-      threshold: 0
-    });
-    cibles.forEach(function (cible) { observateur.observe(cible); });
+  function demander() {
+    if (enAttente) return;
+    enAttente = true;
+    window.requestAnimationFrame(recalculer);
   }
 
-  liens.forEach(function (lien) {
+  window.addEventListener('scroll', demander, { passive: true });
+  window.addEventListener('resize', demander);
+
+  liens.forEach(function (lien, i) {
     lien.addEventListener('click', function () {
       verrouJusqua = 0;
-      activer(lien.getAttribute('href').slice(1));
-      verrouJusqua = Date.now() + (reduitMouvement ? 0 : 1000);
-      setTimeout(function () { verrouJusqua = 0; recalculer(); }, reduitMouvement ? 50 : 1050);
+      activer(i);
+      var duree = reduitMouvement ? 60 : 900;
+      verrouJusqua = Date.now() + duree;
+      window.setTimeout(function () { verrouJusqua = 0; demander(); }, duree + 50);
     });
   });
 
