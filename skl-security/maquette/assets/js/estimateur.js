@@ -910,7 +910,7 @@
       (nuitParJour ? ', dont ' + formaterDuree(nuitParJour) + ' en heures de nuit' : '') + '.');
     var legendeMep = q('.estim-frise__pastille--mep', racine);
     if (legendeMep) legendeMep.parentNode.hidden = !mep;
-    el.friseResume.textContent = formaterDuree(r.heures.reellesParVacation) + ' de présence par agent' +
+    el.friseResume.textContent = formaterDuree(r.heures.reellesParVacation) + ' de présence ' + parQui(r) +
       (mep ? ', mise en place incluse' : '') +
       (r.heures.complement > 0 ? ' · facturées ' + CONFIG.minimumHeuresVacation + ' h' : '') +
       (r.jours > 1 ? ' · × ' + r.jours + ' jours' : '');
@@ -1033,9 +1033,12 @@
   function texteQuand(c) {
     return capitaliser(formaterDate(c.date)) + ' · ' + formaterHeure(c.debut) + ' → ' + formaterHeure(c.fin) + (c.jours > 1 ? ' · ' + c.jours + ' jours' : '');
   }
+  // Au-delà de la durée maximale d'une vacation, deux agents se relaient :
+  // la durée de présence s'entend alors par poste, et non par agent.
+  function parQui(r) { return r.releve ? 'par poste, en relève' : 'par agent'; }
   function texteHeures(r) {
     var h = r.heures;
-    return formaterDuree(h.reellesParVacation) + ' de présence par agent' + (r.jours > 1 ? ' et par jour' : '') +
+    return formaterDuree(h.reellesParVacation) + ' de présence ' + parQui(r) + (r.jours > 1 ? ' et par jour' : '') +
       (h.complement > 0 ? ', facturées ' + CONFIG.minimumHeuresVacation + ' h' : '') + '.';
   }
 
@@ -1098,7 +1101,7 @@
       return;
     }
     var e = r.equipe, cat = categorie(c.evenement), p = prix(r), n = effectif(e);
-    el.recapTotal.innerHTML = nombre(n) + '<small>' + (n > 1 ? 'agents' : 'agent') + '</small>';
+    el.recapTotal.innerHTML = nombre(n) + ' <small>' + (n > 1 ? 'agents' : 'agent') + '</small>';
     rendrePictos(el.recapPictos, unitesEquipe(e));
     el.recapEquipe.textContent = capitaliser(libellesEquipe(e, cat));
     el.recapJauge.setAttribute('data-rang', String(rangNiveau(r)));
@@ -1202,10 +1205,10 @@
     el.resNiveau.textContent = 'Dispositif ' + r.niveau.libelle.toLowerCase();
     el.resJauge.setAttribute('data-rang', String(rangNiveau(r)));
     el.resNiveauTexte.textContent = r.niveau.texte;
-    el.resTotal.innerHTML = nombre(n) + '<small>' + (n > 1 ? 'agents' : 'agent') + '</small>';
+    el.resTotal.innerHTML = nombre(n) + ' <small>' + (n > 1 ? 'agents' : 'agent') + '</small>';
     rendrePictos(el.resPictos, unitesEquipe(e));
     remplir(el.resComposition, compositionHtml(r, c));
-    remplir(el.resHeures, icone('horloge') + '<span><strong>' + formaterDuree(r.heures.reellesParVacation) + '</strong> de présence par agent' + (r.jours > 1 ? ' et par jour, sur ' + r.jours + ' jours' : '') +
+    remplir(el.resHeures, icone('horloge') + '<span><strong>' + formaterDuree(r.heures.reellesParVacation) + '</strong> de présence ' + parQui(r) + (r.jours > 1 ? ' et par jour, sur ' + r.jours + ' jours' : '') +
       (r.heures.miseEnPlace ? ', mise en place incluse' : '') + ' · ' + formaterHeure(c.debut) + ' → ' + formaterHeure(c.fin) +
       (r.heures.complement > 0 ? ' · facturées ' + CONFIG.minimumHeuresVacation + ' h (vacation minimale)' : '') +
       (r.heures.nuit ? ' · dont ' + formaterDuree(r.heures.nuit / r.jours) + ' de nuit' : '') + '</span>');
@@ -1235,7 +1238,7 @@
     // Pièce jointe visuelle et champ caché du formulaire de demande
     el.pjTitre.textContent = 'Estimation · ' + EVENEMENTS[c.evenement].libelle;
     el.pjDetail.textContent = 'Dispositif ' + r.niveau.libelle.toLowerCase() + ' · ' + pluriel(n, 'agent', 'agents') + ' · ' + formaterDate(c.date, F_DATE_SANS_ANNEE);
-    el.pjMontant.innerHTML = fourchette(p.principal.min, p.principal.max) + '<small>' + p.unite + '</small>';
+    el.pjMontant.innerHTML = fourchette(p.principal.min, p.principal.max) + ' <small>' + p.unite + '</small>';
     el.champEstimation.value = texteEstimation(r);
   }
   function texteEstimation(r) {
@@ -1261,7 +1264,7 @@
       '<div class="estim-imp__doc"><p class="estim-imp__doc-titre">Estimation indicative</p><p>' + horodatage + '</p><p>skl-security.fr</p></div></header>';
     var pied = '<footer class="estim-imp__pied">' +
       '<p class="estim-imp__mention">Estimation indicative et non contractuelle, établie selon les usages de la profession ; le devis définitif est établi après échange avec nos équipes.</p>' +
-      '<p>SKL Security · 254 rue Vendome, 69003 Lyon · 07 44 53 92 50 · contact@skl-security.fr · 24h/24 – 7j/7</p>' +
+      '<p>SKL Security · 254 rue Vendôme, 69003 Lyon · 07 44 53 92 50 · contact@skl-security.fr · 24h/24 – 7j/7</p>' +
       '<p class="estim-imp__legal">Autorisation d’exercer n° AUT-069-2123-07-01-2024-094183 délivrée par le CNAPS</p>' +
       '<p class="estim-imp__legal">L’autorisation d’exercice ne confère aucune prérogative de puissance publique à l’entreprise ou aux personnes qui en bénéficient (art. L612-14 CSI)</p>' +
       '<p class="estim-imp__signature">Maquette — Levan Olhesashvili</p></footer>';

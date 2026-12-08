@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SKL Security — proposition de refonte — Levan Olhesashvili</title>
+<style>
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond-normal.woff2") format("woff2"); font-weight: 300 700; font-style: normal; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/cormorant-garamond-italic.woff2") format("woff2"); font-weight: 300 700; font-style: italic; }
+@font-face { font-family: "Manrope"; src: url("fonts/manrope.woff2") format("woff2"); font-weight: 200 800; }
+@page { size: A4; margin: 0; }
+:root {
+  --noir: #0b0b0d; --noir-2: #121215; --noir-3: #19191d;
+  --ivoire: #f7f4ee; --ivoire-2: #efe9df; --encre: #16171b; --texte: #2c2e34; --gris: #5d6068;
+  --or: #d3a148; --or-clair: #ecd08f; --or-texte: #8a6421;
+  --degrade: linear-gradient(100deg, #9c7228 0%, #d3a148 45%, #ecd08f 100%);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Manrope", sans-serif; font-size: 9.6pt; line-height: 1.55; color: var(--texte); font-variant-numeric: lining-nums; }
+.page { width: 210mm; height: 297mm; padding: 16mm 17mm; position: relative; overflow: hidden; page-break-after: always; background: var(--ivoire); }
+.page:last-child { page-break-after: auto; }
+.page--sombre { background: var(--noir); color: #c9cad0; }
+.page--blanc { background: #fff; }
+h1, h2, h3 { font-family: "Cormorant Garamond", serif; font-weight: 500; color: var(--encre); letter-spacing: -0.005em; }
+.page--sombre h1, .page--sombre h2, .page--sombre h3 { color: #fff; }
+h1 { font-size: 40pt; line-height: 1.02; }
+h2 { font-size: 25pt; line-height: 1.08; }
+h3 { font-size: 13.5pt; line-height: 1.2; font-weight: 600; }
+em { font-style: italic; color: var(--or-texte); }
+.page--sombre em { color: var(--or-clair); }
+.eyebrow { display: flex; align-items: center; gap: 3mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--or-texte); margin-bottom: 4mm; }
+.eyebrow::before { content: ""; width: 9mm; height: 1px; background: currentColor; }
+.page--sombre .eyebrow { color: var(--or); }
+.chapo { font-size: 11pt; line-height: 1.6; color: var(--gris); max-width: 150mm; }
+.page--sombre .chapo { color: #c9cad0; }
+strong { color: var(--encre); font-weight: 700; }
+.page--sombre strong { color: #fff; }
+.filet { height: 1px; background: rgba(22, 23, 27, 0.12); margin: 6mm 0; }
+.page--sombre .filet { background: rgba(255, 255, 255, 0.1); }
+.pied { position: absolute; left: 17mm; right: 17mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 6.8pt; letter-spacing: 0.12em; text-transform: uppercase; color: #9a9ca3; }
+.pied .nom { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 10pt; letter-spacing: 0; text-transform: none; background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.page--sombre .pied { color: #75777e; }
+.cadre { border-radius: 3mm; overflow: hidden; box-shadow: 0 6mm 16mm -8mm rgba(0, 0, 0, 0.45); border: 1px solid rgba(211, 161, 72, 0.35); }
+.cadre img { display: block; width: 100%; }
+.legende { margin-top: 2.5mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gris); }
+.legende--or { color: var(--or-texte); }
+
+/* Couverture */
+.couverture { padding: 18mm 17mm; display: flex; flex-direction: column; }
+.couverture::after { content: ""; position: absolute; right: -30mm; bottom: -22mm; width: 150mm; aspect-ratio: 325 / 240; background: url("img/embleme-skl.webp") center / contain no-repeat; opacity: 0.05; }
+.couverture .logo { width: 44mm; }
+.couverture h1 { margin-top: 22mm; font-size: 44pt; max-width: 160mm; }
+.couverture .chapo { margin-top: 6mm; }
+.couverture .cadre { margin-top: 12mm; }
+.couverture .signature { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; padding-top: 8mm; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.couverture .signature small { display: block; font-size: 6.8pt; letter-spacing: 0.2em; text-transform: uppercase; color: #8d8f96; margin-bottom: 1.5mm; }
+.couverture .signature .nom { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 20pt; background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.couverture .signature .date { text-align: right; font-size: 8.5pt; color: #c9cad0; }
+
+/* Avant / après */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 9mm; }
+.chiffres { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 10mm; border-top: 1px solid rgba(22, 23, 27, 0.12); border-bottom: 1px solid rgba(22, 23, 27, 0.12); }
+.chiffres div { padding: 5mm 4mm 5mm 0; }
+.chiffres div + div { padding-left: 4mm; border-left: 1px solid rgba(22, 23, 27, 0.12); }
+.chiffres b { display: block; font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 25pt; line-height: 1; background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.chiffres span { display: block; margin-top: 2mm; font-size: 8pt; line-height: 1.4; color: var(--gris); }
+.constat { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm 8mm; margin-top: 5mm; list-style: none; }
+.constat li { position: relative; padding-left: 6mm; font-size: 8.8pt; line-height: 1.5; }
+.constat li::before { content: ""; position: absolute; left: 0; top: 1.6mm; width: 2.4mm; height: 2.4mm; border-radius: 50%; border: 1px solid var(--or); background: rgba(211, 161, 72, 0.15); }
+.audit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; margin-top: 4mm; }
+.audit h4 { font-family: "Cormorant Garamond", serif; font-size: 13pt; font-weight: 600; color: var(--encre); padding-bottom: 2.2mm; margin-bottom: 3.2mm; border-bottom: 1px solid rgba(22, 23, 27, 0.14); }
+.audit .constat { grid-template-columns: 1fr; gap: 2.8mm; margin-top: 0; }
+.garde { margin-top: 8mm; padding: 4mm 5mm; border-left: 2px solid var(--or); background: rgba(211, 161, 72, 0.08); font-size: 8.6pt; }
+
+/* Refonte */
+.trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 7mm; }
+.bloc { padding: 5mm; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 2.5mm; background: rgba(255, 255, 255, 0.02); }
+.bloc .num { font-family: "Cormorant Garamond", serif; font-size: 20pt; color: var(--or); line-height: 1; }
+.bloc h3 { margin: 2.5mm 0 2mm; }
+.bloc p { font-size: 8.4pt; line-height: 1.55; }
+.pages-site { display: grid; grid-template-columns: 1fr 52mm; gap: 8mm; margin-top: 8mm; align-items: start; }
+.pages-site table { width: 100%; border-collapse: collapse; font-size: 8.3pt; }
+.pages-site td { padding: 2.2mm 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); vertical-align: top; }
+.pages-site td:first-child { width: 33mm; color: #fff; font-weight: 700; padding-right: 3mm; }
+.pages-site .cadre { border-radius: 5mm; }
+.page--sombre h3.petit { color: var(--or); }
+.chemins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; }
+.chemins div { padding-top: 3mm; border-top: 1px solid rgba(211, 161, 72, 0.55); font-size: 8.3pt; line-height: 1.5; }
+.chemins b { display: block; font-family: "Cormorant Garamond", serif; font-size: 17pt; font-weight: 500; line-height: 1; color: var(--or); margin-bottom: 2mm; }
+
+/* Estimateur */
+.estim-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 7mm; }
+.liste-or { list-style: none; display: grid; gap: 2.4mm; }
+.liste-or li { position: relative; padding-left: 5.5mm; font-size: 8.8pt; line-height: 1.5; }
+.liste-or li::before { content: ""; position: absolute; left: 0; top: 1.2mm; width: 3mm; height: 3mm; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8873a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.tableau { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin-top: 3mm; }
+.tableau th { text-align: left; font-size: 6.8pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gris); font-weight: 700; padding: 2mm 0; border-bottom: 1px solid rgba(22, 23, 27, 0.2); }
+.tableau td { padding: 2.4mm 0; border-bottom: 1px solid rgba(22, 23, 27, 0.08); }
+.tableau td:last-child, .tableau th:last-child { text-align: right; white-space: nowrap; }
+.tableau td:last-child { font-weight: 700; color: var(--encre); }
+h3.petit { font-family: "Manrope", sans-serif; font-size: 7pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--or-texte); margin: 6mm 0 3mm; }
+
+/* Investissement */
+.offre { margin-top: 6mm; border: 1px solid rgba(211, 161, 72, 0.55); border-radius: 3mm; overflow: hidden; background: #fff; }
+.offre__tete { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding: 7mm; background: var(--noir); color: #c9cad0; }
+.offre__tete h3 { color: #fff; font-size: 17pt; font-weight: 500; }
+.offre__tete p { margin-top: 1.5mm; font-size: 8.5pt; max-width: 105mm; }
+.offre__prix { text-align: right; white-space: nowrap; }
+.offre__prix b { display: block; font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 32pt; line-height: 1; background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.offre__prix span { font-size: 7.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: #8d8f96; }
+.offre__contenu { padding: 6mm 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 8mm; }
+.options { width: 100%; border-collapse: collapse; margin-top: 4mm; font-size: 8.8pt; }
+.options td { padding: 2.6mm 0; border-bottom: 1px solid rgba(22, 23, 27, 0.1); }
+.options td:last-child { text-align: right; font-weight: 700; color: var(--encre); white-space: nowrap; }
+.etapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 3mm; counter-reset: e; }
+.etapes div { padding-top: 3mm; border-top: 1px solid var(--or); font-size: 8.2pt; line-height: 1.45; }
+.etapes b { display: block; font-family: "Cormorant Garamond", serif; font-size: 15pt; font-weight: 500; color: var(--or-texte); }
+.besoins { list-style: none; counter-reset: b; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 8mm; margin-top: 3mm; }
+.besoins li { counter-increment: b; position: relative; padding-left: 7mm; font-size: 8.6pt; line-height: 1.45; }
+.besoins li::before { content: counter(b, decimal-leading-zero); position: absolute; left: 0; top: -0.3mm; font-family: "Cormorant Garamond", serif; font-size: 11pt; color: var(--or-texte); }
+.suite { position: relative; overflow: hidden; margin-top: 7mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; padding: 7mm; border-radius: 3mm; background: var(--noir); color: #c9cad0; }
+.suite::after { content: ""; position: absolute; right: -12mm; top: -10mm; width: 60mm; aspect-ratio: 325 / 240; background: url("img/embleme-skl.webp") center / contain no-repeat; opacity: 0.06; }
+.suite .eyebrow { color: var(--or); margin-bottom: 2.5mm; }
+.suite__texte { font-family: "Cormorant Garamond", serif; font-size: 15pt; line-height: 1.3; color: #fff; max-width: 105mm; }
+.suite__signature { text-align: right; white-space: nowrap; position: relative; z-index: 1; }
+.suite__signature small { display: block; font-size: 6.6pt; letter-spacing: 0.2em; text-transform: uppercase; color: #8d8f96; margin-bottom: 1mm; }
+.suite__signature .nom { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 17pt; background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mention { margin-top: 5mm; font-size: 7pt; line-height: 1.5; color: #8d8f96; }
+</style>
+</head>
+<body>
+
+<!-- 1. Couverture -->
+<section class="page page--sombre couverture">
+  <img class="logo" src="img/logo-skl-security.webp" alt="SKL Security">
+  <h1>Un site à la hauteur <em>de vos événements.</em></h1>
+  <p class="chapo">Proposition de refonte de skl-security.fr : une maquette complète de neuf pages, un estimateur de dispositif et une image enfin alignée sur vos codes du luxe.</p>
+  <div class="cadre"><img src="img/apres-accueil.jpg" alt="Nouvelle page d’accueil"></div>
+  <div class="signature">
+    <div><small>Conception, design et intégration</small><span class="nom">Levan Olhesashvili</span></div>
+    <div class="date">Proposition pour SKL Security, Lyon<br>Décembre 2026</div>
+  </div>
+</section>
+
+<!-- 2. Avant / après -->
+<section class="page">
+  <p class="eyebrow">Le constat</p>
+  <h2>Votre métier est premium. <em>Votre site, pas encore.</em></h2>
+  <div class="duo">
+    <figure><div class="cadre"><img src="img/avant-accueil.jpg" alt="Site actuel"></div><figcaption class="legende">Aujourd’hui</figcaption></figure>
+    <figure><div class="cadre"><img src="img/apres-accueil.jpg" alt="Nouveau site"></div><figcaption class="legende legende--or">La refonte</figcaption></figure>
+  </div>
+  <div class="chiffres">
+    <div><b>27×</b><span>plus léger : 0,74 Mo au lieu de 20,3 Mo pour la page d’accueil</span></div>
+    <div><b>17</b><span>fichiers chargés au lieu de 66</span></div>
+    <div><b>0</b><span>service tiers : ni Google Fonts, ni Google Traduction</span></div>
+    <div><b>9</b><span>pages dédiées au lieu d’une page unique</span></div>
+  </div>
+  <h3 class="petit">Ce que j’ai relevé le 7 décembre 2026</h3>
+  <div class="audit">
+    <div>
+      <h4>Visibilité sur Google</h4>
+      <ul class="constat">
+        <li>Le titre de la page ne contient pas « Lyon ».</li>
+        <li>Le titre principal de la page est « Contactez-nous ! ».</li>
+        <li>Une seule page : aucune chance de ressortir sur « sécurité mariage » ou « soirée étudiante ».</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Confiance et conformité</h4>
+      <ul class="constat">
+        <li>Le lien « Mentions légales » est cassé.</li>
+        <li>Le numéro d’autorisation CNAPS manque sur la page légale.</li>
+        <li>La politique de confidentialité parle de « pré-inscription à une formation ».</li>
+        <li>Un lien de démonstration du thème est resté en place.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Expérience et conversion</h4>
+      <ul class="constat">
+        <li>Le formulaire ne demande ni l’événement, ni la date, ni la jauge.</li>
+        <li>Un calcul anti-robot « 1 + 7 = » freine l’envoi.</li>
+        <li>20,3 Mo à charger, dont 18,5 Mo de vidéo : sur mobile, le visiteur attend.</li>
+        <li>La version anglaise passe par Google Traduction.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="garde"><strong>La place est à prendre :</strong> dans mes recherches sur « sécurité événementielle Lyon », 4 des 7 sociétés les plus visibles ne sont pas lyonnaises. Votre siège rue Vendôme est un atout local que le site actuel n’exploite pas.</p>
+  <div class="pied"><span>SKL Security · Proposition de refonte</span><span class="nom">Levan Olhesashvili</span><span>2 / 5</span></div>
+</section>
+
+<!-- 3. La refonte -->
+<section class="page page--sombre">
+  <p class="eyebrow">La refonte</p>
+  <h2>Un site qui rassure, <em>qui explique et qui convertit.</em></h2>
+  <div class="trois">
+    <div class="bloc"><span class="num">I</span><h3>Une image</h3><p>Noir profond, ivoire et l’or de votre logo. Une typographie éditoriale, votre vidéo et vos photos de terrain : aucune banque d’images.</p></div>
+    <div class="bloc"><span class="num">II</span><h3>Un discours</h3><p>Chaque texte a été réécrit : vouvoiement, phrases nettes, vocabulaire du service. Aucun chiffre inventé, aucun argument de la peur.</p></div>
+    <div class="bloc"><span class="num">III</span><h3>Une conformité</h3><p>Vocabulaire conforme au cadre CNAPS, autorisation et mention L612-14 sur chaque page, RGPD sans traceur ni bandeau de cookies.</p></div>
+  </div>
+  <div class="pages-site">
+    <table>
+      <tr><td>Accueil</td><td>Vidéo, promesse claire, prestations, événements, mini-estimateur, méthode, engagements, zones, FAQ, contact.</td></tr>
+      <tr><td>Prestations</td><td>Les sept missions en détail, le cadre légal expliqué simplement, une FAQ.</td></tr>
+      <tr><td>Événements</td><td>Un dispositif type par événement, du séminaire au mariage, et une check-list de l’organisateur à imprimer.</td></tr>
+      <tr><td>Estimateur</td><td>Le dispositif et le budget en deux minutes, avec un récapitulatif imprimable.</td></tr>
+      <tr><td>L’agence</td><td>Votre manifeste, vos quatre engagements, votre autorisation.</td></tr>
+      <tr><td>Recrutement</td><td>Un parcours séparé pour les agents, avec carte professionnelle demandée.</td></tr>
+      <tr><td>Contact</td><td>Coordonnées, joignable 24h/24, et une demande de devis qualifiée en quatre étapes.</td></tr>
+      <tr><td>Pages légales</td><td>Mentions légales et politique de confidentialité réécrites pour SKL Security.</td></tr>
+    </table>
+    <figure><div class="cadre"><img src="img/apres-mobile.jpg" alt="Accueil sur mobile"></div><figcaption class="legende" style="color:#8d8f96">Pensé d’abord pour le mobile</figcaption></figure>
+  </div>
+  <h3 class="petit" style="margin-top:9mm">Quatre chemins vers votre téléphone</h3>
+  <div class="chemins">
+    <div><b>01</b><strong>« Estimer mon dispositif »</strong> dans l’en-tête de chaque page.</div>
+    <div><b>02</b><strong>Une barre d’action</strong> en bas de l’écran sur mobile : appeler ou estimer, en un geste.</div>
+    <div><b>03</b><strong>Un mini-estimateur</strong> dès la page d’accueil : trois questions, un premier dispositif.</div>
+    <div><b>04</b><strong>Une demande de devis guidée</strong> : vous, votre événement, vos besoins, votre message.</div>
+  </div>
+  <div class="pied"><span>SKL Security · Proposition de refonte</span><span class="nom">Levan Olhesashvili</span><span>3 / 5</span></div>
+</section>
+
+<!-- 4. L'estimateur -->
+<section class="page page--blanc">
+  <p class="eyebrow">L’estimateur de dispositif</p>
+  <h2>Un commercial disponible <em>24h/24.</em></h2>
+  <p class="chapo" style="margin-top:4mm">En deux minutes, votre futur client décrit son événement et repart avec un dispositif chiffré. Vous recevez une demande déjà qualifiée.</p>
+  <div class="cadre" style="margin-top:7mm"><img src="img/estimateur.jpg" alt="Résultat de l’estimateur"></div>
+  <div class="estim-grille">
+    <div>
+      <h3 class="petit" style="margin-top:0">Ce que voit le client</h3>
+      <ul class="liste-or">
+        <li>Le dispositif recommandé : agents, chefs d’équipe, responsable, files à l’entrée, et pourquoi.</li>
+        <li>Une fourchette de budget HT et TTC, ligne par ligne.</li>
+        <li>Les points réglementaires qui le concernent : palpations, déclaration, poste de secours.</li>
+        <li>Un récapitulatif imprimable, avec votre numéro d’autorisation.</li>
+      </ul>
+      <h3 class="petit">Calculé selon les règles du métier</h3>
+      <ul class="liste-or">
+        <li>Majorations de la convention collective : nuit, dimanche, jours fériés, 1er mai.</li>
+        <li>Vacation minimale de 6 h, relève au-delà de 12 h, urgence.</li>
+        <li>Déplacements et hébergement selon la zone.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="petit" style="margin-top:0">Exemples de résultats</h3>
+      <table class="tableau">
+        <tr><th>Événement</th><th>Estimation</th></tr>
+        <tr><td>Soirée d’entreprise, 150 invités</td><td>≈ 400 € HT</td></tr>
+        <tr><td>Gala avec bar, 500 invités</td><td>≈ 1 420 € HT</td></tr>
+        <tr><td>Concert debout, 1 500 personnes, palpations</td><td>≈ 5 210 € HT</td></tr>
+        <tr><td>Salon de 3 jours à Paris, 2 500 visiteurs</td><td>≈ 18 000 € HT</td></tr>
+      </table>
+      <p class="mention" style="margin-top:3mm">Contrôlé sur des budgets publiés par la profession : le moteur retombe dans leurs fourchettes. Tous les tarifs se règlent dans un seul fichier.</p>
+      <p class="garde" style="margin-top:5mm"><strong>Quelques missions de plus par an</strong> suffisent à rentabiliser la refonte.</p>
+    </div>
+  </div>
+  <div class="pied"><span>SKL Security · Proposition de refonte</span><span class="nom">Levan Olhesashvili</span><span>4 / 5</span></div>
+</section>
+
+<!-- 5. Investissement -->
+<section class="page">
+  <p class="eyebrow">Investissement</p>
+  <h2>Une refonte clé en main, <em>en quatre semaines.</em></h2>
+  <div class="offre">
+    <div class="offre__tete">
+      <div><h3>Refonte complète « Signature »</h3><p>Le site présenté dans la maquette, mis en ligne sur votre nom de domaine, avec des formulaires branchés sur votre messagerie.</p></div>
+      <div class="offre__prix"><b>11 900 €</b><span>HT</span></div>
+    </div>
+    <ul class="offre__contenu liste-or">
+      <li>Direction artistique et design des 9 pages</li>
+      <li>Estimateur de dispositif paramétré avec vos tarifs</li>
+      <li>Rédaction de tous les textes</li>
+      <li>Référencement de base : titres, données structurées, plan du site</li>
+      <li>Formulaires branchés, sans service tiers</li>
+      <li>Mise en ligne et 30 jours d’ajustements</li>
+    </ul>
+  </div>
+  <table class="options">
+    <tr><td>Option · Version anglaise native, traduction professionnelle et balises <i>hreflang</i></td><td>2 400 € HT</td></tr>
+    <tr><td>Option · Référencement local sur 3 mois : fiche Google, annuaires, pages par ville</td><td>1 800 € HT</td></tr>
+    <tr><td>Option · Hébergement, sauvegardes, mises à jour et petites retouches</td><td>89 € HT / mois</td></tr>
+  </table>
+  <h3 class="petit">Calendrier</h3>
+  <div class="etapes">
+    <div><b>Semaine 1</b>Validation des contenus, des tarifs et des intitulés.</div>
+    <div><b>Semaine 2</b>Ajustements, formulaires et paramétrage de l’estimateur.</div>
+    <div><b>Semaine 3</b>Recette sur mobile et ordinateur, référencement.</div>
+    <div><b>Semaine 4</b>Mise en ligne et suivi.</div>
+  </div>
+  <h3 class="petit">Ce dont j’aurai besoin</h3>
+  <ol class="besoins">
+    <li>Votre grille tarifaire, ou la validation des fourchettes de l’estimateur.</li>
+    <li>La validation des intitulés au regard de votre autorisation CNAPS.</li>
+    <li>Les langues proposées par vos agents bilingues.</li>
+    <li>Votre délai de rappel habituel.</li>
+    <li>Vos références et avis clients, s’ils sont autorisés.</li>
+    <li>L’accès à votre nom de domaine et à votre hébergement.</li>
+  </ol>
+  <p class="mention"><strong>Échéancier :</strong> 40 % à la commande, 40 % à la mise en ligne, 20 % à 30 jours. La maquette est une proposition : les tarifs de l’estimateur sont des repères de marché à valider par SKL Security, et aucune donnée saisie dans la maquette n’est transmise.</p>
+  <div class="suite">
+    <div><p class="eyebrow">Prochaine étape</p><p class="suite__texte">Vingt minutes pour parcourir la maquette ensemble et valider les points ci-dessus. Le projet peut démarrer dans la foulée.</p></div>
+    <div class="suite__signature"><small>Conception, design et intégration</small><span class="nom">Levan Olhesashvili</span></div>
+  </div>
+  <div class="pied"><span>SKL Security · Proposition de refonte</span><span class="nom">Levan Olhesashvili</span><span>5 / 5</span></div>
+</section>
+
+</body>
+</html>

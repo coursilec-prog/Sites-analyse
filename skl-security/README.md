@@ -40,6 +40,10 @@ Ajouter `?capture=1` à une adresse masque la fenêtre « maquette » (utile pou
 ```
 skl-security/
 ├── README.md            ← ce fichier
+├── PROPOSITION.md       ← proposition commerciale (texte complet)
+├── proposition-skl-security.pdf ← la même, mise en page : 5 pages A4
+├── proposition/         ← source HTML du PDF
+├── captures/            ← captures d'écran pour présenter la maquette
 ├── GUIDE-DESIGN.md      ← design system : couleurs, typographie, composants, règles de contenu
 ├── gabarit-page.html    ← squelette d'une nouvelle page intérieure
 └── maquette/
@@ -91,6 +95,18 @@ Les repères de calcul viennent de grilles publiques de concurrents et de guides
 - les notes réglementaires utiles : palpations, manifestations de plus de 300 ou 1 500 personnes, poste de secours (réservé aux associations agréées), voie publique, sécurité incendie, vacation minimale, jour férié.
 
 **Tous les tarifs sont réunis dans l'objet `CONFIG`**, en tête de fichier. SKL doit les valider avant la mise en ligne : les valeurs actuelles sont des moyennes de marché, pas la grille de SKL.
+
+## Proposition commerciale
+
+- `PROPOSITION.md` : le texte complet (audit du site actuel, refonte, estimateur, investissement).
+- `proposition-skl-security.pdf` : la version mise en page, 5 pages A4, prête à envoyer.
+- `captures/` : captures de la maquette sur ordinateur et sur mobile.
+- `proposition/` : la source du PDF. Pour la modifier puis régénérer le PDF :
+  1. lancer `python3 -m http.server 8001` dans `skl-security/proposition` ;
+  2. ouvrir http://localhost:8001 dans Chrome ;
+  3. Imprimer, puis « Enregistrer au format PDF », marges « Aucune », « Graphiques d'arrière-plan » coché.
+
+Le prix (11 900 € HT), les options et le calendrier sont des propositions : à ajuster avant l'envoi.
 
 ## Avant la mise en ligne
 

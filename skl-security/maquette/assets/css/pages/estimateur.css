@@ -264,8 +264,13 @@
    6. Questions, libellés, aides
    ========================================================================== */
 .estim-question { margin: 0; padding: 0; border: 0; min-width: 0; }
-.estim-question > legend { float: left; width: 100%; padding: 0; }
-.estim-question > legend + * { clear: both; }
+/* Légende flottante : elle se comporte comme un libellé ordinaire (évite les
+   particularités de rendu des <legend>). Les légendes masquées (.sr-only)
+   gardent leur boîte de 1 px : sans cette exclusion, la largeur 100 % l'emporte
+   et la légende déborde de l'écran sur mobile. */
+.estim-question > legend:not(.sr-only) { float: left; width: 100%; padding: 0; }
+.estim-question > legend:not(.sr-only) + * { clear: both; }
+.estim-page legend.sr-only { width: 1px; max-width: 1px; height: 1px; float: none; }
 .estim-label, .estim-question > legend.estim-label {
   display: block;
   margin: 0 0 0.85rem;
@@ -717,8 +722,8 @@
   animation: estim-monte 0.4s var(--courbe) both;
 }
 .estim-reglage { display: grid; gap: 0.4rem; margin: 0; padding: 0; border: 0; min-width: 0; }
-.estim-reglage > legend { float: left; width: 100%; padding: 0; }
-.estim-reglage > legend + * { clear: both; }
+.estim-reglage > legend:not(.sr-only) { float: left; width: 100%; padding: 0; }
+.estim-reglage > legend:not(.sr-only) + * { clear: both; }
 .estim-reglage__label { display: block; margin-bottom: 0.4rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gris); }
 .estim-reglage--niveau .choix { gap: 0.45rem; }
 
@@ -825,7 +830,7 @@
   color: #9a9ca3;
 }
 .estim-recap__total { font-family: var(--police-titre); font-size: 1.55rem; font-weight: 500; letter-spacing: 0; text-transform: none; line-height: 1; color: #fff; }
-.estim-recap__total small { margin-left: 0.3rem; font-family: var(--police-texte); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; color: #9a9ca3; }
+.estim-recap__total small { margin-left: 0.05rem; font-family: var(--police-texte); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; color: #9a9ca3; }
 .estim-recap__equipe { margin-top: 0.6rem; font-size: 0.8rem; line-height: 1.5; color: #c9cad0; }
 .estim-recap__niveau-ligne { display: flex; align-items: center; gap: 0.85rem; }
 .estim-recap__niveau-libelle { font-size: 0.86rem; font-weight: 700; color: #fff; }
@@ -1000,7 +1005,7 @@
 .estim-badge--haute .icone { color: #17130a; }
 .estim-synthese__phrase { margin-top: 0.9rem; font-family: var(--police-titre); font-style: italic; font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.4rem); line-height: 1.35; color: #fff; }
 .estim-synthese__total { font-family: var(--police-titre); font-size: 1.6rem; font-weight: 500; letter-spacing: 0; text-transform: none; line-height: 1; color: #fff; }
-.estim-synthese__total small { margin-left: 0.35rem; font-family: var(--police-texte); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; color: #a3a5ac; }
+.estim-synthese__total small { margin-left: 0.05rem; font-family: var(--police-texte); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; color: #a3a5ac; }
 .estim-composition { list-style: none; display: grid; gap: 0.55rem; margin-top: 1.15rem; }
 .estim-composition li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 0.92rem; line-height: 1.45; color: #d9dade; }
 .estim-composition li .estim-picto { width: 18px; height: 24px; justify-self: center; }
@@ -1404,8 +1409,11 @@
   .estim-facteurs__liste { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .estim-facteur, .estim-facteur + .estim-facteur { padding: 1.6rem 2.6rem 1.6rem 0; border-left: 0; border-bottom: 1px solid var(--ligne-claire); }
   .estim-facteur::after { top: 1.6rem; right: 0; }
-  .estim-facteur { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.1rem; }
-  .estim-facteur__icone { grid-row: 1 / span 2; width: 46px; height: 46px; }
+  .estim-facteur { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.1rem; align-items: start; }
+  /* Placement explicite : l'icône occupe la première colonne, tous les textes
+     (titre, explication, repère chiffré) la seconde. */
+  .estim-facteur__icone { grid-column: 1; grid-row: 1 / span 3; width: 46px; height: 46px; }
+  .estim-facteur > :not(.estim-facteur__icone) { grid-column: 2; }
   .estim-facteur__titre { margin-top: 0.3rem; }
   /* Tableau empilé : libellé et résumé à gauche, montant à droite */
   .estim-tableau thead { display: none; }
