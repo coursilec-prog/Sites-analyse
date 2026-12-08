@@ -1,16 +1,104 @@
 /*
- * SKL Security, module carte « plan »
+ * SKL Security, module carte « plan » (version 1.0.0)
  *
- * Expose window.SKLPlan et s’initialise tout seul sur chaque élément
- *   <div class="plan" data-plan="zones|adresse|lieu" data-theme="clair|sombre"></div>
- * dès qu’il approche de l’écran (chargement paresseux).
+ * Seule dépendance : MapLibre GL JS 6.21 (assets/vendor/maplibre), chargée à la demande, une seule fois,
+ * avec assets/css/plan.css quand une carte approche de l’écran. Aucun CDN, aucune clé, aucun cookie.
+ * Services : OpenFreeMap (fond vectoriel, données OpenStreetMap) et IGN Géoplateforme (recherche
+ * d’adresses et de lieux, géocodage inverse, itinéraire voiture, photographies aériennes).
+ * Données locales : assets/data/plan-lieux.json (lieux d’événements de la région),
+ * assets/data/plan-isochrones.json (zones de trajet), assets/fonts/plan-montserrat-500 et 600.woff2.
  *
- * Chargé à la demande, une seule fois, quand une carte va s’afficher :
- *   assets/vendor/maplibre/maplibre-gl.mjs (+ worker et feuille de style), assets/css/plan.css
- * Services sans clé ni cookie :
- *   OpenFreeMap (fond vectoriel, données OpenStreetMap),
- *   IGN Géoplateforme (recherche, géocodage inverse, itinéraire, photographies aériennes).
- * Données locales : assets/data/plan-lieux.json (lieux d’événements), assets/data/plan-isochrones.json.
+ * ---------------------------------------------------------------------------------------------
+ * 1. Intégration sans JavaScript : initialisation automatique
+ * ---------------------------------------------------------------------------------------------
+ *   <div class="plan" data-plan="zones" data-theme="sombre" aria-label="Carte de nos zones d’intervention"></div>
+ *   <div class="plan" data-plan="adresse" data-theme="clair" aria-label="Plan d’accès à l’agence"></div>
+ *   <div class="plan" data-plan="lieu" data-theme="clair"></div>
+ *
+ *   Le script (defer) prépare chaque [data-plan], y compris ceux ajoutés plus tard au document, et ne
+ *   charge la carte qu’à 400 px de l’écran. Le contenu HTML placé dans l’élément reste affiché jusqu’au
+ *   démarrage du module (la page peut donc y mettre son propre repli) ; detruire() le rétablit. Si la carte ne peut pas s’afficher
+ *   (WebGL absent, fond ou services injoignables), le module dessine son propre repli : adresse et
+ *   repère (adresse), zones en dessin statique (zones), recherche seule qui appelle toujours onLieu (lieu).
+ *
+ *   Attributs facultatifs, « true » ou « false » sauf mention :
+ *     data-theme="clair|sombre"   data-recherche   data-itineraire   data-satellite   data-relief3d
+ *     data-geolocalisation   data-plein-ecran   data-fiche   data-legende   data-saisie-libre
+ *     data-libelle="texte"   data-placeholder="texte"
+ *   Hauteur : l’élément garde la hauteur que lui donne la page (par exemple position absolue et inset 0) ;
+ *   sinon la carte mesure var(--plan-hauteur, 30rem). Les classes plan--chargement, plan--prete et
+ *   plan--secours suivent l’état ; les classes utiles commencent toutes par plan (jamais carte).
+ *
+ * ---------------------------------------------------------------------------------------------
+ * 2. Intégration en JavaScript
+ * ---------------------------------------------------------------------------------------------
+ *   SKLPlan.creer(conteneur, options) : conteneur est un élément ou un sélecteur. Renvoie une promesse
+ *   résolue avec l’instance, y compris en repli (instance.carteDisponible vaut alors false). Appelé sur un
+ *   élément déjà préparé par l’initialisation automatique, il le reprend avec ces options.
+ *   Les options l’emportent sur les attributs data, qui l’emportent sur les défauts du mode :
+ *
+ *     option           valeurs                                  défaut
+ *     mode             'lieu' | 'zones' | 'adresse'            data-plan, sinon 'lieu'
+ *     theme            'clair' | 'sombre'                      'sombre' en zones, sinon 'clair'
+ *     recherche        champ de recherche (lieu)               true en lieu
+ *     itineraire       trajet routier depuis la base           true en lieu
+ *     satellite        bouton vue satellite                    true en lieu et adresse
+ *     relief3d         bouton 3D, bâtiments en volume          true en lieu et adresse
+ *     geolocalisation  bouton Ma position                      true en lieu
+ *     pleinEcran       bouton plein écran                      true
+ *     fiche            fiche du lieu (lieu), panneau (adresse)  true ; false si la page affiche le lieu elle même
+ *     legende          légende des zones (zones)               true
+ *     saisieLibre      proposer de garder un texte introuvable true
+ *     libelle          nom accessible du champ                 'Lieu de l’événement'
+ *     placeholder      texte indicatif du champ                'Adresse, ville ou nom du lieu'
+ *     valeurInitiale   objet lieu affiché au démarrage, sans appel à onLieu
+ *     onLieu(lieu)     à chaque lieu retenu ; null quand le lieu est retiré
+ *     onEtat(etat)     'chargement' | 'prete' | 'secours'
+ *
+ *   L’élément émet aussi, en bouillonnant, « plan:lieu » (event.detail.lieu) et « plan:etat »
+ *   (event.detail.etat).
+ *
+ *   Exemple, estimateur :
+ *     SKLPlan.creer(document.querySelector('[data-plan-conteneur]'), {
+ *       mode: 'lieu', theme: 'clair', valeurInitiale: lieuDejaChoisi,
+ *       onLieu: function (lieu) { ... }, onEtat: function (etat) { ... }
+ *     }).then(function (instance) { ... });
+ *
+ * ---------------------------------------------------------------------------------------------
+ * 3. Instance
+ * ---------------------------------------------------------------------------------------------
+ *   element, mode, etat, carteDisponible, carte (objet MapLibre, ou null en repli), lieu (lieu courant)
+ *   definirLieu(lieu, { notifier })   affiche un lieu connu ; onLieu seulement avec notifier: true
+ *   effacer({ notifier })             retire le lieu ; onLieu(null) si un lieu était affiché
+ *   centrer()                         revient au cadrage de départ
+ *   redimensionner()                  après un changement de taille du conteneur (onglet, étape masquée)
+ *   detruire()                        libère la carte, les requêtes et les écouteurs, restaure le HTML d’origine
+ *
+ * ---------------------------------------------------------------------------------------------
+ * 4. Objet lieu, transmis à onLieu
+ * ---------------------------------------------------------------------------------------------
+ *   { libelle: 'Halle Tony Garnier',
+ *     adresse: '20 Place des Docteurs Charles et Christophe Mérieux, 69007 Lyon',
+ *     ville: 'Lyon', codePostal: '69007', codeInsee: '69387', departement: '69',
+ *     coord: [4.825013, 45.729885],               longitude, latitude ; null pour une saisie libre
+ *     type: 'lieu',                               'lieu' (lieu nommé) ou 'adresse' (adresse, commune, point)
+ *     categorie: 'salle de spectacle', exterieurProbable: false,
+ *     distanceKm: 5.1, dureeMin: 15,             par la route depuis la base ; null si indisponible
+ *     zone: 'lyon', libelleZone: 'Lyon et Métropole',
+ *     precision: 'lieu',                          'lieu' | 'numero' | 'rue' | 'lieu dit' | 'commune' | 'point' | 'saisie'
+ *     source: 'repertoire' }                      'repertoire' | 'ign' | 'carte' | 'deplacement' | 'geolocalisation' | 'saisie'
+ *
+ * ---------------------------------------------------------------------------------------------
+ * 5. Fonctions globales
+ * ---------------------------------------------------------------------------------------------
+ *   SKLPlan.charger()                             précharge MapLibre et les feuilles de style (promesse)
+ *   SKLPlan.zoneDepuis({ codeInsee, codePostal })  'lyon' | 'rhone' | 'aura' | 'france'
+ *       lyon : communes de la Métropole de Lyon (INSEE, arrondissements 69381 à 69389 compris),
+ *       rhone : reste du département 69, aura : 01 03 07 15 26 38 42 43 63 69 73 74, france : ailleurs
+ *   SKLPlan.initialiser(racine)                   prépare les [data-plan] d’un fragment
+ *   SKLPlan.instance(element ou sélecteur)        instance existante, ou null
+ *   SKLPlan.rechercher(texte)                     suggestions de lieux et d’adresses (promesse), sans carte
+ *   SKLPlan.BASE, SKLPlan.ZONES                   base de Lyon (nom, adresse, coord) et libellés des zones
  */
 (function () {
   'use strict';
@@ -598,6 +686,14 @@
     return false;
   }
 
+  /* Deux suggestions qui s’afficheraient à l’identique (mairies annexes d’une même ville) n’en font qu’une */
+  function cleAffichage(s) {
+    var titre = s.precision === 'commune' ? (s.villeOfficielle || s.nom) : s.nom;
+    var type = s.type === 'lieu' ? (s.categorie || 'lieu') : s.precision;
+    var ville = s.precision === 'commune' ? s.codePostal : [s.codePostal, villeCourte(s.villeOfficielle)].join(' ');
+    return normaliser([titre, type, ville].join(' | '));
+  }
+
   var cacheRecherche = new Map();
   function rechercher(texte, signal) {
     var cle = normaliser(texte);
@@ -650,6 +746,13 @@
         return !(netPrincipal && !q.transport && NATURES_SECONDAIRES.indexOf(s.nature) >= 0);
       });
       if (!pertinents.length) pertinents = retenus.slice(0, 3);
+      var affiches = {};
+      pertinents = pertinents.filter(function (s) {
+        var k = cleAffichage(s);
+        if (affiches[k]) return false;
+        affiches[k] = true;
+        return true;
+      });
       var lieux = pertinents.filter(function (s) { return s.type === 'lieu'; }).slice(0, 5);
       var adresses = pertinents.filter(function (s) { return s.type === 'adresse'; }).slice(0, 5);
       var groupes = [
@@ -844,8 +947,9 @@
         ['concat', ['slice', ['var', v], 0, ['var', i]], par,
           remplacer(['slice', ['var', v], ['+', ['var', i], cherche.length]], cherche, par, fois - 1)]]]];
   }
-  var NOM = remplacer(remplacer(remplacer(['coalesce', ['get', 'name:fr'], ['get', 'name'], ''],
-    '-', ' ', 5), '.', '', 2), "'", '\u2019', 2);
+  var NOM_BRUT = ['coalesce', ['get', 'name:fr'], ['get', 'name'], ''];
+  var NOM = remplacer(remplacer(remplacer(remplacer(remplacer(remplacer(NOM_BRUT,
+    ' \u2013 ', ' ', 2), '\u2013', ' ', 1), ' \u2014 ', ' ', 1), '-', ' ', 5), '.', '', 2), "'", '\u2019', 2);
   var POLICE = ['Noto Sans Regular'];
   var POLICE_GRASSE = ['Noto Sans Bold'];
   var LIGNES = ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false];
@@ -1079,8 +1183,101 @@
     ];
   }
 
+  /* Villes de repère du mode zones aux petites échelles, à la place des noms du fond (qui montraient
+     des villes lointaines coupées par les bords). Noms écrits selon les règles de rédaction. « cote » dit
+     où le texte peut se poser, toujours vers l’intérieur de la carte ; le rang fixe l’échelle d’apparition */
+  var VILLES_ZONES = [
+    ['Lyon', 4.832011, 45.757814, 0, 'base'],
+    ['Saint Étienne', 4.387, 45.4397, 1, 'ouest'],
+    ['Grenoble', 5.7243, 45.1828, 1, 'sud'],
+    ['Genève', 6.1432, 46.2044, 1, 'ouest'],
+    ['Clermont Ferrand', 3.1071, 45.7867, 1, 'est seul'],
+    ['Annecy', 6.1253, 45.9016, 2, 'ouest'],
+    ['Chambéry', 5.9093, 45.5832, 2, 'ouest'],
+    ['Valence', 4.9218, 44.9226, 2, 'est'],
+    ['Mâcon', 4.811, 46.3259, 2, 'ouest'],
+    ['Bourg en Bresse', 5.2411, 46.2049, 3, 'est'],
+    ['Villefranche', 4.7244, 45.9851, 3, 'est'],
+    ['Vienne', 4.8837, 45.5265, 3, 'ouest'],
+    ['Bourgoin', 5.2674, 45.5989, 3, 'est'],
+    ['Roanne', 4.072, 46.0434, 3, 'ouest']
+  ];
+  var IMAGE_VILLE = 'plan-point-ville';
+  function villesZones() {
+    return {
+      type: 'FeatureCollection',
+      features: VILLES_ZONES.map(function (v) {
+        return { type: 'Feature', properties: { nom: v[0], rang: v[3], cote: v[4] },
+          geometry: { type: 'Point', coordinates: [v[1], v[2]] } };
+      })
+    };
+  }
+  function couchesVillesZones(P) {
+    var E = ['left', [0.8, 0]], O = ['right', [-0.8, 0]], S = ['top', [0, 0.6]], N = ['bottom', [0, -0.6]];
+    var ancres = ['match', ['get', 'cote'],
+      'est', ['literal', E.concat(S, N)],
+      'ouest', ['literal', O.concat(S, N)],
+      'sud', ['literal', S.concat(O, N)],
+      'est seul', ['literal', E],
+      ['literal', ['top', [0, 0.5], 'right', [-2.3, -3.1], 'left', [2.3, -3.1]]]];
+    var texteSat = { 'plan:satellite': { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)' } };
+    var couche = function (id, filtre, minzoom, base) {
+      var l = {
+        id: id, type: 'symbol', source: 'plan-villes', maxzoom: 8, filter: filtre,
+        layout: {
+          'text-field': ['get', 'nom'], 'text-font': POLICE_GRASSE, 'text-size': base ? 12.5 : 11.5,
+          'text-letter-spacing': base ? 0.14 : 0.02, 'text-variable-anchor-offset': ancres, 'text-justify': 'auto',
+          'text-padding': 3, 'text-max-width': 14
+        },
+        paint: { 'text-color': base ? P.texteVille : P.texteLieu, 'text-halo-color': P.halo, 'text-halo-width': base ? 1.5 : 1.4 },
+        metadata: texteSat
+      };
+      if (minzoom) l.minzoom = minzoom;
+      if (base) l.layout['text-transform'] = 'uppercase';
+      else { l.layout['icon-image'] = IMAGE_VILLE; l.layout['icon-padding'] = 1; }
+      return l;
+    };
+    /* La dernière couche passe en premier au placement : Lyon, puis les grandes villes */
+    return [
+      couche('plan-villes-3', ['==', ['get', 'rang'], 3], 5.85),
+      couche('plan-villes-2', ['==', ['get', 'rang'], 2], 5.45),
+      couche('plan-villes-1', ['==', ['get', 'rang'], 1], 0),
+      couche('plan-villes-lyon', ['==', ['get', 'rang'], 0], 0, true)
+    ];
+  }
+  /* Petit carré plein avec liseré, dessiné octet par octet (aucune lecture de canevas) */
+  function imageCarre(remplissage, contour, ratio) {
+    var cote = 7 * ratio, bord = ratio, data = new Uint8Array(cote * cote * 4);
+    var rvb = function (hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    var f = rvb(remplissage), k = rvb(contour);
+    for (var y = 0; y < cote; y++) {
+      for (var x = 0; x < cote; x++) {
+        var dedans = x >= bord && y >= bord && x < cote - bord && y < cote - bord;
+        var c = dedans ? f : k, i = (y * cote + x) * 4;
+        data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = 255;
+      }
+    }
+    return { width: cote, height: cote, data: data };
+  }
+
   function construireStyle(theme, mode) {
     var P = palette(theme);
+    var sources = {
+      omt: { type: 'vector', url: SERVICES.tuiles, attribution: ATTRIBUTION.osm },
+      ign: { type: 'raster', tiles: [SERVICES.ortho], tileSize: 256, maxzoom: 19, attribution: ATTRIBUTION.ign }
+    };
+    var calques = couches(P);
+    if (mode === 'zones') {
+      /* Vue d’ensemble : les noms du fond n’apparaissent qu’en zoomant, les villes de repère les remplacent avant */
+      calques = calques.filter(function (l) { return l.id !== 'plan-libelle-pays'; }).map(function (l) {
+        if (l.id !== 'plan-libelle-ville' && l.id !== 'plan-libelle-metropole') return l;
+        var copie = {};
+        Object.keys(l).forEach(function (k) { copie[k] = l[k]; });
+        copie.minzoom = 8;
+        return copie;
+      }).concat(couchesVillesZones(P));
+      sources['plan-villes'] = { type: 'geojson', data: villesZones() };
+    }
     var plages = ['U+0020-007E', 'U+00A0-00FF', 'U+0131', 'U+0152-0153', 'U+02BC', 'U+02C6', 'U+02DA', 'U+02DC',
       'U+2013-2014', 'U+2018-201A', 'U+201C-201E', 'U+2022', 'U+2026', 'U+2039-203A', 'U+20AC', 'U+2122', 'U+2212'];
     return {
@@ -1091,12 +1288,9 @@
         'Noto Sans Regular': [{ url: FICHIERS.police, 'unicode-range': plages }],
         'Noto Sans Bold': [{ url: FICHIERS.policeGrasse, 'unicode-range': plages }]
       },
-      sources: {
-        omt: { type: 'vector', url: SERVICES.tuiles, attribution: ATTRIBUTION.osm },
-        ign: { type: 'raster', tiles: [SERVICES.ortho], tileSize: 256, maxzoom: 19, attribution: ATTRIBUTION.ign }
-      },
+      sources: sources,
       light: { anchor: 'viewport', color: '#ffffff', intensity: theme === 'sombre' ? 0.2 : 0.28, position: [1.15, 210, 30] },
-      layers: couches(P)
+      layers: calques
     };
   }
 
@@ -1943,6 +2137,15 @@
       return Promise.reject(erreur('webgl'));
     }
     this.carte = carte;
+    /* Les petits carrés des villes de repère sont fournis à la demande de la carte */
+    var couleurs = palette(o.theme);
+    var fournirImage = function (id) {
+      if (id === IMAGE_VILLE && !carte.hasImage(IMAGE_VILLE)) {
+        carte.addImage(IMAGE_VILLE, imageCarre(couleurs.texteLieu, couleurs.halo, 2), { pixelRatio: 2 });
+      }
+    };
+    if (typeof carte.setMissingStyleImageResolver === 'function') carte.setMissingStyleImageResolver(fournirImage);
+    else carte.on('styleimagemissing', function (ev) { fournirImage(ev.id); });
     var attribution = [ATTRIBUTION.maplibre];
     if (this.mode !== 'adresse') attribution.unshift(ATTRIBUTION.ign);
     carte.addControl(new ml.AttributionControl({ customAttribution: attribution }), 'bottom-right');
@@ -2060,6 +2263,39 @@
     el.setAttribute('aria-label', 'SKL Security, 254 rue Vendôme, 69003 Lyon');
     el.title = 'SKL Security, 254 rue Vendôme, 69003 Lyon';
     this._repereBase = new this.ml.Marker({ element: el, anchor: 'bottom' }).setLngLat(BASE.coord.slice()).addTo(this.carte);
+    this._reserverRepereBase(el);
+  };
+
+  /* Le repère de la base est un élément HTML posé sur la carte : un symbole invisible de même emprise
+     écarte les noms de rues et de villes qui passeraient dessous */
+  Plan.prototype._reserverRepereBase = function (el) {
+    var carte = this.carte;
+    if (!carte || carte.getLayer('plan-base-emprise')) return;
+    var r = el.getBoundingClientRect();
+    var gauche = -22, droite = 22, haut = 62;
+    if (r.width && r.height) {
+      var ax = r.left + r.width / 2, ay = r.bottom;
+      var parties = [el.querySelector('.plan-repere__badge'), el._nom];
+      gauche = 0; droite = 0; haut = 0;
+      parties.forEach(function (p) {
+        if (!p || !p.offsetWidth) return;
+        var b = p.getBoundingClientRect();
+        gauche = Math.min(gauche, b.left - ax);
+        droite = Math.max(droite, b.right - ax);
+        haut = Math.max(haut, ay - b.top);
+      });
+    }
+    var l = Math.ceil(droite - gauche) + 6, hauteur = Math.ceil(haut) + 3;
+    carte.addImage('plan-base-emprise', { width: l, height: hauteur, data: new Uint8Array(l * hauteur * 4) });
+    carte.addSource('plan-base', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: BASE.coord.slice() } } });
+    carte.addLayer({
+      id: 'plan-base-emprise', type: 'symbol', source: 'plan-base',
+      layout: {
+        'icon-image': 'plan-base-emprise', 'icon-anchor': 'bottom-left', 'icon-offset': [Math.floor(gauche) - 3, 0],
+        'icon-allow-overlap': true, 'icon-ignore-placement': false
+      },
+      paint: { 'icon-opacity': 0 }
+    });
   };
 
   Plan.prototype._poserRepere = function (coord, libelle) {
@@ -2292,7 +2528,13 @@
     this.el.classList.toggle('plan--relief', actif);
     if (deplacer) {
       var duree = sansAnimation() ? 0 : 700;
-      if (actif) carte.easeTo({ pitch: 55, bearing: carte.getBearing() || -18, zoom: Math.max(carte.getZoom(), 15.5), duration: duree });
+      if (actif) {
+        /* La vue en relief se pose sur le lieu choisi, ou sur l’agence en mode adresse */
+        var cible = this.mode === 'adresse' ? BASE.coord : (this.lieu && this.lieu.coord);
+        var vue = { pitch: 55, bearing: carte.getBearing() || -18, zoom: Math.max(carte.getZoom(), 15.5), duration: duree };
+        if (cible) vue.center = cible.slice();
+        carte.easeTo(vue);
+      }
       else carte.easeTo({ pitch: 0, bearing: 0, duration: duree });
     }
   };
@@ -2453,7 +2695,7 @@
           'line-opacity': ['match', ['get', 'minutes'], 30, 1, 60, 0.85, 0.7]
         }
       }, PREMIER_LIBELLE);
-      /* Libellés posés au sud de la base, juste à l’intérieur de chaque zone, en colonne le long de la vallée du Rhône */
+      /* Libellés posés sur le contour de chaque zone, au sud de la base, comme des cotes de courbes de niveau */
       carte.addSource('plan-isochrones-libelles', { type: 'geojson', data: pointsLibellesZones(fc) });
       var libelle = ['upcase', ['get', 'libelle']];
       carte.addLayer({
@@ -2461,10 +2703,10 @@
         layout: {
           'text-field': ['step', ['zoom'], ['case', ['==', ['get', 'minutes'], 30], '', libelle], 7.4, libelle],
           'text-font': POLICE_GRASSE, 'text-size': 10.5, 'text-letter-spacing': 0.16,
-          'text-anchor': 'bottom', 'text-offset': [0, -0.35], 'text-padding': 2
+          'text-anchor': 'center', 'text-padding': 1
         },
-        paint: { 'text-color': sombre ? '#d3a148' : '#8a6421', 'text-halo-color': sombre ? '#000000' : '#ffffff', 'text-halo-width': 1.6 }
-      });
+        paint: { 'text-color': sombre ? '#d3a148' : '#8a6421', 'text-halo-color': sombre ? '#000000' : '#ffffff', 'text-halo-width': 2.4 }
+      }, carte.getLayer('plan-base-emprise') ? 'plan-base-emprise' : undefined);
       self._isochrones = fc;
       self._ajusterMarges();
       self._cadrerZones(fc, 0);
@@ -2496,7 +2738,15 @@
   Plan.prototype._cadrerZones = function (fc, duree) {
     if (!this.carte || !fc || !fc.bbox) return;
     this._bougee = false;
-    this.carte.fitBounds([[fc.bbox[0], fc.bbox[1]], [fc.bbox[2], fc.bbox[3]]], { padding: 20, duration: duree || 0, essential: true });
+    this.carte.fitBounds([[fc.bbox[0], fc.bbox[1]], [fc.bbox[2], fc.bbox[3]]], { padding: this._margesZones(), duration: duree || 0, essential: true });
+  };
+
+  /* Les libellés du bas des zones ne doivent pas passer sous la ligne des sources quand elle est dépliée */
+  Plan.prototype._margesZones = function () {
+    var a = this.carte && this.carte.getContainer().querySelector('.maplibregl-ctrl-attrib');
+    var replie = a && a.classList.contains('maplibregl-compact') && !a.classList.contains('maplibregl-compact-show');
+    var hauteur = replie ? 0 : ((a && a.offsetHeight) || (this.dom.scene.clientWidth < 640 ? 36 : 22));
+    return { top: 20, right: 20, bottom: 24 + Math.min(hauteur, 48), left: 20 };
   };
 
   /* ---------- 9.11 API publique de l’instance ---------- */
@@ -2508,7 +2758,7 @@
     var duree = sansAnimation() ? 0 : 700;
     if (this.mode === 'zones') {
       if (this._isochrones) this._cadrerZones(this._isochrones, duree);
-      else carte.fitBounds([[2.93, 44.38], [6.44, 47.19]], { padding: 20, duration: duree });
+      else carte.fitBounds([[2.93, 44.38], [6.44, 47.19]], { padding: this._margesZones(), duration: duree });
       return;
     }
     if (this.mode === 'adresse') {

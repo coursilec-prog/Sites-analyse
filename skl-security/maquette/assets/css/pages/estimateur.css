@@ -2,52 +2,40 @@
    SKL Security, estimateur de devis (estimateur.html)
    Maquette de refonte, conception Levan Olhesashvili
 
-   Les valeurs de la marque SKL sont posées ici, sur .estim-page : la page
-   ne dépend de style.css que pour l'en-tête, le pied et la police Montserrat
-   (déclarée dans style.css). Angles droits, or #d3a148 en aplat, filets de 1 px.
+   Chargée après style.css, dont elle reprend les jetons V2 et les blocs
+   communs (en-tête, menu mobile, pied, barre mobile). Classes préfixées estim.
+   Angles droits, or en aplat, filets de 1 px, aucun dégradé décoratif.
    La carte (classes plan) est stylée par plan.css, chargée par plan.js.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Jetons de la page
+   1. Jetons
+   Les couleurs, la police et la transition viennent des jetons V2 de style.css
+   (--or, --or-texte, --noir, --blanc, --gris-clair, --ardoise, --gris-sur-noir,
+   --ligne-*, --bord-champ*, --rouge*, --police, --transition), décrits dans
+   GUIDE-DESIGN.md. Seule la hauteur réelle de l'en-tête collant est propre à
+   la page : estimateur.js la mesure et la reporte ici.
    -------------------------------------------------------------------------- */
 .estim-page {
-  --estim-or: #d3a148;
-  --estim-or-texte: #8a6421;      /* or lisible sur fond clair (AA) */
-  --estim-or-survol: #e2b867;
-  --estim-noir: #000;
-  --estim-anthracite: #222;
-  --estim-blanc: #fff;
-  --estim-clair: #f9f9f9;
-  --estim-ardoise: #30353b;
-  --estim-gris: #a5a5a5;
-  --estim-doux: #5c6168;          /* texte secondaire sur clair */
-  --estim-bord: #8a8f96;          /* contour des champs sur clair (3:1) */
-  --estim-filet: #e2e2e2;         /* filets neutres sur clair */
-  --estim-filet-sombre: #2d2d2d;  /* filets neutres sur noir */
-  --estim-texte-sombre: #c8c8c8;  /* texte secondaire sur noir */
-  --estim-erreur: #a3241f;
-  --estim-police: "Montserrat", sans-serif;
-  --estim-entete: 84px;           /* hauteur de l'en-tête collant, mesurée par estimateur.js */
-  --estim-transition: 150ms ease;
+  --estim-entete: var(--hauteur-entete, 80px);
 }
 
 .estim,
 .estim-voile,
 .estim-toast,
 .estim-impression {
-  font-family: var(--estim-police);
+  font-family: var(--police);
   font-size: 16px;
   font-weight: 400;
   line-height: 1.65;
-  color: var(--estim-ardoise);
+  color: var(--ardoise);
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
 }
 .estim :where(p, h1, h2, h3, h4, ul, ol, dl, dd, figure, fieldset, legend) { margin: 0; padding: 0; }
 .estim :where(ul, ol) { list-style: none; }
 .estim :where(fieldset) { border: 0; min-width: 0; }
-.estim :where(button, input, select, textarea) { font-family: var(--estim-police); }
+.estim :where(button, input, select, textarea) { font-family: var(--police); }
 .estim :where(a) { color: inherit; }
 .estim [hidden] { display: none !important; }
 
@@ -63,11 +51,11 @@
 }
 
 /* Focus visible : noir sur fond clair, or sur fond noir */
-.estim :focus-visible { outline: 2px solid var(--estim-noir); outline-offset: 3px; }
+.estim :focus-visible { outline: 2px solid var(--noir); outline-offset: 3px; }
 .estim-intro :focus-visible,
 .estim-recap :focus-visible,
 .estim-verdict :focus-visible,
-.estim-conversion :focus-visible { outline-color: var(--estim-or); }
+.estim-conversion :focus-visible { outline-color: var(--or); }
 .estim [tabindex="-1"]:focus { outline: none; }
 
 .estim-conteneur { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 20px; }
@@ -83,7 +71,7 @@
 .estim-resultat__titre,
 .estim-bloc-res__titre,
 .estim-conversion__titre {
-  font-family: var(--estim-police);
+  font-family: var(--police);
   font-style: normal;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -95,10 +83,10 @@
   display: block;
   font-size: 12px; font-weight: 600; line-height: 1.4;
   letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--estim-ardoise);
+  color: var(--ardoise);
 }
-.estim-facultatif { font-weight: 500; letter-spacing: 0.06em; text-transform: none; color: var(--estim-doux); }
-.estim-aide { font-size: 14px; line-height: 1.55; color: var(--estim-doux); }
+.estim-facultatif { font-weight: 500; letter-spacing: 0.06em; text-transform: none; color: var(--ardoise); }
+.estim-aide { font-size: 14px; line-height: 1.55; color: var(--ardoise); }
 
 /* --------------------------------------------------------------------------
    2. Boutons et liens d'action
@@ -107,30 +95,30 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   min-height: 52px; padding: 0 28px;
   border: 1px solid transparent; border-radius: 0;
-  font-family: var(--estim-police); font-size: 13px; font-weight: 600; line-height: 1.2;
+  font-family: var(--police); font-size: 13px; font-weight: 600; line-height: 1.2;
   letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; text-align: center;
   cursor: pointer; background: none;
-  transition: background-color var(--estim-transition), color var(--estim-transition), border-color var(--estim-transition);
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
 }
 .estim-btn .estim-icone { width: 18px; height: 18px; }
-.estim-btn--or { background: var(--estim-or); border-color: var(--estim-or); color: var(--estim-noir); }
-.estim-btn--or:hover { background: var(--estim-noir); border-color: var(--estim-noir); color: var(--estim-or); }
-.estim-btn--contour { border-color: var(--estim-noir); color: var(--estim-noir); }
-.estim-btn--contour:hover { background: var(--estim-noir); color: var(--estim-blanc); }
-.estim-btn--contour-or { border-color: var(--estim-or); color: var(--estim-blanc); }
-.estim-btn--contour-or:hover { background: var(--estim-or); color: var(--estim-noir); }
+.estim-btn--or { background: var(--or); border-color: var(--or); color: var(--noir); }
+.estim-btn--or:hover { background: var(--noir); border-color: var(--noir); color: var(--or); }
+.estim-btn--contour { border-color: var(--noir); color: var(--noir); }
+.estim-btn--contour:hover { background: var(--noir); color: var(--blanc); }
+.estim-btn--contour-or { border-color: var(--or); color: var(--blanc); }
+.estim-btn--contour-or:hover { background: var(--or); color: var(--noir); }
 .estim-btn--plein { width: 100%; }
 /* Sur fond noir, le bouton or s'inverse en contour au survol */
 .estim-verdict .estim-btn--or:hover,
 .estim-conversion .estim-btn--or:hover,
-.estim-recap .estim-btn--or:hover { background: transparent; border-color: var(--estim-or); color: var(--estim-or); }
+.estim-recap .estim-btn--or:hover { background: transparent; border-color: var(--or); color: var(--or); }
 
 .estim-lien {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0;
   background: none; border: 0; cursor: pointer;
-  font-family: var(--estim-police); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--estim-noir); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
-  text-decoration-color: var(--estim-or);
+  font-family: var(--police); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--noir); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  text-decoration-color: var(--or);
 }
 .estim-lien:hover { text-decoration-color: currentColor; }
 
@@ -138,29 +126,30 @@
    3. En-tête de page (fond noir)
    -------------------------------------------------------------------------- */
 .estim-intro {
-  background: var(--estim-noir); color: var(--estim-blanc);
+  background: var(--noir); color: var(--blanc);
   padding: calc(var(--estim-entete) + 28px) 0 40px;
-  border-bottom: 1px solid var(--estim-or);
+  border-bottom: 1px solid var(--or);
 }
 .estim-intro__grille { display: grid; gap: 28px; align-items: end; }
-.estim-ariane ol { display: flex; flex-wrap: wrap; gap: 6px 0; margin-bottom: 18px; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--estim-gris); }
-.estim-ariane li + li::before { content: "/"; margin: 0 10px; color: var(--estim-or); }
+.estim-ariane ol { display: flex; flex-wrap: wrap; gap: 6px 0; margin-bottom: 18px; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gris-sur-noir); }
+.estim-ariane li + li::before { content: "/"; margin: 0 10px; color: var(--or); }
 .estim-ariane a { text-decoration: none; }
-.estim-ariane a:hover { color: var(--estim-blanc); }
-.estim-ariane [aria-current] { color: var(--estim-blanc); }
-.estim-h1 { font-size: clamp(30px, 6.4vw, 54px); color: var(--estim-blanc); }
-.estim-h1 .estim-gras { color: var(--estim-or); display: block; }
-.estim-intro__chapo { max-width: 34em; margin-top: 16px; font-size: 16px; color: var(--estim-texte-sombre); }
+.estim-ariane a:hover { color: var(--blanc); }
+.estim-ariane [aria-current] { color: var(--blanc); }
+.estim-h1 { font-size: clamp(30px, 6.4vw, 54px); color: var(--blanc); }
+.estim-h1 .estim-gras { color: var(--or); display: block; }
+.estim-intro__chapo { max-width: 34em; margin-top: 16px; font-size: 16px; color: var(--gris-sur-noir); }
 .estim-intro__tel {
   display: grid; justify-items: start; gap: 2px; padding: 16px 22px;
-  border: 1px solid var(--estim-or); text-decoration: none; color: var(--estim-blanc);
-  transition: background-color var(--estim-transition);
+  border: 1px solid var(--or); text-decoration: none; color: var(--blanc);
+  transition: background-color var(--transition);
   justify-self: start;
 }
-.estim-intro__tel:hover { background: rgba(211, 161, 72, 0.12); }
-.estim-intro__tel-label { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--estim-gris); }
-.estim-intro__tel-numero { font-size: 26px; font-weight: 600; letter-spacing: 0.04em; color: var(--estim-or); line-height: 1.25; white-space: nowrap; }
-.estim-intro__tel-aide { font-size: 13px; color: var(--estim-texte-sombre); }
+.estim-intro__tel:hover { background: var(--or); }
+.estim-intro__tel:hover > * { color: var(--noir); }
+.estim-intro__tel-label { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gris-sur-noir); }
+.estim-intro__tel-numero { font-size: 26px; font-weight: 600; letter-spacing: 0.04em; color: var(--or); line-height: 1.25; white-space: nowrap; }
+.estim-intro__tel-aide { font-size: 13px; color: var(--gris-sur-noir); }
 @media (min-width: 900px) {
   .estim-intro { padding: calc(var(--estim-entete) + 40px) 0 48px; }
   .estim-intro__grille { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; }
@@ -170,7 +159,7 @@
 /* --------------------------------------------------------------------------
    4. Mise en page de l'estimateur
    -------------------------------------------------------------------------- */
-.estim-outil { background: var(--estim-blanc); padding: 28px 0 72px; }
+.estim-outil { background: var(--blanc); padding: 28px 0 72px; }
 .estim-config { display: grid; gap: 40px; }
 .estim-principal { min-width: 0; }
 @media (min-width: 1080px) {
@@ -178,38 +167,41 @@
   .estim-config { grid-template-columns: minmax(0, 1fr) 348px; gap: 56px; align-items: start; }
   .estim-config[data-etape="resultat"] { grid-template-columns: minmax(0, 1fr); }
 }
-.estim-noscript { padding: 20px; border: 1px solid var(--estim-or); }
+.estim-noscript { padding: 20px; border: 1px solid var(--or); }
 
 /* Indicateur d'étapes */
 .estim-etapes { margin-bottom: 32px; }
-.estim-etapes__compteur { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-doux); }
-.estim-etapes__courante { color: var(--estim-noir); text-align: right; }
+.estim-etapes__compteur { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ardoise); }
+.estim-etapes__courante { color: var(--noir); text-align: right; }
 .estim-etapes__liste { display: none; }
-.estim-etapes__piste { position: relative; height: 3px; margin-top: 10px; background: var(--estim-filet); }
-.estim-etapes__piste span { position: absolute; inset: 0 auto 0 0; width: calc(var(--progression, 0) * 100%); background: var(--estim-or); transition: width 250ms ease; }
-@media (min-width: 768px) {
+.estim-etapes__piste { position: relative; height: 3px; margin-top: 10px; background: var(--ligne-claire); }
+.estim-etapes__piste span { position: absolute; inset: 0 auto 0 0; width: calc(var(--progression, 0) * 100%); background: var(--or); transition: width 250ms ease; }
+/* Indicateur complet quand la colonne de questions est assez large (sous 1080 px le récapitulatif passe en barre,
+   entre 1080 et 1279 px la colonne se resserre à côté du récapitulatif : compteur et piste comme sur mobile) */
+@media (min-width: 768px) and (max-width: 1079px), (min-width: 1280px) {
   .estim-etapes__compteur { display: none; }
-  .estim-etapes__liste { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; border-bottom: 1px solid var(--estim-filet); }
+  .estim-etapes__liste { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--ligne-claire); }
+  .estim-etapes__liste > li { flex: none; }
   .estim-etapes__piste { display: none; }
   .estim-etapes__bouton {
     position: relative; display: flex; align-items: center; gap: 10px; width: 100%;
-    min-height: 52px; padding: 0 12px 0 0; margin-bottom: -1px;
+    min-height: 52px; padding: 0; margin-bottom: -1px; white-space: nowrap;
     background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; text-align: left;
-    font-family: var(--estim-police); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--estim-doux);
-    transition: color var(--estim-transition), border-color var(--estim-transition);
+    font-family: var(--police); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ardoise);
+    transition: color var(--transition), border-color var(--transition);
   }
-  .estim-etapes__bouton--fin { padding: 0 0 0 12px; justify-content: flex-end; }
+  .estim-etapes__bouton--fin { justify-content: flex-end; }
   .estim-etapes__num { position: relative; display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 1px solid currentColor; font-size: 12px; letter-spacing: 0; }
   .estim-etapes__num .estim-icone { display: none; width: 14px; height: 14px; stroke-width: 2.2; }
-  .estim-etapes__bouton:hover:not(:disabled) { color: var(--estim-noir); }
-  .estim-etapes__bouton.est-courante { color: var(--estim-noir); border-bottom-color: var(--estim-or); }
-  .estim-etapes__bouton.est-courante .estim-etapes__num { background: var(--estim-noir); border-color: var(--estim-noir); color: var(--estim-blanc); }
-  .estim-etapes__bouton.est-faite { color: var(--estim-ardoise); }
-  .estim-etapes__bouton.est-faite .estim-etapes__num { border-color: var(--estim-or); background: var(--estim-or); color: var(--estim-noir); }
+  .estim-etapes__bouton:hover:not(:disabled) { color: var(--noir); }
+  .estim-etapes__bouton.est-courante { color: var(--noir); border-bottom-color: var(--or); }
+  .estim-etapes__bouton.est-courante .estim-etapes__num { background: var(--noir); border-color: var(--noir); color: var(--blanc); }
+  .estim-etapes__bouton.est-faite { color: var(--ardoise); }
+  .estim-etapes__bouton.est-faite .estim-etapes__num { border-color: var(--or); background: var(--or); color: var(--noir); }
   .estim-etapes__bouton.est-faite .estim-etapes__num span { display: none; }
   .estim-etapes__bouton.est-faite .estim-etapes__num .estim-icone { display: block; }
-  .estim-etapes__bouton:disabled { cursor: default; color: #8d9197; }
+  .estim-etapes__bouton:disabled { cursor: default; color: var(--bord-champ); }
 }
 @media (min-width: 768px) and (max-width: 939px) {
   .estim-etapes__bouton { font-size: 11px; letter-spacing: 0.08em; gap: 8px; }
@@ -218,11 +210,11 @@
 /* Estimation retrouvée */
 .estim-restauration {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;
-  margin-bottom: 28px; padding: 14px 18px; border-left: 2px solid var(--estim-or); background: var(--estim-clair);
+  margin-bottom: 28px; padding: 14px 18px; border-left: 2px solid var(--or); background: var(--gris-clair);
 }
 .estim-restauration p { display: grid; font-size: 14px; }
-.estim-restauration strong { color: var(--estim-noir); font-weight: 600; }
-.estim-restauration span { color: var(--estim-doux); }
+.estim-restauration strong { color: var(--noir); font-weight: 600; }
+.estim-restauration span { color: var(--ardoise); }
 .estim-restauration__actions { display: flex; gap: 24px; }
 
 /* --------------------------------------------------------------------------
@@ -230,19 +222,19 @@
    -------------------------------------------------------------------------- */
 .estim-etape { display: grid; gap: 32px; }
 .estim-etape__entete { display: grid; gap: 10px; max-width: 46em; }
-.estim-etape__titre { font-size: clamp(24px, 4.4vw, 34px); color: var(--estim-noir); }
-.estim-etape__titre .estim-leger { color: var(--estim-ardoise); }
-.estim-etape__intro { font-size: 16px; color: var(--estim-doux); }
+.estim-etape__titre { font-size: clamp(24px, 4.4vw, 34px); color: var(--noir); }
+.estim-etape__titre .estim-leger { color: var(--ardoise); }
+.estim-etape__intro { font-size: 16px; color: var(--ardoise); }
 .estim-question { display: grid; gap: 14px; }
 .estim-question > legend { margin-bottom: 14px; }
 .estim-bloc { display: grid; gap: 32px; }
 
 .estim-astuce:empty { display: none; }
-.estim-astuce { display: flex; gap: 10px; align-items: baseline; font-size: 14px; color: var(--estim-ardoise); padding-left: 14px; border-left: 2px solid var(--estim-or); }
-.estim-astuce strong { font-weight: 600; color: var(--estim-noir); }
+.estim-astuce { display: flex; gap: 10px; align-items: baseline; font-size: 14px; color: var(--ardoise); padding-left: 14px; border-left: 2px solid var(--or); }
+.estim-astuce strong { font-weight: 600; color: var(--noir); }
 
-.estim-erreur { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-left: 2px solid var(--estim-erreur); background: #fbf2f1; color: var(--estim-erreur); font-size: 14px; font-weight: 500; }
-.estim-note-type { padding: 14px 18px; border-left: 2px solid var(--estim-or); background: var(--estim-clair); font-size: 14px; }
+.estim-erreur { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-left: 2px solid var(--rouge); background: var(--gris-clair); color: var(--rouge); font-size: 14px; font-weight: 500; }
+.estim-note-type { padding: 14px 18px; border-left: 2px solid var(--or); background: var(--gris-clair); font-size: 14px; }
 
 /* --------------------------------------------------------------------------
    6. Choix : tuiles, segments, compteurs
@@ -258,22 +250,22 @@
 .estim-choix__corps {
   display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 14px; row-gap: 3px; align-content: start;
   height: 100%; padding: 16px 18px;
-  background: var(--estim-blanc); border: 1px solid var(--estim-bord);
-  transition: background-color var(--estim-transition), border-color var(--estim-transition), color var(--estim-transition);
+  background: var(--blanc); border: 1px solid var(--bord-champ);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
-.estim-choix__marque { grid-row: 1 / span 3; width: 18px; height: 18px; margin-top: 3px; border: 1px solid var(--estim-ardoise); display: grid; place-items: center; }
+.estim-choix__marque { grid-row: 1 / span 3; width: 18px; height: 18px; margin-top: 3px; border: 1px solid var(--ardoise); display: grid; place-items: center; }
 .estim-choix__marque .estim-icone { width: 13px; height: 13px; stroke-width: 2.6; opacity: 0; }
-.estim-choix__titre { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--estim-noir); }
-.estim-choix__texte { font-size: 14px; line-height: 1.5; color: var(--estim-doux); }
-.estim-choix__meta { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; line-height: 1.5; color: var(--estim-or-texte); margin-top: 4px; }
-.estim-choix:hover .estim-choix__corps { border-color: var(--estim-noir); }
-.estim-choix > input:checked + .estim-choix__corps { background: var(--estim-noir); border-color: var(--estim-noir); }
-.estim-choix > input:checked + .estim-choix__corps .estim-choix__titre { color: var(--estim-blanc); }
-.estim-choix > input:checked + .estim-choix__corps .estim-choix__texte { color: var(--estim-texte-sombre); }
-.estim-choix > input:checked + .estim-choix__corps .estim-choix__meta { color: var(--estim-or); }
-.estim-choix > input:checked + .estim-choix__corps .estim-choix__marque { background: var(--estim-or); border-color: var(--estim-or); color: var(--estim-noir); }
+.estim-choix__titre { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--noir); }
+.estim-choix__texte { font-size: 14px; line-height: 1.5; color: var(--ardoise); }
+.estim-choix__meta { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; line-height: 1.5; color: var(--or-texte); margin-top: 4px; }
+.estim-choix:hover .estim-choix__corps { border-color: var(--noir); }
+.estim-choix > input:checked + .estim-choix__corps { background: var(--noir); border-color: var(--noir); }
+.estim-choix > input:checked + .estim-choix__corps .estim-choix__titre { color: var(--blanc); }
+.estim-choix > input:checked + .estim-choix__corps .estim-choix__texte { color: var(--gris-sur-noir); }
+.estim-choix > input:checked + .estim-choix__corps .estim-choix__meta { color: var(--or); }
+.estim-choix > input:checked + .estim-choix__corps .estim-choix__marque { background: var(--or); border-color: var(--or); color: var(--noir); }
 .estim-choix > input:checked + .estim-choix__corps .estim-choix__marque .estim-icone { opacity: 1; }
-.estim-choix > input:focus-visible + .estim-choix__corps { outline: 2px solid var(--estim-noir); outline-offset: 3px; }
+.estim-choix > input:focus-visible + .estim-choix__corps { outline: 2px solid var(--noir); outline-offset: 3px; }
 
 /* Types d'événements */
 .estim-types { display: grid; gap: 10px; }
@@ -285,16 +277,16 @@
 .estim-segment > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
 .estim-segment > span {
   display: grid; place-content: center; gap: 2px; height: 100%; min-height: 50px; padding: 10px 14px; margin-left: -1px;
-  border: 1px solid var(--estim-bord); background: var(--estim-blanc); text-align: center;
-  font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--estim-noir);
-  transition: background-color var(--estim-transition), border-color var(--estim-transition), color var(--estim-transition);
+  border: 1px solid var(--bord-champ); background: var(--blanc); text-align: center;
+  font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--noir);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 .estim-segment:first-child > span { margin-left: 0; }
-.estim-segment > span small { font-size: 12px; font-weight: 500; color: var(--estim-doux); }
-.estim-segment:hover > span { border-color: var(--estim-noir); position: relative; z-index: 1; }
-.estim-segment > input:checked + span { background: var(--estim-noir); border-color: var(--estim-noir); color: var(--estim-blanc); position: relative; z-index: 1; }
-.estim-segment > input:checked + span small { color: var(--estim-or); }
-.estim-segment > input:focus-visible + span { outline: 2px solid var(--estim-noir); outline-offset: 3px; position: relative; z-index: 2; }
+.estim-segment > span small { font-size: 12px; font-weight: 500; color: var(--ardoise); }
+.estim-segment:hover > span { border-color: var(--noir); position: relative; z-index: 1; }
+.estim-segment > input:checked + span { background: var(--noir); border-color: var(--noir); color: var(--blanc); position: relative; z-index: 1; }
+.estim-segment > input:checked + span small { color: var(--or); }
+.estim-segment > input:focus-visible + span { outline: 2px solid var(--noir); outline-offset: 3px; position: relative; z-index: 2; }
 .estim-segments--larges .estim-segment > span { min-height: 64px; }
 .estim-segments--court { max-width: 280px; }
 .estim-segments--petit .estim-segment > span { min-height: 44px; font-size: 13px; padding: 8px 12px; }
@@ -308,25 +300,25 @@
   .estim-segments--multiligne .estim-segment { flex: 1 1 auto; }
 }
 
-.estim-suggestion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 2px; padding: 12px 16px; border-left: 2px solid var(--estim-or); background: var(--estim-clair); font-size: 14px; }
+.estim-suggestion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 2px; padding: 12px 16px; border-left: 2px solid var(--or); background: var(--gris-clair); font-size: 14px; }
 
 /* Compteurs */
-.estim-compteur { display: inline-flex; align-items: stretch; width: max-content; border: 1px solid var(--estim-ardoise); background: var(--estim-blanc); }
+.estim-compteur { display: inline-flex; align-items: stretch; width: max-content; border: 1px solid var(--ardoise); background: var(--blanc); }
 .estim-compteur__btn {
   display: grid; place-items: center; width: 48px; min-height: 48px; padding: 0;
-  background: none; border: 0; cursor: pointer; color: var(--estim-noir);
-  transition: background-color var(--estim-transition), color var(--estim-transition);
+  background: none; border: 0; cursor: pointer; color: var(--noir);
+  transition: background-color var(--transition), color var(--transition);
 }
-.estim-compteur__btn:hover { background: var(--estim-noir); color: var(--estim-blanc); }
-.estim-compteur__btn[aria-disabled="true"] { color: #b3b6ba; cursor: default; background: none; }
+.estim-compteur__btn:hover { background: var(--noir); color: var(--blanc); }
+.estim-compteur__btn[aria-disabled="true"] { color: var(--bord-champ); cursor: default; background: none; }
 .estim-compteur__valeur {
-  width: 64px; padding: 0; border: 0; border-left: 1px solid var(--estim-filet); border-right: 1px solid var(--estim-filet);
-  background: none; text-align: center; font-size: 18px; font-weight: 600; color: var(--estim-noir);
+  width: 64px; padding: 0; border: 0; border-left: 1px solid var(--ligne-claire); border-right: 1px solid var(--ligne-claire);
+  background: none; text-align: center; font-size: 18px; font-weight: 600; color: var(--noir);
   -moz-appearance: textfield; appearance: textfield; border-radius: 0;
 }
 .estim-compteur__valeur::-webkit-outer-spin-button,
 .estim-compteur__valeur::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.estim-compteur__valeur:focus-visible { outline: 2px solid var(--estim-noir); outline-offset: -2px; }
+.estim-compteur__valeur:focus-visible { outline: 2px solid var(--noir); outline-offset: -2px; }
 .estim-compteur--petit .estim-compteur__btn { width: 44px; min-height: 44px; }
 .estim-compteur--petit .estim-compteur__valeur { width: 52px; font-size: 16px; }
 
@@ -336,48 +328,48 @@
 .estim-page .estim .estim-champ textarea,
 .estim-page .estim .estim-champ select {
   width: 100%; min-height: 52px; padding: 12px 14px;
-  border: 1px solid var(--estim-ardoise); border-radius: 0; background: var(--estim-blanc);
-  font-family: var(--estim-police); font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--estim-noir);
-  box-shadow: none; transition: border-color var(--estim-transition);
+  border: 1px solid var(--ardoise); border-radius: 0; background: var(--blanc);
+  font-family: var(--police); font-size: 16px; font-weight: 500; line-height: 1.4; color: var(--noir);
+  box-shadow: none; transition: border-color var(--transition);
 }
 .estim-page .estim .estim-champ textarea { min-height: 120px; resize: vertical; }
 .estim-page .estim .estim-champ input:not([type="checkbox"]):not([type="radio"]):hover,
-.estim-page .estim .estim-champ textarea:hover { border-color: var(--estim-noir); }
+.estim-page .estim .estim-champ textarea:hover { border-color: var(--noir); }
 .estim-page .estim .estim-champ input:not([type="checkbox"]):not([type="radio"]):focus,
-.estim-page .estim .estim-champ textarea:focus { outline: 2px solid var(--estim-noir); outline-offset: 2px; border-color: var(--estim-noir); }
+.estim-page .estim .estim-champ textarea:focus { outline: 2px solid var(--noir); outline-offset: 2px; border-color: var(--noir); }
 .estim-page .estim .estim-champ input::placeholder,
-.estim-page .estim .estim-champ textarea::placeholder { color: #767b82; opacity: 1; }
+.estim-page .estim .estim-champ textarea::placeholder { color: #6b7076; opacity: 1; }
 
 /* --------------------------------------------------------------------------
    7. Étape 2 : le lieu et la carte
    -------------------------------------------------------------------------- */
-.estim-plan { position: relative; border: 1px solid var(--estim-ardoise); background: #f2f2f0; }
+.estim-plan { position: relative; border: 1px solid var(--ardoise); background: var(--gris-clair); }
 .estim-plan__carte { position: relative; width: 100%; height: clamp(340px, 62vh, 520px); }
 @media (max-width: 767px) { .estim-plan { margin: 0 -20px; border-left: 0; border-right: 0; } .estim-plan__carte { height: clamp(340px, 66vh, 480px); } }
 /* Repli du module (pas de WebGL, fonds de carte injoignables) : la recherche seule, à sa hauteur */
-.estim-plan.est-repli { background: var(--estim-clair); }
+.estim-plan.est-repli { background: var(--gris-clair); }
 .estim-plan.est-repli .estim-plan__carte { height: auto; }
 .estim-plan__etat {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center;
-  font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-doux);
-  background: #f2f2f0; pointer-events: none;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ardoise);
+  background: var(--gris-clair); pointer-events: none;
 }
 .estim-plan.est-indisponible { display: none; }
 
-.estim-secours { display: grid; gap: 18px; padding: 20px; border: 1px solid var(--estim-filet); background: var(--estim-clair); }
-.estim-secours__texte { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--estim-ardoise); }
-.estim-secours__texte .estim-icone { color: var(--estim-or-texte); margin-top: 1px; }
+.estim-secours { display: grid; gap: 18px; padding: 20px; border: 1px solid var(--ligne-claire); background: var(--gris-clair); }
+.estim-secours__texte { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ardoise); }
+.estim-secours__texte .estim-icone { color: var(--or-texte); margin-top: 1px; }
 
 .estim-lieu { display: grid; gap: 24px; }
-.estim-lieu__choisi { display: grid; gap: 4px; padding: 18px 20px; border-top: 2px solid var(--estim-or); background: var(--estim-clair); }
-.estim-lieu__choisi .estim-label { margin-bottom: 6px; color: var(--estim-or-texte); }
-.estim-lieu__nom { font-size: 19px; font-weight: 700; line-height: 1.3; color: var(--estim-noir); }
-.estim-lieu__adresse { font-size: 14px; color: var(--estim-ardoise); }
-.estim-lieu__trajet { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--estim-noir); }
-.estim-lieu__trajet .estim-icone { color: var(--estim-or-texte); width: 18px; height: 18px; }
+.estim-lieu__choisi { display: grid; gap: 4px; padding: 18px 20px; border-top: 2px solid var(--or); background: var(--gris-clair); }
+.estim-lieu__choisi .estim-label { margin-bottom: 6px; color: var(--or-texte); }
+.estim-lieu__nom { font-size: 19px; font-weight: 700; line-height: 1.3; color: var(--noir); }
+.estim-lieu__adresse { font-size: 14px; color: var(--ardoise); }
+.estim-lieu__trajet { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--noir); }
+.estim-lieu__trajet .estim-icone { color: var(--or-texte); width: 18px; height: 18px; }
 .estim-lieu__choisi .estim-lien { justify-self: start; margin-top: 6px; }
-.estim-lieu__note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-left: 2px solid var(--estim-or); background: var(--estim-clair); font-size: 14px; color: var(--estim-ardoise); }
-.estim-lieu__note .estim-icone { width: 18px; height: 18px; margin-top: 2px; color: var(--estim-or-texte); }
+.estim-lieu__note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-left: 2px solid var(--or); background: var(--gris-clair); font-size: 14px; color: var(--ardoise); }
+.estim-lieu__note .estim-icone { width: 18px; height: 18px; margin-top: 2px; color: var(--or-texte); }
 
 .estim-zones .estim-aide:empty { display: none; }
 .estim-zones { gap: 10px; }
@@ -392,29 +384,30 @@
    8. Étape 3 : public
    -------------------------------------------------------------------------- */
 .estim-invites { gap: 10px; }
-.estim-invites__ligne { display: flex; align-items: baseline; gap: 14px; }
+.estim-invites__ligne { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .estim-page .estim .estim-invites__nombre {
-  width: 6.2ch; min-width: 150px; padding: 0 0 4px; border: 0; border-bottom: 1px solid var(--estim-noir); border-radius: 0;
-  background: none; font-family: var(--estim-police); font-size: 52px; font-weight: 300; line-height: 1.1; color: var(--estim-noir);
+  width: 6.2ch; min-width: 150px; padding: 0 0 4px; border: 0; border-bottom: 1px solid var(--noir); border-radius: 0;
+  background: none; font-family: var(--police); font-size: 52px; font-weight: 300; line-height: 1.1; color: var(--noir);
   font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
 }
 .estim-invites__nombre::-webkit-outer-spin-button,
 .estim-invites__nombre::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.estim-page .estim .estim-invites__nombre:focus-visible { outline: 2px solid var(--estim-noir); outline-offset: 4px; }
-.estim-invites__unite { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-doux); }
+.estim-page .estim .estim-invites__nombre:focus-visible { outline: 2px solid var(--noir); outline-offset: 4px; }
+.estim-invites__unite { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ardoise); }
+@media (max-width: 359px) { .estim-page .estim .estim-invites__nombre { width: 5.6ch; min-width: 0; font-size: 44px; } }
 
 .estim-curseur {
   --pct: 50%;
   width: 100%; height: 44px; margin: 0; background: none; cursor: pointer;
   -webkit-appearance: none; appearance: none;
 }
-.estim-curseur::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--estim-noir) var(--pct), #cfd1d4 var(--pct)); }
-.estim-curseur::-moz-range-track { height: 2px; background: #cfd1d4; }
-.estim-curseur::-moz-range-progress { height: 2px; background: var(--estim-noir); }
-.estim-curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -10px; border: 0; border-radius: 0; background: var(--estim-or); box-shadow: inset 0 0 0 1px var(--estim-noir); }
-.estim-curseur::-moz-range-thumb { width: 22px; height: 22px; border: 1px solid var(--estim-noir); border-radius: 0; background: var(--estim-or); }
-.estim-curseur:focus-visible { outline: 2px solid var(--estim-noir); outline-offset: 4px; }
-.estim-graduations { position: relative; height: 18px; margin: 0 11px; font-size: 12px; font-weight: 500; color: var(--estim-doux); }
+.estim-curseur::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--noir) var(--pct), var(--bord-champ) var(--pct)); }
+.estim-curseur::-moz-range-track { height: 2px; background: var(--bord-champ); }
+.estim-curseur::-moz-range-progress { height: 2px; background: var(--noir); }
+.estim-curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -10px; border: 0; border-radius: 0; background: var(--or); box-shadow: inset 0 0 0 1px var(--noir); }
+.estim-curseur::-moz-range-thumb { width: 22px; height: 22px; border: 1px solid var(--noir); border-radius: 0; background: var(--or); }
+.estim-curseur:focus-visible { outline: 2px solid var(--noir); outline-offset: 4px; }
+.estim-graduations { position: relative; height: 18px; margin: 0 11px; font-size: 12px; font-weight: 500; color: var(--ardoise); }
 .estim-graduations span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .estim-graduations span:first-child { transform: translateX(-11px); }
 .estim-graduations span:last-child { transform: translateX(calc(-100% + 11px)); }
@@ -442,83 +435,83 @@
 .estim-prereglages { display: flex; flex-wrap: wrap; gap: 8px; }
 .estim-prereglage {
   display: inline-flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 10px 14px;
-  border: 1px solid var(--estim-bord); background: var(--estim-blanc); cursor: pointer;
-  font-family: var(--estim-police); font-size: 13px; font-weight: 600; color: var(--estim-noir);
-  transition: border-color var(--estim-transition), background-color var(--estim-transition), color var(--estim-transition);
+  border: 1px solid var(--bord-champ); background: var(--blanc); cursor: pointer;
+  font-family: var(--police); font-size: 13px; font-weight: 600; color: var(--noir);
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
 }
-.estim-prereglage small { font-size: 12px; font-weight: 500; color: var(--estim-doux); }
-.estim-prereglage:hover { border-color: var(--estim-noir); }
-.estim-prereglage[aria-pressed="true"] { background: var(--estim-noir); border-color: var(--estim-noir); color: var(--estim-blanc); }
-.estim-prereglage[aria-pressed="true"] small { color: var(--estim-or); }
+.estim-prereglage small { font-size: 12px; font-weight: 500; color: var(--ardoise); }
+.estim-prereglage:hover { border-color: var(--noir); }
+.estim-prereglage[aria-pressed="true"] { background: var(--noir); border-color: var(--noir); color: var(--blanc); }
+.estim-prereglage[aria-pressed="true"] small { color: var(--or); }
 
-.estim-frise { display: grid; gap: 10px; padding: 20px 0 0; border-top: 1px solid var(--estim-filet); }
+.estim-frise { display: grid; gap: 10px; padding: 20px 0 0; border-top: 1px solid var(--ligne-claire); }
 .estim-frise__entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
-.estim-frise__resume { font-size: 14px; font-weight: 600; color: var(--estim-noir); }
+.estim-frise__resume { font-size: 14px; font-weight: 600; color: var(--noir); }
 .estim-frise__corps { position: relative; min-height: 96px; }
 .estim-frise__jours { position: relative; height: 20px; }
-.estim-frise__jour { position: absolute; top: 0; padding-left: 6px; border-left: 1px solid var(--estim-ardoise); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; line-height: 20px; white-space: nowrap; overflow: hidden; color: var(--estim-ardoise); }
-.estim-frise__jour--majore { color: var(--estim-or-texte); }
-.estim-frise__piste { position: relative; height: 46px; margin-top: 4px; background: var(--estim-clair); border-top: 1px solid var(--estim-filet); border-bottom: 1px solid var(--estim-filet); overflow: hidden; }
-.estim-frise__nuit { position: absolute; top: 0; bottom: 0; background: #e8e8e8; }
-.estim-frise__nuit-label { position: absolute; right: 6px; bottom: 2px; display: flex; gap: 4px; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-doux); }
+.estim-frise__jour { position: absolute; top: 0; padding-left: 6px; border-left: 1px solid var(--ardoise); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; line-height: 20px; white-space: nowrap; overflow: hidden; color: var(--ardoise); }
+.estim-frise__jour--majore { color: var(--or-texte); }
+.estim-frise__piste { position: relative; height: 46px; margin-top: 4px; background: var(--gris-clair); border-top: 1px solid var(--ligne-claire); border-bottom: 1px solid var(--ligne-claire); overflow: hidden; }
+.estim-frise__nuit { position: absolute; top: 0; bottom: 0; background: var(--ligne-claire); }
+.estim-frise__nuit-label { position: absolute; right: 6px; bottom: 2px; display: flex; gap: 4px; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ardoise); }
 .estim-frise__nuit-label .estim-icone { width: 11px; height: 11px; }
-.estim-frise__minuit { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--estim-ardoise); }
-.estim-frise__mep { position: absolute; top: 9px; bottom: 9px; background: var(--estim-or); }
-.estim-frise__vacation { position: absolute; top: 9px; bottom: 9px; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; background: var(--estim-noir); color: var(--estim-blanc); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.estim-frise__minuit { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ardoise); }
+.estim-frise__mep { position: absolute; top: 9px; bottom: 9px; background: var(--or); }
+.estim-frise__vacation { position: absolute; top: 9px; bottom: 9px; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; background: var(--noir); color: var(--blanc); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
 .estim-frise__vacation.est-etroit span:last-child { display: none; }
 .estim-frise__graduations { position: relative; height: 20px; margin-top: 4px; }
-.estim-frise__graduation { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; font-weight: 500; color: var(--estim-doux); white-space: nowrap; }
-.estim-frise__graduation--minuit { font-weight: 700; color: var(--estim-noir); }
-.estim-frise__legende { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 12px; color: var(--estim-doux); }
+.estim-frise__graduation { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; font-weight: 500; color: var(--ardoise); white-space: nowrap; }
+.estim-frise__graduation--minuit { font-weight: 700; color: var(--noir); }
+.estim-frise__legende { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 12px; color: var(--ardoise); }
 .estim-frise__legende li { display: flex; align-items: center; gap: 8px; }
 .estim-frise__pastille { width: 16px; height: 8px; }
-.estim-frise__pastille--mep { background: var(--estim-or); }
-.estim-frise__pastille--vacation { background: var(--estim-noir); }
-.estim-frise__pastille--nuit { background: #e8e8e8; outline: 1px solid #d5d5d5; }
+.estim-frise__pastille--mep { background: var(--or); }
+.estim-frise__pastille--vacation { background: var(--noir); }
+.estim-frise__pastille--nuit { background: var(--ligne-claire); outline: 1px solid var(--ligne-claire); }
 
-.estim-releves { display: grid; border-top: 1px solid var(--estim-filet); }
-.estim-releve { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid var(--estim-filet); }
-.estim-releve .estim-icone { grid-row: 1 / span 2; width: 20px; height: 20px; margin-top: 2px; color: var(--estim-or-texte); }
-.estim-releve strong { font-size: 15px; font-weight: 600; color: var(--estim-noir); }
-.estim-releve span { font-size: 14px; color: var(--estim-doux); }
-.estim-releve--neutre .estim-icone { color: var(--estim-doux); }
+.estim-releves { display: grid; border-top: 1px solid var(--ligne-claire); }
+.estim-releve { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid var(--ligne-claire); }
+.estim-releve .estim-icone { grid-row: 1 / span 2; width: 20px; height: 20px; margin-top: 2px; color: var(--or-texte); }
+.estim-releve strong { font-size: 15px; font-weight: 600; color: var(--noir); }
+.estim-releve span { font-size: 14px; color: var(--ardoise); }
+.estim-releve--neutre .estim-icone { color: var(--ardoise); }
 
 /* --------------------------------------------------------------------------
    10. Étape 5 : missions et options
    -------------------------------------------------------------------------- */
-.estim-options { display: grid; border-top: 1px solid var(--estim-filet); }
-.estim-option { border-bottom: 1px solid var(--estim-filet); }
+.estim-options { display: grid; border-top: 1px solid var(--ligne-claire); }
+.estim-option { border-bottom: 1px solid var(--ligne-claire); }
 .estim-option__ligne {
   position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 16px;
   padding: 18px 0; cursor: pointer;
 }
 .estim-option__ligne > input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; top: 20px; left: 0; cursor: pointer; }
-.estim-option__case { grid-row: 1 / span 2; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border: 1px solid var(--estim-ardoise); background: var(--estim-blanc); color: var(--estim-or); transition: background-color var(--estim-transition), border-color var(--estim-transition); }
+.estim-option__case { grid-row: 1 / span 2; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border: 1px solid var(--ardoise); background: var(--blanc); color: var(--or); transition: background-color var(--transition), border-color var(--transition); }
 .estim-option__case .estim-icone { width: 15px; height: 15px; stroke-width: 2.6; opacity: 0; }
 .estim-option__corps { display: grid; gap: 2px; }
-.estim-option__titre { font-size: 16px; font-weight: 600; color: var(--estim-noir); }
-.estim-option__texte { font-size: 14px; color: var(--estim-doux); }
-.estim-option__impact { grid-column: 2; font-size: 13px; font-weight: 600; color: var(--estim-or-texte); }
+.estim-option__titre { font-size: 16px; font-weight: 600; color: var(--noir); }
+.estim-option__texte { font-size: 14px; color: var(--ardoise); }
+.estim-option__impact { grid-column: 2; font-size: 13px; font-weight: 600; color: var(--or-texte); }
 .estim-option__impact:empty { display: none; }
-.estim-option__ligne:hover .estim-option__case { border-color: var(--estim-noir); }
-.estim-option__ligne > input:checked ~ .estim-option__case { background: var(--estim-noir); border-color: var(--estim-noir); }
+.estim-option__ligne:hover .estim-option__case { border-color: var(--noir); }
+.estim-option__ligne > input:checked ~ .estim-option__case { background: var(--noir); border-color: var(--noir); }
 .estim-option__ligne > input:checked ~ .estim-option__case .estim-icone { opacity: 1; }
-.estim-option__ligne > input:focus-visible ~ .estim-option__case { outline: 2px solid var(--estim-noir); outline-offset: 3px; }
+.estim-option__ligne > input:focus-visible ~ .estim-option__case { outline: 2px solid var(--noir); outline-offset: 3px; }
 @media (min-width: 720px) {
   .estim-option__ligne { grid-template-columns: 24px minmax(0, 1fr) minmax(150px, auto); }
   .estim-option__impact { grid-column: 3; grid-row: 1 / span 2; align-self: center; text-align: right; max-width: 220px; }
 }
-.estim-option__reglages { display: flex; flex-wrap: wrap; gap: 20px 32px; margin: 0 0 18px 40px; padding: 16px 18px; background: var(--estim-clair); }
+.estim-option__reglages { display: flex; flex-wrap: wrap; gap: 20px 32px; margin: 0 0 18px 40px; padding: 16px 18px; background: var(--gris-clair); }
 .estim-reglage { display: grid; gap: 8px; align-content: start; }
 .estim-reglage > legend { margin-bottom: 8px; }
-.estim-reglage__label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-ardoise); }
+.estim-reglage__label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ardoise); }
 .estim-reglage .estim-aide { font-size: 13px; }
 @media (max-width: 479px) { .estim-option__reglages { margin-left: 0; } }
 
 /* --------------------------------------------------------------------------
    11. Navigation entre les étapes
    -------------------------------------------------------------------------- */
-.estim-nav { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--estim-noir); }
+.estim-nav { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--noir); }
 .estim-nav__info { display: none; }
 .estim-nav__precedent { padding: 0 18px; }
 .estim-nav__suivant { justify-self: stretch; }
@@ -526,7 +519,7 @@
 .estim-config[data-etape="evenement"] .estim-nav__precedent { display: none; }
 @media (min-width: 640px) {
   .estim-nav { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; }
-  .estim-nav__info { display: block; font-size: 13px; color: var(--estim-doux); }
+  .estim-nav__info { display: block; font-size: 13px; color: var(--ardoise); }
   .estim-nav__suivant { justify-self: end; min-width: 220px; }
   .estim-config[data-etape="evenement"] .estim-nav { grid-template-columns: minmax(0, 1fr) auto; }
   .estim-config[data-etape="evenement"] .estim-nav__info { text-align: left; }
@@ -535,63 +528,63 @@
 /* --------------------------------------------------------------------------
    12. Récapitulatif en direct
    -------------------------------------------------------------------------- */
-.estim-recap { color: var(--estim-blanc); }
-.estim-recap__corps { background: var(--estim-noir); padding: 26px 24px 22px; border-top: 2px solid var(--estim-or); }
+.estim-recap { color: var(--blanc); }
+.estim-recap__corps { background: var(--noir); padding: 26px 24px 22px; border-top: 2px solid var(--or); }
 .estim-recap__entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; }
-.estim-recap__titre { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--estim-or); }
-.estim-recap__recommencer { min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; font-family: var(--estim-police); font-size: 12px; font-weight: 500; color: var(--estim-gris); text-decoration: underline; text-underline-offset: 4px; }
+.estim-recap__titre { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--or); }
+.estim-recap__recommencer { min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; font-family: var(--police); font-size: 12px; font-weight: 500; color: var(--gris-sur-noir); text-decoration: underline; text-underline-offset: 4px; }
 .estim-recap__recommencer:hover,
-.estim-recap__recommencer.est-a-confirmer { color: var(--estim-blanc); }
-.estim-recap__faits { display: grid; border-top: 1px solid var(--estim-filet-sombre); }
-.estim-recap__fait { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--estim-filet-sombre); }
-.estim-recap__fait dt { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--estim-gris); }
+.estim-recap__recommencer.est-a-confirmer { color: var(--blanc); }
+.estim-recap__faits { display: grid; border-top: 1px solid var(--ligne-sombre); }
+.estim-recap__fait { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ligne-sombre); }
+.estim-recap__fait dt { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gris-sur-noir); }
 .estim-recap__fait dd { display: grid; gap: 1px; min-width: 0; }
-.estim-recap__fait strong { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--estim-blanc); overflow-wrap: anywhere; }
-.estim-recap__fait span { font-size: 13px; line-height: 1.45; color: var(--estim-texte-sombre); }
+.estim-recap__fait strong { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--blanc); overflow-wrap: anywhere; }
+.estim-recap__fait span { font-size: 13px; line-height: 1.45; color: var(--gris-sur-noir); }
 .estim-recap__fait span:empty { display: none; }
-.estim-recap__bloc { padding: 18px 0; border-bottom: 1px solid var(--estim-filet-sombre); }
-.estim-recap__label { margin-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-gris); }
-.estim-recap__total { display: flex; align-items: baseline; gap: 10px; font-size: 40px; font-weight: 300; line-height: 1; color: var(--estim-blanc); font-variant-numeric: tabular-nums; }
+.estim-recap__bloc { padding: 18px 0; border-bottom: 1px solid var(--ligne-sombre); }
+.estim-recap__label { margin-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gris-sur-noir); }
+.estim-recap__total { display: flex; align-items: baseline; gap: 10px; font-size: 40px; font-weight: 300; line-height: 1; color: var(--blanc); font-variant-numeric: tabular-nums; }
 .estim-recap__total:empty { display: none; }
-.estim-recap__total small { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-or); }
-.estim-recap__equipe { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--estim-texte-sombre); }
-.estim-recap__niveau { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--estim-blanc); }
+.estim-recap__total small { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--or); }
+.estim-recap__equipe { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--gris-sur-noir); }
+.estim-recap__niveau { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--blanc); }
 .estim-recap__niveau:has(span[data-recap-niveau]:empty) { display: none; }
 .estim-recap__budget { border-bottom: 0; padding-bottom: 6px; }
-.estim-recap__fourchette { font-size: 26px; font-weight: 300; line-height: 1.2; color: var(--estim-blanc); font-variant-numeric: tabular-nums; }
-.estim-recap__fourchette .estim-mot { font-size: 14px; font-weight: 500; color: var(--estim-gris); }
-.estim-recap__fourchette .estim-unite { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--estim-or); }
-.estim-recap.est-vide .estim-recap__fourchette { font-size: 15px; font-weight: 500; color: var(--estim-gris); }
-.estim-recap__secondaire { margin-top: 6px; font-size: 13px; color: var(--estim-texte-sombre); }
+.estim-recap__fourchette { font-size: 26px; font-weight: 300; line-height: 1.2; color: var(--blanc); font-variant-numeric: tabular-nums; }
+.estim-recap__fourchette .estim-mot { font-size: 14px; font-weight: 500; color: var(--gris-sur-noir); }
+.estim-recap__fourchette .estim-unite { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--or); }
+.estim-recap.est-vide .estim-recap__fourchette { font-size: 15px; font-weight: 500; color: var(--gris-sur-noir); }
+.estim-recap__secondaire { margin-top: 6px; font-size: 13px; color: var(--gris-sur-noir); }
 .estim-recap__secondaire:empty { display: none; }
 .estim-recap__majorations { display: grid; margin-top: 12px; }
 .estim-recap__majorations:empty { display: none; }
-.estim-recap__majorations li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--estim-filet-sombre); font-size: 13px; color: var(--estim-texte-sombre); }
-.estim-recap__majorations li b { font-weight: 600; color: var(--estim-or); white-space: nowrap; }
-.estim-recap__mention { margin-top: 16px; font-size: 12px; color: var(--estim-gris); }
+.estim-recap__majorations li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--ligne-sombre); font-size: 13px; color: var(--gris-sur-noir); }
+.estim-recap__majorations li b { font-weight: 600; color: var(--or); white-space: nowrap; }
+.estim-recap__mention { margin-top: 16px; font-size: 12px; color: var(--gris-sur-noir); }
 .estim-budget-maj { animation: estim-maj 600ms ease; }
-@keyframes estim-maj { from { color: var(--estim-or); } to { color: var(--estim-blanc); } }
+@keyframes estim-maj { from { color: var(--or); } to { color: var(--blanc); } }
 
 /* Pictogrammes de l'équipe */
-.estim-pictos { display: flex; flex-wrap: wrap; gap: 4px 3px; margin-top: 14px; color: var(--estim-blanc); }
+.estim-pictos { display: flex; flex-wrap: wrap; gap: 4px 3px; margin-top: 14px; color: var(--blanc); }
 .estim-pictos:empty { display: none; }
 .estim-picto { position: relative; display: inline-flex; align-items: flex-end; }
 .estim-picto svg { width: 16px; height: 22px; fill: currentColor; }
-.estim-picto--chef, .estim-picto--coordinateur { color: var(--estim-or); }
-.estim-picto--vip { color: var(--estim-or-survol); }
-.estim-picto--nuit { color: var(--estim-gris); }
+.estim-picto--chef, .estim-picto--coordinateur { color: var(--or); }
+.estim-picto--vip { color: var(--or); }
+.estim-picto--nuit { color: var(--gris-sur-noir); }
 .estim-picto--groupe { gap: 0; padding-right: 2px; }
 .estim-picto--groupe svg + svg { margin-left: -9px; }
 .estim-picto--groupe b { margin-left: 3px; font-size: 11px; font-weight: 700; line-height: 1; color: inherit; }
-.estim-picto--fantome { color: #3a3a3a; }
+.estim-picto--fantome { color: var(--ligne-sombre-2); }
 .estim-pictos--petit .estim-picto svg { width: 13px; height: 18px; }
 
 /* Jauge de niveau : trois crans */
 .estim-jauge { display: inline-flex; gap: 3px; flex: none; }
-.estim-jauge span { width: 18px; height: 6px; background: #3a3a3a; }
+.estim-jauge span { width: 18px; height: 6px; background: var(--ligne-sombre-2); }
 .estim-jauge[data-rang="1"] span:nth-child(-n+1),
 .estim-jauge[data-rang="2"] span:nth-child(-n+2),
-.estim-jauge[data-rang="3"] span:nth-child(-n+3) { background: var(--estim-or); }
+.estim-jauge[data-rang="3"] span:nth-child(-n+3) { background: var(--or); }
 
 /* Barre mobile et feuille dépliable (moins de 1080 px) */
 .estim-recap__barre,
@@ -603,15 +596,15 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     width: 100%; min-height: 64px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
-    background: var(--estim-noir); color: var(--estim-blanc); border: 0; border-top: 1px solid var(--estim-or);
-    cursor: pointer; text-align: left; font-family: var(--estim-police);
+    background: var(--noir); color: var(--blanc); border: 0; border-top: 1px solid var(--or);
+    cursor: pointer; text-align: left; font-family: var(--police);
   }
   .estim-recap__barre-texte { display: grid; min-width: 0; }
   .estim-recap__barre-texte strong { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-  .estim-recap__barre-texte span { font-size: 13px; color: var(--estim-texte-sombre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .estim-recap__barre-texte b { font-weight: 600; color: var(--estim-or); }
-  .estim-recap__barre-action { display: flex; align-items: center; gap: 6px; flex: none; min-height: 44px; padding: 0 0 0 14px; border-left: 1px solid var(--estim-filet-sombre); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-or); }
-  .estim-recap__barre-action .estim-icone { transform: rotate(180deg); transition: transform var(--estim-transition); }
+  .estim-recap__barre-texte span { font-size: 13px; color: var(--gris-sur-noir); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .estim-recap__barre-texte b { font-weight: 600; color: var(--or); }
+  .estim-recap__barre-action { display: flex; align-items: center; gap: 6px; flex: none; min-height: 44px; padding: 0 0 0 14px; border-left: 1px solid var(--ligne-sombre); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--or); }
+  .estim-recap__barre-action .estim-icone { transform: rotate(180deg); transition: transform var(--transition); }
   .estim-recap.est-ouvert .estim-recap__barre-action .estim-icone { transform: none; }
   .estim-recap.est-ouvert .estim-recap__corps {
     position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 69;
@@ -626,13 +619,13 @@
   .estim-page.estim-barre-active.estim-sur-resultat .estim-recap__cta-mobile {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
     display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--estim-noir); border-top: 1px solid var(--estim-or);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--noir); border-top: 1px solid var(--or);
   }
   .estim-page.estim-barre-active.estim-sur-resultat.estim-devis-visible .estim-recap__cta-mobile { display: none; }
   .estim-recap__cta-mobile .estim-btn { min-height: 48px; padding: 0 16px; }
 }
 @media (min-width: 1080px) {
-  .estim-recap { position: sticky; top: calc(var(--estim-entete) + 24px); max-height: calc(100vh - var(--estim-entete) - 48px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #444 #000; }
+  .estim-recap { position: sticky; top: calc(var(--estim-entete) + 24px); max-height: calc(100vh - var(--estim-entete) - 48px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ligne-sombre-2) var(--noir); }
   .estim-config[data-etape="resultat"] .estim-recap { display: none; }
 }
 .estim-voile { position: fixed; inset: 0; z-index: 68; background: rgba(0, 0, 0, 0.55); }
@@ -643,123 +636,127 @@
    -------------------------------------------------------------------------- */
 .estim-resultat { display: grid; gap: 56px; }
 .estim-resultat__entete { display: grid; gap: 14px; }
-.estim-resultat__surtitre { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--estim-or-texte); }
-.estim-resultat__titre { font-size: clamp(28px, 5.4vw, 48px); color: var(--estim-noir); }
-.estim-resultat__titre .estim-leger { color: var(--estim-ardoise); }
-.estim-faits { display: flex; flex-wrap: wrap; gap: 8px 0; margin-top: 6px; font-size: 15px; color: var(--estim-ardoise); }
-.estim-faits li { padding: 0 18px; border-left: 1px solid var(--estim-or); }
-.estim-faits li:first-child { padding-left: 0; border-left: 0; font-weight: 600; color: var(--estim-noir); }
+.estim-resultat__titre { font-size: clamp(28px, 5.4vw, 48px); color: var(--noir); }
+.estim-resultat__titre .estim-leger { color: var(--ardoise); }
+.estim-faits { display: flex; flex-wrap: wrap; gap: 8px 0; margin-top: 6px; font-size: 15px; color: var(--ardoise); }
+.estim-faits li { padding: 0 18px; border-left: 1px solid var(--or); }
+.estim-faits li:first-child { padding-left: 0; border-left: 0; font-weight: 600; color: var(--noir); }
 @media (max-width: 639px) {
-  .estim-faits { display: grid; gap: 0; border-top: 1px solid var(--estim-filet); }
-  .estim-faits li, .estim-faits li:first-child { padding: 8px 0; border-left: 0; border-bottom: 1px solid var(--estim-filet); }
+  .estim-faits { display: grid; gap: 0; border-top: 1px solid var(--ligne-claire); }
+  .estim-faits li, .estim-faits li:first-child { padding: 8px 0; border-left: 0; border-bottom: 1px solid var(--ligne-claire); }
 }
 
 /* Verdict : bloc noir, équipe et budget séparés par un filet or */
-.estim-verdict { display: grid; background: var(--estim-noir); color: var(--estim-blanc); }
+.estim-verdict { display: grid; background: var(--noir); color: var(--blanc); }
 .estim-verdict > section { display: grid; gap: 16px; align-content: start; padding: 28px 20px; }
-.estim-verdict__budget { border-top: 1px solid var(--estim-or); }
+.estim-verdict__budget { border-top: 1px solid var(--or); }
 @media (min-width: 900px) {
   .estim-verdict { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .estim-verdict > section { padding: 44px 48px; }
-  .estim-verdict__budget { border-top: 0; border-left: 1px solid var(--estim-or); }
+  .estim-verdict__budget { border-top: 0; border-left: 1px solid var(--or); }
 }
-.estim-verdict__label { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--estim-or); }
-.estim-verdict__total { display: flex; align-items: baseline; gap: 14px; font-size: clamp(56px, 9vw, 84px); font-weight: 300; line-height: 0.95; color: var(--estim-blanc); font-variant-numeric: tabular-nums; }
-.estim-verdict__total small { font-size: 14px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--estim-blanc); }
+.estim-verdict__label { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--or); }
+.estim-verdict__total { display: flex; align-items: baseline; gap: 14px; font-size: clamp(56px, 9vw, 84px); font-weight: 300; line-height: 0.95; color: var(--blanc); font-variant-numeric: tabular-nums; }
+.estim-verdict__total small { font-size: 14px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blanc); }
 .estim-verdict .estim-pictos { margin-top: 0; }
 .estim-verdict .estim-picto svg { width: 18px; height: 25px; }
-.estim-composition { display: grid; border-top: 1px solid var(--estim-filet-sombre); }
-.estim-composition li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--estim-filet-sombre); font-size: 15px; color: var(--estim-blanc); }
+.estim-composition { display: grid; border-top: 1px solid var(--ligne-sombre); }
+.estim-composition li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--ligne-sombre); font-size: 15px; color: var(--blanc); }
 .estim-composition li .estim-picto svg { width: 14px; height: 19px; margin-top: 2px; }
 .estim-composition strong { font-weight: 700; }
-.estim-composition__dont { display: block; font-size: 13px; color: var(--estim-texte-sombre); }
-.estim-composition .estim-icone { width: 18px; height: 18px; color: var(--estim-or); margin-top: 2px; }
-.estim-verdict__heures { display: flex; gap: 10px; font-size: 14px; color: var(--estim-texte-sombre); }
-.estim-verdict__heures .estim-icone { width: 18px; height: 18px; color: var(--estim-or); margin-top: 3px; }
-.estim-verdict__heures strong { color: var(--estim-blanc); font-weight: 600; }
-.estim-verdict__niveau { display: flex; gap: 14px; align-items: flex-start; padding-top: 16px; border-top: 1px solid var(--estim-filet-sombre); }
+.estim-composition__dont { display: block; font-size: 13px; color: var(--gris-sur-noir); }
+.estim-composition .estim-icone { width: 18px; height: 18px; color: var(--or); margin-top: 2px; }
+.estim-verdict__heures { display: flex; gap: 10px; font-size: 14px; color: var(--gris-sur-noir); }
+.estim-verdict__heures .estim-icone { width: 18px; height: 18px; color: var(--or); margin-top: 3px; }
+.estim-verdict__heures strong { color: var(--blanc); font-weight: 600; }
+.estim-verdict__niveau { display: flex; gap: 14px; align-items: flex-start; padding-top: 16px; border-top: 1px solid var(--ligne-sombre); }
 .estim-verdict__niveau .estim-jauge { margin-top: 8px; }
-.estim-verdict__niveau p { display: grid; gap: 2px; font-size: 14px; color: var(--estim-texte-sombre); }
-.estim-verdict__niveau strong { font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--estim-blanc); }
+.estim-verdict__niveau p { display: grid; gap: 2px; font-size: 14px; color: var(--gris-sur-noir); }
+.estim-verdict__niveau strong { font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blanc); }
 
-.estim-montant { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: clamp(40px, 6.6vw, 60px); font-weight: 300; line-height: 1.05; color: var(--estim-blanc); font-variant-numeric: tabular-nums; }
-.estim-montant .estim-mot { font-size: 16px; font-weight: 500; color: var(--estim-gris); }
-.estim-montant .estim-unite { font-size: 16px; font-weight: 600; letter-spacing: 0.1em; color: var(--estim-or); }
+.estim-montant { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: clamp(40px, 6.6vw, 60px); font-weight: 300; line-height: 1.05; color: var(--blanc); font-variant-numeric: tabular-nums; }
+.estim-montant .estim-mot { font-size: 16px; font-weight: 500; color: var(--gris-sur-noir); }
+.estim-montant .estim-unite { font-size: 16px; font-weight: 600; letter-spacing: 0.1em; color: var(--or); }
 .estim-montant .estim-chiffre { white-space: nowrap; }
-.estim-verdict__montants { display: grid; border-top: 1px solid var(--estim-filet-sombre); }
-.estim-verdict__montants div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--estim-filet-sombre); font-size: 14px; }
-.estim-verdict__montants dt { color: var(--estim-texte-sombre); }
-.estim-verdict__montants dd { font-weight: 600; color: var(--estim-blanc); text-align: right; font-variant-numeric: tabular-nums; }
+.estim-verdict__montants { display: grid; border-top: 1px solid var(--ligne-sombre); }
+.estim-verdict__montants div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--ligne-sombre); font-size: 14px; }
+.estim-verdict__montants dt { color: var(--gris-sur-noir); }
+.estim-verdict__montants dd { font-weight: 600; color: var(--blanc); text-align: right; font-variant-numeric: tabular-nums; }
 .estim-verdict__appel { display: grid; gap: 14px; margin-top: 10px; }
 
 /* Téléphone mis en avant dans un cadre or */
-.estim-telephone { display: grid; gap: 2px; padding: 14px 20px; border: 1px solid var(--estim-or); text-decoration: none; color: var(--estim-blanc); transition: background-color var(--estim-transition); }
-.estim-telephone:hover { background: rgba(211, 161, 72, 0.12); }
-.estim-telephone__numero { font-size: 24px; font-weight: 600; letter-spacing: 0.05em; line-height: 1.25; color: var(--estim-or); white-space: nowrap; }
-.estim-telephone__aide { font-size: 13px; color: var(--estim-texte-sombre); }
+.estim-telephone { display: grid; gap: 2px; padding: 14px 20px; border: 1px solid var(--or); text-decoration: none; color: var(--blanc); transition: background-color var(--transition); }
+.estim-telephone:hover { background: var(--or); }
+.estim-telephone:hover > * { color: var(--noir); }
+.estim-telephone__numero { font-size: 24px; font-weight: 600; letter-spacing: 0.05em; line-height: 1.25; color: var(--or); white-space: nowrap; }
+.estim-telephone__aide { font-size: 13px; color: var(--gris-sur-noir); }
 .estim-telephone--grand .estim-telephone__numero { font-size: clamp(26px, 4vw, 32px); }
 
 /* Blocs du résultat sur fond clair */
-.estim-bloc-res { display: grid; gap: 22px; align-content: start; padding-top: 22px; border-top: 1px solid var(--estim-noir); }
+.estim-bloc-res { display: grid; gap: 22px; align-content: start; padding-top: 22px; border-top: 1px solid var(--noir); }
 .estim-bloc-res__tete { display: grid; gap: 8px; }
-.estim-bloc-res__titre { font-size: clamp(20px, 2.6vw, 24px); color: var(--estim-noir); }
-.estim-bloc-res__titre .estim-leger { color: var(--estim-ardoise); }
-.estim-bloc-res__intro { font-size: 15px; color: var(--estim-doux); max-width: 44em; }
+.estim-bloc-res__titre { font-size: clamp(20px, 2.6vw, 24px); color: var(--noir); }
+.estim-bloc-res__titre .estim-leger { color: var(--ardoise); }
+.estim-bloc-res__intro { font-size: 15px; color: var(--ardoise); max-width: 44em; }
 .estim-bloc-res__intro:empty { display: none; }
 .estim-duo-res { display: grid; gap: 56px; }
 @media (min-width: 900px) { .estim-duo-res { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; } }
 
 /* Ce qui fait le prix : barres classées, une seule teinte */
 .estim-postes { display: grid; }
-.estim-poste { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--estim-filet); }
-.estim-poste:first-child { border-top: 1px solid var(--estim-filet); }
-.estim-poste__nom { font-size: 15px; font-weight: 600; color: var(--estim-noir); }
-.estim-poste__nom small { display: block; font-size: 13px; font-weight: 400; color: var(--estim-doux); }
-.estim-poste__chiffres { text-align: right; font-size: 15px; font-weight: 600; color: var(--estim-noir); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.estim-poste__chiffres small { display: block; font-size: 12px; font-weight: 500; color: var(--estim-doux); }
-.estim-poste__barre { grid-column: 1 / -1; height: 8px; background: #ededed; }
-.estim-poste__barre span { display: block; height: 100%; min-width: 2px; background: var(--estim-or); }
+.estim-poste { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--ligne-claire); }
+.estim-poste:first-child { border-top: 1px solid var(--ligne-claire); }
+.estim-poste__nom { font-size: 15px; font-weight: 600; color: var(--noir); }
+.estim-poste__nom small { display: block; font-size: 13px; font-weight: 400; color: var(--ardoise); }
+.estim-poste__chiffres { text-align: right; font-size: 15px; font-weight: 600; color: var(--noir); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.estim-poste__chiffres small { display: block; font-size: 12px; font-weight: 500; color: var(--ardoise); }
+.estim-poste__barre { grid-column: 1 / -1; height: 8px; background: var(--ligne-claire); }
+.estim-poste__barre span { display: block; height: 100%; min-width: 2px; background: var(--or); }
 @media (min-width: 720px) {
   .estim-poste { grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 8.5em; align-items: center; gap: 24px; }
   .estim-poste__barre { grid-column: 2; grid-row: 1; }
 }
 
-.estim-detail { border-top: 1px solid var(--estim-filet); border-bottom: 1px solid var(--estim-filet); }
-.estim-detail summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--estim-noir); }
+.estim-detail { border-top: 1px solid var(--ligne-claire); border-bottom: 1px solid var(--ligne-claire); }
+.estim-detail summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--noir); }
 .estim-detail summary::-webkit-details-marker { display: none; }
-.estim-detail summary .estim-icone { transition: transform var(--estim-transition); }
+.estim-detail summary .estim-icone { transition: transform var(--transition); }
 .estim-detail[open] summary .estim-icone { transform: rotate(180deg); }
 .estim-detail__corps { padding: 4px 0 20px; overflow-x: auto; }
 
 .estim-tableau { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.estim-tableau th, .estim-tableau td { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--estim-filet); }
-.estim-tableau thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--estim-doux); border-bottom-color: var(--estim-noir); }
+.estim-tableau th, .estim-tableau td { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ligne-claire); }
+.estim-tableau thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ardoise); border-bottom-color: var(--noir); }
 .estim-tableau .num { text-align: right; white-space: nowrap; }
 .estim-tableau td:last-child, .estim-tableau th:last-child { padding-right: 0; }
-.estim-tableau__groupe th { padding-top: 18px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-or-texte); border-bottom: 0; }
-.estim-tableau__libelle small { display: block; font-size: 12px; color: var(--estim-doux); }
-.estim-tableau__mobile { display: none; font-size: 12px; color: var(--estim-doux); }
-.estim-tableau tfoot th, .estim-tableau tfoot td { font-weight: 600; color: var(--estim-noir); }
-.estim-tableau tfoot tr:first-child > * { border-top: 1px solid var(--estim-noir); }
+.estim-tableau__groupe th { padding-top: 18px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--or-texte); border-bottom: 0; }
+.estim-tableau__libelle small { display: block; font-size: 12px; color: var(--ardoise); }
+.estim-tableau__mobile { display: none; font-size: 12px; color: var(--ardoise); }
+.estim-tableau tfoot th, .estim-tableau tfoot td { font-weight: 600; color: var(--noir); }
+.estim-tableau tfoot tr:first-child > * { border-top: 1px solid var(--noir); }
 .estim-tableau tfoot .est-principal > * { font-size: 16px; font-weight: 700; }
-.estim-tableau__note { margin-top: 12px; font-size: 13px; color: var(--estim-doux); }
+.estim-tableau__note { margin-top: 12px; font-size: 13px; color: var(--ardoise); }
+/* Petits écrans : nombre, heures et taux passent sous le libellé. Les trois colonnes sont réduites à zéro
+   plutôt que retirées, pour que les cellules fusionnées (groupes, totaux) gardent la même grille de cinq colonnes */
 @media (max-width: 719px) {
-  .estim-tableau [data-col="qte"], .estim-tableau [data-col="heures"], .estim-tableau [data-col="base"] { display: none; }
-  .estim-tableau__mobile { display: block; }
+  .estim .estim-tableau [data-col="qte"], .estim .estim-tableau [data-col="heures"], .estim .estim-tableau [data-col="base"] {
+    width: 0; max-width: 0; padding: 0 !important; overflow: hidden; font-size: 0; line-height: 0; visibility: hidden;
+  }
+  .estim .estim-tableau__mobile { display: block; }
 }
 
 /* Pourquoi ce dispositif */
-.estim-raisons { display: grid; border-top: 1px solid var(--estim-filet); }
-.estim-raisons li { padding: 12px 0 12px 22px; border-bottom: 1px solid var(--estim-filet); font-size: 15px; color: var(--estim-ardoise); position: relative; }
-.estim-raisons li::before { content: ""; position: absolute; left: 0; top: 22px; width: 10px; height: 1px; background: var(--estim-or); }
+.estim-raisons { display: grid; border-top: 1px solid var(--ligne-claire); }
+.estim-raisons li { padding: 12px 0 12px 22px; border-bottom: 1px solid var(--ligne-claire); font-size: 15px; color: var(--ardoise); position: relative; }
+.estim-raisons li::before { content: ""; position: absolute; left: 0; top: 22px; width: 10px; height: 1px; background: var(--or); }
 
 /* Votre demande */
-.estim-demande { display: grid; border-top: 1px solid var(--estim-filet); }
-.estim-demande > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--estim-filet); }
-.estim-demande dt { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--estim-doux); }
-.estim-demande dd { font-size: 15px; color: var(--estim-noir); overflow-wrap: anywhere; }
-.estim-demande dd small { display: block; font-size: 13px; color: var(--estim-doux); }
-.estim-modifier { min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; font-family: var(--estim-police); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--estim-noir); text-decoration: underline; text-decoration-color: var(--estim-or); text-underline-offset: 4px; }
+.estim-demande { display: grid; border-top: 1px solid var(--ligne-claire); }
+.estim-demande > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--ligne-claire); }
+.estim-demande dt { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ardoise); }
+.estim-demande dd { font-size: 15px; color: var(--noir); overflow-wrap: anywhere; }
+.estim-demande dd small { display: block; font-size: 13px; color: var(--ardoise); }
+.estim-modifier { min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; font-family: var(--police); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--noir); text-decoration: underline; text-decoration-color: var(--or); text-underline-offset: 4px; }
 .estim-modifier:hover { text-decoration-color: currentColor; }
 @media (max-width: 479px) {
   .estim-demande > div { grid-template-columns: minmax(0, 1fr) auto; }
@@ -769,27 +766,26 @@
 /* Bon à savoir */
 .estim-notes__liste { display: grid; gap: 0 48px; }
 @media (min-width: 760px) { .estim-notes__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.estim-note { display: grid; gap: 6px; align-content: start; padding: 16px 0; border-top: 1px solid var(--estim-filet); }
-.estim-note__titre { font-size: 15px; font-weight: 700; color: var(--estim-noir); }
-.estim-note__texte { font-size: 14px; color: var(--estim-ardoise); }
-.estim-note__texte + .estim-note__texte { color: var(--estim-doux); }
+.estim-note { display: grid; gap: 6px; align-content: start; padding: 16px 0; border-top: 1px solid var(--ligne-claire); }
+.estim-note__titre { font-size: 15px; font-weight: 700; color: var(--noir); }
+.estim-note__texte { font-size: 14px; color: var(--ardoise); }
+.estim-note__texte + .estim-note__texte { color: var(--ardoise); }
 
 /* Demande de devis, fond noir */
-.estim-conversion { display: grid; gap: 36px; padding: 32px 20px; margin: 0 -20px; background: var(--estim-noir); color: var(--estim-blanc); scroll-margin-top: calc(var(--estim-entete) + 16px); }
+.estim-conversion { display: grid; gap: 36px; padding: 32px 20px; margin: 0 -20px; background: var(--noir); color: var(--blanc); scroll-margin-top: calc(var(--estim-entete) + 16px); }
 @media (min-width: 768px) { .estim-conversion { margin: 0; padding: 44px 40px; } }
 @media (min-width: 1000px) { .estim-conversion { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding: 52px 56px; } }
 .estim-conversion__intro { display: grid; gap: 18px; align-content: start; }
-.estim-conversion .estim-resultat__surtitre { color: var(--estim-or); }
-.estim-conversion__titre { font-size: clamp(24px, 3.4vw, 32px); color: var(--estim-blanc); }
-.estim-conversion__texte { font-size: 15px; color: var(--estim-texte-sombre); }
-.estim-actions { display: grid; border-top: 1px solid var(--estim-filet-sombre); }
-.estim-action { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--estim-filet-sombre); cursor: pointer; text-align: left; font-family: var(--estim-police); font-size: 14px; font-weight: 500; color: var(--estim-blanc); transition: color var(--estim-transition); }
-.estim-action .estim-icone { color: var(--estim-or); }
-.estim-action:hover { color: var(--estim-or); }
+.estim-conversion__titre { font-size: clamp(24px, 3.4vw, 32px); color: var(--blanc); }
+.estim-conversion__texte { font-size: 15px; color: var(--gris-sur-noir); }
+.estim-actions { display: grid; border-top: 1px solid var(--ligne-sombre); }
+.estim-action { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--ligne-sombre); cursor: pointer; text-align: left; font-family: var(--police); font-size: 14px; font-weight: 500; color: var(--blanc); transition: color var(--transition); }
+.estim-action .estim-icone { color: var(--or); }
+.estim-action:hover { color: var(--or); }
 .estim-action.est-copie .estim-icone { stroke-width: 2.4; }
 .estim-lien-secours { display: grid; gap: 6px; }
-.estim-lien-secours label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-gris); }
-.estim-lien-secours input { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #8c8c8c; border-radius: 0; background: #111; color: var(--estim-blanc); font-family: var(--estim-police); font-size: 13px; }
+.estim-lien-secours label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gris-sur-noir); }
+.estim-lien-secours input { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--bord-champ-sombre); border-radius: 0; background: var(--anthracite); color: var(--blanc); font-family: var(--police); font-size: 13px; }
 
 /* Formulaire sur fond noir (classes .champ conservées pour la validation commune) */
 .estim-formulaire { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0; }
@@ -798,71 +794,72 @@
 .estim-formulaire .estim-piece-jointe,
 .estim-formulaire .estim-formulaire__pied,
 .estim-formulaire .formulaire__succes { grid-column: 1 / -1; }
-.estim-page .estim-formulaire .estim-champ label { color: var(--estim-gris); font-size: 11px; }
+.estim-page .estim-formulaire .estim-champ label { color: var(--gris-sur-noir); font-size: 11px; }
+.estim-formulaire .estim-facultatif { color: var(--gris-sur-noir); }
 .estim-page .estim .estim-formulaire .estim-champ input:not([type="checkbox"]):not([type="radio"]),
 .estim-page .estim .estim-formulaire .estim-champ textarea {
-  background: var(--estim-noir); border-color: #8c8c8c; color: var(--estim-blanc);
+  background: var(--noir); border-color: var(--bord-champ-sombre); color: var(--blanc);
 }
 .estim-page .estim .estim-formulaire .estim-champ input:not([type="checkbox"]):not([type="radio"]):hover,
-.estim-page .estim .estim-formulaire .estim-champ textarea:hover { border-color: var(--estim-texte-sombre); }
+.estim-page .estim .estim-formulaire .estim-champ textarea:hover { border-color: var(--gris-sur-noir); }
 .estim-page .estim .estim-formulaire .estim-champ input:not([type="checkbox"]):not([type="radio"]):focus,
-.estim-page .estim .estim-formulaire .estim-champ textarea:focus { outline-color: var(--estim-or); border-color: var(--estim-or); }
+.estim-page .estim .estim-formulaire .estim-champ textarea:focus { outline-color: var(--or); border-color: var(--or); }
 .estim-page .estim .estim-formulaire .estim-champ textarea::placeholder { color: #8c8c8c; }
-.estim-page .estim-formulaire .champ__erreur { display: none; font-size: 13px; font-weight: 500; color: #f0a19c; }
+.estim-page .estim-formulaire .champ__erreur { display: none; font-size: 13px; font-weight: 500; color: var(--rouge-sur-noir); }
 .estim-page .estim-formulaire .champ.est-invalide .champ__erreur,
 .estim-page .estim-formulaire .estim-champ:has([aria-invalid="true"]) .champ__erreur { display: block; }
 .estim-page .estim .estim-formulaire .champ.est-invalide input:not([type="checkbox"]),
-.estim-page .estim .estim-formulaire .champ.est-invalide textarea { border-color: #f0a19c; }
-.estim-piece-jointe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 16px 18px; border: 1px solid var(--estim-or); }
-.estim-piece-jointe__label { grid-column: 1 / -1; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-or); }
-.estim-piece-jointe__titre { font-size: 15px; font-weight: 600; color: var(--estim-blanc); }
-.estim-piece-jointe__detail { grid-column: 1; font-size: 13px; color: var(--estim-texte-sombre); }
-.estim-piece-jointe__montant { grid-column: 2; grid-row: 2 / span 2; align-self: center; font-size: 18px; font-weight: 600; color: var(--estim-blanc); white-space: nowrap; text-align: right; }
-.estim-piece-jointe__montant small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--estim-or); }
-@media (max-width: 479px) { .estim-piece-jointe { grid-template-columns: minmax(0, 1fr); } .estim-piece-jointe__montant { grid-column: 1; grid-row: auto; text-align: left; margin-top: 6px; } }
-.estim-case { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer; font-size: 13px; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; color: var(--estim-texte-sombre); }
-.estim-page .estim-formulaire .estim-case { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--estim-texte-sombre); }
+.estim-page .estim .estim-formulaire .champ.est-invalide textarea { border-color: var(--rouge-sur-noir); }
+.estim-piece-jointe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 16px 18px; border: 1px solid var(--or); }
+.estim-piece-jointe__label { grid-column: 1 / -1; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--or); }
+.estim-piece-jointe__titre { font-size: 15px; font-weight: 600; color: var(--blanc); }
+.estim-piece-jointe__detail { grid-column: 1; font-size: 13px; color: var(--gris-sur-noir); }
+.estim-piece-jointe__montant { grid-column: 2; grid-row: 2 / span 2; align-self: center; font-size: 18px; font-weight: 600; color: var(--blanc); white-space: nowrap; text-align: right; }
+.estim-piece-jointe__montant small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--or); }
+@media (max-width: 479px) { .estim-piece-jointe { grid-template-columns: minmax(0, 1fr); } .estim-piece-jointe__montant { grid-column: 1; grid-row: auto; text-align: left; margin-top: 6px; } .estim-piece-jointe__montant small { display: inline; margin-left: 6px; } }
+.estim-case { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer; font-size: 13px; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; color: var(--gris-sur-noir); }
+.estim-page .estim-formulaire .estim-case { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--gris-sur-noir); }
 .estim-case > input { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: 0; opacity: 0; cursor: pointer; }
-.estim-case__marque { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #8c8c8c; color: var(--estim-noir); }
+.estim-case__marque { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--bord-champ-sombre); color: var(--noir); }
 .estim-case__marque .estim-icone { width: 14px; height: 14px; stroke-width: 2.6; opacity: 0; }
-.estim-case > input:checked + .estim-case__marque { background: var(--estim-or); border-color: var(--estim-or); }
+.estim-case > input:checked + .estim-case__marque { background: var(--or); border-color: var(--or); }
 .estim-case > input:checked + .estim-case__marque .estim-icone { opacity: 1; }
-.estim-case > input:focus-visible + .estim-case__marque { outline: 2px solid var(--estim-or); outline-offset: 3px; }
-.estim-case a { color: var(--estim-blanc); text-decoration: underline; text-decoration-color: var(--estim-or); text-underline-offset: 3px; }
+.estim-case > input:focus-visible + .estim-case__marque { outline: 2px solid var(--or); outline-offset: 3px; }
+.estim-case a { color: var(--blanc); text-decoration: underline; text-decoration-color: var(--or); text-underline-offset: 3px; }
 .estim-formulaire__pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 4px; }
-.estim-formulaire__mention { font-size: 12px; color: var(--estim-gris); }
-.estim-page .estim-formulaire .formulaire__succes { display: none; padding: 22px 24px; border: 1px solid var(--estim-or); background: none; color: var(--estim-texte-sombre); font-size: 14px; animation: none; }
-.estim-page .estim-formulaire .formulaire__succes strong { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--estim-or); }
-.estim-page .estim-formulaire .formulaire__succes .estim-succes__maquette { margin-top: 8px; font-size: 12px; color: var(--estim-gris); }
+.estim-formulaire__mention { font-size: 12px; color: var(--gris-sur-noir); }
+.estim-page .estim-formulaire .formulaire__succes { display: none; padding: 22px 24px; border: 1px solid var(--or); background: none; color: var(--gris-sur-noir); font-size: 14px; animation: none; }
+.estim-page .estim-formulaire .formulaire__succes strong { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--or); }
+.estim-page .estim-formulaire .formulaire__succes .estim-succes__maquette { margin-top: 8px; font-size: 12px; color: var(--gris-sur-noir); }
 .estim-page .estim-formulaire.est-envoye > :not(.formulaire__succes) { display: none; }
 .estim-page .estim-formulaire.est-envoye .formulaire__succes { display: block; }
 
-.estim-mention-legale { font-size: 13px; color: var(--estim-doux); padding-left: 14px; border-left: 2px solid var(--estim-or); max-width: 60em; }
-.estim-resultat__nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-top: 24px; border-top: 1px solid var(--estim-filet); }
-.estim-resultat__nav .estim-lien.est-a-confirmer { color: var(--estim-erreur); text-decoration-color: currentColor; }
+.estim-mention-legale { font-size: 13px; color: var(--ardoise); padding-left: 14px; border-left: 2px solid var(--or); max-width: 60em; }
+.estim-resultat__nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-top: 24px; border-top: 1px solid var(--ligne-claire); }
+.estim-resultat__nav .estim-lien.est-a-confirmer { color: var(--rouge); text-decoration-color: currentColor; }
 
 /* --------------------------------------------------------------------------
    14. Méthode de calcul
    -------------------------------------------------------------------------- */
-.estim-methode { background: var(--estim-clair); padding: 64px 0 72px; border-top: 1px solid var(--estim-filet); }
+.estim-methode { background: var(--gris-clair); padding: 64px 0 72px; border-top: 1px solid var(--ligne-claire); }
 .estim-methode__grille { display: grid; gap: 36px; }
 @media (min-width: 1000px) { .estim-methode { padding: 96px 0; } .estim-methode__grille { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px 80px; } }
 .estim-methode__tete { display: grid; gap: 18px; align-content: start; justify-items: start; }
 @media (min-width: 1000px) { .estim-methode__tete { position: sticky; top: calc(var(--estim-entete) + 32px); } }
-.estim-h2 { font-size: clamp(26px, 3.6vw, 38px); color: var(--estim-noir); }
-.estim-h2 .estim-leger { color: var(--estim-ardoise); }
-.estim-methode__chapo { font-size: 16px; color: var(--estim-doux); max-width: 26em; }
-.estim-facteurs { display: grid; border-top: 1px solid var(--estim-or); }
-.estim-facteur { display: grid; gap: 8px; padding: 22px 0; border-bottom: 1px solid var(--estim-filet); }
+.estim-h2 { font-size: clamp(26px, 3.6vw, 38px); color: var(--noir); }
+.estim-h2 .estim-leger { color: var(--ardoise); }
+.estim-methode__chapo { font-size: 16px; color: var(--ardoise); max-width: 26em; }
+.estim-facteurs { display: grid; border-top: 1px solid var(--or); }
+.estim-facteur { display: grid; gap: 8px; padding: 22px 0; border-bottom: 1px solid var(--ligne-claire); }
 @media (min-width: 720px) { .estim-facteur { grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 32px; } }
-.estim-facteur dt { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.5; color: var(--estim-noir); }
-.estim-facteur dd { display: grid; gap: 10px; font-size: 15px; color: var(--estim-ardoise); }
-.estim-facteur__repere { font-size: 13px; color: var(--estim-or-texte); font-weight: 500; }
+.estim-facteur dt { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.5; color: var(--noir); }
+.estim-facteur dd { display: grid; gap: 10px; font-size: 15px; color: var(--ardoise); }
+.estim-facteur__repere { font-size: 13px; color: var(--or-texte); font-weight: 500; }
 .estim-facteur__repere span { display: block; }
-.estim-facteur__repere strong { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--estim-ardoise); }
-.estim-methode__appel { font-size: 15px; color: var(--estim-ardoise); }
+.estim-facteur__repere strong { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ardoise); }
+.estim-methode__appel { font-size: 15px; color: var(--ardoise); }
 @media (min-width: 1000px) { .estim-methode__appel { grid-column: 2; } }
-.estim-methode__appel a { font-weight: 700; color: var(--estim-noir); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--estim-or); text-underline-offset: 4px; }
+.estim-methode__appel a { font-weight: 700; color: var(--noir); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--or); text-underline-offset: 4px; }
 
 /* --------------------------------------------------------------------------
    15. Message de confirmation
@@ -870,10 +867,10 @@
 .estim-toast {
   position: fixed; left: 50%; bottom: 88px; z-index: 90; display: flex; gap: 10px; align-items: center;
   max-width: calc(100vw - 32px); padding: 14px 18px; transform: translate(-50%, 16px);
-  background: var(--estim-noir); color: var(--estim-blanc); border-left: 2px solid var(--estim-or);
+  background: var(--noir); color: var(--blanc); border-left: 2px solid var(--or);
   font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 150ms ease, transform 150ms ease;
 }
-.estim-toast .estim-icone { color: var(--estim-or); }
+.estim-toast .estim-icone { color: var(--or); }
 .estim-toast.est-visible { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 1080px) { .estim-toast { bottom: 32px; } }
 
@@ -886,60 +883,103 @@
    16. Version imprimable (une page A4)
    -------------------------------------------------------------------------- */
 .estim-impression { display: none; }
+/* Mesure hors écran par estimateur.js à la largeur utile d'une page A4 (210 mm moins 2 x 12 mm),
+   pour resserrer la mise en page par paliers si l'estimation dépasse une page */
+.estim-impression.est-mesure {
+  display: block !important; position: absolute !important; left: -10000px; top: 0;
+  width: 186mm; visibility: hidden; pointer-events: none;
+}
+/* Mise en forme de la version imprimable, valable à l'écran pour la mesure */
+.estim-impression {
+  color: #000; font-family: var(--police); font-size: 8.6pt; line-height: 1.42;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.estim-impression p { margin: 0; }
+.estim-imp__tete { display: flex; align-items: center; justify-content: space-between; gap: 8mm; padding-bottom: 3mm; border-bottom: 0.75pt solid var(--or); }
+.estim-imp__tete img { width: 38mm; height: auto; }
+.estim-imp__doc { text-align: right; font-size: 8pt; color: var(--ardoise); }
+.estim-imp__doc-titre { margin-bottom: 0.8mm !important; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--or-texte); }
+.estim-imp__titre { margin: 4mm 0 1mm !important; font-size: 16pt; font-weight: 300; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.03em; color: #000; }
+.estim-imp__titre b { font-weight: 700; }
+.estim-imp__sous-titre { font-size: 9pt; color: var(--ardoise); }
+.estim-imp__grille { display: grid; grid-template-columns: 1.1fr 1fr; margin-top: 3.5mm; border: 0.75pt solid #000; }
+.estim-imp__boite { padding: 3mm 4mm; break-inside: avoid; }
+.estim-imp__boite + .estim-imp__boite { border-left: 0.75pt solid var(--or); }
+.estim-imp__boite--budget { background: var(--gris-clair); }
+.estim-imp__h { margin: 0 0 1.6mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--or-texte); }
+.estim-imp__liste { margin: 0; padding: 0; list-style: none; }
+.estim-imp__liste li { padding: 0.5mm 0; border-bottom: 0.5pt solid var(--ligne-claire); }
+.estim-imp__boite p + p { margin-top: 0.8mm; }
+.estim-imp__total { font-size: 13pt; font-weight: 300; }
+.estim-imp__total b { font-weight: 700; }
+.estim-imp__fourchette { font-size: 17pt; font-weight: 300; line-height: 1.1; color: #000; white-space: nowrap; }
+.estim-imp__fourchette small { font-size: 8.5pt; font-weight: 700; color: var(--or-texte); }
+.estim-imp__lieu { margin-top: 3mm !important; padding: 2mm 3mm; border-left: 1.5pt solid var(--or); background: var(--gris-clair); font-size: 8.4pt; }
+.estim-imp__lieu strong { font-weight: 700; }
+.estim-imp__section { margin-top: 3.5mm; break-inside: avoid; }
+.estim-imp__section--tableau { break-inside: auto; }
+.estim-imp__demande { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; margin: 0; }
+.estim-imp__demande div { display: grid; grid-template-columns: 22mm 1fr; gap: 2.5mm; padding: 0.7mm 0; border-bottom: 0.5pt solid var(--ligne-claire); }
+.estim-imp__demande dt { font-size: 7pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ardoise); }
+.estim-imp__demande dd { margin: 0; }
+.estim-imp__demande dd small { display: none; }
+.estim-impression .estim-tableau { font-size: 8pt; }
+.estim-impression .estim-tableau th, .estim-impression .estim-tableau td { padding: 0.9mm 1.5mm 0.9mm 0; border-bottom: 0.5pt solid var(--ligne-claire); }
+.estim-impression .estim-tableau thead th { font-size: 6.5pt; color: var(--ardoise); border-bottom: 0.75pt solid #000; }
+.estim-impression .estim-tableau__groupe th { padding-top: 1.6mm; font-size: 6.5pt; color: var(--or-texte); border-bottom: 0; }
+.estim-impression .estim-tableau tfoot tr:first-child > * { border-top: 0.75pt solid #000; }
+.estim-impression .estim-tableau tfoot .est-principal > * { font-size: 9.5pt; }
+.estim-impression .estim-tableau__libelle small { font-size: 7pt; }
+.estim-impression .estim-tableau__mobile { display: none !important; }
+.estim-impression .estim-tableau [data-col] { display: table-cell !important; }
+.estim-impression .estim-tableau__note { margin-top: 1.2mm; font-size: 7pt; color: var(--ardoise); }
+.estim-impression .estim-tableau tr { break-inside: avoid; }
+.estim-imp__notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 6mm; }
+.estim-imp__note { break-inside: avoid; padding-left: 2.5mm; border-left: 0.75pt solid var(--or); }
+.estim-imp__note strong { display: block; font-size: 8pt; }
+.estim-imp__note p { font-size: 7.4pt; color: var(--ardoise); }
+.estim-imp__pied { margin-top: 4mm; padding-top: 2.5mm; border-top: 0.75pt solid var(--or); font-size: 7.4pt; color: var(--ardoise); break-inside: avoid; }
+.estim-imp__pied p + p { margin-top: 0.7mm; }
+.estim-imp__mention { font-weight: 600; color: #000; }
+.estim-imp__signature { margin-top: 1.6mm !important; font-size: 8pt; font-weight: 600; letter-spacing: 0.06em; color: var(--or-texte); }
+
+/* Paliers de resserrement, posés par estimateur.js tant que la page déborde */
+.estim-impression.est-serre-1 .estim-imp__tete { padding-bottom: 2.2mm; }
+.estim-impression.est-serre-1 .estim-imp__tete img { width: 34mm; }
+.estim-impression.est-serre-1 .estim-imp__titre { margin: 2.8mm 0 0.6mm !important; }
+.estim-impression.est-serre-1 .estim-imp__lieu { margin-top: 2.2mm !important; padding: 1.4mm 3mm; }
+.estim-impression.est-serre-1 .estim-imp__grille { margin-top: 2.4mm; }
+.estim-impression.est-serre-1 .estim-imp__boite { padding: 2.2mm 3.5mm; }
+.estim-impression.est-serre-1 .estim-imp__section { margin-top: 2.5mm; }
+.estim-impression.est-serre-1 .estim-tableau th,
+.estim-impression.est-serre-1 .estim-tableau td { padding-top: 0.55mm; padding-bottom: 0.55mm; }
+.estim-impression.est-serre-1 .estim-imp__notes { gap: 1.2mm 6mm; }
+.estim-impression.est-serre-1 .estim-imp__pied { margin-top: 2.8mm; padding-top: 1.8mm; }
+.estim-impression.est-serre-2 { font-size: 8pt; line-height: 1.36; }
+.estim-impression.est-serre-2 .estim-imp__titre { font-size: 14pt; }
+.estim-impression.est-serre-2 .estim-imp__fourchette { font-size: 15pt; }
+.estim-impression.est-serre-2 .estim-imp__lieu { font-size: 8pt; }
+.estim-impression.est-serre-2 .estim-tableau { font-size: 7.5pt; }
+.estim-impression.est-serre-2 .estim-imp__note strong { font-size: 7.6pt; }
+.estim-impression.est-serre-2 .estim-imp__note p,
+.estim-impression.est-serre-2 .estim-imp__pied { font-size: 7pt; }
+.estim-impression.est-serre-3 { font-size: 7.6pt; line-height: 1.32; }
+.estim-impression.est-serre-3 .estim-imp__notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2mm 4mm; }
+.estim-impression.est-serre-3 .estim-imp__note p,
+.estim-impression.est-serre-3 .estim-imp__pied { font-size: 6.8pt; }
+/* Dispositifs très chargés : le détail des postes et la seconde phrase des points à savoir s'effacent */
+.estim-impression.est-serre-4 .estim-tableau__libelle small,
+.estim-impression.est-serre-4 .estim-imp__note p + p { display: none; }
+/* Dernier palier : les points à savoir deviennent une liste de titres */
+.estim-impression.est-serre-5 .estim-imp__notes { display: block; }
+.estim-impression.est-serre-5 .estim-imp__note { display: inline; padding: 0; border: 0; }
+.estim-impression.est-serre-5 .estim-imp__note strong { display: inline; font-size: inherit; font-weight: 600; }
+.estim-impression.est-serre-5 .estim-imp__note + .estim-imp__note strong::before { content: ", "; font-weight: 400; }
+.estim-impression.est-serre-5 .estim-imp__note p { display: none; }
+
 @media print {
   @page { size: A4; margin: 11mm 12mm 10mm; }
   html, body { background: #fff !important; }
   body > :not(.estim-impression) { display: none !important; }
-  .estim-impression {
-    display: block !important; color: #000; font-family: var(--estim-police); font-size: 8.6pt; line-height: 1.42;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact;
-  }
-  .estim-impression p { margin: 0; }
-  .estim-imp__tete { display: flex; align-items: center; justify-content: space-between; gap: 8mm; padding-bottom: 3mm; border-bottom: 0.75pt solid #d3a148; }
-  .estim-imp__tete img { width: 38mm; height: auto; }
-  .estim-imp__doc { text-align: right; font-size: 8pt; color: #30353b; }
-  .estim-imp__doc-titre { margin-bottom: 0.8mm !important; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #8a6421; }
-  .estim-imp__titre { margin: 4mm 0 1mm !important; font-size: 16pt; font-weight: 300; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.03em; color: #000; }
-  .estim-imp__titre b { font-weight: 700; }
-  .estim-imp__sous-titre { font-size: 9pt; color: #30353b; }
-  .estim-imp__grille { display: grid; grid-template-columns: 1.1fr 1fr; margin-top: 3.5mm; border: 0.75pt solid #000; }
-  .estim-imp__boite { padding: 3mm 4mm; break-inside: avoid; }
-  .estim-imp__boite + .estim-imp__boite { border-left: 0.75pt solid #d3a148; }
-  .estim-imp__boite--budget { background: #f9f9f9; }
-  .estim-imp__h { margin: 0 0 1.6mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #8a6421; }
-  .estim-imp__liste { margin: 0; padding: 0; list-style: none; }
-  .estim-imp__liste li { padding: 0.5mm 0; border-bottom: 0.5pt solid #e2e2e2; }
-  .estim-imp__boite p + p { margin-top: 0.8mm; }
-  .estim-imp__total { font-size: 13pt; font-weight: 300; }
-  .estim-imp__total b { font-weight: 700; }
-  .estim-imp__fourchette { font-size: 17pt; font-weight: 300; line-height: 1.1; color: #000; white-space: nowrap; }
-  .estim-imp__fourchette small { font-size: 8.5pt; font-weight: 700; color: #8a6421; }
-  .estim-imp__lieu { margin-top: 3mm !important; padding: 2mm 3mm; border-left: 1.5pt solid #d3a148; background: #f9f9f9; font-size: 8.4pt; }
-  .estim-imp__lieu strong { font-weight: 700; }
-  .estim-imp__section { margin-top: 3.5mm; break-inside: avoid; }
-  .estim-imp__section--tableau { break-inside: auto; }
-  .estim-imp__demande { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; margin: 0; }
-  .estim-imp__demande div { display: grid; grid-template-columns: 22mm 1fr; gap: 2.5mm; padding: 0.7mm 0; border-bottom: 0.5pt solid #e2e2e2; }
-  .estim-imp__demande dt { font-size: 7pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5c6168; }
-  .estim-imp__demande dd { margin: 0; }
-  .estim-imp__demande dd small { display: none; }
-  .estim-impression .estim-tableau { font-size: 8pt; }
-  .estim-impression .estim-tableau th, .estim-impression .estim-tableau td { padding: 0.9mm 1.5mm 0.9mm 0; border-bottom: 0.5pt solid #e2e2e2; }
-  .estim-impression .estim-tableau thead th { font-size: 6.5pt; color: #5c6168; border-bottom: 0.75pt solid #000; }
-  .estim-impression .estim-tableau__groupe th { padding-top: 1.6mm; font-size: 6.5pt; color: #8a6421; border-bottom: 0; }
-  .estim-impression .estim-tableau tfoot tr:first-child > * { border-top: 0.75pt solid #000; }
-  .estim-impression .estim-tableau tfoot .est-principal > * { font-size: 9.5pt; }
-  .estim-impression .estim-tableau__libelle small { font-size: 7pt; }
-  .estim-impression .estim-tableau__mobile { display: none !important; }
-  .estim-impression .estim-tableau [data-col] { display: table-cell !important; }
-  .estim-impression .estim-tableau__note { margin-top: 1.2mm; font-size: 7pt; color: #5c6168; }
-  .estim-impression .estim-tableau tr { break-inside: avoid; }
-  .estim-imp__notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 6mm; }
-  .estim-imp__note { break-inside: avoid; padding-left: 2.5mm; border-left: 0.75pt solid #d3a148; }
-  .estim-imp__note strong { display: block; font-size: 8pt; }
-  .estim-imp__note p { font-size: 7.4pt; color: #30353b; }
-  .estim-imp__pied { margin-top: 4mm; padding-top: 2.5mm; border-top: 0.75pt solid #d3a148; font-size: 7.4pt; color: #30353b; break-inside: avoid; }
-  .estim-imp__pied p + p { margin-top: 0.7mm; }
-  .estim-imp__mention { font-weight: 600; color: #000; }
-  .estim-imp__signature { margin-top: 1.6mm !important; font-size: 8pt; font-weight: 600; letter-spacing: 0.06em; color: #8a6421; }
+  .estim-impression { display: block !important; }
 }

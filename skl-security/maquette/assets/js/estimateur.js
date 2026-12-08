@@ -98,6 +98,10 @@
   // Intl sépare les milliers par une espace fine insécable (U+202F) :
   // le texte courant utilise l'espace insécable ordinaire, plus lisible.
   function insecable(t) { return String(t).replace(/\u202F/g, NBSP); }
+  /* Textes du moteur : espace insécable dans les nombres (1 500) et entre un nombre et son unité (12 h, 30 €) */
+  function typo(t) {
+    return String(t).replace(/(\d) (?=\d{3}(?!\d)|(?:h|min|km|heures?|jours?|nuits?|personnes|agents?|spectateurs)(?![A-Za-zÀ-ÿ])|[€%])/g, '$1' + NBSP);
+  }
   function nombre(n) { return insecable(NF.format(n)); }
   function euros(n) { return nombre(n) + NBSP + '€'; }
   function pourcent(x) { return insecable(PCT.format(x)); }
@@ -1465,7 +1469,7 @@
     return postesPrix(r).map(function (x) {
       var largeur = Math.max(0.5, x.part * 100).toFixed(1);
       return '<li class="estim-poste">' +
-        '<span class="estim-poste__nom">' + echapper(x.nom) + (x.detail ? '<small>' + echapper(x.detail) + '</small>' : '') + '</span>' +
+        '<span class="estim-poste__nom">' + echapper(typo(x.nom)) + (x.detail ? '<small>' + echapper(typo(x.detail)) + '</small>' : '') + '</span>' +
         '<span class="estim-poste__barre" aria-hidden="true"><span style="width:' + largeur + '%"></span></span>' +
         '<span class="estim-poste__chiffres">' + euros(Math.round(x.montant / 10) * 10) + '<small>' + pourcent(x.part) + ' du total</small></span>' +
       '</li>';
@@ -1492,8 +1496,8 @@
           : l.type === 'option' && CONFIG.supplementBilingue ? '+' + euros(CONFIG.supplementBilingue.typ) + '/h' : '';
         var resume = [qte && heures ? qte + NBSP + '×' + NBSP + heures : qte ? pluriel(l.quantite, 'personne', 'personnes') : '', base].filter(Boolean).join(', ');
         corps += '<tr>' +
-          '<td class="estim-tableau__libelle">' + echapper(l.libelle) +
-            (l.detail ? '<small>' + echapper(capitaliser(l.detail)) + '</small>' : '') +
+          '<td class="estim-tableau__libelle">' + echapper(typo(l.libelle)) +
+            (l.detail ? '<small>' + echapper(typo(capitaliser(l.detail))) + '</small>' : '') +
             (resume ? '<span class="estim-tableau__mobile">' + echapper(resume) + '</span>' : '') + '</td>' +
           '<td class="num" data-col="qte">' + qte + '</td>' +
           '<td class="num" data-col="heures">' + heures + '</td>' +
@@ -1515,8 +1519,8 @@
   function notesHtml(r, balise) {
     return r.notes.map(function (nt) {
       var lignes = nt.lignes && nt.lignes.length ? nt.lignes : String(nt.texte || '').split('\n');
-      return '<article class="estim-note"><' + balise + ' class="estim-note__titre">' + echapper(nt.titre) + '</' + balise + '>' +
-        lignes.map(function (l) { return '<p class="estim-note__texte">' + echapper(l) + '</p>'; }).join('') + '</article>';
+      return '<article class="estim-note"><' + balise + ' class="estim-note__titre">' + echapper(typo(nt.titre)) + '</' + balise + '>' +
+        lignes.map(function (l) { return '<p class="estim-note__texte">' + echapper(typo(l)) + '</p>'; }).join('') + '</article>';
     }).join('');
   }
 
@@ -1549,7 +1553,7 @@
     remplir(el.resPostes, postesHtml(r));
     remplir(el.resTableau, tableauHtml(r));
 
-    remplir(el.resRaisons, r.equipe.raisons.map(function (t) { return '<li>' + echapper(t) + '</li>'; }).join(''));
+    remplir(el.resRaisons, r.equipe.raisons.map(function (t) { return '<li>' + echapper(typo(t)) + '</li>'; }).join(''));
     remplir(el.resDemande, lignesDemande(c).map(function (l) {
       return '<div><dt>' + l.dt + '</dt><dd>' + echapper(l.dd) + (l.petit ? '<small>' + echapper(l.petit) + '</small>' : '') + '</dd>' +
         '<button type="button" class="estim-modifier" data-aller="' + l.etape + '" aria-label="Modifier, ' + echapper(minuscule(l.dt)) + '">Modifier</button></div>';
@@ -1617,7 +1621,7 @@
     }
     var notes = r.notes.map(function (nt) {
       var lignes = nt.lignes && nt.lignes.length ? nt.lignes : [nt.texte];
-      return '<div class="estim-imp__note"><strong>' + echapper(nt.titre) + '</strong>' + lignes.map(function (x) { return '<p>' + echapper(x) + '</p>'; }).join('') + '</div>';
+      return '<div class="estim-imp__note"><strong>' + echapper(typo(nt.titre)) + '</strong>' + lignes.map(function (x) { return '<p>' + echapper(typo(x)) + '</p>'; }).join('') + '</div>';
     }).join('');
     el.impression.innerHTML = tete +
       '<p class="estim-imp__titre">' + echapper(EVENEMENTS[c.evenement].libelle) + ' <b>dispositif ' + echapper(r.niveau.libelle.toLowerCase()) + '</b></p>' +
@@ -1637,6 +1641,17 @@
       '<section class="estim-imp__section estim-imp__section--tableau"><h2 class="estim-imp__h">Détail du calcul</h2>' + tableauHtml(r) + '</section>' +
       (notes ? '<section class="estim-imp__section"><h2 class="estim-imp__h">Bon à savoir</h2><div class="estim-imp__notes">' + notes + '</div></section>' : '') +
       pied;
+    ajusterImpression();
+  }
+  // Une page A4 : la version imprimable est mesurée hors écran à la largeur utile de la page
+  // (186 mm), puis resserrée par paliers tant qu'elle dépasse la hauteur utile (276 mm, marge de sûreté comprise)
+  var PALIERS_IMPRESSION = ['est-serre-1', 'est-serre-2', 'est-serre-3', 'est-serre-4', 'est-serre-5'];
+  function ajusterImpression() {
+    var bloc = el.impression, hauteurUtile = 270 * 96 / 25.4;
+    PALIERS_IMPRESSION.forEach(function (palier) { bloc.classList.remove(palier); });
+    bloc.classList.add('est-mesure');
+    for (var i = 0; i < PALIERS_IMPRESSION.length && bloc.offsetHeight > hauteurUtile; i++) bloc.classList.add(PALIERS_IMPRESSION[i]);
+    bloc.classList.remove('est-mesure');
   }
 
   /* ------------------------------------------------------------------
@@ -1982,6 +1997,15 @@
     if (cible.closest('[data-aller-devis]')) basculerRecap(false);
   });
   if (el.voile) el.voile.addEventListener('click', function () { basculerRecap(false); });
+  // Liens vers l'estimateur depuis la page même (en-tête, menu et barre mobiles, méthode) :
+  // retour à l'étape en cours, sans rechargement ni passage sous l'en-tête collant
+  document.addEventListener('click', function (e) {
+    var lien = e.target.closest ? e.target.closest('a[href="estimateur.html"], a[href="#estimateur"]') : null;
+    if (!lien || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    basculerRecap(false);
+    defilerEtFocaliser(etat.etape);
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && el.recap.classList.contains('est-ouvert')) { basculerRecap(false); el.bascule.focus(); }
   });

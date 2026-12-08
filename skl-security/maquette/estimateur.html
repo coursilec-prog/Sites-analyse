@@ -22,22 +22,11 @@
 <body class="estim-page">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
-  <!-- Bandeau légal -->
-  <div class="bandeau-legal">
-    <div class="conteneur">
-      <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-bouclier"/></svg><span class="bandeau-legal__long">Société autorisée par le CNAPS —&nbsp;</span><strong><span class="bandeau-legal__court">Autorisation CNAPS </span>n° AUT-069-2123-07-01-2024-094183</strong></span>
-      <span class="bandeau-legal__droite">
-        <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-lieu"/></svg>Lyon · Rhône-Alpes · Toute la France</span>
-        <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-horloge"/></svg>Joignable 24h/24 – 7j/7</span>
-      </span>
-    </div>
-  </div>
-
-  <!-- En-tête -->
+  <!-- En-tête (bloc commun, voir GUIDE-DESIGN.md) -->
   <header class="entete">
     <div class="conteneur">
-      <a class="entete__logo" href="index.html" aria-label="SKL Security — accueil">
-        <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299">
+      <a class="entete__logo" href="index.html">
+        <img src="assets/img/logo-skl-security.webp" alt="SKL Security, accueil" width="765" height="299">
       </a>
       <nav class="nav-principale" aria-label="Navigation principale">
         <ul>
@@ -49,11 +38,10 @@
         </ul>
       </nav>
       <div class="entete__actions">
-        <a class="entete__tel" href="tel:+33744539250">
-          <svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>
-          <span><small>24h/24 – 7j/7</small>07 44 53 92 50</span>
+        <a class="entete__tel" href="tel:+33744539250" aria-label="Appeler le 07 44 53 92 50">
+          <svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg><span>07 44 53 92 50</span>
         </a>
-        <a class="btn btn--or" href="estimateur.html">Estimer mon dispositif</a>
+        <a class="btn btn--or entete__cta" href="estimateur.html" aria-current="page">Estimer mon dispositif</a>
         <button class="bouton-menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">
           <svg class="icone" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
@@ -61,33 +49,36 @@
     </div>
   </header>
 
-  <!-- Menu mobile -->
+  <!-- Menu mobile (bloc commun) -->
   <div class="menu-mobile" id="menu-mobile" aria-hidden="true">
     <div class="menu-mobile__haut">
       <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299">
-      <button class="bouton-menu" type="button" data-fermer-menu aria-label="Fermer le menu" style="display:grid">
+      <button class="bouton-menu bouton-menu--fermer" type="button" data-fermer-menu aria-label="Fermer le menu">
         <svg class="icone" aria-hidden="true"><use href="#i-fermer"/></svg>
       </button>
     </div>
     <nav aria-label="Navigation mobile">
       <ul>
-        <li><a href="index.html">Accueil <span>01</span></a></li>
-        <li><a href="prestations.html">Prestations <span>02</span></a></li>
-        <li><a href="evenements.html">Événements <span>03</span></a></li>
-        <li><a href="estimateur.html">Estimateur <span>04</span></a></li>
-        <li><a href="agence.html">L’agence <span>05</span></a></li>
-        <li><a href="recrutement.html">Recrutement <span>06</span></a></li>
-        <li><a href="contact.html">Contact <span>07</span></a></li>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="prestations.html">Prestations</a></li>
+        <li><a href="evenements.html">Événements</a></li>
+        <li><a href="estimateur.html" aria-current="page">Estimateur</a></li>
+        <li><a href="agence.html">L’agence</a></li>
+        <li><a href="recrutement.html">Recrutement</a></li>
+        <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
     <div class="menu-mobile__bas">
       <a class="btn btn--or btn--plein" href="estimateur.html">Estimer mon dispositif</a>
-      <a class="btn btn--contour btn--plein" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>07 44 53 92 50</a>
-      <p class="mention">Joignable 24h/24 – 7j/7 · Lyon & toute la France</p>
+      <a class="tel-cadre tel-cadre--plein" href="tel:+33744539250">
+        <span class="tel-cadre__numero">07 44 53 92 50</span>
+        <span class="tel-cadre__info">Joignables 24h/24 et 7j/7</span>
+      </a>
     </div>
   </div>
 
-  <main id="contenu" class="estim">
+  <main id="contenu">
+    <div class="estim">
 
     <!-- Pictogrammes de l'estimateur (tracés Lucide, licence ISC, et silhouette maison) -->
     <svg class="estim-sprite" aria-hidden="true" focusable="false">
@@ -526,8 +517,7 @@
             <!-- ============ RÉSULTAT ============ -->
             <div class="estim-resultat" data-panneau="resultat" hidden>
               <header class="estim-resultat__entete">
-                <p class="estim-resultat__surtitre">Votre estimation</p>
-                <h2 class="estim-resultat__titre" id="estim-titre-resultat" tabindex="-1"><span class="estim-leger">Dispositif</span> <span class="estim-gras" data-res-titre-niveau>recommandé</span></h2>
+                <h2 class="estim-resultat__titre" id="estim-titre-resultat" tabindex="-1"><span class="estim-leger">Votre dispositif</span> <span class="estim-gras" data-res-titre-niveau>recommandé</span></h2>
                 <ul class="estim-faits" data-res-faits></ul>
               </header>
 
@@ -598,9 +588,8 @@
               <!-- Demande de devis -->
               <section class="estim-conversion" id="estim-devis" aria-labelledby="estim-conversion-titre">
                 <div class="estim-conversion__intro">
-                  <p class="estim-resultat__surtitre">Devis gratuit et sans engagement</p>
                   <h3 class="estim-conversion__titre" id="estim-conversion-titre"><span class="estim-leger">Recevoir votre</span> <span class="estim-gras">devis détaillé</span></h3>
-                  <p class="estim-conversion__texte">Un conseiller reprend votre estimation, la vérifie avec vous et vous adresse le devis</p>
+                  <p class="estim-conversion__texte">Un conseiller reprend votre estimation, la vérifie avec vous et vous adresse un devis gratuit et sans engagement</p>
                   <a class="estim-telephone estim-telephone--grand" href="tel:+33744539250"><span class="estim-telephone__numero">07 44 53 92 50</span><span class="estim-telephone__aide">Être rappelé, 24h/24 et 7j/7</span></a>
                   <ul class="estim-actions">
                     <li><button type="button" class="estim-action" data-imprimer><svg class="estim-icone" aria-hidden="true"><use href="#estim-i-imprimer"/></svg><span>Imprimer ou enregistrer en PDF</span></button></li>
@@ -764,67 +753,8 @@
       </div>
     </section>
 
-  </main>
-
-  <!-- Pied de page -->
-  <footer class="pied filigrane">
-    <div class="conteneur">
-      <div class="pied__haut">
-        <div class="pied__marque">
-          <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299" loading="lazy">
-          <p class="pied__devise">Votre sérénité&nbsp;: <span>notre mission.</span></p>
-        </div>
-        <div>
-          <h3>Prestations</h3>
-          <ul>
-            <li><a href="prestations.html#accueil">Accueil sécurisé &amp; orientation</a></li>
-            <li><a href="prestations.html#controle-acces">Contrôle d’accès &amp; filtrage</a></li>
-            <li><a href="prestations.html#gestion-flux">Gestion des flux</a></li>
-            <li><a href="prestations.html#surveillance">Surveillance</a></li>
-            <li><a href="prestations.html#accompagnement-vip">Accompagnement VIP</a></li>
-            <li><a href="prestations.html#secours">Secours &amp; assistance</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>SKL Security</h3>
-          <ul>
-            <li><a href="evenements.html">Événements</a></li>
-            <li><a href="estimateur.html">Estimateur de devis</a></li>
-            <li><a href="agence.html">L’agence</a></li>
-            <li><a href="recrutement.html">Recrutement</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Contact</h3>
-          <ul class="pied__contact">
-            <li><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg><a href="tel:+33744539250">07 44 53 92 50</a></li>
-            <li><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:contact@skl-security.fr">contact@skl-security.fr</a></li>
-            <li><svg class="icone" aria-hidden="true"><use href="#i-lieu"/></svg><span>254 rue Vendôme<br>69003 Lyon</span></li>
-            <li><svg class="icone" aria-hidden="true"><use href="#i-horloge"/></svg><span>24h/24 – 7j/7</span></li>
-          </ul>
-        </div>
-      </div>
-      <div class="pied__legal">
-        <p><strong>Autorisation administrative d’exercer n° AUT-069-2123-07-01-2024-094183</strong> délivrée par le CNAPS. SIREN&nbsp;: 980&nbsp;440&nbsp;960.</p>
-        <p>Article L612-14 du Code de la sécurité intérieure&nbsp;: «&nbsp;L’autorisation d’exercice ne confère aucune prérogative de puissance publique à l’entreprise ou aux personnes qui en bénéficient.&nbsp;»</p>
-      </div>
-      <div class="pied__bas">
-        <p>© <span data-annee>2026</span> SKL Security — Tous droits réservés</p>
-        <nav aria-label="Liens légaux">
-          <a href="mentions-legales.html">Mentions légales</a>
-          <a href="confidentialite.html">Politique de confidentialité</a>
-        </nav>
-        <p class="signature"><span class="signature__trait" aria-hidden="true"></span>Conception &amp; design <span class="signature__nom">Levan Olhesashvili</span></p>
-      </div>
     </div>
-  </footer>
-
-  <!-- Barre d'action mobile (masquée tant que le récapitulatif de l'estimateur est affiché) -->
-  <div class="barre-mobile" aria-label="Actions rapides">
-    <a class="btn btn--contour" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
-    <a class="btn btn--or" href="#estimateur">Estimer mon dispositif</a>
-  </div>
+  </main>
 
   <!-- Voile du récapitulatif mobile -->
   <div class="estim-voile" data-voile hidden></div>
@@ -834,6 +764,73 @@
 
   <!-- Version imprimable de l'estimation (remplie par estimateur.js, visible seulement à l'impression) -->
   <div class="estim-impression" data-impression aria-hidden="true"></div>
+
+  <!-- Pied de page (bloc commun) -->
+  <footer class="pied">
+    <div class="conteneur">
+      <div class="pied__entete">
+        <a class="pied__logo" href="index.html"><img src="assets/img/logo-skl-security.webp" alt="SKL Security, accueil" width="765" height="299" loading="lazy"></a>
+        <p class="devise">Votre sérénité&nbsp;: notre mission</p>
+      </div>
+      <div class="pied__colonnes">
+        <div>
+          <h2 class="pied__titre">Contact</h2>
+          <ul class="pied__liste">
+            <li><a class="pied__tel" href="tel:+33744539250">07 44 53 92 50</a></li>
+            <li>Joignables 24h/24 et 7j/7</li>
+            <li><a href="mailto:contact@skl-security.fr">contact@skl-security.fr</a></li>
+            <li><address>254 rue Vendôme<br>69003 Lyon</address></li>
+          </ul>
+        </div>
+        <nav aria-labelledby="pied-prestations">
+          <h2 class="pied__titre" id="pied-prestations">Prestations</h2>
+          <ul class="pied__liste">
+            <li><a href="prestations.html#accueil">Accueil et orientation</a></li>
+            <li><a href="prestations.html#controle-acces">Contrôle des accès</a></li>
+            <li><a href="prestations.html#gestion-flux">Gestion des flux</a></li>
+            <li><a href="prestations.html#surveillance">Surveillance</a></li>
+            <li><a href="prestations.html#accompagnement-vip">Accompagnement VIP</a></li>
+            <li><a href="prestations.html#secours">Secours et assistance</a></li>
+            <li><a href="prestations.html#agents-bilingues">Agents bilingues</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="pied-site">
+          <h2 class="pied__titre" id="pied-site">SKL Security</h2>
+          <ul class="pied__liste">
+            <li><a href="evenements.html">Événements</a></li>
+            <li><a href="estimateur.html">Estimateur</a></li>
+            <li><a href="agence.html">L’agence</a></li>
+            <li><a href="recrutement.html">Recrutement</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="pied__recrutement">
+          <h2 class="pied__titre">Rejoindre nos équipes</h2>
+          <p>Vous êtes titulaire de la carte professionnelle et cherchez des missions en sécurité événementielle</p>
+          <a class="btn btn--contour" href="recrutement.html">Proposer ma candidature</a>
+        </div>
+      </div>
+      <div class="pied__legal">
+        <p><strong>Autorisation d’exercer délivrée par le CNAPS n°&nbsp;<span class="insecable">AUT-069-2123-07-01-2024-094183</span></strong></p>
+        <p>L’autorisation d’exercice délivrée par le CNAPS ne confère aucune prérogative de puissance publique à l’entreprise ou aux personnes qui en bénéficient</p>
+        <p>SKL Security, SIREN 980&nbsp;440&nbsp;960, 254 rue Vendôme, 69003 Lyon</p>
+      </div>
+      <div class="pied__bas">
+        <p class="pied__copyright">© <span data-annee>2026</span> <span class="nom-marque">SKL Security</span></p>
+        <nav aria-label="Informations légales">
+          <a href="mentions-legales.html">Mentions légales</a>
+          <a href="confidentialite.html">Confidentialité</a>
+        </nav>
+        <p class="signature">Maquette conçue par <span class="signature__nom">Levan Olhesashvili</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Barre d'action mobile (bloc commun) -->
+  <nav class="barre-mobile" aria-label="Actions rapides">
+    <a class="btn btn--contour" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
+    <a class="btn btn--or" href="estimateur.html">Estimer mon dispositif</a>
+  </nav>
 
   <script src="assets/js/moteur-estimation.js" defer></script>
   <script src="assets/js/main.js" defer></script>
