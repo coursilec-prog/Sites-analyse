@@ -3,45 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TITRE DE LA PAGE (60 car. max) — SKL Security</title>
-  <meta name="description" content="META DESCRIPTION (155 car. max)">
+  <!-- Titre : 60 caractères au plus, sans point ni tiret, terminé par « | SKL Security » -->
+  <title>TITRE DE LA PAGE | SKL Security</title>
+  <!-- Description : 155 caractères au plus, sans point ni tiret -->
+  <meta name="description" content="DESCRIPTION DE LA PAGE">
   <link rel="canonical" href="https://www.skl-security.fr/NOM-DE-PAGE/">
-  <meta name="theme-color" content="#0b0b0d">
+  <meta name="theme-color" content="#000000">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="SKL Security">
-  <meta property="og:title" content="TITRE OG">
-  <meta property="og:description" content="DESCRIPTION OG">
+  <meta property="og:title" content="TITRE DE PARTAGE">
+  <meta property="og:description" content="DESCRIPTION DE PARTAGE">
   <meta property="og:image" content="assets/img/og-skl-security.jpg">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/cormorant-garamond-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Styles propres à la page, chargés après style.css (facultatif) -->
+  <!-- <link rel="stylesheet" href="assets/css/pages/NOM-DE-PAGE.css"> -->
 </head>
 <body>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
-  <!-- Bandeau légal -->
-  <div class="bandeau-legal">
-    <div class="conteneur">
-      <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-bouclier"/></svg><span class="bandeau-legal__long">Société autorisée par le CNAPS —&nbsp;</span><strong><span class="bandeau-legal__court">Autorisation CNAPS </span>n° AUT-069-2123-07-01-2024-094183</strong></span>
-      <span class="bandeau-legal__droite">
-        <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-lieu"/></svg>Lyon · Rhône-Alpes · Toute la France</span>
-        <span class="bandeau-legal__item"><svg class="icone" aria-hidden="true"><use href="#i-horloge"/></svg>Joignable 24h/24 – 7j/7</span>
-      </span>
-    </div>
-  </div>
-
-  <!-- En-tête -->
+  <!-- Blocs communs : copier tels quels, puis mettre aria-current="page" sur le lien de la page,
+       dans la navigation principale et dans le menu mobile -->
+  <!-- En-tête (bloc commun) -->
   <header class="entete">
     <div class="conteneur">
-      <a class="entete__logo" href="index.html" aria-label="SKL Security — accueil">
-        <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299">
+      <a class="entete__logo" href="index.html">
+        <img src="assets/img/logo-skl-security.webp" alt="SKL Security, accueil" width="765" height="299">
       </a>
       <nav class="nav-principale" aria-label="Navigation principale">
         <ul>
-          <li><a href="prestations.html" aria-current="page">Prestations</a></li>
+          <li><a href="prestations.html">Prestations</a></li>
           <li><a href="evenements.html">Événements</a></li>
           <li><a href="agence.html">L’agence</a></li>
           <li><a href="recrutement.html">Recrutement</a></li>
@@ -49,11 +43,10 @@
         </ul>
       </nav>
       <div class="entete__actions">
-        <a class="entete__tel" href="tel:+33744539250">
-          <svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>
-          <span><small>24h/24 – 7j/7</small>07 44 53 92 50</span>
+        <a class="entete__tel" href="tel:+33744539250" aria-label="Appeler le 07 44 53 92 50">
+          <svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg><span>07 44 53 92 50</span>
         </a>
-        <a class="btn btn--or" href="estimateur.html">Estimer mon dispositif</a>
+        <a class="btn btn--or entete__cta" href="estimateur.html">Estimer mon dispositif</a>
         <button class="bouton-menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile">
           <svg class="icone" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
@@ -61,35 +54,37 @@
     </div>
   </header>
 
-  <!-- Menu mobile -->
+  <!-- Menu mobile (bloc commun) -->
   <div class="menu-mobile" id="menu-mobile" aria-hidden="true">
     <div class="menu-mobile__haut">
       <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299">
-      <button class="bouton-menu" type="button" data-fermer-menu aria-label="Fermer le menu" style="display:grid">
+      <button class="bouton-menu bouton-menu--fermer" type="button" data-fermer-menu aria-label="Fermer le menu">
         <svg class="icone" aria-hidden="true"><use href="#i-fermer"/></svg>
       </button>
     </div>
     <nav aria-label="Navigation mobile">
       <ul>
-        <li><a href="index.html">Accueil <span>01</span></a></li>
-        <li><a href="prestations.html">Prestations <span>02</span></a></li>
-        <li><a href="evenements.html">Événements <span>03</span></a></li>
-        <li><a href="estimateur.html">Estimateur <span>04</span></a></li>
-        <li><a href="agence.html">L’agence <span>05</span></a></li>
-        <li><a href="recrutement.html">Recrutement <span>06</span></a></li>
-        <li><a href="contact.html">Contact <span>07</span></a></li>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="prestations.html">Prestations</a></li>
+        <li><a href="evenements.html">Événements</a></li>
+        <li><a href="estimateur.html">Estimateur</a></li>
+        <li><a href="agence.html">L’agence</a></li>
+        <li><a href="recrutement.html">Recrutement</a></li>
+        <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
     <div class="menu-mobile__bas">
       <a class="btn btn--or btn--plein" href="estimateur.html">Estimer mon dispositif</a>
-      <a class="btn btn--contour btn--plein" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>07 44 53 92 50</a>
-      <p class="mention">Joignable 24h/24 – 7j/7 · Lyon & toute la France</p>
+      <a class="tel-cadre tel-cadre--plein" href="tel:+33744539250">
+        <span class="tel-cadre__numero">07 44 53 92 50</span>
+        <span class="tel-cadre__info">Joignables 24h/24 et 7j/7</span>
+      </a>
     </div>
   </div>
 
   <main id="contenu">
 
-    <!-- ============ HÉROS DE PAGE (obligatoire sur chaque page intérieure) ============ -->
+    <!-- Héros de page (obligatoire) : photo voilée en noir uni, fil d’Ariane, h1 léger puis gras -->
     <section class="hero-page" aria-labelledby="titre-page">
       <div class="hero-page__media" aria-hidden="true"><img src="assets/img/agents-dos.webp" alt="" width="1200" height="1014"></div>
       <div class="conteneur">
@@ -99,103 +94,175 @@
             <li><span aria-current="page">Nom de la page</span></li>
           </ol>
         </nav>
-        <p class="eyebrow">Sur-titre</p>
-        <h1 class="titre-xl" id="titre-page">Titre principal <em>avec accent doré.</em></h1>
-        <p class="chapo">Chapô de la page, deux à trois lignes.</p>
+        <h1 class="titre-xl" id="titre-page">Partie légère <strong>partie grasse</strong></h1>
+        <p class="chapo">Une phrase qui dit ce que la page apporte, sans point final</p>
         <div class="groupe-btn">
           <a class="btn btn--or btn--grand" href="estimateur.html">Estimer mon dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-          <a class="btn btn--contour btn--grand" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>07 44 53 92 50</a>
+          <a class="tel-cadre" href="tel:+33744539250">
+            <span class="tel-cadre__numero">07 44 53 92 50</span>
+            <span class="tel-cadre__info">Joignables 24h/24 et 7j/7</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Sections de la page : alterner section--blanc / section--ivoire / section--sombre … -->
+    <!-- Exemple 1, fond blanc : titre à gauche, liste à filets à droite -->
     <section class="section section--blanc" aria-labelledby="titre-section-1">
       <div class="conteneur">
-        <div class="entete-section">
-          <p class="eyebrow reveal">Sur-titre</p>
-          <h2 class="titre-l reveal reveal--delai-1" id="titre-section-1">Titre de section <em>accent.</em></h2>
-          <p class="chapo reveal reveal--delai-2">Texte d’introduction.</p>
+        <div class="entete-section entete-section--duo">
+          <h2 class="titre-l" id="titre-section-1">Titre de section <strong>partie grasse</strong></h2>
+          <div>
+            <p>Une phrase courte qui situe la section</p>
+            <a class="btn btn--lien" href="contact.html">Lien d’action</a>
+          </div>
+        </div>
+        <ul class="liste-filets liste-points">
+          <li>
+            <h3>Premier point</h3>
+            <p>Un fait concret, une idée par bloc</p>
+          </li>
+          <li>
+            <h3>Deuxième point</h3>
+            <p>Un fait concret, une idée par bloc</p>
+          </li>
+          <li>
+            <h3>Troisième point</h3>
+            <p>Un fait concret, une idée par bloc</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Exemple 2, fond noir : photo et texte en colonnes asymétriques -->
+    <section class="section section--noir" aria-labelledby="titre-section-2">
+      <div class="conteneur split split--large-texte">
+        <img src="assets/img/agents-hall-salon.webp" alt="Deux agents de SKL Security dans un hall d’exposition" width="1280" height="720" loading="lazy">
+        <div class="flux">
+          <h2 class="titre-l" id="titre-section-2">Titre de section <strong>partie grasse</strong></h2>
+          <p class="chapo">Un paragraphe d’introduction de deux ou trois lignes</p>
+          <p>Un second paragraphe, si une seconde idée le demande</p>
+          <div class="groupe-btn">
+            <a class="btn btn--contour" href="contact.html#devis">Demander un devis</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Bandeau d'appel final (recommandé en bas de chaque page) -->
+    <!-- Exemple 3, fond gris : questions fréquentes -->
+    <section class="section section--gris" aria-labelledby="titre-section-3">
+      <div class="conteneur faq-accueil__grille">
+        <div class="faq-accueil__intro">
+          <h2 class="titre-l" id="titre-section-3">Questions <strong>fréquentes</strong></h2>
+          <p>Pour un cas particulier, un conseiller vous répond directement</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Une question telle qu’un client la pose&nbsp;?</summary>
+            <div class="faq__reponse">
+              <p>Une réponse factuelle, sans point final</p>
+            </div>
+          </details>
+          <details>
+            <summary>Une autre question&nbsp;?</summary>
+            <div class="faq__reponse">
+              <p>Une réponse factuelle, sans point final</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bandeau final (obligatoire), juste avant le pied de page -->
     <section class="cta-final" aria-labelledby="titre-cta">
-      <div class="cta-final__media" aria-hidden="true"><img src="assets/img/concert-foule.webp" alt="" width="905" height="922" loading="lazy"></div>
-      <div class="conteneur">
-        <p class="eyebrow">Devis gratuit</p>
-        <h2 class="titre-l" id="titre-cta">Parlons de <em>votre événement.</em></h2>
-        <p class="chapo">Décrivez-nous votre projet&nbsp;: nous revenons vers vous avec un dispositif sur-mesure et un devis gratuit.</p>
-        <div class="groupe-btn">
-          <a class="btn btn--or btn--grand" href="estimateur.html">Estimer mon dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-          <a class="btn btn--contour btn--grand" href="contact.html">Nous contacter</a>
+      <div class="cta-final__media" aria-hidden="true">
+        <img src="assets/video/hero-poster.jpg" alt="" width="1280" height="720" loading="lazy">
+      </div>
+      <div class="conteneur cta-final__grille">
+        <div>
+          <h2 class="titre-l" id="titre-cta">Parlons <strong>de votre événement</strong></h2>
+          <p class="cta-final__texte">Un conseiller vous répond à toute heure et vous adresse un devis gratuit</p>
+        </div>
+        <div class="cta-final__actions">
+          <a class="cta-final__tel" href="tel:+33744539250">07 44 53 92 50</a>
+          <p class="cta-final__info">Joignables 24h/24 et 7j/7</p>
+          <div class="groupe-btn">
+            <a class="btn btn--or" href="estimateur.html">Estimer mon dispositif <svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            <a class="btn btn--contour" href="contact.html#devis">Demander un devis</a>
+          </div>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Pied de page -->
-  <footer class="pied filigrane">
+  <!-- Pied de page (bloc commun) -->
+  <footer class="pied">
     <div class="conteneur">
-      <div class="pied__haut">
-        <div class="pied__marque">
-          <img src="assets/img/logo-skl-security.webp" alt="SKL Security" width="765" height="299" loading="lazy">
-          <p class="pied__devise">Votre sérénité&nbsp;: <span>notre mission.</span></p>
-        </div>
+      <div class="pied__entete">
+        <a class="pied__logo" href="index.html"><img src="assets/img/logo-skl-security.webp" alt="SKL Security, accueil" width="765" height="299" loading="lazy"></a>
+        <p class="devise">Votre sérénité&nbsp;: notre mission</p>
+      </div>
+      <div class="pied__colonnes">
         <div>
-          <h3>Prestations</h3>
-          <ul>
-            <li><a href="prestations.html#accueil">Accueil sécurisé &amp; orientation</a></li>
-            <li><a href="prestations.html#controle-acces">Contrôle d’accès &amp; filtrage</a></li>
+          <h2 class="pied__titre">Contact</h2>
+          <ul class="pied__liste">
+            <li><a class="pied__tel" href="tel:+33744539250">07 44 53 92 50</a></li>
+            <li>Joignables 24h/24 et 7j/7</li>
+            <li><a href="mailto:contact@skl-security.fr">contact@skl-security.fr</a></li>
+            <li><address>254 rue Vendôme<br>69003 Lyon</address></li>
+          </ul>
+        </div>
+        <nav aria-labelledby="pied-prestations">
+          <h2 class="pied__titre" id="pied-prestations">Prestations</h2>
+          <ul class="pied__liste">
+            <li><a href="prestations.html#accueil">Accueil et orientation</a></li>
+            <li><a href="prestations.html#controle-acces">Contrôle des accès</a></li>
             <li><a href="prestations.html#gestion-flux">Gestion des flux</a></li>
             <li><a href="prestations.html#surveillance">Surveillance</a></li>
             <li><a href="prestations.html#accompagnement-vip">Accompagnement VIP</a></li>
-            <li><a href="prestations.html#secours">Secours &amp; assistance</a></li>
+            <li><a href="prestations.html#secours">Secours et assistance</a></li>
+            <li><a href="prestations.html#agents-bilingues">Agents bilingues</a></li>
           </ul>
-        </div>
-        <div>
-          <h3>SKL Security</h3>
-          <ul>
+        </nav>
+        <nav aria-labelledby="pied-site">
+          <h2 class="pied__titre" id="pied-site">SKL Security</h2>
+          <ul class="pied__liste">
             <li><a href="evenements.html">Événements</a></li>
-            <li><a href="estimateur.html">Estimateur de devis</a></li>
+            <li><a href="estimateur.html">Estimateur</a></li>
             <li><a href="agence.html">L’agence</a></li>
             <li><a href="recrutement.html">Recrutement</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
-        </div>
-        <div>
-          <h3>Contact</h3>
-          <ul class="pied__contact">
-            <li><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg><a href="tel:+33744539250">07 44 53 92 50</a></li>
-            <li><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:contact@skl-security.fr">contact@skl-security.fr</a></li>
-            <li><svg class="icone" aria-hidden="true"><use href="#i-lieu"/></svg><span>254 rue Vendôme<br>69003 Lyon</span></li>
-            <li><svg class="icone" aria-hidden="true"><use href="#i-horloge"/></svg><span>24h/24 – 7j/7</span></li>
-          </ul>
+        </nav>
+        <div class="pied__recrutement">
+          <h2 class="pied__titre">Rejoindre nos équipes</h2>
+          <p>Vous êtes titulaire de la carte professionnelle et cherchez des missions en sécurité événementielle</p>
+          <a class="btn btn--contour" href="recrutement.html">Proposer ma candidature</a>
         </div>
       </div>
       <div class="pied__legal">
-        <p><strong>Autorisation administrative d’exercer n° AUT-069-2123-07-01-2024-094183</strong> délivrée par le CNAPS. SIREN&nbsp;: 980&nbsp;440&nbsp;960.</p>
-        <p>Article L612-14 du Code de la sécurité intérieure&nbsp;: «&nbsp;L’autorisation d’exercice ne confère aucune prérogative de puissance publique à l’entreprise ou aux personnes qui en bénéficient.&nbsp;»</p>
+        <p><strong>Autorisation d’exercer délivrée par le CNAPS n°&nbsp;<span class="insecable">AUT-069-2123-07-01-2024-094183</span></strong></p>
+        <p>L’autorisation d’exercice délivrée par le CNAPS ne confère aucune prérogative de puissance publique à l’entreprise ou aux personnes qui en bénéficient</p>
+        <p>SKL Security, SIREN 980&nbsp;440&nbsp;960, 254 rue Vendôme, 69003 Lyon</p>
       </div>
       <div class="pied__bas">
-        <p>© <span data-annee>2026</span> SKL Security — Tous droits réservés</p>
-        <nav aria-label="Liens légaux">
+        <p class="pied__copyright">© <span data-annee>2026</span> <span class="nom-marque">SKL Security</span></p>
+        <nav aria-label="Informations légales">
           <a href="mentions-legales.html">Mentions légales</a>
-          <a href="confidentialite.html">Politique de confidentialité</a>
+          <a href="confidentialite.html">Confidentialité</a>
         </nav>
-        <p class="signature"><span class="signature__trait" aria-hidden="true"></span>Conception &amp; design <span class="signature__nom">Levan Olhesashvili</span></p>
+        <p class="signature">Maquette conçue par <span class="signature__nom">Levan Olhesashvili</span></p>
       </div>
     </div>
   </footer>
 
-  <!-- Barre d'action mobile -->
-  <div class="barre-mobile" aria-label="Actions rapides">
+  <!-- Barre d'action mobile (bloc commun) -->
+  <nav class="barre-mobile" aria-label="Actions rapides">
     <a class="btn btn--contour" href="tel:+33744539250"><svg class="icone" aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
     <a class="btn btn--or" href="estimateur.html">Estimer mon dispositif</a>
-  </div>
+  </nav>
 
+  <!-- Scripts : moteur-estimation.js avant main.js si la page calcule, plan.js si la page a une carte -->
   <script src="assets/js/main.js" defer></script>
 </body>
 </html>

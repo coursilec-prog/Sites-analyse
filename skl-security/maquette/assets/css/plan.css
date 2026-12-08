@@ -1,0 +1,725 @@
+/*
+ * SKL Security, module carte « plan »
+ * Chargée par assets/js/plan.js quand une carte va s’afficher.
+ * Toutes les classes commencent par plan. Angles droits, aplats noir, blanc et or, filets de 1px.
+ */
+
+/* --------------------------------------------------------------------------
+   1. Conteneur et thèmes
+   -------------------------------------------------------------------------- */
+.plan {
+  --plan-or: #d3a148;
+  --plan-or-texte: #8a6421;
+  --plan-panneau: #ffffff;
+  --plan-texte: #30353b;
+  --plan-titre: #1d2125;
+  --plan-doux: #5d6268;
+  --plan-filet: rgba(48, 53, 59, 0.16);
+  --plan-filet-fort: rgba(48, 53, 59, 0.55);
+  --plan-accent: var(--plan-or-texte);
+  --plan-survol: #f5f3ee;
+  --plan-scene: #f2f2f0;
+  --plan-erreur: #b4413a;
+  --plan-marge: 12px;
+  --plan-haut-recherche: 54px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container: plan / inline-size;
+  font-family: "Montserrat", sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--plan-texte);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.plan--sombre {
+  --plan-panneau: #000000;
+  --plan-texte: #ffffff;
+  --plan-titre: #ffffff;
+  --plan-doux: #a5a5a5;
+  --plan-filet: rgba(255, 255, 255, 0.16);
+  --plan-filet-fort: rgba(255, 255, 255, 0.45);
+  --plan-accent: var(--plan-or);
+  --plan-survol: #1c1c1c;
+  --plan-scene: #151515;
+  --plan-erreur: #ff8a80;
+}
+.plan *, .plan *::before, .plan *::after { box-sizing: border-box; }
+.plan :where(p, ul, dl, dd, dt, h2, h3) { margin: 0; padding: 0; }
+.plan :where(ul) { list-style: none; }
+.plan :where(button) { font: inherit; color: inherit; letter-spacing: inherit; }
+.plan :where(a, button, input, [tabindex]):focus-visible { outline: 2px solid var(--plan-accent); outline-offset: 2px; }
+.plan [hidden] { display: none !important; }
+.plan svg { display: block; flex: none; }
+
+.plan__masque {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. Scène : la carte et ses états
+   -------------------------------------------------------------------------- */
+.plan__scene {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: var(--plan-hauteur, 30rem);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--plan-scene);
+}
+.plan--zones:not(.plan--prete):not(.plan--secours) .plan__scene { background: transparent; }
+.plan__carte {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.plan--prete .plan__carte { opacity: 1; }
+
+.plan__attente {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+.plan--prete .plan__attente { display: none; }
+.plan__attente-texte {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--plan-doux);
+}
+.plan__attente-barre {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 1px;
+  overflow: hidden;
+  background: var(--plan-filet);
+}
+.plan__attente-barre::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: var(--plan-or);
+  animation: plan-barre 1.2s ease-in-out infinite;
+}
+@keyframes plan-barre {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.plan__message {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(var(--plan-marge-bas, 0px) + 40px);
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  width: max-content;
+  padding: 11px 16px;
+  background: #000000;
+  color: #ffffff;
+  border-left: 2px solid var(--plan-or);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Dessin de repli (zones et adresse), sans tuiles ni réseau */
+.plan__dessin { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
+.plan__dessin-zone { fill: var(--plan-or); fill-opacity: 0.1; stroke: var(--plan-or); stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.plan--clair .plan__dessin-zone { stroke: #b0832f; fill-opacity: 0.12; }
+.plan__dessin-quadrillage { stroke: var(--plan-filet); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.plan__dessin-repere { position: absolute; left: 50%; top: 50%; transform: translate(-20px, -100%); }
+
+/* --------------------------------------------------------------------------
+   3. Recherche (combobox)
+   -------------------------------------------------------------------------- */
+.plan__recherche {
+  position: absolute;
+  z-index: 5;
+  top: var(--plan-marge);
+  left: var(--plan-marge);
+  right: var(--plan-marge);
+}
+.plan__libelle {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.plan__champ {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--plan-haut-recherche);
+  background: var(--plan-panneau);
+  border: 1px solid var(--plan-filet-fort);
+  transition: border-color 150ms ease-out;
+}
+.plan__champ:focus-within { border-color: var(--plan-accent); box-shadow: inset 0 0 0 1px var(--plan-accent); }
+.plan__loupe { display: grid; place-items: center; width: 48px; height: 100%; color: var(--plan-accent); }
+.plan .plan__saisie {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: "Montserrat", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--plan-titre);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.plan .plan__saisie:focus, .plan .plan__saisie:focus-visible { outline: none; }
+.plan .plan__saisie::placeholder { color: var(--plan-doux); opacity: 1; font-weight: 400; }
+.plan .plan__saisie::-webkit-search-cancel-button { display: none; }
+.plan__vider {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--plan-doux);
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+.plan__vider:hover { color: var(--plan-titre); }
+.plan .plan__vider:focus-visible { outline-offset: -4px; }
+
+.plan__suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 26rem;
+  margin-top: -1px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--plan-panneau);
+  border: 1px solid var(--plan-filet-fort);
+  scrollbar-width: thin;
+}
+.plan__liste:empty { display: none; }
+.plan__groupe + .plan__groupe { border-top: 1px solid var(--plan-filet); }
+.plan__groupe-titre {
+  padding: 14px 16px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--plan-doux);
+}
+.plan__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.plan__option[aria-selected="true"] { background: var(--plan-survol); box-shadow: inset 2px 0 0 var(--plan-or); }
+.plan__option-icone { display: grid; place-items: center; width: 20px; color: var(--plan-accent); }
+.plan__option-textes { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan__option-titre { font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--plan-titre); overflow-wrap: anywhere; }
+.plan__option-titre b { font-weight: 700; }
+.plan__option-meta { display: flex; flex-wrap: wrap; align-items: baseline; font-size: 12.5px; line-height: 1.35; color: var(--plan-doux); }
+.plan__option-type { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--plan-accent); }
+.plan__option-type + .plan__option-ville::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  margin: 0 8px;
+  background: currentColor;
+  opacity: 0.45;
+  vertical-align: -1px;
+}
+.plan__option--action .plan__option-titre { font-weight: 600; }
+.plan__option--action + .plan__option--action, .plan__groupe + .plan__option--action, .plan__liste > .plan__option--action:not(:first-child) { border-top: 1px solid var(--plan-filet); }
+
+.plan__etat-recherche {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--plan-titre);
+}
+.plan__liste:not(:empty) + .plan__etat-recherche { border-top: 1px solid var(--plan-filet); }
+.plan__etat-aide { font-size: 12.5px; font-weight: 400; color: var(--plan-doux); }
+.plan__etat-recherche--erreur { color: var(--plan-erreur); }
+.plan__etat-recherche--chargement { flex-direction: row; align-items: center; gap: 14px; color: var(--plan-doux); }
+
+/* --------------------------------------------------------------------------
+   4. Commandes de la carte
+   -------------------------------------------------------------------------- */
+.plan__controles {
+  position: absolute;
+  z-index: 3;
+  top: var(--plan-marge);
+  right: var(--plan-marge);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.plan--avec-recherche .plan__controles { top: calc(var(--plan-marge) * 2 + var(--plan-haut-recherche)); }
+.plan__groupe-boutons {
+  display: flex;
+  flex-direction: column;
+  background: var(--plan-panneau);
+  border: 1px solid var(--plan-filet-fort);
+}
+.plan__bouton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--plan-panneau);
+  color: var(--plan-texte);
+  cursor: pointer;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.plan__bouton + .plan__bouton { border-top: 1px solid var(--plan-filet); }
+.plan__bouton:hover:not(:disabled) { background: var(--plan-survol); color: var(--plan-accent); }
+.plan__bouton:disabled { cursor: default; color: var(--plan-filet-fort); }
+.plan__bouton[aria-pressed="true"] { background: var(--plan-or); color: #000000; }
+.plan__bouton[aria-pressed="true"]:hover { background: var(--plan-or); color: #000000; }
+.plan .plan__bouton:focus-visible { outline-offset: -2px; z-index: 1; }
+.plan__bouton-texte { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.plan__bouton--attente { color: var(--plan-accent); }
+.plan__bouton--attente svg { animation: plan-clignote 1s ease-in-out infinite alternate; }
+@keyframes plan-clignote { from { opacity: 1; } to { opacity: 0.3; } }
+
+.plan__fond {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+  padding: 2px;
+  border: 1px solid var(--plan-filet-fort);
+  background: var(--plan-panneau);
+  cursor: pointer;
+}
+.plan__fond-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #4b5446 center / cover no-repeat;
+}
+.plan__fond-image--plan {
+  background-color: #f2f2f0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M0 9h40M0 27h40M13 0v40M29 0v40' stroke='%23ffffff' stroke-width='3'/%3E%3Cpath d='M-2 36L36-2' stroke='%23d3a148' stroke-width='2.4'/%3E%3Crect x='16' y='12' width='10' height='12' fill='%23e3e3df'/%3E%3C/svg%3E");
+}
+.plan--sombre .plan__fond-image--plan {
+  background-color: #151515;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M0 9h40M0 27h40M13 0v40M29 0v40' stroke='%23333333' stroke-width='3'/%3E%3Cpath d='M-2 36L36-2' stroke='%23d3a148' stroke-width='2.4'/%3E%3Crect x='16' y='12' width='10' height='12' fill='%23232323'/%3E%3C/svg%3E");
+}
+.plan__fond:hover { border-color: var(--plan-accent); }
+.plan .plan__fond:focus-visible { outline-offset: 2px; }
+
+@media (hover: hover) {
+  .plan [data-infobulle]:hover::after,
+  .plan [data-infobulle]:focus-visible::after {
+    content: attr(data-infobulle);
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: calc(100% + 10px);
+    transform: translateY(-50%);
+    padding: 7px 10px;
+    background: #000000;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .plan--sombre [data-infobulle]:hover::after,
+  .plan--sombre [data-infobulle]:focus-visible::after { outline: 1px solid rgba(255, 255, 255, 0.28); }
+}
+
+/* --------------------------------------------------------------------------
+   5. Panneaux : lieu choisi, légende des zones, adresse
+   -------------------------------------------------------------------------- */
+.plan__fiche {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--plan-panneau);
+  border-top: 1px solid var(--plan-filet-fort);
+  color: var(--plan-texte);
+}
+.plan__fiche-type {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--plan-accent);
+}
+.plan__fiche-titre { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--plan-titre); overflow-wrap: anywhere; }
+.plan__fiche-adresse { font-size: 13.5px; line-height: 1.45; color: var(--plan-doux); overflow-wrap: anywhere; }
+.plan__fiche-note { font-size: 13px; font-weight: 500; color: var(--plan-accent); }
+.plan__fiche-source { font-size: 12px; line-height: 1.45; color: var(--plan-doux); }
+
+/* Lieu choisi : compact sur petite carte, détaillé en mise en page large */
+.plan__fiche--lieu { border-top: 2px solid var(--plan-or); }
+.plan__fiche-corps { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 56px 13px 16px; }
+.plan__fiche--lieu .plan__fiche-type { font-size: 10.5px; }
+.plan__fiche--lieu .plan__fiche-titre { font-size: 16px; }
+.plan__fiche--lieu .plan__fiche-adresse { font-size: 12.5px; line-height: 1.4; }
+.plan__fiche--lieu .plan__fiche-note { font-size: 12.5px; }
+.plan__mesures { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; margin-top: 7px; }
+.plan__mesure { display: flex; flex-direction: column; padding: 0 12px; border-left: 1px solid var(--plan-filet-fort); }
+.plan__mesure:first-child { padding-left: 0; border-left: 0; }
+.plan__mesure dt {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.plan__mesure dd { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--plan-titre); white-space: nowrap; }
+/* La zone a sa propre ligne, avec son intitulé, pour ne jamais se replier sous un filet orphelin */
+.plan__mesure--zone { flex: 1 0 100%; flex-direction: row; align-items: baseline; gap: 8px; padding: 0; border-left: 0; }
+.plan__mesure--zone dt {
+  position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--plan-doux);
+}
+.plan__mesure--zone dd { font-size: 12.5px; font-weight: 500; white-space: normal; }
+.plan__fiche-source { display: none; margin-top: 8px; }
+.plan__fiche-chargement { display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 13px; font-weight: 500; color: var(--plan-doux); }
+.plan__fiche-actions { position: absolute; top: 2px; right: 2px; }
+.plan__lien-action {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--plan-doux);
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+.plan__lien-action:hover { color: var(--plan-titre); }
+.plan .plan__lien-action:focus-visible { outline-offset: -6px; }
+
+/* Légende des zones */
+.plan__fiche--legende { padding: 12px 16px 14px; }
+.plan__legende-base { display: none; margin-top: 2px; font-size: 12.5px; color: var(--plan-doux); }
+.plan__legende-liste { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+.plan__legende-ligne { display: flex; align-items: flex-start; gap: 10px; }
+.plan__legende-textes { display: flex; flex-direction: column; gap: 1px; }
+.plan__legende-libelle { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--plan-titre); white-space: nowrap; }
+.plan__legende-villes { display: none; font-size: 12px; line-height: 1.4; color: var(--plan-doux); }
+.plan__pastille { flex: none; width: 14px; height: 14px; margin-top: 2px; border: 1px solid var(--plan-or); }
+.plan__legende-ligne--30 .plan__pastille { background: rgba(211, 161, 72, 0.6); }
+.plan__legende-ligne--60 .plan__pastille { background: rgba(211, 161, 72, 0.34); }
+.plan__legende-ligne--120 .plan__pastille { background: rgba(211, 161, 72, 0.14); }
+.plan__legende-ligne--france .plan__pastille { border: 1px dashed var(--plan-filet-fort); }
+.plan--clair .plan__legende-ligne--30 .plan__pastille,
+.plan--clair .plan__legende-ligne--60 .plan__pastille,
+.plan--clair .plan__legende-ligne--120 .plan__pastille { border-color: #b0832f; }
+
+/* Adresse de SKL Security */
+.plan__fiche--adresse { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 16px; padding: 14px 16px 0; }
+.plan__fiche-nom {
+  grid-column: 1;
+  font-family: "Cormorant", "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--plan-titre);
+}
+.plan__fiche--adresse .plan__fiche-adresse--postale { grid-column: 1; display: flex; flex-direction: column; color: var(--plan-texte); font-size: 14px; }
+.plan__telephone {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--plan-titre);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease-out;
+}
+.plan__telephone:hover { color: var(--plan-accent); }
+.plan__fiche-type--itineraire { display: none; }
+.plan__liens { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 10px -16px 0; border-top: 1px solid var(--plan-filet); }
+.plan__liens li + li { border-left: 1px solid var(--plan-filet); }
+.plan__lien-externe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--plan-titre);
+  text-decoration: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.plan__lien-externe:hover { color: var(--plan-accent); background: var(--plan-survol); }
+.plan__lien-icone { color: var(--plan-accent); }
+.plan .plan__lien-externe:focus-visible { outline-offset: -3px; }
+
+/* --------------------------------------------------------------------------
+   6. Mise en page large : panneaux posés sur la carte
+   -------------------------------------------------------------------------- */
+@container plan (min-width: 640px) {
+  .plan__recherche { --plan-marge: 16px; top: 16px; left: 16px; right: auto; width: clamp(300px, 40cqi, 400px); }
+  .plan__controles, .plan--avec-recherche .plan__controles { top: 16px; right: 16px; }
+  .plan__fiche { left: 16px; right: auto; bottom: auto; border: 1px solid var(--plan-filet-fort); }
+  .plan__fiche--lieu { top: calc(16px + 54px + 8px); width: clamp(300px, 40cqi, 400px); border-top: 2px solid var(--plan-or); }
+  .plan__fiche--lieu .plan__fiche-corps { gap: 3px; padding: 16px 60px 18px 18px; }
+  .plan__fiche--lieu .plan__fiche-type { font-size: 11px; }
+  .plan__fiche--lieu .plan__fiche-titre { font-size: 17px; }
+  .plan__fiche--lieu .plan__fiche-adresse { font-size: 13.5px; }
+  .plan__fiche--lieu .plan__fiche-note { font-size: 13px; }
+  .plan__mesures { gap: 10px 0; margin-top: 10px; }
+  .plan__mesure { gap: 2px; padding: 0 16px; border-left-color: var(--plan-filet); }
+  .plan__mesure dt {
+    position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--plan-doux);
+  }
+  .plan__mesure dd { font-size: 16px; line-height: 1.25; }
+  .plan__mesure--zone { flex-direction: column; align-items: stretch; gap: 2px; padding: 0; border-left: 0; }
+  .plan__mesure--zone dt { font-size: 10.5px; }
+  .plan__mesure--zone dd { font-size: 16px; font-weight: 600; }
+  .plan__fiche-source { display: block; font-size: 12px; }
+  .plan__fiche--legende { top: auto; bottom: 16px; width: 272px; padding: 16px 18px 16px; }
+  .plan__legende-base { display: block; }
+  .plan__legende-liste { flex-direction: column; flex-wrap: nowrap; gap: 0; margin-top: 12px; }
+  .plan__legende-ligne { padding: 9px 0; border-top: 1px solid var(--plan-filet); }
+  .plan__legende-ligne:last-child { padding-bottom: 0; }
+  .plan__legende-villes { display: block; }
+  .plan__fiche--adresse { top: 16px; width: 300px; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 20px 20px 0; }
+  .plan__fiche--adresse .plan__fiche-adresse--postale { margin-top: 10px; font-size: 14.5px; line-height: 1.5; }
+  .plan__telephone { align-self: flex-start; margin-top: 4px; }
+  .plan__fiche-type--itineraire { display: block; margin-top: 14px; }
+  .plan__liens { display: block; margin: 8px -20px 0; border-top: 0; }
+  .plan__liens li + li { border-left: 0; }
+  .plan__liens li { border-top: 1px solid var(--plan-filet); }
+  .plan__lien-externe { justify-content: space-between; padding: 6px 20px; font-size: 14px; font-weight: 500; text-align: left; }
+}
+@container plan (min-width: 640px) and (max-width: 860px) {
+  .plan__fiche--legende { width: 244px; }
+}
+
+/* --------------------------------------------------------------------------
+   7. Repères
+   -------------------------------------------------------------------------- */
+.plan-repere {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "Montserrat", sans-serif;
+  line-height: 1;
+}
+.plan-repere__tete { position: relative; display: block; }
+.plan-repere__badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #000000;
+  border: 1px solid #d3a148;
+}
+.plan-repere__badge img { display: block; width: 26px; height: auto; }
+.plan-repere__nom {
+  position: absolute;
+  top: 0;
+  left: calc(100% - 1px);
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  background: #000000;
+  border: 1px solid #d3a148;
+  color: #ffffff;
+  font-family: "Cormorant", "Times New Roman", serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.plan-repere__nom:empty { display: none; }
+.plan-repere__tige { display: block; width: 1px; height: 16px; background: #d3a148; }
+.plan-repere__point { display: block; width: 7px; height: 7px; margin-bottom: -3.5px; background: #d3a148; }
+
+.plan-repere--lieu { cursor: grab; }
+.plan-repere--lieu .plan-repere__badge { width: 36px; height: 36px; background: #d3a148; border-color: #000000; color: #000000; }
+.plan-repere--lieu .plan-repere__nom {
+  height: 36px;
+  max-width: 15rem;
+  padding: 0 12px;
+  border-color: #000000;
+  background: #000000;
+  font-family: "Montserrat", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.plan--clair .plan-repere--lieu .plan-repere__nom { background: #ffffff; color: #1d2125; border-color: rgba(48, 53, 59, 0.55); border-left-color: #000000; }
+.plan--clair .plan-repere--lieu .plan-repere__tige { background: #000000; }
+.plan--clair .plan-repere--lieu .plan-repere__point { background: #000000; }
+.plan-repere--etiquette-gauche .plan-repere__nom { left: auto; right: calc(100% - 1px); }
+.plan--clair .plan-repere--lieu.plan-repere--etiquette-gauche .plan-repere__nom { border-left-color: rgba(48, 53, 59, 0.55); border-right-color: #000000; }
+.plan-repere--deplace { cursor: grabbing; }
+.plan-repere--deplace .plan-repere__tete { transform: translateY(-6px); }
+.plan-repere--deplace .plan-repere__tige { height: 22px; }
+.plan-repere--deplace .plan-repere__nom { display: none; }
+
+.plan-position {
+  width: 18px;
+  height: 18px;
+  background: #d3a148;
+  border: 3px solid #ffffff;
+  outline: 1px solid rgba(0, 0, 0, 0.6);
+}
+
+/* --------------------------------------------------------------------------
+   8. Habillage MapLibre
+   -------------------------------------------------------------------------- */
+.plan .maplibregl-map { font-family: "Montserrat", sans-serif; }
+.plan .maplibregl-canvas:focus-visible { outline: 2px solid var(--plan-accent); outline-offset: -2px; }
+.plan .maplibregl-ctrl-bottom-right { bottom: var(--plan-marge-bas, 0px); right: var(--plan-marge-droite, 0px); }
+.plan .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0; }
+.plan .maplibregl-ctrl-attrib {
+  padding: 3px 8px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.88);
+  color: #30353b;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+.plan--sombre .maplibregl-ctrl-attrib { background: rgba(0, 0, 0, 0.78); color: #b5b5b5; }
+.plan .maplibregl-ctrl-attrib a { color: inherit; text-decoration: none; }
+.plan .maplibregl-ctrl-attrib a:hover { color: inherit; text-decoration: underline; }
+.plan .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 24px; padding: 2px 28px 2px 8px; margin: 0 6px 6px 0; border-radius: 0; }
+.plan .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { padding: 0; }
+.plan .maplibregl-ctrl-attrib-button { border-radius: 0; background-color: rgba(255, 255, 255, 0.9); }
+.plan .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button { background-color: transparent; }
+.plan--sombre .maplibregl-ctrl-attrib-button { filter: invert(1); background-color: rgba(0, 0, 0, 0.1); }
+.plan--satellite .maplibregl-ctrl-attrib { background: rgba(0, 0, 0, 0.7); color: #e6e6e6; }
+.plan .maplibregl-cooperative-gesture-screen {
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #ffffff;
+  font-family: "Montserrat", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  text-align: center;
+}
+.plan .maplibregl-marker { line-height: 1; }
+
+/* --------------------------------------------------------------------------
+   9. Plein écran
+   -------------------------------------------------------------------------- */
+html.plan-sans-defilement, html.plan-sans-defilement body { overflow: hidden; }
+html .plan.plan--plein-ecran {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  background: var(--plan-scene);
+}
+.plan:fullscreen { width: 100%; height: 100%; background: var(--plan-scene); }
+.plan--plein-ecran .plan__scene { height: auto; }
+
+/* --------------------------------------------------------------------------
+   10. Repli : pas de carte, la recherche et les informations restent utiles
+   -------------------------------------------------------------------------- */
+.plan--secours .plan__carte,
+.plan--secours .plan__controles { display: none; }
+.plan--secours.plan--lieu { gap: 12px; padding: 16px; }
+.plan--secours.plan--lieu .plan__recherche { position: relative; inset: auto; width: auto; }
+.plan--secours.plan--lieu .plan__libelle {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0 0 8px;
+  clip: auto;
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--plan-accent);
+}
+.plan--secours.plan--lieu .plan__scene { flex: 0 0 auto; height: auto; overflow: visible; background: transparent; }
+.plan--secours.plan--lieu .plan__attente { position: static; flex-direction: row; justify-content: flex-start; padding: 0; text-align: left; }
+.plan--secours.plan--lieu .plan__attente-texte { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--plan-texte); }
+.plan--secours.plan--lieu .plan__fiche { position: relative; inset: auto; width: auto; border: 1px solid var(--plan-filet-fort); border-top: 2px solid var(--plan-or); }
+.plan--secours.plan--lieu .plan__message { position: static; transform: none; max-width: none; width: auto; }
+.plan--secours:not(.plan--lieu) .plan__attente { justify-content: flex-start; padding-top: 18px; }
+.plan--secours:not(.plan--lieu) .plan__attente-texte { display: none; }
+
+/* --------------------------------------------------------------------------
+   11. Mouvement réduit
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .plan *, .plan *::before, .plan *::after,
+  .plan-repere, .plan-repere * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .plan__attente-barre::after { width: 100%; opacity: 0.6; }
+}

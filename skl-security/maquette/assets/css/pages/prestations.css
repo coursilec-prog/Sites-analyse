@@ -339,6 +339,8 @@
 .presta-legal__carte--cnaps { grid-row: span 2; }
 .presta-legal__carte .carte__titre { padding-right: 0; }
 .presta-legal__carte--cnaps .carte__titre { font-size: clamp(1.6rem, 1.35rem + 0.7vw, 2rem); }
+/* Petits écrans : « PROFESSIONNELLE » en Montserrat capitales doit tenir dans la carte */
+@media (max-width: 480px) { .presta-legal__carte--cnaps .carte__titre { font-size: 1.125rem; letter-spacing: 0.06em; } }
 .presta-legal__carte--cnaps {
   background:
     radial-gradient(120% 60% at 100% 0%, rgba(211, 161, 72, 0.12), rgba(211, 161, 72, 0) 60%),

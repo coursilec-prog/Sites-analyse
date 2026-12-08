@@ -19,6 +19,8 @@
   pointer-events: none;
 }
 .legal-hero .titre-xl { font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4rem); }
+/* Petits écrans : « CONFIDENTIALITÉ » en Montserrat capitales doit tenir sur une ligne */
+@media (max-width: 560px) { .legal-hero .titre-xl { font-size: clamp(1.625rem, 8vw, 2.5rem); } }
 .legal-hero .chapo { max-width: 62ch; }
 .legal-hero__maj {
   display: inline-flex; align-items: center; gap: 0.6rem;
