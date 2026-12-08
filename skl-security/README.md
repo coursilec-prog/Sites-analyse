@@ -26,8 +26,8 @@ Ajouter `?capture=1` à une adresse masque la fenêtre « maquette » (utile pou
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Accueil : vidéo, prestations, événements, mini-estimateur, méthode, engagements, zones, FAQ, contact |
-| `prestations.html` | Les six missions en détail : accueil sécurisé, contrôle d'accès, flux, surveillance, accompagnement VIP, secours |
-| `evenements.html` | Un dispositif par type d'événement : entreprise, inauguration, salon, culture et sport, étudiant, privé et mariage |
+| `prestations.html` | Les sept missions en détail : accueil sécurisé, contrôle d’accès, flux, surveillance, accompagnement VIP, secours, agents bilingues ; cadre légal et FAQ |
+| `evenements.html` | Un dispositif type par événement : entreprise, inauguration, salon, culture et sport, étudiant, privé et mariage ; check-list imprimable de l’organisateur |
 | `estimateur.html` | Estimateur de dispositif et de budget, en étapes, avec récapitulatif imprimable |
 | `agence.html` | L'agence, sa posture, ses engagements et sa conformité |
 | `recrutement.html` | Candidature des agents, séparée du parcours client |
