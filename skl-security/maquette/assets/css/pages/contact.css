@@ -1,0 +1,275 @@
+/* ==========================================================================
+   SKL Security — page « Contact »
+   Styles propres à la page, chargés après style.css
+   Maquette de refonte — conception : Levan Olhesashvili
+   ========================================================================== */
+
+/* ---------- Réglages communs ---------- */
+sup { font-size: 0.6em; line-height: 0; }
+.contact-insecable { white-space: nowrap; }
+/* Accent doré lisible sur le bandeau final (fond sombre) */
+.cta-final .titre-l em { color: var(--or-clair); }
+.cta-final .eyebrow { color: var(--or); }
+/* Un champ masqué doit le rester malgré « .champ { display: grid } » */
+.champ[hidden] { display: none; }
+
+/* ---------- Héros ---------- */
+.contact-hero .hero-page__media img { opacity: 0.55; object-position: center 28%; }
+.contact-hero__actions {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 1.4rem 2.4rem;
+  margin-top: 2.4rem;
+}
+.contact-hero .tel-fort { padding-right: 2.4rem; border-right: 1px solid var(--ligne-sombre-2); }
+.contact-hero .tel-fort__icone { width: 64px; height: 64px; }
+.contact-hero .tel-fort__icone .icone { width: 1.45rem; height: 1.45rem; }
+.contact-hero .tel-fort__numero {
+  font-family: var(--police-titre);
+  font-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.35rem);
+  font-weight: 600; letter-spacing: 0.02em; line-height: 1.05;
+}
+.contact-hero .tel-fort__info {
+  margin-top: 0.3rem;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--or);
+}
+.contact-hero .tel-fort:hover .tel-fort__numero { color: var(--or-clair); }
+@media (max-width: 620px) {
+  .contact-hero .tel-fort { padding-right: 0; border-right: 0; }
+}
+
+/* ---------- Coordonnées ---------- */
+.contact-panneau {
+  position: sticky; top: calc(var(--hauteur-entete) + 2rem);
+  padding: clamp(1.8rem, 1.2rem + 2vw, 2.8rem);
+  background: var(--noir);
+  border-radius: var(--rayon-l);
+  color: var(--gris-sombre);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--ombre);
+}
+.contact-panneau::after {
+  content: "";
+  position: absolute; z-index: -1;
+  right: -22%; bottom: -10%;
+  width: 85%; aspect-ratio: 325 / 240;
+  background: url("../../img/embleme-skl.webp") center / contain no-repeat;
+  opacity: 0.05;
+  pointer-events: none;
+}
+.contact-panneau .eyebrow { color: var(--or); }
+.contact-panneau .titre-m { color: #fff; }
+.contact-panneau .titre-m em { color: var(--or-clair); }
+.contact-panneau .contact__coord { margin-top: 2rem; }
+.contact-panneau .contact__ligne a { overflow-wrap: anywhere; }
+.contact-panneau__liste {
+  margin-top: 2rem; padding-top: 1.8rem;
+  border-top: 1px solid var(--ligne-sombre-2);
+  gap: 0.75rem;
+  font-size: 0.92rem; color: #d2d3d8;
+}
+@media (max-width: 960px) {
+  .contact-devis { grid-template-columns: minmax(0, 1fr); }
+  .contact-panneau { position: static; }
+}
+
+/* ---------- Formulaire de devis ---------- */
+.contact-carte {
+  position: relative;
+  padding: clamp(1.5rem, 0.9rem + 2.4vw, 3rem);
+  background: var(--blanc);
+  border: 1px solid rgba(22, 23, 27, 0.08);
+  border-radius: var(--rayon-l);
+  box-shadow: 0 40px 80px -50px rgba(10, 10, 12, 0.4);
+}
+.contact-carte::before {
+  content: "";
+  position: absolute; left: -1px; right: -1px; top: -1px;
+  height: 3px;
+  background: var(--or-degrade);
+  border-radius: var(--rayon-l) var(--rayon-l) 0 0;
+}
+.contact-form__entete {
+  grid-column: 1 / -1;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.5rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--ligne-claire);
+}
+.contact-form__entete .titre-m { color: var(--encre); }
+.contact-carte .requis { color: var(--or-texte); }
+/* Un message d’erreur ne décale pas le champ voisin */
+.contact-carte .champ { align-content: start; }
+.facultatif { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--gris); }
+
+/* Étapes numérotées */
+.contact-etape {
+  grid-column: 1 / -1;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem;
+  margin-top: 1.5rem;
+  font-family: var(--police-titre); font-size: 1.5rem; font-weight: 600; line-height: 1.2;
+  color: var(--encre);
+}
+.contact-form__entete + .contact-etape { margin-top: 0.6rem; }
+.contact-etape__num {
+  display: grid; place-items: center;
+  width: 2.1rem; height: 2.1rem;
+  border: 1px solid rgba(211, 161, 72, 0.55);
+  border-radius: 50%;
+  font-family: var(--police-texte); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--or-texte);
+}
+.contact-etape small {
+  margin-left: auto;
+  font-family: var(--police-texte); font-size: 0.78rem; font-weight: 400; line-height: 1.4;
+  color: var(--gris);
+}
+
+/* Pastilles */
+.contact-choix label > span .icone { width: 1.05rem; height: 1.05rem; color: var(--or-texte); }
+@media (max-width: 480px) {
+  .contact-choix label > span { padding-inline: 0.85rem; font-size: 0.86rem; }
+}
+
+/* Pied et confirmation */
+.contact-carte .formulaire__pied {
+  flex-direction: column; align-items: stretch; gap: 1rem;
+  margin-top: 0.8rem; padding-top: 1.6rem;
+  border-top: 1px solid var(--ligne-claire);
+}
+.contact-carte .formulaire__pied .btn { order: -1; justify-content: center; }
+.contact-carte .formulaire__pied .mention { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.contact-carte .formulaire__pied .mention .icone { flex: none; color: var(--or-texte); }
+.contact-carte .formulaire__succes em { display: block; margin-top: 0.6rem; font-size: 0.85rem; color: var(--gris); }
+@media (max-width: 620px) {
+  .contact-etape small { flex-basis: 100%; margin-left: 3rem; }
+}
+@media (max-width: 400px) {
+  .contact-carte .formulaire__pied .btn { padding-inline: 1.2rem; white-space: normal; text-align: center; }
+}
+
+/* ---------- Localisation ---------- */
+.contact-localisation .chapo { margin-top: 1.4rem; }
+.contact-adresse {
+  display: flex; align-items: flex-start; gap: 1rem;
+  margin-top: 2rem;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--ligne-sombre-2);
+  border-left: 2px solid var(--or);
+  border-radius: var(--rayon);
+  font-style: normal; line-height: 1.6;
+  color: #d9dade;
+}
+.contact-adresse__icone .icone { width: 1.4rem; height: 1.4rem; margin-top: 0.2rem; color: var(--or); }
+.contact-adresse strong {
+  display: block; margin-bottom: 0.15rem;
+  font-family: var(--police-titre); font-size: 1.4rem; font-weight: 600; line-height: 1.2;
+  color: #fff;
+}
+.contact-localisation .groupe-btn { margin-top: 2rem; }
+
+/* Plan stylisé (aucun service cartographique externe) */
+.contact-plan {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  border: 1px solid var(--ligne-sombre-2);
+  border-radius: var(--rayon-l);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 65.4% 51.2%, rgba(211, 161, 72, 0.17), rgba(211, 161, 72, 0) 42%),
+    var(--noir-2);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
+}
+.contact-plan__fond { position: absolute; inset: 0; width: 100%; height: 100%; }
+.contact-plan__rues path { fill: none; stroke: rgba(255, 255, 255, 0.07); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.contact-plan__axes path { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.contact-plan__fleuve { fill: none; stroke: rgba(211, 161, 72, 0.15); stroke-width: 28; stroke-linecap: round; }
+.contact-plan__fleuve--saone { stroke-width: 19; }
+.contact-plan__nom { fill: rgba(236, 208, 143, 0.55); font-family: var(--police-titre); font-size: 19px; font-style: italic; letter-spacing: 0.04em; }
+.contact-plan__nom--rue { fill: rgba(255, 255, 255, 0.42); font-family: var(--police-texte); font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; }
+
+.contact-plan__repere {
+  position: absolute; left: 65.4%; top: 51.2%;
+  width: 18px; height: 18px; margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--or);
+  box-shadow: 0 0 0 5px rgba(211, 161, 72, 0.22), 0 0 26px rgba(211, 161, 72, 0.75);
+}
+.contact-plan__repere::before, .contact-plan__repere::after {
+  content: "";
+  position: absolute; inset: 0;
+  border: 1px solid var(--or);
+  border-radius: 50%;
+  animation: onde 2.8s var(--courbe) infinite;
+}
+.contact-plan__repere::after { animation-delay: 1.4s; }
+@media (prefers-reduced-motion: reduce) {
+  .contact-plan__repere::before, .contact-plan__repere::after { animation: none; opacity: 0; }
+}
+.contact-plan__etiquette {
+  position: absolute; left: 65.4%; top: 51.2%;
+  transform: translate(-50%, calc(-100% - 24px));
+  padding: 0.75rem 1.05rem;
+  background: var(--noir);
+  border: 1px solid rgba(211, 161, 72, 0.45);
+  border-radius: var(--rayon);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.95);
+  font-size: 0.8rem; line-height: 1.45; text-align: center; white-space: nowrap;
+  color: #d9dade;
+}
+.contact-plan__etiquette::after {
+  content: "";
+  position: absolute; left: 50%; bottom: -6px;
+  width: 10px; height: 10px;
+  background: var(--noir);
+  border-right: 1px solid rgba(211, 161, 72, 0.45);
+  border-bottom: 1px solid rgba(211, 161, 72, 0.45);
+  transform: translateX(-50%) rotate(45deg);
+}
+.contact-plan__etiquette strong {
+  display: block; margin-bottom: 0.15rem;
+  font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--or);
+}
+.contact-plan__nord {
+  position: absolute; top: 1.1rem; right: 1.1rem;
+  display: grid; place-items: center;
+  width: 2.3rem; height: 2.3rem;
+  border: 1px solid var(--ligne-sombre-2);
+  border-radius: 50%;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--or);
+}
+.contact-plan__nord::before {
+  content: "";
+  position: absolute; top: -1px; left: 50%;
+  width: 7px; height: 7px; margin-left: -3.5px;
+  border-top: 1px solid var(--or); border-left: 1px solid var(--or);
+  transform: translateY(-1px) rotate(45deg);
+  background: var(--noir-2);
+}
+.contact-plan__coord, .contact-plan__legende {
+  position: absolute;
+  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+.contact-plan__coord { left: 1.2rem; bottom: 1rem; }
+.contact-plan__legende { left: 1.2rem; top: 1.2rem; color: rgba(236, 208, 143, 0.6); }
+@media (max-width: 920px) { .contact-plan { max-width: 640px; } }
+@media (max-width: 520px) {
+  .contact-plan__nom--rue { display: none; }
+  .contact-plan__etiquette { width: max-content; max-width: 70%; white-space: normal; font-size: 0.74rem; transform: translate(-72%, calc(-100% - 24px)); }
+  .contact-plan__etiquette::after { left: 72%; }
+  .contact-plan__coord { left: 0.9rem; bottom: 0.8rem; font-size: 0.58rem; }
+  .contact-plan__legende { left: 0.9rem; top: 0.9rem; font-size: 0.58rem; }
+  .contact-plan__nord { top: 0.8rem; right: 0.8rem; width: 2rem; height: 2rem; }
+}
+@media (max-width: 400px) {
+  .contact-plan__legende { display: none; }
+  .contact-plan__etiquette { text-wrap: balance; }
+}
+
+/* ---------- FAQ ---------- */
+.contact-faq { align-items: start; }
+.contact-faq__chapo { margin-top: 1.4rem; }

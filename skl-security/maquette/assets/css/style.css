@@ -1271,11 +1271,13 @@ strong { font-weight: 700; color: inherit; }
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   border: 1px solid rgba(211, 161, 72, 0.3);
   border-radius: var(--rayon-l);
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)), var(--noir);
   overflow: hidden;
 }
 .mini-estimateur__saisie { padding: clamp(1.75rem, 1.2rem + 2vw, 3rem); display: grid; gap: 2rem; }
 .mini-estimateur__question { display: grid; gap: 0.9rem; }
+.mini-estimateur__question.choix { display: flex; gap: 0.6rem; }
+.mini-estimateur__question.choix legend { margin-bottom: 0.9rem; }
 .mini-estimateur__label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #a3a5ac; }
 .mini-estimateur__ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .mini-estimateur__valeur { font-family: var(--police-titre); font-size: 1.75rem; line-height: 1; color: #fff; }
