@@ -105,10 +105,11 @@
   overflow-wrap: anywhere;
 }
 .legal-article a:not(.btn):hover { color: var(--encre); }
+.legal-article a[href^="mailto:"], .legal-article a[href^="tel:"] { white-space: nowrap; }
 
 /* Listes à puces dorées */
 .legal-liste { list-style: none; display: grid; gap: 0.65rem; }
-.legal-liste li { position: relative; padding-left: 1.5rem; line-height: 1.75; color: var(--texte); }
+.legal-liste li { position: relative; padding-left: 1.5rem; font-size: 1rem; line-height: 1.75; color: var(--texte); }
 .legal-liste li::before {
   content: "";
   position: absolute; left: 0.15rem; top: 0.72em;
@@ -135,17 +136,18 @@
   font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--gris);
 }
-.legal-fiche dd { margin: 0; line-height: 1.6; color: var(--encre); }
+.legal-fiche dd { margin: 0; font-size: 0.98rem; line-height: 1.6; color: var(--encre); }
 @media (max-width: 560px) { .legal-fiche > div { grid-template-columns: 1fr; } }
 
 /* Citation réglementaire */
 .legal-citation {
-  margin-top: 1.4rem;
+  margin: 1.4rem 0 0;
   padding: 1.4rem 1.6rem;
   border-left: 2px solid var(--or);
   background: var(--ivoire);
   border-radius: 0 var(--rayon) var(--rayon) 0;
 }
+.legal-citation blockquote { margin: 0; }
 .legal-citation blockquote p {
   font-family: var(--police-titre); font-style: italic;
   font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem); line-height: 1.45;

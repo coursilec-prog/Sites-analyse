@@ -35,7 +35,7 @@ skl-security/
 ## Règles de contenu (impératives)
 
 **Faits vérifiés et utilisables** :
-- SKL Security, société de sécurité privée, siège au 254 rue Vendome, 69003 Lyon ;
+- SKL Security, société de sécurité privée, siège au 254 rue Vendôme, 69003 Lyon ;
 - SIREN 980 440 960 ; gérante : Sheriane Ouaouicha (mentions légales uniquement) ;
 - autorisation d'exercer n° AUT-069-2123-07-01-2024-094183, délivrée par le CNAPS ;
 - mention obligatoire (art. L612-14 CSI) : « L'autorisation d'exercice ne confère aucune prérogative de puissance publique à l'entreprise ou aux personnes qui en bénéficient. » ;

@@ -198,7 +198,7 @@ strong { font-weight: 700; color: inherit; }
   background: currentColor;
   opacity: 0.8;
 }
-.section--sombre .eyebrow, .section--sombre-2 .eyebrow, .hero .eyebrow, .hero-page .eyebrow, .eyebrow--clair { color: var(--or); }
+.section--sombre .eyebrow, .section--sombre-2 .eyebrow, .hero .eyebrow, .hero-page .eyebrow, .cta-final .eyebrow, .eyebrow--clair { color: var(--or); }
 .entete-section--centre .eyebrow::after {
   content: "";
   width: 34px; height: 1px;
@@ -224,7 +224,7 @@ strong { font-weight: 700; color: inherit; }
 .section--sombre .titre-xl, .section--sombre .titre-l, .section--sombre .titre-m, .section--sombre .titre-s,
 .section--sombre-2 .titre-xl, .section--sombre-2 .titre-l, .section--sombre-2 .titre-m, .section--sombre-2 .titre-s,
 .hero .titre-xl, .hero-page .titre-xl, .hero-page .titre-l { color: #fff; }
-.section--sombre em, .section--sombre-2 em, .hero em, .hero-page em { color: var(--or-clair); }
+.section--sombre em, .section--sombre-2 em, .hero em, .hero-page em, .cta-final em { color: var(--or-clair); }
 
 .chapo {
   font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
@@ -1156,7 +1156,8 @@ strong { font-weight: 700; color: inherit; }
 .maquette-modal__boite .tag { margin-bottom: 1.2rem; color: var(--or-clair); }
 .maquette-modal__boite h2 { font-family: var(--police-titre); font-weight: 500; font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem); line-height: 1.1; color: #fff; margin-bottom: 1rem; }
 .maquette-modal__boite p { font-size: 0.95rem; line-height: 1.7; }
-.maquette-modal__boite .btn { margin-top: 1.8rem; }
+.maquette-modal__boite .btn { margin-top: 1.8rem; max-width: 100%; white-space: normal; }
+@media (max-width: 400px) { .maquette-modal__boite .btn { padding-inline: 1.15rem; letter-spacing: 0.1em; } }
 .maquette-modal__signature { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.8rem; letter-spacing: 0.08em; color: #8d8f96; }
 .maquette-modal__signature .signature__nom { font-size: 1.35rem; display: block; margin-top: 0.2rem; }
 .maquette-modal__fermer {
