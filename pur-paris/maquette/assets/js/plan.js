@@ -240,7 +240,9 @@
       plan.setAttribute('data-etat', 'pret');
       if (aide) aide.textContent = tactile ? 'Touchez le plan pour le déplacer' : 'Cliquez sur le plan pour zoomer à la molette';
       scene.addEventListener('click', function () { activer(true); });
-      scene.addEventListener('mouseleave', function () { activer(false); });
+      scene.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'mouse') activer(false);
+      });
       document.addEventListener('pointerdown', function (e) {
         if (!scene.contains(e.target)) activer(false);
       });
@@ -249,7 +251,7 @@
 
   function charger() {
     plan.setAttribute('data-etat', 'chargement');
-    delai = setTimeout(function () { repli('délai dépassé'); }, 15000);
+    delai = setTimeout(function () { repli('délai dépassé'); }, 20000);
     /* La feuille de MapLibre passe avant celles du site, qui gardent ainsi le dernier mot */
     var feuille = cree('link');
     feuille.rel = 'stylesheet';

@@ -684,9 +684,33 @@ button {
 }
 
 @media (max-width: 26em) {
+  .entete__barre {
+    gap: 0.75rem;
+  }
+
+  .entete__outils {
+    gap: 0.5rem;
+  }
+
   .entete__reserver {
     padding-inline: 1rem;
     letter-spacing: 0.12em;
+  }
+}
+
+@media (max-width: 22em) {
+  .marque__mot {
+    width: 4rem;
+  }
+
+  .marque__ligne {
+    font-size: 0.4375rem;
+    letter-spacing: 0.18em;
+  }
+
+  .entete__reserver {
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -2036,5 +2060,15 @@ body[data-selection="true"] .barre-mobile {
 
   .ligne {
     break-inside: avoid;
+  }
+
+  .js .apparait {
+    opacity: 1;
+    transform: none;
+  }
+
+  .menu,
+  .evitement {
+    display: none !important;
   }
 }
