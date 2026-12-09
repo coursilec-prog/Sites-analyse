@@ -49,6 +49,56 @@ python3 outils/serveur.py        # puis ouvrir http://localhost:8000
 - **Mobile d'abord.** Barre fixe Réserver, Appeler, WhatsApp, menu plein écran, cartes de tarifs lisibles au pouce.
 - **Rédaction.** Aucun point, aucun tiret, aucune formule creuse dans le texte du site.
 
+## Points à faire valider par PUR
+
+La maquette reprend ce que PUR publie aujourd'hui. Plusieurs informations se contredisent sur leur site actuel ou n'y figurent pas : elles sont à confirmer avec eux avant toute mise en ligne.
+
+### Des prix différents selon les pages du site actuel
+
+La maquette suit la carte de leur page d'accueil (`tarifs.json`). Leurs pages de soins affichent parfois un autre prix :
+
+| Soin | Page d'accueil (repris) | Page de soin |
+| --- | --- | --- |
+| Coloration des racines | 105 à 125 € | 120 à 160 € |
+| Coloration entière | 115 à 150 € | 130 à 180 € |
+| Balayage | 145 à 290 € | 150 à 400 € |
+| Dépose de gel | 20 € en supplément | 40 € |
+| Beauté des pieds, vernis classique | 65 € | 70 € |
+| Microneedling | 140 € | 115 € ou 135 € |
+| Nettoyage profond et peeling | 150 € | 140 € |
+| Massage profond lifting | 130 € | 135 € |
+| Masque alginate, massage manuel (options visage) | 45 € | 20 € |
+| Oxygen Gun | 25 € | 20 € |
+| VelaShape | 60, 75 et 95 € | 75, 90 et 115 € |
+| Lipolaser | 60 et 100 € | 50 et 80 € |
+| Cire, demi bras | 20 € | 25 € |
+| Sucre, maillot échancré | 30 € | 50 € |
+
+Les forfaits « Pour lui » n'apparaissent que sur la page d'accueil, et quelques soins présents sur les pages de détail manquent dans la carte d'accueil.
+
+### Des règles qui se contredisent
+
+- **Annulation.** Leur page de questions annonce 24 h, le bandeau et les conditions de vente 48 h. La maquette retient 48 h.
+- **Retard de plus de 15 min.** Les questions parlent d'un soin écourté ou reporté, les conditions de vente d'une annulation sans remboursement. La maquette cite chaque règle à sa place.
+
+### Ce qui reste à confirmer
+
+- **Carte cadeau.** Aucun lien d'achat dédié n'a été trouvé : les boutons « Offrir » ouvrent l'agenda Kalendes de chaque maison.
+- **Mentions légales.** L'hébergeur, la forme juridique et le médiateur de la consommation ne figurent pas sur le site actuel.
+- **Soins peu décrits.** Gainage, AirTouch, Tapis Rouge, Retinol Accelerator, Exosomes, Oxygen, 5 Layers et EMS sont à la carte sans description : la maquette les liste avec leur prix, sans texte inventé.
+- **Durées et fréquences.** Tenue du semi permanent, nombre de séances de lumière pulsée, rythme des cures minceur : formulations prudentes, à relire.
+- **Vocabulaire.** « Épilation définitive » et « laser » pour de la lumière pulsée, « liposuccion non chirurgicale » : termes repris de leur site, à valider.
+
+### Laissé de côté
+
+Le blog (20 articles), la boutique, les versions anglaise et russe (annoncées par une fenêtre) et la promotion datée de leur page d'accueil.
+
+## Limites connues
+
+- Le plan de la page Maisons charge son fond de carte chez OpenFreeMap. S'il ne répond pas, la page affiche les deux adresses et les liens d'itinéraire.
+- L'image d'ouverture de la page Épilation n'existe pas en plus grand que 1024 px chez PUR : elle est un peu agrandie sur les très grands écrans.
+- La photo de l'enveloppe cadeau porte une phrase en anglais, d'origine.
+
 ## La police Geometria
 
 Geometria est une police sous licence commerciale (Brownfox). PUR l'utilise déjà sur son site, mais ses fichiers n'ont pas à circuler : ils ne sont **pas** dans ce dépôt.

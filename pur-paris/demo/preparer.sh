@@ -24,5 +24,9 @@ for page in public/*.html; do
   sed -i "s#<meta property=\"og:image\" content=\"assets/#<meta property=\"og:image\" content=\"https://$DOMAINE/assets/#" "$page"
 done
 
+# La page introuvable peut s'afficher à n'importe quelle adresse : ses liens partent de la racine
+grep -q '<base ' public/404.html \
+  || sed -i 's#<meta charset="utf-8">#<meta charset="utf-8">\n  <base href="/">#' public/404.html
+
 printf 'User-agent: *\nAllow: /\n' > public/robots.txt
 echo "Maquette PUR prête : $(ls public/*.html | wc -l) pages, version $VERSION, domaine $DOMAINE"
