@@ -209,7 +209,7 @@ def typographie(texte):
         t = re.sub(r'(?<=\w)[ \u00a0]+:(?=\s|$)', NBSP + ':', t)
         t = re.sub(r'(\d)[ \u00a0]+(h|min|m²|%|séances?|semaines?|zones?|ans|jours?|heures?)\b', r'\1' + NBSP + r'\2', t)
         t = re.sub(r'(\d' + NBSP + r'h)[ \u00a0]+(\d{2})\b', r'\1' + NBSP + r'\2', t)
-        t = re.sub(r'\b(de|à)[ ]+(\d+)[ ]+à[ ]+(\d)', r'\1 \2' + NBSP + 'à' + NBSP + r'\3', t)
+        t = re.sub(r'(\d)[ \u00a0]+à[ \u00a0]+(\d)', r'\1' + NBSP + 'à' + NBSP + r'\2', t)
         t = re.sub(r'(\d{2})[ ](\d{2})(?=[ ]\d{2})', r'\1' + NBSP + r'\2', t)
         t = re.sub(r'(\d{2})[ ](\d{2})(?!\d)', r'\1' + NBSP + r'\2', t)
         return t.replace("'", '’')

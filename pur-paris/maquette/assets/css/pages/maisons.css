@@ -1,0 +1,258 @@
+/* PUR Maison de beauté
+   Maquette de refonte conçue par Levan Olhesashvili
+
+   Page maisons.html : le plan des deux maisons
+   La carte est posée dans .plan__carte par assets/js/plan.js
+   Sans carte (script absent, WebGL absent, fond injoignable), .plan__vue reste masquée
+   et la liste des deux adresses occupe toute la largeur */
+
+/* Liste des deux adresses, à gauche du plan */
+
+.plan__liste {
+  margin-top: 2.5rem;
+}
+
+.plan__liste > li {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  padding-block: 1.6rem;
+  border-top: 1px solid var(--filet);
+}
+
+.plan__liste > li:last-child {
+  border-bottom: 1px solid var(--filet);
+}
+
+.plan__nom {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.plan__nom::before {
+  content: "";
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--noir);
+}
+
+.plan__nom button {
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid transparent;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  transition: border-color var(--transition);
+}
+
+.plan__nom button:hover,
+.plan__nom button[aria-pressed="true"] {
+  border-bottom-color: currentColor;
+}
+
+.plan__liste .lien {
+  margin-top: 0.9rem;
+}
+
+/* Sans carte : une seule colonne, les deux adresses côte à côte */
+
+@media (min-width: 44em) {
+  .plan:not([data-etat]) .plan__liste,
+  .plan[data-etat="repli"] .plan__liste {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .plan:not([data-etat]) .plan__liste > li,
+  .plan[data-etat="repli"] .plan__liste > li {
+    border-bottom: 1px solid var(--filet);
+  }
+}
+
+@media (min-width: 60em) {
+  .plan:not([data-etat]),
+  .plan[data-etat="repli"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Plan */
+
+.plan__scene {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--voile);
+  border: 1px solid var(--filet);
+}
+
+@media (max-width: 43.99em) {
+  .plan__scene {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.plan__carte {
+  position: absolute;
+  inset: 0;
+  font: inherit;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.plan[data-etat="pret"] .plan__carte {
+  opacity: 1;
+}
+
+/* Repères : un carré noir et le nom de la maison */
+
+.plan__repere {
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--noir);
+  cursor: pointer;
+}
+
+.plan__repere::before {
+  content: "";
+  position: absolute;
+  inset: -0.8rem;
+}
+
+.plan__etiquette {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.5rem);
+  padding: 0.3rem 0.65rem;
+  background: var(--blanc);
+  color: var(--encre);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  transition: background var(--transition), color var(--transition);
+}
+
+.plan__repere[data-cote="gauche"] .plan__etiquette {
+  right: calc(100% + 0.5rem);
+  left: auto;
+}
+
+.plan__repere:hover .plan__etiquette,
+.plan__repere[aria-pressed="true"] .plan__etiquette {
+  background: var(--encre);
+  color: var(--blanc);
+}
+
+/* Fiche de la maison choisie */
+
+.plan__fiche {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  width: min(17.5rem, calc(100% - 2rem));
+  padding: 1.25rem 3rem 1.5rem 1.25rem;
+  background: var(--blanc);
+  border: 1px solid var(--encre);
+}
+
+.plan__fiche .fenetre__fermer {
+  top: 0.15rem;
+  right: 0.15rem;
+}
+
+.plan__fiche-adresse {
+  margin-top: 0.25rem;
+}
+
+.plan__fiche .lien {
+  margin-top: 1rem;
+}
+
+@media (max-width: 43.99em) {
+  .plan__fiche {
+    top: auto;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+  }
+}
+
+/* Boutons de zoom */
+
+.plan__zoom {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: grid;
+  gap: 1px;
+  background: var(--gris-clair);
+  border: 1px solid var(--gris-clair);
+}
+
+.plan__zoom button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--blanc);
+  transition: background var(--transition), color var(--transition);
+}
+
+.plan__zoom button::before,
+.plan__zoom button[data-zoom="1"]::after {
+  content: "";
+  position: absolute;
+  width: 0.625rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.plan__zoom button[data-zoom="1"]::after {
+  transform: rotate(90deg);
+}
+
+.plan__zoom button:hover {
+  background: var(--encre);
+  color: var(--blanc);
+}
+
+/* Sous le plan : aide et sources du fond de carte */
+
+.plan__legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1.5rem;
+  margin-top: 0.75rem;
+  color: var(--gris);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.plan__credit {
+  margin-left: auto;
+}
+
+.plan__credit a {
+  transition: color var(--transition);
+}
+
+.plan__credit a:hover {
+  color: var(--encre);
+}
+
+@media print {
+  .plan__vue {
+    display: none;
+  }
+}

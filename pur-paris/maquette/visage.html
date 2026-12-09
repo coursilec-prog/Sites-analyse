@@ -10,11 +10,138 @@
   <meta property="og:description" content="Hydrafacial, nettoyage de peau, peelings et soins de fermeté à Paris, tarifs et réservation en ligne">
   <meta property="og:image" content="assets/img/partage.jpg">
   <!-- tete -->
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geometria/Geometria-Light.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.add('js')</script>
   <!-- /tete -->
   <link rel="stylesheet" href="assets/css/pages/visage.css">
 </head>
 <body>
   <!-- entete -->
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="conteneur entete__barre">
+      <a class="marque" href="index.html" aria-label="PUR Maison de beauté, retour à l’accueil">
+        <svg class="marque__mot" viewBox="2 3 562 212" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 209V9.5H78a70 70 0 0 1 0 140H8.5"/><path d="M184 8v119a80.5 80.5 0 0 0 161 0V8"/><path d="M397 208V9.5h78.25a59.75 59.75 0 0 1 0 119.5H438.5L557 208"/></g></svg>
+        <span class="marque__ligne">Maison de beauté</span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <ul class="nav__liste">
+          <li><button type="button" class="nav__lien" data-panneau data-courant aria-expanded="false" aria-controls="panneau-soins">Soins <svg class="icone nav__chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button></li>
+          <li><a class="nav__lien" href="tarifs.html">Tarifs</a></li>
+          <li><a class="nav__lien" href="maisons.html">Maisons</a></li>
+          <li><a class="nav__lien" href="offrir.html">Offrir</a></li>
+        </ul>
+      </nav>
+      <div class="entete__outils">
+        <div class="langues" role="group" aria-label="Langue du site">
+          <span class="langues__choix" aria-current="true">FR</span>
+          <button type="button" class="langues__choix" data-langue="en" aria-label="English">EN</button>
+          <button type="button" class="langues__choix" data-langue="ru" aria-label="Русский">RU</button>
+        </div>
+        <a class="btn btn--plein entete__reserver" href="#" data-reserver>Réserver</a>
+        <button type="button" class="burger" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="panneau" id="panneau-soins">
+      <div class="conteneur panneau__grille">
+        <div>
+          <a class="panneau__univers" href="mains-et-pieds.html">Mains et pieds</a>
+          <ul class="panneau__soins">
+            <li><a href="mains-et-pieds.html#manucure">Manucure</a></li>
+            <li><a href="mains-et-pieds.html#beaute-des-pieds">Beauté des pieds</a></li>
+            <li><a href="mains-et-pieds.html#options">Nail art et options</a></li>
+          </ul>
+        </div>
+        <div>
+          <a class="panneau__univers" href="regard.html">Regard et maquillage</a>
+          <ul class="panneau__soins">
+            <li><a href="regard.html#sourcils-et-cils">Sourcils et cils</a></li>
+            <li><a href="regard.html#extensions-de-cils">Extensions de cils</a></li>
+            <li><a href="regard.html#maquillage">Maquillage</a></li>
+          </ul>
+        </div>
+        <div>
+          <a class="panneau__univers" href="coiffure.html">Coiffure</a>
+          <ul class="panneau__soins">
+            <li><a href="coiffure.html#coupes-et-brushings">Coupes et brushings</a></li>
+            <li><a href="coiffure.html#spa-du-cheveu">Spa du cheveu</a></li>
+            <li><a href="coiffure.html#colorations">Colorations</a></li>
+          </ul>
+        </div>
+        <div>
+          <a class="panneau__univers" href="visage.html" aria-current="page">Visage</a>
+          <ul class="panneau__soins">
+            <li><a href="visage.html#soins-janssen">Soins Janssen Cosmetics</a></li>
+            <li><a href="visage.html#soins-dermalogica">Soins Dermalogica</a></li>
+            <li><a href="visage.html#soins-specifiques">Soins spécifiques</a></li>
+          </ul>
+        </div>
+        <div>
+          <a class="panneau__univers" href="corps-et-minceur.html">Corps et minceur</a>
+          <ul class="panneau__soins">
+            <li><a href="corps-et-minceur.html#minceur">Technologies minceur</a></li>
+            <li><a href="corps-et-minceur.html#drainage">Massage et drainage</a></li>
+            <li><a href="corps-et-minceur.html#soins-du-corps">Soins du corps</a></li>
+          </ul>
+        </div>
+        <div>
+          <a class="panneau__univers" href="epilation.html">Épilation</a>
+          <ul class="panneau__soins">
+            <li><a href="epilation.html#definitive">Définitive IPL SHR</a></li>
+            <li><a href="epilation.html#cire">À la cire</a></li>
+            <li><a href="epilation.html#sucre">Orientale au sucre</a></li>
+          </ul>
+        </div>
+        <div>
+          <a class="panneau__univers" href="homme.html">Homme</a>
+          <ul class="panneau__soins">
+            <li><a href="homme.html#coiffure">Coiffure</a></li>
+            <li><a href="homme.html#mains-et-pieds">Mains et pieds</a></li>
+            <li><a href="homme.html#epilation">Épilation</a></li>
+          </ul>
+        </div>
+        <div>
+          <a class="panneau__univers" href="forfaits.html">Forfaits</a>
+          <ul class="panneau__soins">
+            <li><a href="forfaits.html#forfaits">Forfaits beauté</a></li>
+            <li><a href="forfaits.html#cartes">Cartes de soins</a></li>
+            <li><a href="offrir.html">Cartes cadeaux</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="menu" id="menu">
+    <ul class="menu__liste">
+      <li>
+        <button type="button" class="menu__lien" data-sous-menu="menu-soins" aria-expanded="false" aria-controls="menu-soins">Soins <svg class="icone nav__chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <div class="menu__sous" id="menu-soins">
+          <a href="mains-et-pieds.html">Mains et pieds</a>
+          <a href="regard.html">Regard et maquillage</a>
+          <a href="coiffure.html">Coiffure</a>
+          <a href="visage.html" aria-current="page">Visage</a>
+          <a href="corps-et-minceur.html">Corps et minceur</a>
+          <a href="epilation.html">Épilation</a>
+          <a href="homme.html">Homme</a>
+          <a href="forfaits.html">Forfaits</a>
+        </div>
+      </li>
+      <li><a class="menu__lien" href="tarifs.html">Tarifs</a></li>
+      <li><a class="menu__lien" href="maisons.html">Maisons</a></li>
+      <li><a class="menu__lien" href="offrir.html">Offrir</a></li>
+    </ul>
+    <div class="menu__pied">
+      <a class="btn btn--plein btn--large" href="#" data-reserver>Réserver</a>
+      <div class="menu__langues" role="group" aria-label="Langue du site">
+        <span aria-current="true">FR</span>
+        <button type="button" class="discret" data-langue="en" aria-label="English">EN</button>
+        <button type="button" class="discret" data-langue="ru" aria-label="Русский">RU</button>
+      </div>
+    </div>
+  </div>
   <!-- /entete -->
 
   <main id="contenu">
@@ -38,9 +165,9 @@
           <h2 class="titre-l">Un soin choisi après l’analyse de votre peau</h2>
         </div>
         <div class="texte apparait">
-          <p class="chapo">Hydrafacial, nettoyage profond, peelings, microcourants, radiofréquence, microneedling, à partir de 85 €</p>
+          <p class="chapo">Hydrafacial, nettoyage profond, peelings, microcourants, radiofréquence, microneedling, à partir de 85 €</p>
           <p>Chaque séance commence par une analyse de votre peau, l’esthéticienne choisit ensuite le protocole et les produits qui lui conviennent</p>
-          <p>La plupart des soins se font au choix avec la gamme Janssen Cosmetics ou avec la gamme Dermalogica, le soin garde le même nom, le tarif suit la gamme</p>
+          <p>La plupart des soins se font avec les produits Janssen Cosmetics ou Dermalogica, le nom du soin ne change pas, le tarif suit la gamme choisie</p>
           <ul class="ancres">
             <li><a href="#soins-janssen">Soins Janssen Cosmetics</a></li>
             <li><a href="#soins-dermalogica">Soins Dermalogica</a></li>
@@ -62,11 +189,73 @@
             <p>La gamme convient aux peaux sensibles, les esthéticiennes de PUR sont formées et certifiées par la Janssen Academy</p>
           </div>
           <figure class="cadre cadre--portrait duo__image">
-            <img src="assets/img/visage-masque.webp" alt="Pose d’un masque au pinceau, cliente allongée en cabine" width="564" height="1002" loading="lazy">
+            <img src="assets/img/visage-serum.webp" alt="Gros plan sur un visage, pipette de sérum posée sur la joue" width="736" height="1319" loading="lazy">
           </figure>
         </div>
         <div class="apparait">
           <!-- carte univers="visage" groupes="Soins Janssen Cosmetics" titres="non" -->
+          <div class="carte" data-univers="visage">
+            <div class="carte__groupe">
+              <ul class="carte__lignes">
+                <li class="ligne ligne--variantes">
+                  <span class="ligne__nom">Hydrafacial</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">45 min</span><span class="tarif__prix">120 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Hydrafacial 45 min à ma sélection" data-cle="visage/0/0/0" data-nom="Soins Janssen Cosmetics, Hydrafacial" data-mode="fixe" data-detail="45 min" data-prix="120" data-duree="45"></button></span>
+                    <span class="tarif"><span class="tarif__detail">1 h 15</span><span class="tarif__prix">165 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Hydrafacial 1 h 15 à ma sélection" data-cle="visage/0/0/1" data-nom="Soins Janssen Cosmetics, Hydrafacial" data-mode="fixe" data-detail="1 h 15" data-prix="165" data-duree="75"></button></span>
+                  </span>
+                </li>
+                <li class="ligne ligne--variantes">
+                  <span class="ligne__nom">Nettoyage profond sur mesure PUR</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">115 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Nettoyage profond sur mesure PUR 1 h à ma sélection" data-cle="visage/0/1/0" data-nom="Soins Janssen Cosmetics, Nettoyage profond sur mesure PUR" data-mode="fixe" data-detail="1 h" data-prix="115" data-duree="60"></button></span>
+                    <span class="tarif"><span class="tarif__detail">1 h 30</span><span class="tarif__prix">155 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Nettoyage profond sur mesure PUR 1 h 30 à ma sélection" data-cle="visage/0/1/1" data-nom="Soins Janssen Cosmetics, Nettoyage profond sur mesure PUR" data-mode="fixe" data-detail="1 h 30" data-prix="155" data-duree="90"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Nettoyage profond et peeling</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h 15</span><span class="tarif__prix">140 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Nettoyage profond et peeling 1 h 15 à ma sélection" data-cle="visage/0/2/0" data-nom="Soins Janssen Cosmetics, Nettoyage profond et peeling" data-mode="fixe" data-detail="1 h 15" data-prix="140" data-duree="75"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Nettoyage aux ultrasons</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">45 min</span><span class="tarif__prix">85 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Nettoyage aux ultrasons 45 min à ma sélection" data-cle="visage/0/3/0" data-nom="Soins Janssen Cosmetics, Nettoyage aux ultrasons" data-mode="fixe" data-detail="45 min" data-prix="85" data-duree="45"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Oxygen, hydratation de la peau</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">115 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Oxygen, hydratation de la peau 1 h à ma sélection" data-cle="visage/0/4/0" data-nom="Soins Janssen Cosmetics, Oxygen, hydratation de la peau" data-mode="fixe" data-detail="1 h" data-prix="115" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Soin anti âge 5 Layers aux ampoules</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">130 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soin anti âge 5 Layers aux ampoules 1 h à ma sélection" data-cle="visage/0/5/0" data-nom="Soin anti âge 5 Layers aux ampoules" data-mode="fixe" data-detail="1 h" data-prix="130" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Lifting par microcourants ou radiofréquence</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">115 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Lifting par microcourants ou radiofréquence 1 h à ma sélection" data-cle="visage/0/6/0" data-nom="Soins Janssen Cosmetics, Lifting par microcourants ou radiofréquence" data-mode="fixe" data-detail="1 h" data-prix="115" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Massage drainant manuel ou avec appareil</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">115 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Massage drainant manuel ou avec appareil 1 h à ma sélection" data-cle="visage/0/7/0" data-nom="Soins Janssen Cosmetics, Massage drainant manuel ou avec appareil" data-mode="fixe" data-detail="1 h" data-prix="115" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Microneedling</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">115 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Janssen Cosmetics, Microneedling 1 h à ma sélection" data-cle="visage/0/8/0" data-nom="Soins Janssen Cosmetics, Microneedling" data-mode="fixe" data-detail="1 h" data-prix="115" data-duree="60"></button></span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
           <!-- /carte -->
         </div>
       </div>
@@ -78,8 +267,8 @@
           <span class="surtitre">Tarifs</span>
           <h2 class="titre-l">Soins Dermalogica</h2>
           <div class="texte duo__texte">
-            <p>Huit soins existent dans les deux gammes, sous le même nom et pour la même durée, avec les produits Dermalogica le tarif est plus élevé de 15 à 20 €</p>
-            <p>Le peeling aux acides de 1 h se fait dans cette gamme, le soin anti âge 5 Layers aux ampoules dans la gamme Janssen Cosmetics</p>
+            <p>Huit soins existent dans les deux gammes, sous le même nom et pour la même durée, avec les produits Dermalogica le tarif est plus élevé de 15 à 20 €</p>
+            <p>Le peeling aux acides de 1 h se fait dans cette gamme, le soin anti âge 5 Layers aux ampoules dans la gamme Janssen Cosmetics</p>
           </div>
           <figure class="cadre cadre--portrait duo__image retourne">
             <img src="assets/img/maison-produits.webp" alt="Tubes de soin Dermalogica alignés sur un présentoir" width="1173" height="2048" loading="lazy">
@@ -87,6 +276,68 @@
         </div>
         <div class="apparait">
           <!-- carte univers="visage" groupes="Soins Dermalogica" titres="non" -->
+          <div class="carte" data-univers="visage">
+            <div class="carte__groupe">
+              <ul class="carte__lignes">
+                <li class="ligne ligne--variantes">
+                  <span class="ligne__nom">Hydrafacial</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">45 min</span><span class="tarif__prix">140 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Hydrafacial 45 min à ma sélection" data-cle="visage/1/0/0" data-nom="Soins Dermalogica, Hydrafacial" data-mode="fixe" data-detail="45 min" data-prix="140" data-duree="45"></button></span>
+                    <span class="tarif"><span class="tarif__detail">1 h 15</span><span class="tarif__prix">185 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Hydrafacial 1 h 15 à ma sélection" data-cle="visage/1/0/1" data-nom="Soins Dermalogica, Hydrafacial" data-mode="fixe" data-detail="1 h 15" data-prix="185" data-duree="75"></button></span>
+                  </span>
+                </li>
+                <li class="ligne ligne--variantes">
+                  <span class="ligne__nom">Nettoyage profond sur mesure PUR</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">130 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Nettoyage profond sur mesure PUR 1 h à ma sélection" data-cle="visage/1/1/0" data-nom="Soins Dermalogica, Nettoyage profond sur mesure PUR" data-mode="fixe" data-detail="1 h" data-prix="130" data-duree="60"></button></span>
+                    <span class="tarif"><span class="tarif__detail">1 h 30</span><span class="tarif__prix">175 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Nettoyage profond sur mesure PUR 1 h 30 à ma sélection" data-cle="visage/1/1/1" data-nom="Soins Dermalogica, Nettoyage profond sur mesure PUR" data-mode="fixe" data-detail="1 h 30" data-prix="175" data-duree="90"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Nettoyage aux ultrasons</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">45 min</span><span class="tarif__prix">105 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Nettoyage aux ultrasons 45 min à ma sélection" data-cle="visage/1/2/0" data-nom="Soins Dermalogica, Nettoyage aux ultrasons" data-mode="fixe" data-detail="45 min" data-prix="105" data-duree="45"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Nettoyage profond et peeling</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h 15</span><span class="tarif__prix">155 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Nettoyage profond et peeling 1 h 15 à ma sélection" data-cle="visage/1/3/0" data-nom="Soins Dermalogica, Nettoyage profond et peeling" data-mode="fixe" data-detail="1 h 15" data-prix="155" data-duree="75"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Peeling aux acides</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">140 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Peeling aux acides 1 h à ma sélection" data-cle="visage/1/4/0" data-nom="Soins Dermalogica, Peeling aux acides" data-mode="fixe" data-detail="1 h" data-prix="140" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Oxygen, hydratation de la peau</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">135 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Oxygen, hydratation de la peau 1 h à ma sélection" data-cle="visage/1/5/0" data-nom="Soins Dermalogica, Oxygen, hydratation de la peau" data-mode="fixe" data-detail="1 h" data-prix="135" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Lifting par microcourants ou radiofréquence</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">135 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Lifting par microcourants ou radiofréquence 1 h à ma sélection" data-cle="visage/1/6/0" data-nom="Soins Dermalogica, Lifting par microcourants ou radiofréquence" data-mode="fixe" data-detail="1 h" data-prix="135" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Massage drainant manuel ou avec appareil</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">135 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Massage drainant manuel ou avec appareil 1 h à ma sélection" data-cle="visage/1/7/0" data-nom="Soins Dermalogica, Massage drainant manuel ou avec appareil" data-mode="fixe" data-detail="1 h" data-prix="135" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Microneedling</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">135 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soins Dermalogica, Microneedling 1 h à ma sélection" data-cle="visage/1/8/0" data-nom="Soins Dermalogica, Microneedling" data-mode="fixe" data-detail="1 h" data-prix="135" data-duree="60"></button></span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
           <!-- /carte -->
         </div>
       </div>
@@ -99,7 +350,7 @@
           <h2 class="titre-l">Soins spécifiques</h2>
           <div class="texte duo__texte">
             <p>Peelings BioRePeel et PRX T33, radiofréquence fractionnée, photo rajeunissement, chaque technique est expliquée dans le <a class="lien-texte" href="#lexique">lexique</a></p>
-            <p>Le massage profond lifting est un massage myofascial, manuel et sans huile, conseillé en série de 5 à 6 séances</p>
+            <p>Le massage profond lifting est un massage myofascial, manuel et sans huile, conseillé en série de 5 à 6 séances</p>
             <p>La radiofréquence fractionnée se réserve à la séance ou en cure</p>
           </div>
           <figure class="cadre cadre--portrait duo__image">
@@ -108,6 +359,72 @@
         </div>
         <div class="apparait">
           <!-- carte univers="visage" groupes="Soins spécifiques" titres="non" -->
+          <div class="carte" data-univers="visage">
+            <div class="carte__groupe">
+              <ul class="carte__lignes">
+                <li class="ligne">
+                  <span class="ligne__nom">Grand soin Tapis Rouge</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h 30</span><span class="tarif__prix">180 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Grand soin Tapis Rouge 1 h 30 à ma sélection" data-cle="visage/2/0/0" data-nom="Grand soin Tapis Rouge" data-mode="fixe" data-detail="1 h 30" data-prix="180" data-duree="90"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Retinol Accelerator, Skin Renewal Therapy</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">140 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Retinol Accelerator, Skin Renewal Therapy 1 h à ma sélection" data-cle="visage/2/1/0" data-nom="Retinol Accelerator, Skin Renewal Therapy" data-mode="fixe" data-detail="1 h" data-prix="140" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne ligne--variantes">
+                  <span class="ligne__nom">Glass Skin Therapy BioRePeel</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">Visage et cou</span><span class="tarif__prix">165 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Glass Skin Therapy BioRePeel Visage et cou à ma sélection" data-cle="visage/2/2/0" data-nom="Glass Skin Therapy BioRePeel" data-mode="fixe" data-detail="Visage et cou" data-prix="165"></button></span>
+                    <span class="tarif"><span class="tarif__detail">Visage, cou et décolleté</span><span class="tarif__prix">195 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Glass Skin Therapy BioRePeel Visage, cou et décolleté à ma sélection" data-cle="visage/2/2/1" data-nom="Glass Skin Therapy BioRePeel" data-mode="fixe" data-detail="Visage, cou et décolleté" data-prix="195"></button></span>
+                  </span>
+                </li>
+                <li class="ligne ligne--variantes">
+                  <span class="ligne__nom">Skin Regeneration Therapy PRX T33</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">Visage et cou</span><span class="tarif__prix">165 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Skin Regeneration Therapy PRX T33 Visage et cou à ma sélection" data-cle="visage/2/3/0" data-nom="Skin Regeneration Therapy PRX T33" data-mode="fixe" data-detail="Visage et cou" data-prix="165"></button></span>
+                    <span class="tarif"><span class="tarif__detail">Visage, cou et décolleté</span><span class="tarif__prix">195 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Skin Regeneration Therapy PRX T33 Visage, cou et décolleté à ma sélection" data-cle="visage/2/3/1" data-nom="Skin Regeneration Therapy PRX T33" data-mode="fixe" data-detail="Visage, cou et décolleté" data-prix="195"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Massage profond lifting</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">135 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Massage profond lifting 1 h à ma sélection" data-cle="visage/2/4/0" data-nom="Massage profond lifting" data-mode="fixe" data-detail="1 h" data-prix="135" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne ligne--variantes">
+                  <span class="ligne__nom">Radiofréquence fractionnée</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">Visage</span><span class="tarif__prix">250 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Radiofréquence fractionnée Visage à ma sélection" data-cle="visage/2/5/0" data-nom="Radiofréquence fractionnée" data-mode="fixe" data-detail="Visage" data-prix="250"></button></span>
+                    <span class="tarif"><span class="tarif__detail">Visage et cou</span><span class="tarif__prix">350 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Radiofréquence fractionnée Visage et cou à ma sélection" data-cle="visage/2/5/1" data-nom="Radiofréquence fractionnée" data-mode="fixe" data-detail="Visage et cou" data-prix="350"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Cure radiofréquence fractionnée, 1 séance puis 5 séances de radiofréquence de 30 min</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__prix">350 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Cure radiofréquence fractionnée, 1 séance puis 5 séances de radiofréquence de 30 min à ma sélection" data-cle="visage/2/6/0" data-nom="Cure radiofréquence fractionnée, 1 séance puis 5 séances de radiofréquence de 30 min" data-mode="fixe" data-prix="350"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Exosomes avec microneedling</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">1 h</span><span class="tarif__prix">180 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Exosomes avec microneedling 1 h à ma sélection" data-cle="visage/2/7/0" data-nom="Exosomes avec microneedling" data-mode="fixe" data-detail="1 h" data-prix="180" data-duree="60"></button></span>
+                  </span>
+                </li>
+                <li class="ligne ligne--variantes">
+                  <span class="ligne__nom">Photo rajeunissement</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">Petite zone</span><span class="tarif__prix">105 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Photo rajeunissement Petite zone à ma sélection" data-cle="visage/2/8/0" data-nom="Photo rajeunissement" data-mode="fixe" data-detail="Petite zone" data-prix="105"></button></span>
+                    <span class="tarif"><span class="tarif__detail">Visage</span><span class="tarif__prix">190 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Photo rajeunissement Visage à ma sélection" data-cle="visage/2/8/1" data-nom="Photo rajeunissement" data-mode="fixe" data-detail="Visage" data-prix="190"></button></span>
+                    <span class="tarif"><span class="tarif__detail">Visage et cou</span><span class="tarif__prix">200 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Photo rajeunissement Visage et cou à ma sélection" data-cle="visage/2/8/2" data-nom="Photo rajeunissement" data-mode="fixe" data-detail="Visage et cou" data-prix="200"></button></span>
+                    <span class="tarif"><span class="tarif__detail">Visage et décolleté</span><span class="tarif__prix">250 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Photo rajeunissement Visage et décolleté à ma sélection" data-cle="visage/2/8/3" data-nom="Photo rajeunissement" data-mode="fixe" data-detail="Visage et décolleté" data-prix="250"></button></span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
           <!-- /carte -->
         </div>
       </div>
@@ -119,15 +436,81 @@
           <span class="surtitre">Tarifs</span>
           <h2 class="titre-l">Options à ajouter à votre soin</h2>
           <div class="texte duo__texte">
-            <p>Chaque option s’ajoute au soin de votre choix et le prolonge de 15 à 45 min</p>
-            <p>Lumière LED, masque alginate, massage manuel ou Oxygen Gun ajoutent 15 min pour 20 €</p>
+            <p>Chaque option s’ajoute au soin de votre choix et le prolonge de 15 à 45 min</p>
+            <p>Lumière LED, masque alginate, massage manuel ou Oxygen Gun ajoutent 15 min pour 20 €</p>
           </div>
           <figure class="cadre cadre--paysage duo__image">
-            <img src="assets/img/visage-creme.webp" alt="Visage aux taches de rousseur, touche de crème sur la joue" width="564" height="703" loading="lazy">
+            <img src="assets/img/massage.webp" alt="Massage du visage, cliente allongée, yeux fermés" width="1313" height="736" loading="lazy">
           </figure>
         </div>
         <div class="apparait">
           <!-- carte univers="visage" groupes="Options à ajouter à votre soin" titres="non" -->
+          <div class="carte" data-univers="visage">
+            <div class="carte__groupe">
+              <ul class="carte__lignes">
+                <li class="ligne">
+                  <span class="ligne__nom">Radiofréquence lifting ou microcourants</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">15 min</span><span class="tarif__prix">+ 20 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Radiofréquence lifting ou microcourants 15 min à ma sélection" data-cle="visage/3/0/0" data-nom="Radiofréquence lifting ou microcourants" data-mode="fixe" data-detail="15 min" data-prix="20" data-duree="15" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Massage manuel</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">15 min</span><span class="tarif__prix">+ 20 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Massage manuel 15 min à ma sélection" data-cle="visage/3/1/0" data-nom="Massage manuel" data-mode="fixe" data-detail="15 min" data-prix="20" data-duree="15" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Peeling aux acides</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">15 min</span><span class="tarif__prix">+ 45 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Options à ajouter à votre soin, Peeling aux acides 15 min à ma sélection" data-cle="visage/3/2/0" data-nom="Options à ajouter à votre soin, Peeling aux acides" data-mode="fixe" data-detail="15 min" data-prix="45" data-duree="15" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Désincrustation des comédons et points noirs</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">30 min</span><span class="tarif__prix">+ 45 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Désincrustation des comédons et points noirs 30 min à ma sélection" data-cle="visage/3/3/0" data-nom="Désincrustation des comédons et points noirs" data-mode="fixe" data-detail="30 min" data-prix="45" data-duree="30" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Feuille de collagène</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">30 min</span><span class="tarif__prix">+ 45 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Feuille de collagène 30 min à ma sélection" data-cle="visage/3/4/0" data-nom="Feuille de collagène" data-mode="fixe" data-detail="30 min" data-prix="45" data-duree="30" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Masque alginate</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">15 min</span><span class="tarif__prix">+ 20 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Masque alginate 15 min à ma sélection" data-cle="visage/3/5/0" data-nom="Masque alginate" data-mode="fixe" data-detail="15 min" data-prix="20" data-duree="15" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Oxygen Gun</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">15 min</span><span class="tarif__prix">+ 20 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Oxygen Gun 15 min à ma sélection" data-cle="visage/3/6/0" data-nom="Oxygen Gun" data-mode="fixe" data-detail="15 min" data-prix="20" data-duree="15" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Lumière LED</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">15 min</span><span class="tarif__prix">+ 20 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Lumière LED 15 min à ma sélection" data-cle="visage/3/7/0" data-nom="Lumière LED" data-mode="fixe" data-detail="15 min" data-prix="20" data-duree="15" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Nettoyage du dos</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">45 min</span><span class="tarif__prix">+ 85 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Nettoyage du dos 45 min à ma sélection" data-cle="visage/3/8/0" data-nom="Nettoyage du dos" data-mode="fixe" data-detail="45 min" data-prix="85" data-duree="45" data-supp="1"></button></span>
+                  </span>
+                </li>
+                <li class="ligne">
+                  <span class="ligne__nom">Soin anti âge des mains</span>
+                  <span class="ligne__tarifs">
+                    <span class="tarif"><span class="tarif__detail">15 min</span><span class="tarif__prix">+ 20 €</span><button type="button" class="tarif__ajout" aria-pressed="false" aria-label="Ajouter Soin anti âge des mains 15 min à ma sélection" data-cle="visage/3/9/0" data-nom="Soin anti âge des mains" data-mode="fixe" data-detail="15 min" data-prix="20" data-duree="15" data-supp="1"></button></span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
           <!-- /carte -->
         </div>
       </div>
@@ -142,7 +525,7 @@
             <p>Les techniques de la carte, expliquées en une phrase</p>
           </div>
           <figure class="cadre cadre--portrait duo__image">
-            <img src="assets/img/visage-nb.webp" alt="Visage en noir et blanc, yeux fermés, grain de peau" width="564" height="881" loading="lazy">
+            <img src="assets/img/visage-eclat.webp" alt="Visage de profil, yeux fermés, peau mouillée" width="736" height="981" loading="lazy">
           </figure>
         </div>
         <dl class="filets apparait">
@@ -198,38 +581,45 @@
         </div>
         <div class="questions apparait">
           <details class="question">
-            <summary>Comment se passe la première séance ?<span class="question__signe" aria-hidden="true"></span></summary>
+            <summary>Comment se passe la première séance ?<span class="question__signe" aria-hidden="true"></span></summary>
             <div class="question__reponse">
               <p>Elle commence par un échange et une analyse de votre peau, l’esthéticienne vérifie aussi qu’aucune contre indication ne s’oppose au soin</p>
               <p>Le protocole et les produits sont choisis ensuite, selon votre type de peau et vos attentes</p>
             </div>
           </details>
           <details class="question">
-            <summary>Comment choisir entre Janssen Cosmetics et Dermalogica ?<span class="question__signe" aria-hidden="true"></span></summary>
+            <summary>Comment choisir entre Janssen Cosmetics et Dermalogica ?<span class="question__signe" aria-hidden="true"></span></summary>
             <div class="question__reponse">
               <p>Huit soins existent dans les deux gammes, sous le même nom et pour la même durée, ce sont les produits utilisés qui changent</p>
-              <p>Janssen Cosmetics est une marque allemande dont les formules conviennent aux peaux sensibles, avec Dermalogica le tarif est plus élevé de 15 à 20 €</p>
+              <p>Janssen Cosmetics est une marque allemande dont les formules conviennent aux peaux sensibles, avec Dermalogica le tarif est plus élevé de 15 à 20 €</p>
               <p>Votre esthéticienne vous oriente après l’analyse de votre peau</p>
             </div>
           </details>
           <details class="question">
-            <summary>À quel rythme revenir ?<span class="question__signe" aria-hidden="true"></span></summary>
+            <summary>À quel rythme revenir ?<span class="question__signe" aria-hidden="true"></span></summary>
             <div class="question__reponse">
-              <p>Un nettoyage profond s’entretient toutes les 3 à 4 semaines, un Hydrafacial environ une fois par mois</p>
-              <p>Les soins techniques se font en cure, 6 séances pour la radiofréquence, 4 à 6 pour la radiofréquence fractionnée, 3 à 4 pour le microneedling, 8 à 10 pour les microcourants</p>
+              <p>Un nettoyage profond s’entretient toutes les 3 à 4 semaines, un Hydrafacial environ une fois par mois</p>
+              <p>Pour les soins techniques, une cure est généralement conseillée</p>
+              <ul>
+                <li>Radiofréquence, 6 séances, une par semaine ou tous les 15 jours</li>
+                <li>Radiofréquence fractionnée, 4 à 6 séances espacées de 2 à 3 semaines</li>
+                <li>Microcourants, 8 à 10 séances, une à deux par semaine</li>
+                <li>Microneedling, 3 à 4 séances espacées d’environ 4 semaines</li>
+                <li>BioRePeel, 4 à 6 séances espacées de 1 à 2 semaines</li>
+              </ul>
               <p>Le rythme exact se décide avec votre esthéticienne, selon l’état de votre peau</p>
             </div>
           </details>
           <details class="question">
-            <summary>Quand se remaquiller après un soin ?<span class="question__signe" aria-hidden="true"></span></summary>
+            <summary>Quand se remaquiller après un soin ?<span class="question__signe" aria-hidden="true"></span></summary>
             <div class="question__reponse">
               <p>Tout de suite après des microcourants ou une radiofréquence</p>
-              <p>Après une radiofréquence fractionnée ou un BioRePeel, attendez 24 h, et de 24 à 48 h après un microneedling</p>
+              <p>Après une radiofréquence fractionnée ou un BioRePeel, attendez 24 h, et de 24 à 48 h après un microneedling</p>
               <p>Une protection solaire SPF 50+ est conseillée les jours suivants</p>
             </div>
           </details>
           <details class="question">
-            <summary>Dans quels cas reporter un soin ?<span class="question__signe" aria-hidden="true"></span></summary>
+            <summary>Dans quels cas reporter un soin ?<span class="question__signe" aria-hidden="true"></span></summary>
             <div class="question__reponse">
               <p>Le BioRePeel, la radiofréquence et le microneedling ne se pratiquent pas pendant la grossesse ou l’allaitement, sur une peau bronzée ou récemment exposée au soleil, ni en cas d’infection cutanée active</p>
               <p>Signalez tout traitement en cours et toute injection récente, l’esthéticienne adapte le soin ou vous oriente vers un autre</p>
@@ -246,7 +636,7 @@
           <h2 class="titre-l">Réservez votre soin du visage</h2>
         </div>
         <div class="apparait">
-          <p class="chapo">À Étoile et à Saint Germain, du lundi au samedi de 10 h à 20 h</p>
+          <p class="chapo">À Étoile et à Saint Germain, du lundi au samedi de 10 h à 20 h</p>
           <div class="boutons">
             <a class="btn btn--plein" href="#" data-reserver>Réserver en ligne</a>
             <a class="btn" href="maisons.html">Les deux maisons</a>
@@ -265,22 +655,22 @@
           <a class="vignette" href="corps-et-minceur.html">
             <span class="vignette__image"><img src="assets/img/univers-corps.webp" alt="" width="736" height="1104" loading="lazy"></span>
             <span class="vignette__nom">Corps et minceur</span>
-            <span class="vignette__prix">à partir de 50 €</span>
+            <span class="vignette__prix">à partir de 50 €</span>
           </a>
           <a class="vignette" href="regard.html">
             <span class="vignette__image"><img src="assets/img/univers-regard.webp" alt="" width="564" height="564" loading="lazy"></span>
             <span class="vignette__nom">Regard et maquillage</span>
-            <span class="vignette__prix">à partir de 25 €</span>
+            <span class="vignette__prix">à partir de 25 €</span>
           </a>
           <a class="vignette" href="epilation.html">
             <span class="vignette__image"><img src="assets/img/univers-epilation.webp" alt="" width="1024" height="1280" loading="lazy"></span>
             <span class="vignette__nom">Épilation</span>
-            <span class="vignette__prix">à partir de 15 €</span>
+            <span class="vignette__prix">à partir de 15 €</span>
           </a>
           <a class="vignette" href="forfaits.html">
             <span class="vignette__image"><img src="assets/img/univers-forfaits.webp" alt="" width="563" height="827" loading="lazy"></span>
             <span class="vignette__nom">Forfaits</span>
-            <span class="vignette__prix">à partir de 95 €</span>
+            <span class="vignette__prix">à partir de 95 €</span>
           </a>
         </div>
       </div>
@@ -289,6 +679,53 @@
   </main>
 
   <!-- pied -->
+  <footer class="pied">
+    <div class="conteneur">
+      <div class="pied__grille">
+        <div>
+          <a class="marque" href="index.html" aria-label="PUR Maison de beauté, retour à l’accueil">
+            <svg class="marque__mot" viewBox="2 3 562 212" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 209V9.5H78a70 70 0 0 1 0 140H8.5"/><path d="M184 8v119a80.5 80.5 0 0 0 161 0V8"/><path d="M397 208V9.5h78.25a59.75 59.75 0 0 1 0 119.5H438.5L557 208"/></g></svg>
+            <span class="marque__ligne">Maison de beauté</span>
+          </a>
+          <p class="pied__texte">Institut de beauté et salon de coiffure à Paris, ouvert du lundi au samedi de 10 h à 20 h</p>
+        </div>
+        <div>
+          <h2 class="pied__titre">Étoile, Paris 17</h2>
+          <ul class="pied__liste">
+            <li>9 rue d’Armaillé, 75017 Paris</li>
+            <li><a href="tel:+33769815900">07 69 81 59 00</a></li>
+            <li><a href="https://www.kalendes.com/pur/#/booking" target="_blank" rel="noopener" data-reserver="etoile">Réserver en ligne</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="pied__titre">Saint Germain, Paris 6</h2>
+          <ul class="pied__liste">
+            <li>80 rue de Rennes, 75006 Paris</li>
+            <li><a href="tel:+33783015140">07 83 01 51 40</a></li>
+            <li><a href="https://www.kalendes.com/pursaintgermain/#/booking" target="_blank" rel="noopener" data-reserver="saint-germain">Réserver en ligne</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="pied__titre">La maison</h2>
+          <ul class="pied__liste">
+            <li><a href="tarifs.html">La carte des soins</a></li>
+            <li><a href="maisons.html">Les deux maisons</a></li>
+            <li><a href="offrir.html">Offrir un soin</a></li>
+            <li><a href="mailto:contact@pur-paris.com">contact@pur-paris.com</a></li>
+            <li><a href="https://www.instagram.com/pur_paris/" target="_blank" rel="noopener">Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pied__bas">
+        <p>© 2026 PUR Maison de beauté</p>
+        <ul class="pied__liens">
+          <li><a href="conditions.html">Mentions légales et conditions de vente</a></li>
+        </ul>
+        <p>Maquette conçue par <span class="signature__nom">Levan Olhesashvili</span></p>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/js/main.js" defer></script>
   <!-- /pied -->
 </body>
 </html>
