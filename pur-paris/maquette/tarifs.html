@@ -14,7 +14,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geometria/Geometria-Light.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
   <!-- /tete -->
   <link rel="stylesheet" href="assets/css/pages/tarifs.css">
 </head>
@@ -171,7 +171,7 @@
                 <p class="petit discret" aria-live="polite" aria-atomic="true" data-compte></p>
                 <button type="button" class="lien" data-imprimer>Imprimer la carte</button>
               </div>
-              <p class="petit discret outils__note">Composez votre rendez vous avec les boutons «&nbsp;+&nbsp;», puis envoyez votre sélection par WhatsApp ou réservez en ligne</p>
+              <p class="petit discret outils__note">Composez votre rendez vous avec les boutons «&nbsp;+&nbsp;», le total et les avantages de la maison se calculent, puis envoyez le par WhatsApp ou réservez en ligne</p>
             </div>
           </div>
         </div>
@@ -1656,6 +1656,7 @@
     </div>
   </footer>
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/rendez-vous.js" defer></script>
   <!-- /pied -->
   <script src="assets/js/tarifs.js" defer></script>
 </body>

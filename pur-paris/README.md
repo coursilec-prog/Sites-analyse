@@ -44,8 +44,11 @@ python3 outils/serveur.py        # puis ouvrir http://localhost:8000
 ## Ce que la maquette apporte
 
 - **Les tarifs au centre.** Chaque page de soin montre ses prix, et la page Tarifs réunit toute la carte, avec une recherche.
-- **Ma sélection.** Le bouton « + » de chaque tarif compose un rendez vous : total et durée estimés, puis envoi par WhatsApp à la maison choisie ou ouverture de l'agenda en ligne. La sélection suit le visiteur de page en page.
+- **Mon rendez vous.** Le bouton « + » de chaque tarif compose un rendez vous qui suit le visiteur de page en page. Le panneau cherche un soin dans toute la carte, propose les options de l'univers choisi, compte les séances d'une cure, applique les avantages annoncés par PUR, estime le total et la durée, note la maison, le jour et le moment souhaités, puis envoie le tout par WhatsApp, par courriel ou ouvre l'agenda en ligne.
+- **Les avantages calculés.** 20 % de remise à partir de 3 zones d'épilation, 6e séance offerte en corps et minceur, option à 20 € offerte avec un soin du visage, supplément quatre mains proposé quand manucure et beauté des pieds sont réunies, carte de soins conseillée selon le total.
 - **Deux maisons, un seul parcours.** Tout bouton « Réserver » demande d'abord la maison, puis ouvre le bon agenda.
+- **Une ouverture pensée pour le téléphone.** Le portrait est recadré sur le visage, le titre et les deux boutons se posent dessous, rien n'est coupé.
+- **Un mouvement discret.** L'image d'ouverture se pose, le titre monte mot à mot, les blocs et les images apparaissent au défilement, les pages s'enchaînent en fondu. Tout s'efface si le visiteur a demandé moins d'animations.
 - **Mobile d'abord.** Barre fixe Réserver, Appeler, WhatsApp, menu plein écran, cartes de tarifs lisibles au pouce.
 - **Rédaction.** Aucun point, aucun tiret, aucune formule creuse dans le texte du site.
 
@@ -81,6 +84,20 @@ Les forfaits « Pour lui » n'apparaissent que sur la page d'accueil, et quelque
 - **Annulation.** Leur page de questions annonce 24 h, le bandeau et les conditions de vente 48 h. La maquette retient 48 h.
 - **Retard de plus de 15 min.** Les questions parlent d'un soin écourté ou reporté, les conditions de vente d'une annulation sans remboursement. La maquette cite chaque règle à sa place.
 
+### Les avantages appliqués par le rendez vous
+
+Le panneau « Mon rendez vous » calcule des remises à partir de phrases publiées sur le site actuel. Leur périmètre exact est à confirmer :
+
+| Règle appliquée | Phrase d'origine | À préciser |
+| --- | --- | --- |
+| 20 % sur les zones d'épilation dès 3 zones | « 20 % de remise à partir de 3 zones » | Vaut elle pour la cire, le sucre et la lumière pulsée, et quand les méthodes sont mélangées |
+| Une séance offerte par lot de 6 en corps et minceur | « 5 séances achetées, la 6e offerte » | Soins concernés, les massages du corps sont ils inclus |
+| 20 € déduits pour une option à 20 € avec un soin du visage | « Une option à 20 € offerte avec un soin du visage » | Offre permanente ou du moment |
+| Simple rappel, sans déduction | « Une extension de cils, l'épilation des sourcils offerte » | Soin des sourcils concerné |
+| Carte de soins conseillée selon le total | Cartes créditées d'un montant supérieur à leur prix | Rien, les montants sont ceux de la carte |
+
+Les durées ne sont publiées que pour le visage et le corps : pour les autres soins le panneau annonce une durée « confirmée par la maison » ou « et plus ».
+
 ### Ce qui reste à confirmer
 
 - **Carte cadeau.** Aucun lien d'achat dédié n'a été trouvé : les boutons « Offrir » ouvrent l'agenda Kalendes de chaque maison.
@@ -109,10 +126,10 @@ Geometria est une police sous licence commerciale (Brownfox). PUR l'utilise déj
 
 ## Modifier un prix ou un soin
 
-Tous les tarifs sont dans `maquette/assets/data/tarifs.json`. Les pages ne contiennent aucun prix écrit à la main.
+Tous les tarifs sont dans `maquette/assets/data/tarifs.json`. Les pages ne contiennent aucun prix écrit à la main. Le script écrit aussi `catalogue.json`, la liste à plat que le rendez vous utilise pour sa recherche et ses calculs.
 
 ```bash
-python3 outils/construire.py     # réécrit les cartes de soins, l'en tête et le pied dans toutes les pages
+python3 outils/construire.py     # réécrit les cartes de soins, l'en tête, le pied et le catalogue
 python3 outils/verifier.py       # rédaction, liens, ancres, images, cartes à jour
 ```
 

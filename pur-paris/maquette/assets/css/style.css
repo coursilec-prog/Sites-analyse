@@ -851,6 +851,7 @@ button {
   background: var(--encre);
   color: var(--blanc);
   isolation: isolate;
+  overflow: hidden;
 }
 
 .ouverture__image {
@@ -910,6 +911,12 @@ button {
   content: "/";
   margin-right: 0.9rem;
   color: var(--gris-moyen);
+}
+
+@media (max-width: 30em) {
+  .ouverture--page .fil li:not(:first-child):not(:last-child) {
+    display: none;
+  }
 }
 
 .fil a:hover {
@@ -1465,6 +1472,16 @@ select.champ__saisie {
   }
 }
 
+.selection-barre[data-bat] .selection-barre__resume {
+  animation: bat 0.5s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+@keyframes bat {
+  40% {
+    translate: 0 -0.2rem;
+  }
+}
+
 .selection-barre__contenu {
   display: flex;
   align-items: center;
@@ -1805,13 +1822,15 @@ body[data-selection="true"] {
 }
 
 .tiroir .fenetre__boite {
+  --bord: clamp(1.25rem, 4vw, 2.5rem);
   display: flex;
   flex-direction: column;
-  max-width: 30rem;
+  max-width: 31rem;
   max-height: none;
   height: 100%;
-  padding: clamp(1.75rem, 4vw, 2.75rem);
-  animation: glisse 0.4s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  padding: 0;
+  overflow: hidden;
+  animation: glisse 0.5s cubic-bezier(0.2, 0.6, 0.2, 1) both;
 }
 
 @keyframes glisse {
@@ -1820,95 +1839,365 @@ body[data-selection="true"] {
   }
 }
 
-.selection__liste {
-  flex: 1;
-  margin-top: 1.75rem;
-  overflow-y: auto;
+.tiroir .fenetre__boite > .titre-m {
+  padding: 1.6rem 4rem 1.3rem var(--bord);
+  border-bottom: 1px solid var(--filet);
 }
 
-.selection__ligne {
+/* Rendez vous : soins choisis, avantages calculés, créneau souhaité, envoi */
+
+.rdv {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rdv__corps {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem var(--bord) 2rem;
+}
+
+.rdv__titre {
+  display: block;
+  margin: 1.75rem 0 0.6rem;
+  padding: 0;
+  color: var(--gris);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.rdv__recherche .rdv__titre {
+  margin-top: 0;
+}
+
+.rdv__champ {
+  min-width: 0;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.rdv__champ .rdv__titre {
+  margin: 0 0 0.7rem;
+}
+
+.rdv__resultats:not(:empty) {
+  margin-top: 0.25rem;
+  border: 1px solid var(--filet);
+  border-top: 0;
+}
+
+.rdv__resultat,
+.rdv__ligne,
+.rdv__avantage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 0.25rem 1rem;
+  gap: 0.2rem 1rem;
   align-items: start;
-  padding-block: 1rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--filet);
+}
+
+.rdv__resultat {
+  align-items: center;
+  padding: 0.6rem 0.75rem;
+}
+
+.rdv__resultat:last-child {
+  border-bottom: 0;
+}
+
+.rdv__rien {
+  padding: 0.75rem;
+  color: var(--gris);
+  font-size: 0.875rem;
+}
+
+.rdv__liste {
   border-top: 1px solid var(--filet);
 }
 
-.selection__nom {
+.rdv__ligne[data-nouveau] {
+  animation: leve 0.6s var(--doux) both;
+}
+
+.rdv__nom {
   font-weight: 400;
   line-height: 1.45;
 }
 
-.selection__detail {
+.rdv__detail {
   display: block;
+  margin-top: 0.15rem;
   color: var(--gris);
   font-size: 0.8125rem;
   font-weight: 300;
 }
 
-.selection__prix {
+.rdv__prix {
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  text-align: right;
   white-space: nowrap;
 }
 
-.selection__retirer {
+.rdv__retirer {
   position: relative;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-top: -0.1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--gris);
+  transition: color var(--transition), transform var(--transition);
 }
 
-.selection__retirer::before,
-.selection__retirer::after {
+.rdv__retirer::before,
+.rdv__retirer::after {
   content: "";
   position: absolute;
   top: 50%;
-  left: 25%;
-  width: 50%;
+  left: 50%;
+  width: 0.75rem;
   height: 1px;
-  background: var(--gris);
+  margin-left: -0.375rem;
+  background: currentColor;
 }
 
-.selection__retirer::before {
+.rdv__retirer::before {
   transform: rotate(45deg);
 }
 
-.selection__retirer::after {
+.rdv__retirer::after {
   transform: rotate(-45deg);
 }
 
-.selection__total {
-  padding-block: 1.25rem;
-  border-top: 1px solid var(--encre);
+.rdv__retirer:hover {
+  color: var(--encre);
+  transform: rotate(90deg);
 }
 
-.selection__total > * {
+/* Séances d'une cure */
+
+.rdv__seances {
   display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.pas {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--gris-clair);
+  transition: border-color var(--transition), opacity var(--transition);
+}
+
+.pas::before,
+.pas::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.625rem;
+  height: 1px;
+  margin-left: -0.3125rem;
+  background: currentColor;
+}
+
+.pas--plus::after {
+  transform: rotate(90deg);
+}
+
+.pas:hover {
+  border-color: var(--encre);
+}
+
+.pas:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.rdv__nombre {
+  min-width: 5.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rdv__cure {
+  margin-left: auto;
+  color: var(--gris);
+  font-size: 0.8125rem;
+}
+
+/* Options proposées */
+
+.rdv__ajouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rdv__ajout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--gris-clair);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+  transition: border-color var(--transition), background var(--transition), color var(--transition);
+}
+
+.rdv__ajout-prix {
+  color: var(--gris);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  transition: color var(--transition);
+}
+
+.rdv__ajout:hover {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: var(--blanc);
+}
+
+.rdv__ajout:hover .rdv__ajout-prix {
+  color: var(--gris-clair);
+}
+
+/* Avantages */
+
+.rdv__avantages {
+  border-top: 1px solid var(--filet);
+}
+
+.rdv__avantage {
+  grid-template-columns: minmax(0, 1fr) auto;
+  animation: leve 0.6s var(--doux) both;
+}
+
+.rdv__conseil {
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--filet);
+  color: var(--gris);
+  font-size: 0.875rem;
+}
+
+/* Choix compacts : maison, jour, moment */
+
+.choix--fin {
+  gap: 0.5rem;
+}
+
+.choix--fin span {
+  min-height: 2.5rem;
+  padding-inline: 0.95rem;
+  white-space: nowrap;
+}
+
+.choix--defile {
+  flex-wrap: nowrap;
+  margin-inline: calc(-1 * var(--bord));
+  padding: 1px var(--bord);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.choix--defile::-webkit-scrollbar {
+  display: none;
+}
+
+.rdv__liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin-top: 2rem;
+  color: var(--gris);
+  font-size: 0.875rem;
+}
+
+.rdv__liens > * {
+  cursor: pointer;
+}
+
+.rdv__vide {
+  margin-top: 2rem;
+  color: var(--gris);
+}
+
+.rdv__vide p + p {
+  margin-top: 0.6em;
+}
+
+.rdv__vide .lien {
+  margin-top: 1.75rem;
+  color: var(--encre);
+}
+
+/* Pied fixe : estimation et envoi */
+
+.rdv__pied {
+  padding: 1rem var(--bord) 1.1rem;
+  border-top: 1px solid var(--encre);
+  background: var(--blanc);
+}
+
+.rdv__total > * {
+  display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
 }
 
-.selection__total dt {
+.rdv__total dt {
   color: var(--gris);
+  font-size: 0.875rem;
 }
 
-.selection__total dd {
-  font-weight: 400;
+.rdv__total dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.selection__montant dd {
-  font-size: 1.25rem;
+.rdv__montant dd {
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1.35;
 }
 
-.selection__actions {
-  display: grid;
-  gap: 0.625rem;
+.rdv__carte {
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--filet);
+  color: var(--gris);
+  font-size: 0.875rem;
 }
 
-.selection__vide {
+.rdv__pied .btn {
+  margin-top: 0.9rem;
+}
+
+.rdv__mention {
+  margin-top: 0.7rem;
+  color: var(--gris);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.reserver__composer {
   margin-top: 1.5rem;
-  color: var(--gris);
 }
 
 /* Pastille de la maquette */
@@ -1936,6 +2225,19 @@ body[data-selection="true"] {
   width: 0.375rem;
   height: 0.375rem;
   background: var(--encre);
+}
+
+@media (max-width: 47.99em) {
+  .pastille {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition);
+  }
+
+  body[data-defile] .pastille {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 body[data-selection="true"] .pastille {
@@ -2005,17 +2307,195 @@ body[data-selection="true"] .barre-mobile {
   }
 }
 
-/* 14. Apparitions */
+/* 14. Mouvement
+   Peu de mouvement, lent et régulier : l'image d'ouverture se pose, le titre monte mot à mot,
+   les blocs apparaissent au défilement, les images se dévoilent, les pages s'enchaînent en fondu
+   Tout s'efface si le visiteur a demandé moins d'animations */
+
+:root {
+  --doux: cubic-bezier(0.2, 0.6, 0.2, 1);
+  interpolate-size: allow-keywords;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+
+/* Ouverture */
+
+.js .ouverture__image {
+  animation: pose 2.6s var(--doux) both;
+}
+
+@keyframes pose {
+  from {
+    opacity: 0.35;
+    scale: 1.08;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .js .ouverture__image {
+    animation: pose 2.6s var(--doux) both, derive linear both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0px 100vh;
+  }
+
+  @keyframes derive {
+    to {
+      translate: 0 7%;
+    }
+  }
+}
+
+.js .ouverture .surtitre,
+.js .ouverture .fil,
+.js .ouverture-simple .fil {
+  animation: leve 1s 0.1s var(--doux) both;
+}
+
+.js .ouverture .titre-xl:not([data-mots]),
+.js .ouverture-simple .titre-xl:not([data-mots]) {
+  animation: leve 1s 0.25s var(--doux) both;
+}
+
+.js .ouverture__pied,
+.js .ouverture--page .chapo,
+.js .ouverture-simple .titre-xl ~ * {
+  animation: leve 1s 0.7s var(--doux) both;
+}
+
+@keyframes leve {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+/* Chaque mot du titre monte derrière un cache, l'un après l'autre */
+
+.mot {
+  display: inline-block;
+  overflow: hidden;
+  margin-top: -0.25em;
+  padding-top: 0.25em;
+  vertical-align: bottom;
+}
+
+.mot > span {
+  display: inline-block;
+  animation: mot 1.1s var(--doux) both;
+  animation-delay: calc(0.2s + var(--n, 0) * 0.07s);
+}
+
+@keyframes mot {
+  from {
+    translate: 0 118%;
+  }
+}
+
+/* Apparition des blocs au défilement */
 
 .js .apparait {
   opacity: 0;
-  transform: translateY(1.25rem);
-  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.6, 0.2, 1);
+  translate: 0 1.5rem;
+  transition: opacity 1s ease, translate 1.1s var(--doux);
 }
 
 .js .apparait[data-vu="true"] {
   opacity: 1;
-  transform: none;
+  translate: 0 0;
+}
+
+/* Les grilles apparaissent élément par élément */
+
+.js .cascade.apparait {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.js .cascade.apparait > * {
+  opacity: 0;
+  translate: 0 1.25rem;
+  transition: opacity 0.9s ease, translate 1s var(--doux);
+  transition-delay: calc(var(--n, 0) * 0.07s);
+}
+
+.js .cascade.apparait[data-vu="true"] > * {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Les grandes images se dévoilent de haut en bas pendant qu'elles se posent */
+
+.js .cadre.apparait {
+  opacity: 1;
+  translate: 0 0;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.4s cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.js .cadre.apparait[data-vu="true"] {
+  clip-path: inset(0 0 0 0);
+}
+
+.js .cadre.apparait img {
+  scale: 1.12;
+  transition: scale 2s var(--doux);
+}
+
+.js .cadre.apparait[data-vu="true"] img {
+  scale: 1;
+}
+
+/* Menu mobile : les entrées arrivent l'une après l'autre */
+
+.menu[data-ouvert="true"] .menu__liste > li,
+.menu[data-ouvert="true"] .menu__pied {
+  animation: leve 0.6s var(--doux) both;
+  animation-delay: calc(0.05s + var(--n, 4) * 0.05s);
+}
+
+/* Questions : la réponse se déplie */
+
+.question::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 0.5s var(--doux), content-visibility 0.5s allow-discrete;
+}
+
+.question[open]::details-content {
+  block-size: auto;
+}
+
+/* Carte des soins : la ligne survolée ressort */
+
+@media (hover: hover) {
+  .ligne {
+    transition: border-color var(--transition);
+  }
+
+  .ligne:hover {
+    border-bottom-color: var(--gris-moyen);
+  }
+
+  .ligne:hover .tarif__ajout {
+    border-color: var(--encre);
+  }
+}
+
+/* Captures de contrôle : aucun mouvement */
+
+.capture *,
+.capture *::before,
+.capture *::after {
+  animation: none !important;
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2023,16 +2503,35 @@ body[data-selection="true"] .barre-mobile {
     scroll-behavior: auto;
   }
 
+  @view-transition {
+    navigation: none;
+  }
+
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 
-  .js .apparait {
+  .js .ouverture__image {
+    animation: none;
+  }
+
+  .js .apparait,
+  .js .cascade.apparait > * {
     opacity: 1;
-    transform: none;
+    translate: 0 0;
+  }
+
+  .js .cadre.apparait {
+    clip-path: none;
+  }
+
+  .js .cadre.apparait img {
+    scale: 1;
   }
 }
 
@@ -2062,9 +2561,14 @@ body[data-selection="true"] .barre-mobile {
     break-inside: avoid;
   }
 
-  .js .apparait {
+  .js .apparait,
+  .js .cascade.apparait > * {
     opacity: 1;
-    transform: none;
+    translate: 0 0;
+  }
+
+  .js .cadre.apparait {
+    clip-path: none;
   }
 
   .menu,

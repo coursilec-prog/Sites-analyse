@@ -1,5 +1,9 @@
 /* PUR Maison de beauté : page d'accueil */
 
+/* Ouverture
+   Sur grand écran le portrait occupe la droite et le titre la gauche
+   Sur téléphone l'image est recadrée sur le visage, le texte se pose dessous, sur le cou et les cheveux */
+
 .ouverture .surtitre {
   margin-bottom: 1.25rem;
 }
@@ -10,6 +14,74 @@
 
 .ouverture__pied .boutons {
   margin-top: 0;
+}
+
+@media (max-width: 47.99em) {
+  .ouverture--accueil {
+    min-height: min(calc(100svh - var(--entete)), 43rem);
+  }
+
+  .ouverture--accueil {
+    background: #121212;
+  }
+
+  .ouverture--accueil .ouverture__image {
+    height: 80%;
+    object-position: 50% 0;
+  }
+
+  .ouverture--accueil::after {
+    background: linear-gradient(180deg, rgba(18, 18, 18, 0) 38%, rgba(18, 18, 18, 0.55) 58%, #121212 79%);
+  }
+
+  .ouverture--accueil .ouverture__contenu {
+    padding-block: 2rem 1.75rem;
+  }
+
+  .ouverture--accueil .surtitre {
+    margin-bottom: 0.9rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
+  }
+
+  .ouverture--accueil .titre-xl {
+    max-width: none;
+    margin-bottom: 1rem;
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+  }
+
+  .ouverture--accueil .ouverture__pied {
+    display: block;
+  }
+
+  .ouverture--accueil .chapo {
+    max-width: 32ch;
+    margin-bottom: 1.5rem;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .ouverture--accueil .boutons {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 0.625rem;
+  }
+
+  .ouverture--accueil .btn {
+    min-height: 3.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.13em;
+  }
+}
+
+@media (max-width: 22em) {
+  .ouverture--accueil .boutons {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .maison-image {

@@ -7,9 +7,9 @@
    4. Fenêtre « maquette » et pastille
    5. Réservation
    6. Navigation
-   7. Sélection de soins
+   7. Rendez vous, dans rendez-vous.js
    8. Formulaires de démonstration
-   9. Apparitions et barre mobile */
+   9. Mouvement, apparitions et barre mobile */
 
 (function () {
   'use strict';
@@ -209,7 +209,8 @@
 
   var reserver = fenetre('reserver', 'fenetre--large', 'Choisissez votre maison',
     '<div class="reserver__maisons">' + carteMaison('etoile') + carteMaison('saint-germain') + '</div>' +
-    '<p class="reserver__note">Du lundi au samedi de 10 h à 20 h<br>Une empreinte bancaire de 50 % confirme la réservation, l’annulation est sans frais jusqu’à 48 h avant le rendez vous</p>');
+    '<p class="reserver__note">Du lundi au samedi de 10 h à 20 h<br>Une empreinte bancaire de 50 % confirme la réservation, l’annulation est sans frais jusqu’à 48 h avant le rendez vous</p>' +
+    '<p class="reserver__composer"><button type="button" class="lien" data-selection-voir>Composer mon rendez vous ' + icone('fleche', 'icone--fleche') + '</button></p>');
 
   doc.addEventListener('click', function (e) {
     var declencheur = e.target.closest('[data-reserver]');
@@ -276,146 +277,14 @@
     });
   }
 
-  /* 7. Sélection de soins
-     Chaque tarif de la carte porte un bouton d'ajout
-     La sélection suit le visiteur de page en page et part vers WhatsApp ou l'agenda en ligne */
+  /* 7. Le rendez vous (sélection de soins, calculs, envoi) est dans rendez-vous.js */
 
-  var CLE_SELECTION = 'pur-selection';
-  var selection = [];
-  try { selection = JSON.parse(localStorage.getItem(CLE_SELECTION) || '[]'); } catch (e) { selection = []; }
-  if (!Array.isArray(selection)) selection = [];
-
-  var barre = cree('div', 'selection-barre',
-    '<div class="conteneur selection-barre__contenu">' +
-      '<p class="selection-barre__resume" aria-live="polite"><span data-selection-nombre></span><span data-selection-total></span></p>' +
-      '<button type="button" class="btn btn--fin" data-selection-ouvrir>Ma sélection</button>' +
-    '</div>');
-  corps.appendChild(barre);
-
-  var tiroir = fenetre('selection', 'tiroir', 'Ma sélection',
-    '<ul class="selection__liste" data-selection-liste></ul>' +
-    '<dl class="selection__total">' +
-      '<div><dt>Durée estimée</dt><dd data-selection-duree></dd></div>' +
-      '<div class="selection__montant"><dt>Total estimé</dt><dd data-selection-montant></dd></div>' +
-    '</dl>' +
-    '<div class="selection__actions">' +
-      '<fieldset class="choix" style="border:0;padding:0;margin:0 0 .5rem"><legend class="champ__nom" style="margin-bottom:.6rem">Votre maison</legend>' +
-        '<label><input type="radio" name="selection-maison" value="etoile" checked><span>Étoile</span></label>' +
-        '<label><input type="radio" name="selection-maison" value="saint-germain"><span>Saint Germain</span></label>' +
-      '</fieldset>' +
-      '<a class="btn btn--plein btn--large" data-selection-whatsapp target="_blank" rel="noopener">Envoyer ma sélection par WhatsApp</a>' +
-      '<a class="btn btn--large" data-selection-agenda target="_blank" rel="noopener">Réserver en ligne</a>' +
-      '<button type="button" class="lien-texte petit discret" data-selection-vider style="justify-self:start;margin-top:.5rem">Vider ma sélection</button>' +
-    '</div>');
-
-  function lire(bouton) {
-    var d = bouton.dataset;
-    return {
-      cle: d.cle,
-      nom: d.nom,
-      detail: d.detail || '',
-      mode: d.mode || 'fixe',
-      prix: d.prix ? Number(d.prix) : null,
-      max: d.max ? Number(d.max) : null,
-      duree: d.duree ? Number(d.duree) : null,
-      supplement: d.supp === '1'
-    };
-  }
-
-  function totaux() {
-    var min = 0, max = 0, minutes = 0, ouvert = false, devis = false, dureeInconnue = false;
-    selection.forEach(function (s) {
-      if (s.mode === 'devis') { devis = true; return; }
-      if (s.mode === 'offert') { minutes += s.duree || 0; return; }
-      min += s.prix || 0;
-      max += s.max || s.prix || 0;
-      if (s.mode === 'des') ouvert = true;
-      if (s.duree) minutes += s.duree; else if (!s.supplement) dureeInconnue = true;
-    });
-    var montant = ouvert ? 'à partir de ' + euros(min) : (max > min ? 'de ' + min + ' à ' + euros(max) : euros(min));
-    if (!min && devis) montant = 'sur devis';
-    else if (devis) montant += ' hors devis';
-    return { montant: montant, minutes: minutes, dureeInconnue: dureeInconnue };
-  }
-
-  function message(cle) {
-    var m = MAISONS[cle];
-    var t = totaux();
-    var lignes = ['Bonjour, je souhaite réserver chez PUR ' + m.nom, '', 'Ma sélection'];
-    selection.forEach(function (s) {
-      lignes.push(s.nom + (s.detail ? ' ' + s.detail : '') + ', ' + prix(s));
-    });
-    lignes.push('', 'Total estimé ' + t.montant);
-    if (t.minutes) lignes.push('Durée estimée ' + duree(t.minutes));
-    return lignes.join('\n').replace(/ /g, ' ');
-  }
-
-  function peindre() {
-    try { localStorage.setItem(CLE_SELECTION, JSON.stringify(selection)); } catch (e) {}
-    var n = selection.length;
-    var t = totaux();
-    barre.setAttribute('data-visible', n ? 'true' : 'false');
-    if (n) corps.setAttribute('data-selection', 'true'); else corps.removeAttribute('data-selection');
-    barre.querySelector('[data-selection-nombre]').textContent = n + (n > 1 ? ' soins choisis' : ' soin choisi');
-    barre.querySelector('[data-selection-total]').textContent = t.montant;
-
-    doc.querySelectorAll('.tarif__ajout').forEach(function (b) {
-      var present = selection.some(function (s) { return s.cle === b.dataset.cle; });
-      b.setAttribute('aria-pressed', present ? 'true' : 'false');
-    });
-
-    var liste = tiroir.querySelector('[data-selection-liste]');
-    liste.innerHTML = n ? '' : '<li class="selection__vide">Ajoutez des soins depuis la carte pour composer votre rendez vous</li>';
-    selection.forEach(function (s) {
-      var li = cree('li', 'selection__ligne',
-        '<span class="selection__nom"></span><span class="selection__prix"></span>' +
-        '<button type="button" class="selection__retirer"></button>');
-      li.querySelector('.selection__nom').textContent = s.nom;
-      if (s.detail || s.duree) {
-        var det = cree('span', 'selection__detail');
-        det.textContent = [s.detail, s.duree && s.detail.indexOf('min') < 0 && !/\d\s?h/.test(s.detail) ? duree(s.duree) : ''].filter(Boolean).join(', ');
-        li.querySelector('.selection__nom').appendChild(det);
-      }
-      li.querySelector('.selection__prix').textContent = prix(s);
-      var retirer = li.querySelector('.selection__retirer');
-      retirer.setAttribute('aria-label', 'Retirer ' + s.nom);
-      retirer.addEventListener('click', function () {
-        selection = selection.filter(function (x) { return x.cle !== s.cle; });
-        peindre();
-      });
-      liste.appendChild(li);
-    });
-
-    tiroir.querySelector('[data-selection-duree]').textContent = t.minutes ? duree(t.minutes) + (t.dureeInconnue ? ' et plus' : '') : 'à confirmer';
-    tiroir.querySelector('[data-selection-montant]').textContent = n ? t.montant : euros(0);
-    liens();
-  }
-
-  function liens() {
-    var choix = tiroir.querySelector('input[name="selection-maison"]:checked').value;
-    var m = MAISONS[choix];
-    tiroir.querySelector('[data-selection-whatsapp]').href = 'https://wa.me/' + m.whatsapp + '?text=' + encodeURIComponent(message(choix));
-    tiroir.querySelector('[data-selection-agenda]').href = m.reservation;
-  }
-
-  tiroir.addEventListener('change', liens);
-  tiroir.querySelector('[data-selection-vider]').addEventListener('click', function () { selection = []; peindre(); });
-  barre.querySelector('[data-selection-ouvrir]').addEventListener('click', function () { ouvrir(tiroir); });
-
-  doc.addEventListener('click', function (e) {
-    var bouton = e.target.closest('.tarif__ajout');
-    if (bouton) {
-      var item = lire(bouton);
-      var present = selection.some(function (s) { return s.cle === item.cle; });
-      selection = present ? selection.filter(function (s) { return s.cle !== item.cle; }) : selection.concat(item);
-      peindre();
-      return;
-    }
-    if (e.target.closest('[data-selection-voir]')) { e.preventDefault(); ouvrir(tiroir); }
-  });
-
-  peindre();
-  window.PUR.selection = { lire: function () { return selection.slice(); }, peindre: peindre };
+  window.PUR.capture = capture;
+  window.PUR.cree = cree;
+  window.PUR.icone = icone;
+  window.PUR.fenetre = fenetre;
+  window.PUR.ouvrir = ouvrir;
+  window.PUR.fermer = fermer;
 
   /* 8. Formulaires de démonstration : rien n'est envoyé */
 
@@ -438,7 +307,33 @@
     });
   });
 
-  /* 9. Apparitions et barre mobile */
+  /* 9. Mouvement, apparitions et barre mobile */
+
+  /* Le titre d'ouverture est découpé en mots, chacun monte derrière un cache */
+  doc.querySelectorAll('.ouverture .titre-xl, .ouverture-simple .titre-xl').forEach(function (titre) {
+    if (titre.childElementCount) return;
+    var mots = titre.textContent.trim().split(/[ \n\t]+/);
+    titre.setAttribute('aria-label', titre.textContent.trim());
+    titre.textContent = '';
+    mots.forEach(function (mot, i) {
+      var cache = cree('span', 'mot');
+      var interieur = cree('span');
+      cache.setAttribute('aria-hidden', 'true');
+      interieur.textContent = mot;
+      interieur.style.setProperty('--n', i);
+      cache.appendChild(interieur);
+      titre.appendChild(cache);
+      if (i < mots.length - 1) titre.appendChild(doc.createTextNode(' '));
+    });
+    titre.setAttribute('data-mots', '');
+  });
+
+  /* Les grilles et les listes apparaissent élément par élément */
+  doc.querySelectorAll('.univers.apparait, .bandeau.apparait, .offres.apparait, .maisons.apparait, .filets.apparait, .questions.apparait').forEach(function (grille) {
+    grille.classList.add('cascade');
+    Array.prototype.forEach.call(grille.children, function (el, i) { el.style.setProperty('--n', Math.min(i, 8)); });
+  });
+  doc.querySelectorAll('.menu__liste > li').forEach(function (el, i) { el.style.setProperty('--n', i); });
 
   var aReveler = doc.querySelectorAll('.apparait');
   if ('IntersectionObserver' in window && !capture) {
@@ -464,6 +359,7 @@
 
   function defile() {
     barreMobile.setAttribute('data-visible', window.scrollY > 320 || capture ? 'true' : 'false');
+    if (window.scrollY > 320) corps.setAttribute('data-defile', ''); else corps.removeAttribute('data-defile');
   }
   window.addEventListener('scroll', defile, { passive: true });
   defile();

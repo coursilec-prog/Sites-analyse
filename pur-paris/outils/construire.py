@@ -40,6 +40,9 @@ on corrige un prix dans tarifs.json, on relance le script, toutes les pages suiv
     python3 outils/construire.py visage.html  met à jour seulement les pages nommées
     python3 outils/construire.py --verifier signale les pages qui ne sont pas à jour, sans rien écrire
     python3 outils/construire.py --prix     affiche le premier prix de chaque univers
+
+Le script écrit aussi assets/data/catalogue.json, la liste à plat de tous les tarifs
+que le rendez vous utilise pour la recherche et pour ses calculs
 """
 import html
 import json
@@ -95,12 +98,59 @@ def tarifs_affiches(ligne):
     return ts
 
 
-def rendre(univers_id, groupes=None, niveau=3, titres=True, retrait='      ', lignes=None):
-    u = UNIVERS[univers_id]
+def doublons(u):
+    """Noms de soins portés par plusieurs lignes d'un même univers"""
     noms = {}
     for g in u['groupes']:
         for l in g['lignes']:
             noms[l['nom']] = noms.get(l['nom'], 0) + 1
+    return noms
+
+
+def nom_selection(g, l, noms):
+    """Nom d'un soin hors de sa page : précédé de son groupe si le nom seul est ambigu"""
+    nom = l['nom']
+    if noms[l['nom']] > 1 and g['nom']:
+        nom = f"{g['nom']}, {l['nom'][0].lower() + l['nom'][1:] if l['nom'].startswith('Séance') else l['nom']}"
+    if l.get('code'):
+        nom = f"Forfait {l['code']}, {l['nom'][0].lower() + l['nom'][1:]}"
+    return nom
+
+
+def catalogue():
+    """Liste à plat de tous les tarifs, pour la recherche et les calculs du rendez vous
+    Les clés sont celles des boutons d'ajout écrits dans les pages"""
+    soins = []
+    for u in DONNEES['univers']:
+        noms = doublons(u)
+        for gi, g in enumerate(u['groupes']):
+            for li, l in enumerate(g['lignes']):
+                for ti, t in enumerate(tarifs_affiches(l)):
+                    s = {'c': f"{u['id']}/{gi}/{li}/{ti}", 'g': g['nom'] or u['nom'], 'n': nom_selection(g, l, noms), 'm': t['mode']}
+                    if detail(t):
+                        s['d'] = detail(t)
+                    if t.get('prix') is not None:
+                        s['p'] = t['prix']
+                    if t.get('max') is not None:
+                        s['x'] = t['max']
+                    if t.get('duree'):
+                        s['t'] = t['duree']
+                    if t.get('supplement'):
+                        s['s'] = 1
+                    if g.get('options'):
+                        s['o'] = 1
+                    soins.append(s)
+    return {
+        'maj': DONNEES.get('maj', ''),
+        'univers': [{'id': u['id'], 'nom': u['nom'], 'page': u['page']} for u in DONNEES['univers']],
+        'cartes': UNIVERS['forfaits'].get('cartes', []),
+        'soins': soins,
+    }
+
+
+def rendre(univers_id, groupes=None, niveau=3, titres=True, retrait='      ', lignes=None):
+    u = UNIVERS[univers_id]
+    noms = doublons(u)
     e = html.escape
     out = [f'<div class="carte" data-univers="{univers_id}">']
     trouve = False
@@ -119,18 +169,14 @@ def rendre(univers_id, groupes=None, niveau=3, titres=True, retrait='      ', li
                 continue
             ts = tarifs_affiches(l)
             classe = 'ligne ligne--variantes' if len(ts) > 1 else 'ligne'
-            nom_selection = l['nom']
-            if noms[l['nom']] > 1 and g['nom']:
-                nom_selection = f"{g['nom']}, {l['nom'][0].lower() + l['nom'][1:] if l['nom'].startswith('Séance') else l['nom']}"
-            if l.get('code'):
-                nom_selection = f"Forfait {l['code']}, {l['nom'][0].lower() + l['nom'][1:]}"
+            nom_choisi = nom_selection(g, l, noms)
             code = f'<span class="ligne__code">{e(l["code"])}</span> ' if l.get('code') else ''
             out.append(f'      <li class="{classe}">')
             out.append(f'        <span class="ligne__nom">{code}{e(l["nom"])}</span>')
             out.append('        <span class="ligne__tarifs">')
             for ti, t in enumerate(ts):
                 d = detail(t)
-                attrs = [f'data-cle="{univers_id}/{gi}/{li}/{ti}"', f'data-nom="{e(nom_selection)}"', f'data-mode="{t["mode"]}"']
+                attrs = [f'data-cle="{univers_id}/{gi}/{li}/{ti}"', f'data-nom="{e(nom_choisi)}"', f'data-mode="{t["mode"]}"']
                 if d:
                     attrs.append(f'data-detail="{e(d)}"')
                 if t.get('prix') is not None:
@@ -141,7 +187,7 @@ def rendre(univers_id, groupes=None, niveau=3, titres=True, retrait='      ', li
                     attrs.append(f'data-duree="{t["duree"]}"')
                 if t.get('supplement'):
                     attrs.append('data-supp="1"')
-                libelle = e(f"Ajouter {nom_selection}{' ' + d if d else ''} à ma sélection")
+                libelle = e(f"Ajouter {nom_choisi}{' ' + d if d else ''} à ma sélection")
                 det = f'<span class="tarif__detail">{e(d)}</span>' if d else ''
                 out.append(f'          <span class="tarif">{det}<span class="tarif__prix">{e(prix(t))}</span>'
                            f'<button type="button" class="tarif__ajout" aria-pressed="false" aria-label="{libelle}" {" ".join(attrs)}></button></span>')
@@ -241,6 +287,12 @@ if __name__ == '__main__':
             print(f"{u['id']:18s} à partir de {premier_prix(u['id'])} €")
         sys.exit()
     pas_a_jour = []
+    fichier = RACINE / 'assets/data/catalogue.json'
+    contenu = json.dumps(catalogue(), ensure_ascii=False, separators=(',', ':')) + '\n'
+    if not fichier.exists() or fichier.read_text(encoding='utf-8') != contenu:
+        pas_a_jour.append('catalogue.json')
+        if not verifier:
+            fichier.write_text(contenu, encoding='utf-8')
     choisies = [a for a in sys.argv[1:] if a.endswith('.html')]
     for page in sorted(RACINE.glob('*.html')):
         if choisies and page.name not in choisies:
