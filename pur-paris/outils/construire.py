@@ -44,6 +44,7 @@ on corrige un prix dans tarifs.json, on relance le script, toutes les pages suiv
 Le script écrit aussi assets/data/catalogue.json, la liste à plat de tous les tarifs
 que le rendez vous utilise pour la recherche et pour ses calculs
 """
+import hashlib
 import html
 import json
 import re
@@ -117,6 +118,105 @@ def nom_selection(g, l, noms):
     return nom
 
 
+# Une image par soin, pour le rendez vous
+# Pour chaque univers, la première règle qui correspond à « groupe | nom du soin » donne l'image
+# Une règle peut donner plusieurs images : les soins voisins d'un même groupe les prennent tour à tour
+# Les vignettes sont fabriquées par outils/vignettes.py à partir de ces noms
+IMAGES = {
+    'mains-et-pieds': [
+        (r'4 mains', 'quatre-mains'),
+        (r'^Beauté des pieds', ['pieds-rouge', 'pieds-chaise']),
+        (r'Soin spa|japonaise|base réparatrice', 'mains-croisees'),
+        (r'Design|Ombré|French|Extension|ongles longs|Remplissage', 'mains-longs'),
+        (r'Dépose|Réparation|Renforcement', 'mains-nude'),
+        (r'', ['mains-nude-2', 'univers-mains']),
+    ],
+    'regard': [
+        (r'^Extensions de cils', ['univers-regard', 'regard-cils', 'regard-duo']),
+        (r'Lash|Soin botox', 'regard-cils'),
+        (r'cils (ou|et) des sourcils', 'regard-duo'),
+        (r'Maquillage jour', 'maquillage-naturel'),
+        (r'^Maquillage', 'maquillage-regard'),
+        (r'', 'regard-brow'),
+    ],
+    'coiffure': [
+        (r'Chignon|mariée', 'coiffure-boucles'),
+        (r'Extensions de cheveux', 'coiffure-cuivre'),
+        (r'Lissage', 'coiffure-noir'),
+        (r'Botox', ['coiffure-lisse', 'coiffure-cuivre', 'coiffure-noir']),
+        (r'\| Brushing$', 'coiffure-ondule'),
+        (r'^Coupes et brushings|Coupe en supplément', 'coiffure-ciseaux'),
+        (r'^Spa du cheveu', ['coiffure-soin', 'coiffure-brillance']),
+        (r'Balayage|AirTouch', 'coiffure-meche'),
+        (r'Patine', 'coiffure-brillance'),
+        (r'Coloration entière', 'univers-coiffure'),
+        (r'', 'coiffure-couleur'),
+    ],
+    'visage': [
+        (r'Nettoyage du dos', 'corps-dos-nb'),
+        (r'anti âge des mains', 'mains-croisees'),
+        (r'Massage', 'visage-massage'),
+        (r'Masque|collagène', 'visage-masque'),
+        (r'[Pp]eeling|BioRePeel|PRX', 'visage-creme'),
+        (r'Hydrafacial', 'visage-appareil'),
+        (r'Oxygen', 'visage-eclat'),
+        (r'[Rr]adiofréquence|microcourants', 'visage-voile'),
+        (r'LED|Photo', 'visage-ombre'),
+        (r'[Mm]icroneedling|Exosomes|Retinol|ampoules', 'visage-serum'),
+        (r'comédons|Nettoyage', 'visage-nb'),
+        (r'Tapis Rouge', 'univers-visage'),
+        (r'', 'visage-eclat'),
+    ],
+    'corps-et-minceur': [
+        (r'Cryolipolyse|^Lipo', 'corps-nb'),
+        (r'CelluSLIM|pressothérapie à infrarouge|Drainage', 'corps-jambes'),
+        (r'Massage minceur', 'corps-assise'),
+        (r'EMS|Enveloppement', 'corps-allongee'),
+        (r'dos', 'corps-dos-nb'),
+        (r'Massage bien être', 'massage'),
+        (r'', 'univers-corps'),
+    ],
+    # L'épilation montre la zone ; pour le visage, la matière : cire, sucre ou peau nue
+    'epilation': [
+        (r'Aisselles|[Bb]ras', 'epilation-bras'),
+        (r'Demi jambes', 'corps-jambes'),
+        (r'Cuisses', 'univers-corps'),
+        (r'Jambes', 'univers-epilation'),
+        (r'Maillot', 'corps-nb'),
+        (r'Ventre|dos', 'corps-dos-nb'),
+        (r'sucre', 'epilation-sucre'),
+        (r'cire', 'epilation-cire'),
+        (r'', 'visage-nb'),
+    ],
+    'homme': [
+        (r'^Coiffure', 'homme-coupe'),
+        (r'^Mains et pieds', 'univers-mains'),
+        (r'Sourcils|Nez|Cou', 'homme-rasage'),
+        (r'', 'univers-homme'),
+    ],
+    'forfaits': [
+        (r'coupe|cheveux|brushing|coloration', 'coiffure-trio'),
+        (r'lash|brow|cils', 'regard-duo'),
+        (r'nettoyage|visage|Dermalogica|Hydrafacial', 'univers-visage'),
+        (r'manucure|pieds', 'quatre-mains'),
+        (r'massage|corps|minceur|drainage|épilation', 'univers-corps'),
+        (r'', 'univers-forfaits'),
+    ],
+}
+IMAGE_UNIVERS = {
+    'mains-et-pieds': 'univers-mains', 'regard': 'univers-regard', 'coiffure': 'univers-coiffure', 'visage': 'univers-visage',
+    'corps-et-minceur': 'univers-corps', 'epilation': 'univers-epilation', 'homme': 'univers-homme', 'forfaits': 'univers-forfaits',
+}
+
+
+def image_du_soin(u, g, l, rang):
+    texte = f"{g['nom'] or u['nom']} | {l['nom']}"
+    for regle, image in IMAGES[u['id']]:
+        if re.search(regle, texte):
+            return image if isinstance(image, str) else image[rang % len(image)]
+    return IMAGE_UNIVERS[u['id']]
+
+
 def catalogue():
     """Liste à plat de tous les tarifs, pour la recherche et les calculs du rendez vous
     Les clés sont celles des boutons d'ajout écrits dans les pages"""
@@ -126,7 +226,7 @@ def catalogue():
         for gi, g in enumerate(u['groupes']):
             for li, l in enumerate(g['lignes']):
                 for ti, t in enumerate(tarifs_affiches(l)):
-                    s = {'c': f"{u['id']}/{gi}/{li}/{ti}", 'g': g['nom'] or u['nom'], 'n': nom_selection(g, l, noms), 'm': t['mode']}
+                    s = {'c': f"{u['id']}/{gi}/{li}/{ti}", 'g': g['nom'] or u['nom'], 'n': nom_selection(g, l, noms), 'm': t['mode'], 'i': image_du_soin(u, g, l, li)}
                     if detail(t):
                         s['d'] = detail(t)
                     if t.get('prix') is not None:
@@ -142,7 +242,7 @@ def catalogue():
                     soins.append(s)
     return {
         'maj': DONNEES.get('maj', ''),
-        'univers': [{'id': u['id'], 'nom': u['nom'], 'page': u['page']} for u in DONNEES['univers']],
+        'univers': [{'id': u['id'], 'nom': u['nom'], 'page': u['page'], 'i': IMAGE_UNIVERS[u['id']]} for u in DONNEES['univers']],
         'cartes': UNIVERS['forfaits'].get('cartes', []),
         'soins': soins,
     }
@@ -274,6 +374,20 @@ def traiter(texte):
     return REPERE.sub(remplace, texte)
 
 
+FICHIER_VERSIONNE = re.compile(r'(href|src)="(assets/(?:css|js)/[^"?#]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"')
+
+
+def versionne(texte):
+    """Ajoute à chaque feuille de style et à chaque script l'empreinte de son contenu"""
+    def remplace(m):
+        fichier = RACINE / m.group(2)
+        if not fichier.exists():
+            return m.group(0)
+        empreinte = hashlib.sha1(fichier.read_bytes()).hexdigest()[:8]
+        return f'{m.group(1)}="{m.group(2)}?v={empreinte}"'
+    return FICHIER_VERSIONNE.sub(remplace, texte)
+
+
 def premier_prix(univers_id):
     valeurs = [t['prix'] for g in UNIVERS[univers_id]['groupes'] if not g.get('options') for l in g['lignes'] for t in l['tarifs']
                if t.get('prix') and not t.get('supplement')]
@@ -298,7 +412,7 @@ if __name__ == '__main__':
         if choisies and page.name not in choisies:
             continue
         avant = page.read_text(encoding='utf-8')
-        apres = typographie(traiter(commun(avant, page.name)))
+        apres = versionne(typographie(traiter(commun(avant, page.name))))
         if apres != avant:
             pas_a_jour.append(page.name)
             if not verifier:

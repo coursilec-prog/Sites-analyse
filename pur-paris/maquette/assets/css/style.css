@@ -1490,11 +1490,35 @@ select.champ__saisie {
   min-height: 4rem;
 }
 
+.selection-barre__images {
+  display: flex;
+  flex: none;
+  gap: 0.3rem;
+}
+
+.selection-barre__images:empty {
+  display: none;
+}
+
+.selection-barre__images .vignette {
+  width: 2rem;
+  background: #2c2c2c;
+}
+
+@media (max-width: 47.99em) {
+  .selection-barre__images .vignette:not(:last-child),
+  .selection-barre__suite {
+    display: none;
+  }
+}
+
 .selection-barre__resume {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.1rem 1.25rem;
+  min-width: 0;
   font-weight: 400;
   line-height: 1.4;
 }
@@ -1858,12 +1882,21 @@ body[data-selection="true"] {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.5rem var(--bord) 2rem;
+  padding: 0 var(--bord) 2rem;
+}
+
+.rdv__compte {
+  margin-left: 1em;
+  color: var(--gris);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
 }
 
 .rdv__titre {
   display: block;
-  margin: 1.75rem 0 0.6rem;
+  margin: 1.9rem 0 0.7rem;
   padding: 0;
   color: var(--gris);
   font-size: 0.6875rem;
@@ -1873,13 +1906,9 @@ body[data-selection="true"] {
   text-transform: uppercase;
 }
 
-.rdv__recherche .rdv__titre {
-  margin-top: 0;
-}
-
 .rdv__champ {
   min-width: 0;
-  margin: 1.75rem 0 0;
+  margin: 1.9rem 0 0;
   padding: 0;
   border: 0;
 }
@@ -1888,57 +1917,98 @@ body[data-selection="true"] {
   margin: 0 0 0.7rem;
 }
 
-.rdv__resultats:not(:empty) {
-  margin-top: 0.25rem;
-  border: 1px solid var(--filet);
-  border-top: 0;
+/* Vignette d'un soin, au format 4:5
+   Le cadre tient la place, l'image se pose en fondu */
+
+.vignette {
+  display: block;
+  flex: none;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--voile);
 }
 
-.rdv__resultat,
-.rdv__ligne,
-.rdv__avantage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 0.2rem 1rem;
-  align-items: start;
-  padding-block: 0.85rem;
-  border-bottom: 1px solid var(--filet);
+.vignette img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s var(--doux), scale 0.9s var(--doux);
 }
 
-.rdv__resultat {
-  align-items: center;
-  padding: 0.6rem 0.75rem;
+.vignette img[data-pret] {
+  opacity: 1;
 }
 
-.rdv__resultat:last-child {
-  border-bottom: 0;
-}
+/* Soin retiré, à reprendre pendant quelques secondes */
 
-.rdv__rien {
-  padding: 0.75rem;
-  color: var(--gris);
+.rdv__annule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-inline: calc(-1 * var(--bord));
+  padding: 0.8rem var(--bord);
+  background: var(--voile);
   font-size: 0.875rem;
+  animation: leve 0.5s var(--doux) both;
 }
 
-.rdv__liste {
-  border-top: 1px solid var(--filet);
+.rdv__annule[hidden] {
+  display: none;
+}
+
+/* Un soin choisi : sa photo, sa famille, son nom, son prix */
+
+.rdv__ligne {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto auto;
+  column-gap: 1rem;
+  padding-block: 1.2rem;
+  border-bottom: 1px solid var(--filet);
 }
 
 .rdv__ligne[data-nouveau] {
   animation: leve 0.6s var(--doux) both;
 }
 
+.rdv__ligne > .vignette {
+  grid-row: 1 / -1;
+  align-self: start;
+  width: 4rem;
+}
+
+.rdv__texte {
+  min-width: 0;
+}
+
+.rdv__ligne > .rdv__texte {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.rdv__famille {
+  margin-bottom: 0.3rem;
+  color: var(--gris);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
 .rdv__nom {
   font-weight: 400;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .rdv__detail {
-  display: block;
-  margin-top: 0.15rem;
+  margin-top: 0.2rem;
   color: var(--gris);
   font-size: 0.8125rem;
   font-weight: 300;
+  line-height: 1.45;
 }
 
 .rdv__prix {
@@ -1949,12 +2019,23 @@ body[data-selection="true"] {
   white-space: nowrap;
 }
 
+.rdv__ligne > .rdv__prix {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: end;
+  padding-top: 0.5rem;
+}
+
 .rdv__retirer {
   position: relative;
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--gris);
-  transition: color var(--transition), transform var(--transition);
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.75rem -0.75rem 0 0;
+  color: var(--gris-moyen);
+  transition: color var(--transition), rotate var(--transition);
 }
 
 .rdv__retirer::before,
@@ -1979,18 +2060,53 @@ body[data-selection="true"] {
 
 .rdv__retirer:hover {
   color: var(--encre);
-  transform: rotate(90deg);
+  rotate: 90deg;
+}
+
+/* Résultats de la recherche */
+
+.rdv__resultats:not(:empty) {
+  margin-top: 0.25rem;
+  border: 1px solid var(--filet);
+  border-top: 0;
+}
+
+.rdv__resultat {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+  gap: 0 0.85rem;
+  align-items: center;
+  padding: 0.6rem 0.75rem 0.6rem 0.6rem;
+  border-bottom: 1px solid var(--filet);
+}
+
+.rdv__resultat:last-child {
+  border-bottom: 0;
+}
+
+.rdv__resultat .rdv__nom {
+  font-size: 0.9375rem;
+}
+
+.rdv__resultat .rdv__detail {
+  margin-top: 0.1rem;
+}
+
+.rdv__rien {
+  padding: 0.75rem;
+  color: var(--gris);
+  font-size: 0.875rem;
 }
 
 /* Séances d'une cure */
 
 .rdv__seances {
   display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
+  grid-column: 2;
+  grid-row: 2;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-top: 0.4rem;
+  align-self: end;
+  margin-top: 0.8rem;
   font-size: 0.875rem;
 }
 
@@ -2029,53 +2145,121 @@ body[data-selection="true"] {
 }
 
 .rdv__nombre {
-  min-width: 5.5rem;
-  text-align: center;
+  min-width: 2.25rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
-.rdv__cure {
-  margin-left: auto;
+.rdv__unite {
+  margin-left: 0.7rem;
+  color: var(--gris);
+}
+
+.rdv__note {
+  grid-column: 2 / -1;
+  grid-row: 3;
+  margin-top: 0.6rem;
   color: var(--gris);
   font-size: 0.8125rem;
 }
 
-/* Options proposées */
+/* Pour compléter : des soins à ajouter d'un geste, à faire défiler */
 
 .rdv__ajouts {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
+  margin-inline: calc(-1 * var(--bord));
+  padding: 1px var(--bord);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--bord);
+  scrollbar-width: none;
+}
+
+.rdv__ajouts::-webkit-scrollbar {
+  display: none;
+}
+
+.rdv__ajouts li {
+  flex: none;
+  width: 15.5rem;
+  scroll-snap-align: start;
+}
+
+.rdv__ajouts li:only-child {
+  flex: 1;
 }
 
 .rdv__ajout {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  min-height: 2.5rem;
-  padding: 0.45rem 0.9rem;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: 0.85rem;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding-right: 1rem;
   border: 1px solid var(--gris-clair);
-  font-size: 0.875rem;
-  line-height: 1.4;
   text-align: left;
-  transition: border-color var(--transition), background var(--transition), color var(--transition);
+  transition: border-color var(--transition);
+}
+
+.rdv__ajout .vignette {
+  width: 3rem;
+  height: 100%;
+  min-height: 3.75rem;
+  aspect-ratio: auto;
+}
+
+.rdv__ajout-texte {
+  display: grid;
+  gap: 0.15rem;
+  padding-block: 0.35rem;
+}
+
+.rdv__ajout-nom {
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
 
 .rdv__ajout-prix {
   color: var(--gris);
   font-size: 0.8125rem;
   white-space: nowrap;
-  transition: color var(--transition);
+}
+
+.rdv__ajout-plus {
+  position: relative;
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+.rdv__ajout-plus::before,
+.rdv__ajout-plus::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition: rotate var(--transition);
+}
+
+.rdv__ajout-plus::after {
+  rotate: 90deg;
 }
 
 .rdv__ajout:hover {
   border-color: var(--encre);
-  background: var(--encre);
-  color: var(--blanc);
 }
 
-.rdv__ajout:hover .rdv__ajout-prix {
-  color: var(--gris-clair);
+.rdv__ajout:hover .rdv__ajout-plus::before {
+  rotate: 90deg;
+}
+
+.rdv__ajout:hover .rdv__ajout-plus::after {
+  rotate: 180deg;
 }
 
 /* Avantages */
@@ -2085,7 +2269,12 @@ body[data-selection="true"] {
 }
 
 .rdv__avantage {
+  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 1rem;
+  align-items: start;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--filet);
   animation: leve 0.6s var(--doux) both;
 }
 
@@ -2134,7 +2323,7 @@ body[data-selection="true"] {
 }
 
 .rdv__vide {
-  margin-top: 2rem;
+  margin-top: 1.9rem;
   color: var(--gris);
 }
 
@@ -2142,15 +2331,37 @@ body[data-selection="true"] {
   margin-top: 0.6em;
 }
 
-.rdv__vide .lien {
-  margin-top: 1.75rem;
-  color: var(--encre);
+/* Sans soin choisi, les univers de la maison */
+
+.rdv__univers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem 0.6rem;
+}
+
+.rdv__univers a {
+  display: block;
+}
+
+.rdv__univers a:hover img {
+  scale: 1.05;
+}
+
+.rdv__univers-nom {
+  display: block;
+  margin-top: 0.55rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.rdv__vers-carte {
+  margin-top: 1.9rem;
 }
 
 /* Pied fixe : estimation et envoi */
 
 .rdv__pied {
-  padding: 1rem var(--bord) 1.1rem;
+  padding: 1rem var(--bord) max(1.1rem, env(safe-area-inset-bottom));
   border-top: 1px solid var(--encre);
   background: var(--blanc);
 }

@@ -44,7 +44,7 @@ python3 outils/serveur.py        # puis ouvrir http://localhost:8000
 ## Ce que la maquette apporte
 
 - **Les tarifs au centre.** Chaque page de soin montre ses prix, et la page Tarifs réunit toute la carte, avec une recherche.
-- **Mon rendez vous.** Le bouton « + » de chaque tarif compose un rendez vous qui suit le visiteur de page en page. Le panneau cherche un soin dans toute la carte, propose les options de l'univers choisi, compte les séances d'une cure, applique les avantages annoncés par PUR, estime le total et la durée, note la maison, le jour et le moment souhaités, puis envoie le tout par WhatsApp, par courriel ou ouvre l'agenda en ligne.
+- **Mon rendez vous.** Le bouton « + » de chaque tarif compose un rendez vous qui suit le visiteur de page en page. Le panneau cherche un soin dans toute la carte, propose les options de l'univers choisi, compte les séances d'une cure, applique les avantages annoncés par PUR, estime le total et la durée, note la maison, le jour et le moment souhaités, puis envoie le tout par WhatsApp, par courriel ou ouvre l'agenda en ligne. Chaque soin choisi y figure avec sa photo, sa famille, son nom et son prix ; un soin retiré se reprend d'un geste ; sans soin, le panneau ouvre sur les huit univers de la maison.
 - **Les avantages calculés.** 20 % de remise à partir de 3 zones d'épilation, 6e séance offerte en corps et minceur, option à 20 € offerte avec un soin du visage, supplément quatre mains proposé quand manucure et beauté des pieds sont réunies, carte de soins conseillée selon le total.
 - **Deux maisons, un seul parcours.** Tout bouton « Réserver » demande d'abord la maison, puis ouvre le bon agenda.
 - **Une ouverture pensée pour le téléphone.** Le portrait est recadré sur le visage, le titre et les deux boutons se posent dessous, rien n'est coupé.
@@ -128,10 +128,15 @@ Geometria est une police sous licence commerciale (Brownfox). PUR l'utilise déj
 
 Tous les tarifs sont dans `maquette/assets/data/tarifs.json`. Les pages ne contiennent aucun prix écrit à la main. Le script écrit aussi `catalogue.json`, la liste à plat que le rendez vous utilise pour sa recherche et ses calculs.
 
+Chaque soin du catalogue porte le nom d'une photo. Les règles sont dans `IMAGES`, en tête de la partie catalogue de `construire.py` : pour chaque univers, la première règle qui correspond au groupe et au nom du soin donne la photo, et une règle peut en donner plusieurs pour que deux soins voisins ne se ressemblent pas. Les vignettes au format 4:5 sont fabriquées par `outils/vignettes.py` dans `maquette/assets/img/vignettes/`.
+
 ```bash
 python3 outils/construire.py     # réécrit les cartes de soins, l'en tête, le pied et le catalogue
+python3 outils/vignettes.py      # à relancer quand une photo ou une règle d'image change
 python3 outils/verifier.py       # rédaction, liens, ancres, images, cartes à jour
 ```
+
+`construire.py` ajoute aussi à chaque feuille de style et à chaque script l'empreinte de son contenu (`style.css?v=…`) : un fichier modifié change d'adresse, et le navigateur d'un visiteur ne garde pas l'ancienne version.
 
 L'en tête, le panneau des soins, le menu mobile et le pied de page sont dans `outils/fragments/` : on modifie le fragment, on relance `construire.py`, toutes les pages suivent.
 
