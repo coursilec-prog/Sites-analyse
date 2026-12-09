@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "sh preparer.sh",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/assets/fonts/geometria/:fichier",
+      "destination": "https://pur-paris.com/wp-content/themes/pur-paris-new/css/fonts/Geometria/:fichier"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+    }
+  ]
+}
