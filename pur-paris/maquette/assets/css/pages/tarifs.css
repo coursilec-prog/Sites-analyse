@@ -166,27 +166,47 @@ html:not(.js) .sommaire__recherche {
   outline-offset: -0.5rem;
 }
 
-/* Retour au champ de recherche, séparé des univers par un filet */
+/* Retour au champ de recherche, séparé des univers par un filet
+   Une loupe sur mobile, le mot sur bureau */
 .sommaire .sommaire__recherche {
-  display: none;
   flex: none;
   margin-right: calc(-1 * var(--retrait));
-  padding-left: 1.75rem;
+  padding-left: 1.25rem;
   border-left: 1px solid var(--filet);
+}
+
+.sommaire__recherche span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 @media (min-width: 60em) {
   .sommaire .sommaire__recherche {
-    display: inline-flex;
+    padding-left: 1.75rem;
+  }
+
+  .sommaire__recherche .icone {
+    display: none;
+  }
+
+  .sommaire__recherche span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
 }
 
-/* Sur mobile, la liste file jusqu'aux bords de l'écran */
+/* Sur mobile, la liste file jusqu'au bord gauche de l'écran */
 @media (max-width: 59.99em) {
   .sommaire__liste {
-    margin-inline: calc(-1 * var(--marge));
-    padding-inline: calc(var(--marge) - var(--retrait));
-    scroll-padding-inline: calc(var(--marge) - var(--retrait));
+    margin-left: calc(-1 * var(--marge));
+    padding-left: calc(var(--marge) - var(--retrait));
+    scroll-padding-inline: calc(var(--marge) - var(--retrait)) 0;
   }
 }
 
@@ -202,9 +222,12 @@ html:not(.js) .sommaire__recherche {
   margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
-/* Les cartes de soins n'ont pas de bouton d'ajout : leur prix reste dans la colonne des autres prix */
-.cartes-soins .tarif__prix {
-  margin-right: 2.9rem;
+/* Les cartes de soins n'ont pas de bouton d'ajout : leur prix reste dans la colonne des autres prix
+   Sur petit écran, la place revient au nom de la carte */
+@media (min-width: 36.01em) {
+  .cartes-soins .tarif__prix {
+    margin-right: 2.9rem;
+  }
 }
 
 .filets p {
@@ -377,7 +400,7 @@ html:not(.js) .sommaire__recherche {
     font-size: 8pt;
   }
 
-  .cartes-soins .tarif__prix {
+  .cartes-soins .tarif .tarif__prix {
     margin-right: 0;
   }
 
