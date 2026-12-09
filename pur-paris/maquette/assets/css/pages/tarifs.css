@@ -86,9 +86,11 @@ html:not(.js) .sommaire__recherche {
 }
 
 /* 2. Barre des univers
-   Elle reste en vue sous l'en tête tant que la carte défile */
+   Elle reste en vue sous l'en tête tant que la carte défile
+   Chaque lien porte une marge intérieure, pour que le contour du focus entoure le mot sans être rogné par la liste qui défile */
 
 .sommaire {
+  --retrait: 0.75rem;
   position: sticky;
   top: var(--entete);
   z-index: 60;
@@ -99,15 +101,16 @@ html:not(.js) .sommaire__recherche {
 .sommaire__barre {
   display: flex;
   align-items: stretch;
-  gap: 2rem;
+  gap: 1rem;
   height: var(--sommaire);
 }
 
 .sommaire__liste {
   display: flex;
   flex: 1;
-  gap: clamp(1.5rem, 2.4vw, 2.25rem);
+  gap: clamp(0rem, 0.9vw, 0.75rem);
   min-width: 0;
+  margin-left: calc(-1 * var(--retrait));
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -126,6 +129,7 @@ html:not(.js) .sommaire__recherche {
   position: relative;
   display: inline-flex;
   align-items: center;
+  padding-inline: var(--retrait);
   color: var(--gris);
   font-size: 0.75rem;
   font-weight: 500;
@@ -144,9 +148,9 @@ html:not(.js) .sommaire__recherche {
 .sommaire a::after {
   content: "";
   position: absolute;
-  right: 0;
+  right: var(--retrait);
   bottom: 0;
-  left: 0;
+  left: var(--retrait);
   height: 1px;
   background: var(--encre);
   transform: scaleX(0);
@@ -158,14 +162,17 @@ html:not(.js) .sommaire__recherche {
   transform: scaleX(1);
 }
 
-/* La liste défile : le contour du focus se dessine à l'intérieur pour ne pas être rogné */
 .sommaire a:focus-visible {
-  outline-offset: -0.7rem;
+  outline-offset: -0.5rem;
 }
 
+/* Retour au champ de recherche, séparé des univers par un filet */
 .sommaire .sommaire__recherche {
   display: none;
   flex: none;
+  margin-right: calc(-1 * var(--retrait));
+  padding-left: 1.75rem;
+  border-left: 1px solid var(--filet);
 }
 
 @media (min-width: 60em) {
@@ -178,8 +185,8 @@ html:not(.js) .sommaire__recherche {
 @media (max-width: 59.99em) {
   .sommaire__liste {
     margin-inline: calc(-1 * var(--marge));
-    padding-inline: var(--marge);
-    scroll-padding-inline: var(--marge);
+    padding-inline: calc(var(--marge) - var(--retrait));
+    scroll-padding-inline: calc(var(--marge) - var(--retrait));
   }
 }
 
@@ -231,7 +238,8 @@ html:not(.js) .sommaire__recherche {
 }
 
 /* 5. Impression
-   La carte seule, en noir sur blanc : ni barres, ni boutons, ni recherche */
+   La carte seule, en noir sur blanc et sur deux colonnes : ni barres, ni boutons, ni recherche
+   Un groupe de soins n'est jamais coupé entre deux colonnes ou deux pages */
 
 @media print {
   @page {
@@ -243,8 +251,8 @@ html:not(.js) .sommaire__recherche {
   }
 
   body {
-    font-size: 9.5pt;
-    line-height: 1.5;
+    font-size: 9pt;
+    line-height: 1.45;
   }
 
   .impression {
@@ -268,17 +276,24 @@ html:not(.js) .sommaire__recherche {
     transition: none !important;
   }
 
-  .ouverture-simple {
-    padding-block: 0 1.25rem;
+  .conteneur {
+    max-width: none;
+    padding-inline: 0;
   }
 
-  .ouverture-simple .duo,
-  .section .duo {
+  .duo {
     display: block;
+  }
+
+  .ouverture-simple {
+    margin-bottom: 1.5rem;
+    padding-block: 0 1rem;
+    border-bottom-color: var(--encre);
   }
 
   .ouverture-simple .surtitre {
     margin-bottom: 0.5rem;
+    font-size: 7.5pt;
   }
 
   .titre-xl {
@@ -286,8 +301,14 @@ html:not(.js) .sommaire__recherche {
   }
 
   .ouverture-simple .chapo {
-    margin-top: 0.5rem;
-    font-size: 10pt;
+    max-width: none;
+    margin-top: 0.4rem;
+    font-size: 9.5pt;
+  }
+
+  .carte-complete {
+    columns: 2;
+    column-gap: 10mm;
   }
 
   .section,
@@ -296,13 +317,15 @@ html:not(.js) .sommaire__recherche {
     background: none;
   }
 
-  .carte-complete .section {
-    margin-top: 1.75rem;
+  .carte-complete .section + .section {
+    margin-top: 1.25rem;
   }
 
+  /* La marge haute garde l'accent d'une capitale sur la page de son titre */
   .titre-l {
-    margin-bottom: 0.75rem;
-    font-size: 14pt;
+    margin-bottom: 0.6rem;
+    padding-top: 0.3em;
+    font-size: 13pt;
     break-after: avoid;
   }
 
@@ -317,30 +340,41 @@ html:not(.js) .sommaire__recherche {
 
   .carte__groupe + .carte__groupe,
   .cartes-soins {
-    margin-top: 1.25rem;
+    margin-top: 1.1rem;
   }
 
   .carte__titre {
-    padding-bottom: 0.35rem;
-    font-size: 8pt;
+    padding-bottom: 0.3rem;
+    font-size: 7.5pt;
+    letter-spacing: 0.12em;
     break-after: avoid;
   }
 
   .ligne {
-    padding-block: 0.28rem;
-    border-bottom-color: #cccccc;
+    gap: 0.1rem 1rem;
+    padding-block: 0.24rem;
+    border-bottom-color: var(--gris-clair);
   }
 
   .ligne__nom {
     padding-top: 0;
+    line-height: 1.4;
   }
 
   .ligne__tarifs {
-    gap: 0.1rem;
+    gap: 0.05rem;
+  }
+
+  .tarif {
+    gap: 0.6rem;
+  }
+
+  .tarif__prix {
+    min-width: 0;
   }
 
   .tarif__detail {
-    font-size: 8.5pt;
+    font-size: 8pt;
   }
 
   .cartes-soins .tarif__prix {
@@ -348,13 +382,13 @@ html:not(.js) .sommaire__recherche {
   }
 
   .carte__note {
-    margin-top: 0.5rem;
-    font-size: 8.5pt;
+    margin-top: 0.4rem;
+    font-size: 8pt;
     break-before: avoid;
   }
 
   #reservation {
-    margin-top: 2rem;
+    margin-top: 1.75rem;
     break-inside: avoid;
   }
 
@@ -363,12 +397,16 @@ html:not(.js) .sommaire__recherche {
   }
 
   .filets > * {
-    padding-block: 0.5rem;
+    padding-block: 0.4rem;
+  }
+
+  .filets .titre-s {
+    font-size: 8pt;
   }
 
   .adresses {
-    margin-top: 1.5rem;
-    padding-top: 1rem;
+    margin-top: 1.25rem;
+    padding-top: 0.75rem;
     border-top: 1px solid var(--encre);
     break-inside: avoid;
   }

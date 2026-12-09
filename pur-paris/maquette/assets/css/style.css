@@ -381,6 +381,7 @@ button {
 
 @media (max-width: 59.99em) {
   .duo__image {
+    max-width: 35rem;
     aspect-ratio: 3 / 2;
   }
 }
@@ -1539,19 +1540,8 @@ body[data-selection="true"] {
   margin-top: 0.75em;
 }
 
-.question__reponse ul li {
-  position: relative;
-  padding-left: 1.25rem;
-}
-
-.question__reponse ul li::before {
-  content: "";
-  position: absolute;
-  top: 0.85em;
-  left: 0;
-  width: 0.5rem;
-  height: 1px;
-  background: currentColor;
+.question__reponse ul li + li {
+  margin-top: 0.4em;
 }
 
 /* 11. Pied de page */

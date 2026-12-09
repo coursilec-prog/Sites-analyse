@@ -53,12 +53,9 @@
     };
   });
 
-  /* 2. Fond de carte en niveaux de gris : terrain, eau, bâti, rues et noms, rien d'autre */
+  /* 2. Fond de carte en niveaux de gris : parcs, eau, rues et noms, rien d'autre */
 
-  var GRIS = {
-    fond: '#f7f7f7', parc: '#efefef', eau: '#e2e2e2', bati: '#efefef',
-    rue: '#dedede', axe: '#cbcbcb', nom: '#8a8a8a', quartier: '#979797'
-  };
+  var GRIS = { fond: '#f8f8f8', parc: '#f0f0f0', eau: '#e3e3e3', rue: '#d9d9d9', axe: '#c6c6c6', nom: '#8a8a8a', quartier: '#979797' };
 
   /* Les noms du fond suivent la rédaction du site : pas de trait d'union, apostrophe typographique */
   var rang = 0;
@@ -112,13 +109,13 @@
         surface('bois', 'landcover', GRIS.parc, { filter: parmi('class', ['wood', 'grass']) }),
         surface('parc', 'park', GRIS.parc),
         surface('eau', 'water', GRIS.eau, { filter: ['!=', ['get', 'brunnel'], 'tunnel'] }),
-        surface('bati', 'building', GRIS.bati, { minzoom: 14.5 }),
         voies('rues', ['minor', 'service'], GRIS.rue, 13, [13, 0.5, 15, 2.5, 17, 8, 18, 13]),
         voies('axes', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], GRIS.axe, 10, [10, 0.6, 13, 2, 15, 5, 17, 12, 18, 18]),
         noms('noms-rues', 'transportation_name', GRIS.nom, { minzoom: 13.5 },
           { 'symbol-placement': 'line', 'text-size': ['interpolate', ['linear'], ['zoom'], 14, 10, 17, 12.5], 'text-max-angle': 30, 'symbol-spacing': 320 }),
         noms('noms-quartiers', 'place', GRIS.quartier,
-          { minzoom: 12, maxzoom: 16, filter: parmi('class', ['suburb', 'quarter', 'neighbourhood']) }, capitales),
+          { minzoom: 12, maxzoom: 16, filter: ['all', parmi('class', ['suburb', 'quarter', 'neighbourhood']),
+            ['!', ['in', 'Arrondissement', ['coalesce', ['get', 'name'], '']]]] }, capitales),
         noms('noms-villes', 'place', GRIS.quartier,
           { maxzoom: 12, filter: parmi('class', ['city', 'town']) }, capitales)
       ]
