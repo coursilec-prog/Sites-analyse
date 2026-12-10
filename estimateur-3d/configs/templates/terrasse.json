@@ -1,0 +1,1163 @@
+{
+  "id": "terrasse",
+  "version": "2.0.0",
+  "family": "exterieur",
+  "label": "Terrasse et aménagement extérieur",
+  "steps": [
+    {
+      "id": "amenagement",
+      "title": "Votre aménagement extérieur",
+      "cta": "Détailler mon projet",
+      "fields": [
+        "projet"
+      ]
+    },
+    {
+      "id": "terrasse",
+      "title": "Votre terrasse",
+      "cta": "Choisir le revêtement",
+      "fields": [
+        "terrasse",
+        "forme",
+        "longueur",
+        "largeur"
+      ]
+    },
+    {
+      "id": "revetement",
+      "title": "Revêtement et support",
+      "cta": "Ajouter des options",
+      "fields": [
+        "revetement",
+        "gamme",
+        "support",
+        "hauteur"
+      ]
+    },
+    {
+      "id": "options",
+      "title": "Options de la terrasse",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "gardeCorps",
+        "marches",
+        "eclairage",
+        "jardiniere"
+      ]
+    },
+    {
+      "id": "gazon",
+      "title": "Votre gazon",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "gazonSurface",
+        "gazonType",
+        "gazonPreparation",
+        "arrosage"
+      ]
+    },
+    {
+      "id": "allee",
+      "title": "Votre allée",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "alleeLongueur",
+        "alleeLargeur",
+        "alleeMateriau"
+      ]
+    },
+    {
+      "id": "projet",
+      "title": "Votre projet",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "zoneUrbaine",
+        "logementPlus2Ans",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "projet": {
+      "id": "projet",
+      "type": "cards-multi",
+      "label": "Que souhaitez-vous aménager\u00a0?",
+      "help": "Plusieurs choix possibles.",
+      "required": true,
+      "options": [
+        {
+          "id": "terrasse",
+          "label": "Une terrasse"
+        },
+        {
+          "id": "gazon",
+          "label": "Du gazon"
+        },
+        {
+          "id": "allee",
+          "label": "Une allée"
+        },
+        {
+          "id": "cloture",
+          "label": "Une clôture ou un portail"
+        }
+      ],
+      "default": [
+        "terrasse"
+      ],
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "terrasse": {
+      "id": "terrasse",
+      "type": "cards",
+      "label": "Créer ou refaire\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "creer",
+          "label": "Créer une terrasse"
+        },
+        {
+          "id": "refaire",
+          "label": "Refaire une terrasse existante"
+        }
+      ],
+      "default": "creer",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "forme": {
+      "id": "forme",
+      "type": "cards",
+      "label": "Quelle forme\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "id": "en-l",
+          "label": "En L"
+        }
+      ],
+      "default": "rectangle",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "longueur": {
+      "id": "longueur",
+      "type": "slider",
+      "label": "Longueur le long de la maison",
+      "required": true,
+      "min": 1,
+      "max": 15,
+      "step": 0.1,
+      "unit": "m",
+      "default": 5,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "largeur": {
+      "id": "largeur",
+      "type": "slider",
+      "label": "Largeur depuis la maison",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "step": 0.1,
+      "unit": "m",
+      "default": 4,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "revetement": {
+      "id": "revetement",
+      "type": "cards",
+      "label": "Quel revêtement\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "pin-traite",
+          "label": "Pin traité"
+        },
+        {
+          "id": "exotique",
+          "label": "Bois exotique"
+        },
+        {
+          "id": "composite",
+          "label": "Composite"
+        },
+        {
+          "id": "gres-cerame",
+          "label": "Grès cérame"
+        },
+        {
+          "id": "pierre",
+          "label": "Pierre naturelle"
+        },
+        {
+          "id": "beton-desactive",
+          "label": "Béton désactivé"
+        }
+      ],
+      "default": "composite",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gamme": {
+      "id": "gamme",
+      "type": "cards",
+      "label": "Quelle gamme\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "essentiel",
+          "label": "Essentiel"
+        },
+        {
+          "id": "confort",
+          "label": "Confort"
+        },
+        {
+          "id": "premium",
+          "label": "Premium"
+        }
+      ],
+      "default": "confort",
+      "affects": [
+        "price"
+      ],
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      }
+    },
+    "support": {
+      "id": "support",
+      "type": "cards",
+      "label": "Sur quel support\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "terre",
+          "label": "Terre ou pelouse"
+        },
+        {
+          "id": "dalle-beton",
+          "label": "Dalle béton existante"
+        },
+        {
+          "id": "ancienne-terrasse",
+          "label": "Ancienne terrasse"
+        }
+      ],
+      "default": "terre",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "hauteur": {
+      "id": "hauteur",
+      "type": "cards",
+      "label": "À quelle hauteur\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "plain-pied",
+          "label": "De plain-pied (60 cm au plus)"
+        },
+        {
+          "id": "surelevee",
+          "label": "Surélevée (plus de 60 cm)"
+        }
+      ],
+      "default": "plain-pied",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "gardeCorps": {
+      "id": "gardeCorps",
+      "type": "slider",
+      "label": "Garde-corps",
+      "help": "Longueur à protéger, 0 si aucun.",
+      "required": false,
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "ml",
+      "default": 0,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "marches": {
+      "id": "marches",
+      "type": "stepper",
+      "label": "Marches",
+      "required": false,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "default": 0,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "eclairage": {
+      "id": "eclairage",
+      "type": "stepper",
+      "label": "Points d'éclairage",
+      "required": false,
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 0,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "jardiniere": {
+      "id": "jardiniere",
+      "type": "toggle",
+      "label": "Une jardinière intégrée\u00a0?",
+      "required": false,
+      "default": false,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gazonSurface": {
+      "id": "gazonSurface",
+      "type": "slider",
+      "label": "Surface de gazon",
+      "required": true,
+      "min": 0,
+      "max": 2000,
+      "step": 5,
+      "unit": "m²",
+      "default": 50,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "gazon"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gazonType": {
+      "id": "gazonType",
+      "type": "cards",
+      "label": "Quel gazon\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "seme",
+          "label": "Semé"
+        },
+        {
+          "id": "rouleau",
+          "label": "En rouleau"
+        }
+      ],
+      "default": "seme",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "gazon"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gazonPreparation": {
+      "id": "gazonPreparation",
+      "type": "toggle",
+      "label": "Faut-il préparer le sol\u00a0?",
+      "help": "Désherbage, décompactage et nivellement avant le gazon.",
+      "required": false,
+      "default": true,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "gazon"
+        ]
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "arrosage": {
+      "id": "arrosage",
+      "type": "toggle",
+      "label": "Un arrosage automatique\u00a0?",
+      "required": false,
+      "default": false,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "gazon"
+        ]
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "alleeLongueur": {
+      "id": "alleeLongueur",
+      "type": "slider",
+      "label": "Longueur de l'allée",
+      "required": true,
+      "min": 1,
+      "max": 50,
+      "step": 0.5,
+      "unit": "m",
+      "default": 8,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "allee"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "alleeLargeur": {
+      "id": "alleeLargeur",
+      "type": "slider",
+      "label": "Largeur de l'allée",
+      "required": true,
+      "min": 0.6,
+      "max": 3,
+      "step": 0.1,
+      "unit": "m",
+      "default": 1.2,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "allee"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "alleeMateriau": {
+      "id": "alleeMateriau",
+      "type": "cards",
+      "label": "En quel matériau\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "gravier",
+          "label": "Gravier"
+        },
+        {
+          "id": "paves",
+          "label": "Pavés"
+        },
+        {
+          "id": "dalles",
+          "label": "Dalles"
+        },
+        {
+          "id": "beton-desactive",
+          "label": "Béton désactivé"
+        }
+      ],
+      "default": "paves",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "allee"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "zoneUrbaine": {
+      "id": "zoneUrbaine",
+      "type": "cards",
+      "label": "Votre terrain est-il en zone urbaine d'un PLU\u00a0?",
+      "help": "Votre mairie peut vous le confirmer. Dans le doute, nous retenons la règle la plus stricte.",
+      "required": false,
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui"
+        },
+        {
+          "id": "non",
+          "label": "Non"
+        },
+        {
+          "id": "ne-sait-pas",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "ne-sait-pas",
+      "affects": [
+        "legal"
+      ],
+      "visibleIf": {
+        "field": "hauteur",
+        "op": "eq",
+        "value": "surelevee"
+      }
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse peut changer le taux de TVA.",
+      "required": true,
+      "affects": [
+        "vat"
+      ],
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "terrasse",
+          "allee"
+        ]
+      }
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "terrasse",
+  "vatRules": [
+    {
+      "id": "terrasse-allee",
+      "label": "terrasse et allée\u00a0: 20\u00a0% retenus par défaut, un taux réduit éventuel reste à confirmer par l'entreprise",
+      "rate": 0.2,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026, règle (J)\u00a0: taux réduit non tranché pour la terrasse et l'allée, 20\u00a0% par défaut",
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "espaces-verts",
+      "label": "gazon et arrosage, au titre des espaces verts\u00a0: 20\u00a0%, sans taux réduit",
+      "rate": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "offers",
+    "urbanism",
+    "notices",
+    "booking"
+  ],
+  "scene": {
+    "family": "ground",
+    "preset": "terrasse"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "urbanisme"
+  ],
+  "defaultGrid": {
+    "revetement.pin-traite.essentiel": {
+      "value": 108.33,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: résineux 130–160\u00a0€/m² posé TTC, bas de fourchette pour l'essentiel (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.pin-traite.confort": {
+      "value": [
+        108.33,
+        133.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: résineux 130–160\u00a0€/m² posé TTC, milieu de fourchette pour le confort (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.pin-traite.premium": {
+      "value": 133.33,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: résineux 130–160\u00a0€/m² posé TTC, haut de fourchette pour le premium (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.exotique.essentiel": {
+      "value": 133.33,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: bois exotique 160–200\u00a0€/m² posé TTC, bas de fourchette pour l'essentiel (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.exotique.confort": {
+      "value": [
+        133.33,
+        166.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: bois exotique 160–200\u00a0€/m² posé TTC, milieu de fourchette pour le confort (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.exotique.premium": {
+      "value": 166.67,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: bois exotique 160–200\u00a0€/m² posé TTC, haut de fourchette pour le premium (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.composite.essentiel": {
+      "value": 183.33,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: composite 220–270\u00a0€/m² posé TTC, bas de fourchette pour l'essentiel (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.composite.confort": {
+      "value": [
+        183.33,
+        225
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: composite 220–270\u00a0€/m² posé TTC, milieu de fourchette pour le confort (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.composite.premium": {
+      "value": 225,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: composite 220–270\u00a0€/m² posé TTC, haut de fourchette pour le premium (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.gres-cerame.essentiel": {
+      "value": 91.67,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: carrelage 110–135\u00a0€/m² posé TTC, bas de fourchette pour l'essentiel (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.gres-cerame.confort": {
+      "value": [
+        91.67,
+        112.5
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: carrelage 110–135\u00a0€/m² posé TTC, milieu de fourchette pour le confort (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.gres-cerame.premium": {
+      "value": 112.5,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: carrelage 110–135\u00a0€/m² posé TTC, haut de fourchette pour le premium (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.pierre.essentiel": {
+      "value": 150,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: pierre 180–260\u00a0€/m² posé TTC, bas de fourchette pour l'essentiel (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.pierre.confort": {
+      "value": [
+        150,
+        216.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: pierre 180–260\u00a0€/m² posé TTC, milieu de fourchette pour le confort (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.pierre.premium": {
+      "value": 216.67,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: pierre 180–260\u00a0€/m² posé TTC, haut de fourchette pour le premium (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.beton-desactive.essentiel": {
+      "value": 133.33,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: béton désactivé 160–210\u00a0€/m² posé TTC, bas de fourchette pour l'essentiel (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.beton-desactive.confort": {
+      "value": [
+        133.33,
+        175
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: béton désactivé 160–210\u00a0€/m² posé TTC, milieu de fourchette pour le confort (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "revetement.beton-desactive.premium": {
+      "value": 175,
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: béton désactivé 160–210\u00a0€/m² posé TTC, haut de fourchette pour le premium (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "preparation.terrassement": {
+      "value": [
+        16.67,
+        66.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: terrassement 20–80\u00a0€/m² TTC",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "preparation.drainage": {
+      "value": [
+        8.33,
+        25
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: drainage 10–30\u00a0€/m² TTC, sous les revêtements étanches posés sur terre (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "depose.ancienne-terrasse": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la dépose d'une ancienne terrasse\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "structure.plots": {
+      "value": [
+        16.67,
+        41.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: plots 20–50\u00a0€/m² TTC, sous les lames sur terre ou sur dalle (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "structure.dalle-beton": {
+      "value": [
+        41.67,
+        125
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: dalle béton 50–150\u00a0€/m² TTC, sous le carrelage et la pierre posés sur terre (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "structure.surelevee": {
+      "value": [
+        16.67,
+        241.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: terrasse surélevée 150–450\u00a0€/m² posé TTC, moins le résineux posé de plain-pied 130–160\u00a0€/m²\u00a0: 20–290\u00a0€/m² pour l'ossature (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "option.garde-corps": {
+      "value": 0,
+      "unit": "€/ml",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les garde-corps\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "option.marche": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les marches\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "option.point-eclairage": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les points d'éclairage\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "option.jardiniere": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les jardinières\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "gazon.seme": {
+      "value": [
+        0.83,
+        2.5
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, gazon (29/09/2026,\u00a0€/m², TTC à 20\u00a0%)\u00a0: gazon semé 1–3\u00a0€/m² TTC, lu comme un prix posé (J)",
+        "date": "2026-09-29"
+      },
+      "calibrated": false
+    },
+    "gazon.rouleau": {
+      "value": [
+        3.33,
+        10
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, gazon (29/09/2026,\u00a0€/m², TTC à 20\u00a0%)\u00a0: gazon en rouleau 4–12\u00a0€/m² TTC, lu comme un prix posé (J)",
+        "date": "2026-09-29"
+      },
+      "calibrated": false
+    },
+    "gazon.preparation": {
+      "value": [
+        1.67,
+        6.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, gazon (29/09/2026,\u00a0€/m², TTC à 20\u00a0%)\u00a0: préparation du sol 2–8\u00a0€/m² TTC",
+        "date": "2026-09-29"
+      },
+      "calibrated": false
+    },
+    "gazon.arrosage": {
+      "value": [
+        4.17,
+        12.5
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Ootravaux, allées et jardin (12/10/2026, TTC à 20\u00a0%)\u00a0: arrosage automatique 5–15\u00a0€/m² TTC",
+        "date": "2026-10-12"
+      },
+      "calibrated": false
+    },
+    "allee.gravier": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les allées en gravier\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "allee.paves": {
+      "value": 25,
+      "unit": "€/m²",
+      "source": {
+        "label": "Ootravaux, allées et jardin (12/10/2026, TTC à 20\u00a0%)\u00a0: pavés environ 30\u00a0€/m² TTC hors pose",
+        "date": "2026-10-12"
+      },
+      "calibrated": false
+    },
+    "allee.dalles": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les allées en dalles\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "allee.beton-desactive": {
+      "value": [
+        133.33,
+        175
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "La Maison Saint-Gobain, prix d'une terrasse (30/07/2026,\u00a0€/m² posé, TTC à 20\u00a0%)\u00a0: béton désactivé 160–210\u00a0€/m² posé TTC, prix de terrasse repris pour une allée (J)",
+        "url": "https://www.lamaisonsaintgobain.fr/jardin-terrasse/conseils/amenager-espace-exterieur/prix-terrasse",
+        "date": "2026-07-30"
+      },
+      "calibrated": false
+    },
+    "allee.pose.taux-horaire": {
+      "value": [
+        33.33,
+        58.33
+      ],
+      "unit": "€/h",
+      "source": {
+        "label": "Ootravaux, allées et jardin (12/10/2026, TTC à 20\u00a0%)\u00a0: paysagiste 40–70\u00a0€/h TTC",
+        "date": "2026-10-12"
+      },
+      "calibrated": false
+    },
+    "minimum-facturation": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun minimum de facturation par défaut, à fixer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}
