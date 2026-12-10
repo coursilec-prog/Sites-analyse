@@ -101,6 +101,9 @@ export function longNotice(client: LongNoticeClient): NoticeSection[] {
 
   const purposes = [
     "répondre à votre demande d'estimation et vous recontacter à ce sujet",
+    ...(client.leads.confirmationToProspect
+      ? ['vous envoyer par email un récapitulatif de votre estimation, si vous avez indiqué une adresse email']
+      : []),
     ...(client.flags.phoneOptIn ? ['vous appeler au sujet de votre projet, si vous avez coché la case correspondante'] : []),
     ...(client.flags.newsletterOptIn
       ? ["vous adresser par email les actualités et les offres de l'entreprise, si vous avez coché la case correspondante"]
