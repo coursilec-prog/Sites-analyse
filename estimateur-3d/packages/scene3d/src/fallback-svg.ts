@@ -39,8 +39,10 @@ class Sketch {
   rect(x: number, y: number, w: number, h: number, fill: string, stroke = INK, extra = ''): this {
     if (w <= 0 || h <= 0) return this;
     this.grow(x, x + w, y + h);
+    // A stroke width given in `extra` replaces the default one (an attribute may appear only once).
+    const strokeWidth = /\bstroke-width=/.test(extra) ? '' : ' stroke-width="1.5"';
     this.shapes.push(
-      `<rect x="${n(x * S)}" y="${n(-(y + h) * S)}" width="${n(w * S)}" height="${n(h * S)}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"${extra}/>`,
+      `<rect x="${n(x * S)}" y="${n(-(y + h) * S)}" width="${n(w * S)}" height="${n(h * S)}" fill="${fill}" stroke="${stroke}"${strokeWidth}${extra}/>`,
     );
     return this;
   }
