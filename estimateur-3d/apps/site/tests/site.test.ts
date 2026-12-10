@@ -46,6 +46,24 @@ describe('the draft of the site', () => {
     ]);
   });
 
+  it('can publish a trade without a demonstration as an honest page, never indexed and without a frame', async () => {
+    const config = structuredClone(siteConfig);
+    config.demos.unavailable = 'preparing';
+    const site = await buildSite(config, { mode: 'draft', demos: LOCAL_DEMOS, now: NOW });
+    const preparing = config.trades.filter((trade) => trade.demo === null).map((trade) => `/estimateur-${trade.id}/`);
+    expect(preparing.length).toBeGreaterThan(0);
+    for (const path of preparing) {
+      const page = site.pages.find((candidate) => candidate.spec.path === path);
+      expect(page, path).toBeDefined();
+      expect(page!.spec.index).toBe(false);
+      const html = site.files.get(`${path.slice(1)}index.html`)!;
+      expect(mainText(html)).toContain('démo en préparation');
+      expect(html).not.toContain('<iframe');
+      expect(html).not.toContain('embed.js');
+    }
+    expect(site.files.get('sitemap.xml')).not.toContain('estimateur-terrasse');
+  });
+
   it('gives every page one h1, its own title and its own description', async () => {
     const site = await draftSite();
     const titles = new Set<string>();
