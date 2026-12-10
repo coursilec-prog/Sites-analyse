@@ -50,6 +50,7 @@ Une config hors dépôt se désigne avec `E3D_CONFIG_ROOT=<dossier contenant con
 | `configs/templates` | Un template par métier : étapes, champs, grille de prix par défaut, règles de TVA. |
 | `configs/clients` | Une config par client : marque, zone, grille propre, options, destinataires. |
 | `tools/lint` | Contrôle des chaînes interdites. |
+| `tools/dvf` | Ventes DVF (DGFiP) : téléchargement, nettoyage, agrégats par secteur pour l'estimation immobilière (`pnpm --filter @e3d/dvf dvf`). Les fichiers bruts restent dans `data/`, jamais versionné. |
 
 Les JSON de `configs/` sont générés : `pnpm --filter @e3d/core configs:generate` après toute modification de `packages/core/scripts/templates/`.
 
