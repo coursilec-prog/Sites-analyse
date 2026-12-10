@@ -33,7 +33,11 @@ export interface EnergyDraft {
   sizing: EnergySizing | null;
   /** Pourquoi la puissance n'est pas calculée. */
   sizingNote: string | null;
+  /** Titre du bloc quand la puissance n'est pas calculée (sinon `sizing.label`). */
+  sizingTitle?: string;
   aids: AidEstimate[];
+  /** Titre du bloc des aides, quand il diffère du titre commun. */
+  aidsTitle?: string;
   /** Textes du bloc aides : dispositif suivant, alternative non cumulable, conditions communes. */
   aidNotes: string[];
   savings: EnergySavings | null;

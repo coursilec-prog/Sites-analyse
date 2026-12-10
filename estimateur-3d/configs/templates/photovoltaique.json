@@ -1,0 +1,421 @@
+{
+  "id": "photovoltaique",
+  "version": "2.0.0",
+  "family": "energie",
+  "label": "Panneaux solaires photovoltaïques",
+  "steps": [
+    {
+      "id": "toiture",
+      "title": "Votre toiture",
+      "cta": "Votre consommation",
+      "fields": [
+        "formeToit",
+        "orientation",
+        "inclinaison",
+        "surfacePan"
+      ]
+    },
+    {
+      "id": "consommation",
+      "title": "Votre consommation",
+      "cta": "Choisir l’équipement",
+      "fields": [
+        "facture",
+        "presenceJournee",
+        "pilotables"
+      ]
+    },
+    {
+      "id": "equipement",
+      "title": "Équipement",
+      "cta": "Indiquer l’adresse",
+      "fields": [
+        "batterie",
+        "gamme"
+      ]
+    },
+    {
+      "id": "adresse",
+      "title": "Adresse et calendrier",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "formeToit": {
+      "id": "formeToit",
+      "type": "cards",
+      "label": "Quelle est la forme de votre toit\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "deux-pans",
+          "label": "Deux pans"
+        },
+        {
+          "id": "quatre-pans",
+          "label": "Quatre pans"
+        },
+        {
+          "id": "plat",
+          "label": "Toit plat"
+        },
+        {
+          "id": "appentis",
+          "label": "Un seul pan (appentis)"
+        }
+      ],
+      "default": "deux-pans",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "orientation": {
+      "id": "orientation",
+      "type": "cards",
+      "label": "Vers où le pan le mieux exposé est-il tourné\u00a0?",
+      "help": "Plein sud, la production est la plus forte. Sur un toit plat, les panneaux sont orientés au sud sur leurs supports.",
+      "required": true,
+      "options": [
+        {
+          "id": "sud",
+          "label": "Sud"
+        },
+        {
+          "id": "sud-est-ouest",
+          "label": "Sud-est ou sud-ouest"
+        },
+        {
+          "id": "est-ouest",
+          "label": "Est ou ouest"
+        }
+      ],
+      "default": "sud",
+      "visibleIf": {
+        "field": "formeToit",
+        "op": "neq",
+        "value": "plat"
+      },
+      "affects": [
+        "scene"
+      ]
+    },
+    "inclinaison": {
+      "id": "inclinaison",
+      "type": "slider",
+      "label": "Inclinaison du toit",
+      "help": "Une pente de 30 à 35° donne la meilleure production. Une tuile mécanique courante est posée vers 30°.",
+      "required": true,
+      "min": 0,
+      "max": 45,
+      "step": 5,
+      "unit": "°",
+      "default": 30,
+      "visibleIf": {
+        "field": "formeToit",
+        "op": "neq",
+        "value": "plat"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "surfacePan": {
+      "id": "surfacePan",
+      "type": "slider",
+      "label": "Surface du pan à équiper",
+      "help": "La vue remplit ce pan de panneaux, en gardant une marge libre sur chaque bord\u00a0; la puissance en découle.",
+      "required": true,
+      "min": 10,
+      "max": 80,
+      "step": 1,
+      "unit": "m²",
+      "default": 30,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "facture": {
+      "id": "facture",
+      "type": "slider",
+      "label": "Votre facture d’électricité",
+      "help": "Montant mensuel moyen, abonnement compris. Sert à estimer vos économies.",
+      "required": true,
+      "min": 30,
+      "max": 400,
+      "step": 10,
+      "unit": "€/mois",
+      "default": 120,
+      "affects": [
+        "aids"
+      ]
+    },
+    "presenceJournee": {
+      "id": "presenceJournee",
+      "type": "cards",
+      "label": "Êtes-vous souvent chez vous en journée\u00a0?",
+      "help": "La production a lieu en journée\u00a0: plus vous consommez à ce moment, plus vous en profitez.",
+      "required": true,
+      "options": [
+        {
+          "id": "souvent",
+          "label": "Souvent"
+        },
+        {
+          "id": "parfois",
+          "label": "Parfois"
+        },
+        {
+          "id": "rarement",
+          "label": "Rarement"
+        }
+      ],
+      "affects": [
+        "aids"
+      ]
+    },
+    "pilotables": {
+      "id": "pilotables",
+      "type": "cards-multi",
+      "label": "Quels appareils pourraient fonctionner en journée\u00a0?",
+      "required": false,
+      "options": [
+        {
+          "id": "vehicule",
+          "label": "Véhicule électrique"
+        },
+        {
+          "id": "pac",
+          "label": "Pompe à chaleur"
+        },
+        {
+          "id": "ballon",
+          "label": "Ballon d’eau chaude"
+        },
+        {
+          "id": "piscine",
+          "label": "Piscine"
+        }
+      ],
+      "default": [],
+      "affects": [
+        "aids"
+      ]
+    },
+    "batterie": {
+      "id": "batterie",
+      "type": "cards",
+      "label": "Souhaitez-vous une batterie\u00a0?",
+      "help": "Elle garde une partie du surplus pour le soir.",
+      "required": true,
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui"
+        },
+        {
+          "id": "non",
+          "label": "Non"
+        },
+        {
+          "id": "ne-sait-pas",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "non",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gamme": {
+      "id": "gamme",
+      "type": "cards",
+      "label": "Quelle gamme de panneaux\u00a0?",
+      "help": "La gamme premium vise les critères du taux de TVA de 5,5\u00a0%\u00a0; l’entreprise confirme le taux selon le matériel.",
+      "required": true,
+      "options": [
+        {
+          "id": "standard",
+          "label": "Standard"
+        },
+        {
+          "id": "premium",
+          "label": "Premium",
+          "badge": "Vise la TVA à 5,5\u00a0%"
+        }
+      ],
+      "default": "standard",
+      "affects": [
+        "price",
+        "vat"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d’intervention et à lire l’ensoleillement de votre département.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "photovoltaique",
+  "vatRules": [
+    {
+      "id": "pv-installation",
+      "label": "installation photovoltaïque\u00a0: 20\u00a0%\u00a0; 5,5\u00a0% seulement pour 9\u00a0kWc au plus si tous les critères de l’arrêté du 10/11/2026 sont remplis",
+      "rate": 0.2,
+      "source": {
+        "label": "Hello Watt, TVA à 5,5\u00a0% des installations solaires\u00a0: six critères depuis le 01/12/2026 (arrêté du 10/11/2026)",
+        "url": "https://www.hellowatt.fr/blog/nouveaux-criteres-2026-tva-solaire/",
+        "date": "2026-11-25"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "sizing",
+    "savings",
+    "aids",
+    "notices",
+    "booking"
+  ],
+  "scene": {
+    "family": "energy",
+    "preset": "roof"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "france-renov",
+    "demarchage-interdit",
+    "aides-datees",
+    "opt-in-telephone"
+  ],
+  "defaultGrid": {
+    "pv.installation.3kwc": {
+      "value": 1.67,
+      "unit": "€/Wc",
+      "source": {
+        "label": "Selectra, prix des panneaux solaires photovoltaïques (2026)\u00a0: installation de 3\u00a0kWc jusqu’à 6 000\u00a0€ TTC environ, soit 2\u00a0€/Wc (TVA 20\u00a0% retenue)",
+        "url": "https://selectra.info/energie/solaire/prix",
+        "date": "2026-06-16"
+      },
+      "calibrated": false
+    },
+    "pv.installation.6kwc": {
+      "value": 1.39,
+      "unit": "€/Wc",
+      "source": {
+        "label": "Selectra, prix des panneaux solaires photovoltaïques (2026)\u00a0: installation de 6\u00a0kWc environ 10 000\u00a0€ TTC (TVA 20\u00a0%)",
+        "url": "https://selectra.info/energie/solaire/prix",
+        "date": "2026-06-16"
+      },
+      "calibrated": false
+    },
+    "pv.installation.9kwc": {
+      "value": 1.39,
+      "unit": "€/Wc",
+      "source": {
+        "label": "Selectra, prix des panneaux solaires photovoltaïques (2026)\u00a0: installation de 9\u00a0kWc environ 15 000\u00a0€ TTC, estimation de la source (TVA 20\u00a0%)",
+        "url": "https://selectra.info/energie/solaire/prix",
+        "date": "2026-06-16"
+      },
+      "calibrated": false
+    },
+    "pv.batterie.materiel": {
+      "value": [
+        500,
+        1166.67
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Selectra, prix des panneaux solaires photovoltaïques (2026)\u00a0: batterie de 3 000 W de 600 à 900\u00a0€, de 6 000 W de 900 à 1 400\u00a0€ TTC",
+        "url": "https://selectra.info/energie/solaire/prix",
+        "date": "2026-06-16"
+      },
+      "calibrated": false
+    },
+    "pv.batterie.pose": {
+      "value": [
+        1666.67,
+        3333.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix des panneaux solaires photovoltaïques (2026)\u00a0: installation professionnelle d’une batterie, surcoût de 2 000 à 4 000\u00a0€ TTC selon la capacité",
+        "url": "https://selectra.info/energie/solaire/prix",
+        "date": "2026-06-16"
+      },
+      "calibrated": false
+    },
+    "pv.supplement-premium": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la gamme premium visant les critères de la TVA à 5,5\u00a0%\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "pv.raccordement": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le raccordement au réseau public d’électricité\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}

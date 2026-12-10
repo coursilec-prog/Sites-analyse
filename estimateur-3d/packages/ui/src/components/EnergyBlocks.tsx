@@ -59,7 +59,7 @@ export function SizingBlock({ energy }: { energy: EnergyOutcome }): JSX.Element 
   const { sizing } = energy;
   if (!sizing) {
     return (
-      <EnergyBlock title={t.sizing.heatingLabel} icon={<Icon name="info" size={18} />}>
+      <EnergyBlock title={energy.sizingTitle ?? t.sizing.heatingLabel} icon={<Icon name="info" size={18} />}>
         <p class="block__text">{energy.sizingNote}</p>
       </EnergyBlock>
     );
@@ -111,7 +111,7 @@ function Split({ total, low, high }: { total: number; low: number; high: number 
 export function AidsBlock({ energy, mentions }: { energy: EnergyOutcome; mentions: Mention[] }): JSX.Element {
   const excluded = new Set(energy.excludedAidIds);
   return (
-    <EnergyBlock title={t.aids.title} icon={<Icon name="file" size={18} />}>
+    <EnergyBlock title={energy.aidsTitle ?? t.aids.title} icon={<Icon name="file" size={18} />}>
       {energy.aids.length > 0 ? (
         <ul class="aids" data-testid="energy-aids">
           {energy.aids.map((aid) => (

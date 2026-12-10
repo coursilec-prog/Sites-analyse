@@ -5,13 +5,14 @@ import { clotureTemplate } from './cloture';
 import { energyDemoClient } from './energie';
 import { pacTemplate } from './pac';
 import { pergolaTemplate } from './pergola';
+import { photovoltaiqueTemplate } from './photovoltaique';
 import { demoClient, toConfigJson, withFrenchTypography } from './shared';
 import { verandaTemplate } from './veranda';
 
 export const exteriorTemplates: TradeTemplate[] = [pergolaTemplate, carportTemplate, verandaTemplate, clotureTemplate];
 
 /** Famille Énergie : leurs démonstrations affichent le bandeau France Rénov'. */
-export const energyTemplates: TradeTemplate[] = [pacTemplate, climatisationTemplate];
+export const energyTemplates: TradeTemplate[] = [pacTemplate, climatisationTemplate, photovoltaiqueTemplate];
 
 /** Chemin relatif à `configs/` -> contenu JSON. */
 export function generatedConfigs(): Record<string, string> {

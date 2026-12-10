@@ -485,7 +485,8 @@ function computeClim(ctx: TradeContext): TradeComputation {
   if (tooMany) notice('clim-pieces', 'warning', t.clim.notices.tooMany);
   if (overseas) notice('clim-outre-mer', 'warning', t.clim.notices.overseas);
   notice('clim-dimensionnement', 'info', t.clim.notices.sizing);
-  if (need === 'rafraichir') notice('clim-tva', 'info', t.clim.notices.vatCoolingOnly);
+  if (overseas) notice('clim-tva', 'info', t.overseasVat);
+  else if (need === 'rafraichir') notice('clim-tva', 'info', t.clim.notices.vatCoolingOnly);
   else {
     const high = layout.maxGroupKw > CLIM_LIMITS.reducedMaxKw ? ` ${t.clim.notices.vatHighPower}` : '';
     notice('clim-tva', 'info', `${t.clim.notices.vatReversible}${high}`);
@@ -519,6 +520,7 @@ function computeClim(ctx: TradeContext): TradeComputation {
   const energy: EnergyDraft = {
     sizing,
     sizingNote,
+    sizingTitle: t.clim.sizingLabel,
     aids: [ceeAid(ctx, situation)],
     aidNotes: [t.clim.aids.noMpr],
     savings: null,
