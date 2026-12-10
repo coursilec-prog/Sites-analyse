@@ -27,8 +27,6 @@ export const BASE_PORTS = {
   stub: 5371,
   /** Inspector of `wrangler pages dev` (its default, 9229, is shared by every Node process). */
   inspector: 5372,
-  /** Static server used by the tests of the online checks. */
-  testSite: 5373,
 } as const;
 
 export type PortName = keyof typeof BASE_PORTS;

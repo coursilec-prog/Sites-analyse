@@ -52,7 +52,7 @@ export async function runStatus(ctx: Context, clientId: string): Promise<number>
     const last = lastEntry(entries, step);
     return [step, last ? last.outcome : '', last ? when(last) : '', last?.derogation ? `dérogation de ${last.derogation.by}` : ''];
   });
-  ctx.io.raw(textTable([['étape', 'dernier résultat', 'date', ''], ...rows.map((row) => row.map((cell) => cell || '—'))]).join('\n'));
+  ctx.io.raw(textTable([['étape', 'dernier résultat', 'date', 'dérogation'], ...rows.map((row) => row.map((cell) => cell || '—'))]).join('\n'));
   const done = [...entries].reverse().find((entry) => entry.outcome === 'ok' || entry.outcome === 'derogation');
   const failed = entries[entries.length - 1];
   if (failed && (failed.outcome === 'refus' || failed.outcome === 'echec')) ctx.io.say(`Dernière commande refusée : ${failed.command} (${failed.summary})`);

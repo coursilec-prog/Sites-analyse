@@ -75,6 +75,11 @@ function head(headers: Headers, name: string): string {
   return headers.get(name) ?? '';
 }
 
+/** `text/html; charset=utf-8` -> `text/html`: the reports are French prose, the parameters add nothing. */
+function mediaType(contentType: string): string {
+  return contentType.split(';')[0]?.trim() ?? '';
+}
+
 async function get(target: Target, path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(`${target.base}${path}`, { redirect: 'manual', signal: AbortSignal.timeout(15_000), ...init });
 }
@@ -96,7 +101,7 @@ export async function httpChecks(target: Target, client: LoadedClient): Promise<
   const demo = config.clientId.startsWith('demo-');
   const page = await get(target, '/');
   const html = await page.text();
-  add('page', 'Page de l’estimateur', page.status === 200 && head(page.headers, 'content-type').includes('text/html') ? 'ok' : 'echec', `GET / : ${page.status} ${head(page.headers, 'content-type')}`);
+  add('page', 'Page de l’estimateur', page.status === 200 && head(page.headers, 'content-type').includes('text/html') ? 'ok' : 'echec', `GET / : ${page.status} ${mediaType(head(page.headers, 'content-type'))}`);
 
   const problems: string[] = [];
   const csp = head(page.headers, 'content-security-policy');
@@ -120,7 +125,7 @@ export async function httpChecks(target: Target, client: LoadedClient): Promise<
       'robots',
       'robots.txt',
       !demo && /noindex/i.test(meta) ? 'echec' : 'attention',
-      `pas de fichier robots.txt (${robots.status}, ${head(robots.headers, 'content-type') || 'sans type'}) : Pages sert la page de l'estimateur à cette adresse ; aucune consigne pour les robots${meta ? `, balise ${meta}` : ', pas de balise meta robots'}`,
+      `pas de fichier robots.txt (${robots.status}, ${mediaType(head(robots.headers, 'content-type')) || 'sans type'}) : Pages sert la page de l'estimateur à cette adresse ; aucune consigne pour les robots${meta ? `, balise ${meta}` : ', pas de balise meta robots'}`,
     );
   }
 
@@ -152,7 +157,7 @@ export async function httpChecks(target: Target, client: LoadedClient): Promise<
     'embed',
     'Chargeur embed.js',
     embed.status === 200 && /javascript/.test(head(embed.headers, 'content-type')) && /max-age=300/.test(head(embed.headers, 'cache-control')) ? 'ok' : 'echec',
-    `${embed.status} ${head(embed.headers, 'content-type')}, cache ${head(embed.headers, 'cache-control') || 'aucun'}`,
+    `${embed.status} ${mediaType(head(embed.headers, 'content-type'))}, cache ${head(embed.headers, 'cache-control') || 'aucun'}`,
   );
 
   // The Function, without sending anything: method, origin, preflight, content type.
