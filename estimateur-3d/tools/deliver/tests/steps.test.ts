@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AcceptanceFile } from '@e3d/core';
 import { plainSpaces, typographyIssues } from '@e3d/legal';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { bench, currentAcceptance } from '../src/acceptance-step';
 import { main } from '../src/cli';
 import { loadClient } from '../src/client';
@@ -141,7 +141,7 @@ describe('inputs of the seven-day report', () => {
   });
 });
 
-describe('handover of a variant: webhook, Sheet, DNS at Cloudflare', () => {
+describe('variant: webhook, Sheet, DNS at Cloudflare, confirmation to the visitor', () => {
   const variant = 'atelier-fictif-variante';
 
   beforeAll(async () => {
@@ -153,6 +153,7 @@ describe('handover of a variant: webhook, Sheet, DNS at Cloudflare', () => {
         q.leads.webhook = { url: 'https://crm.atelier-fictif.example/webhook/e3d', tool: 'CRM fictif' };
         q.leads.sheet = { url: 'https://script.google.example/macros/s/fictif/exec' };
         q.company.vatNumber = 'FR00 000000000 (fictif)';
+        q.leads.confirmationToProspect = true;
       },
     );
     expect(await main(['config', '--client', variant, '--questionnaire', questionnaire], testContext(clients))).toBe(EXIT.ok);
@@ -185,6 +186,28 @@ describe('handover of a variant: webhook, Sheet, DNS at Cloudflare', () => {
     // No address of the client in the log of the handover.
     const journal = readFileSync(join(clients, variant, 'journal.jsonl'), 'utf8');
     for (const value of ['crm.atelier-fictif.example', 'script.google.example', 'demandes@atelier-fictif.example']) expect(journal).not.toContain(value);
+  });
+
+  it('online acceptance run: refused before any request when the address or the options do not fit', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    try {
+      const cases: [string, string[], RegExp][] = [
+        [EXAMPLE_ID, [], /--local .* ou --url .* l’un des deux/],
+        [EXAMPLE_ID, ['--local', '--url', 'https://estimation.atelier-fictif.example'], /l’un des deux/],
+        [EXAMPLE_ID, ['--url', 'http://estimation.atelier-fictif.example'], /adresse https:\/\/ attendue/],
+        [EXAMPLE_ID, ['--url', 'https://www.atelier-fictif.example'], /n'est ni l'hôte de l'estimateur/],
+        [EXAMPLE_ID, ['--url', 'https://estimateur-atelier-fictif-pergolas.pages.dev', '--envoi-test'], /Envoi de test : seulement sur estimation\.atelier-fictif\.example/],
+        [variant, ['--url', 'https://estimation.atelier-fictif.example', '--envoi-test'], /confirmation au visiteur est activée.*E3D_RECETTE_EMAIL/],
+      ];
+      for (const [id, options, message] of cases) {
+        const ctx = testContext(clients);
+        expect(await main(['recette', '--client', id, ...options], ctx), options.join(' ')).toBe(EXIT.input);
+        expect(printed(ctx)).toMatch(message);
+      }
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 
   it('refuses a removal date before the handover and an invalid contact', async () => {

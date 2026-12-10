@@ -33,8 +33,7 @@ function last(step: string) {
   return readJournal(paths).filter((entry) => entry.step === step).at(-1);
 }
 
-/** True when nothing listens on the port any more. */
-function portIsFree(port: number): Promise<boolean> {
+function refused(port: number): Promise<boolean> {
   return new Promise((done) => {
     const socket = connect({ port, host: '127.0.0.1' });
     socket.once('connect', () => {
@@ -43,6 +42,15 @@ function portIsFree(port: number): Promise<boolean> {
     });
     socket.once('error', () => done(true));
   });
+}
+
+/** True when nothing listens on the port any more, within five seconds (workerd stops after wrangler). */
+async function portIsFree(port: number): Promise<boolean> {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    if (await refused(port)) return true;
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  return false;
 }
 
 describe('delivery chain of a fictitious client', () => {
