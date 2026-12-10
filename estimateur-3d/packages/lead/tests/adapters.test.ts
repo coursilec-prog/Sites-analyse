@@ -63,6 +63,32 @@ describe('email adapters', () => {
     }
   });
 
+  it('never swallow an error: every adapter turns a failed call into a typed failure', async () => {
+    const broken = [
+      () => Promise.reject(new TypeError('fetch failed')),
+      () => {
+        throw new Error('synchronous failure');
+      },
+      () => json(500, { ok: true }),
+    ];
+    for (const responder of broken) {
+      const net = createFetchMock({ brevo: responder, resend: responder, webhook: responder, sheet: responder });
+      const adapters = [
+        new BrevoAdapter('k', { fetch: net.fetch }),
+        new ResendAdapter('k', { fetch: net.fetch }),
+        new WebhookAdapter(WEBHOOK_URL, 'whsec', { fetch: net.fetch, retryDelaysMs: [1, 1] }),
+        new SheetsAdapter(SHEET_URL, { fetch: net.fetch }),
+        new CfEmailAdapter({ send: () => Promise.reject(new Error('binding failure')) }),
+      ];
+      for (const adapter of adapters) {
+        const result = await adapter.deliver(pkg);
+        expect(result.ok, adapter.name).toBe(false);
+        expect(result.code, adapter.name).not.toBe('ok');
+        expect(result.attempts, adapter.name).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+
   it('give up on a hanging call after the timeout', async () => {
     const net = createFetchMock({ brevo: hang });
     const started = Date.now();

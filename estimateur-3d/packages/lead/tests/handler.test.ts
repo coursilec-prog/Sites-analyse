@@ -353,6 +353,8 @@ describe('primary channel down', () => {
   const failures: [string, Parameters<typeof createFetchMock>[0]][] = [
     ['HTTP 500', { brevo: () => json(500, { message: 'Internal error' }) }],
     ['HTTP 401', { brevo: () => json(401, { message: 'Key not found' }) }],
+    ['HTTP 302 (anything but a 2xx)', { brevo: () => new Response(null, { status: 302, headers: { location: 'https://ailleurs.example/' } }) }],
+    ['HTTP 200 never reached: the adapter throws', { brevo: () => { throw new Error('bug'); } }],
     ['timeout', { brevo: hang }],
     ['network exception', { brevo: () => Promise.reject(new TypeError('fetch failed')) }],
   ];
@@ -604,13 +606,21 @@ describe('HTML injection', () => {
     lead.warnings = ['<style>body{display:none}</style>'];
     lead.source.referrer = 'javascript:alert(4)//"><script>alert(5)</script>';
     lead.consents.recontact.text = 'J’accepte <u>tout</u>';
+    lead.consents.recontact.version = 'v1<em>x</em>';
+    lead.formVersion = 'pergola@<del>1</del>';
+    lead.source.page = 'https://site-pirate.example/"><form action="https://phishing.example">';
+    lead.source.utm = { utm_source: '<object data="x">', utm_campaign: '"><input autofocus onfocus=alert(6)>' };
+    lead.estimate?.notices.push('<marquee>mention</marquee>');
 
     const { response, net } = await post(makeSubmission({ lead }), { env: { CONFIRMATION_TO_PROSPECT: 'true' } });
     expect(response.status).toBe(200);
 
     for (const call of net.to('brevo')) {
       const html = brevoBody(call).htmlContent;
-      for (const tag of ['<script', '<img', '<svg', '<iframe', '<style>body', '<b>Nom', '<i>RAL', '<u>tout', '</td></tr><a']) {
+      for (const tag of [
+        '<script', '<img', '<svg', '<iframe', '<style>body', '<b>Nom', '<i>RAL', '<u>tout', '</td></tr><a',
+        '<em>', '<del>', '<form', '<object', '<input', '<marquee',
+      ]) {
         expect(html).not.toContain(tag);
       }
       // Structural check: only the tags of the template survive, with no event handler and no foreign link.
@@ -620,18 +630,32 @@ describe('HTML injection', () => {
         expect(tag).not.toMatch(/\son[a-z]+\s*=/i);
       }
       const links = [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? '');
-      expect(links.length).toBeGreaterThan(0);
       for (const href of links) {
         expect(href).toMatch(/^(?:tel:\+33639980123|https:\/\/wa\.me\/33639980123\?text=|mailto:camille\.personnefictive@prospect\.example|https:\/\/estimation\.artisan-fictif\.example\/)/);
       }
     }
 
     const html = brevoBody(net.to('brevo')[0]).htmlContent;
+    expect(html).toContain('href="tel:+33639980123"');
+    // The page typed by the visitor is foreign: the confirmation carries no link at all.
+    expect(net.to('brevo')).toHaveLength(2);
+    expect(brevoBody(net.to('brevo')[1]).htmlContent).not.toContain('href=');
     expect(html).toContain('&lt;script&gt;alert(&quot;prenom&quot;)&lt;/script&gt;');
     expect(html).toContain('&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; au revoir');
     expect(html).toContain('&quot;&gt;&lt;script&gt;alert(&quot;recap&quot;)&lt;/script&gt;');
     expect(html).toContain('&#39; onmouseover=&#39;alert(2)');
     expect(html).toContain('&lt;svg onload=alert(3)&gt;');
+    expect(html).toContain('&lt;b&gt;Nom&lt;/b&gt;');
+    expect(html).toContain('Couleur &lt;i&gt;RAL&lt;/i&gt;');
+    expect(html).toContain('&lt;iframe src=&quot;https://phishing.example&quot;&gt;&lt;/iframe&gt;');
+    expect(html).toContain('&lt;style&gt;body{display:none}&lt;/style&gt;');
+    expect(html).toContain('J’accepte &lt;u&gt;tout&lt;/u&gt;');
+    expect(html).toContain('v1&lt;em&gt;x&lt;/em&gt;');
+    expect(html).toContain('pergola@&lt;del&gt;1&lt;/del&gt;');
+    expect(html).toContain('&quot;&gt;&lt;form action=&quot;https://phishing.example&quot;&gt;');
+    expect(html).toContain('utm_source=&lt;object data=&quot;x&quot;&gt;');
+    expect(html).toContain('&lt;marquee&gt;mention&lt;/marquee&gt;');
+    expect(html).toContain('javascript:alert(4)//&quot;&gt;&lt;script&gt;alert(5)&lt;/script&gt;');
     expect(html).toContain('Pergolas Fictives &amp; Fils');
     // The plain-text part keeps the raw text: nothing interprets it.
     expect(brevoBody(net.to('brevo')[0]).textContent).toContain('<script>alert("prenom")</script>');

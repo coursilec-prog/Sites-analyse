@@ -218,6 +218,12 @@ Déploiement : « Application web », exécutée en tant que le propriétaire, a
 
 Un 2xx du canal signifie « accepté pour envoi », pas « arrivé en boîte de réception ».
 
+Domaine d'envoi (faits vérifiés par ailleurs pendant le projet, non rejoués dans ce dépôt) :
+
+- Brevo sans domaine authentifié : l'envoi part quand même, mais Brevo réécrit l'expéditeur en `nom@<id>.t-sender-sib.com`. Authentifier le domaine du client (DKIM, DMARC) pour garder `LEAD_FROM` tel quel.
+- Resend sans domaine vérifié : l'envoi n'est possible que vers l'adresse du compte Resend. Vérifier le domaine avant de mettre d'autres destinataires dans `LEAD_RECIPIENTS`.
+- Envoi natif Cloudflare : il exige que le DNS du domaine soit chez Cloudflare. `CfEmailAdapter` reste donc hors standard.
+
 ### Canal cf-email
 
 `CfEmailAdapter` appelle `env.SEND_EMAIL.send({ from, to, subject, text, html, replyTo, attachments })`, l'API structurée décrite sur la page « Email Sending Workers API » de la documentation Cloudflare (lue le 10/12/2026). Rien de cela n'a été exécuté sur un compte réel. À vérifier avant tout usage chez un client :
