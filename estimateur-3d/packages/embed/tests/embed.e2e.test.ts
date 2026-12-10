@@ -10,9 +10,11 @@ import { type Browser, chromium, type Frame, type Page } from 'playwright';
 import { build } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-const HOST_PORT = 5321;
-const CHILD_PORT = 5322;
-const ROGUE_PORT = 5323;
+/** Shifted by `E3D_PORT_OFFSET`, so that several checkouts can run their tests at the same time. */
+const PORT_OFFSET = Number(process.env.E3D_PORT_OFFSET ?? 0);
+const HOST_PORT = 5321 + PORT_OFFSET;
+const CHILD_PORT = 5322 + PORT_OFFSET;
+const ROGUE_PORT = 5323 + PORT_OFFSET;
 const HOST = `http://127.0.0.1:${HOST_PORT}`;
 const CHILD = `http://127.0.0.1:${CHILD_PORT}`;
 const ROGUE = `http://127.0.0.1:${ROGUE_PORT}`;

@@ -8,9 +8,9 @@ import type { Browser } from 'playwright';
 import { createServer } from 'vite';
 import type { ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { appRoot, fillContact, launch, open, reachResult } from './helpers';
+import { PORT_OFFSET, appRoot, fillContact, launch, open, reachResult } from './helpers';
 
-const DEV = 'http://127.0.0.1:5331';
+const DEV = `http://127.0.0.1:${5331 + PORT_OFFSET}`;
 const example = readFileSync(join(appRoot, '../../packages/lead/examples/submission.example.json'), 'utf8');
 
 let server: ViteDevServer;
@@ -38,7 +38,7 @@ function post(body: string, page = '/'): Promise<Response> {
 }
 
 describe('dev server', () => {
-  it('serves the default demonstration on port 5331', async () => {
+  it('serves the default demonstration on the dev port', async () => {
     const html = await (await fetch(`${DEV}/`)).text();
     expect(html).toContain('<title>Pergola');
     expect(html).toContain('Entreprise Démo');

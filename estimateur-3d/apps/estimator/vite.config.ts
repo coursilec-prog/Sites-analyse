@@ -139,14 +139,17 @@ function e3dClient(): Plugin {
   };
 }
 
+/** Shifts the dev and preview ports, so that several checkouts can run side by side. */
+const PORT_OFFSET = Number(process.env.E3D_PORT_OFFSET ?? 0);
+
 export default defineConfig({
   root: appRoot,
   plugins: [e3dClient()],
   // One Pages project per client: the estimator is served from the root of its own host.
   base: '/',
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
-  server: { port: 5331, strictPort: true, host: '127.0.0.1' },
-  preview: { port: 5332, strictPort: true, host: '127.0.0.1' },
+  server: { port: 5331 + PORT_OFFSET, strictPort: true, host: '127.0.0.1' },
+  preview: { port: 5332 + PORT_OFFSET, strictPort: true, host: '127.0.0.1' },
   build: {
     target: 'es2020',
     outDir: 'dist',

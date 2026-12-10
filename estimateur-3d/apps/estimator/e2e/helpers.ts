@@ -21,12 +21,18 @@ export interface Demo {
   port: number;
 }
 
-/** Ports 5332 to 5335: one static server per demonstration. */
+/**
+ * Every port of the suite is shifted by `E3D_PORT_OFFSET` (0 by default), so that several checkouts
+ * can run their tests at the same time on one machine.
+ */
+export const PORT_OFFSET = Number(process.env.E3D_PORT_OFFSET ?? 0);
+
+/** Ports 5332 to 5335 (plus the offset): one static server per demonstration. */
 export const DEMOS: readonly Demo[] = [
-  { id: 'demo-pergola', trade: 'pergola', port: 5332 },
-  { id: 'demo-carport', trade: 'carport', port: 5333 },
-  { id: 'demo-veranda', trade: 'veranda', port: 5334 },
-  { id: 'demo-cloture', trade: 'cloture', port: 5335 },
+  { id: 'demo-pergola', trade: 'pergola', port: 5332 + PORT_OFFSET },
+  { id: 'demo-carport', trade: 'carport', port: 5333 + PORT_OFFSET },
+  { id: 'demo-veranda', trade: 'veranda', port: 5334 + PORT_OFFSET },
+  { id: 'demo-cloture', trade: 'cloture', port: 5335 + PORT_OFFSET },
 ];
 
 /**
@@ -35,9 +41,9 @@ export const DEMOS: readonly Demo[] = [
  * (ports 5336 to 5338).
  */
 export const VARIANTS: readonly Demo[] = [
-  { id: 'demo-sans-prix', trade: 'pergola', port: 5336 },
-  { id: 'demo-prix-apres-contact', trade: 'pergola', port: 5337 },
-  { id: 'demo-tous-champs', trade: 'pergola', port: 5338 },
+  { id: 'demo-sans-prix', trade: 'pergola', port: 5336 + PORT_OFFSET },
+  { id: 'demo-prix-apres-contact', trade: 'pergola', port: 5337 + PORT_OFFSET },
+  { id: 'demo-tous-champs', trade: 'pergola', port: 5338 + PORT_OFFSET },
 ];
 
 /** Fictitious phone number (range reserved for fiction) and booking page of the second variant. */
