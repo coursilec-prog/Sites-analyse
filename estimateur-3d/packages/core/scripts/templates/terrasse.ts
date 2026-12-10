@@ -62,7 +62,6 @@ export const terrasseTemplate: TradeTemplate = {
       id: 'projet',
       type: 'cards-multi',
       label: 'Que souhaitez-vous aménager ?',
-      help: 'Plusieurs choix possibles.',
       required: true,
       options: [option('terrasse', 'Une terrasse'), option('gazon', 'Du gazon'), option('allee', 'Une allée'), option('cloture', 'Une clôture ou un portail')],
       default: ['terrasse'],
