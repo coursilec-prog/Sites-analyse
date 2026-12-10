@@ -3,9 +3,23 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "configs:generate": "tsx scripts/generate-configs.ts",
+    "schema:export": "tsx scripts/export-schema.ts"
+  },
+  "dependencies": {
+    "@valibot/to-json-schema": "^1.8.1",
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsx": "^4.23.15"
   }
 }

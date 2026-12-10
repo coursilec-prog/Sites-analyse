@@ -1,0 +1,976 @@
+{
+  "id": "cloture",
+  "version": "2.0.0",
+  "family": "exterieur",
+  "label": "Clôture et portail",
+  "steps": [
+    {
+      "id": "projet",
+      "title": "Votre projet",
+      "cta": "Décrire mon projet",
+      "fields": [
+        "projet"
+      ]
+    },
+    {
+      "id": "portail",
+      "title": "Votre portail",
+      "cta": "Enregistrer le portail",
+      "fields": [
+        "stylePortail",
+        "ouverture",
+        "largeurPortail",
+        "materiau",
+        "gamme"
+      ]
+    },
+    {
+      "id": "cloture",
+      "title": "Votre clôture",
+      "cta": "Enregistrer la clôture",
+      "fields": [
+        "typeCloture",
+        "hauteur",
+        "longueur",
+        "terrain"
+      ]
+    },
+    {
+      "id": "equipements",
+      "title": "Équipements et couleur",
+      "cta": "Préciser ma situation",
+      "fields": [
+        "motorisation",
+        "distanceElec",
+        "accessoires",
+        "portillon",
+        "piliers",
+        "ral"
+      ]
+    },
+    {
+      "id": "situation",
+      "title": "Votre situation",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "logementPlus2Ans",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "projet": {
+      "id": "projet",
+      "type": "cards",
+      "label": "Que souhaitez-vous installer\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "portail",
+          "label": "Un portail"
+        },
+        {
+          "id": "cloture",
+          "label": "Une clôture"
+        },
+        {
+          "id": "les-deux",
+          "label": "Les deux"
+        }
+      ],
+      "default": "les-deux",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "stylePortail": {
+      "id": "stylePortail",
+      "type": "cards",
+      "label": "Quel style de portail\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "plein",
+          "label": "Plein"
+        },
+        {
+          "id": "ajoure",
+          "label": "Ajouré"
+        },
+        {
+          "id": "semi-ajoure",
+          "label": "Semi-ajouré"
+        },
+        {
+          "id": "contemporain",
+          "label": "Contemporain"
+        }
+      ],
+      "default": "plein",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "portail",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "ouverture": {
+      "id": "ouverture",
+      "type": "cards",
+      "label": "Quelle ouverture\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "battant",
+          "label": "Battant"
+        },
+        {
+          "id": "coulissant",
+          "label": "Coulissant"
+        },
+        {
+          "id": "autoportant",
+          "label": "Autoportant"
+        }
+      ],
+      "default": "battant",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "portail",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "largeurPortail": {
+      "id": "largeurPortail",
+      "type": "slider",
+      "label": "Largeur du portail",
+      "required": true,
+      "min": 2.5,
+      "max": 6,
+      "step": 0.1,
+      "unit": "m",
+      "default": 3.5,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "portail",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "materiau": {
+      "id": "materiau",
+      "type": "cards",
+      "label": "Quel matériau pour le portail\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "alu",
+          "label": "Aluminium"
+        },
+        {
+          "id": "acier",
+          "label": "Acier"
+        },
+        {
+          "id": "pvc",
+          "label": "PVC"
+        },
+        {
+          "id": "bois",
+          "label": "Bois"
+        }
+      ],
+      "default": "alu",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "portail",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gamme": {
+      "id": "gamme",
+      "type": "cards",
+      "label": "Quelle gamme de portail\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "essentiel",
+          "label": "Essentiel"
+        },
+        {
+          "id": "confort",
+          "label": "Confort"
+        },
+        {
+          "id": "premium",
+          "label": "Haut de gamme"
+        }
+      ],
+      "default": "confort",
+      "affects": [
+        "price"
+      ],
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "portail",
+          "les-deux"
+        ]
+      }
+    },
+    "typeCloture": {
+      "id": "typeCloture",
+      "type": "cards",
+      "label": "Quel type de clôture\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "grillage-rigide",
+          "label": "Grillage rigide"
+        },
+        {
+          "id": "alu-lames",
+          "label": "Aluminium à lames"
+        },
+        {
+          "id": "bois",
+          "label": "Bois"
+        },
+        {
+          "id": "composite",
+          "label": "Composite"
+        },
+        {
+          "id": "muret-grille",
+          "label": "Muret et grille"
+        }
+      ],
+      "default": "grillage-rigide",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "cloture",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "hauteur": {
+      "id": "hauteur",
+      "type": "slider",
+      "label": "Hauteur de la clôture",
+      "required": true,
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "unit": "m",
+      "default": 1.5,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "cloture",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "longueur": {
+      "id": "longueur",
+      "type": "slider",
+      "label": "Longueur de la clôture",
+      "required": true,
+      "min": 5,
+      "max": 200,
+      "step": 1,
+      "unit": "m",
+      "default": 30,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "cloture",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "terrain": {
+      "id": "terrain",
+      "type": "cards",
+      "label": "Comment est le terrain\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "plat",
+          "label": "Plat"
+        },
+        {
+          "id": "pente",
+          "label": "En pente"
+        },
+        {
+          "id": "muret-existant",
+          "label": "Pose sur un muret existant"
+        }
+      ],
+      "default": "plat",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "cloture",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "motorisation": {
+      "id": "motorisation",
+      "type": "toggle",
+      "label": "Souhaitez-vous motoriser le portail\u00a0?",
+      "required": true,
+      "default": false,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "portail",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "vat"
+      ]
+    },
+    "distanceElec": {
+      "id": "distanceElec",
+      "type": "slider",
+      "label": "Distance jusqu'à l'alimentation électrique",
+      "required": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "m",
+      "default": 0,
+      "visibleIf": {
+        "field": "motorisation",
+        "op": "eq",
+        "value": true
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "accessoires": {
+      "id": "accessoires",
+      "type": "cards-multi",
+      "label": "Quels accessoires\u00a0?",
+      "required": false,
+      "options": [
+        {
+          "id": "visiophone",
+          "label": "Visiophone"
+        },
+        {
+          "id": "digicode",
+          "label": "Digicode"
+        },
+        {
+          "id": "feu-clignotant",
+          "label": "Feu clignotant"
+        }
+      ],
+      "default": [],
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "portail",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "portillon": {
+      "id": "portillon",
+      "type": "toggle",
+      "label": "Ajouter un portillon\u00a0?",
+      "required": true,
+      "default": false,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "piliers": {
+      "id": "piliers",
+      "type": "cards",
+      "label": "Les piliers du portail",
+      "required": true,
+      "options": [
+        {
+          "id": "existants",
+          "label": "Piliers existants"
+        },
+        {
+          "id": "a-creer",
+          "label": "Piliers à créer"
+        }
+      ],
+      "default": "existants",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "portail",
+          "les-deux"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "ral": {
+      "id": "ral",
+      "type": "color",
+      "label": "Quelle couleur\u00a0?",
+      "help": "Rendu indicatif des couleurs.",
+      "required": true,
+      "options": [
+        {
+          "id": "ral-7016",
+          "label": "Gris anthracite (RAL 7016)"
+        },
+        {
+          "id": "ral-9016",
+          "label": "Blanc (RAL 9016)"
+        },
+        {
+          "id": "ral-9005",
+          "label": "Noir (RAL 9005)"
+        },
+        {
+          "id": "ral-1015",
+          "label": "Ivoire clair (RAL 1015)"
+        },
+        {
+          "id": "imitation-bois",
+          "label": "Imitation bois"
+        },
+        {
+          "id": "autre-ral",
+          "label": "Autre RAL"
+        }
+      ],
+      "default": "ral-7016",
+      "affects": [
+        "scene"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA.",
+      "required": true,
+      "affects": [
+        "vat"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "cloture",
+  "vatRules": [
+    {
+      "id": "cloture-portail",
+      "label": "clôture et pose de portail\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-ANNX-000208",
+        "url": "https://bofip.impots.gouv.fr/bofip/1735-PGP.html/identifiant=BOI-ANNX-000208-20240731",
+        "date": "2024-07-31"
+      }
+    },
+    {
+      "id": "portail-motorisation",
+      "label": "motorisation posée avec le portail\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-ANNX-000208, règle (J) à valider pour la motorisation",
+        "url": "https://bofip.impots.gouv.fr/bofip/1735-PGP.html/identifiant=BOI-ANNX-000208-20240731",
+        "date": "2024-07-31"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "offers",
+    "urbanism",
+    "booking"
+  ],
+  "scene": {
+    "family": "fence",
+    "preset": "cloture"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "urbanisme"
+  ],
+  "defaultGrid": {
+    "portail.battant.essentiel": {
+      "value": [
+        1636.36,
+        2090.91
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: portail alu de 3,5\u00a0m, battant manuel, essentiel 1 800–2 300\u00a0€ TTC posé",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.battant.confort": {
+      "value": [
+        3181.82,
+        4000
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: portail alu de 3,5\u00a0m, battant manuel, confort 3 500–4 400\u00a0€ TTC posé",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.battant.premium": {
+      "value": [
+        6181.82,
+        7909.09
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: portail alu de 3,5\u00a0m, battant manuel, haut de gamme 6 800–8 700\u00a0€ TTC posé",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.coulissant": {
+      "value": [
+        20,
+        45
+      ],
+      "unit": "%",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: coulissant +20 à 45\u00a0%",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.autoportant": {
+      "value": [
+        20,
+        45
+      ],
+      "unit": "%",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: coulissant +20 à 45\u00a0%, appliqué aussi au portail autoportant faute de repère (J)",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.style.plein": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le style plein (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.style.ajoure": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le style ajouré (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.style.semi-ajoure": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le style semi-ajouré (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.style.contemporain": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le style contemporain (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.materiau.acier": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour un portail en acier (coefficient neutre par rapport à l'alu)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.materiau.pvc": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour un portail en PVC (coefficient neutre par rapport à l'alu)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portail.majoration.materiau.bois": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour un portail en bois (coefficient neutre par rapport à l'alu)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "motorisation.essentiel": {
+      "value": [
+        636.36,
+        818.18
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: battant motorisé 2 500–3 200\u00a0€ moins battant manuel 1 800–2 300\u00a0€ TTC, en essentiel",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "motorisation.confort": {
+      "value": [
+        1181.82,
+        1545.45
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: battant motorisé 4 800–6 100\u00a0€ moins battant manuel 3 500–4 400\u00a0€ TTC, en confort",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "motorisation.premium": {
+      "value": [
+        2090.91,
+        2636.36
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: battant motorisé 9 100–11 600\u00a0€ moins battant manuel 6 800–8 700\u00a0€ TTC, en haut de gamme",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "accessoire.visiophone": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le visiophone\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "accessoire.digicode": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le digicode\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "accessoire.feu-clignotant": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le feu clignotant\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "portillon": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le portillon\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "piliers.creation": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la création de piliers\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "electricite.ml": {
+      "value": 0,
+      "unit": "€/ml",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour l'alimentation électrique au mètre\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "cloture.grillage-rigide": {
+      "value": [
+        27.27,
+        90.91
+      ],
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: grillage rigide 30–100\u00a0€ TTC le mètre posé",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "cloture.bois": {
+      "value": [
+        54.55,
+        181.82
+      ],
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: bois 60–200\u00a0€ TTC le mètre posé",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "cloture.alu-lames": {
+      "value": [
+        136.36,
+        454.55
+      ],
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: alu 150–500\u00a0€ TTC le mètre posé",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "cloture.muret-grille": {
+      "value": [
+        163.64,
+        545.45
+      ],
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: muret + grille 180–600\u00a0€ TTC le mètre posé",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "cloture.composite": {
+      "value": 0,
+      "unit": "€/ml",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la clôture en composite\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "cloture.majoration.terrain.pente": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour un terrain en pente (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "cloture.majoration.terrain.muret-existant": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour une pose sur muret existant (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "fondation.poteau": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: prix au mètre «\u00a0posé\u00a0»\u00a0: fondations comprises, 0 par défaut\u00a0; à renseigner si elles sont facturées à part",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "pose.part": {
+      "value": [
+        30,
+        45
+      ],
+      "unit": "%",
+      "source": {
+        "label": "info.fr, portail et clôture (TTC à 10\u00a0%)\u00a0: la pose représente 30 à 45\u00a0% du total",
+        "url": "https://info.fr/portail-cloture/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "pose.taux-horaire": {
+      "value": 45,
+      "unit": "€/h",
+      "source": {
+        "label": "info.fr, repère de méthode (taux horaire moyen national)\u00a0: ≈ 45\u00a0€/h en moyenne nationale, référence de la part de pose en mode taux horaire (J)",
+        "url": "https://info.fr/pergola/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "minimum-facturation": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun minimum de facturation par défaut, à fixer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}
