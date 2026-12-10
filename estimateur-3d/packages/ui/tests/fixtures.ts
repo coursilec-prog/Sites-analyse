@@ -2,12 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validateClientConfig, validateTemplate } from '@e3d/core';
-import type { ClientConfig, TradeTemplate } from '@e3d/core';
+import type { ClientConfig, EstimatorInput, TradeTemplate } from '@e3d/core';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 
 export const DEMO_IDS = ['demo-pergola', 'demo-carport', 'demo-veranda', 'demo-cloture',
-  'demo-terrasse'] as const;
+  'demo-terrasse',
+  'demo-piscine'] as const;
 
 export interface DemoFixture {
   id: string;
@@ -32,3 +33,14 @@ export const demos: DemoFixture[] = DEMO_IDS.map(loadDemo);
 
 /** Answers that complete every step before the contact form, on top of the defaults. */
 export const COMPLETE_ANSWERS = { cp: '69003', logementPlus2Ans: true, delai: 'moins-3-mois' } as const;
+/** Timing answers of the trades that ask their own question instead of `delai`. */
+const OTHER_TIMING_ANSWERS = { calendrier: 'an-prochain' } as const;
+
+/** The complete answers that apply to a template: a field it does not have is left out. */
+export function completeAnswers(template: TradeTemplate): EstimatorInput {
+  const answers: EstimatorInput = {};
+  for (const [id, value] of Object.entries({ ...COMPLETE_ANSWERS, ...OTHER_TIMING_ANSWERS })) {
+    if (template.fields[id]) answers[id] = value;
+  }
+  return answers;
+}
