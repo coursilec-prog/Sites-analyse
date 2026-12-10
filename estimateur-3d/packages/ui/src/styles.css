@@ -2266,3 +2266,160 @@ button.steps__dot:focus-visible {
     text-decoration: none;
   }
 }
+
+/* ---------- Energy trades: power, aids, net cost, savings ---------- */
+
+.energy__figure {
+  font-family: var(--e3d-font-display);
+  font-size: 1.375rem;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy__figure + .block__text {
+  margin-top: 4px;
+  color: var(--e3d-ink-2);
+}
+
+.energy__sources {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aids {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aid {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--e3d-line);
+}
+
+.aid__main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.9375rem;
+}
+
+.aid__label {
+  font-weight: 650;
+}
+
+.aid__amount {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.aid--not-computed .aid__amount,
+.aid--not-eligible .aid__amount,
+.aid--excluded .aid__amount {
+  color: var(--e3d-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.aid__text {
+  margin-top: 4px;
+  color: var(--e3d-ink-2);
+  font-size: 0.875rem;
+}
+
+.aids__total {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-cost {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--e3d-primary-soft);
+  color: var(--e3d-primary-soft-ink, var(--e3d-ink));
+}
+
+.net-cost__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.net-cost__value {
+  font-family: var(--e3d-font-display);
+  font-size: 1.25rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-cost + .block__text {
+  margin-top: 8px;
+  color: var(--e3d-ink-2);
+  font-size: 0.875rem;
+}
+
+.split {
+  margin: 10px 0 0;
+}
+
+.split__bar {
+  display: flex;
+  overflow: hidden;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--e3d-surface);
+}
+
+.split__aids {
+  background: var(--e3d-accent);
+}
+
+.split__net {
+  background: var(--e3d-primary);
+}
+
+.split__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+}
+
+.split__key::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  content: '';
+}
+
+.split__key--aids::before {
+  background: var(--e3d-accent);
+}
+
+.split__key--net::before {
+  background: var(--e3d-primary);
+}
+
+.block--energy .notice {
+  margin-top: 10px;
+}
+
+.notice--info {
+  background: var(--e3d-page);
+  color: var(--e3d-ink);
+  font-weight: 500;
+}

@@ -28,10 +28,18 @@ export const SHAREABLE_FIELD_TYPES: readonly FieldType[] = [
 
 type ClientOptions = Pick<ClientConfig, 'options'>;
 
+/**
+ * (J) Un champ qui ne sert qu'aux aides (revenus, composition du foyer, facture) décrit la situation
+ * du ménage, pas le projet : il n'entre pas dans le lien de partage.
+ */
+export function isHouseholdOnlyField(field: { affects: readonly string[] }): boolean {
+  return field.affects.includes('aids') && !field.affects.some((effect) => effect === 'price' || effect === 'scene' || effect === 'vat');
+}
+
 /** Liste blanche des champs partageables d'un template. */
 export function shareableFieldIds(template: TradeTemplate): string[] {
   return Object.values(template.fields)
-    .filter((field) => SHAREABLE_FIELD_TYPES.includes(field.type))
+    .filter((field) => SHAREABLE_FIELD_TYPES.includes(field.type) && !isHouseholdOnlyField(field))
     .map((field) => field.id);
 }
 

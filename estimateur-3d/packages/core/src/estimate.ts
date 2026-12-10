@@ -3,6 +3,7 @@
  * Le bloc `internal` est destiné à l'entreprise : il ne doit JAMAIS être affiché au particulier
  * (utiliser `toPublicEstimate` avant tout rendu côté visiteur).
  */
+import type { EnergyOutcome } from './energy';
 import type { ISODate, LegalFlag, Source, TradeId, VatRate } from './schema';
 
 export type LineCategory = 'supply' | 'labor' | 'option' | 'civil' | 'admin';
@@ -150,6 +151,8 @@ export interface Estimate {
   region: EstimateRegion;
   /** Drapeaux légaux actifs pour cette estimation (template + cas particuliers du métier). */
   legalFlags: LegalFlag[];
+  /** Puissance, aides, reste à charge et économies : métiers de la famille Énergie seulement. */
+  energy?: EnergyOutcome;
   internal: EstimateInternal;
 }
 

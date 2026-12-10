@@ -1,11 +1,16 @@
 import type { TradeTemplate } from '../../src/schema';
 import { carportTemplate } from './carport';
 import { clotureTemplate } from './cloture';
+import { energyDemoClient } from './energie';
+import { pacTemplate } from './pac';
 import { pergolaTemplate } from './pergola';
 import { demoClient, toConfigJson, withFrenchTypography } from './shared';
 import { verandaTemplate } from './veranda';
 
 export const exteriorTemplates: TradeTemplate[] = [pergolaTemplate, carportTemplate, verandaTemplate, clotureTemplate];
+
+/** Famille Énergie : leurs démonstrations affichent le bandeau France Rénov'. */
+export const energyTemplates: TradeTemplate[] = [pacTemplate];
 
 /** Chemin relatif à `configs/` -> contenu JSON. */
 export function generatedConfigs(): Record<string, string> {
@@ -13,6 +18,10 @@ export function generatedConfigs(): Record<string, string> {
   for (const template of exteriorTemplates) {
     files[`templates/${template.id}.json`] = toConfigJson(withFrenchTypography(template));
     files[`clients/demo-${template.id}/config.json`] = toConfigJson(withFrenchTypography(demoClient(template.id)));
+  }
+  for (const template of energyTemplates) {
+    files[`templates/${template.id}.json`] = toConfigJson(withFrenchTypography(template));
+    files[`clients/demo-${template.id}/config.json`] = toConfigJson(withFrenchTypography(energyDemoClient(template.id)));
   }
   return files;
 }

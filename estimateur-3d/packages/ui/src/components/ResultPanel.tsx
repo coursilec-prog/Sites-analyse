@@ -11,6 +11,7 @@ import type { OfferView } from '../state';
 import { ui } from '../strings';
 import { cx, ExternalLink, MentionText, safeHref } from './common';
 import { Icon } from './icons';
+import { AidsBlock, SavingsBlock, SizingBlock } from './EnergyBlocks';
 
 export interface ResultPanelProps {
   client: ClientConfig;
@@ -285,6 +286,12 @@ function Section(props: ResultPanelProps & { section: ResultSection; estimate: P
           <p class="block__text">{section.text}</p>
         </Block>
       );
+    case 'sizing':
+      return <SizingBlock energy={section.energy} />;
+    case 'aids':
+      return <AidsBlock energy={section.energy} mentions={props.flagged('aides-datees')} />;
+    case 'savings':
+      return <SavingsBlock energy={section.energy} />;
     case 'booking': {
       const href = safeHref(section.url);
       if (!href) return null;
@@ -334,6 +341,7 @@ export function ResultPanel(props: ResultPanelProps): JSX.Element {
   };
   if (kinds.has('urbanism')) flagged('urbanisme');
   if (hasTax) flagged('taxe-amenagement');
+  if (kinds.has('aids')) flagged('aides-datees');
   const remaining = mentions.result.filter((mention) => !placed.has(mention.id));
   const hidePrice = client.flags.hidePrice;
 

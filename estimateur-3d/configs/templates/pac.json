@@ -1,0 +1,607 @@
+{
+  "id": "pac",
+  "version": "2.0.0",
+  "family": "energie",
+  "label": "Pompe à chaleur air/eau",
+  "steps": [
+    {
+      "id": "chauffage",
+      "title": "Votre chauffage actuel",
+      "cta": "Décrire le logement",
+      "fields": [
+        "chauffageActuel",
+        "logement",
+        "surface"
+      ]
+    },
+    {
+      "id": "logement",
+      "title": "Votre logement",
+      "cta": "Préciser votre situation",
+      "fields": [
+        "isolation",
+        "emetteurs",
+        "ecs",
+        "typePac"
+      ]
+    },
+    {
+      "id": "situation",
+      "title": "Adresse et situation",
+      "cta": "Estimer les aides",
+      "fields": [
+        "cp",
+        "altitude",
+        "residencePrincipale",
+        "logementPlus2Ans"
+      ]
+    },
+    {
+      "id": "aides",
+      "title": "Revenus et facture",
+      "cta": "Voir mon prix",
+      "fields": [
+        "foyer",
+        "rfr",
+        "factureChauffage",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "chauffageActuel": {
+      "id": "chauffageActuel",
+      "type": "cards",
+      "label": "Comment chauffez-vous votre logement aujourd’hui\u00a0?",
+      "help": "Les aides au remplacement d’une chaudière en dépendent.",
+      "required": true,
+      "options": [
+        {
+          "id": "fioul",
+          "label": "Fioul"
+        },
+        {
+          "id": "gaz",
+          "label": "Gaz"
+        },
+        {
+          "id": "electrique",
+          "label": "Électricité"
+        },
+        {
+          "id": "bois",
+          "label": "Bois"
+        },
+        {
+          "id": "charbon",
+          "label": "Charbon"
+        }
+      ],
+      "default": "gaz",
+      "affects": [
+        "price",
+        "scene",
+        "aids",
+        "score"
+      ]
+    },
+    "logement": {
+      "id": "logement",
+      "type": "cards",
+      "label": "Quel type de logement\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "maison",
+          "label": "Maison"
+        },
+        {
+          "id": "appartement",
+          "label": "Appartement"
+        }
+      ],
+      "default": "maison",
+      "affects": [
+        "scene",
+        "aids"
+      ]
+    },
+    "surface": {
+      "id": "surface",
+      "type": "slider",
+      "label": "Surface chauffée",
+      "required": true,
+      "min": 40,
+      "max": 300,
+      "step": 5,
+      "unit": "m²",
+      "default": 100,
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "isolation": {
+      "id": "isolation",
+      "type": "cards",
+      "label": "Comment est isolé votre logement\u00a0?",
+      "help": "Bonne\u00a0: rénové ou construit après 2005. Moyenne\u00a0: années 1990 à 2000. Faible\u00a0: avant 1990, peu de travaux depuis.",
+      "required": true,
+      "options": [
+        {
+          "id": "bonne",
+          "label": "Bonne"
+        },
+        {
+          "id": "moyenne",
+          "label": "Moyenne"
+        },
+        {
+          "id": "faible",
+          "label": "Faible"
+        }
+      ],
+      "default": "moyenne",
+      "affects": [
+        "price"
+      ]
+    },
+    "emetteurs": {
+      "id": "emetteurs",
+      "type": "cards",
+      "label": "Quels émetteurs de chaleur\u00a0?",
+      "help": "Ils déterminent la température de l’eau dont la pompe à chaleur a besoin.",
+      "required": true,
+      "options": [
+        {
+          "id": "radiateurs-fonte-acier",
+          "label": "Radiateurs en fonte ou en acier"
+        },
+        {
+          "id": "radiateurs-alu",
+          "label": "Radiateurs en aluminium"
+        },
+        {
+          "id": "plancher-chauffant",
+          "label": "Plancher chauffant"
+        }
+      ],
+      "default": "radiateurs-fonte-acier",
+      "affects": [
+        "scene"
+      ]
+    },
+    "ecs": {
+      "id": "ecs",
+      "type": "toggle",
+      "label": "La pompe à chaleur doit-elle aussi produire l’eau chaude\u00a0?",
+      "required": true,
+      "default": true,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "typePac": {
+      "id": "typePac",
+      "type": "cards",
+      "label": "Quel type de pompe à chaleur\u00a0?",
+      "help": "Monobloc\u00a0: une seule unité, à l’extérieur. Bi-bloc\u00a0: une unité extérieure et un module intérieur. Dans le doute, l’entreprise vous conseille.",
+      "required": false,
+      "options": [
+        {
+          "id": "a-definir",
+          "label": "À définir avec l’entreprise"
+        },
+        {
+          "id": "monobloc",
+          "label": "Monobloc"
+        },
+        {
+          "id": "bi-bloc",
+          "label": "Bi-bloc"
+        }
+      ],
+      "default": "a-definir",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à trouver votre zone climatique, à vérifier la zone d’intervention et à estimer les aides.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "altitude": {
+      "id": "altitude",
+      "type": "cards",
+      "label": "À quelle altitude se trouve le logement\u00a0?",
+      "help": "Plus l’altitude est élevée, plus l’hiver est froid.",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-400",
+          "label": "Moins de 400\u00a0m"
+        },
+        {
+          "id": "400-800",
+          "label": "De 400 à 800\u00a0m"
+        },
+        {
+          "id": "plus-800",
+          "label": "Plus de 800\u00a0m"
+        }
+      ],
+      "default": "moins-400",
+      "affects": [
+        "price"
+      ]
+    },
+    "residencePrincipale": {
+      "id": "residencePrincipale",
+      "type": "toggle",
+      "label": "S'agit-il de votre résidence principale\u00a0?",
+      "help": "Les aides à la rénovation énergétique visent la résidence principale.",
+      "required": true,
+      "affects": [
+        "aids"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA et l’accès aux aides.",
+      "required": true,
+      "affects": [
+        "vat",
+        "aids"
+      ]
+    },
+    "foyer": {
+      "id": "foyer",
+      "type": "stepper",
+      "label": "Combien de personnes composent votre foyer\u00a0?",
+      "help": "Personnes inscrites sur l'avis d'impôt. Sert seulement à estimer votre catégorie de revenus.",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 2,
+      "affects": [
+        "aids"
+      ]
+    },
+    "rfr": {
+      "id": "rfr",
+      "type": "cards",
+      "label": "Quel est le revenu fiscal de référence de votre foyer\u00a0?",
+      "help": "Il figure sur votre avis d'impôt. Une tranche suffit\u00a0: elle sert seulement à estimer les aides, et n'est pas mise dans le lien de partage.",
+      "required": false,
+      "options": [
+        {
+          "id": "rfr-moins-15000",
+          "label": "Moins de 15 000\u00a0€"
+        },
+        {
+          "id": "rfr-15000-20000",
+          "label": "De 15 000 à 20 000\u00a0€"
+        },
+        {
+          "id": "rfr-20000-25000",
+          "label": "De 20 000 à 25 000\u00a0€"
+        },
+        {
+          "id": "rfr-25000-30000",
+          "label": "De 25 000 à 30 000\u00a0€"
+        },
+        {
+          "id": "rfr-30000-40000",
+          "label": "De 30 000 à 40 000\u00a0€"
+        },
+        {
+          "id": "rfr-40000-50000",
+          "label": "De 40 000 à 50 000\u00a0€"
+        },
+        {
+          "id": "rfr-50000-65000",
+          "label": "De 50 000 à 65 000\u00a0€"
+        },
+        {
+          "id": "rfr-65000-85000",
+          "label": "De 65 000 à 85 000\u00a0€"
+        },
+        {
+          "id": "rfr-plus-85000",
+          "label": "Plus de 85 000\u00a0€"
+        },
+        {
+          "id": "non-communique",
+          "label": "Je préfère ne pas répondre"
+        }
+      ],
+      "affects": [
+        "aids"
+      ]
+    },
+    "factureChauffage": {
+      "id": "factureChauffage",
+      "type": "slider",
+      "label": "Votre facture de chauffage annuelle",
+      "help": "Un ordre de grandeur suffit\u00a0: il sert à estimer les économies.",
+      "required": true,
+      "min": 300,
+      "max": 6000,
+      "step": 50,
+      "unit": "€/an",
+      "default": 1800,
+      "affects": [
+        "aids"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "pac",
+  "vatRules": [
+    {
+      "id": "pac-renovation-energetique",
+      "label": "pompe à chaleur air/eau fournie et posée\u00a0: 5,5\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.055,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-95 du 09/09/2026 (taux de 5,5\u00a0% des travaux d’amélioration de la qualité énergétique)",
+        "url": "https://bofip.impots.gouv.fr/bofip/9417-PGP.html/identifiant=BOI-TVA-LIQ-30-20-95-20260909",
+        "date": "2026-09-09"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "sizing",
+    "aids",
+    "savings",
+    "notices",
+    "booking"
+  ],
+  "scene": {
+    "family": "energy",
+    "preset": "house-energy"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "france-renov",
+    "demarchage-interdit",
+    "aides-datees",
+    "rge",
+    "opt-in-telephone"
+  ],
+  "defaultGrid": {
+    "materiel.monobloc": {
+      "value": [
+        4166.67,
+        5833.33
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Selectra, prix d’une pompe à chaleur (page mise à jour le 09/12/2026, repères de juin 2025)\u00a0: PAC air/eau monobloc, matériel seul 5 000–7 000\u00a0€ TTC (prix de vente en ligne, TVA 20\u00a0%)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix",
+        "date": "2026-12-09"
+      },
+      "calibrated": false
+    },
+    "materiel.bi-bloc": {
+      "value": [
+        6666.67,
+        8333.33
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Selectra, prix d’une pompe à chaleur (page mise à jour le 09/12/2026, repères de juin 2025)\u00a0: PAC air/eau bi-bloc, matériel seul 8 000–10 000\u00a0€ TTC (prix de vente en ligne, TVA 20\u00a0%)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix",
+        "date": "2026-12-09"
+      },
+      "calibrated": false
+    },
+    "ecs.integree": {
+      "value": [
+        2083.33,
+        2500
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Selectra, prix d’une pompe à chaleur (page mise à jour le 09/12/2026, repères de juin 2025)\u00a0: production d’eau chaude intégrée +2 500–3 000\u00a0€ TTC",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix",
+        "date": "2026-12-09"
+      },
+      "calibrated": false
+    },
+    "pose": {
+      "value": [
+        1421.8,
+        3791.47
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une pompe à chaleur (page mise à jour le 09/12/2026, repères de juin 2025)\u00a0: installation par un professionnel RGE 1 500–4 000\u00a0€ TTC (5,5\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix",
+        "date": "2026-12-09"
+      },
+      "calibrated": false
+    },
+    "desembouage": {
+      "value": 758.29,
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une pompe à chaleur (page mise à jour le 09/12/2026, repères de juin 2025)\u00a0: désembouage environ 800\u00a0€ TTC (5,5\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix",
+        "date": "2026-12-09"
+      },
+      "calibrated": false
+    },
+    "depose.chaudiere": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la dépose de la chaudière\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "depose.cuve-fioul": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la dépose ou la neutralisation de la cuve à fioul\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "reseau.creation": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la création d’un circuit de chauffage à eau et de ses émetteurs\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  },
+  "defaultAids": [
+    {
+      "id": "anah-plafonds-ressources-2026",
+      "label": "Plafonds de ressources de l'Anah 2026 (MaPrimeRénov')",
+      "authority": "Anah",
+      "amounts": {},
+      "ceilings": {
+        "hors-idf.bleu.1": 17363,
+        "hors-idf.bleu.2": 25393,
+        "hors-idf.bleu.3": 30540,
+        "hors-idf.bleu.4": 35676,
+        "hors-idf.bleu.5": 40835,
+        "hors-idf.bleu.supp": 5151,
+        "hors-idf.jaune.1": 22259,
+        "hors-idf.jaune.2": 32553,
+        "hors-idf.jaune.3": 39148,
+        "hors-idf.jaune.4": 45735,
+        "hors-idf.jaune.5": 52348,
+        "hors-idf.jaune.supp": 6598,
+        "hors-idf.violet.1": 31185,
+        "hors-idf.violet.2": 45842,
+        "hors-idf.violet.3": 55196,
+        "hors-idf.violet.4": 64550,
+        "hors-idf.violet.5": 73907,
+        "hors-idf.violet.supp": 9357,
+        "idf.bleu.1": 24031,
+        "idf.bleu.2": 35270,
+        "idf.bleu.3": 42357,
+        "idf.bleu.4": 49455,
+        "idf.bleu.5": 56580,
+        "idf.bleu.supp": 7116,
+        "idf.jaune.1": 29253,
+        "idf.jaune.2": 42933,
+        "idf.jaune.3": 51564,
+        "idf.jaune.4": 60208,
+        "idf.jaune.5": 68877,
+        "idf.jaune.supp": 8663,
+        "idf.violet.1": 40851,
+        "idf.violet.2": 60051,
+        "idf.violet.3": 71846,
+        "idf.violet.4": 84562,
+        "idf.violet.5": 96817,
+        "idf.violet.supp": 12257
+      },
+      "conditions": [
+        "Revenu fiscal de référence du foyer, plafonds différents en Île-de-France et hors Île-de-France."
+      ],
+      "validFrom": "2026-01-01",
+      "validUntil": "2026-12-31",
+      "source": {
+        "label": "Service-public.gouv.fr, fiche F35083 «\u00a0MaPrimeRénov'\u00a0» (vérifiée le 01/09/2026, consultée le 10/12/2026)\u00a0: plafonds de ressources",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35083",
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "mpr-pac-air-eau-2026",
+      "label": "MaPrimeRénov' par geste 2026, pompe à chaleur air/eau",
+      "authority": "Anah",
+      "amounts": {
+        "bleu": 5000,
+        "jaune": 4000,
+        "violet": 3000
+      },
+      "ceilings": {
+        "depense": 12000
+      },
+      "conditions": [
+        "Résidence principale, logement achevé depuis plus de 2 ans.",
+        "Entreprise RGE.",
+        "Demande déposée avant le début des travaux ; dossier déposé au plus tard le 31/12/2026 pour ce barème.",
+        "Catégorie Rose : pas de forfait pour ce geste."
+      ],
+      "excludes": [
+        "offre-integree-pac"
+      ],
+      "validFrom": "2026-01-01",
+      "validUntil": "2026-12-31",
+      "source": {
+        "label": "Service-public.gouv.fr, fiche F35083 «\u00a0MaPrimeRénov'\u00a0» (vérifiée le 01/09/2026, consultée le 10/12/2026)\u00a0: forfaits par geste, pompe à chaleur air/eau (5 000, 4 000 et 3 000\u00a0€, dépense prise en compte dans la limite de 12 000\u00a0€)",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35083",
+        "date": "2026-12-10"
+      }
+    }
+  ]
+}

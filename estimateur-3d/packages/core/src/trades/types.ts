@@ -3,6 +3,7 @@
  * normalisées et la grille, et rend des lignes HT « brutes ». Le moteur (`engine.ts`) applique
  * ensuite le coefficient régional, la TVA par ligne, le minimum de facturation et les arrondis.
  */
+import type { EnergyDraft } from '../energy';
 import type { DerivedQuantity, LeadTime, LineCategory, Notice, SeparateItem } from '../estimate';
 import type { GridReader } from '../grid';
 import type { RegionResolution } from '../regions';
@@ -36,7 +37,8 @@ export interface TradeComputation {
   /** Minimum de facturation HT : clé de grille du seuil et règle de TVA du complément éventuel. */
   minimumBilling?: { gridKey: string; vatRuleId: string } | null;
   /** Drapeaux légaux ajoutés par le cas calculé (ex. carport solaire). */
-  extraLegalFlags?: LegalFlag[];
+  extraLegalFlags?: LegalFlag[];  /** Bloc énergie (puissance, aides, économies) des métiers de la famille Énergie. */
+  energy?: EnergyDraft;
 }
 
 export interface TradeContext {
