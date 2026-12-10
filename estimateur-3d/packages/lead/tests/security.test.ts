@@ -93,3 +93,25 @@ describe('clé secrète Turnstile de test publiée par Cloudflare', () => {
     expect(emails[0]!.textContent).toContain('TURNSTILE_SECRET_KEY est une clé de test');
   });
 });
+
+describe('réponse Turnstile dont le corps ne finit jamais', () => {
+  it('répond 503 dans le délai prévu au lieu de garder la requête ouverte', async () => {
+    const net = createFetchMock({
+      turnstile: () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode('{"success":'));
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+    });
+    const outcome = await Promise.race([
+      handleLead(makeRequest(makeSubmission()), makeEnv(), makeContext(net.fetch, { timeouts: { turnstileMs: 50 } })),
+      new Promise<'pending'>((resolve) => setTimeout(() => resolve('pending'), 1000)),
+    ]);
+    expect(outcome === 'pending' ? outcome : outcome.status).toBe(503);
+    expect(net.to('brevo')).toHaveLength(0);
+  });
+});

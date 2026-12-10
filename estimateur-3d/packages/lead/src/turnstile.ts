@@ -1,4 +1,4 @@
-import { defaultFetch, fetchWithTimeout } from './adapters/http';
+import { defaultFetch, fetchWithTimeout, withTimeout } from './adapters/http';
 import type { FetchLike } from './adapters/types';
 
 export const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -22,6 +22,8 @@ export interface TurnstileRequest {
 export async function verifyTurnstile(request: TurnstileRequest): Promise<TurnstileOutcome> {
   const form = new URLSearchParams({ secret: request.secret, response: request.token });
   if (request.ip) form.set('remoteip', request.ip);
+  const timeoutMs = request.timeoutMs ?? DEFAULT_TURNSTILE_TIMEOUT_MS;
+  const deadline = Date.now() + timeoutMs;
   let payload: unknown;
   try {
     const response = await fetchWithTimeout(
@@ -32,13 +34,14 @@ export async function verifyTurnstile(request: TurnstileRequest): Promise<Turnst
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: form.toString(),
       },
-      request.timeoutMs ?? DEFAULT_TURNSTILE_TIMEOUT_MS,
+      timeoutMs,
     );
     if (!response.ok) {
       void response.body?.cancel().catch(() => undefined);
       return { ok: false, reason: 'unavailable', codes: [`http-${response.status}`] };
     }
-    payload = await response.json();
+    // The body shares the deadline: an answer that never ends cannot hold the visitor's request open.
+    payload = await withTimeout(response.json(), Math.max(0, deadline - Date.now()));
   } catch {
     return { ok: false, reason: 'unavailable', codes: [] };
   }
