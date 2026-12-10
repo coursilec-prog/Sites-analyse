@@ -42,7 +42,7 @@ describe('confirmation au prospect : aucun lien venu du visiteur', () => {
           { label: 'Autre schéma', value: 'ftp://phishing.example' },
           { label: 'Point idéographique', value: 'phishing。example' },
           { label: 'Point pleine chasse', value: 'phishing．example' },
-          { label: 'Espace invisible', value: 'phishing​.example' },
+          { label: 'Espace invisible', value: 'phishing\u200b.example' },
           { label: 'Dimensions', value: '4 m × 3,5 m' },
         ],
       },
