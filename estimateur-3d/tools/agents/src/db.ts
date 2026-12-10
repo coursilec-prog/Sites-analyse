@@ -79,6 +79,8 @@ const MIGRATIONS: readonly string[] = [
     lcp_ms INTEGER,
     pagespeed_at TEXT,
     llm_assessment TEXT,
+    -- Up to three colours read from the site's own CSS (#rrggbb), for a demo.
+    palette TEXT,
     fit_score INTEGER NOT NULL,
     fit_reasons TEXT NOT NULL,
     excluded INTEGER NOT NULL DEFAULT 0,

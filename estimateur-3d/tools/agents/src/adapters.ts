@@ -3,6 +3,7 @@
  * (fictitious data). In live mode, only free public reads are wired (ADEME, Recherche d'entreprises,
  * the prospect's own website); every paid or sending service answers « non branché ».
  */
+import type { PageSpeedClient } from './audit/pagespeed';
 import type { BouncerClient } from './enrich/bouncer';
 import type { DropcontactClient } from './enrich/dropcontact';
 import type { AdemeClient } from './sources/ademe-rge';
@@ -18,6 +19,7 @@ export interface Adapters {
   web: SiteFetcher;
   dropcontact: DropcontactClient;
   bouncer: BouncerClient;
+  pagespeed: PageSpeedClient;
 }
 
 export type AdapterFactory = { [K in keyof Adapters]: () => Adapters[K] };

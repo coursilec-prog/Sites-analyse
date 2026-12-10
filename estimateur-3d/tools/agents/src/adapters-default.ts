@@ -5,6 +5,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AdapterFactory } from './adapters';
+import { FixturePageSpeed, PageSpeedNotConnected } from './audit/pagespeed';
 import { BouncerNotConnected, FixtureBouncer } from './enrich/bouncer';
 import { DropcontactNotConnected, FixtureDropcontact } from './enrich/dropcontact';
 import type { Clock } from './clock';
@@ -96,6 +97,7 @@ export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clo
         }),
       dropcontact: () => new FixtureDropcontact(fixtureOr('dropcontact/results.json', {}) as Record<string, unknown>),
       bouncer: () => new FixtureBouncer(fixtureOr('bouncer/verifications.json', {}) as Record<string, unknown>),
+      pagespeed: () => new FixturePageSpeed(),
     };
   }
   return {
@@ -112,5 +114,6 @@ export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clo
       }),
     dropcontact: () => new DropcontactNotConnected(),
     bouncer: () => new BouncerNotConnected(),
+    pagespeed: () => new PageSpeedNotConnected(),
   };
 }
