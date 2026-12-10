@@ -16,6 +16,7 @@ import type {
   FenceParams,
   HexColor,
   PergolaParams,
+  PoolParams,
   PresetName,
   SceneHandle,
   SceneParams,
@@ -207,6 +208,48 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       pathMaterial: 'pavers', timeOfDay: 15,
     },
   },
+  piscine: {
+    preset: { family: 'pool', preset: 'piscine' },
+    label: 'Piscine et spa',
+    fields: [
+      range('length', 'Longueur (m)', 3, 12, 0.5),
+      range('width', 'Largeur (m)', 2, 6, 0.5),
+      select('shape', 'Forme', [['rectangle', 'Rectangle'], ['rounded', 'Angles arrondis'], ['roman', 'Escalier roman'], ['freeform', 'Libre']]),
+      select('bottom', 'Fond', [['flat', 'Plat'], ['slope', 'En pente']]),
+      select('finish', 'Revêtement', [
+        ['white', 'Coque blanche'],
+        ['liner-blue', 'Liner bleu'],
+        ['liner-sand', 'Liner sable'],
+        ['liner-grey', 'Liner gris'],
+        ['liner-black', 'Liner noir'],
+        ['membrane', 'Membrane armée'],
+        ['tiles', 'Carrelage'],
+      ]),
+      select('safety', 'Sécurité', [
+        ['none', 'Aucune'],
+        ['alarm', 'Alarme'],
+        ['fence', 'Barrière'],
+        ['slatted-cover', 'Volet immergé'],
+        ['bar-cover', 'Couverture à barres'],
+        ['enclosure', 'Abri bas'],
+      ]),
+      checkbox('stairs', 'Escalier'),
+      checkbox('lights', 'Éclairage'),
+      checkbox('heatPump', 'Pompe à chaleur'),
+      checkbox('robot', 'Robot'),
+      range('deck', 'Plage (m²)', 0, 50, 1),
+      select('deckMaterial', 'Plage', [['concrete', 'Béton désactivé'], ['composite', 'Composite'], ['stone', 'Pierre']]),
+      checkbox('spa', 'Spa seul'),
+      range('spaSeats', 'Places du spa', 2, 8, 1),
+      select('spaKind', 'Spa', [['freestanding', 'Rigide'], ['inground', 'Encastrable']]),
+      HOUR,
+    ],
+    defaults: {
+      length: 8, width: 4, shape: 'rectangle', bottom: 'flat', finish: 'white', safety: 'alarm', stairs: false,
+      lights: false, heatPump: false, robot: false, deck: 20, deckMaterial: 'stone', spa: false, spaSeats: 4,
+      spaKind: 'freestanding', timeOfDay: 15,
+    },
+  },
 };
 
 function toParams(name: PresetName, s: State): SceneParams {
@@ -258,6 +301,15 @@ function toParams(name: PresetName, s: State): SceneParams {
         path: b('path') ? { length: n('pathLength'), width: n('pathWidth'), material: str('pathMaterial') } : null,
         timeOfDay: n('timeOfDay'),
       } satisfies TerraceParams;
+    case 'piscine':
+      return {
+        family: 'pool', preset: 'piscine',
+        length: n('length'), width: n('width'), shape: str('shape'), bottom: str('bottom'), finish: str('finish'),
+        safety: str('safety'), stairs: b('stairs'), lights: b('lights'), heatPump: b('heatPump'), robot: b('robot'),
+        deck: n('deck'), deckMaterial: str('deckMaterial'),
+        spa: b('spa') ? { seats: n('spaSeats'), kind: str('spaKind') } : null,
+        timeOfDay: n('timeOfDay'),
+      } satisfies PoolParams;
   }
 }
 

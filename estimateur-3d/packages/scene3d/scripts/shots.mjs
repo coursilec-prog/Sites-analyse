@@ -48,6 +48,19 @@ const SHOTS = [
     length: 6, width: 4, material: 'concrete', lawn: 60, path: true, pathLength: 10, pathWidth: 1, pathMaterial: 'gravel',
   }],
   ['terrasse-garden-only', 'terrasse', { terrace: false, lawn: 150, path: true, pathLength: 12, pathMaterial: 'slabs' }],
+  ['piscine-coque-pierre-alarme', 'piscine', { length: 8, width: 4, deck: 20, safety: 'alarm' }],
+  ['piscine-roman-liner-volet', 'piscine', {
+    length: 10, width: 5, shape: 'roman', finish: 'liner-blue', safety: 'slatted-cover', deck: 35, deckMaterial: 'composite',
+    lights: true, heatPump: true,
+  }],
+  ['piscine-libre-carrelage-barriere', 'piscine', {
+    length: 9, width: 4.5, shape: 'freeform', finish: 'tiles', safety: 'fence', deck: 30, deckMaterial: 'concrete', bottom: 'slope', robot: true,
+  }],
+  ['piscine-arrondie-sable-couverture', 'piscine', { length: 7, width: 3.5, shape: 'rounded', finish: 'liner-sand', safety: 'bar-cover', deck: 0, stairs: true }],
+  ['piscine-abri-gris', 'piscine', { length: 10, width: 5, finish: 'liner-grey', safety: 'enclosure', deck: 40, stairs: true }],
+  ['piscine-mini-noir-top', 'piscine', { length: 3, width: 3, finish: 'liner-black', deck: 10, deckMaterial: 'composite', safety: 'alarm' }, { view: 'top' }],
+  ['piscine-spa-rigide', 'piscine', { spa: true, spaSeats: 4, spaKind: 'freestanding', safety: 'none' }],
+  ['piscine-spa-encastrable', 'piscine', { spa: true, spaSeats: 6, spaKind: 'inground', safety: 'none' }],
 ];
 
 const filter = process.argv[2] ?? '';

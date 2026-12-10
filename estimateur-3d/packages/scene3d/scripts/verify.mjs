@@ -23,6 +23,10 @@ const HEAVY = {
     length: 15, width: 10, shape: 'l-shape', material: 'exotic', raised: true, railing: 60, steps: 10, lights: 20, planter: true,
     lawn: 2000, lawnKind: 'turf', path: true, pathLength: 50, pathWidth: 3, pathMaterial: 'pavers',
   },
+  piscine: {
+    length: 12, width: 6, shape: 'roman', bottom: 'slope', finish: 'tiles', safety: 'fence', stairs: true, lights: true,
+    heatPump: true, robot: true, deck: 50, deckMaterial: 'stone',
+  },
 };
 
 /** Parameter sweeps used to look for leaks: every update changes the geometry. */
@@ -51,6 +55,13 @@ const SWEEPS = {
     railing: (i * 7) % 60, steps: i % 11, lights: i % 21, planter: i % 2 === 0, lawn: (i * 97) % 2000,
     lawnKind: i % 2 ? 'turf' : 'seeded', path: i % 4 !== 3, pathLength: 1 + ((i * 3) % 50),
     pathMaterial: ['gravel', 'pavers', 'slabs', 'concrete'][i % 4],
+  }),
+  piscine: (i) => ({
+    length: 3 + (i % 19) * 0.5, width: 2 + (i % 9) * 0.5, shape: ['rectangle', 'rounded', 'roman', 'freeform'][i % 4],
+    bottom: i % 2 ? 'slope' : 'flat', finish: ['white', 'liner-blue', 'liner-sand', 'liner-grey', 'liner-black', 'membrane', 'tiles'][i % 7],
+    safety: ['none', 'alarm', 'fence', 'slatted-cover', 'bar-cover', 'enclosure'][i % 6], stairs: i % 3 === 0, lights: i % 2 === 0,
+    heatPump: i % 4 === 1, robot: i % 5 === 2, deck: (i * 7) % 51, deckMaterial: ['concrete', 'composite', 'stone'][i % 3],
+    spa: i % 9 === 8, spaSeats: 2 + (i % 7), spaKind: i % 2 ? 'inground' : 'freestanding',
   }),
 };
 
@@ -176,6 +187,26 @@ try {
     const f1 = (await media.evaluate(() => window.__bench.stats())).frames;
     check('media query prefers-reduced-motion détectée', f1 - f0 <= 2, `${f1 - f0} image pour ouvrir le portail`);
     await context.close();
+
+    // Water ripples drift for a few seconds after a change, then the scene is idle again.
+    const water = await openBench(browser, benchUrl('piscine', {}, { bare: '1', rm: '0' }), DESKTOP);
+    const w0 = (await water.evaluate(() => window.__bench.stats())).frames;
+    await water.evaluate(() => window.__bench.set({ length: 9 }));
+    await sleep(600);
+    const w1 = (await water.evaluate(() => window.__bench.stats())).frames;
+    await sleep(3000);
+    const w2 = (await water.evaluate(() => window.__bench.stats())).frames;
+    await sleep(700);
+    const w3 = (await water.evaluate(() => window.__bench.stats())).frames;
+    check('eau animée après un changement, puis rendu au repos', w1 - w0 >= 3 && w3 === w2, `${w1 - w0} images en 600 ms, ${w3 - w2} image au repos`);
+    await water.context().close();
+    const still = await openBench(browser, benchUrl('piscine', {}, { bare: '1', rm: '1' }), DESKTOP);
+    const s0 = (await still.evaluate(() => window.__bench.stats())).frames;
+    await still.evaluate(() => window.__bench.set({ length: 9 }));
+    await sleep(600);
+    const s1 = (await still.evaluate(() => window.__bench.stats())).frames;
+    check('eau immobile avec prefers-reduced-motion', s1 - s0 <= 2, `${s1 - s0} image`);
+    await still.context().close();
   }
 
   /* 6. WebGL context loss and restoration. */
@@ -236,7 +267,7 @@ try {
 {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
-    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'terrasse']) {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'terrasse', 'piscine']) {
       const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
       const info = await page.evaluate(() => ({
         mode: window.__bench.mode(),

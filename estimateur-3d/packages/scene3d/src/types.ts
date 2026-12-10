@@ -15,7 +15,8 @@ export type ScenePreset =
   | { family: 'frame'; preset: 'pergola' | 'carport' }
   | { family: 'glazed'; preset: 'veranda' }
   | { family: 'fence'; preset: 'cloture' }
-  | { family: 'ground'; preset: 'terrasse' };
+  | { family: 'ground'; preset: 'terrasse' }
+  | { family: 'pool'; preset: 'piscine' };
 
 export type PresetName = ScenePreset['preset'];
 
@@ -226,10 +227,66 @@ export interface TerraceParams {
 
 export type GroundSceneParams = TerraceParams;
 
+/* ------------------------------------------------------------------- pool */
+
+/** `roman`: a half-round bay with curved steps at one end. `freeform`: a kidney shape. */
+export type PoolShape = 'rectangle' | 'rounded' | 'roman' | 'freeform';
+/** `flat`: one depth everywhere. `slope`: shallow at the stairs end, deeper at the other end. */
+export type PoolBottom = 'flat' | 'slope';
+/** Inner finish, which also tints the water. `white`: gelcoat of a one-piece shell. */
+export type PoolFinish = 'white' | 'liner-blue' | 'liner-sand' | 'liner-grey' | 'liner-black' | 'membrane' | 'tiles';
+/** Safety device: immersion alarm, glass barrier, submerged slatted cover, bar cover or low enclosure. */
+export type PoolSafety = 'none' | 'alarm' | 'fence' | 'slatted-cover' | 'bar-cover' | 'enclosure';
+export type PoolDeckMaterial = 'concrete' | 'composite' | 'stone';
+export type SpaKind = 'freestanding' | 'inground';
+
+export interface SpaParams {
+  /** 2–8 seats; drives the size of the tub. */
+  seats: number;
+  /** Default `freestanding` (rigid tub on a slab). `inground`: sunk in a deck. */
+  kind?: SpaKind;
+}
+
+export interface PoolParams {
+  family: 'pool';
+  preset: 'piscine';
+  /** Along the facade, 3–12 m, the bay of a roman shape included. */
+  length: number;
+  /** 2–6 m. */
+  width: number;
+  /** Default `rectangle`. */
+  shape?: PoolShape;
+  /** Default `flat` (1.35 m deep). `slope`: 1.10 m to 1.60 m. */
+  bottom?: PoolBottom;
+  /** Default `white`. */
+  finish?: PoolFinish;
+  /** Default `none`. */
+  safety?: PoolSafety;
+  /** Straight steps inside the pool. A roman shape always has its curved steps. */
+  stairs?: boolean;
+  /** Underwater lights on the back wall. */
+  lights?: boolean;
+  /** Heat pump next to the plant room. */
+  heatPump?: boolean;
+  /** Cleaning robot on the floor. */
+  robot?: boolean;
+  /** Paved surround, 0–50 m², laid as an even band around the coping. */
+  deck?: number;
+  /** Default `stone`. */
+  deckMaterial?: PoolDeckMaterial;
+  /** A spa alone instead of the pool. `null` or missing: the pool. */
+  spa?: SpaParams | null;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type PoolSceneParams = PoolParams;
+
 /* ------------------------------------------------------------------ union */
 
 export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams
-  | GroundSceneParams;
+  | GroundSceneParams
+  | PoolSceneParams;
 
 /** Params type matching a given preset. */
 export type ParamsFor<P extends ScenePreset> = Extract<SceneParams, { family: P['family']; preset: P['preset'] }>;

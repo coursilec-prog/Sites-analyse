@@ -13,6 +13,7 @@ import {
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  Path,
   Quaternion,
   RepeatWrapping,
   SRGBColorSpace,
@@ -112,6 +113,45 @@ function aggregateTexture(): Texture {
   return texture;
 }
 
+/** Gentle swell as a tileable normal map, for water surfaces. Deterministic. */
+function rippleTexture(): Texture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const image = ctx.createImageData(size, size);
+    const tau = 2 * Math.PI;
+    // Sum of waves with whole periods over the tile, so that it repeats seamlessly.
+    const waves: Array<[number, number, number]> = [[2, 1, 0.5], [-1, 3, 0.35], [5, 4, 0.12], [-4, 7, 0.08], [9, -2, 0.05]];
+    for (let j = 0; j < size; j++) {
+      for (let i = 0; i < size; i++) {
+        let dx = 0;
+        let dy = 0;
+        for (const [fx, fy, amplitude] of waves) {
+          const slope = tau * amplitude * Math.cos(tau * ((fx * i) / size + (fy * j) / size));
+          dx += slope * fx;
+          dy += slope * fy;
+        }
+        const nx = -dx * 0.035;
+        const ny = -dy * 0.035;
+        const length = Math.hypot(nx, ny, 1);
+        const k = (j * size + i) * 4;
+        image.data[k] = Math.round((nx / length / 2 + 0.5) * 255);
+        image.data[k + 1] = Math.round((ny / length / 2 + 0.5) * 255);
+        image.data[k + 2] = Math.round((1 / length / 2 + 0.5) * 255);
+        image.data[k + 3] = 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  // Polygon texture coordinates are in metres: one tile every 2.5 m.
+  texture.repeat.set(0.4, 0.4);
+  return texture;
+}
+
 interface Slot {
   mesh: InstancedMesh;
   capacity: number;
@@ -140,6 +180,11 @@ export class PartRenderer {
   private readonly polys = new Map<string, { mesh: Mesh; geometry: ExtrudeGeometry; key: string }>();
   private stucco: Texture | null = null;
   private aggregate: Texture | null = null;
+  private ripple: Texture | null = null;
+  /** Whether the current model shows water, and the ripple clock in seconds. */
+  private water = false;
+  private rippleTime = 0;
+  private rippleLast = -1;
 
   constructor(
     private readonly scene: Scene,
@@ -153,6 +198,7 @@ export class PartRenderer {
   }
 
   sync(model: SceneModel): void {
+    this.water = Object.values(model.materials).some((spec) => spec.grain === 'ripple');
     const groups = new Map<string, Part[]>();
     for (const part of model.parts) {
       const key = `${part.mat}|${part.shape}`;
@@ -227,6 +273,7 @@ export class PartRenderer {
           entry.geometry.dispose();
         }
         const shape = new Shape(poly.outline.map(([x, y]) => new Vector2(x, y)));
+        for (const hole of poly.holes ?? []) shape.holes.push(new Path(hole.map(([x, y]) => new Vector2(x, y))));
         const geometry = new ExtrudeGeometry(shape, { depth: poly.thickness, bevelEnabled: false });
         const mesh = new Mesh(geometry, material);
         mesh.frustumCulled = false;
@@ -297,9 +344,26 @@ export class PartRenderer {
     } else if (spec.grain === 'aggregate') {
       this.aggregate ??= aggregateTexture();
       m.map = this.aggregate;
+    } else if (spec.grain === 'ripple') {
+      this.ripple ??= rippleTexture();
+      m.normalMap = this.ripple;
+      m.normalScale.set(0.6, 0.6);
     }
     m.needsUpdate = true;
     return m;
+  }
+
+  /**
+   * Moves the water ripples to the frame time `now` (ms). The clock only advances while frames are
+   * drawn, by small steps, so the pattern never jumps. Returns false when no water is shown.
+   */
+  drift(now: number): boolean {
+    if (!this.water || !this.ripple) return false;
+    const dt = this.rippleLast < 0 ? 0 : Math.min(50, Math.max(0, now - this.rippleLast));
+    this.rippleLast = now;
+    this.rippleTime += dt / 1000;
+    this.ripple.offset.set(this.rippleTime * 0.03, this.rippleTime * 0.018);
+    return true;
   }
 
   dispose(): void {
@@ -319,6 +383,8 @@ export class PartRenderer {
     this.stucco = null;
     this.aggregate?.dispose();
     this.aggregate = null;
+    this.ripple?.dispose();
+    this.ripple = null;
     for (const geometry of Object.values(this.geometries)) geometry.dispose();
   }
 }

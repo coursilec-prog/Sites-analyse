@@ -25,6 +25,8 @@ function animated(p: ResolvedParams): number[] {
       return [];
     case 'terrasse':
       return [];
+    case 'piscine':
+      return [];
   }
 }
 
@@ -39,6 +41,8 @@ function withAnimated(p: ResolvedParams, v: readonly number[]): ResolvedParams {
     case 'carport':
       return p;
     case 'terrasse':
+      return p;
+    case 'piscine':
       return p;
   }
 }

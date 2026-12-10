@@ -20,6 +20,8 @@ import { PartRenderer } from './part-renderer';
 
 const DEG = Math.PI / 180;
 const FOV = 35;
+/** After a change, water ripples keep drifting this long (ms), then the scene is idle again. */
+const RIPPLE_MS = 3000;
 const VIEWS: Record<SceneView, { azimuth: number; polar: number }> = {
   default: { azimuth: 32, polar: 68 },
   top: { azimuth: 0, polar: 3 },
@@ -72,6 +74,7 @@ export class Stage {
   private lastCalls = 0;
   private lastTriangles = 0;
   private peakCalls = 0;
+  private rippleUntil = 0;
   /** Called at the start of every frame; returns true while an animation is running. */
   onFrame: ((now: number) => boolean) | null = null;
 
@@ -168,6 +171,7 @@ export class Stage {
       this.aimSun(model.timeOfDay);
     }
     this.renderer.shadowMap.needsUpdate = true;
+    if (!this.options.reducedMotion) this.rippleUntil = performance.now() + RIPPLE_MS;
     this.invalidate();
   }
 
@@ -309,10 +313,12 @@ export class Stage {
     this.frame = 0;
     if (this.lost || this.disposed) return;
     const animating = this.onFrame ? this.onFrame(now) : false;
+    // Water ripples drift on every drawn frame, and on their own for a short while after a change.
+    const rippling = !this.options.reducedMotion && this.parts.drift(now) && now < this.rippleUntil;
     // With damping, update() keeps emitting `change` (→ invalidate) until the camera settles.
     this.controls?.update();
     this.draw();
-    if (animating) this.invalidate();
+    if (animating || rippling) this.invalidate();
   };
 
   private draw(): void {

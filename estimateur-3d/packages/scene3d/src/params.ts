@@ -6,9 +6,11 @@ import type {
   HexColor,
   PergolaParams,
   PergolaSide,
+  PoolParams,
   ScenePreset,
   SceneParams,
   SideClosure,
+  SpaParams,
   TerraceParams,
   VerandaParams,
 } from './types';
@@ -62,8 +64,11 @@ export type ResolvedPath = Resolved<GardenPath> & {
   truncated: boolean;
 };
 export type ResolvedTerrace = Omit<Resolved<TerraceParams>, 'path'> & { path: ResolvedPath | null };
+export type ResolvedSpa = Resolved<SpaParams>;
+export type ResolvedPool = Omit<Resolved<PoolParams>, 'spa'> & { spa: ResolvedSpa | null };
 export type ResolvedParams = ResolvedPergola | ResolvedCarport | ResolvedVeranda | ResolvedFence
-  | ResolvedTerrace;
+  | ResolvedTerrace
+  | ResolvedPool;
 
 export function resolvePergola(p: PergolaParams): ResolvedPergola {
   const roof = p.roof ?? 'louvers';
@@ -215,6 +220,27 @@ export function resolveTerrace(p: TerraceParams): ResolvedTerrace {
   };
 }
 
+export function resolvePool(p: PoolParams): ResolvedPool {
+  return {
+    family: 'pool',
+    preset: 'piscine',
+    length: clamp(p.length, 3, 12),
+    width: clamp(p.width, 2, 6),
+    shape: p.shape ?? 'rectangle',
+    bottom: p.bottom ?? 'flat',
+    finish: p.finish ?? 'white',
+    safety: p.safety ?? 'none',
+    stairs: p.stairs ?? false,
+    lights: p.lights ?? false,
+    heatPump: p.heatPump ?? false,
+    robot: p.robot ?? false,
+    deck: clamp(p.deck ?? 0, 0, 50),
+    deckMaterial: p.deckMaterial ?? 'stone',
+    spa: p.spa ? { seats: Math.round(clamp(p.spa.seats, 2, 8)), kind: p.spa.kind ?? 'freestanding' } : null,
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+  };
+}
+
 /** Clamps every value to its documented range and fills the defaults. Pure. */
 export function resolveParams(params: SceneParams): ResolvedParams {
   switch (params.preset) {
@@ -228,6 +254,8 @@ export function resolveParams(params: SceneParams): ResolvedParams {
       return resolveFence(params);
     case 'terrasse':
       return resolveTerrace(params);
+    case 'piscine':
+      return resolvePool(params);
   }
 }
 
@@ -250,6 +278,8 @@ export function defaultSceneParams(preset: ScenePreset): SceneParams {
       };
     case 'terrasse':
       return { family: 'ground', preset: 'terrasse', length: 5, width: 4 };
+    case 'piscine':
+      return { family: 'pool', preset: 'piscine', length: 8, width: 4, deck: 20 };
   }
 }
 

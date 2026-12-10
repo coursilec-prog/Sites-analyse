@@ -34,6 +34,8 @@ export interface PolyPart {
   mat: string;
   /** Outline in the local XY plane, counter-clockwise. */
   outline: ReadonlyArray<readonly [number, number]>;
+  /** Openings through the polygon (a ring: the pool coping, a deck around a pool). */
+  holes?: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
   thickness: number;
   p: Vec3;
   r?: Vec3;
@@ -60,9 +62,10 @@ export interface MaterialSpec {
   receiveShadow?: boolean;
   /**
    * Procedural surface grain generated at runtime (no external texture): `stucco` for render,
-   * `aggregate` for gravel and exposed-aggregate concrete.
+   * `aggregate` for gravel and exposed-aggregate concrete, `ripple` for water (a normal map that
+   * drifts while frames are drawn; meant for polygons, whose texture coordinates are in metres).
    */
-  grain?: 'stucco' | 'aggregate';
+  grain?: 'stucco' | 'aggregate' | 'ripple';
 }
 
 export interface SceneModel {
