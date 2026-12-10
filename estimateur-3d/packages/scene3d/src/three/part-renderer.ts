@@ -1,0 +1,282 @@
+import {
+  BoxGeometry,
+  BufferGeometry,
+  CanvasTexture,
+  CylinderGeometry,
+  DoubleSide,
+  Euler,
+  ExtrudeGeometry,
+  Float32BufferAttribute,
+  FrontSide,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  Quaternion,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Shape,
+  Vector2,
+  Vector3,
+} from 'three';
+import type { Material, Scene, Texture } from 'three';
+import type { MaterialSpec, Part, PartShape, SceneModel } from '../model/parts';
+
+/** Right-triangle prism, see `PartShape` in model/parts.ts. */
+function wedgeGeometry(): BufferGeometry {
+  const a = [-0.5, -0.5];
+  const b = [0.5, -0.5];
+  const c = [-0.5, 0.5];
+  const v = (p: number[], z: number): number[] => [p[0] ?? 0, p[1] ?? 0, z];
+  const tris: number[][] = [
+    // front (+Z) and back (−Z) caps
+    v(a, 0.5), v(b, 0.5), v(c, 0.5),
+    v(a, -0.5), v(c, -0.5), v(b, -0.5),
+    // bottom (−Y)
+    v(a, -0.5), v(b, -0.5), v(b, 0.5),
+    v(a, -0.5), v(b, 0.5), v(a, 0.5),
+    // vertical side (−X)
+    v(a, -0.5), v(a, 0.5), v(c, 0.5),
+    v(a, -0.5), v(c, 0.5), v(c, -0.5),
+    // hypotenuse
+    v(b, -0.5), v(c, -0.5), v(c, 0.5),
+    v(b, -0.5), v(c, 0.5), v(b, 0.5),
+  ];
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(tris.flat(), 3));
+  geometry.setAttribute('uv', new Float32BufferAttribute(tris.flatMap((p) => [(p[0] ?? 0) + 0.5, (p[1] ?? 0) + 0.5]), 2));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** Fine luminance noise, used as a colour map on stucco walls. Deterministic. */
+function stuccoTexture(): Texture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const image = ctx.createImageData(size, size);
+    let seed = 1234567;
+    for (let i = 0; i < size * size; i++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const v = 238 + ((seed >>> 24) % 18);
+      image.data[i * 4] = v;
+      image.data[i * 4 + 1] = v;
+      image.data[i * 4 + 2] = v;
+      image.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.repeat.set(10, 5);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+interface Slot {
+  mesh: InstancedMesh;
+  capacity: number;
+}
+
+interface MaterialEntry {
+  material: MeshStandardMaterial;
+  signature: string;
+}
+
+const tmpMatrix = new Matrix4();
+const tmpPosition = new Vector3();
+const tmpScale = new Vector3();
+const tmpQuaternion = new Quaternion();
+const tmpEuler = new Euler(0, 0, 0, 'YXZ');
+const IDENTITY = new Quaternion();
+
+/**
+ * Turns a SceneModel into Three.js objects: one InstancedMesh per
+ * (material, shape) pair, reused between updates.
+ */
+export class PartRenderer {
+  private readonly geometries: Record<PartShape, BufferGeometry>;
+  private readonly slots = new Map<string, Slot>();
+  private readonly materials = new Map<string, MaterialEntry>();
+  private readonly polys = new Map<string, { mesh: Mesh; geometry: ExtrudeGeometry; key: string }>();
+  private stucco: Texture | null = null;
+
+  constructor(
+    private readonly scene: Scene,
+    private readonly lowPower: boolean,
+  ) {
+    this.geometries = {
+      box: new BoxGeometry(1, 1, 1),
+      cylinder: new CylinderGeometry(0.5, 0.5, 1, lowPower ? 14 : 20),
+      wedge: wedgeGeometry(),
+    };
+  }
+
+  sync(model: SceneModel): void {
+    const groups = new Map<string, Part[]>();
+    for (const part of model.parts) {
+      const key = `${part.mat}|${part.shape}`;
+      const list = groups.get(key);
+      if (list) list.push(part);
+      else groups.set(key, [part]);
+    }
+
+    for (const slot of this.slots.values()) {
+      slot.mesh.count = 0;
+      slot.mesh.visible = false;
+    }
+
+    for (const [key, list] of groups) {
+      const first = list[0];
+      if (!first) continue;
+      const spec = model.materials[first.mat];
+      if (!spec) throw new Error(`scene3d: unknown material "${first.mat}"`);
+      const material = this.material(first.mat, spec);
+      let slot = this.slots.get(key);
+      if (!slot || slot.capacity < list.length) {
+        if (slot) {
+          this.scene.remove(slot.mesh);
+          slot.mesh.dispose();
+        }
+        const capacity = Math.ceil(list.length * 1.3) + 2;
+        const mesh = new InstancedMesh(this.geometries[first.shape], material, capacity);
+        mesh.frustumCulled = false;
+        this.scene.add(mesh);
+        slot = { mesh, capacity };
+        this.slots.set(key, slot);
+      }
+      const { mesh } = slot;
+      mesh.material = material;
+      mesh.castShadow = spec.castShadow ?? false;
+      mesh.receiveShadow = spec.receiveShadow ?? false;
+      mesh.renderOrder = spec.kind === 'glass' || spec.kind === 'translucent' ? 2 : 0;
+      for (let i = 0; i < list.length; i++) {
+        const part = list[i];
+        if (!part) continue;
+        tmpPosition.set(part.p[0], part.p[1], part.p[2]);
+        tmpScale.set(part.s[0], part.s[1], part.s[2]);
+        if (part.r) {
+          tmpEuler.set(part.r[0], part.r[1], part.r[2], 'YXZ');
+          tmpQuaternion.setFromEuler(tmpEuler);
+        } else {
+          tmpQuaternion.copy(IDENTITY);
+        }
+        tmpMatrix.compose(tmpPosition, tmpQuaternion, tmpScale);
+        mesh.setMatrixAt(i, tmpMatrix);
+      }
+      mesh.count = list.length;
+      mesh.visible = true;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+
+    this.syncPolys(model);
+  }
+
+  private syncPolys(model: SceneModel): void {
+    const seen = new Set<string>();
+    model.polys.forEach((poly, index) => {
+      const id = `poly${index}`;
+      seen.add(id);
+      const spec = model.materials[poly.mat];
+      if (!spec) throw new Error(`scene3d: unknown material "${poly.mat}"`);
+      const material = this.material(poly.mat, spec);
+      let entry = this.polys.get(id);
+      if (!entry || entry.key !== poly.key) {
+        if (entry) {
+          this.scene.remove(entry.mesh);
+          entry.geometry.dispose();
+        }
+        const shape = new Shape(poly.outline.map(([x, y]) => new Vector2(x, y)));
+        const geometry = new ExtrudeGeometry(shape, { depth: poly.thickness, bevelEnabled: false });
+        const mesh = new Mesh(geometry, material);
+        mesh.frustumCulled = false;
+        this.scene.add(mesh);
+        entry = { mesh, geometry, key: poly.key };
+        this.polys.set(id, entry);
+      }
+      const { mesh } = entry;
+      mesh.material = material;
+      mesh.castShadow = spec.castShadow ?? false;
+      mesh.receiveShadow = spec.receiveShadow ?? false;
+      mesh.renderOrder = spec.kind === 'glass' || spec.kind === 'translucent' ? 2 : 0;
+      mesh.position.set(poly.p[0], poly.p[1], poly.p[2]);
+      const r = poly.r ?? [0, 0, 0];
+      mesh.rotation.set(r[0], r[1], r[2], 'YXZ');
+    });
+    for (const [id, entry] of this.polys) {
+      if (seen.has(id)) continue;
+      this.scene.remove(entry.mesh);
+      entry.geometry.dispose();
+      this.polys.delete(id);
+    }
+  }
+
+  private material(id: string, spec: MaterialSpec): Material {
+    const signature = JSON.stringify(spec);
+    let entry = this.materials.get(id);
+    if (entry && entry.signature === signature) return entry.material;
+    const kind = this.lowPower && spec.kind === 'glass' ? 'glass-lite' : spec.kind;
+    if (!entry || entry.material.userData.kind !== kind) {
+      entry?.material.dispose();
+      const material = kind === 'glass' ? new MeshPhysicalMaterial() : new MeshStandardMaterial();
+      material.userData.kind = kind;
+      entry = { material, signature };
+      this.materials.set(id, entry);
+    }
+    entry.signature = signature;
+    const m = entry.material;
+    m.color.set(spec.color);
+    m.roughness = spec.roughness ?? 0.7;
+    m.metalness = spec.metalness ?? 0;
+    m.side = FrontSide;
+    if (kind === 'glass' && m instanceof MeshPhysicalMaterial) {
+      m.transmission = 0.92;
+      m.roughness = 0.04;
+      m.ior = 1.45;
+      m.thickness = 0;
+      m.specularIntensity = 1;
+      m.side = DoubleSide;
+    } else if (kind === 'glass-lite') {
+      m.transparent = true;
+      m.opacity = spec.opacity ?? 0.28;
+      m.roughness = 0.08;
+      m.depthWrite = false;
+      m.side = DoubleSide;
+    } else if (kind === 'translucent') {
+      m.transparent = true;
+      m.opacity = spec.opacity ?? 0.5;
+      m.depthWrite = false;
+      m.side = DoubleSide;
+    } else if (kind === 'emissive') {
+      m.emissive.set(spec.color);
+      m.emissiveIntensity = 1;
+    }
+    if (spec.grain === 'stucco') {
+      this.stucco ??= stuccoTexture();
+      m.map = this.stucco;
+    }
+    m.needsUpdate = true;
+    return m;
+  }
+
+  dispose(): void {
+    for (const slot of this.slots.values()) {
+      this.scene.remove(slot.mesh);
+      slot.mesh.dispose();
+    }
+    this.slots.clear();
+    for (const entry of this.polys.values()) {
+      this.scene.remove(entry.mesh);
+      entry.geometry.dispose();
+    }
+    this.polys.clear();
+    for (const entry of this.materials.values()) entry.material.dispose();
+    this.materials.clear();
+    this.stucco?.dispose();
+    this.stucco = null;
+    for (const geometry of Object.values(this.geometries)) geometry.dispose();
+  }
+}

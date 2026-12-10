@@ -1,0 +1,451 @@
+/**
+ * Test bench of @e3d/scene3d: every parameter of every preset, plus hooks
+ * for the Playwright scripts (`window.__bench`).
+ *
+ * URL: ?preset=pergola&p={"width":5}&view=top&low=1&rm=1&bare=1&svg=1
+ */
+import {
+  canUseWebGL,
+  describeScene,
+  loadScene,
+  renderFallbackSvg,
+  sceneNotice,
+} from '../src/index';
+import type {
+  CarportParams,
+  FenceParams,
+  HexColor,
+  PergolaParams,
+  PresetName,
+  SceneHandle,
+  SceneParams,
+  ScenePreset,
+  SceneStats,
+  SceneView,
+  VerandaParams,
+} from '../src/index';
+
+type Value = string | number | boolean;
+type State = Record<string, Value>;
+
+type Field =
+  | { key: string; label: string; type: 'range'; min: number; max: number; step: number }
+  | { key: string; label: string; type: 'select'; options: Array<[string, string]> }
+  | { key: string; label: string; type: 'checkbox' }
+  | { key: string; label: string; type: 'color' };
+
+const range = (key: string, label: string, min: number, max: number, step = 0.1): Field => ({
+  key, label, type: 'range', min, max, step,
+});
+const select = (key: string, label: string, options: Array<[string, string]>): Field => ({
+  key, label, type: 'select', options,
+});
+const checkbox = (key: string, label: string): Field => ({ key, label, type: 'checkbox' });
+const color = (key: string, label: string): Field => ({ key, label, type: 'color' });
+
+const CLOSURES: Array<[string, string]> = [
+  ['none', 'Aucune'],
+  ['zip-screen', 'Store zip'],
+  ['glass', 'Panneau vitré'],
+  ['slats', 'Claustra'],
+];
+const HOUR = range('timeOfDay', 'Heure (ombre)', 6, 20, 0.5);
+
+const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: Field[]; defaults: State }> = {
+  pergola: {
+    preset: { family: 'frame', preset: 'pergola' },
+    label: 'Pergola',
+    fields: [
+      range('width', 'Largeur (m)', 2, 7),
+      range('depth', 'Avancée (m)', 2, 6),
+      range('height', 'Hauteur (m)', 2.2, 3.2),
+      select('roof', 'Toit', [
+        ['louvers', 'Lames orientables'],
+        ['fixed', 'Toit fixe'],
+        ['canvas', 'Toile rétractable'],
+        ['wood', 'Bois'],
+      ]),
+      range('louverAngle', 'Angle des lames (°)', 0, 135, 1),
+      range('canvasDeployed', 'Toile déployée', 0, 1, 0.05),
+      select('mount', 'Implantation', [['wall', 'Adossée'], ['freestanding', 'Autoportée']]),
+      color('color', 'Couleur'),
+      select('left', 'Côté gauche', CLOSURES),
+      select('right', 'Côté droit', CLOSURES),
+      select('front', 'Face avant', CLOSURES),
+      select('back', 'Face arrière', CLOSURES),
+      checkbox('led', 'LED'),
+      checkbox('heater', 'Chauffage'),
+      HOUR,
+    ],
+    defaults: {
+      width: 4, depth: 3, height: 2.5, roof: 'louvers', louverAngle: 45, canvasDeployed: 1, mount: 'wall',
+      color: '#383e42', left: 'none', right: 'none', front: 'none', back: 'none', led: false, heater: false,
+      timeOfDay: 15,
+    },
+  },
+  carport: {
+    preset: { family: 'frame', preset: 'carport' },
+    label: 'Carport',
+    fields: [
+      range('width', 'Largeur (m)', 2.5, 8),
+      range('depth', 'Profondeur (m)', 4.5, 7.5),
+      range('height', 'Hauteur (m)', 2.1, 2.8),
+      select('material', 'Matériau', [['aluminium', 'Aluminium'], ['wood', 'Bois'], ['steel', 'Acier']]),
+      select('roof', 'Toit', [
+        ['polycarbonate', 'Polycarbonate'],
+        ['steel-deck', 'Bac acier'],
+        ['solar', 'Panneaux solaires'],
+      ]),
+      select('mount', 'Implantation', [
+        ['freestanding', 'Autoporté'],
+        ['wall', 'Adossé'],
+        ['between-walls', 'Entre deux murs'],
+      ]),
+      range('vehicles', 'Véhicules', 0, 3, 1),
+      select('vehicleKind', 'Type de véhicule', [['car', 'Voiture'], ['van', 'Fourgon']]),
+      color('color', 'Couleur'),
+      checkbox('wallLeft', 'Paroi gauche'),
+      checkbox('wallRight', 'Paroi droite'),
+      checkbox('wallBack', 'Paroi du fond'),
+      checkbox('noCenterPost', 'Sans poteau central'),
+      HOUR,
+    ],
+    defaults: {
+      width: 6, depth: 5, height: 2.3, material: 'aluminium', roof: 'polycarbonate', mount: 'freestanding',
+      vehicles: 2, vehicleKind: 'car', color: '#383e42', wallLeft: false, wallRight: false, wallBack: false,
+      noCenterPost: false, timeOfDay: 15,
+    },
+  },
+  veranda: {
+    preset: { family: 'glazed', preset: 'veranda' },
+    label: 'Véranda',
+    fields: [
+      range('width', 'Largeur (m)', 2, 8),
+      range('depth', 'Avancée (m)', 2, 5),
+      range('eaveHeight', 'Hauteur sablière (m)', 2, 2.6),
+      select('shape', 'Forme', [['rectangle', 'Rectangulaire'], ['l-shape', 'En L'], ['cut-corner', 'Pan coupé']]),
+      select('roof', 'Toit', [
+        ['glass', 'Verre'],
+        ['polycarbonate', 'Polycarbonate'],
+        ['insulated', 'Plein isolé'],
+        ['mixed', 'Mixte'],
+      ]),
+      range('roofPitch', 'Pente du toit (°)', 5, 30, 1),
+      select('structure', 'Structure', [['aluminium', 'Aluminium'], ['pvc', 'PVC'], ['wood', 'Bois'], ['steel', 'Acier']]),
+      color('color', 'Couleur'),
+      range('leaves', 'Vantaux', 1, 8, 1),
+      select('opening', 'Ouverture', [['sliding', 'Coulissant'], ['pocket', 'Galandage'], ['hinged', 'Frappe']]),
+      range('openAmount', 'Ouverture (0–1)', 0, 1, 0.05),
+      HOUR,
+    ],
+    defaults: {
+      width: 5, depth: 3.5, eaveHeight: 2.2, shape: 'rectangle', roof: 'glass', roofPitch: 12,
+      structure: 'aluminium', color: '#383e42', leaves: 3, opening: 'sliding', openAmount: 0, timeOfDay: 15,
+    },
+  },
+  cloture: {
+    preset: { family: 'fence', preset: 'cloture' },
+    label: 'Clôture',
+    fields: [
+      range('length', 'Longueur (m)', 0, 200, 1),
+      range('height', 'Hauteur (m)', 1, 2),
+      select('type', 'Type', [
+        ['mesh-panel', 'Grillage rigide'],
+        ['aluminium-slats', 'Lames alu'],
+        ['wood', 'Bois'],
+        ['composite', 'Composite'],
+        ['wall-railing', 'Muret + grille'],
+      ]),
+      color('color', 'Couleur'),
+      checkbox('gate', 'Portail'),
+      select('gateKind', 'Ouverture', [['swing', 'Battant'], ['sliding', 'Coulissant']]),
+      range('gateWidth', 'Largeur portail (m)', 2.5, 6),
+      select('gateStyle', 'Style', [['solid', 'Plein'], ['open', 'Ajouré'], ['semi-open', 'Semi-ajouré']]),
+      range('gateOpen', 'Portail ouvert (0–1)', 0, 1, 0.05),
+      checkbox('pedestrianGate', 'Portillon'),
+      checkbox('pillars', 'Piliers maçonnés'),
+      HOUR,
+    ],
+    defaults: {
+      length: 20, height: 1.5, type: 'mesh-panel', color: '#2f5d3a', gate: true, gateKind: 'swing',
+      gateWidth: 3.5, gateStyle: 'semi-open', gateOpen: 0, pedestrianGate: false, pillars: true, timeOfDay: 15,
+    },
+  },
+};
+
+function toParams(name: PresetName, s: State): SceneParams {
+  const n = (key: string): number => Number(s[key]);
+  const str = <T extends string>(key: string): T => String(s[key]) as T;
+  const b = (key: string): boolean => Boolean(s[key]);
+  switch (name) {
+    case 'pergola':
+      return {
+        family: 'frame', preset: 'pergola',
+        width: n('width'), depth: n('depth'), height: n('height'),
+        roof: str('roof'), louverAngle: n('louverAngle'), canvasDeployed: n('canvasDeployed'),
+        mount: str('mount'), color: str<HexColor>('color'),
+        sides: { left: str('left'), right: str('right'), front: str('front'), back: str('back') },
+        led: b('led'), heater: b('heater'), timeOfDay: n('timeOfDay'),
+      } satisfies PergolaParams;
+    case 'carport':
+      return {
+        family: 'frame', preset: 'carport',
+        width: n('width'), depth: n('depth'), height: n('height'),
+        material: str('material'), roof: str('roof'), mount: str('mount'),
+        vehicles: n('vehicles'), vehicleKind: str('vehicleKind'), color: str<HexColor>('color'),
+        sideWalls: { left: b('wallLeft'), right: b('wallRight'), back: b('wallBack') },
+        noCenterPost: b('noCenterPost'), timeOfDay: n('timeOfDay'),
+      } satisfies CarportParams;
+    case 'veranda':
+      return {
+        family: 'glazed', preset: 'veranda',
+        width: n('width'), depth: n('depth'), eaveHeight: n('eaveHeight'),
+        shape: str('shape'), roof: str('roof'), roofPitch: n('roofPitch'),
+        structure: str('structure'), color: str<HexColor>('color'),
+        leaves: n('leaves'), opening: str('opening'), openAmount: n('openAmount'), timeOfDay: n('timeOfDay'),
+      } satisfies VerandaParams;
+    case 'cloture':
+      return {
+        family: 'fence', preset: 'cloture',
+        length: n('length'), height: n('height'), type: str('type'), color: str<HexColor>('color'),
+        gate: b('gate')
+          ? { kind: str('gateKind'), width: n('gateWidth'), style: str('gateStyle'), open: n('gateOpen') }
+          : null,
+        pedestrianGate: b('pedestrianGate'), pillars: b('pillars'), timeOfDay: n('timeOfDay'),
+      } satisfies FenceParams;
+  }
+}
+
+/* --------------------------------------------------------------- state */
+
+const query = new URLSearchParams(location.search);
+const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+const canvas = byId<HTMLCanvasElement>('scene');
+const fallback = byId<HTMLDivElement>('fallback');
+
+let presetName: PresetName = (query.get('preset') as PresetName | null) ?? 'pergola';
+if (!(presetName in PRESETS)) presetName = 'pergola';
+let state: State = { ...PRESETS[presetName].defaults, ...(JSON.parse(query.get('p') ?? '{}') as State) };
+let lowPower = query.get('low') === '1';
+let reducedMotion = query.get('rm') === '1' ? true : undefined;
+const forceSvg = query.get('svg') === '1';
+let handle: SceneHandle | null = null;
+let mode: 'webgl' | 'svg' | 'none' = 'none';
+const errors: string[] = [];
+if (query.get('bare') === '1') document.body.classList.add('bare');
+
+window.addEventListener('error', (event) => errors.push(String(event.message)));
+window.addEventListener('unhandledrejection', (event) => errors.push(String(event.reason)));
+
+function current(): { preset: ScenePreset; params: SceneParams } {
+  return { preset: PRESETS[presetName].preset, params: toParams(presetName, state) };
+}
+
+function refreshText(): void {
+  const { preset, params } = current();
+  const text = describeScene(preset, params);
+  byId('description').textContent = text;
+  canvas.setAttribute('aria-label', text);
+  byId('notice').textContent = sceneNotice(preset, params) ?? '';
+  if (mode === 'svg') fallback.innerHTML = renderFallbackSvg(preset, params);
+}
+
+function refreshStats(): void {
+  const stats = handle?.getStats?.();
+  byId('stats').textContent = stats
+    ? `${stats.drawCalls} draw calls (max ${stats.peakDrawCalls}) · ${stats.triangles} triangles · ` +
+      `${stats.geometries} géométries · ${stats.textures} textures · DPR ${stats.pixelRatio} · ${stats.frames} images`
+    : mode === 'svg'
+      ? 'Repli SVG (WebGL indisponible)'
+      : '';
+}
+setInterval(refreshStats, 400);
+
+async function mount(): Promise<void> {
+  unmount();
+  const { preset, params } = current();
+  if (forceSvg || !canUseWebGL()) {
+    mode = 'svg';
+  } else {
+    try {
+      handle = await loadScene(canvas, preset, params, {
+        lowPower,
+        ...(reducedMotion === undefined ? {} : { reducedMotion }),
+      });
+      mode = 'webgl';
+      const view = query.get('view') as SceneView | null;
+      if (view) handle.setView?.(view);
+    } catch (error) {
+      errors.push(String(error));
+      mode = 'svg';
+    }
+  }
+  canvas.style.display = mode === 'webgl' ? 'block' : 'none';
+  fallback.style.display = mode === 'svg' ? 'block' : 'none';
+  refreshText();
+  refreshStats();
+}
+
+function unmount(): void {
+  handle?.dispose();
+  handle = null;
+  mode = 'none';
+}
+
+function apply(): void {
+  const { params } = current();
+  handle?.update(params);
+  refreshText();
+}
+
+/* ------------------------------------------------------------------ UI */
+
+function button(label: string, onClick: () => void, pressed?: () => boolean): HTMLButtonElement {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.textContent = label;
+  el.addEventListener('click', () => {
+    onClick();
+    renderPressed();
+  });
+  if (pressed) el.dataset.pressed = '1';
+  pressedButtons.push([el, pressed ?? (() => false)]);
+  return el;
+}
+const pressedButtons: Array<[HTMLButtonElement, () => boolean]> = [];
+function renderPressed(): void {
+  for (const [el, fn] of pressedButtons) if (el.dataset.pressed) el.setAttribute('aria-pressed', String(fn()));
+}
+
+function renderFields(): void {
+  const host = byId('fields');
+  host.textContent = '';
+  for (const field of PRESETS[presetName].fields) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const id = `f-${field.key}`;
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = field.label;
+    const out = document.createElement('output');
+    let input: HTMLInputElement | HTMLSelectElement;
+    if (field.type === 'select') {
+      input = document.createElement('select');
+      for (const [value, text] of field.options) input.add(new Option(text, value));
+      input.value = String(state[field.key]);
+    } else {
+      input = document.createElement('input');
+      input.type = field.type;
+      if (field.type === 'range') {
+        input.min = String(field.min);
+        input.max = String(field.max);
+        input.step = String(field.step);
+      }
+      if (field.type === 'checkbox') input.checked = Boolean(state[field.key]);
+      else input.value = String(state[field.key]);
+    }
+    input.id = id;
+    const sync = (): void => {
+      out.textContent = field.type === 'range' ? String(state[field.key]) : '';
+    };
+    input.addEventListener('input', () => {
+      state[field.key] =
+        field.type === 'checkbox'
+          ? (input as HTMLInputElement).checked
+          : field.type === 'range'
+            ? Number(input.value)
+            : input.value;
+      sync();
+      apply();
+    });
+    sync();
+    row.append(label, input, out);
+    host.append(row);
+  }
+}
+
+function buildChrome(): void {
+  const presets = byId('presets');
+  for (const [name, def] of Object.entries(PRESETS) as Array<[PresetName, (typeof PRESETS)[PresetName]]>) {
+    presets.append(
+      button(
+        def.label,
+        () => {
+          presetName = name;
+          state = { ...def.defaults };
+          renderFields();
+          void mount();
+        },
+        () => presetName === name,
+      ),
+    );
+  }
+  const views: Array<[SceneView, string]> = [['default', 'Perspective'], ['top', 'Dessus'], ['front', 'Face']];
+  for (const [view, label] of views) byId('views').append(button(label, () => handle?.setView?.(view)));
+  byId('toggles').append(
+    button('Appareil faible', () => { lowPower = !lowPower; void mount(); }, () => lowPower),
+    button('Sans animation', () => { reducedMotion = reducedMotion ? undefined : true; void mount(); }, () => reducedMotion === true),
+  );
+  byId('actions').append(
+    button('Capture PNG', async () => {
+      if (!handle) return;
+      const blob = await handle.snapshot();
+      const img = new Image();
+      img.alt = 'Capture de la scène';
+      img.src = URL.createObjectURL(blob);
+      byId('snapshot-out').replaceChildren(img, document.createTextNode(` ${Math.round(blob.size / 1024)} Ko`));
+    }),
+    button('Démonter / remonter', () => void mount()),
+  );
+  renderPressed();
+}
+
+/* --------------------------------------------------- Playwright hooks */
+
+interface Bench {
+  ready: Promise<void>;
+  errors: string[];
+  mode(): string;
+  stats(): SceneStats | null;
+  set(patch: State): void;
+  select(name: PresetName, patch?: State): Promise<void>;
+  view(view: SceneView): void;
+  snapshotSize(): Promise<{ size: number; type: string; signature: string }>;
+  mount(): Promise<void>;
+  unmount(): void;
+}
+
+declare global {
+  interface Window { __bench: Bench }
+}
+
+buildChrome();
+renderFields();
+
+window.__bench = {
+  ready: mount(),
+  errors,
+  mode: () => mode,
+  stats: () => handle?.getStats?.() ?? null,
+  set(patch) {
+    Object.assign(state, patch);
+    renderFields();
+    apply();
+  },
+  async select(name, patch = {}) {
+    presetName = name;
+    state = { ...PRESETS[name].defaults, ...patch };
+    renderFields();
+    renderPressed();
+    await mount();
+  },
+  view: (view) => handle?.setView?.(view),
+  async snapshotSize() {
+    if (!handle) throw new Error('no scene');
+    const blob = await handle.snapshot();
+    const head = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+    return { size: blob.size, type: blob.type, signature: Array.from(head).join(',') };
+  },
+  mount,
+  unmount,
+};

@@ -1,0 +1,76 @@
+// Renders each preset in representative configurations and writes PNG files to dev/shots/.
+// Usage: node scripts/shots.mjs [filter]   (filter = substring of the shot name)
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { WEBGL_ARGS, benchUrl, chromium, openBench, packageDir, startBench } from './bench-server.mjs';
+
+const DESKTOP = { width: 1280, height: 800 };
+const MOBILE = { width: 390, height: 844, dpr: 2 };
+
+/** [name, preset, params, extra query] */
+const SHOTS = [
+  ['pergola-bioclimatic-wall', 'pergola', { width: 4, depth: 3, height: 2.5, louverAngle: 45 }],
+  ['pergola-closed-led-zip', 'pergola', {
+    width: 6, depth: 4, height: 2.6, louverAngle: 0, led: true, heater: true, left: 'zip-screen', front: 'glass', color: '#f1f0ea',
+  }],
+  ['pergola-freestanding-wood', 'pergola', {
+    width: 4.5, depth: 3.5, height: 2.4, roof: 'wood', mount: 'freestanding', color: '#9a6b3f', back: 'slats',
+  }],
+  ['pergola-canvas-top', 'pergola', { width: 5, depth: 3.5, height: 2.5, roof: 'canvas', canvasDeployed: 0.7 }, { view: 'top' }],
+  ['carport-double-alu', 'carport', { width: 6, depth: 5, height: 2.3, vehicles: 2 }],
+  ['carport-solar-wide', 'carport', { width: 8, depth: 6, height: 2.5, roof: 'solar', vehicles: 3, material: 'steel' }],
+  ['carport-wood-wall-van', 'carport', {
+    width: 3.5, depth: 6.5, height: 2.7, material: 'wood', roof: 'steel-deck', mount: 'wall', vehicles: 1,
+    vehicleKind: 'van', wallRight: true, color: '#9a6b3f',
+  }],
+  ['veranda-rect-glass', 'veranda', { width: 5, depth: 3.5 }],
+  ['veranda-cut-corner-pvc', 'veranda', {
+    width: 6, depth: 4, shape: 'cut-corner', structure: 'pvc', color: '#f1f0ea', roof: 'mixed', leaves: 4, openAmount: 0.6,
+  }],
+  ['veranda-l-wood', 'veranda', { width: 5, depth: 3, shape: 'l-shape', structure: 'wood', color: '#9a6b3f', roof: 'insulated' }],
+  ['cloture-mesh-swing', 'cloture', { length: 20, height: 1.5, gateOpen: 0.6 }],
+  ['cloture-alu-sliding-long', 'cloture', {
+    length: 80, height: 1.8, type: 'aluminium-slats', color: '#383e42', gateKind: 'sliding', gateWidth: 4,
+    gateStyle: 'solid', gateOpen: 0.5, pedestrianGate: true,
+  }],
+  ['cloture-wall-railing', 'cloture', {
+    length: 12, height: 1.6, type: 'wall-railing', color: '#0e0e10', gateStyle: 'open', pedestrianGate: true,
+  }],
+  ['cloture-wood-front', 'cloture', { length: 10, height: 1.8, type: 'wood', color: '#9a6b3f', gate: false }, { view: 'front' }],
+];
+
+const filter = process.argv[2] ?? '';
+/** Optional view override for a quick look: SHOT_VIEW=front node scripts/shots.mjs pergola */
+const viewOverride = process.env.SHOT_VIEW ? { view: process.env.SHOT_VIEW } : {};
+const outDir = resolve(packageDir, 'dev/shots');
+await mkdir(outDir, { recursive: true });
+
+const server = await startBench();
+const browser = await chromium.launch({ args: WEBGL_ARGS });
+let failures = 0;
+try {
+  for (const [name, preset, params, extra = {}] of SHOTS) {
+    if (!name.includes(filter)) continue;
+    for (const [suffix, viewport, query] of [
+      ['desktop', DESKTOP, { bare: '1' }],
+      ['mobile', MOBILE, { low: '1' }],
+    ]) {
+      const page = await openBench(browser, benchUrl(preset, params, { rm: '1', ...query, ...extra, ...viewOverride }), viewport);
+      const mode = await page.evaluate(() => window.__bench.mode());
+      const stats = await page.evaluate(() => window.__bench.stats());
+      const file = resolve(outDir, `${name}-${suffix}.png`);
+      await page.screenshot({ path: file });
+      const ok = mode === 'webgl' && page.errors.length === 0;
+      if (!ok) failures++;
+      console.log(
+        `${ok ? 'ok  ' : 'FAIL'} ${name}-${suffix}.png  mode=${mode}  draws=${stats?.peakDrawCalls ?? '-'}  tris=${stats?.triangles ?? '-'}` +
+          (page.errors.length ? `  errors=${JSON.stringify(page.errors)}` : ''),
+      );
+      await page.context().close();
+    }
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}
+process.exit(failures ? 1 : 0);
