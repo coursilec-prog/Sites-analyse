@@ -200,13 +200,15 @@ export function buildHandover(client: LoadedClient, options: { date: string; rem
   else if (settings.webhookTool) privacy = privacy.replace(`- ${FIELD.webhookLine}`, `- ${settings.webhookTool} : outil qui reçoit une copie de chaque demande par webhook.`);
   privacy = refreshOpenFieldList(privacy.replace(/\n{3,}/g, '\n\n'));
 
-  return {
+  const documents: Record<string, string> = {
     'fiche-de-remise.md': sheet,
     'mentions-legales.md': notice,
     'politique-de-confidentialite.md': privacy,
     'integration.md': integrationGuide(client),
     'revocation.md': revocationGuide(client, options.removal, options.project),
   };
+  // The answers and the procedures put in the templates are written with plain spaces.
+  return Object.fromEntries(Object.entries(documents).map(([name, text]) => [name, typographyMarkdown(text)]));
 }
 
 /** `pnpm deliver remise --client <id> [--date <AAAA-MM-JJ>] [--retrait-acces <AAAA-MM-JJ>] [--contact-editeur <email>]` */
