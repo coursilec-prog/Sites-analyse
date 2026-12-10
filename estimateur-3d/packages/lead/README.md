@@ -34,6 +34,7 @@ Dans cet ordre. Chaque étape qui échoue arrête tout : aucun appel au canal d'
 | Jeton Turnstile présent | absent | 403 `forbidden` |
 | `siteverify` avec l'IP du visiteur | refusé | 403 `forbidden` |
 | | Cloudflare injoignable | 503 `server` |
+| Hôte où le défi a été résolu (`hostname` de `siteverify`) parmi ceux d'`ALLOWED_ORIGINS`, c'est-à-dire `domain.host` | autre ou absent | 403 `forbidden` |
 | Validation du payload | invalide | 400 `invalid` |
 | Webhook et Google Sheet (facultatifs, en parallèle) | échec | noté dans l'email, sans effet sur la réponse |
 | Email à l'entreprise (canal principal) | échec | 502 `delivery-failed` |
@@ -125,7 +126,7 @@ Clés factices officielles, relevées le 10/12/2026 dans la documentation Cloudf
 | `2x0000000000000000000000000000000AA` | la validation échoue toujours |
 | `3x0000000000000000000000000000000AA` | erreur « jeton déjà utilisé » (`timeout-or-duplicate`) |
 
-Les clés de site de test produisent le jeton `XXXX.DUMMY.TOKEN.XXXX`. Une clé secrète de test n'accepte que ce jeton ; une clé secrète réelle le refuse. Ne jamais laisser une clé de test en production : elle accepte n'importe qui. Avec une clé secrète de test, la fonction transmet toujours la demande à l'entreprise, avec un avertissement dans l'email, mais n'envoie jamais de confirmation au prospect.
+Les clés de site de test produisent le jeton `XXXX.DUMMY.TOKEN.XXXX`. Une clé secrète de test n'accepte que ce jeton ; une clé secrète réelle le refuse. Ne jamais laisser une clé de test en production : elle accepte n'importe qui. Avec une clé secrète de test, la fonction transmet toujours la demande à l'entreprise, avec un avertissement dans l'email, mais n'envoie jamais de confirmation au prospect. `siteverify` renvoie alors toujours l'hôte `example.com` : le contrôle de l'hôte est sauté avec ces clés, et seulement avec elles.
 
 ## Développement local
 

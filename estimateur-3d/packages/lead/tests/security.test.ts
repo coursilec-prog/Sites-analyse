@@ -8,6 +8,7 @@ import { buildHeadersFile, defang, handleLead, validateLead } from '../src/index
 import {
   brevoBody,
   createFetchMock,
+  json,
   makeContext,
   makeEnv,
   makeLead,
@@ -184,5 +185,30 @@ describe('frame-ancestors', () => {
 
   it('garde le seul joker utile : le cadre de l’élément HTML de Wix', () => {
     expect(headersFor(['https://*.filesusr.com'])).toContain("frame-ancestors 'self' https://*.filesusr.com");
+  });
+});
+
+describe('hôte renvoyé par siteverify', () => {
+  const post = (hostname: unknown, env = makeEnv()) => {
+    const net = createFetchMock({ turnstile: () => json(200, { success: true, ...(hostname === undefined ? {} : { hostname }) }) });
+    return handleLead(makeRequest(makeSubmission()), env, makeContext(net.fetch)).then((response) => ({ response, net }));
+  };
+
+  it('refuse un jeton résolu sur un autre site que l’estimateur', async () => {
+    for (const hostname of ['autre-site.example', 'artisan-fictif.example', undefined, 42]) {
+      const { response, net } = await post(hostname);
+      expect(response.status, String(hostname)).toBe(403);
+      expect(net.to('brevo')).toHaveLength(0);
+    }
+  });
+
+  it('accepte l’hôte de l’estimateur (ALLOWED_ORIGINS, tiré de domain.host)', async () => {
+    const { response } = await post('estimation.artisan-fictif.example');
+    expect(response.status).toBe(200);
+  });
+
+  it('ne contrôle pas l’hôte avec une clé secrète de test, qui renvoie toujours example.com', async () => {
+    const { response } = await post('example.com', makeEnv({ TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA' }));
+    expect(response.status).toBe(200);
   });
 });

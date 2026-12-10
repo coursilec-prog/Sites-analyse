@@ -50,6 +50,8 @@ export interface MailAddress {
 
 export interface LeadConfig {
   turnstileSecret: string;
+  /** One of the secret keys Cloudflare publishes for tests: siteverify then always reports `example.com`. */
+  turnstileTestKey: boolean;
   channel: LeadChannel;
   /** API key of the channel; null for `cf-email`, which uses a binding. */
   channelKey: string | null;
@@ -198,6 +200,7 @@ export function resolveConfig(env: Partial<Env>): ConfigResult {
     ok: true,
     config: {
       turnstileSecret,
+      turnstileTestKey,
       channel,
       channelKey,
       sendEmailBinding,

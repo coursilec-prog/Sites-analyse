@@ -150,6 +150,11 @@ export async function handleLead(request: Request, env: Env, ctx: LeadContext = 
   }
 }
 
+/** Host names of the allowed origins (`https://estimation.client.fr` -> `estimation.client.fr`). */
+function allowedHostnames(origins: string[]): string[] {
+  return origins.map((origin) => new URL(origin).hostname);
+}
+
 async function processLead(
   request: Request,
   env: Env,
@@ -226,6 +231,11 @@ async function processLead(
     return turnstile.reason === 'rejected'
       ? reject(403, 'forbidden', 'turnstile-rejected', { turnstile: turnstile.codes })
       : reject(503, 'server', 'turnstile-unavailable', { turnstile: turnstile.codes });
+  }
+  // The challenge must have been solved on the estimator itself: ALLOWED_ORIGINS, built from `domain.host`.
+  // Test keys always report `example.com`, so there is nothing to compare with them.
+  if (!config.turnstileTestKey && !allowedHostnames(config.allowedOrigins).includes(turnstile.hostname ?? '')) {
+    return reject(403, 'forbidden', 'turnstile-rejected', { turnstile: ['hostname-mismatch'] });
   }
 
   // 7. Payload.
