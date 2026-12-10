@@ -6,7 +6,7 @@ import { formatEuro, formatPercent, formatQuantity } from '@e3d/core';
 import type { ClientConfig, EstimateLine, Notice, PublicEstimate, SeparateItem, Source } from '@e3d/core';
 import type { Mention } from '@e3d/legal';
 import type { ComponentChildren, JSX } from 'preact';
-import type { ResultSection } from '../model';
+import { contactTexts, type ResultSection } from '../model';
 import type { OfferView } from '../state';
 import { ui } from '../strings';
 import { cx, ExternalLink, MentionText, safeHref } from './common';
@@ -63,7 +63,17 @@ function Block({ title, icon, tone, children }: { title: string; icon?: JSX.Elem
   );
 }
 
-function PriceRange({ estimate, mentions, onContact }: { estimate: PublicEstimate; mentions: Mention[]; onContact?: (() => void) | undefined }): JSX.Element {
+function PriceRange({
+  estimate,
+  mentions,
+  onContact,
+  contactLabel,
+}: {
+  estimate: PublicEstimate;
+  mentions: Mention[];
+  onContact?: (() => void) | undefined;
+  contactLabel: string;
+}): JSX.Element {
   const quoteOnly = estimate.status === 'quote-only';
   const low = formatEuro(estimate.range.lowTTC);
   const high = formatEuro(estimate.range.highTTC);
@@ -90,7 +100,7 @@ function PriceRange({ estimate, mentions, onContact }: { estimate: PublicEstimat
       {quoteOnly ? null : <p class="price__basis">{ui.result.rangeBasis(estimate.range.lowPct, estimate.range.highPct)}</p>}
       {onContact ? (
         <button class="button button--inverse price__cta" type="button" onClick={onContact}>
-          <span>{ui.result.toContact}</span>
+          <span>{contactLabel}</span>
           <Icon name="arrow-right" size={18} />
         </button>
       ) : null}
@@ -255,7 +265,14 @@ function Section(props: ResultPanelProps & { section: ResultSection; estimate: P
   const { section, estimate, client } = props;
   switch (section.kind) {
     case 'price-range':
-      return <PriceRange estimate={estimate} mentions={props.mentions.underPrice} onContact={props.onContact} />;
+      return (
+        <PriceRange
+          estimate={estimate}
+          mentions={props.mentions.underPrice}
+          onContact={props.onContact}
+          contactLabel={contactTexts(client).toContact}
+        />
+      );
     case 'breakdown':
       return <Breakdown estimate={estimate} vatNotices={section.vatNotices} />;
     case 'offers':
@@ -307,7 +324,7 @@ export function ResultPanel(props: ResultPanelProps): JSX.Element {
     return (
       <div class="result result--gated">
         <p class="result__lead">{ui.result.gated}</p>
-        <p class="block__text">{ui.result.gatedText}</p>
+        <p class="block__text">{contactTexts(client).gatedText}</p>
       </div>
     );
   }

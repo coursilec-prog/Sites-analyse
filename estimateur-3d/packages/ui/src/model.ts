@@ -19,6 +19,7 @@ import type {
   StepDef,
   TradeTemplate,
 } from '@e3d/core';
+import { ui } from './strings';
 
 /** First field of type `contact` in a step, or null. */
 export function contactFieldOf(template: TradeTemplate, step: StepDef | undefined): FieldDef | null {
@@ -175,3 +176,13 @@ export const KNOWN_RESULT_BLOCKS: readonly string[] = [
   'lead-time',
   'booking',
 ];
+
+/**
+ * Texts that lead to the contact form. They promise an email only when the client sends a
+ * confirmation to the prospect (`leads.confirmationToProspect`); otherwise the visitor is recontacted.
+ */
+export function contactTexts(client: Pick<ClientConfig, 'leads'>): { toContact: string; gatedText: string } {
+  return client.leads.confirmationToProspect
+    ? { toContact: ui.result.toContact, gatedText: ui.result.gatedText }
+    : { toContact: ui.result.toContactNoEmail, gatedText: ui.result.gatedTextNoEmail };
+}

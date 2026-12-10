@@ -1,7 +1,7 @@
 import { buildShareHash, computeEstimate, createJourneyState, toPublicEstimate, visibleSteps } from '@e3d/core';
 import type { PublicEstimate } from '@e3d/core';
 import { describe, expect, it } from 'vitest';
-import { contactFieldOf, firstInvalidStepIndex, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
+import { contactFieldOf, contactTexts, firstInvalidStepIndex, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
 import { COMPLETE_ANSWERS, demos } from './fixtures';
 
 describe('journey start', () => {
@@ -122,5 +122,20 @@ describe('result sections', () => {
     const estimate = toPublicEstimate(computeEstimate(template, client, createJourneyState(template, client).input));
     const kinds = resultSections({ outputs: ['price-range', 'price-range', 'inconnu' as never, 'breakdown'] }, client, estimate).map((section) => section.kind);
     expect(kinds.filter((kind) => kind === 'price-range')).toHaveLength(1);
+  });
+});
+
+describe('texts around the contact form', () => {
+  it('promise an email only when the confirmation to the prospect is on', () => {
+    for (const { id, client } of demos) {
+      const off = contactTexts({ ...client, leads: { ...client.leads, confirmationToProspect: false } });
+      expect(off.toContact, id).toBe('Être recontacté');
+      expect(off.gatedText, id).not.toMatch(/recevoir|e-?mail/i);
+      const on = contactTexts({ ...client, leads: { ...client.leads, confirmationToProspect: true } });
+      expect(on.toContact, id).toBe('Recevoir cette estimation');
+      expect(on.gatedText, id).toContain('la recevoir');
+      // The demonstrations send no confirmation.
+      expect(contactTexts(client), id).toEqual(off);
+    }
   });
 });
