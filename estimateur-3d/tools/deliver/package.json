@@ -1,0 +1,24 @@
+{
+  "name": "@e3d/deliver",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chaîne de livraison d'un estimateur : questionnaire, config, acceptation, build, contrôle, déploiement, recette, remise, bilan à sept jours.",
+  "scripts": {
+    "cli": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@e3d/core": "workspace:*",
+    "@e3d/lead": "workspace:*",
+    "@e3d/legal": "workspace:*",
+    "playwright": "1.63.0",
+    "tsx": "^4.23.15",
+    "vite": "^8.4.2",
+    "wrangler": "^4.172.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0"
+  }
+}

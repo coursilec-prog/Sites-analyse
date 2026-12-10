@@ -1,0 +1,35 @@
+/**
+ * Command names of the command line and the step that runs each one.
+ */
+import { runAcceptanceStep } from './acceptance-step';
+import { runConfig, runQuestionnaire } from './config-step';
+import { DeliverError } from './context';
+import type { CliValues, Command } from './options';
+import { commandLine } from './options';
+
+/** Value of a required option, or a stop that names it. */
+export function required(values: CliValues, name: 'client' | 'metier' | 'url', hint: string): string {
+  const value = values[name];
+  if (typeof value !== 'string' || value.trim() === '') throw new DeliverError(`Option manquante : --${name} ${hint}`);
+  return value.trim();
+}
+
+const client = (values: CliValues): string => required(values, 'client', '<identifiant du client>');
+
+export const COMMANDS: Record<string, Command> = {
+  questionnaire: (ctx, values) =>
+    runQuestionnaire(ctx, {
+      clientId: client(values),
+      trade: required(values, 'metier', '<métier> (nom d’un fichier de configs/templates/, par exemple pergola)'),
+      force: values.force === true,
+      command: commandLine('questionnaire', values),
+    }),
+  config: (ctx, values) => runConfig(ctx, { clientId: client(values), ...(values.questionnaire ? { questionnaire: values.questionnaire } : {}) }),
+  acceptation: (ctx, values) =>
+    runAcceptanceStep(ctx, {
+      clientId: client(values),
+      ...(values.derogation !== undefined ? { derogation: values.derogation } : {}),
+      ...(values.par !== undefined ? { by: values.par } : {}),
+      command: commandLine('acceptation', values),
+    }),
+};
