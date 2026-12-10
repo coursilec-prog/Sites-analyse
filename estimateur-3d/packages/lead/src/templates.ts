@@ -198,7 +198,9 @@ export function buildBusinessDocument(input: BusinessEmailInput): EmailDocument 
       { title: 'Projet', rows: projectRows },
       { title: 'Pourquoi ce score', bullets: score.reasons },
       { title: 'Consentements', rows: consentRows },
-      { title: 'Avertissements internes', bullets: [...lead.warnings, ...input.serverNotes] },
+      // What the browser sent and what the Function observed stay apart: a forged warning cannot pass for a server note.
+      { title: 'Avertissements du navigateur', bullets: lead.warnings },
+      { title: 'Notes du serveur', bullets: input.serverNotes },
       {
         title: 'Transmission à vos outils',
         rows: input.secondary.map((report) => ({ label: report.label, value: secondaryValue(report.result) })),

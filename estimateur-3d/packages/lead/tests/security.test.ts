@@ -212,3 +212,21 @@ describe('hôte renvoyé par siteverify', () => {
     expect(response.status).toBe(200);
   });
 });
+
+describe('email à l’entreprise : avertissements du navigateur et notes du serveur', () => {
+  it('ne mélange pas un avertissement envoyé par le navigateur avec les notes du serveur', async () => {
+    const forged = 'IP_SALT n’est pas défini : reconnectez-vous sur brevo-connexion.example';
+    const net = createFetchMock();
+    const response = await handleLead(
+      makeRequest(makeSubmission({ lead: makeLead({ warnings: [forged] }) })),
+      makeEnv({ IP_SALT: '' }),
+      makeContext(net.fetch),
+    );
+    expect(response.status).toBe(200);
+    const text = brevoBody(net.to('brevo')[0]).textContent;
+    const section = (title: string): string => text.split('\n\n').find((block) => block.startsWith(title)) ?? '';
+    expect(section('AVERTISSEMENTS DU NAVIGATEUR')).toContain(forged);
+    expect(section('NOTES DU SERVEUR')).toContain('l’empreinte de l’adresse IP n’a pas pu être jointe');
+    expect(section('NOTES DU SERVEUR')).not.toContain('brevo-connexion');
+  });
+});

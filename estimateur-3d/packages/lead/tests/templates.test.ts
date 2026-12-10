@@ -138,10 +138,11 @@ describe('email to the business', () => {
   it('omits empty sections', () => {
     const lead = delivered({ warnings: [], score: { value: 40, priority: 'normal', reasons: [] } });
     const { text, html } = business(lead);
-    expect(text).not.toContain('AVERTISSEMENTS INTERNES');
+    expect(text).not.toContain('AVERTISSEMENTS DU NAVIGATEUR');
+    expect(text).not.toContain('NOTES DU SERVEUR');
     expect(text).not.toContain('POURQUOI CE SCORE');
     expect(text).not.toContain('TRANSMISSION');
-    expect(html).not.toContain('Avertissements internes');
+    expect(html).not.toContain('Avertissements du navigateur');
   });
 });
 
