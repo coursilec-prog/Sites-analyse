@@ -20,7 +20,7 @@
  * mixes its rows with real ones.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, appendFileSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -150,6 +150,12 @@ export class DataStore {
 
   exists(relPath: string): boolean {
     return existsSync(this.path(relPath));
+  }
+
+  /** Names of the entries of a folder inside the root (empty when it does not exist). */
+  list(relPath: string): string[] {
+    const full = this.path(relPath);
+    return existsSync(full) ? readdirSync(full) : [];
   }
 
   remove(relPath: string): void {
