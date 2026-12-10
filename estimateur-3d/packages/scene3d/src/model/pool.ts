@@ -4,12 +4,8 @@ import type { PoolDeckMaterial, PoolFinish } from '../types';
 import type { Basin, Pt } from '../layout/pool';
 import {
   POOL,
-  archPoints,
-  backWallZ,
   barCover,
   basinLayout,
-  copingJoints,
-  deckLayout,
   depthAt,
   enclosureModules,
   freestandingSpa,
@@ -17,15 +13,12 @@ import {
   plantRoom,
   polygonBounds,
   poolFence,
-  poolLights,
-  postsAlong,
   romanSteps,
-  skimmers,
   slattedCover,
-  spaSeats,
   straightSteps,
   surround,
 } from '../layout/pool';
+import { archPoints, backWallZ, copingJoints, deckLayout, poolLights, postsAlong, skimmers, spaSeats } from '../layout/pool-detail';
 import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, facade, pick, structureMaterial } from './common';
 import type { MaterialSpec, Part, PolyPart, SceneModel, Vec3 } from './parts';
 import { box, boxFrom, cylinder } from './parts';

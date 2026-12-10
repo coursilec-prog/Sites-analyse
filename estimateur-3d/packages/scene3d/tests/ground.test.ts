@@ -3,22 +3,19 @@ import { MAX_DRAWN_LAWN_AREA, MAX_DRAWN_PATH_LENGTH, defaultSceneParams, describ
 import type { ScenePreset, TerraceParams } from '../src/index';
 import {
   DECK,
-  boardLayout,
-  concreteBays,
   deckTop,
   freeEdges,
   lawnLayout,
   lightSpots,
   pathLayout,
-  pathPieces,
   perimeterLength,
   planterLayout,
   railingLayout,
   stairsLayout,
   terraceArea,
   terraceZones,
-  tileLayout,
 } from '../src/layout/ground';
+import { boardLayout, concreteBays, pathPieces, tileLayout } from '../src/layout/ground-detail';
 import { GROUND_DROP } from '../src/model/common';
 import { buildModel } from '../src/model/index';
 import type { Part } from '../src/model/parts';

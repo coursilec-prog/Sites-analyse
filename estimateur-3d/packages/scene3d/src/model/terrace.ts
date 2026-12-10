@@ -4,8 +4,6 @@ import type { PathMaterial, TerraceMaterial } from '../types';
 import type { Segment } from '../layout/ground';
 import {
   DECK,
-  boardLayout,
-  concreteBays,
   concreteJoints,
   convexCorner,
   deckTop,
@@ -15,13 +13,12 @@ import {
   lawnLayout,
   lightSpots,
   pathLayout,
-  pathPieces,
   planterLayout,
   railingLayout,
   stairsLayout,
   terraceZones,
-  tileLayout,
 } from '../layout/ground';
+import { boardLayout, concreteBays, pathPieces, tileLayout } from '../layout/ground-detail';
 import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, facade, pick, structureMaterial } from './common';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
 import { box, boxFrom, cylinder } from './parts';

@@ -6,7 +6,6 @@ import {
   barCover,
   basinLayout,
   contains,
-  deckLayout,
   enclosureModules,
   freestandingSpa,
   plantRoom,
@@ -17,11 +16,11 @@ import {
   romanSteps,
   roundOffset,
   slattedCover,
-  spaSeats,
   spans,
   straightSteps,
   surround,
 } from '../src/layout/pool';
+import { deckLayout, spaSeats } from '../src/layout/pool-detail';
 import type { Basin, Pt } from '../src/layout/pool';
 import { GROUND_DROP } from '../src/model/common';
 import { buildModel } from '../src/model/index';
