@@ -115,6 +115,65 @@ export interface TradeTemplate {
 
 export type CreditMode = 'none' | 'illustrative' | 'partner';
 
+/*
+ * Immobilier : statistiques de ventes (DVF) de la zone du client, produites par `tools/dvf`.
+ * Uniquement des agrégats d'au moins `minSales` ventes : ni adresse, ni vente isolée.
+ */
+
+export type PropertyType = 'maison' | 'appartement';
+
+/** Quartiles d'un prix au m², en euros. */
+export interface PriceQuartiles { p25: number; p50: number; p75: number }
+
+/** Ventes d'un type de bien dans un secteur. */
+export interface MarketTypeStats {
+  /** Ventes retenues après nettoyage. */
+  sales: number;
+  /** Prix au m² des ventes, tels quels. */
+  perSqm: PriceQuartiles;
+  /** Prix au m² des mêmes ventes ramenées au bien de référence du secteur (surface, terrain, sans dépendance). */
+  adjustedPerSqm: PriceQuartiles;
+  /** Bien de référence : surface habitable médiane et, pour les maisons, terrain médian (m²). */
+  reference: { surface: number; land?: number };
+  /** Prix au m² médian par année civile, pour les années d'au moins `minSales` ventes. */
+  years?: { year: number; sales: number; p50: number }[];
+}
+
+export interface MarketSector {
+  /** Code postal, ou identifiant kebab-case d'un regroupement de codes postaux défini par l'agence. */
+  id: string;
+  label: string;
+  /** Codes postaux couverts ; un code postal n'appartient qu'à un secteur. */
+  postcodes: string[];
+  maison?: MarketTypeStats;
+  appartement?: MarketTypeStats;
+}
+
+/**
+ * Effets estimés sur les ventes de la zone (régression du logarithme du prix au m², à secteur égal).
+ * `sales: 0` : effets non estimés, donc nuls.
+ */
+export interface MarketModel {
+  /** Élasticité du prix au m² à la surface habitable. */
+  surface: number;
+  /** Écart des ventes comprenant une dépendance (garage, parking ou cave). */
+  dependency: number;
+  /** Élasticité du prix au m² au terrain (maisons). */
+  land?: number;
+  sales: number;
+}
+
+export interface MarketData {
+  source: { label: string; url: string; license: string; updatedAt: ISODate };
+  /** Dates de mutation couvertes. */
+  period: { from: ISODate; to: ISODate };
+  generatedAt: ISODate;
+  /** En dessous de ce nombre de ventes, aucune valeur n'est affichée : une visite est proposée. */
+  minSales: number;
+  models: { maison?: MarketModel; appartement?: MarketModel };
+  sectors: MarketSector[];
+}
+
 export interface ClientConfig {
   schemaVersion: 2;
   clientId: string;
@@ -185,6 +244,8 @@ export interface ClientConfig {
   turnstile?: { siteKey: string };
   analytics: 'none' | 'cf-web-analytics';
   dates: { gridValidFrom: ISODate; reviewedAt: ISODate };
+  /** Immobilier : ventes DVF agrégées de la zone du client (`tools/dvf`). */
+  market?: MarketData;
 }
 
 /** État saisi par le visiteur : id de champ -> valeur. Jamais de donnée personnelle hors du champ `contact`. */

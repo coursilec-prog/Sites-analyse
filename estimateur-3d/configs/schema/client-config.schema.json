@@ -704,6 +704,403 @@
         "reviewedAt"
       ],
       "additionalProperties": false
+    },
+    "market": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https:\\/\\/[^\\s]+$"
+            },
+            "license": {
+              "type": "string",
+              "minLength": 1
+            },
+            "updatedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "label",
+            "url",
+            "license",
+            "updatedAt"
+          ],
+          "additionalProperties": false
+        },
+        "period": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "generatedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "minSales": {
+          "type": "integer",
+          "minimum": 10,
+          "description": "Seuil de ventes : en dessous, aucune valeur affichée. 10 au minimum, aucun agrégat plus petit."
+        },
+        "models": {
+          "type": "object",
+          "properties": {
+            "maison": {
+              "type": "object",
+              "properties": {
+                "surface": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "dependency": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "land": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "sales": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "surface",
+                "dependency",
+                "sales"
+              ],
+              "additionalProperties": false
+            },
+            "appartement": {
+              "type": "object",
+              "properties": {
+                "surface": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "dependency": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "land": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "sales": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "surface",
+                "dependency",
+                "sales"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "sectors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:\\d{5}|[a-z0-9]+(?:-[a-z0-9]+)*)$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "postcodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\d{5}$"
+                },
+                "minItems": 1
+              },
+              "maison": {
+                "type": "object",
+                "properties": {
+                  "sales": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "perSqm": {
+                    "type": "object",
+                    "properties": {
+                      "p25": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "p50": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "p75": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": [
+                      "p25",
+                      "p50",
+                      "p75"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "adjustedPerSqm": {
+                    "type": "object",
+                    "properties": {
+                      "p25": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "p50": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "p75": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": [
+                      "p25",
+                      "p50",
+                      "p75"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "reference": {
+                    "type": "object",
+                    "properties": {
+                      "surface": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 10000
+                      },
+                      "land": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      }
+                    },
+                    "required": [
+                      "surface"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "years": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "year": {
+                          "type": "integer",
+                          "minimum": 2000,
+                          "maximum": 2100
+                        },
+                        "sales": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "p50": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "sales",
+                        "p50"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "sales",
+                  "perSqm",
+                  "adjustedPerSqm",
+                  "reference"
+                ],
+                "additionalProperties": false
+              },
+              "appartement": {
+                "type": "object",
+                "properties": {
+                  "sales": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "perSqm": {
+                    "type": "object",
+                    "properties": {
+                      "p25": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "p50": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "p75": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": [
+                      "p25",
+                      "p50",
+                      "p75"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "adjustedPerSqm": {
+                    "type": "object",
+                    "properties": {
+                      "p25": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "p50": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "p75": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": [
+                      "p25",
+                      "p50",
+                      "p75"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "reference": {
+                    "type": "object",
+                    "properties": {
+                      "surface": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 10000
+                      },
+                      "land": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      }
+                    },
+                    "required": [
+                      "surface"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "years": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "year": {
+                          "type": "integer",
+                          "minimum": 2000,
+                          "maximum": 2100
+                        },
+                        "sales": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "p50": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "sales",
+                        "p50"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "sales",
+                  "perSqm",
+                  "adjustedPerSqm",
+                  "reference"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "postcodes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source",
+        "period",
+        "generatedAt",
+        "minSales",
+        "models",
+        "sectors"
+      ],
+      "additionalProperties": false,
+      "description": "Immobilier : ventes DVF agrégées de la zone du client, produites par tools/dvf."
     }
   },
   "required": [

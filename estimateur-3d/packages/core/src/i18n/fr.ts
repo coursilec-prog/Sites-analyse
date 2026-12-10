@@ -361,6 +361,16 @@ const strings = {
     outputsEmpty: 'outputs : au moins un bloc de résultat est attendu.',
     flagMissing: (flag: string) => t(`legalFlags : le drapeau « ${flag} » est obligatoire.`),
     schema: (path: string, message: string) => (path ? t(`${path} : ${message}`) : message),
+    marketMissing: 'market : statistiques de ventes (DVF) absentes, à produire avec tools/dvf.',
+    honorairesMissing: "legal.honorairesUrl : lien vers le barème d'honoraires obligatoire en immobilier.",
+    marketDate: (path: string, date: string) => t(`${path} : date invalide « ${date} ».`),
+    marketPeriod: 'market.period : la date de début suit la date de fin.',
+    marketSectorDuplicate: (id: string) => t(`market.sectors : secteur « ${id} » en double.`),
+    marketPostcodeDuplicate: (postcode: string) => t(`market.sectors : code postal ${postcode} dans plusieurs secteurs.`),
+    marketSectorEmpty: (id: string) => t(`market.sectors : le secteur « ${id} » ne contient aucune statistique.`),
+    marketBelowThreshold: (path: string, sales: number, minSales: number) =>
+      t(`${path} : ${formatNumber(sales)} ventes, sous le seuil de publication de ${formatNumber(minSales)}.`),
+    marketQuartiles: (path: string) => t(`${path} : quartiles attendus dans l'ordre p25 ≤ p50 ≤ p75.`),
   },
 };
 
