@@ -6,6 +6,7 @@
 import type { PageSpeedClient } from './audit/pagespeed';
 import type { BouncerClient } from './enrich/bouncer';
 import type { DropcontactClient } from './enrich/dropcontact';
+import type { LlmClient } from './llm/types';
 import type { AdemeClient } from './sources/ademe-rge';
 import type { PlacesSource } from './sources/google-places';
 import type { RechercheEntreprisesClient } from './sources/recherche-entreprises';
@@ -20,6 +21,8 @@ export interface Adapters {
   dropcontact: DropcontactClient;
   bouncer: BouncerClient;
   pagespeed: PageSpeedClient;
+  /** Language model: copy and replies only, never a job that reads web pages. */
+  llm: LlmClient;
 }
 
 export type AdapterFactory = { [K in keyof Adapters]: () => Adapters[K] };

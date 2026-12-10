@@ -8,6 +8,9 @@ import type { AdapterFactory } from './adapters';
 import { FixturePageSpeed, PageSpeedNotConnected } from './audit/pagespeed';
 import { BouncerNotConnected, FixtureBouncer } from './enrich/bouncer';
 import { DropcontactNotConnected, FixtureDropcontact } from './enrich/dropcontact';
+import { ClaudeCliLlm, LLM_KEYS } from './llm/claude-cli';
+import { FixtureLlm } from './llm/fixture';
+import type { LlmRequest } from './llm/types';
 import type { Clock } from './clock';
 import type { LoadedConfig } from './config';
 import type { RunMode } from './paths';
@@ -72,6 +75,24 @@ export const webFixtureRoute: FixtureRoute = (url) => {
   return existsSync(join(FIXTURES_DIR, file)) ? htmlResponse(url.href, fixtureText(file)) : notFound(url);
 };
 
+/**
+ * Model answers in simulation: `llm/copy/<trade>.json` (else `default.json`) for a sequence,
+ * `llm/replies/<reply id>.json` (else `default.json`) for a reply.
+ */
+export function llmFixtureAnswer(request: LlmRequest<unknown>): unknown {
+  let key = 'default';
+  try {
+    const input = JSON.parse(request.input) as { metier_id?: unknown; id?: unknown };
+    const candidate = request.job === 'copy' ? input.metier_id : input.id;
+    if (typeof candidate === 'string' && /^[a-z0-9-]{1,60}$/.test(candidate)) key = candidate;
+  } catch {
+    // not JSON: default answer
+  }
+  const dir = join('llm', request.job);
+  const file = existsSync(join(FIXTURES_DIR, dir, `${key}.json`)) ? `${key}.json` : 'default.json';
+  return fixtureOr(join(dir, file), undefined);
+}
+
 /** robots.txt product token: the user agent up to its first `/` or space. */
 export function agentToken(userAgent: string): string {
   return userAgent.split(/[/\s]/)[0] || userAgent;
@@ -98,6 +119,7 @@ export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clo
       dropcontact: () => new FixtureDropcontact(fixtureOr('dropcontact/results.json', {}) as Record<string, unknown>),
       bouncer: () => new FixtureBouncer(fixtureOr('bouncer/verifications.json', {}) as Record<string, unknown>),
       pagespeed: () => new FixturePageSpeed(),
+      llm: () => new FixtureLlm(llmFixtureAnswer),
     };
   }
   return {
@@ -115,5 +137,6 @@ export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clo
     dropcontact: () => new DropcontactNotConnected(),
     bouncer: () => new BouncerNotConnected(),
     pagespeed: () => new PageSpeedNotConnected(),
+    llm: () => new ClaudeCliLlm({ keyFor: (job) => process.env[LLM_KEYS[job]] }),
   };
 }
