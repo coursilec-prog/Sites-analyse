@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { draftBatches } from '../src/dashboard/data';
 import { isSuppressed } from '../src/guards/suppression';
 import { firstLines, isAbsenceNotice, isStopRequest, maskPersonalData, returnDate } from '../src/replies/rules';
 import type { TestEnv } from './helpers';
@@ -116,5 +117,19 @@ describe('replies job (simulation)', () => {
     expect(result.record.volumes.unknown_recipient).toBe(9);
     expect(isSuppressed(env.db, { email: 'info@pergolas-exemple.example' })).toBe(true);
     expect((await runIn(env, 'replies', {}, {}, 'live')).record.status).toBe('refused');
+  });
+
+  it('drops from the approval queues a batch whose every lead was stopped', async () => {
+    const env = makeEnv();
+    await readyForCopy(env);
+    await runIn(env, 'copy');
+    expect(draftBatches(env.db).map((batch) => batch.id).sort()).toEqual([...BATCHES].sort());
+    // The feed holds a hard bounce for the only lead of the RGE batch.
+    expect((await runIn(env, 'replies')).record.status).toBe('ok');
+    expect(draftBatches(env.db).map((batch) => batch.id)).not.toContain('2026-12-10-pac-ademe-rge');
+    const lines: string[] = [];
+    await runIn(env, 'status', {}, {}, 'simulation', (line) => lines.push(line));
+    expect(lines.find((line) => line.startsWith('Lots à approuver'))).not.toContain('pac-ademe-rge');
+    expect(lines).toContain('Réponses en attente de décision : 2');
   });
 });

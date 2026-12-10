@@ -37,10 +37,11 @@ export async function runIn(
   options: Record<string, unknown> = {},
   adapters: Partial<Adapters> = {},
   mode: RunMode = 'simulation',
+  log: (line: string) => void = () => {},
 ): Promise<RunJobResult> {
   const definition = findJob(job);
   if (!definition) throw new Error(`unknown job ${job}`);
-  return runJob({ definition, mode, store: env.store, config: env.config, clock: env.clock, db: env.db, options, adapters, env: {}, log: () => {} });
+  return runJob({ definition, mode, store: env.store, config: env.config, clock: env.clock, db: env.db, options, adapters, env: {}, log });
 }
 
 /** source (two trades) → enrich → verify → audit → demo: companies ready for `copy`. */

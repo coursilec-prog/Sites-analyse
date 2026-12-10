@@ -62,6 +62,7 @@ export interface DraftBatch {
   leads: { company: string; email: string; verification: string; firstSubject: string; firstBody: string }[];
 }
 
+/** Draft batches that still hold at least one email to approve. */
 export function draftBatches(db: Database): DraftBatch[] {
   const campaigns = db.all<{ id: string; trade: string; origin: string; created_at: string }>(
     `SELECT id, trade, origin, created_at FROM campaigns WHERE status = 'draft' ORDER BY created_at, id`,
@@ -85,7 +86,7 @@ export function draftBatches(db: Database): DraftBatch[] {
         [campaign.id],
       )
       .map((row) => ({ company: row.name, email: row.email, verification: row.verification, firstSubject: row.subject, firstBody: row.body })),
-  }));
+  })).filter((batch) => batch.leads.length > 0);
 }
 
 export interface PendingReply {
