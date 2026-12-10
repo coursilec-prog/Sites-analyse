@@ -23,6 +23,7 @@ export const LIMITS = {
   summaryValue: 500,
   inputsKeys: 100,
   inputsJson: 16000,
+  inputsDepth: 4,
   estimateLines: 60,
   lineLabel: 160,
   notices: 20,
@@ -163,9 +164,23 @@ function asEstimate(value: unknown, path: string): LeadEstimateSummary | null {
   return { currency: 'EUR', lowTTC, centralTTC, highTTC, lines, notices };
 }
 
+/** Keys that reach an object's prototype in code that merges the lead (webhook receivers, CRMs). */
+const PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** `inputs` is passed on as is, so it is walked first: no prototype key, and a bounded depth. */
+function checkInputs(value: unknown, path: string, depth: number): void {
+  if (value === null || typeof value !== 'object') return;
+  if (depth > LIMITS.inputsDepth) fail(path, 'too-deep');
+  for (const [key, item] of Object.entries(value)) {
+    if (PROTOTYPE_KEYS.has(key)) fail(path, 'forbidden-key');
+    checkInputs(item, path, depth + 1);
+  }
+}
+
 function asProject(value: unknown, path: string): Lead['project'] {
   const source = asObject(value, path);
   const inputs = asObject(source.inputs, `${path}.inputs`);
+  checkInputs(inputs, `${path}.inputs`, 0);
   if (Object.keys(inputs).length > LIMITS.inputsKeys) fail(`${path}.inputs`, 'too-many');
   if (JSON.stringify(inputs).length > LIMITS.inputsJson) fail(`${path}.inputs`, 'too-long');
   const summary = asArray(source.summary, `${path}.summary`, LIMITS.summaryItems).map((item) => {

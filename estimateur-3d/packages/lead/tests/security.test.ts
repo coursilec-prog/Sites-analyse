@@ -3,8 +3,17 @@
  * before its fix. All data is fictitious (`.example` domains).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defang, handleLead } from '../src/index';
-import { brevoBody, createFetchMock, makeContext, makeEnv, makeLead, makeRequest, makeSubmission } from './fixtures';
+import { defang, handleLead, validateLead } from '../src/index';
+import {
+  brevoBody,
+  createFetchMock,
+  makeContext,
+  makeEnv,
+  makeLead,
+  makeRequest,
+  makeSubmission,
+  WEBHOOK_URL,
+} from './fixtures';
 
 const VICTIM = 'victime@ailleurs.example';
 
@@ -113,5 +122,38 @@ describe('réponse Turnstile dont le corps ne finit jamais', () => {
     ]);
     expect(outcome === 'pending' ? outcome : outcome.status).toBe(503);
     expect(net.to('brevo')).toHaveLength(0);
+  });
+});
+
+describe('saisies transmises telles quelles (project.inputs)', () => {
+  const withInputs = (fragment: string): string =>
+    JSON.stringify(makeSubmission()).replace('"inputs":{', `"inputs":{${fragment},`);
+
+  it('refuse les clés qui mènent au prototype au lieu de les signer et de les transmettre', async () => {
+    const net = createFetchMock();
+    const response = await handleLead(
+      makeRequest(withInputs('"__proto__":{"isAdmin":true},"constructor":{"prototype":{"polluted":true}}')),
+      makeEnv({ WEBHOOK_URL, WEBHOOK_SECRET: 'whsec-for-tests' }),
+      makeContext(net.fetch),
+    );
+    expect(response.status).toBe(400);
+    expect(net.to('webhook')).toHaveLength(0);
+    expect(net.to('brevo')).toHaveLength(0);
+  });
+
+  it('refuse une imbrication profonde par un 400, pas par une erreur serveur', async () => {
+    const depth = 15_000;
+    const response = await handleLead(
+      makeRequest(withInputs(`"deep":${'['.repeat(depth)}${']'.repeat(depth)}`)),
+      makeEnv(),
+      makeContext(createFetchMock().fetch),
+    );
+    expect(response.status).toBe(400);
+  });
+
+  it('laisse passer les valeurs ordinaires : nombres, listes, petites listes d’objets', () => {
+    const lead = makeLead();
+    lead.project.inputs = { type: 'bioclimatique', largeur: 4.5, options: ['led'], pieces: [{ largeur: 3, baies: ['a'] }] };
+    expect(validateLead(lead).ok).toBe(true);
   });
 });
