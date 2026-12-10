@@ -3,14 +3,21 @@
  * (fictitious data). In live mode, only free public reads are wired (ADEME, Recherche d'entreprises,
  * the prospect's own website); every paid or sending service answers « non branché ».
  */
+import type { BouncerClient } from './enrich/bouncer';
+import type { DropcontactClient } from './enrich/dropcontact';
 import type { AdemeClient } from './sources/ademe-rge';
 import type { PlacesSource } from './sources/google-places';
 import type { RechercheEntreprisesClient } from './sources/recherche-entreprises';
+import type { SiteFetcher } from './web/fetcher';
 
 export interface Adapters {
   ademe: AdemeClient;
   rechercheEntreprises: RechercheEntreprisesClient;
   places: PlacesSource;
+  /** Reads a prospect's own website (robots.txt, polite rate, same site only). */
+  web: SiteFetcher;
+  dropcontact: DropcontactClient;
+  bouncer: BouncerClient;
 }
 
 export type AdapterFactory = { [K in keyof Adapters]: () => Adapters[K] };

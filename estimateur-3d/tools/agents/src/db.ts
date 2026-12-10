@@ -40,7 +40,10 @@ const MIGRATIONS: readonly string[] = [
     last_seen_at TEXT NOT NULL,
     last_contact_at TEXT,
     reviewed_at TEXT,
-    reviewed_by TEXT
+    reviewed_by TEXT,
+    -- Last reading of the website (enrich) and last Dropcontact query: neither is repeated without --refresh.
+    enriched_at TEXT,
+    provider_checked_at TEXT
   );
   CREATE INDEX companies_status ON companies(status);
   CREATE INDEX companies_domain ON companies(domain);

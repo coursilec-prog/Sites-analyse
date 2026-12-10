@@ -26,3 +26,12 @@ export function operatorOf(ctx: JobContext): string {
   if (!by) throw new RefusalError('Une approbation porte le nom de son auteur (--by).');
   return by;
 }
+
+/** Optional filters of the batch jobs: checked when given, `null` otherwise. */
+export function tradeFilter(ctx: JobContext): TradeId | null {
+  return ctx.options.trade === undefined ? null : requireTrade(ctx);
+}
+
+export function departmentFilter(ctx: JobContext): string | null {
+  return ctx.options.departement === undefined ? null : requireDepartment(ctx);
+}

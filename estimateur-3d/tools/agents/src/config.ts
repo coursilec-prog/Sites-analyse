@@ -63,6 +63,8 @@ export const AgentsConfigSchema = v.strictObject({
     ttlDays: v.pipe(v.number(), v.integer(), v.minValue(30), v.maxValue(60)),
   }),
   naf: v.strictObject({ nomenclature: v.picklist(['rev2', 'naf2025']) }),
+  /** Dropcontact stays off until its use is validated (nominative addresses, see the report). */
+  enrichment: v.strictObject({ dropcontactEnabled: v.boolean() }),
   /** Names of networks and franchises to exclude, matched in the page text (local list). */
   networks: v.array(v.pipe(nonEmpty, v.maxLength(80))),
 });
