@@ -215,12 +215,19 @@ export function renderBusinessEmail(input: BusinessEmailInput): RenderedEmail {
   return { subject, text: renderText(document), html: renderHtml(document, subject) };
 }
 
+/** A word a mail client may turn into a link: a scheme, `www.`, a domain or an address (a dot then letters), an IPv4 address. */
+const LINK_LIKE = /:\/\/|www\.|[.。]\p{L}{2}|\d+(?:[.。]\d+){3}/iu;
+
 /**
  * The confirmation goes to an address typed by a visitor: anything that looks like a link is removed
  * from the visitor's own text, so the form cannot be used to send someone a clickable link.
+ * Mail clients also link bare domains and addresses, so the whole word goes. Invisible format
+ * characters are dropped first and look-alike dots are folded (NFKC), so neither can hide a domain.
  */
 export function defang(value: string): string {
-  return value.replace(/(?:https?:\/\/|www\.)\S*/gi, '[lien retiré]');
+  return value
+    .replace(/\p{Cf}/gu, '')
+    .replace(/\S+/gu, (word) => (LINK_LIKE.test(word.normalize('NFKC')) ? '[lien retiré]' : word));
 }
 
 export function buildProspectDocument(input: ProspectEmailInput): EmailDocument {

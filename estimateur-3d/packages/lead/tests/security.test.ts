@@ -1,0 +1,72 @@
+/**
+ * Attack scenarios found in review, one block per finding. Each test failed on the code
+ * before its fix. All data is fictitious (`.example` domains).
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defang, handleLead } from '../src/index';
+import { brevoBody, createFetchMock, makeContext, makeEnv, makeLead, makeRequest, makeSubmission } from './fixtures';
+
+const VICTIM = 'victime@ailleurs.example';
+
+beforeEach(() => {
+  for (const method of ['log', 'info', 'warn', 'error'] as const) {
+    vi.spyOn(console, method).mockImplementation(() => undefined);
+  }
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('confirmation au prospect : aucun lien venu du visiteur', () => {
+  it('retire les domaines nus, les adresses et les points pleine chasse avant d’écrire à l’adresse saisie', async () => {
+    const base = makeLead();
+    const lead = makeLead({
+      identity: { firstName: 'Camille impots-gouv.example', lastName: 'Personnefictive' },
+      contact: { email: VICTIM },
+      project: {
+        ...base.project,
+        summary: [
+          { label: 'Remboursement', value: 'Connectez-vous sur secure-login.example/fr' },
+          { label: 'Contact', value: 'Écrivez à support@phishing.example' },
+          { label: 'Lien court', value: 'bit.ly/abc' },
+          { label: 'Autre schéma', value: 'ftp://phishing.example' },
+          { label: 'Point idéographique', value: 'phishing。example' },
+          { label: 'Point pleine chasse', value: 'phishing．example' },
+          { label: 'Espace invisible', value: 'phishing​.example' },
+          { label: 'Dimensions', value: '4 m × 3,5 m' },
+        ],
+      },
+      estimate: {
+        ...base.estimate!,
+        notices: ['Voir aides-renov.example pour vos aides.', 'Une déclaration préalable de travaux peut être nécessaire.'],
+      },
+    });
+    const net = createFetchMock();
+    const response = await handleLead(
+      makeRequest(makeSubmission({ lead })),
+      makeEnv({ CONFIRMATION_TO_PROSPECT: 'true' }),
+      makeContext(net.fetch),
+    );
+    expect(response.status).toBe(200);
+    const confirmation = net
+      .to('brevo')
+      .map(brevoBody)
+      .find((body) => body.to[0]?.email === VICTIM);
+    expect(confirmation).toBeDefined();
+    for (const content of [confirmation!.textContent, confirmation!.htmlContent]) {
+      for (const link of ['impots-gouv', 'secure-login', 'phishing', 'bit.ly', 'aides-renov']) {
+        expect(content).not.toContain(link);
+      }
+      expect(content).toContain('Bonjour Camille [lien retiré],');
+      expect(content).toContain('4 m × 3,5 m');
+      expect(content).toContain('Une déclaration préalable de travaux peut être nécessaire.');
+    }
+  });
+
+  it('laisse intact le texte ordinaire', () => {
+    for (const text of ['4,5 m × 3 m', 'Prix 12 500 € TTC.', 'M. Dupont, S.A.R.L. Fictive', 'TVA à 10 % (art. 279-0 bis).', 'etc.']) {
+      expect(defang(text)).toBe(text);
+    }
+  });
+});
