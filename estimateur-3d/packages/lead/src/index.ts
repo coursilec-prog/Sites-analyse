@@ -22,6 +22,7 @@ export {
   defang,
   LEAD_ATTACHMENT_NAME,
   INDICATIVE_MENTION,
+  VALUATION_MENTION,
 } from './templates';
 export type { BusinessEmailInput, ProspectEmailInput, RenderedEmail, CompanyInfo, SecondaryReport } from './templates';
 export { escapeHtml, formatEuro, formatDateTime, normalizePhone, telHref, whatsappHref, TRADE_LABELS, PRIORITY_LABELS } from './format';
