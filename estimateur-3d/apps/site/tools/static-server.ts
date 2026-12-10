@@ -4,6 +4,7 @@
  * One server can serve several roots, picked by host name (one host per demonstration).
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -107,7 +108,7 @@ export async function startStaticServer(options: StaticServerOptions): Promise<S
     return rules;
   };
 
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url ?? '/', 'http://localhost');
       const handler = options.api?.[url.pathname];
@@ -137,7 +138,8 @@ export async function startStaticServer(options: StaticServerOptions): Promise<S
         return;
       }
       const extension = extname(resolved.file);
-      let body = readFileSync(resolved.file);
+      // `readFile` of `node:fs/promises`: the `node:fs` typings of `packages/legal` only declare the text form of `readFileSync`.
+      let body = await readFile(resolved.file);
       const headers: Record<string, string> = { 'content-type': TYPES[extension] ?? 'application/octet-stream' };
       for (const [name, value] of headersFor(rulesOf(root), resolved.status === 404 ? '/404.html' : path)) headers[name] = value;
       if (COMPRESSIBLE.has(extension) && /\bgzip\b/.test(String(request.headers['accept-encoding'] ?? ''))) {

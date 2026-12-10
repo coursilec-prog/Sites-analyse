@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx scripts/dev.ts",
+    "dev": "tsx watch --include \"src/**/*.css\" --include \"src/client/*\" scripts/dev.ts",
     "build": "tsx scripts/build.ts",
     "build:production": "tsx scripts/build.ts --production",
     "preview": "tsx scripts/preview.ts",

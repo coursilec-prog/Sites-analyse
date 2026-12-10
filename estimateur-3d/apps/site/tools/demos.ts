@@ -13,6 +13,7 @@
  */
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,11 +43,12 @@ function listFiles(path: string, out: string[]): void {
 }
 
 /** Hash of the sources of an estimator build: any change rebuilds the demonstrations. */
-export function sourcesHash(extra: unknown): string {
+export async function sourcesHash(extra: unknown): Promise<string> {
   const files: string[] = [];
   for (const dir of ['apps/estimator', 'packages', 'configs']) listFiles(join(repoRoot, dir), files);
   const hash = createHash('sha256').update(JSON.stringify(extra));
-  for (const file of files) hash.update(relative(repoRoot, file)).update('\0').update(readFileSync(file)).update('\0');
+  // `readFile` of `node:fs/promises`: the `node:fs` typings of `packages/legal` only declare the text form of `readFileSync`.
+  for (const file of files) hash.update(relative(repoRoot, file)).update('\0').update(await readFile(file)).update('\0');
   return hash.digest('hex');
 }
 
@@ -69,7 +71,7 @@ export async function buildDemos(options: DemoBuildOptions): Promise<Map<string,
   const ids = [...new Set(options.clientIds)].filter(demoConfigExists).sort();
   const outputs = new Map(ids.map((id) => [id, demoDist(id)] as const));
   const stampFile = join(demosCacheRoot, 'stamp.json');
-  const stamp = sourcesHash({ ids, origins: [...options.parentOrigins].sort() });
+  const stamp = await sourcesHash({ ids, origins: [...options.parentOrigins].sort() });
   const upToDate =
     !options.force &&
     existsSync(stampFile) &&
