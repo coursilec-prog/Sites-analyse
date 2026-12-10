@@ -53,4 +53,4 @@ export type { WebhookAdapterOptions } from './adapters/webhook';
 export { SheetsAdapter, buildSheetRow, neutralizeCell } from './adapters/sheets';
 
 export { buildHeadersFile, buildContentSecurityPolicy, buildPagesVariables } from './headers';
-export type { HeadersFileOptions, CspDirective, PagesVariables } from './headers';
+export type { HeadersFileOptions, CspDirective, PagesVariables, PagesVariablesOptions } from './headers';

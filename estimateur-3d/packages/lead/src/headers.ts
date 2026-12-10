@@ -103,8 +103,16 @@ export interface PagesVariables {
   secrets: (keyof Env)[];
 }
 
+export interface PagesVariablesOptions {
+  /**
+   * `LEAD_FROM`, required by `resolveConfig` but absent from `ClientConfig`: the sender validated in the
+   * email service. Added to `vars` when given.
+   */
+  leadFrom?: string;
+}
+
 /** Maps a client config to the environment of the Function. Secrets are only named, never valued. */
-export function buildPagesVariables(config: ClientConfig): PagesVariables {
+export function buildPagesVariables(config: ClientConfig, options: PagesVariablesOptions = {}): PagesVariables {
   const vars: PagesVariables['vars'] = {
     LEAD_CHANNEL: config.leads.channel,
     LEAD_RECIPIENTS: config.leads.recipients.join(','),
@@ -112,6 +120,7 @@ export function buildPagesVariables(config: ClientConfig): PagesVariables {
     ALLOWED_ORIGINS: `https://${config.domain.host}`,
     CONFIRMATION_TO_PROSPECT: String(config.leads.confirmationToProspect),
   };
+  if (options.leadFrom !== undefined) vars.LEAD_FROM = options.leadFrom.trim();
   if (config.contact.phone) vars.COMPANY_PHONE = config.contact.phone;
   if (config.leads.webhook) vars.WEBHOOK_URL = config.leads.webhook.url;
 

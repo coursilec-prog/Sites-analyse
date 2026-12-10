@@ -75,6 +75,7 @@ Les destinataires et les origines viennent de l'environnement, jamais de la requ
 | `CONFIRMATION_TO_PROSPECT` | variable | non | `true` pour envoyer la confirmation au prospect. |
 
 `buildPagesVariables(config)` produit les variables en clair à partir d'un `ClientConfig` et la liste des secrets à poser.
+`LEAD_FROM` n'est pas dans `ClientConfig` : il s'ajoute avec `buildPagesVariables(config, { leadFrom })`.
 
 Secrets (idéalement saisis par le client pendant la visio, Digi ne voit pas la valeur) :
 
