@@ -3,11 +3,12 @@
  * user-facing notices. Pure functions, part of the light entry.
  */
 import { houseEnergyLayout } from './layout/energy';
+import { floorplanLayout } from './layout/floorplan';
 import { fenceLayout } from './layout/fence';
 import { carportFrame, carportRoof, louverLayout, pergolaFrame, rafterPositions, solarLayout, vehicleCapacity } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedHouseEnergy, ResolvedPergola, ResolvedVeranda } from './params';
-import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
+import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedVeranda } from './params';
+import { MAX_DRAWN_FENCE_LENGTH, MAX_FLOORPLAN_ROOMS, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset, SideClosure } from './types';
 
 const NBSP = ' ';
@@ -177,6 +178,38 @@ function describeHouseEnergy(p: ResolvedHouseEnergy): string {
   return `${parts.join(`${NBSP}; `)}.`;
 }
 
+/** "30, 12 et 11" */
+function listFr(values: string[]): string {
+  if (values.length <= 1) return values.join('');
+  return `${values.slice(0, -1).join(', ')} et ${values[values.length - 1]}`;
+}
+
+const OUTDOOR_PLACES: Record<ResolvedFloorplan['outdoor'], string> = {
+  ground: 'au sol, à droite du logement',
+  wall: 'fixée au mur de droite',
+  balcony: 'sur un balcon, à droite',
+  roof: 'sur le toit',
+};
+
+function describeFloorplan(p: ResolvedFloorplan): string {
+  const layout = floorplanLayout(p);
+  const count = p.rooms.length;
+  const total = p.rooms.reduce((sum, room) => sum + room.area, 0);
+  const areas = listFr(p.rooms.map((room) => formatNumber(room.area, 1)));
+  const parts = [
+    `Plan de ${plural(count, 'pièce')} (${areas}${NBSP}m²${count > 1 ? `, ${formatNumber(total, 1)}${NBSP}m² au total` : ''})${layout.rows.length > 1 ? ' sur deux rangées' : ''}, en maquette coupée à hauteur d'appui`,
+  ];
+  const dark = p.darkUnits ? ' anthracite' : '';
+  if (p.unitKind === 'wall') parts.push(`${plural(count, 'unité murale', 'unités murales')}${dark} en haut du mur du fond de chaque pièce`);
+  else if (p.unitKind === 'console') parts.push(`${plural(count, 'console', 'consoles')}${dark} au pied du mur du fond de chaque pièce`);
+  else if (p.unitKind === 'cassette') parts.push(`${plural(count, 'cassette', 'cassettes')}${dark} au plafond, au centre de chaque pièce`);
+  else parts.push(`une unité gainable dans les combles, ${plural(count, 'bouche de soufflage', 'bouches de soufflage')} (une par pièce)`);
+  const outdoor = layout.outdoor.length;
+  parts.push(`${outdoor > 1 ? `${outdoor}${NBSP}unités extérieures, une par rangée,` : 'unité extérieure'} ${OUTDOOR_PLACES[p.outdoor]}`);
+  parts.push(`liaisons frigorifiques d'environ ${metres(p.lineLength)} ${p.concealedLines ? 'encastrées dans les murs' : 'en goulotte le long des murs'}`);
+  return `${parts.join(`${NBSP}; `)}.`;
+}
+
 /** French text alternative of the scene (accessibility). */
 export function describeScene(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -192,6 +225,8 @@ export function describeScene(preset: ScenePreset, params: SceneParams): string 
       return describeFence(p);
     case 'house-energy':
       return describeHouseEnergy(p);
+    case 'floorplan':
+      return describeFloorplan(p);
   }
 }
 
@@ -203,6 +238,9 @@ export function sceneNotice(preset: ScenePreset, params: SceneParams): string | 
   assertPresetMatches(preset, params);
   const p = resolveParams(params);
   if (p.preset === 'cloture') return fenceNotice(p);
+  if (params.preset === 'floorplan' && Array.isArray(params.rooms) && params.rooms.length > MAX_FLOORPLAN_ROOMS) {
+    return `${plural(params.rooms.length, 'pièce')} demandées${NBSP}: seules les ${MAX_FLOORPLAN_ROOMS} premières sont représentées.`;
+  }
   if (p.preset === 'carport') {
     const capacity = vehicleCapacity(p.width, p.vehicleKind);
     if (p.vehicles > capacity) {

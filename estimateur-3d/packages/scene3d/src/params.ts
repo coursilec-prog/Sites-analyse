@@ -3,6 +3,8 @@ import type {
   FenceParams,
   GateParams,
   HexColor,
+  FloorplanParams,
+  FloorplanRoom,
   HouseEnergyParams,
   PergolaParams,
   PergolaSide,
@@ -53,7 +55,43 @@ export type ResolvedFence = Omit<Resolved<FenceParams>, 'gate'> & {
   truncated: boolean;
 };
 export type ResolvedHouseEnergy = Resolved<HouseEnergyParams>;
-export type ResolvedParams = ResolvedPergola | ResolvedCarport | ResolvedVeranda | ResolvedFence | ResolvedHouseEnergy;
+export type ResolvedFloorplan = Omit<Resolved<FloorplanParams>, 'rooms'> & { rooms: Array<Required<FloorplanRoom>> };
+export type ResolvedParams =
+  | ResolvedPergola
+  | ResolvedCarport
+  | ResolvedVeranda
+  | ResolvedFence
+  | ResolvedHouseEnergy
+  | ResolvedFloorplan;
+
+/** Most rooms drawn on a floor plan. */
+export const MAX_FLOORPLAN_ROOMS = 8;
+
+/** Indoor unit power from the area when none is given: about 0,11 kW per m², 2 to 7 kW. */
+function defaultRoomKw(area: number): number {
+  return clamp(Math.round(area * 0.1125 * 2) / 2, 2, 7);
+}
+
+export function resolveFloorplan(p: FloorplanParams): ResolvedFloorplan {
+  const given = Array.isArray(p.rooms) ? p.rooms.slice(0, MAX_FLOORPLAN_ROOMS) : [];
+  const rooms = (given.length > 0 ? given : [{ area: 20 }]).map((room) => {
+    const area = clamp(Number.isFinite(room?.area) ? room.area : 20, 5, 60);
+    const kw = room?.kw !== undefined && Number.isFinite(room.kw) ? clamp(room.kw, 2, 7) : defaultRoomKw(area);
+    return { area, kw };
+  });
+  return {
+    family: 'energy',
+    preset: 'floorplan',
+    rooms,
+    unitKind: p.unitKind ?? 'wall',
+    outdoor: p.outdoor ?? 'ground',
+    concealedLines: p.concealedLines ?? false,
+    lineLength: clamp(p.lineLength ?? 5, 1, 30),
+    darkUnits: p.darkUnits ?? false,
+    housing: p.housing ?? 'house',
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+  };
+}
 
 export function resolveHouseEnergy(p: HouseEnergyParams): ResolvedHouseEnergy {
   return {
@@ -202,6 +240,8 @@ export function resolveParams(params: SceneParams): ResolvedParams {
       return resolveFence(params);
     case 'house-energy':
       return resolveHouseEnergy(params);
+    case 'floorplan':
+      return resolveFloorplan(params);
   }
 }
 
@@ -224,6 +264,8 @@ export function defaultSceneParams(preset: ScenePreset): SceneParams {
       };
     case 'house-energy':
       return { family: 'energy', preset: 'house-energy', floorArea: 100, powerKw: 8, oldHeating: 'boiler' };
+    case 'floorplan':
+      return { family: 'energy', preset: 'floorplan', rooms: [{ area: 28, kw: 3.5 }, { area: 12, kw: 2 }] };
   }
 }
 

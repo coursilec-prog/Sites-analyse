@@ -4,10 +4,11 @@
  */
 import { describeScene, formatNumber } from './describe';
 import { HOUSE, houseEnergyLayout } from './layout/energy';
+import { FLOORPLAN, floorplanLayout } from './layout/floorplan';
 import { fenceLayout } from './layout/fence';
 import { VEHICLES, carportFrame, carportHeightAt, pergolaFrame } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedHouseEnergy, ResolvedPergola, ResolvedVeranda } from './params';
+import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedVeranda } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset } from './types';
 
@@ -226,6 +227,45 @@ function houseEnergy(p: ResolvedHouseEnergy, s: Sketch): string {
   return 'Vue de face schématique : logement, coin technique et unité extérieure.';
 }
 
+/** Plan seen from above: the sketch's y axis runs from the front wall (y = 0) to the back. */
+function floorplan(p: ResolvedFloorplan, s: Sketch): string {
+  const layout = floorplanLayout(p);
+  const t = FLOORPLAN.wall;
+  const y = (z: number): number => layout.z1 - z;
+  for (const room of layout.rooms) {
+    s.rect(room.x0, y(room.z1), room.x1 - room.x0, room.z1 - room.z0, room.index % 2 === 0 ? '#efe4d2' : '#e6d6bd');
+    s.note((room.x0 + room.x1) / 2, y((room.z0 + room.z1) / 2) - 0.1, `${formatNumber(room.area, 1)} m²`);
+  }
+  const unitFill = p.darkUnits ? '#3a3f44' : '#ffffff';
+  for (const u of layout.indoor) s.rect(u.x - u.width / 2, y(u.z + u.depth / 2), u.width, u.depth, unitFill);
+  if (layout.ducted) {
+    const d = layout.ducted;
+    for (const [a, b] of d.ducts) s.line(a[0], y(a[2]), b[0], y(b[2]), ' stroke="#9aa1a6" stroke-width="6"');
+    for (const o of d.outlets) s.rect(o.x - o.width / 2, y(o.z + 0.08), o.width, 0.16, '#6b737a');
+    s.rect(d.unit.x - d.unit.width / 2, y(d.unit.z + d.unit.depth / 2), d.unit.width, d.unit.depth, '#ffffff');
+  }
+  const stroke = p.concealedLines ? ' stroke="#b87333" stroke-width="3"' : ' stroke="#8a8f94" stroke-width="4"';
+  for (const run of layout.runs) {
+    for (const points of [run.inside, run.outside]) {
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        if (a && b && Math.abs(a[0] - b[0]) + Math.abs(a[2] - b[2]) > 1e-3) s.line(a[0], y(a[2]), b[0], y(b[2]), stroke);
+      }
+    }
+    for (const [a, b] of run.stubs) s.line(a[0], y(a[2]), b[0], y(b[2]), stroke);
+  }
+  for (const b of layout.balconies) s.rect(b.x0, y(b.z1), b.x1 - b.x0, b.z1 - b.z0, '#d6d2c9');
+  for (const r of layout.roofSlabs) s.rect(r.x - r.depth / 2, y(r.z + r.width / 2), r.depth, r.width, '#b3a79f');
+  layout.outdoor.forEach((u, index) => {
+    s.rect(u.x - u.depth / 2, y(u.z + u.width / 2), u.depth, u.width, '#e9ebea');
+    if (index === 0) s.note(u.x, y(u.z - u.width / 2) + 0.35, 'Unité extérieure');
+  });
+  const total = p.rooms.reduce((sum, room) => sum + room.area, 0);
+  s.width(layout.x0 - t / 2, layout.x1 + t / 2, `${formatNumber(total, 1)} m² au total`);
+  return 'Plan schématique vu de dessus : pièces, unités intérieures et extérieures, liaisons.';
+}
+
 /** Schematic 2D drawing of the configuration, as an SVG document string. */
 export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -247,6 +287,9 @@ export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): str
       break;
     case 'house-energy':
       caption = houseEnergy(p, sketch);
+      break;
+    case 'floorplan':
+      caption = floorplan(p, sketch);
       break;
   }
   return sketch.render(describeScene(preset, params), caption);

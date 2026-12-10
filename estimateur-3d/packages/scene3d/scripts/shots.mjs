@@ -42,6 +42,16 @@ const SHOTS = [
   ['house-energy-apartment-floor', 'house-energy', {
     floorArea: 70, housing: 'apartment', emitters: 'underfloor', unitType: 'monobloc', hotWaterTank: false, powerKw: 5,
   }],
+  ['floorplan-trisplit-wall', 'floorplan', {
+    rooms: [{ area: 30, kw: 3.5 }, { area: 12, kw: 2 }, { area: 11, kw: 2 }], unitKind: 'wall', outdoor: 'ground', lineLength: 5,
+  }],
+  ['floorplan-five-rooms-balcony', 'floorplan', {
+    rooms: [{ area: 28, kw: 3.5 }, { area: 12, kw: 2 }, { area: 11, kw: 2 }, { area: 14, kw: 2 }, { area: 9, kw: 2 }],
+    unitKind: 'console', outdoor: 'balcony', concealedLines: true, darkUnits: true, housing: 'apartment',
+  }],
+  ['floorplan-ducted-roof', 'floorplan', {
+    rooms: [{ area: 45, kw: 5 }, { area: 25, kw: 3.5 }, { area: 15, kw: 2 }], unitKind: 'ducted', outdoor: 'roof',
+  }],
 ];
 
 const filter = process.argv[2] ?? '';

@@ -32,6 +32,11 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     unitType: ['split', 'monobloc'],
     oldHeating: ['none', 'boiler', 'boiler-and-tank'],
   },
+  floorplan: {
+    unitKind: ['wall', 'console', 'cassette', 'ducted'],
+    outdoor: ['ground', 'wall', 'balcony', 'roof'],
+    housing: ['house', 'apartment'],
+  },
 };
 const SIDE_CLOSURES = ['none', 'zip-screen', 'glass', 'slats'];
 const GATE_KINDS = ['swing', 'sliding'];

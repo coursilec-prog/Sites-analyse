@@ -84,7 +84,7 @@ export const climatisationTemplate: TradeTemplate = {
       help: 'Les gaines y passent. Sinon, un faux plafond ou un coffrage est à créer.',
       required: true,
       visibleIf: { field: 'typeUnite', op: 'eq', value: 'gainable' },
-      affects: ['price', 'scene'],
+      affects: ['price'],
     },
     {
       id: 'gamme',

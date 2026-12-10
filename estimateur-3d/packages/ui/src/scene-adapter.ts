@@ -5,17 +5,20 @@
  * This is the only place that knows both vocabularies. It never throws on an
  * unknown option: the parameter is left out and the scene falls back to its default.
  */
-import { departmentFromPostcode, normalizeInput, pacHeatingPower, ralHex } from '@e3d/core';
+import { climRooms, departmentFromPostcode, normalizeInput, pacHeatingPower, ralHex } from '@e3d/core';
 import type { EstimatorInput, TradeTemplate } from '@e3d/core';
 import type {
   CarportParams,
   FenceParams,
+  FloorplanParams,
   GateParams,
   HeatEmitter,
   HexColor,
   HouseEnergyParams,
   HousingKind,
+  IndoorUnitKind,
   OldHeating,
+  OutdoorPlacement,
   PergolaParams,
   PergolaSide,
   SceneParams,
@@ -289,6 +292,44 @@ function houseEnergy(values: Values): HouseEnergyParams {
   });
 }
 
+/* ---------------------------------------------------------- Climatisation */
+
+const CLIM_UNITS: Record<string, IndoorUnitKind> = {
+  mural: 'wall',
+  console: 'console',
+  cassette: 'cassette',
+  gainable: 'ducted',
+};
+const CLIM_OUTDOOR: Record<string, OutdoorPlacement> = {
+  sol: 'ground',
+  mur: 'wall',
+  balcon: 'balcony',
+  toit: 'roof',
+};
+
+/** Rooms drawn by the scene; the estimate stops at the same number (beyond, the price is to be established). */
+const MAX_FLOORPLAN_ROOMS = 8;
+
+function floorplan(values: Values): FloorplanParams {
+  // Same rooms and unit sizes as the estimate (surfaces bounded to 5–60 m²); names stay out of the scene.
+  const rooms = climRooms(values['pieces'])
+    .slice(0, MAX_FLOORPLAN_ROOMS)
+    .map((room) => ({ area: room.area, kw: room.unitKw }));
+  const finish = text(values, 'finition');
+  const range = text(values, 'gamme');
+  return compact<FloorplanParams>({
+    family: 'energy',
+    preset: 'floorplan',
+    rooms,
+    unitKind: pick(CLIM_UNITS, text(values, 'typeUnite')),
+    outdoor: pick(CLIM_OUTDOOR, text(values, 'emplacementExterieur')),
+    concealedLines: finish === undefined ? undefined : finish === 'encastrees',
+    lineLength: number(values, 'distanceLiaisons'),
+    darkUnits: range === undefined ? undefined : range === 'design',
+    housing: pick(PAC_HOUSING, text(values, 'logement')),
+  });
+}
+
 /* ----------------------------------------------------------------- public */
 
 const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) => SceneParams }> = {
@@ -297,6 +338,7 @@ const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) =>
   'glazed/veranda': { preset: { family: 'glazed', preset: 'veranda' }, build: veranda },
   'fence/cloture': { preset: { family: 'fence', preset: 'cloture' }, build: fence },
   'energy/house-energy': { preset: { family: 'energy', preset: 'house-energy' }, build: houseEnergy },
+  'energy/floorplan': { preset: { family: 'energy', preset: 'floorplan' }, build: floorplan },
 };
 
 function adapterOf(template: Pick<TradeTemplate, 'scene'>): (typeof ADAPTERS)[string] | undefined {

@@ -15,7 +15,7 @@ export type ScenePreset =
   | { family: 'frame'; preset: 'pergola' | 'carport' }
   | { family: 'glazed'; preset: 'veranda' }
   | { family: 'fence'; preset: 'cloture' }
-  | { family: 'energy'; preset: 'house-energy' };
+  | { family: 'energy'; preset: 'house-energy' | 'floorplan' };
 
 export type PresetName = ScenePreset['preset'];
 
@@ -207,7 +207,44 @@ export interface HouseEnergyParams {
   timeOfDay?: number;
 }
 
-export type EnergySceneParams = HouseEnergyParams;
+/** Indoor units of an air-to-air heat pump or air conditioner. `ducted`: one hidden unit, an outlet per room. */
+export type IndoorUnitKind = 'wall' | 'console' | 'cassette' | 'ducted';
+export type OutdoorPlacement = 'ground' | 'wall' | 'balcony' | 'roof';
+
+export interface FloorplanRoom {
+  /** Floor area, 5–60 m². */
+  area: number;
+  /** Power of the room's indoor unit, 2–7 kW: drives the unit width. Default from the area (about 0,11 kW per m²). */
+  kw?: number;
+}
+
+/**
+ * Floor plan (rooms extruded to a cut height) with an air-to-air heat pump or air conditioner:
+ * an indoor unit per room on its back wall, an outdoor unit per group of four rooms on the right
+ * side, and the refrigerant lines between them.
+ */
+export interface FloorplanParams {
+  family: 'energy';
+  preset: 'floorplan';
+  /** 1–8 rooms with their exact areas: one row up to 4 rooms, two rows beyond (one outdoor unit per row). */
+  rooms: FloorplanRoom[];
+  /** Default `wall`. */
+  unitKind?: IndoorUnitKind;
+  /** Default `ground`. */
+  outdoor?: OutdoorPlacement;
+  /** Lines inside the walls (copper on the wall tops) instead of a white trunking. Default false. */
+  concealedLines?: boolean;
+  /** Line length, 1–30 m: moves an outdoor unit on the ground away from the wall (4 m at most drawn). Default 5. */
+  lineLength?: number;
+  /** Indoor units in anthracite (design range). Default false. */
+  darkUnits?: boolean;
+  /** Default `house`. An apartment stands on a paved floor instead of a lawn. */
+  housing?: HousingKind;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type EnergySceneParams = HouseEnergyParams | FloorplanParams;
 
 /* ------------------------------------------------------------------ union */
 

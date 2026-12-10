@@ -14,6 +14,8 @@ import {
 import type {
   CarportParams,
   FenceParams,
+  FloorplanParams,
+  FloorplanRoom,
   HexColor,
   HouseEnergyParams,
   PergolaParams,
@@ -191,7 +193,29 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       oldHeating: 'boiler', neighbourDistance: 4, timeOfDay: 15,
     },
   },
+  floorplan: {
+    preset: { family: 'energy', preset: 'floorplan' },
+    label: 'Climatisation',
+    fields: [
+      range('roomCount', 'Pièces', 1, 8, 1),
+      range('mainArea', 'Surface de la 1re pièce (m²)', 5, 60, 1),
+      select('unitKind', 'Unités intérieures', [['wall', 'Murales'], ['console', 'Consoles'], ['cassette', 'Cassettes'], ['ducted', 'Gainable']]),
+      select('outdoor', 'Unité extérieure', [['ground', 'Au sol'], ['wall', 'Au mur'], ['balcony', 'Balcon'], ['roof', 'Toit']]),
+      checkbox('concealedLines', 'Liaisons encastrées'),
+      range('lineLength', 'Liaisons (m)', 1, 30, 1),
+      checkbox('darkUnits', 'Unités anthracite'),
+      select('housing', 'Logement', [['house', 'Maison'], ['apartment', 'Appartement']]),
+      HOUR,
+    ],
+    defaults: {
+      roomCount: 3, mainArea: 28, unitKind: 'wall', outdoor: 'ground', concealedLines: false, lineLength: 5,
+      darkUnits: false, housing: 'house', timeOfDay: 15,
+    },
+  },
 };
+
+/** Areas of the rooms after the first one, in the bench (the URL may give `rooms` instead). */
+const OTHER_ROOMS = [12, 11, 14, 9, 16, 10, 13];
 
 function toParams(name: PresetName, s: State): SceneParams {
   const n = (key: string): number => Number(s[key]);
@@ -240,6 +264,17 @@ function toParams(name: PresetName, s: State): SceneParams {
         unitType: str('unitType'), powerKw: n('powerKw'), oldHeating: str('oldHeating'),
         neighbourDistance: n('neighbourDistance'), timeOfDay: n('timeOfDay'),
       } satisfies HouseEnergyParams;
+    case 'floorplan': {
+      const given = (s as Record<string, unknown>).rooms;
+      const rooms: FloorplanRoom[] = Array.isArray(given)
+        ? (given as FloorplanRoom[])
+        : [n('mainArea'), ...OTHER_ROOMS].slice(0, n('roomCount')).map((area) => ({ area }));
+      return {
+        family: 'energy', preset: 'floorplan',
+        rooms, unitKind: str('unitKind'), outdoor: str('outdoor'), concealedLines: b('concealedLines'),
+        lineLength: n('lineLength'), darkUnits: b('darkUnits'), housing: str('housing'), timeOfDay: n('timeOfDay'),
+      } satisfies FloorplanParams;
+    }
   }
 }
 
