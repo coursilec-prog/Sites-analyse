@@ -37,6 +37,11 @@ const SHOTS = [
     length: 12, height: 1.6, type: 'wall-railing', color: '#0e0e10', gateStyle: 'open', pedestrianGate: true,
   }],
   ['cloture-wood-front', 'cloture', { length: 10, height: 1.8, type: 'wood', color: '#9a6b3f', gate: false }, { view: 'front' }],
+  ['house-energy-gas-radiators', 'house-energy', { floorArea: 100, powerKw: 6, oldHeating: 'boiler', neighbourDistance: 4 }],
+  ['house-energy-oil-large', 'house-energy', { floorArea: 150, powerKw: 15, oldHeating: 'boiler-and-tank', neighbourDistance: 2 }],
+  ['house-energy-apartment-floor', 'house-energy', {
+    floorArea: 70, housing: 'apartment', emitters: 'underfloor', unitType: 'monobloc', hotWaterTank: false, powerKw: 5,
+  }],
 ];
 
 const filter = process.argv[2] ?? '';

@@ -5,13 +5,17 @@
  * This is the only place that knows both vocabularies. It never throws on an
  * unknown option: the parameter is left out and the scene falls back to its default.
  */
-import { normalizeInput, ralHex } from '@e3d/core';
+import { departmentFromPostcode, normalizeInput, pacHeatingPower, ralHex } from '@e3d/core';
 import type { EstimatorInput, TradeTemplate } from '@e3d/core';
 import type {
   CarportParams,
   FenceParams,
   GateParams,
+  HeatEmitter,
   HexColor,
+  HouseEnergyParams,
+  HousingKind,
+  OldHeating,
   PergolaParams,
   PergolaSide,
   SceneParams,
@@ -233,6 +237,58 @@ function fence(values: Values): FenceParams {
   });
 }
 
+/* ------------------------------------------------------------ PAC air/eau */
+
+const PAC_HOUSING: Record<string, HousingKind> = {
+  maison: 'house',
+  appartement: 'apartment',
+};
+const PAC_EMITTERS: Record<string, HeatEmitter> = {
+  'radiateurs-fonte-acier': 'radiators',
+  'radiateurs-alu': 'radiators',
+  'plancher-chauffant': 'underfloor',
+};
+/** « À définir » keeps the scene default (bi-bloc, the more common layout). */
+const PAC_UNIT: Record<string, NonNullable<HouseEnergyParams['unitType']>> = {
+  monobloc: 'monobloc',
+  'bi-bloc': 'split',
+};
+/** The heating that the heat pump replaces, drawn greyed out. Electric heaters have no boiler. */
+const PAC_OLD_HEATING: Record<string, OldHeating> = {
+  fioul: 'boiler-and-tank',
+  gaz: 'boiler',
+  bois: 'boiler',
+  charbon: 'boiler',
+  electrique: 'none',
+};
+/** Range of the scene parameter: two fans are drawn beyond 11 kW whatever the power. */
+const SCENE_POWER = { min: 2, max: 30 } as const;
+
+function houseEnergy(values: Values): HouseEnergyParams {
+  const surface = number(values, 'surface') ?? 100;
+  // Same computation as the estimate, so that the outdoor unit follows the displayed power.
+  const power = pacHeatingPower({
+    surface,
+    insulation: text(values, 'isolation') ?? 'moyenne',
+    department: departmentFromPostcode(values['cp']),
+    altitude: text(values, 'altitude') ?? 'moins-400',
+  });
+  const housing = pick(PAC_HOUSING, text(values, 'logement'));
+  const hotWaterTank = values['ecs'];
+  return compact<HouseEnergyParams>({
+    family: 'energy',
+    preset: 'house-energy',
+    floorArea: surface,
+    housing,
+    emitters: pick(PAC_EMITTERS, text(values, 'emetteurs')),
+    hotWaterTank: typeof hotWaterTank === 'boolean' ? hotWaterTank : undefined,
+    unitType: pick(PAC_UNIT, text(values, 'typePac')),
+    powerKw: power ? Math.min(SCENE_POWER.max, Math.max(SCENE_POWER.min, power.kw)) : undefined,
+    oldHeating: pick(PAC_OLD_HEATING, text(values, 'chauffageActuel')),
+    neighbourDistance: housing === 'apartment' ? undefined : number(values, 'distanceVoisin'),
+  });
+}
+
 /* ----------------------------------------------------------------- public */
 
 const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) => SceneParams }> = {
@@ -240,6 +296,7 @@ const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) =>
   'frame/carport': { preset: { family: 'frame', preset: 'carport' }, build: carport },
   'glazed/veranda': { preset: { family: 'glazed', preset: 'veranda' }, build: veranda },
   'fence/cloture': { preset: { family: 'fence', preset: 'cloture' }, build: fence },
+  'energy/house-energy': { preset: { family: 'energy', preset: 'house-energy' }, build: houseEnergy },
 };
 
 function adapterOf(template: Pick<TradeTemplate, 'scene'>): (typeof ADAPTERS)[string] | undefined {

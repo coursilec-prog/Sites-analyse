@@ -2,10 +2,11 @@
  * French text alternative of a scene (accessibility, PDF caption) and
  * user-facing notices. Pure functions, part of the light entry.
  */
+import { houseEnergyLayout } from './layout/energy';
 import { fenceLayout } from './layout/fence';
 import { carportFrame, carportRoof, louverLayout, pergolaFrame, rafterPositions, solarLayout, vehicleCapacity } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedVeranda } from './params';
+import type { ResolvedCarport, ResolvedFence, ResolvedHouseEnergy, ResolvedPergola, ResolvedVeranda } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset, SideClosure } from './types';
 
@@ -160,6 +161,22 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+function describeHouseEnergy(p: ResolvedHouseEnergy): string {
+  const layout = houseEnergyLayout(p);
+  const apartment = p.housing === 'apartment';
+  const parts = [
+    `${apartment ? 'Appartement' : 'Maison'} de ${formatNumber(p.floorArea, 0)}${NBSP}m² vu${apartment ? '' : 'e'} en coupe${layout.storeys === 2 ? ' (rez-de-chaussée représenté)' : ''}, chauffé${apartment ? '' : 'e'} par une pompe à chaleur air/eau ${p.unitType === 'split' ? 'bi-bloc' : 'monobloc'}`,
+    apartment
+      ? `unité extérieure à ${plural(layout.unit.fans, 'ventilateur', 'ventilateurs')} sur le balcon`
+      : `unité extérieure à ${plural(layout.unit.fans, 'ventilateur', 'ventilateurs')} contre le mur de droite, à ${metres(p.neighbourDistance)} de la haie en limite de propriété`,
+  ];
+  const corner = [p.hotWaterTank ? "ballon d'eau chaude" : null, p.unitType === 'split' ? 'module intérieur' : null].filter(Boolean);
+  if (corner.length > 0) parts.push(`${corner.join(' et ')} dans le coin technique`);
+  parts.push(p.emitters === 'underfloor' ? 'plancher chauffant' : plural(layout.radiators.length, 'radiateur', 'radiateurs'));
+  if (p.oldHeating !== 'none') parts.push(p.oldHeating === 'boiler-and-tank' ? 'ancienne chaudière et cuve à fioul en gris, à déposer' : 'ancienne chaudière en gris, à déposer');
+  return `${parts.join(`${NBSP}; `)}.`;
+}
+
 /** French text alternative of the scene (accessibility). */
 export function describeScene(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -173,6 +190,8 @@ export function describeScene(preset: ScenePreset, params: SceneParams): string 
       return describeVeranda(p);
     case 'cloture':
       return describeFence(p);
+    case 'house-energy':
+      return describeHouseEnergy(p);
   }
 }
 

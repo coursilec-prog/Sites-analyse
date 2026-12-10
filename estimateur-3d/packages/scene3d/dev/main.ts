@@ -15,6 +15,7 @@ import type {
   CarportParams,
   FenceParams,
   HexColor,
+  HouseEnergyParams,
   PergolaParams,
   PresetName,
   SceneHandle,
@@ -171,6 +172,25 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       gateWidth: 3.5, gateStyle: 'semi-open', gateOpen: 0, pedestrianGate: false, pillars: true, timeOfDay: 15,
     },
   },
+  'house-energy': {
+    preset: { family: 'energy', preset: 'house-energy' },
+    label: 'PAC air/eau',
+    fields: [
+      range('floorArea', 'Surface (m²)', 40, 300, 5),
+      select('housing', 'Logement', [['house', 'Maison'], ['apartment', 'Appartement']]),
+      select('emitters', 'Émetteurs', [['radiators', 'Radiateurs'], ['underfloor', 'Plancher chauffant']]),
+      checkbox('hotWaterTank', 'Ballon d\'eau chaude'),
+      select('unitType', 'Type', [['split', 'Bi-bloc'], ['monobloc', 'Monobloc']]),
+      range('powerKw', 'Puissance (kW)', 2, 30, 0.5),
+      select('oldHeating', 'Ancien chauffage', [['none', 'Aucun'], ['boiler', 'Chaudière'], ['boiler-and-tank', 'Chaudière et cuve']]),
+      range('neighbourDistance', 'Distance au voisin (m)', 1, 15, 0.5),
+      HOUR,
+    ],
+    defaults: {
+      floorArea: 100, housing: 'house', emitters: 'radiators', hotWaterTank: true, unitType: 'split', powerKw: 8,
+      oldHeating: 'boiler', neighbourDistance: 4, timeOfDay: 15,
+    },
+  },
 };
 
 function toParams(name: PresetName, s: State): SceneParams {
@@ -213,6 +233,13 @@ function toParams(name: PresetName, s: State): SceneParams {
           : null,
         pedestrianGate: b('pedestrianGate'), pillars: b('pillars'), timeOfDay: n('timeOfDay'),
       } satisfies FenceParams;
+    case 'house-energy':
+      return {
+        family: 'energy', preset: 'house-energy',
+        floorArea: n('floorArea'), housing: str('housing'), emitters: str('emitters'), hotWaterTank: b('hotWaterTank'),
+        unitType: str('unitType'), powerKw: n('powerKw'), oldHeating: str('oldHeating'),
+        neighbourDistance: n('neighbourDistance'), timeOfDay: n('timeOfDay'),
+      } satisfies HouseEnergyParams;
   }
 }
 

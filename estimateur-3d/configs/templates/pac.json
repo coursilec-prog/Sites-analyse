@@ -22,7 +22,8 @@
         "isolation",
         "emetteurs",
         "ecs",
-        "typePac"
+        "typePac",
+        "distanceVoisin"
       ]
     },
     {
@@ -214,6 +215,26 @@
       "default": "a-definir",
       "affects": [
         "price",
+        "scene"
+      ]
+    },
+    "distanceVoisin": {
+      "id": "distanceVoisin",
+      "type": "slider",
+      "label": "Distance entre l’emplacement envisagé pour l’unité extérieure et la limite de propriété",
+      "help": "Elle sert seulement à la vue 3D. L’entreprise valide l’emplacement sur place, en tenant compte du bruit pour le voisinage.",
+      "required": false,
+      "min": 1,
+      "max": 15,
+      "step": 0.5,
+      "unit": "m",
+      "default": 4,
+      "visibleIf": {
+        "field": "logement",
+        "op": "eq",
+        "value": "maison"
+      },
+      "affects": [
         "scene"
       ]
     },

@@ -3,10 +3,11 @@
  * returned as a standalone SVG string. Pure, part of the light entry.
  */
 import { describeScene, formatNumber } from './describe';
+import { HOUSE, houseEnergyLayout } from './layout/energy';
 import { fenceLayout } from './layout/fence';
 import { VEHICLES, carportFrame, carportHeightAt, pergolaFrame } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedVeranda } from './params';
+import type { ResolvedCarport, ResolvedFence, ResolvedHouseEnergy, ResolvedPergola, ResolvedVeranda } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset } from './types';
 
@@ -195,6 +196,36 @@ function fence(p: ResolvedFence, s: Sketch): string {
   return 'Vue de face schématique, côté rue.';
 }
 
+function houseEnergy(p: ResolvedHouseEnergy, s: Sketch): string {
+  const layout = houseEnergyLayout(p);
+  const W = layout.width;
+  const H = HOUSE.wallHeight;
+  s.rect(-W / 2, 0, W, H, WALL);
+  s.polygon([[-W / 2 - 0.3, H], [0, H + Math.min(2.2, W * 0.18)], [W / 2 + 0.3, H]], '#c9b9a6');
+  if (layout.tank) s.rect(layout.tank.x - 0.3, 0.05, 0.6, 1.7, '#f1f2f0');
+  if (layout.indoorModule) s.rect(layout.indoorModule.x - 0.25, 0.85, 0.5, 0.8, '#f1f2f0');
+  if (layout.oldBoiler) s.rect(layout.oldBoiler.x - 0.3, 0.05, 0.6, 1.2, '#c4c8cc', INK, ' stroke-dasharray="6 4"');
+  if (layout.oilTank) s.rect(layout.oilTank.x - 0.75, 0.1, 1.5, 1.0, '#c4c8cc', INK, ' stroke-dasharray="6 4"');
+  if (p.emitters === 'radiators') {
+    for (const x of layout.radiators.filter((r) => r.yaw === 0).map((r) => r.x)) s.rect(x - 0.45, 0.25, 0.9, 0.55, '#ffffff');
+  } else {
+    s.line(-W / 2 + 0.3, 0.08, W / 2 - 0.3, 0.08, ' stroke="#d9734e" stroke-width="4"');
+  }
+  const u = layout.unit;
+  const ux = layout.balcony ? u.x - u.width / 2 : W / 2 + 0.25;
+  const uw = layout.balcony ? u.width : u.depth;
+  s.rect(ux, u.y, uw, u.height, '#e9ebea');
+  s.note(ux + uw / 2, u.y + u.height + 0.35, 'Unité extérieure');
+  if (layout.propertyLine) {
+    const x = layout.propertyLine.x;
+    s.rect(x, 0, 0.6, 1.4, '#5b7a48');
+    s.width(ux + uw, x, `${m(layout.propertyLine.distance)} jusqu'à la limite`);
+  } else {
+    s.width(-W / 2, W / 2, `Façade ${m(W)}`);
+  }
+  return 'Vue de face schématique : logement, coin technique et unité extérieure.';
+}
+
 /** Schematic 2D drawing of the configuration, as an SVG document string. */
 export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -213,6 +244,9 @@ export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): str
       break;
     case 'cloture':
       caption = fence(p, sketch);
+      break;
+    case 'house-energy':
+      caption = houseEnergy(p, sketch);
       break;
   }
   return sketch.render(describeScene(preset, params), caption);

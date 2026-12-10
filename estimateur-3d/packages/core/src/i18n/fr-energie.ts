@@ -160,10 +160,13 @@ const strings = {
   savings: {
     title: 'Économies et retour sur investissement',
     perYear: (low: number, high: number) => `De ${formatEuro(low)} à ${formatEuro(high)} par an`,
-    payback: (low: number, high: number) => `Retour sur investissement : de ${formatNumber(low)} à ${formatNumber(high)} ans environ (reste à charge ÷ économies annuelles).`,
+    payback: (low: number, high: number, basis: 'net-cost' | 'price', partial: boolean) =>
+      `Retour sur investissement : de ${formatNumber(low)} à ${formatNumber(high)} ans environ (${
+        basis === 'net-cost' ? 'reste à charge' : 'estimation des travaux, sans aide chiffrée'
+      } ÷ économies annuelles${partial ? ', hors postes chiffrés par l’entreprise' : ''}).`,
     bill: (amount: number) => `Facture de chauffage actuelle déclarée : ${formatEuro(amount)} par an.`,
     scop: (scop: number) => `Coefficient de performance saisonnier (SCOP) de ${formatNumber(scop)}, hypothèse prudente de Selectra.`,
-    electricity: (price: number) => `Électricité à ${formatNumber(price, 3)} € le kWh (tarif réglementé de février 2026).`,
+    electricity: (price: number) => `Électricité à ${formatNumber(price, 4)} € le kWh (tarif réglementé en option Base au 1er août 2026).`,
     gas: (price: number, efficiency: number) =>
       `Gaz à ${formatNumber(price, 3)} € le kWh (prix repère de décembre 2026, chauffage) ; rendement de la chaudière actuelle de ${formatPercent(efficiency, 0)}.`,
     margin: 'Fourchette de ±15 % autour du calcul ; abonnements et entretien non compris.',

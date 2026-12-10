@@ -26,6 +26,12 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     opening: ['sliding', 'pocket', 'hinged'],
   },
   cloture: { type: ['mesh-panel', 'aluminium-slats', 'wood', 'composite', 'wall-railing'] },
+  'house-energy': {
+    housing: ['house', 'apartment'],
+    emitters: ['radiators', 'underfloor'],
+    unitType: ['split', 'monobloc'],
+    oldHeating: ['none', 'boiler', 'boiler-and-tank'],
+  },
 };
 const SIDE_CLOSURES = ['none', 'zip-screen', 'glass', 'slats'];
 const GATE_KINDS = ['swing', 'sliding'];

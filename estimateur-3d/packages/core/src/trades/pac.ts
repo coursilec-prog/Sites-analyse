@@ -87,7 +87,7 @@ export const G_SOURCE: Source = {
 /** Hypothèses d'économies : énergies dont le prix est sourcé et daté. */
 export const PAC_SAVINGS = {
   scop: 2.9,
-  electricityPrice: 0.194,
+  electricityPrice: 0.2001,
   gasPrice: 0.169,
   gasBoilerEfficiency: 0.92,
   margin: 0.15,
@@ -99,7 +99,11 @@ export const SAVINGS_SOURCES: Source[] = [
     url: 'https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix',
     date: '2026-12-09',
   },
-  { label: 'Brief Estimateurs 3D : électricité à 0,194 € le kWh, tarif réglementé de février 2026', date: '2026-12-10' },
+  {
+    label: 'Selectra, tarif réglementé (Tarif Bleu) option Base 6 kVA au 1er août 2026, délibération de la CRE du 15/07/2026 : 0,2001 € le kWh',
+    url: 'https://selectra.info/energie/actualites/marche/nouveaux-prix-electricite-tarif-bleu-1er-aout-2026',
+    date: '2026-07-17',
+  },
   {
     label: 'Selectra, prix repère de vente du gaz de la CRE pour décembre 2026 (chauffage) : 0,169 € le kWh',
     url: 'https://selectra.info/energie/guides/tarifs/gaz/evolution',
@@ -125,6 +129,31 @@ const half = (value: number, mode: 'floor' | 'ceil' | 'round'): number => Math[m
 /** Puissance de chauffage en kW (non arrondie). */
 export function heatingPowerKw(surface: number, g: number, base: number): number {
   return (g * surface * PAC_SIZING.ceilingHeight * (PAC_SIZING.indoor - base)) / 1000;
+}
+
+export interface PacPower {
+  /** Puissance calculée, non arrondie (kW). */
+  exact: number;
+  /** Arrondie au demi-kW : la valeur affichée et celle de la scène 3D. */
+  kw: number;
+  g: number;
+  base: number;
+  climate: Extract<ClimateResolution, { kind: 'metropole' }>;
+}
+
+/**
+ * Puissance de chauffage d'un logement, ou null hors métropole et pour un département inconnu
+ * (la méthode et ses températures de base ne valent que pour la métropole). Partagée par le
+ * chiffrage et la scène 3D, pour que l'unité extérieure dessinée suive la puissance affichée.
+ */
+export function pacHeatingPower(input: { surface: number; insulation: string; department: string | null; altitude: string }): PacPower | null {
+  const climate = climateOf(input.department);
+  if (climate.kind !== 'metropole') return null;
+  const altitude = (PAC_ALTITUDES as readonly string[]).includes(input.altitude) ? (input.altitude as AltitudeClass) : 'moins-400';
+  const g = PAC_G[input.insulation as (typeof PAC_INSULATION)[number]] ?? PAC_G.moyenne;
+  const base = baseTemperature(climate.zone, altitude);
+  const exact = heatingPowerKw(input.surface, g, base);
+  return { exact, kw: half(exact, 'round'), g, base, climate };
 }
 
 export function surfaceBand(surface: number): 'moins-70' | '70-90' | 'plus-90' {
@@ -290,11 +319,10 @@ function computePac(ctx: TradeContext): TradeComputation {
   let sizing: EnergySizing | null = null;
   let sizingNote: string | null = null;
   let power: number | null = null;
-  if (climate.kind === 'metropole') {
-    const base = baseTemperature(climate.zone, altitude);
-    const g = PAC_G[insulation];
-    const exact = heatingPowerKw(surface, g, base);
-    power = half(exact, 'round');
+  const computed = pacHeatingPower({ surface, insulation, department: ctx.region.department, altitude });
+  if (computed) {
+    const { exact, g, base, climate } = computed;
+    power = computed.kw;
     sizing = {
       label: t.sizing.heatingLabel,
       unit: t.units.kw,

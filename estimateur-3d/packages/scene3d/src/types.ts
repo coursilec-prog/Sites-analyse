@@ -14,7 +14,8 @@ export type HexColor = `#${string}`;
 export type ScenePreset =
   | { family: 'frame'; preset: 'pergola' | 'carport' }
   | { family: 'glazed'; preset: 'veranda' }
-  | { family: 'fence'; preset: 'cloture' };
+  | { family: 'fence'; preset: 'cloture' }
+  | { family: 'energy'; preset: 'house-energy' };
 
 export type PresetName = ScenePreset['preset'];
 
@@ -172,9 +173,45 @@ export interface FenceParams {
 
 export type FenceSceneParams = FenceParams;
 
+/* ----------------------------------------------------------------- energy */
+
+export type HousingKind = 'house' | 'apartment';
+export type HeatEmitter = 'radiators' | 'underfloor';
+/** Heating replaced by the heat pump, drawn greyed out ("to remove"). */
+export type OldHeating = 'none' | 'boiler' | 'boiler-and-tank';
+
+/**
+ * Cutaway house with an air-to-water heat pump: outdoor unit on its pad, hot-water tank and
+ * indoor module, suggested emitters, and the distance from the outdoor unit to the property line.
+ */
+export interface HouseEnergyParams {
+  family: 'energy';
+  preset: 'house-energy';
+  /** Heated floor area, 40–300 m². Drives the footprint (two storeys beyond 130 m², ground floor drawn). */
+  floorArea: number;
+  /** Default `house`. An apartment gets a balcony carrying the outdoor unit, and no property line. */
+  housing?: HousingKind;
+  /** Default `radiators`. */
+  emitters?: HeatEmitter;
+  /** Domestic hot-water tank. Default true. */
+  hotWaterTank?: boolean;
+  /** `split`: outdoor unit and indoor module; `monobloc`: everything outdoors. Default `split`. */
+  unitType?: 'split' | 'monobloc';
+  /** Heating power, 2–30 kW: one fan up to 11 kW, two beyond. Default 8. */
+  powerKw?: number;
+  /** Default `none`. */
+  oldHeating?: OldHeating;
+  /** Outdoor unit to property line, 1–15 m (noise). Default 4. */
+  neighbourDistance?: number;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type EnergySceneParams = HouseEnergyParams;
+
 /* ------------------------------------------------------------------ union */
 
-export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams;
+export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams | EnergySceneParams;
 
 /** Params type matching a given preset. */
 export type ParamsFor<P extends ScenePreset> = Extract<SceneParams, { family: P['family']; preset: P['preset'] }>;

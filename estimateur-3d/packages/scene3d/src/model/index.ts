@@ -1,5 +1,6 @@
 import type { ResolvedParams } from '../params';
 import { buildCarport } from './carport';
+import { buildHouseEnergy } from './energy';
 import { buildFence } from './fence';
 import { buildPergola } from './pergola';
 import { buildVeranda } from './veranda';
@@ -16,5 +17,7 @@ export function buildModel(params: ResolvedParams): SceneModel {
       return buildVeranda(params);
     case 'cloture':
       return buildFence(params);
+    case 'house-energy':
+      return buildHouseEnergy(params);
   }
 }

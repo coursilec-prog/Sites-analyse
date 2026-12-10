@@ -1,4 +1,4 @@
-import { buildShareHash, computeEstimate, createJourneyState, toPublicEstimate, visibleSteps } from '@e3d/core';
+import { buildShareHash, computeEstimate, createJourneyState, isHouseholdOnlyField, toPublicEstimate, visibleSteps } from '@e3d/core';
 import type { PublicEstimate } from '@e3d/core';
 import { describe, expect, it } from 'vitest';
 import { contactFieldOf, firstInvalidStepIndex, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
@@ -17,7 +17,9 @@ describe('journey start', () => {
         }
       });
 
-      it('restores a complete shared configuration on the result step', () => {
+      // A link never carries the household answers of the energy aids (energy.test.ts).
+      const householdAnswers = Object.values(template.fields).some((field) => field.required && isHouseholdOnlyField(field));
+      it.skipIf(householdAnswers)('restores a complete shared configuration on the result step', () => {
         const input = { ...defaults.input, ...COMPLETE_ANSWERS };
         const start = initialJourney(template, client, buildShareHash(template, input, client));
         expect(start.shared).toBe(true);

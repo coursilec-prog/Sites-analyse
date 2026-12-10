@@ -49,8 +49,13 @@ export interface EnergyOutcome extends EnergyDraft {
   /** Fourchette TTC moins les aides ; null quand elle n'est pas établie (jamais nulle ni négative). */
   netCost: { low: number; high: number } | null;
   netCostNote: string | null;
-  /** Retour sur investissement en années ; null sans reste à charge ou sans économies. */
+  /** Retour sur investissement en années ; null sans montant à amortir ou sans économies. */
   payback: { low: number; high: number } | null;
+  /**
+   * Montant amorti par les économies : le reste à charge, ou l'estimation des travaux quand aucune
+   * aide n'est chiffrée. `partial` : des postes chiffrés par l'entreprise n'y sont pas comptés.
+   */
+  paybackBasis: { kind: 'net-cost' | 'price'; low: number; high: number; partial: boolean } | null;
   /** Date du barème des aides chiffrées (mention « barème en vigueur au … ») ; null si aucune. */
   aidsScheduleDate: ISODate | null;
 }
@@ -74,10 +79,17 @@ export function finalizeEnergy(draft: EnergyDraft, range: EstimateRange, status:
       netCostNote = status === 'partial' ? frEnergie.aids.netCostPartial : frEnergie.aids.netCostBasis;
     }
   }
+  // Sans aide chiffrée, c'est l'estimation des travaux qui s'amortit (jamais quand le prix est « sur devis »).
+  const partial = status === 'partial';
+  let paybackBasis: EnergyOutcome['paybackBasis'] = null;
+  if (netCost) paybackBasis = { kind: 'net-cost', ...netCost, partial };
+  else if (total === null && status !== 'quote-only' && range.lowTTC > 0) {
+    paybackBasis = { kind: 'price', low: range.lowTTC, high: range.highTTC, partial };
+  }
   let payback: EnergyOutcome['payback'] = null;
   const savings = draft.savings;
-  if (netCost && savings && savings.low > 0) {
-    payback = { low: Math.max(1, Math.floor(netCost.low / savings.high)), high: Math.ceil(netCost.high / savings.low) };
+  if (paybackBasis && savings && savings.low > 0) {
+    payback = { low: Math.max(1, Math.floor(paybackBasis.low / savings.high)), high: Math.ceil(paybackBasis.high / savings.low) };
   }
   return {
     ...draft,
@@ -86,6 +98,7 @@ export function finalizeEnergy(draft: EnergyDraft, range: EstimateRange, status:
     netCost,
     netCostNote,
     payback,
+    paybackBasis: payback ? paybackBasis : null,
     aidsScheduleDate,
   };
 }

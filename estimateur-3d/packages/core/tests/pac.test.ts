@@ -11,6 +11,7 @@ import {
   heatingPowerKw,
   incomeCategory,
   incomeCeiling,
+  pacHeatingPower,
   pacModule,
   scheduleDateOf,
   shareableFieldIds,
@@ -87,7 +88,7 @@ describe('zones climatiques', () => {
   it('lit la Corse et les départements d’outre-mer depuis le code postal', () => {
     expect(climateOf(departmentFromPostcode('20000'))).toMatchObject({ department: '2A', zone: 'H3' });
     expect(climateOf(departmentFromPostcode('20600'))).toMatchObject({ department: '2B', zone: 'H3' });
-    for (const postcode of ['97100', '97200', '97300', '97400', '97600']) {
+    for (const postcode of ['97100', '97200', '97300', '97400', '97500', '97600']) {
       expect(climateOf(departmentFromPostcode(postcode)).kind).toBe('outre-mer');
     }
     expect(climateOf('67')).toMatchObject({ zone: 'H1', subZone: 'H1b' });
@@ -98,6 +99,16 @@ describe('zones climatiques', () => {
 });
 
 describe('dimensionnement', () => {
+  it('donne la même puissance au chiffrage et à la scène 3D', () => {
+    // Nantes (44, H2b, −6 °C), isolation moyenne (G = 0,95), 100 m² : 0,95 × 100 × 2,5 × 26 / 1 000 = 6,175 kW.
+    expect(pacHeatingPower({ surface: 100, insulation: 'moyenne', department: '44', altitude: 'moins-400' })).toMatchObject({ exact: 6.175, kw: 6, g: 0.95, base: -6 });
+    expect(pacHeatingPower({ surface: 100, insulation: 'inconnue', department: '44', altitude: '?' })?.kw).toBe(6);
+    expect(pacHeatingPower({ surface: 100, insulation: 'moyenne', department: '974', altitude: 'moins-400' })).toBeNull();
+    expect(pacHeatingPower({ surface: 100, insulation: 'moyenne', department: null, altitude: 'moins-400' })).toBeNull();
+    const result = estimate({});
+    expect(result.energy!.sizing!.value).toBe(pacHeatingPower({ surface: 100, insulation: 'moyenne', department: '44', altitude: 'moins-400' })!.kw);
+  });
+
   it('suit P = G × S × 2,5 × (20 − Tbase)', () => {
     expect(heatingPowerKw(100, 0.95, -6)).toBeCloseTo(6.175, 6);
     expect(heatingPowerKw(150, 1.4, -9)).toBeCloseTo(15.225, 6);
@@ -193,9 +204,12 @@ describe('PAC air/eau : estimations de contrôle', () => {
     expect(energy.aidsTotal).toBe(4000);
     expect(energy.aidsScheduleDate).toBe('2026-12-10');
     expect(energy.netCost).toEqual({ low: 4300, high: 6000 });
-    // Économies : 1 800 − 1 800 × 0,92 × 0,194 / (0,169 × 2,9) = 1 144,50 € par an, ±15 % arrondis à la dizaine.
-    expect(energy.savings).toMatchObject({ low: 970, high: 1320 });
+    // Économies : 1 800 − 1 800 × 0,92 × 0,2001 / (0,169 × 2,9) = 1 123,88 € par an, ±15 % arrondis à la dizaine.
+    expect(energy.savings).toMatchObject({ low: 960, high: 1290 });
+    expect(energy.savings!.assumptions.map(plain)).toContain('Électricité à 0,2001 € le kWh (tarif réglementé en option Base au 1er août 2026).');
     expect(energy.payback).toEqual({ low: 3, high: 7 });
+    // Dépose de la chaudière « sur devis » : estimation partielle, le retour sur investissement le dit.
+    expect(energy.paybackBasis).toEqual({ kind: 'net-cost', low: 4300, high: 6000, partial: true });
     expect(energy.aidNotes.map(plain)).toContain('Nouveau dispositif au 01/01/2027, montants à confirmer.');
     expect(result.legalFlags).toEqual(expect.arrayContaining(['france-renov', 'demarchage-interdit', 'aides-datees', 'rge']));
   });
@@ -251,6 +265,11 @@ describe('PAC air/eau : règles des aides', () => {
       expect(aid(result, 'mpr-pac-air-eau-2026')).toMatchObject({ status: 'not-computed' });
       expect(plain(aid(result, 'mpr-pac-air-eau-2026')!.text)).toContain('revenu fiscal');
       expect(result.energy!.aidsScheduleDate).toBeNull();
+      // Aucune aide chiffrée : pas de reste à charge, le retour sur investissement porte sur l'estimation entière.
+      // 8 300 ÷ 1 290 = 6,4 → 6 ans ; 10 000 ÷ 960 = 10,4 → 11 ans.
+      expect(result.energy!.netCost).toBeNull();
+      expect(result.energy!.payback).toEqual({ low: 6, high: 11 });
+      expect(result.energy!.paybackBasis).toEqual({ kind: 'price', low: 8300, high: 10000, partial: true });
     }
   });
 
@@ -376,7 +395,7 @@ describe('PAC air/eau : cas particuliers', () => {
     expect(notices[1]).toContain("Aides (barème au 10/12/2026, sous réserve d'éligibilité) : MaPrimeRénov' par geste 4 000 €");
     expect(notices[1]).toContain('non chiffrée');
     expect(notices).toContain('Reste à charge estimé : 4 300 € à 6 000 €.');
-    expect(notices).toContain('Économies estimées : 970 € à 1 320 € par an.');
+    expect(notices).toContain('Économies estimées : 960 € à 1 290 € par an.');
     expect(notices.length).toBeLessThanOrEqual(20);
   });
 });

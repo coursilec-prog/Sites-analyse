@@ -152,7 +152,7 @@ export function AidsBlock({ energy, mentions }: { energy: EnergyOutcome; mention
 }
 
 export function SavingsBlock({ energy }: { energy: EnergyOutcome }): JSX.Element {
-  const { savings, payback } = energy;
+  const { savings, payback, paybackBasis } = energy;
   return (
     <EnergyBlock title={t.savings.title} icon={<Icon name="clock" size={18} />}>
       {savings ? (
@@ -160,7 +160,9 @@ export function SavingsBlock({ energy }: { energy: EnergyOutcome }): JSX.Element
           <p class="energy__figure" data-testid="energy-savings">
             {t.savings.perYear(savings.low, savings.high)}
           </p>
-          {payback ? <p class="block__text">{t.savings.payback(payback.low, payback.high)}</p> : null}
+          {payback && paybackBasis ? (
+            <p class="block__text">{t.savings.payback(payback.low, payback.high, paybackBasis.kind, paybackBasis.partial)}</p>
+          ) : null}
           <Disclosure title={t.ui.assumptions} items={savings.assumptions} />
           <Sources sources={savings.sources} />
         </>

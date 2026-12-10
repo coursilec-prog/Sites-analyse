@@ -3,6 +3,7 @@ import type {
   FenceParams,
   GateParams,
   HexColor,
+  HouseEnergyParams,
   PergolaParams,
   PergolaSide,
   ScenePreset,
@@ -51,7 +52,24 @@ export type ResolvedFence = Omit<Resolved<FenceParams>, 'gate'> & {
   drawnLength: number;
   truncated: boolean;
 };
-export type ResolvedParams = ResolvedPergola | ResolvedCarport | ResolvedVeranda | ResolvedFence;
+export type ResolvedHouseEnergy = Resolved<HouseEnergyParams>;
+export type ResolvedParams = ResolvedPergola | ResolvedCarport | ResolvedVeranda | ResolvedFence | ResolvedHouseEnergy;
+
+export function resolveHouseEnergy(p: HouseEnergyParams): ResolvedHouseEnergy {
+  return {
+    family: 'energy',
+    preset: 'house-energy',
+    floorArea: clamp(p.floorArea, 40, 300),
+    housing: p.housing ?? 'house',
+    emitters: p.emitters ?? 'radiators',
+    hotWaterTank: p.hotWaterTank ?? true,
+    unitType: p.unitType ?? 'split',
+    powerKw: clamp(p.powerKw ?? 8, 2, 30),
+    oldHeating: p.oldHeating ?? 'none',
+    neighbourDistance: clamp(p.neighbourDistance ?? 4, 1, 15),
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+  };
+}
 
 export function resolvePergola(p: PergolaParams): ResolvedPergola {
   const roof = p.roof ?? 'louvers';
@@ -182,6 +200,8 @@ export function resolveParams(params: SceneParams): ResolvedParams {
       return resolveVeranda(params);
     case 'cloture':
       return resolveFence(params);
+    case 'house-energy':
+      return resolveHouseEnergy(params);
   }
 }
 
@@ -202,6 +222,8 @@ export function defaultSceneParams(preset: ScenePreset): SceneParams {
         height: 1.5,
         gate: { kind: 'swing', width: 3.5 },
       };
+    case 'house-energy':
+      return { family: 'energy', preset: 'house-energy', floorArea: 100, powerKw: 8, oldHeating: 'boiler' };
   }
 }
 

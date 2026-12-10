@@ -18,7 +18,12 @@ export const pacTemplate: TradeTemplate = {
   label: 'Pompe à chaleur air/eau',
   steps: [
     { id: 'chauffage', title: 'Votre chauffage actuel', cta: 'Décrire le logement', fields: ['chauffageActuel', 'logement', 'surface'] },
-    { id: 'logement', title: 'Votre logement', cta: 'Préciser votre situation', fields: ['isolation', 'emetteurs', 'ecs', 'typePac'] },
+    {
+      id: 'logement',
+      title: 'Votre logement',
+      cta: 'Préciser votre situation',
+      fields: ['isolation', 'emetteurs', 'ecs', 'typePac', 'distanceVoisin'],
+    },
     {
       id: 'situation',
       title: 'Adresse et situation',
@@ -107,6 +112,21 @@ export const pacTemplate: TradeTemplate = {
       options: [option('a-definir', 'À définir avec l’entreprise'), option('monobloc', 'Monobloc'), option('bi-bloc', 'Bi-bloc')],
       default: 'a-definir',
       affects: ['price', 'scene'],
+    },
+    {
+      // (J) Absent des entrées du métier : donne sa mesure à la vue « emplacement de l'unité extérieure et distance au voisin ».
+      id: 'distanceVoisin',
+      type: 'slider',
+      label: 'Distance entre l’emplacement envisagé pour l’unité extérieure et la limite de propriété',
+      help: 'Elle sert seulement à la vue 3D. L’entreprise valide l’emplacement sur place, en tenant compte du bruit pour le voisinage.',
+      required: false,
+      min: 1,
+      max: 15,
+      step: 0.5,
+      unit: 'm',
+      default: 4,
+      visibleIf: { field: 'logement', op: 'eq', value: 'maison' },
+      affects: ['scene'],
     },
     postcodeField('Sert à trouver votre zone climatique, à vérifier la zone d’intervention et à estimer les aides.'),
     {

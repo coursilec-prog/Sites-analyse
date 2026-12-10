@@ -37,8 +37,12 @@ const SUB_ZONE_OF = new Map<string, ClimateSubZone>(
   ),
 );
 
-/** Départements et régions d'outre-mer (codes rendus par `departmentFromPostcode`). */
-export const OVERSEAS_DEPARTMENTS: readonly string[] = ['971', '972', '973', '974', '976'];
+/**
+ * Départements et régions d'outre-mer (codes rendus par `departmentFromPostcode`), plus
+ * Saint-Pierre-et-Miquelon (975), collectivité que l'arrêté ne classe pas non plus : la méthode
+ * de dimensionnement ne couvre que la métropole.
+ */
+export const OVERSEAS_DEPARTMENTS: readonly string[] = ['971', '972', '973', '974', '975', '976'];
 
 export type ClimateResolution =
   | { kind: 'metropole'; department: string; zone: ClimateZone; subZone: ClimateSubZone }
