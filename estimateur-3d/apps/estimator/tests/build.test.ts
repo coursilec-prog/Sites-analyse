@@ -116,6 +116,34 @@ describe('loading a client at build time', () => {
     expect(() => loadClientBuild(present, sandbox)).toThrow(/fichiers réservés/);
   });
 
+  it('takes option pictures only from the public folder of the client, like the logo', () => {
+    const root = mkdtempSync(join(tmpdir(), 'e3d-build-images-'));
+    try {
+      cpSync(join(repoRoot, 'configs/templates'), join(root, 'configs/templates'), { recursive: true });
+      cpSync(join(repoRoot, 'configs/clients/demo-pergola'), join(root, 'configs/clients/demo-pergola'), { recursive: true });
+      const templatePath = join(root, 'configs/templates/pergola.json');
+      const original = readFileSync(templatePath, 'utf8');
+      const withImage = (image: string): void => {
+        const template = JSON.parse(original) as { fields: Record<string, { options?: { image?: string }[] }> };
+        const field = Object.values(template.fields).find((candidate) => (candidate.options?.length ?? 0) > 0);
+        if (!field?.options?.[0]) throw new Error('no option in the pergola template');
+        field.options[0].image = image;
+        writeFileSync(templatePath, JSON.stringify(template));
+      };
+      for (const image of ['https://images.entreprise-demo.example/option.webp', 'data:image/svg+xml,<svg/>', '/../config.json', 'javascript:alert(1)']) {
+        withImage(image);
+        expect(() => loadClientBuild('demo-pergola', root), image).toThrow(/image de l'option/);
+      }
+      withImage('/options/bioclimatique.webp');
+      expect(() => loadClientBuild('demo-pergola', root)).toThrow(/image introuvable/);
+      mkdirSync(join(root, 'configs/clients/demo-pergola/public/options'), { recursive: true });
+      writeFileSync(join(root, 'configs/clients/demo-pergola/public/options/bioclimatique.webp'), 'RIFF');
+      expect(loadClientBuild('demo-pergola', root).template.id).toBe('pergola');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('escapes nothing by itself but never lets markup into the theme', () => {
     const id = withClient('demo-police', (config) => (config.brand.fonts = { ui: 'Inter</style><script>alert(1)</script>' }));
     let css = '';

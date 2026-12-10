@@ -8,6 +8,7 @@ import type { ClientConfig, FieldDef, FieldOption } from '@e3d/core';
 import type { ComponentChildren, JSX, TargetedEvent } from 'preact';
 import { useState } from 'preact/hooks';
 import { ui } from '../strings';
+import { safeImageSrc } from './Chrome';
 import { Icon } from './icons';
 
 export interface FieldProps {
@@ -84,9 +85,11 @@ function Group({
 }
 
 function CardBody({ option, swatch }: { option: FieldOption; swatch?: string }): JSX.Element {
+  // Same check as the logo: a path of the page's own host, never another address.
+  const image = safeImageSrc(option.image);
   return (
     <>
-      {option.image ? <img class="card__image" src={option.image} alt="" loading="lazy" decoding="async" /> : null}
+      {image ? <img class="card__image" src={image} alt="" loading="lazy" decoding="async" /> : null}
       {swatch ? <span class="card__swatch" style={{ backgroundColor: swatch }} aria-hidden="true" /> : null}
       <span class="card__text">
         <span class="card__label">{option.label}</span>

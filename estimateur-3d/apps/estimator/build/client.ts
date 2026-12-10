@@ -22,7 +22,7 @@ const TURNSTILE_TEST_KEYS = new Set([
 
 const CLIENT_ID = /^[a-z0-9][a-z0-9-]{1,62}$/;
 
-/** A logo is a file of the client's `public/` folder, served by the page's own host. */
+/** A logo or an option picture is a file of the client's `public/` folder, served by the page's own host. */
 const LOGO_PATH = /^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:svg|png|webp|avif|jpe?g)$/;
 
 /** Names that the build or Pages own at the root of the output: a client file must not take them. */
@@ -128,6 +128,24 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
     const file = publicDir ? resolve(publicDir, `.${logo}`) : null;
     if (!file || !existsSync(file) || !statSync(file).isFile()) {
       throw new ClientBuildError(`Configuration « ${clientId} » : logo introuvable, attendu dans configs/clients/${clientId}/public${logo}.`);
+    }
+  }
+
+  // Option pictures follow the rule of the logo: another host would be a third-party request, refused by the content policy.
+  for (const field of Object.values(template.fields)) {
+    for (const option of field.options ?? []) {
+      if (option.image === undefined) continue;
+      if (!LOGO_PATH.test(option.image)) {
+        throw new ClientBuildError(
+          `Template « ${trade} » : l'image de l'option « ${field.id}.${option.id} » doit être un chemin du dossier public/ du client (par exemple /options/${option.id}.webp).`,
+        );
+      }
+      const file = publicDir ? resolve(publicDir, `.${option.image}`) : null;
+      if (!file || !existsSync(file) || !statSync(file).isFile()) {
+        throw new ClientBuildError(
+          `Configuration « ${clientId} » : image introuvable pour l'option « ${field.id}.${option.id} », attendue dans configs/clients/${clientId}/public${option.image}.`,
+        );
+      }
     }
   }
 
