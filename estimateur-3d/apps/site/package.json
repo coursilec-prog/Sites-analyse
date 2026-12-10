@@ -1,0 +1,32 @@
+{
+  "name": "@e3d/site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "build": "tsx scripts/build.ts",
+    "build:production": "tsx scripts/build.ts --production",
+    "preview": "tsx scripts/preview.ts",
+    "demos": "tsx scripts/demos.ts",
+    "measure": "tsx scripts/measure.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "shots": "E3D_SHOTS=1 vitest run e2e/shots.e2e.test.ts"
+  },
+  "dependencies": {
+    "@e3d/core": "workspace:*",
+    "@e3d/lead": "workspace:*",
+    "@e3d/legal": "workspace:*",
+    "@e3d/scene3d": "workspace:*",
+    "@e3d/ui": "workspace:*",
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4"
+  },
+  "devDependencies": {
+    "@e3d/estimator": "workspace:*",
+    "@types/node": "^22.0.0",
+    "playwright": "1.63.0",
+    "tsx": "^4.23.15"
+  }
+}
