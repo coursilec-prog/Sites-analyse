@@ -32,7 +32,7 @@ E3D_CLIENT=demo-pergola pnpm --filter @e3d/estimator build    # sortie : apps/es
 pnpm --filter @e3d/estimator size                             # budgets : 80 Ko gzip au chargement, 250 Ko pour la 3D
 ```
 
-Le build valide la config et son template, et s'arrête si l'une des deux est invalide. `dist/` contient la page, les assets, `_headers` (politique de sécurité de contenu comprise), `embed.js` et `e3d-estimator.json` (template et configuration publique, relus par la Function pour recalculer chaque demande). La Function d'envoi des demandes est dans `apps/estimator/functions/api/lead.ts` ; ses variables sont décrites dans `packages/lead/README.md`.
+Le build valide la config et son template, et s'arrête si l'une des deux est invalide. `dist/` contient la page, les assets, `_headers` (politique de sécurité de contenu comprise), `embed.js`, `robots.txt` (aucun blocage : les démos sont exclues des moteurs par l'en-tête `noindex`) et `e3d-estimator.json` (template et configuration publique, relus par la Function pour recalculer chaque demande). La Function d'envoi des demandes est dans `apps/estimator/functions/api/lead.ts` ; ses variables sont décrites dans `packages/lead/README.md`.
 
 Une config hors dépôt se désigne avec `E3D_CONFIG_ROOT=<dossier contenant configs/>`.
 

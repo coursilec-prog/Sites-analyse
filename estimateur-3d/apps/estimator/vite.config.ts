@@ -108,6 +108,7 @@ function e3dClient(): Plugin {
       // Read by the Function (`ASSETS`) to recompute each lead with the data of this very page.
       this.emitFile({ type: 'asset', fileName: loaded.estimatorData.fileName, source: loaded.estimatorData.source });
       this.emitFile({ type: 'asset', fileName: 'embed.js', source: readFileSync(resolve(embedRoot, 'dist/embed.js')) });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: loaded.robots });
     },
     configureServer(server) {
       // Development only: `/api/lead` is simulated, nothing is sent anywhere.

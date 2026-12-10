@@ -240,7 +240,8 @@ describe('built output of each demonstration', () => {
       const read = (path: string): string => readFileSync(join(dist, path), 'utf8');
 
       it('holds the page, hashed assets, _headers and embed.js, and nothing unexpected', () => {
-        expect(readdirSync(dist).sort()).toEqual(['_headers', 'assets', 'e3d-estimator.json', 'embed.js', 'index.html']);
+        expect(readdirSync(dist).sort()).toEqual(['_headers', 'assets', 'e3d-estimator.json', 'embed.js', 'index.html', 'robots.txt']);
+        expect(read('robots.txt')).toBe('User-agent: *\nAllow: /\n');
         expect(parseEstimatorData(JSON.parse(read('e3d-estimator.json')))?.client.clientId).toBe(demo.id);
         for (const name of assets()) expect(name).toMatch(/^[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/);
         expect(assets().some((name) => name.endsWith('.map'))).toBe(false);

@@ -26,7 +26,14 @@ const CLIENT_ID = /^[a-z0-9][a-z0-9-]{1,62}$/;
 const LOGO_PATH = /^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:svg|png|webp|avif|jpe?g)$/;
 
 /** Names that the build or Pages own at the root of the output: a client file must not take them. */
-const RESERVED_PUBLIC_NAMES = new Set(['index.html', '_headers', '_redirects', '_routes.json', '_worker.js', 'embed.js', 'assets', 'api', 'functions', ESTIMATOR_DATA_PATH.slice(1)]);
+const RESERVED_PUBLIC_NAMES = new Set(['index.html', '_headers', '_redirects', '_routes.json', '_worker.js', 'embed.js', 'assets', 'api', 'functions', 'robots.txt', ESTIMATOR_DATA_PATH.slice(1)]);
+
+/**
+ * `robots.txt` of every build: nothing is disallowed. Demonstrations stay out of search results through
+ * `X-Robots-Tag: noindex` (see `_headers`), which a robot can only read on a page it is allowed to fetch.
+ * Without this file, Pages would answer `/robots.txt` with the page of the estimator.
+ */
+export const ROBOTS_TXT = 'User-agent: *\nAllow: /\n';
 
 /** Folder of the files a client ships as they are (logo): `configs/clients/<id>/public`, or null. */
 export function clientPublicDir(clientId: string, repoRoot: string): string | null {
@@ -42,6 +49,8 @@ export interface ClientBuild {
   turnstileSiteKey: string;
   /** Content of the Pages `_headers` file. */
   headers: string;
+  /** Content of `robots.txt`. */
+  robots: string;
   /**
    * File the Function reads through `ASSETS` to recompute each lead: the public client and its template,
    * the same data as the page. Nothing in it that the page does not already ship.
@@ -177,6 +186,7 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
     turnstileSiteKey,
     // Demonstrations must not be indexed by search engines.
     headers: buildHeadersFile(client, clientId.startsWith('demo-') ? { robots: 'noindex, nofollow' } : {}),
+    robots: ROBOTS_TXT,
     estimatorData: {
       fileName: ESTIMATOR_DATA_PATH.slice(1),
       source: JSON.stringify({ format: ESTIMATOR_DATA_FORMAT, template, client: publicClient }),
