@@ -87,12 +87,15 @@ const raw = {
     quoteOnly: 'Sur devis',
     quoteOnlySpoken: 'Ce projet sera chiffré sur devis.',
     toContact: 'Recevoir cette estimation',
+    /** Without the confirmation email (`leads.confirmationToProspect` off), nothing promises an email. */
+    toContactNoEmail: 'Être recontacté',
     updated: 'Estimation mise à jour.',
     hiddenPrice: 'Votre projet est prêt',
     hiddenPriceText: (brand: string) =>
       `${brand} ne publie pas de prix en ligne : votre configuration lui sera transmise pour préparer votre rendez-vous.`,
     gated: 'Votre estimation est prête',
     gatedText: 'Indiquez vos coordonnées pour afficher votre estimation et la recevoir.',
+    gatedTextNoEmail: 'Indiquez vos coordonnées pour afficher votre estimation.',
     unavailable: "Votre estimation n'a pas pu être calculée avec ces réponses. Vérifiez les étapes précédentes ou contactez directement l'entreprise.",
 
     breakdown: 'Détail de l\'estimation',
