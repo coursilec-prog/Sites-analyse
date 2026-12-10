@@ -232,7 +232,7 @@ Zapier et Make ne vérifient pas une signature sans étape de code : à défaut,
 
 ## Google Sheet (Apps Script)
 
-`SheetsAdapter` envoie `{ "reference": "…", "row": { … } }`. `row` est un objet plat aux clés stables (`reference`, `receivedAt`, `trade`, `priority`, `score`, `firstName`, `lastName`, `phone`, `email`, `postcode`, `inServiceArea`, `estimateLowTTC`, `estimateHighTTC`, `summary`, `message`, `consentRecontactAt`, `consentPhone`, `consentNewsletter`, `ipHash`). Les cellules qui commencent par `=`, `+`, `-` ou `@` sont préfixées d'une apostrophe pour ne pas être lues comme des formules.
+`SheetsAdapter` envoie `{ "reference": "…", "row": { … } }`. `row` est un objet plat aux clés stables (`reference`, `receivedAt`, `trade`, `priority`, `score`, `firstName`, `lastName`, `phone`, `email`, `postcode`, `inServiceArea`, `estimateLowTTC`, `estimateHighTTC`, `summary`, `message`, `consentRecontactAt`, `consentPhone`, `consentNewsletter`, `ipHash`, `recomputed`). `recomputed` vaut `false` quand la Function n'a pas pu recalculer l'estimation : les montants de la ligne sont alors ceux du navigateur. Une nouvelle clé s'ajoute toujours en fin de ligne ; sur une feuille créée avant son ajout, écrivez son nom en tête de la nouvelle colonne. Les cellules qui commencent par `=`, `+`, `-` ou `@` sont préfixées d'une apostrophe pour ne pas être lues comme des formules.
 
 L'écriture n'est comptée comme réussie que si le script répond le JSON `{ "ok": true }`. Script minimal, non exécuté dans ce dépôt, à valider sur un compte de test :
 

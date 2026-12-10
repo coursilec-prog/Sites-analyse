@@ -182,4 +182,14 @@ describe('SheetsAdapter', () => {
     expect(row.phone).toBe("'+33639980123");
     expect(row.message).toBe("'=1+1");
   });
+
+  it('keeps the column order of existing sheets and adds new columns at the end', () => {
+    expect(Object.keys(buildSheetRow(lead))).toEqual([
+      'reference', 'receivedAt', 'trade', 'priority', 'score', 'firstName', 'lastName', 'phone', 'email', 'postcode',
+      'inServiceArea', 'estimateLowTTC', 'estimateHighTTC', 'summary', 'message', 'consentRecontactAt', 'consentPhone',
+      'consentNewsletter', 'ipHash', 'recomputed',
+    ]);
+    expect(buildSheetRow(lead).recomputed).toBe(lead.receipt.recomputed);
+    expect(buildSheetRow({ ...lead, receipt: { ...lead.receipt, recomputed: false } }).recomputed).toBe(false);
+  });
 });
