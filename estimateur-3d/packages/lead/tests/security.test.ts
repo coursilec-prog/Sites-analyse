@@ -3,6 +3,7 @@
  * before its fix. All data is fictitious (`.example` domains).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildResendBody } from '../src/adapters/resend';
 import { defang, handleLead, validateLead } from '../src/index';
 import {
   brevoBody,
@@ -155,5 +156,18 @@ describe('saisies transmises telles quelles (project.inputs)', () => {
     const lead = makeLead();
     lead.project.inputs = { type: 'bioclimatique', largeur: 4.5, options: ['led'], pieces: [{ largeur: 3, baies: ['a'] }] };
     expect(validateLead(lead).ok).toBe(true);
+  });
+});
+
+describe('nom de l’expéditeur Resend', () => {
+  const from = (name: string): unknown =>
+    buildResendBody({ from: { email: 'estimation@artisan-fictif.example', name }, to: [VICTIM], subject: 's', text: 't', html: 'h' })
+      .from;
+
+  it('est mis entre guillemets et échappé, pour qu’une virgule ou un guillemet ne coupe pas l’adresse', () => {
+    expect(from('Dupont, Fils & Cie')).toBe('"Dupont, Fils & Cie" <estimation@artisan-fictif.example>');
+    expect(from('Le "Bon" Artisan \\ Cie')).toBe('"Le \\"Bon\\" Artisan \\\\ Cie" <estimation@artisan-fictif.example>');
+    expect(from('Nom\r\nBcc: autre@ailleurs.example')).toBe('"Nom Bcc: autre@ailleurs.example" <estimation@artisan-fictif.example>');
+    expect(from('  ')).toBe('estimation@artisan-fictif.example');
   });
 });

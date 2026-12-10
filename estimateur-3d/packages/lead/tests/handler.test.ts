@@ -550,7 +550,7 @@ describe('other channels', () => {
     expect(call?.url).toBe('https://api.resend.com/emails');
     expect(call?.headers.get('authorization')).toBe('Bearer resend-key-for-tests');
     const body = JSON.parse(call?.body ?? '{}') as Record<string, any>;
-    expect(body.from).toBe('Estimateur <estimation@artisan-fictif.example>');
+    expect(body.from).toBe('"Estimateur" <estimation@artisan-fictif.example>');
     expect(body.to).toEqual(['contact@artisan-fictif.example', 'devis@artisan-fictif.example']);
     expect(body.reply_to).toBe(PERSON.email);
     expect(body.attachments[0].filename).toBe('lead.json');

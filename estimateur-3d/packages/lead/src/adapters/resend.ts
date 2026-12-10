@@ -7,9 +7,13 @@ import type { DeliveryResult, EmailAdapter, HttpAdapterOptions, LeadPackage, Out
 
 export const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 
+/** `"Name" <address>`: the name is a quoted string (RFC 5322), so a comma or a quote cannot split the address. */
 function formatAddress(address: MailAddress): string {
-  const name = (address.name ?? '').replace(/[<>"\r\n]/g, '').trim();
-  return name ? `${name} <${address.email}>` : address.email;
+  const name = (address.name ?? '')
+    .replace(/[\u0000-\u001f\u007f<>]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return name ? `"${name.replace(/(["\\])/g, '\\$1')}" <${address.email}>` : address.email;
 }
 
 export function buildResendBody(email: OutgoingEmail): Record<string, unknown> {
