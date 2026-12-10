@@ -15,9 +15,12 @@ import type { MarketData, MarketModel, MarketSector, MarketTypeStats, PriceQuart
 import type { Sale } from './clean';
 import { logTukeyFences, median, quantile, sortedCopy, withinGroupOls } from './stats';
 
+/**
+ * Attribution des agrégats (Licence Ouverte 2.0 : producteur, licence et date de mise à jour).
+ * Jeu de données : https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres-geolocalisees
+ */
 export const DVF_SOURCE = {
   label: 'Demandes de valeurs foncières (DGFiP), fichiers géolocalisés publiés par Etalab',
-  url: 'https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/',
   license: 'Licence Ouverte 2.0',
 } as const;
 

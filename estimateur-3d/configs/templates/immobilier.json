@@ -1,0 +1,703 @@
+{
+  "id": "immobilier",
+  "version": "2.0.0",
+  "family": "immobilier",
+  "label": "Estimation immobilière",
+  "steps": [
+    {
+      "id": "bien",
+      "title": "Votre bien",
+      "cta": "Indiquer la surface",
+      "fields": [
+        "adresse",
+        "cp",
+        "type"
+      ]
+    },
+    {
+      "id": "surface",
+      "title": "Surface et pièces",
+      "cta": "Préciser l'état du bien",
+      "fields": [
+        "surface",
+        "terrain",
+        "pieces",
+        "chambres",
+        "niveaux",
+        "etage",
+        "ascenseur"
+      ]
+    },
+    {
+      "id": "etat",
+      "title": "Époque, état et énergie",
+      "cta": "Ajouter les atouts",
+      "fields": [
+        "epoque",
+        "etat",
+        "dpe"
+      ]
+    },
+    {
+      "id": "atouts",
+      "title": "Atouts et projet",
+      "cta": "Voir mon prix",
+      "fields": [
+        "atouts",
+        "projet"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "adresse": {
+      "id": "adresse",
+      "type": "address",
+      "label": "Adresse du bien",
+      "help": "Facultative. Les suggestions viennent du service d'adresses public de l'IGN. L'adresse n'apparaît jamais dans un lien de partage.",
+      "required": false,
+      "affects": []
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du bien",
+      "help": "Sert à retrouver les ventes de votre secteur.",
+      "required": true,
+      "affects": [
+        "price",
+        "score"
+      ]
+    },
+    "type": {
+      "id": "type",
+      "type": "cards",
+      "label": "Quel type de bien\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "appartement",
+          "label": "Appartement"
+        },
+        {
+          "id": "maison",
+          "label": "Maison"
+        }
+      ],
+      "default": "appartement",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "surface": {
+      "id": "surface",
+      "type": "slider",
+      "label": "Surface habitable",
+      "help": "Pour un appartement en copropriété, la surface loi Carrez.",
+      "required": true,
+      "min": 9,
+      "max": 500,
+      "step": 1,
+      "unit": "m²",
+      "default": 65,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "terrain": {
+      "id": "terrain",
+      "type": "slider",
+      "label": "Surface du terrain",
+      "help": "Emprise de la maison comprise. 0 si la maison n'a pas de terrain.",
+      "required": true,
+      "min": 0,
+      "max": 10000,
+      "step": 10,
+      "unit": "m²",
+      "default": 400,
+      "visibleIf": {
+        "field": "type",
+        "op": "eq",
+        "value": "maison"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "pieces": {
+      "id": "pieces",
+      "type": "stepper",
+      "label": "Nombre de pièces",
+      "help": "Pièces principales, sans la cuisine ni la salle de bains.",
+      "required": true,
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "default": 3,
+      "affects": [
+        "scene"
+      ]
+    },
+    "chambres": {
+      "id": "chambres",
+      "type": "stepper",
+      "label": "Dont chambres",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "default": 2,
+      "affects": []
+    },
+    "niveaux": {
+      "id": "niveaux",
+      "type": "cards",
+      "label": "Sur combien de niveaux\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "plain-pied",
+          "label": "Plain-pied"
+        },
+        {
+          "id": "etage",
+          "label": "Avec étage"
+        }
+      ],
+      "default": "etage",
+      "visibleIf": {
+        "field": "type",
+        "op": "eq",
+        "value": "maison"
+      },
+      "affects": [
+        "scene"
+      ]
+    },
+    "etage": {
+      "id": "etage",
+      "type": "stepper",
+      "label": "À quel étage\u00a0?",
+      "help": "0 pour le rez-de-chaussée.",
+      "required": true,
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 2,
+      "visibleIf": {
+        "field": "type",
+        "op": "eq",
+        "value": "appartement"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "ascenseur": {
+      "id": "ascenseur",
+      "type": "toggle",
+      "label": "L'immeuble a-t-il un ascenseur\u00a0?",
+      "required": true,
+      "visibleIf": {
+        "field": "type",
+        "op": "eq",
+        "value": "appartement"
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "epoque": {
+      "id": "epoque",
+      "type": "cards",
+      "label": "Quand a-t-il été construit\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "avant-1948",
+          "label": "Avant 1948"
+        },
+        {
+          "id": "1948-1974",
+          "label": "De 1948 à 1974"
+        },
+        {
+          "id": "1975-2000",
+          "label": "De 1975 à 2000"
+        },
+        {
+          "id": "2001-2012",
+          "label": "De 2001 à 2012"
+        },
+        {
+          "id": "apres-2012",
+          "label": "Après 2012"
+        },
+        {
+          "id": "inconnue",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "inconnue",
+      "affects": [
+        "scene"
+      ]
+    },
+    "etat": {
+      "id": "etat",
+      "type": "cards",
+      "label": "Dans quel état est-il\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "a-renover",
+          "label": "À rénover"
+        },
+        {
+          "id": "correct",
+          "label": "Correct"
+        },
+        {
+          "id": "refait",
+          "label": "Refait à neuf"
+        }
+      ],
+      "default": "correct",
+      "affects": [
+        "price"
+      ]
+    },
+    "dpe": {
+      "id": "dpe",
+      "type": "cards",
+      "label": "Quelle étiquette énergie (DPE)\u00a0?",
+      "help": "Elle figure sur le diagnostic de performance énergétique du bien.",
+      "required": true,
+      "options": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        },
+        {
+          "id": "c",
+          "label": "C"
+        },
+        {
+          "id": "d",
+          "label": "D"
+        },
+        {
+          "id": "e",
+          "label": "E"
+        },
+        {
+          "id": "f",
+          "label": "F"
+        },
+        {
+          "id": "g",
+          "label": "G"
+        },
+        {
+          "id": "inconnu",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "inconnu",
+      "affects": [
+        "price"
+      ]
+    },
+    "atouts": {
+      "id": "atouts",
+      "type": "cards-multi",
+      "label": "Quels sont ses atouts\u00a0?",
+      "required": false,
+      "options": [
+        {
+          "id": "balcon",
+          "label": "Balcon"
+        },
+        {
+          "id": "terrasse",
+          "label": "Terrasse"
+        },
+        {
+          "id": "jardin",
+          "label": "Jardin"
+        },
+        {
+          "id": "stationnement",
+          "label": "Garage ou parking"
+        },
+        {
+          "id": "vue",
+          "label": "Vue dégagée"
+        },
+        {
+          "id": "cave",
+          "label": "Cave"
+        }
+      ],
+      "default": [],
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "projet": {
+      "id": "projet",
+      "type": "cards",
+      "label": "Où en est votre projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Vendre dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Vendre dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Vendre dans plus de 6\u00a0mois"
+        },
+        {
+          "id": "curiosite",
+          "label": "Simple curiosité"
+        },
+        {
+          "id": "succession-divorce",
+          "label": "Succession ou divorce"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "immobilier",
+  "vatRules": [],
+  "outputs": [
+    "price-range",
+    "valuation-market",
+    "valuation-adjustments",
+    "notices",
+    "valuation-visit",
+    "booking"
+  ],
+  "scene": {
+    "family": "building",
+    "preset": "immobilier"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "dvf",
+    "honoraires-immo",
+    "opt-in-telephone"
+  ],
+  "defaultGrid": {
+    "etat.a-renover": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la décote d'un bien à rénover\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "etat.refait": {
+      "value": 9,
+      "unit": "%",
+      "source": {
+        "label": "Étude Casavo, relayée par MySweetImmo (07/04/2025)\u00a0: bien rénové +9\u00a0% (5 969 contre 5 475\u00a0€/m² en France), appliqué à «\u00a0refait à neuf\u00a0» contre «\u00a0correct\u00a0» (J)",
+        "url": "https://www.mysweetimmo.com/2025/04/07/immobilier-parking-ascenseur-ou-terrasse-quel-impact-sur-le-prix-de-vente/",
+        "date": "2025-04-07"
+      },
+      "calibrated": false
+    },
+    "dpe.maison.a": {
+      "value": [
+        17,
+        18
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: maisons, classe A +17 à +18\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.maison.b": {
+      "value": [
+        12,
+        13
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: maisons, classe B +12 à +13\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.maison.c": {
+      "value": [
+        7,
+        8
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: maisons, classe C +7 à +8\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.maison.e": {
+      "value": [
+        -9,
+        -8
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: maisons, classe E −8 à −9\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.maison.f": {
+      "value": [
+        -19,
+        -18
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: maisons, classe F −18 à −19\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.maison.g": {
+      "value": [
+        -25,
+        -24
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: maisons, classe G −24 à −25\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.appartement.a": {
+      "value": [
+        15,
+        18
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: appartements, classe A +15 à +18\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.appartement.b": {
+      "value": [
+        11,
+        13
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: appartements, classe B +11 à +13\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.appartement.c": {
+      "value": [
+        5,
+        6
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: appartements, classe C +5 à +6\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.appartement.e": {
+      "value": [
+        -5,
+        -4
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: appartements, classe E −4 à −5\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.appartement.f": {
+      "value": [
+        -8,
+        -7
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: appartements, classe F −7 à −8\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "dpe.appartement.g": {
+      "value": [
+        -13,
+        -12
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Notaires de France, «\u00a0La valeur verte des logements en France\u00a0», transactions 2024 (décembre 2025)\u00a0: appartements, classe G −12 à −13\u00a0% par rapport à D, France 2024",
+        "url": "https://portail.documentation.developpement-durable.gouv.fr/pub/PACOUV00268611-valeur-verte-des-logements-france-transactions-202.html",
+        "date": "2025-12-01"
+      },
+      "calibrated": false
+    },
+    "etage.rdc": {
+      "value": [
+        -6.1,
+        -3.9
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Étude Liberkeys sur l'étage et l'ascenseur, relayée par Meilleurtaux (07/09/2021)\u00a0: rez-de-chaussée −3,9\u00a0% avec ascenseur, −6,1\u00a0% sans, par rapport au 2e étage",
+        "url": "https://www.meilleurtaux.com/assurance-de-pret/actualites/2021-septembre/etage-ascenseur-facteurs-influents-prix-appartements.html",
+        "date": "2021-09-07"
+      },
+      "calibrated": false
+    },
+    "etage.3-4.avec-ascenseur": {
+      "value": [
+        0.8,
+        1
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Étude Liberkeys sur l'étage et l'ascenseur, relayée par Meilleurtaux (07/09/2021)\u00a0: avec ascenseur, 3e étage +0,8\u00a0%, 4e +1\u00a0%, par rapport au 2e",
+        "url": "https://www.meilleurtaux.com/assurance-de-pret/actualites/2021-septembre/etage-ascenseur-facteurs-influents-prix-appartements.html",
+        "date": "2021-09-07"
+      },
+      "calibrated": false
+    },
+    "etage.3-4.sans-ascenseur": {
+      "value": [
+        -0.2,
+        0.6
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Étude Liberkeys sur l'étage et l'ascenseur, relayée par Meilleurtaux (07/09/2021)\u00a0: sans ascenseur, 3e étage +0,6\u00a0%, 4e −0,2\u00a0%, par rapport au 2e",
+        "url": "https://www.meilleurtaux.com/assurance-de-pret/actualites/2021-septembre/etage-ascenseur-facteurs-influents-prix-appartements.html",
+        "date": "2021-09-07"
+      },
+      "calibrated": false
+    },
+    "etage.5-plus.avec-ascenseur": {
+      "value": [
+        1.5,
+        2.3
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Étude Liberkeys sur l'étage et l'ascenseur, relayée par Meilleurtaux (07/09/2021)\u00a0: avec ascenseur, 5e étage +2,3\u00a0%, 6e +1,5\u00a0%, par rapport au 2e",
+        "url": "https://www.meilleurtaux.com/assurance-de-pret/actualites/2021-septembre/etage-ascenseur-facteurs-influents-prix-appartements.html",
+        "date": "2021-09-07"
+      },
+      "calibrated": false
+    },
+    "etage.5-plus.sans-ascenseur": {
+      "value": [
+        -2.6,
+        -0.9
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Étude Liberkeys sur l'étage et l'ascenseur, relayée par Meilleurtaux (07/09/2021)\u00a0: sans ascenseur, 5e étage −0,9\u00a0%, 6e −2,6\u00a0%, par rapport au 2e",
+        "url": "https://www.meilleurtaux.com/assurance-de-pret/actualites/2021-septembre/etage-ascenseur-facteurs-influents-prix-appartements.html",
+        "date": "2021-09-07"
+      },
+      "calibrated": false
+    },
+    "exterieur.appartement": {
+      "value": 9.7,
+      "unit": "%",
+      "source": {
+        "label": "Étude Meilleurs Agents du 22/05/2023, relayée par Meilleurtaux (21/06/2023)\u00a0: appartement avec balcon ou terrasse +9,7\u00a0%, moyenne des 50 plus grandes villes",
+        "url": "https://www.meilleurtaux.com/credit-immobilier/actualites/2023-juin/espace-exterieur-quel-impact-prix-vente-bien-immobilier.html",
+        "date": "2023-06-21"
+      },
+      "calibrated": false
+    },
+    "exterieur.maison-sans": {
+      "value": -4,
+      "unit": "%",
+      "source": {
+        "label": "Étude Meilleurs Agents du 22/05/2023, relayée par Meilleurtaux (21/06/2023)\u00a0: maison avec jardin ou terrasse +4,2\u00a0%, soit −4\u00a0% pour une maison qui n'en a pas",
+        "url": "https://www.meilleurtaux.com/credit-immobilier/actualites/2023-juin/espace-exterieur-quel-impact-prix-vente-bien-immobilier.html",
+        "date": "2023-06-21"
+      },
+      "calibrated": false
+    },
+    "vue": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour l'effet d'une vue dégagée\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "marche.remise-a-date": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la remise à date des prix (indice Notaires-INSEE au choix de l'agence)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}

@@ -164,7 +164,8 @@ export interface MarketModel {
 }
 
 export interface MarketData {
-  source: { label: string; url: string; license: string; updatedAt: ISODate };
+  /** Attribution exigée par la Licence Ouverte : producteur, licence, date de mise à jour des fichiers. */
+  source: { label: string; license: string; updatedAt: ISODate };
   /** Dates de mutation couvertes. */
   period: { from: ISODate; to: ISODate };
   generatedAt: ISODate;

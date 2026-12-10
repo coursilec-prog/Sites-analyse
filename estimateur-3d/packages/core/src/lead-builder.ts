@@ -72,6 +72,7 @@ export function summarizeEstimate(estimate: Estimate): LeadEstimateSummary {
   for (const item of estimate.separate) {
     if (item.amount !== null) notices.push(fr.lead.separateItem(item.label, item.amount));
   }
+  const valuation = estimate.valuation;
   return {
     currency: 'EUR',
     lowTTC: estimate.range.lowTTC,
@@ -79,6 +80,20 @@ export function summarizeEstimate(estimate: Estimate): LeadEstimateSummary {
     highTTC: estimate.range.highTTC,
     lines: estimate.lines.map((line) => ({ label: line.label, totalTTC: line.totalTTC, vatRate: line.vatRate })),
     notices,
+    ...(valuation?.market && valuation.sector && valuation.perSqm && valuation.confidence
+      ? {
+          valuation: {
+            propertyType: valuation.propertyType,
+            surface: valuation.surface,
+            sector: valuation.sector.label,
+            sales: valuation.market.sales,
+            period: valuation.market.period,
+            perSqm: valuation.perSqm,
+            confidence: valuation.confidence,
+            adjustments: valuation.adjustments.map((adjustment) => ({ label: adjustment.label, effect: adjustment.effect })),
+          },
+        }
+      : {}),
   };
 }
 
@@ -119,7 +134,7 @@ export function buildLead(args: BuildLeadArgs): Lead {
 
   let estimateSummary: LeadEstimateSummary | null = null;
   if (client.flags.hidePrice) warnings.push(fr.lead.estimateHidden);
-  else if (estimate?.status === 'quote-only') warnings.push(fr.lead.quoteOnly);
+  else if (estimate?.status === 'quote-only') warnings.push(estimate.valuation ? fr.lead.visitNeeded : fr.lead.quoteOnly);
   else if (estimate) estimateSummary = summarizeEstimate(estimate);
 
   const region = estimate?.region;

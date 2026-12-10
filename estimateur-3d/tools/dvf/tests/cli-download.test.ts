@@ -137,7 +137,7 @@ describe('ligne de commande', () => {
 
   it('refuse un agrégat qui contiendrait un secteur sous le seuil', () => {
     const market = {
-      source: { label: 'DVF', url: 'https://example.test', license: 'Licence Ouverte 2.0', updatedAt: '2026-05-18' },
+      source: { label: 'DVF', license: 'Licence Ouverte 2.0', updatedAt: '2026-05-18' },
       period: { from: '2024-01-01', to: '2025-12-31' },
       generatedAt: '2026-12-10',
       minSales: 10,

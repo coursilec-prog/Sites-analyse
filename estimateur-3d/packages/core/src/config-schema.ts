@@ -198,7 +198,7 @@ const MarketModelSchema = v.strictObject({
 });
 
 export const MarketDataSchema = v.strictObject({
-  source: v.strictObject({ label: nonEmpty, url: httpsUrl, license: nonEmpty, updatedAt: isoDate }),
+  source: v.strictObject({ label: nonEmpty, license: nonEmpty, updatedAt: isoDate }),
   period: v.strictObject({ from: isoDate, to: isoDate }),
   generatedAt: isoDate,
   minSales: v.pipe(

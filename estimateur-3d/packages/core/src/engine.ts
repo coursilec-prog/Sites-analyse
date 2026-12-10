@@ -15,6 +15,7 @@ import type {
   LineCategory,
   Notice,
   NoticeKind,
+  PropertyValuation,
   VatBreakdown,
 } from './estimate';
 import { LINE_CATEGORIES } from './estimate';
@@ -200,6 +201,14 @@ export function computeRange(totalTTC: number, range: ClientConfig['range'] = DE
   return { lowTTC, centralTTC, highTTC, lowPct, highPct };
 }
 
+/** Immobilier : fourchette de valeur (déjà arrondie au millier d'euros), sans TVA. */
+export function valuationRange(valuation: PropertyValuation): EstimateRange {
+  const value = valuation.value;
+  if (!value || value.central <= 0) return { lowTTC: 0, centralTTC: 0, highTTC: 0, lowPct: 0, highPct: 0 };
+  const pct = (amount: number): number => Math.round((amount / value.central - 1) * 1000) / 1000;
+  return { lowTTC: value.low, centralTTC: value.central, highTTC: value.high, lowPct: pct(value.low), highPct: pct(value.high) };
+}
+
 const NOTICE_ORDER: Record<NoticeKind, number> = { urbanism: 0, vat: 1, legal: 2, info: 3 };
 
 export function computeEstimate(
@@ -255,10 +264,20 @@ export function computeEstimate(
     };
   };
 
+  const valuation = result.valuation;
+  if (valuation && result.lines.length > 0) throw new EstimateError(fr.errors.valuationWithLines(template.id));
   const lines = result.lines.map((draft) => finalize(draft, region.coefficient));
   const unpricedMain = result.lines.some((draft) => draft.main === true && draft.unitPriceHT === 0);
   const unpricedLines = lines.filter((line) => line.unpriced);
-  const status: EstimateStatus = unpricedMain ? 'quote-only' : unpricedLines.length > 0 ? 'partial' : 'priced';
+  const status: EstimateStatus = valuation
+    ? valuation.outcome === 'value'
+      ? 'priced'
+      : 'quote-only'
+    : unpricedMain
+      ? 'quote-only'
+      : unpricedLines.length > 0
+        ? 'partial'
+        : 'priced';
 
   const internalWarnings: string[] = [...(result.internalWarnings ?? [])];
   const notices: Notice[] = [...(result.notices ?? [])];
@@ -291,7 +310,7 @@ export function computeEstimate(
   }
 
   const totals = computeTotals(lines);
-  const range = computeRange(totals.ttc, client.range ?? DEFAULT_RANGE);
+  const range = valuation ? valuationRange(valuation) : computeRange(totals.ttc, client.range ?? DEFAULT_RANGE);
 
   // TVA retenue : une notice par règle réellement appliquée à une ligne chiffrée.
   const appliedRules = new Set(lines.filter((line) => !line.unpriced).map((line) => line.vatRuleId));
@@ -316,7 +335,7 @@ export function computeEstimate(
     notices.push({ kind: 'vat', code: 'vat-missing-info', severity: 'warning', text: fr.notices.vatMissingInfo });
   }
 
-  if (status === 'quote-only') {
+  if (status === 'quote-only' && !valuation) {
     notices.push({ kind: 'info', code: 'quote-only', severity: 'warning', text: fr.notices.quoteOnly });
     internalWarnings.push(fr.internal.quoteOnly);
   }
@@ -349,7 +368,12 @@ export function computeEstimate(
     internalWarnings.push(fr.internal.templateVersionMismatch(client.templateVersion, template.version));
   }
 
-  notices.push({ kind: 'legal', code: 'estimation-indicative', severity: 'info', text: fr.notices.indicative });
+  notices.push({
+    kind: 'legal',
+    code: 'estimation-indicative',
+    severity: 'info',
+    text: valuation ? fr.notices.indicativeValuation : fr.notices.indicative,
+  });
   const orderedNotices = notices
     .map((notice, index) => ({ notice, index }))
     .sort((a, b) => NOTICE_ORDER[a.notice.kind] - NOTICE_ORDER[b.notice.kind] || a.index - b.index)
@@ -392,6 +416,7 @@ export function computeEstimate(
       hourlyRate: usedHourlyRate.value,
     },
     legalFlags: [...legalFlags],
+    ...(valuation ? { valuation } : {}),
     internal: {
       usedGridKeys: grid.usedKeys(),
       uncalibratedKeys,
