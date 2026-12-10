@@ -228,16 +228,24 @@ export function checkLead(browser: Lead, data: EstimatorData | null, receivedAt:
   if (!attempt.ok) {
     return { recomputed: false, lead: browser, notes: [notRecomputed(attempt.reason), ...consents], prospect: null };
   }
-  const { template, client } = data;
-  const inputs = attempt.lead.project.inputs;
   return {
     recomputed: true,
     lead: attempt.lead,
     notes: [...differences(browser, attempt.lead), ...consents],
-    prospect: {
-      summary: buildLeadSummary(template, client, inputs, { types: SHAREABLE_FIELD_TYPES }),
-      estimate: attempt.lead.estimate,
-      estimatorUrl: estimatorLink(template, client, inputs),
-    },
+    prospect: prospectContent(data, attempt.lead),
   };
+}
+
+/** Content of the confirmation; null (no confirmation) in the unexpected case where it cannot be built. */
+function prospectContent({ template, client }: EstimatorData, lead: Lead): ProspectContent | null {
+  const inputs = lead.project.inputs;
+  try {
+    return {
+      summary: buildLeadSummary(template, client, inputs, { types: SHAREABLE_FIELD_TYPES }),
+      estimate: lead.estimate,
+      estimatorUrl: estimatorLink(template, client, inputs),
+    };
+  } catch {
+    return null;
+  }
 }

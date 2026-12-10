@@ -52,7 +52,7 @@ Points à connaître :
 - Si le canal refuse la requête elle-même (400, 413, 415, 422), l'email est renvoyé une fois sans pièce jointe, avec une note. Une panne (5xx, délai dépassé, réseau) n'est pas rejouée : réponse 502.
 - La référence a la forme `EST-AAMMJJ-XXXXXX` (date UTC de réception et suffixe aléatoire). Elle ne contient et ne dérive d'aucune donnée personnelle.
 - La preuve de consentement livrée contient `receipt.ipHash` = SHA-256 hexadécimal de `IP_SALT + ":" + ip`. L'IP en clair n'est envoyée qu'à Cloudflare (`siteverify`). Pour vérifier une IP connue : `printf '%s:%s' "$IP_SALT" "$IP" | sha256sum`.
-- Journalisation : une ligne JSON par requête, `{ evt, ref, code, status, ms }` plus des codes techniques (canal, code HTTP amont, chemin du champ invalide, noms de variables manquantes). Jamais de valeur saisie, d'adresse, de numéro, d'IP ni de message d'erreur d'un service tiers.
+- Journalisation : une ligne JSON par requête, `{ evt, ref, code, status, ms }` plus des codes techniques (canal, code HTTP amont, chemin du champ invalide, noms de variables manquantes, `recomputed` pour une demande livrée). Jamais de valeur saisie, d'adresse, de numéro, d'IP ni de message d'erreur d'un service tiers.
 - Pas de limitation de débit : Turnstile, le honeypot et le délai de saisie sont les seules barrières.
 
 ## Variables et secrets
@@ -196,7 +196,7 @@ Avant de commencer : `wrangler pages deployment tail --project-name <projet>` da
    - email reçu par chaque destinataire, objet « Nouvelle demande · <métier> · priorité … · <référence> », même référence qu'à l'écran ;
    - boutons « Appeler », « WhatsApp », « Répondre par e-mail » fonctionnels sur téléphone ;
    - pièce jointe présente (`lead.json`, ou `lead.json.txt` avec Brevo) et lisible, avec `receipt.ipHash` rempli et aucune IP en clair ;
-   - aucune ligne « Estimation non recalculée » dans les notes du serveur (sinon `e3d-estimator.json` n'est pas lu : vérifier qu'il est servi à la racine du site) ;
+   - aucune ligne « Estimation non recalculée » dans les notes du serveur, et `"recomputed":true` dans la ligne de journal (sinon `e3d-estimator.json` n'est pas lu : vérifier qu'il est servi à la racine du site) ;
    - si activés : ligne dans la Google Sheet, réception du webhook avec signature valide et `receipt.recomputed: true`, confirmation reçue par le prospect, sans prénom, avec le récapitulatif, la mention « indicative et non contractuelle » et un lien « Revoir mon estimation » qui rouvre la même configuration.
 2. Lead minimal. Téléphone seul, sans email ni message, code postal hors zone. Attendu : succès, email reçu, « Dans votre zone d'intervention : non », aucune confirmation au prospect.
 3. Lead avec caractères spéciaux. Prénom `Test <b>&"é`, message sur plusieurs lignes avec `<script>alert(1)</script>`. Attendu : succès, texte affiché tel quel dans l'email, rien d'interprété.

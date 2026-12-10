@@ -128,7 +128,7 @@ function toOutgoing(
  * Handles every method on `/api/lead`. Never throws: an unexpected error becomes a 500 `server`.
  *
  * Order of the checks: Origin, Content-Type, size, honeypot, typing delay, Turnstile, payload,
- * optional channels (webhook, Sheet), primary email channel, answer.
+ * recomputation with the data of the page, optional channels (webhook, Sheet), primary email channel, answer.
  */
 export async function handleLead(request: Request, env: Env, ctx: LeadContext = {}): Promise<Response> {
   const now = ctx.now ?? Date.now;
@@ -265,7 +265,8 @@ async function processLead(
   let prospect: ProspectContent | null = null;
   if (config.confirmationToProspect && lead.contact.email) {
     if (!checked.prospect) {
-      serverNotes.push(`Confirmation au prospect non envoyée${NBSP}: estimation non recalculée par le serveur.`);
+      const reason = checked.recomputed ? 'contenu impossible à établir' : 'estimation non recalculée par le serveur';
+      serverNotes.push(`Confirmation au prospect non envoyée${NBSP}: ${reason}.`);
     } else if (data?.client.leads?.confirmationToProspect !== true) {
       serverNotes.push(
         `Confirmation au prospect non envoyée${NBSP}: CONFIRMATION_TO_PROSPECT est activé, mais la page publiée ne l’annonce pas (leads.confirmationToProspect).`,
@@ -337,6 +338,7 @@ async function processLead(
     log('error', 'delivery-failed', 502, startedAt, now, reference, {
       channel: primary.name,
       primary: delivery.code,
+      recomputed: checked.recomputed,
       ...secondaryCodes,
     });
     return jsonResponse(502, { ok: false, error: 'delivery-failed' }, corsOrigin);
@@ -363,6 +365,7 @@ async function processLead(
   log('log', 'ok', 200, startedAt, now, reference, {
     channel: primary.name,
     attachment: attachmentSent,
+    recomputed: checked.recomputed,
     ...secondaryCodes,
   });
   return jsonResponse(200, { ok: true, reference }, corsOrigin);

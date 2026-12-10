@@ -716,8 +716,12 @@ describe('logs', () => {
 
     const lines = consoleOutput().split('\n').map((line) => JSON.parse(line) as Record<string, unknown>);
     expect(lines).toEqual([
-      { evt: 'lead', ref: reference, code: 'ok', status: 200, ms: 0, channel: 'brevo', attachment: true },
+      { evt: 'lead', ref: reference, code: 'ok', status: 200, ms: 0, channel: 'brevo', attachment: true, recomputed: false },
     ]);
+    // With the data of the page, the line says the lead was recomputed: the check to make on a deployed project.
+    consoleSpies.forEach((spy) => spy.mockClear());
+    await post(pageSubmission(), { env: { ASSETS: assetsServing(estimatorFile(announcing)) } });
+    expect(JSON.parse(consoleOutput())).toMatchObject({ code: 'ok', recomputed: true });
   });
 
   it('logs the failing field of an invalid payload, not its value', async () => {
