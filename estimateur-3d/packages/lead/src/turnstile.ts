@@ -1,0 +1,52 @@
+import { defaultFetch, fetchWithTimeout } from './adapters/http';
+import type { FetchLike } from './adapters/types';
+
+export const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+export const DEFAULT_TURNSTILE_TIMEOUT_MS = 5000;
+
+export type TurnstileOutcome =
+  | { ok: true }
+  /** `rejected`: Cloudflare said no. `unavailable`: no usable answer, the visitor is not to blame. */
+  | { ok: false; reason: 'rejected' | 'unavailable'; codes: string[] };
+
+export interface TurnstileRequest {
+  secret: string;
+  token: string;
+  /** Visitor IP (`CF-Connecting-IP`), sent to Cloudflare only. */
+  ip: string | null;
+  fetch?: FetchLike;
+  timeoutMs?: number;
+}
+
+/** Server-side check of the Turnstile token. Anything but an explicit `success: true` is a refusal. */
+export async function verifyTurnstile(request: TurnstileRequest): Promise<TurnstileOutcome> {
+  const form = new URLSearchParams({ secret: request.secret, response: request.token });
+  if (request.ip) form.set('remoteip', request.ip);
+  let payload: unknown;
+  try {
+    const response = await fetchWithTimeout(
+      request.fetch ?? defaultFetch,
+      TURNSTILE_VERIFY_URL,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: form.toString(),
+      },
+      request.timeoutMs ?? DEFAULT_TURNSTILE_TIMEOUT_MS,
+    );
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => undefined);
+      return { ok: false, reason: 'unavailable', codes: [`http-${response.status}`] };
+    }
+    payload = await response.json();
+  } catch {
+    return { ok: false, reason: 'unavailable', codes: [] };
+  }
+  if (typeof payload !== 'object' || payload === null) return { ok: false, reason: 'unavailable', codes: [] };
+  const result = payload as { success?: unknown; 'error-codes'?: unknown };
+  if (result.success === true) return { ok: true };
+  const codes = Array.isArray(result['error-codes'])
+    ? result['error-codes'].filter((code): code is string => typeof code === 'string' && /^[a-z0-9-]{1,60}$/.test(code))
+    : [];
+  return { ok: false, reason: 'rejected', codes };
+}

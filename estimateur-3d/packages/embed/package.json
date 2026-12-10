@@ -5,7 +5,12 @@
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "scripts": {
+    "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vite build && vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "playwright": "1.63.0"
   }
 }
