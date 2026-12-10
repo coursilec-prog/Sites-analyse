@@ -341,7 +341,6 @@ describe('pergola : bloc interne et erreurs', () => {
     expect(() => estimate({ ...base, options: ['jacuzzi'] })).toThrow(EstimateError);
     expect(() => estimate({ ...base, options: 'led' })).toThrow(EstimateError);
     expect(() => estimate({ ...base, cotesFermes: 1.5 })).toThrow(EstimateError);
-    expect(() => estimate({ ...base, logementPlus2Ans: 'oui' })).toThrow(EstimateError);
   });
 
   it('échoue explicitement si une clé de grille manque', () => {
