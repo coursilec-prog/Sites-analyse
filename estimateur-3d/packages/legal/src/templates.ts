@@ -1,4 +1,3 @@
-/// <reference path="./node-builtins.d.ts" />
 /**
  * Node-only entry (`@e3d/legal/templates`): reads the Markdown drafts of `templates/`.
  * Kept out of the main entry so that the estimator and the Pages Function never bundle file access.
