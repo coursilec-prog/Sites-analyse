@@ -84,12 +84,12 @@ export type ConfigResult =
 const CHANNELS: readonly LeadChannel[] = ['brevo', 'resend', 'cf-email'];
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
 const MAX_RECIPIENTS = 10;
-/** Secret keys Cloudflare publishes for tests: siteverify then answers without checking anyone. */
-const TURNSTILE_TEST_SECRETS: readonly string[] = [
-  '1x0000000000000000000000000000000AA',
-  '2x0000000000000000000000000000000AA',
-  '3x0000000000000000000000000000000AA',
-];
+/**
+ * Secret keys Cloudflare publishes for tests (`1x…AA`, `2x…AA`, `3x…AA`): siteverify then answers
+ * without checking anyone. Recognised by their shape, so that the keys themselves never sit in the
+ * bundled Function (the delivery check refuses a deliverable that contains a test key).
+ */
+const TURNSTILE_TEST_SECRET = /^[123]x0{31}AA$/;
 
 function read(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -146,7 +146,7 @@ export function resolveConfig(env: Partial<Env>): ConfigResult {
   const turnstileSecret = read(env.TURNSTILE_SECRET_KEY);
   if (!turnstileSecret) invalid.push('TURNSTILE_SECRET_KEY');
   // A test key lets anyone through: leads still reach the business, but nothing is sent to a typed address.
-  const turnstileTestKey = TURNSTILE_TEST_SECRETS.includes(turnstileSecret);
+  const turnstileTestKey = TURNSTILE_TEST_SECRET.test(turnstileSecret);
   if (turnstileTestKey) warnings.push('TURNSTILE_SECRET_KEY');
 
   const channelValue = read(env.LEAD_CHANNEL);
