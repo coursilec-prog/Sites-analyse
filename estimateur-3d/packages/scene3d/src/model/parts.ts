@@ -66,7 +66,9 @@ export interface SceneModel {
   parts: Part[];
   polys: PolyPart[];
   materials: Record<string, MaterialSpec>;
-  /** Axis-aligned bounds of what the camera should frame. */
+  /** Box framed by the default view (the product, without its surroundings). */
+  focus: { min: Vec3; max: Vec3 };
+  /** Everything that casts or receives a shadow; also the limit of the zoom-out. */
   bounds: { min: Vec3; max: Vec3 };
   /** Colour of the infinite ground plane at y = 0 minus `groundDrop`. */
   ground: { color: string; y: number };

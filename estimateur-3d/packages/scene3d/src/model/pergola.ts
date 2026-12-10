@@ -1,7 +1,7 @@
 import type { ResolvedPergola } from '../params';
 import type { PergolaSide, SideClosure } from '../types';
 import { PERGOLA, louverLayout, pergolaFrame, rafterPositions, spread } from '../layout/frame';
-import { GROUND_DROP, SITE_COLORS, facade, pick, structureMaterial } from './common';
+import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, facade, pick, structureMaterial } from './common';
 import type { MaterialSpec, Part, SceneModel } from './parts';
 import { DEG, box, boxFrom } from './parts';
 
@@ -176,11 +176,15 @@ export function buildPergola(p: ResolvedPergola): SceneModel {
     louver: structureMaterial(p.color, 'metal'),
   };
 
+  const top = H + bh + (wood ? 0.2 : 0.05);
   return {
     parts,
     polys: [],
     materials,
-    bounds: { min: [-W / 2 - 0.5, 0, walled ? -0.3 : -0.4], max: [W / 2 + 0.5, H + bh + (walled ? 0.6 : 0.2), D + 0.4] },
+    focus: { min: [-W / 2 - 0.15, 0, walled ? -0.1 : -0.15], max: [W / 2 + 0.15, top, D + 0.3] },
+    bounds: walled
+      ? { min: [-W / 2 - 2.5, -GROUND_DROP, -HOUSE_DEPTH - 0.3], max: [W / 2 + 2.5, H + bh + 1.0, D + 0.5] }
+      : { min: [-W / 2 - 0.5, -GROUND_DROP, -0.5], max: [W / 2 + 0.5, top, D + 0.5] },
     ground: { color: SITE_COLORS.lawn, y: -GROUND_DROP },
     timeOfDay: p.timeOfDay,
     ...(walled ? { maxAzimuth: 100 } : {}),

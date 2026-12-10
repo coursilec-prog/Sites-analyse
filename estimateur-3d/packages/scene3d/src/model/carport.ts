@@ -115,7 +115,7 @@ export function buildCarport(p: ResolvedCarport): SceneModel {
   const zCar = vehicle.length + 0.6 <= D ? D / 2 : 0.3 + vehicle.length / 2;
   f.vehicleXs.forEach((x, i) => parts.push(...placeParts(vehicleParts(p.vehicleKind, i), [x, 0, zCar], 0)));
 
-  const zFront = Math.max(D + 0.5, zCar + vehicle.length / 2 + 0.3);
+  const zFront = Math.max(D + 0.3, f.vehicles > 0 ? zCar + vehicle.length / 2 + 0.2 : 0);
   return {
     parts,
     polys: [],
@@ -125,7 +125,11 @@ export function buildCarport(p: ResolvedCarport): SceneModel {
       ...VEHICLE_MATERIALS,
       structure: structureMaterial(p.color, p.material === 'wood' ? 'wood' : 'metal'),
     },
-    bounds: { min: [-W / 2 - 0.5, 0, -0.4], max: [W / 2 + 0.5, frontTop + 0.1, zFront] },
+    focus: { min: [-W / 2 - 0.2, 0, -0.2], max: [W / 2 + 0.2, frontTop, zFront] },
+    bounds: {
+      min: [-W / 2 - (houseLeft ? HOUSE_DEPTH + 0.3 : 0.5), -GROUND_DROP, houseLeft ? -1.9 : -0.5],
+      max: [W / 2 + 0.6, frontTop + (houseLeft ? 0.9 : 0.1), Math.max(zFront, D + (houseLeft ? 1.9 : 0.5))],
+    },
     ground: { color: SITE_COLORS.lawn, y: -GROUND_DROP },
     timeOfDay: p.timeOfDay,
     ...(wallRight ? { view: { azimuth: 6, polar: 62 } } : {}),

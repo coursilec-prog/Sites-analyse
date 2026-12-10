@@ -26,6 +26,10 @@ const VIEWS: Record<SceneView, { azimuth: number; polar: number }> = {
   front: { azimuth: 0, polar: 86 },
 };
 
+type Box = SceneModel['bounds'];
+const UNIT_BOX: Box = { min: [-1, 0, -1], max: [1, 1, 1] };
+const boxKey = (box: Box): string => `${box.min.join(',')};${box.max.join(',')}`;
+
 export interface ResolvedOptions {
   lowPower: boolean;
   reducedMotion: boolean;
@@ -58,9 +62,11 @@ export class Stage {
   private frames = 0;
   private lost = false;
   private disposed = false;
-  private radius = 1;
   private fitDistance = 1;
-  private boundsKey = '';
+  private frameKey = '';
+  private viewKey = '';
+  private focus: Box = UNIT_BOX;
+  private bounds: Box = UNIT_BOX;
   private defaultView = VIEWS.default;
   private lightKey = '';
   private lastCalls = 0;
@@ -74,7 +80,7 @@ export class Stage {
     private readonly options: ResolvedOptions,
   ) {
     const { lowPower } = options;
-    this.renderer = new WebGLRenderer({ canvas, antialias: !lowPower, alpha: false, powerPreference: 'default' });
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'default' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
@@ -134,17 +140,17 @@ export class Stage {
     if (this.disposed) return;
     this.parts.sync(model);
 
-    const { min, max } = model.bounds;
     const viewKey = model.view ? `${model.view.azimuth},${model.view.polar}` : '';
-    const boundsKey = `${min.join(',')}|${max.join(',')}|${model.maxAzimuth ?? ''}|${viewKey}`;
-    if (boundsKey !== this.boundsKey) {
+    const frameKey = `${boxKey(model.focus)}|${boxKey(model.bounds)}|${model.maxAzimuth ?? ''}`;
+    if (frameKey !== this.frameKey || viewKey !== this.viewKey) {
       // A different default view (e.g. walls on both sides) resets the camera like a first mount.
-      const first = this.boundsKey === '' || !this.boundsKey.endsWith(`|${viewKey}`);
+      const reset = this.frameKey === '' || viewKey !== this.viewKey;
+      this.frameKey = frameKey;
+      this.viewKey = viewKey;
       this.defaultView = model.view ?? VIEWS.default;
-      this.boundsKey = boundsKey;
-      this.center.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
-      this.radius = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2;
-      this.reframe(first);
+      this.focus = model.focus;
+      this.bounds = model.bounds;
+      this.reframe(reset);
       this.lightKey = '';
       if (this.controls) {
         const limit = model.maxAzimuth === undefined ? Infinity : model.maxAzimuth * DEG;
@@ -153,42 +159,106 @@ export class Stage {
       }
     }
 
-    const groundMaterial = this.ground.material;
-    groundMaterial.color.set(model.ground.color);
+    this.ground.material.color.set(model.ground.color);
     this.ground.position.y = model.ground.y;
 
     const lightKey = `${model.timeOfDay}`;
     if (lightKey !== this.lightKey) {
       this.lightKey = lightKey;
-      const [x, y, z] = sunPosition(model.timeOfDay).direction;
-      const r = this.radius;
-      this.sun.target.position.copy(this.center);
-      this.sun.position.set(this.center.x + x * r * 3.5, this.center.y + y * r * 3.5, this.center.z + z * r * 3.5);
-      const cam = this.sun.shadow.camera;
-      // Wider than the framed bounds: the house and long shadows must stay inside.
-      cam.left = cam.bottom = -r * 1.5;
-      cam.right = cam.top = r * 1.5;
-      cam.near = r * 0.5;
-      cam.far = r * 6.5;
-      cam.updateProjectionMatrix();
-      this.sun.target.updateMatrixWorld();
+      this.aimSun(model.timeOfDay);
     }
     this.renderer.shadowMap.needsUpdate = true;
     this.invalidate();
   }
 
-  /** Re-fits the camera to the bounds. Keeps the user's orbit and zoom ratio unless `reset`. */
+  /** Points the sun and fits its shadow camera to the scene bounds, in light space. */
+  private aimSun(hour: number): void {
+    const [lx, ly, lz] = sunPosition(hour).direction;
+    const { min, max } = this.bounds;
+    const cx = (min[0] + max[0]) / 2;
+    const cy = (min[1] + max[1]) / 2;
+    const cz = (min[2] + max[2]) / 2;
+    const reach = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) * 2;
+    this.sun.target.position.set(cx, cy, cz);
+    this.sun.target.updateMatrixWorld();
+    this.sun.position.set(cx + lx * reach, cy + ly * reach, cz + lz * reach);
+
+    const cam = this.sun.shadow.camera;
+    cam.position.copy(this.sun.position);
+    cam.lookAt(this.sun.target.position);
+    cam.updateMatrixWorld();
+    const toLight = cam.matrixWorld.clone().invert();
+    const lo = new Vector3(Infinity, Infinity, Infinity);
+    const hi = new Vector3(-Infinity, -Infinity, -Infinity);
+    const point = new Vector3();
+    const include = (x: number, y: number, z: number): void => {
+      point.set(x, y, z).applyMatrix4(toLight);
+      lo.min(point);
+      hi.max(point);
+    };
+    for (const x of [min[0], max[0]]) {
+      for (const z of [min[2], max[2]]) {
+        include(x, min[1], z);
+        include(x, max[1], z);
+        // Where the shadow of this top corner lands on the ground.
+        const t = (max[1] - min[1]) / ly;
+        include(x - lx * t, min[1], z - lz * t);
+      }
+    }
+    const margin = 0.3;
+    cam.left = lo.x - margin;
+    cam.right = hi.x + margin;
+    cam.bottom = lo.y - margin;
+    cam.top = hi.y + margin;
+    cam.near = Math.max(0.1, -hi.z - margin);
+    cam.far = -lo.z + margin;
+    cam.updateProjectionMatrix();
+  }
+
+  /** Distance from which the focus box fills the frame when seen from the given angles. */
+  private fitFor(view: { azimuth: number; polar: number }): number {
+    const az = view.azimuth * DEG;
+    const pol = view.polar * DEG;
+    // Camera basis: `back` points from the target to the camera.
+    const back = new Vector3(Math.sin(pol) * Math.sin(az), Math.cos(pol), Math.sin(pol) * Math.cos(az));
+    const right = new Vector3(Math.cos(az), 0, -Math.sin(az));
+    const up = new Vector3().crossVectors(back, right);
+    const tanV = Math.tan((FOV * DEG) / 2);
+    const tanH = tanV * this.camera.aspect;
+    const { min, max } = this.focus;
+    const corner = new Vector3();
+    let distance = 0;
+    for (const x of [min[0], max[0]]) {
+      for (const y of [min[1], max[1]]) {
+        for (const z of [min[2], max[2]]) {
+          corner.set(x, y, z).sub(this.center);
+          const needed = corner.dot(back) + Math.max(Math.abs(corner.dot(right)) / tanH, Math.abs(corner.dot(up)) / tanV);
+          distance = Math.max(distance, needed);
+        }
+      }
+    }
+    return distance * 1.04;
+  }
+
+  /** Re-fits the camera to the focus box. Keeps the user's orbit and zoom ratio unless `reset`. */
   private reframe(reset: boolean): void {
     const previousFit = this.fitDistance;
+    const { min, max } = this.focus;
+    this.center.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+    this.fitDistance = this.fitFor(this.defaultView);
+    const d = this.fitDistance;
+
+    // Zooming out may reveal the whole scene, even when the default view frames only a part of it.
+    const b = this.bounds;
+    const radius = Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]) / 2;
     const vFov = FOV * DEG;
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.camera.aspect);
-    this.fitDistance = (this.radius / Math.sin(Math.min(vFov, hFov) / 2)) * 0.84;
-    const d = this.fitDistance;
-    this.ground.scale.setScalar(d * 7);
-    this.fog.near = d * 2.2;
-    this.fog.far = d * 5.5;
-    this.camera.far = d * 10;
-    this.camera.near = Math.max(0.05, d * 0.01);
+    const farthest = Math.max(d * 1.6, radius / Math.sin(Math.min(vFov, hFov) / 2));
+    this.ground.scale.setScalar(farthest * 5);
+    this.fog.near = farthest * 1.5;
+    this.fog.far = farthest * 3.8;
+    this.camera.far = farthest * 8;
+    this.camera.near = Math.max(0.05, d * 0.02);
 
     if (reset) {
       this.target.copy(this.center);
@@ -203,8 +273,8 @@ export class Stage {
     this.camera.updateProjectionMatrix();
     if (this.controls) {
       this.controls.target.copy(this.target);
-      this.controls.minDistance = d * 0.45;
-      this.controls.maxDistance = d * 1.7;
+      this.controls.minDistance = d * 0.35;
+      this.controls.maxDistance = farthest;
       this.controls.update();
     }
   }
@@ -223,7 +293,7 @@ export class Stage {
   setView(view: SceneView): void {
     if (this.disposed) return;
     const v = view === 'default' ? this.defaultView : VIEWS[view];
-    this.place(v.azimuth, v.polar, this.fitDistance);
+    this.place(v.azimuth, v.polar, this.fitFor(v));
     this.controls?.update();
     this.invalidate();
   }
@@ -269,7 +339,7 @@ export class Stage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    if (this.boundsKey !== '') this.reframe(false);
+    if (this.frameKey !== '') this.reframe(false);
     return true;
   }
 

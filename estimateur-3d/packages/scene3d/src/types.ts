@@ -197,8 +197,8 @@ export interface SceneStats {
 
 export interface SceneOptions {
   /**
-   * Weak-device mode: pixel ratio capped at 1.5, 512 px shadows, no MSAA,
-   * glass as a plain transparent material. Default: `isLowPowerDevice()`.
+   * Weak-device mode: pixel ratio capped at 1.5, 512 px shadows, glass as a
+   * plain transparent material (no transmission pass). Default: `isLowPowerDevice()`.
    */
   lowPower?: boolean;
   /** Skip animations and jump to the final state. Default: `prefers-reduced-motion`. */
