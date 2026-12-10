@@ -191,6 +191,7 @@ const strings = {
     mprNotMainHome: 'Cette aide est réservée à une résidence principale.',
     mprTooRecent: 'Cette aide demande un logement achevé depuis plus de 2 ans.',
     mprNoSchedule: "Barème non disponible à la date d'aujourd'hui : aide non calculée.",
+    noExpense: "Montant non estimé : il dépend du prix de l'installation, que l'entreprise doit établir.",
     mprConditions: (validUntil: string) => [
       'Résidence principale, logement achevé depuis plus de 2 ans.',
       'Travaux réalisés par une entreprise RGE.',

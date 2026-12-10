@@ -6,6 +6,8 @@ import {
   climRoomPowerKw,
   climRooms,
   climUnitSize,
+  decodeShareState,
+  encodeShareState,
   getField,
   validateField,
 } from '../src/index';
@@ -249,6 +251,16 @@ describe('climatisation : prime CEE et aides', () => {
     expect(cee(estimate({ cp: '97400' }, withTable)).status).toBe('not-computed');
   });
 
+  it("sans prix de l'installation (cassette, aucune pièce), la prime n'est pas chiffrée : jamais « 0 € »", () => {
+    for (const patch of [{ typeUnite: 'cassette' }, { pieces: [] }, { pieces: rooms(10, 10, 10, 10, 10, 10, 10, 10, 10) }]) {
+      const result = estimate(patch, withTable);
+      expect(result.status).toBe('quote-only');
+      expect(cee(result)).toMatchObject({ status: 'not-computed', amount: null });
+      expect(result.energy!.aidsTotal).toBeNull();
+    }
+    expect(plain(cee(estimate({ typeUnite: 'cassette' }, withTable)).text)).toContain("prix de l'installation");
+  });
+
   it("rappelle que MaPrimeRénov' ne finance pas la climatisation", () => {
     expect(plain(estimate().energy!.aidNotes.join(' '))).toContain('MaPrimeRénov’ ne finance ni la climatisation ni les pompes à chaleur air/air.');
   });
@@ -285,5 +297,47 @@ describe('climatisation : saisie des pièces et avis', () => {
   it('affiche puissance, unités intérieures et extérieures sur la vue', () => {
     const result = estimate({ pieces: TRIO });
     expect(Object.keys(result.derived).slice(0, 3)).toEqual(['puissance', 'unites-interieures', 'unites-exterieures']);
+  });
+});
+
+describe('climatisation : lien de partage', () => {
+  const forge = (state: Record<string, unknown>) =>
+    Buffer.from(JSON.stringify({ v: 1, t: 'climatisation', s: state })).toString('base64url');
+  const reason = (state: Record<string, unknown>) => {
+    const decoded = decodeShareState(clim.template, forge(state), clim.client);
+    return decoded.ok ? 'ok' : decoded.reason;
+  };
+
+  it('garde la surface des pièces, jamais leur nom : le destinataire retrouve le même prix', () => {
+    const input = { ...BASE, pieces: [{ name: 'Chambre de Test', area: 30 }, { name: 'Bureau', area: 12 }] };
+    const encoded = encodeShareState(clim.template, input, clim.client);
+    const json = Buffer.from(encoded, 'base64url').toString('utf8');
+    expect(json).toContain('"pieces":[{"area":30},{"area":12}]');
+    for (const name of ['Chambre de Test', 'Bureau', 'name']) expect(json).not.toContain(name);
+    const decoded = decodeShareState(clim.template, encoded, clim.client);
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+    expect(decoded.input['pieces']).toEqual([{ area: 30 }, { area: 12 }]);
+    const shared = computeEstimate(clim.template, clim.client, decoded.input, { today: '2026-12-10' });
+    expect(shared.totals).toEqual(estimate({ pieces: input.pieces }).totals);
+    expect(shared.range).toEqual(estimate({ pieces: input.pieces }).range);
+  });
+
+  it('rejette un nom, une clé de trop, une surface hors bornes ou plus de 8 pièces', () => {
+    expect(reason({ pieces: [{ area: 20 }] })).toBe('ok');
+    expect(reason({ pieces: [{ name: 'Salon', area: 20 }] })).toBe('invalid-value');
+    expect(reason({ pieces: [{ area: 20, note: 'x' }] })).toBe('invalid-value');
+    expect(reason({ pieces: [{ area: '20' }] })).toBe('invalid-value');
+    expect(reason({ pieces: [{ area: 80 }] })).toBe('invalid-value');
+    expect(reason({ pieces: Array.from({ length: 9 }, () => ({ area: 10 })) })).toBe('invalid-value');
+    expect(reason({ pieces: 'Salon' })).toBe('invalid-value');
+  });
+
+  it("ne partage pas une liste de pièces sans nombre maximal de lignes", () => {
+    const field = getField(clim.template, 'pieces');
+    const { maxItems: _unbounded, ...open } = field;
+    const template = { ...clim.template, fields: { ...clim.template.fields, pieces: open } };
+    const json = Buffer.from(encodeShareState(template, BASE, clim.client), 'base64url').toString('utf8');
+    expect(json).not.toContain('pieces');
   });
 });

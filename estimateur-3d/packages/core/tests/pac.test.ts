@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aidAmount,
+  aidExpenseHT,
   bracketCategory,
   classifiedDepartments,
   climateOf,
@@ -158,6 +159,15 @@ describe('barèmes et catégories de revenus', () => {
     expect(aidAmount({ table: mprTable, key: 'rose', today: TODAY, expense: 9000 })).toEqual({ kind: 'no-amount' });
     expect(aidAmount({ table: mprTable, key: 'bleu', today: '2027-01-01', expense: 9000 })).toEqual({ kind: 'expired' });
     expect(aidAmount({ table: mprTable, key: 'bleu', today: '2025-06-01', expense: 9000 })).toEqual({ kind: 'not-yet-valid' });
+  });
+
+  it("ne plafonne pas une aide sur les seuls postes secondaires : sans prix de l'équipement principal, pas de dépense", () => {
+    const main = { quantity: 1, unitPriceHT: 9000, main: true };
+    const extra = { quantity: 2, unitPriceHT: 250 };
+    expect(aidExpenseHT([main, extra])).toBe(9500);
+    expect(aidExpenseHT([{ ...main, unitPriceHT: 0 }, extra])).toBeNull();
+    expect(aidExpenseHT([extra])).toBeNull();
+    expect(aidExpenseHT([main, { ...main, unitPriceHT: 0 }])).toBeNull();
   });
 
   it("n'additionne jamais deux aides incompatibles", () => {
@@ -363,8 +373,11 @@ describe('PAC air/eau : cas particuliers', () => {
     expect(plain(result.energy!.sizingNote!)).toContain('outre-mer');
     expect(noticeOf(result, 'pac-outre-mer')).toBeDefined();
     expect(result.energy!.netCost).toBeNull();
-    expect(aid(result, 'mpr-pac-air-eau-2026')!.status).toBe('estimated');
-    expect(plain(result.energy!.netCostNote!)).toContain('à établir');
+    // Sans prix de la pompe à chaleur, la dépense qui plafonne l'aide est inconnue : pas de montant.
+    const mpr = aid(estimate({ cp: '97100', rfr: 'rfr-moins-15000', foyer: 1 }), 'mpr-pac-air-eau-2026')!;
+    expect(mpr).toMatchObject({ status: 'not-computed', amount: null, scheduleDate: null });
+    expect(plain(mpr.text)).toContain("il dépend du prix de l'installation, que l'entreprise doit établir");
+    expect(result.energy!.aidsTotal).toBeNull();
   });
 
   it('chauffage électrique : circuit à créer sur devis, économies = facture × (1 − 1 / SCOP)', () => {

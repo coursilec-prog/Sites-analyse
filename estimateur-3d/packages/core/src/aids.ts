@@ -141,6 +141,16 @@ export function aidAmount({ table, key, today, expense }: AmountLookup): AmountR
   return { kind: 'amount', amount: Math.round(capped ? eligibleExpense : amount), capped };
 }
 
+/**
+ * Dépense HT sur laquelle une aide se plafonne, ou null quand l'équipement principal (ligne `main`)
+ * n'est pas chiffré : la dépense est alors inconnue et l'aide n'est pas chiffrée.
+ */
+export function aidExpenseHT(lines: readonly { quantity: number; unitPriceHT: number; main?: boolean }[]): number | null {
+  const main = lines.filter((line) => line.main);
+  if (main.length === 0 || main.some((line) => line.quantity * line.unitPriceHT <= 0)) return null;
+  return lines.reduce((sum, line) => sum + line.quantity * line.unitPriceHT, 0);
+}
+
 /* ------------------------------------------------------------------------------------------------
  * Cumul.
  * ---------------------------------------------------------------------------------------------- */

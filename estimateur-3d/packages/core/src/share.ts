@@ -24,6 +24,8 @@ export const SHAREABLE_FIELD_TYPES: readonly FieldType[] = [
   'select',
   'color',
   'postcode',
+  // (J) Pièces : la surface seule, d'une liste bornée par `maxItems` ; le nom saisi n'est jamais partagé.
+  'rooms',
 ];
 
 type ClientOptions = Pick<ClientConfig, 'options'>;
@@ -77,9 +79,24 @@ function hasExpectedShape(field: FieldDef, value: unknown): boolean {
       return typeof value === 'boolean';
     case 'postcode':
       return typeof value === 'string' && departmentFromPostcode(value) !== null;
+    case 'rooms':
+      return field.maxItems !== undefined && Array.isArray(value) && value.every(isAreaOnlyRoom);
     default:
       return false;
   }
+}
+
+/** Ligne de pièce telle qu'elle voyage dans le lien : `{ area }`, rien d'autre. */
+function isAreaOnlyRoom(row: unknown): boolean {
+  if (!isPlainObject(row)) return false;
+  const keys = Object.keys(row);
+  return keys.length === 1 && keys[0] === 'area' && typeof row['area'] === 'number' && Number.isFinite(row['area']);
+}
+
+/** Les pièces sont partagées sans leur nom, texte libre saisi par le visiteur. */
+function withoutRoomNames(field: FieldDef, value: unknown): unknown {
+  if (field.type !== 'rooms' || !Array.isArray(value)) return value;
+  return value.map((row: unknown) => ({ area: isPlainObject(row) ? row['area'] : undefined }));
 }
 
 function isShareableValue(field: FieldDef, value: unknown, client?: ClientOptions): boolean {
@@ -95,7 +112,7 @@ export function encodeShareState(template: TradeTemplate, input: EstimatorInput,
   const state: Record<string, unknown> = {};
   for (const id of shareableFieldIds(template)) {
     const field = template.fields[id];
-    const value = normalized[id];
+    const value = field ? withoutRoomNames(field, normalized[id]) : undefined;
     if (field && value !== undefined && isShareableValue(field, value, client)) state[id] = value;
   }
   return toBase64Url(JSON.stringify({ v: SHARE_VERSION, t: template.id, s: state }));

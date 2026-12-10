@@ -11,7 +11,7 @@
  * l'entreprise ; pas de MaPrimeRénov'.
  */
 import type { AidEstimate } from '../aids';
-import { aidAmount, findAidTable, tableState } from '../aids';
+import { aidAmount, aidExpenseHT, findAidTable, tableState } from '../aids';
 import type { ClimateResolution } from '../climate';
 import { climateOf } from '../climate';
 import type { EnergyDraft, EnergySizing } from '../energy';
@@ -188,7 +188,8 @@ interface Situation {
   climate: ClimateResolution;
   maxGroupKw: number;
   today: string;
-  expenseHT: number;
+  /** null : équipement principal non chiffré (voir `aidExpenseHT`). */
+  expenseHT: number | null;
 }
 
 /** Prime CEE « pompe à chaleur air/air » : chiffrée seulement avec le barème fourni par l'entreprise. */
@@ -210,6 +211,7 @@ function ceeAid(ctx: TradeContext, s: Situation): AidEstimate {
   if (s.climate.kind === 'outre-mer') return notComputed(t.clim.aids.ceeOverseas);
   if (s.maxGroupKw > CLIM_LIMITS.reducedMaxKw) return notComputed(t.clim.aids.ceeHighPower);
   if (!table || tableState(table, s.today) !== 'valid' || s.climate.kind !== 'metropole') return notComputed(t.clim.aids.ceeNotSet);
+  if (s.expenseHT === null) return notComputed(t.aids.noExpense);
   const result = aidAmount({ table, key: s.climate.zone, today: s.today, expense: s.expenseHT });
   if (result.kind !== 'amount') return notComputed(t.clim.aids.ceeNotSet);
   return { ...shell, status: 'estimated', amount: result.amount, text: t.clim.aids.ceeAmount(s.climate.zone), scheduleDate: table.source.date };
@@ -512,7 +514,7 @@ function computeClim(ctx: TradeContext): TradeComputation {
     climate,
     maxGroupKw: layout.maxGroupKw,
     today: ctx.today,
-    expenseHT: lines.reduce((sum, line) => sum + line.quantity * line.unitPriceHT, 0),
+    expenseHT: aidExpenseHT(lines),
   };
   const energy: EnergyDraft = {
     sizing,

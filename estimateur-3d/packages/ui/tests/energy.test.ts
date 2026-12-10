@@ -3,7 +3,7 @@
  * situations, dated mention, household answers kept out of the share link, result blocks.
  */
 import { buildShareHash, computeEstimate, createJourneyState, frEnergie, parseShareHash, RFR_BRACKETS, RFR_UNKNOWN, toPublicEstimate } from '@e3d/core';
-import type { EnergyOutcome, Estimate, EstimatorInput } from '@e3d/core';
+import type { AidTable, ClientConfig, EnergyOutcome, Estimate, EstimatorInput } from '@e3d/core';
 import { findForbiddenWording, requiredMentions } from '@e3d/legal';
 import { describe, expect, it } from 'vitest';
 import { chartHorizon, chartStep } from '../src/components/EnergyBlocks';
@@ -123,5 +123,87 @@ describe('energy result blocks', () => {
     expect([chartHorizon(3), chartHorizon(7), chartHorizon(9), chartHorizon(14), chartHorizon(40)]).toEqual([10, 10, 15, 20, 20]);
     expect([chartStep(8200), chartStep(19_350), chartStep(4000), chartStep(120_000)]).toEqual([2000, 5000, 1000, 25_000]);
     for (const max of [900, 4300, 19_350, 61_000]) expect(Math.ceil(max / chartStep(max))).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('air conditioning in the interface', () => {
+  const clim = loadDemo('demo-climatisation');
+  const climBase: EstimatorInput = { ...createJourneyState(clim.template, clim.client).input, ...COMPLETE_ANSWERS };
+  /** A schedule of the company, for the test only: fictitious amounts. */
+  const table: AidTable = {
+    id: 'cee-bar-th-129',
+    label: 'Prime CEE de test',
+    authority: 'Fournisseur de test',
+    amounts: { H1: 600, H2: 500, H3: 400 },
+    conditions: ['Barème de test.'],
+    validFrom: '2026-01-01',
+    validUntil: '2026-12-31',
+    source: { label: 'Barème de test', date: '2026-11-02' },
+  };
+  const withTable: ClientConfig = { ...clim.client, aids: [table] };
+  const room = (area: number, index: number) => ({ name: `Pièce test ${index + 1}`, area });
+  const roomSets = [[], [25], [30, 12, 11], [30, 12, 11, 14, 9], [40, 40, 40, 40], [10, 10, 10, 10, 10, 10, 10, 10, 10]].map((areas) => areas.map(room));
+
+  function climSituations(): EstimatorInput[] {
+    const list: EstimatorInput[] = [];
+    for (const pieces of roomSets) {
+      for (const typeUnite of ['mural', 'console', 'cassette', 'gainable']) list.push({ pieces, typeUnite, comblesAccessibles: false });
+    }
+    for (const besoin of ['reversible', 'rafraichir']) {
+      for (const logementPlus2Ans of [true, false]) {
+        for (const cp of ['69003', '13001', '06000', '20000', '97400']) list.push({ besoin, logementPlus2Ans, cp });
+      }
+    }
+    list.push(
+      { logement: 'appartement', emplacementExterieur: 'balcon' },
+      { emplacementExterieur: 'toit', distanceLiaisons: 30, finition: 'encastrees' },
+      { gamme: 'design', emplacementExterieur: 'mur' },
+      { typeUnite: 'gainable', comblesAccessibles: true, pieces: roomSets[3] },
+    );
+    return list;
+  }
+
+  it('never promises an aid nor a zero cost, with or without the schedule of the company', () => {
+    let checked = 0;
+    for (const client of [clim.client, withTable]) {
+      for (const patch of climSituations()) {
+        const result = computeEstimate(clim.template, client, { ...climBase, ...patch }, { today: TODAY });
+        const energy = result.energy!;
+        const texts = [...visibleTexts(energy), ...result.notices.map((notice) => notice.text), ...result.lines.map((line) => line.label)];
+        if (result.leadTime) texts.push(result.leadTime.text);
+        for (const text of texts) {
+          expect(findForbiddenWording(text), `${JSON.stringify(patch)} → ${text}`).toEqual([]);
+          checked += 1;
+        }
+        if (energy.netCost) expect(energy.netCost.low).toBeGreaterThan(0);
+        for (const aid of energy.aids) if (aid.amount !== null) expect(aid.scheduleDate, aid.id).toBe('2026-11-02');
+        // Only the company's schedule gives an amount; MaPrimeRénov' is never offered for air conditioning.
+        if (client === clim.client) expect(energy.aidsTotal).toBeNull();
+        expect(energy.aids.map((aid) => aid.id)).toEqual(['cee-bar-th-129']);
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
+  });
+
+  it('keeps the room areas in the share link, never their names: the recipient gets the same range', () => {
+    const pieces = [{ name: 'Chambre de Test', area: 30 }, { name: 'Bureau', area: 12 }];
+    const input: EstimatorInput = { ...climBase, pieces, typeUnite: 'console' };
+    const hash = buildShareHash(clim.template, input, clim.client);
+    expect(Buffer.from(hash.slice(3), 'base64url').toString('utf8')).not.toMatch(/Chambre de Test|Bureau|name/);
+    const start = initialJourney(clim.template, clim.client, hash);
+    expect(start.shared).toBe(true);
+    expect(start.journey.input['pieces']).toEqual([{ area: 30 }, { area: 12 }]);
+    const shared = computeEstimate(clim.template, clim.client, start.journey.input, { today: TODAY });
+    const original = computeEstimate(clim.template, clim.client, input, { today: TODAY });
+    expect(shared.range).toEqual(original.range);
+    expect(shared.status).toBe(original.status);
+  });
+
+  it('lists the sizing, the aids and the notices, without a savings block', () => {
+    const result = toPublicEstimate(computeEstimate(clim.template, clim.client, climBase, { today: TODAY }));
+    const kinds = resultSections(clim.template, clim.client, result).map((section) => section.kind);
+    expect(kinds).toEqual(expect.arrayContaining(['price-range', 'breakdown', 'sizing', 'aids', 'notices', 'lead-time']));
+    expect(kinds).not.toContain('savings');
+    expect(kinds.indexOf('sizing')).toBeLessThan(kinds.indexOf('aids'));
   });
 });

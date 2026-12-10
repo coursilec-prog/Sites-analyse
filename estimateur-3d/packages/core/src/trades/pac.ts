@@ -8,7 +8,7 @@
  * fournit le barème, offre intégrée signalée sans montant ; cumul et reste à charge par le moteur.
  */
 import type { AidEstimate, IncomeCategory } from '../aids';
-import { aidAmount, bracketCategory, CATEGORY_LABELS, findAidTable, tableState } from '../aids';
+import { aidAmount, aidExpenseHT, bracketCategory, CATEGORY_LABELS, findAidTable, tableState } from '../aids';
 import type { ClimateResolution } from '../climate';
 import { baseTemperature, BASE_TEMPERATURE_SOURCE, CLIMATE_ZONE_SOURCE, climateOf } from '../climate';
 import type { AltitudeClass } from '../climate';
@@ -173,7 +173,8 @@ interface Situation {
   climate: ClimateResolution;
   idf: boolean;
   today: string;
-  expenseHT: number;
+  /** null : équipement principal non chiffré (voir `aidExpenseHT`). */
+  expenseHT: number | null;
 }
 
 function baseAid(table: Pick<AidTable, 'id' | 'label' | 'authority'> | null, fallback: { id: string; label: string; authority: string }) {
@@ -217,6 +218,7 @@ function mprAid(ctx: TradeContext, s: Situation, warnings: string[]): AidEstimat
   if (category.retained === 'rose') {
     return { ...shell, status: 'not-eligible', amount: null, text: `${t.aids.mprRose}${straddle}` };
   }
+  if (s.expenseHT === null) return { ...shell, status: 'not-computed', amount: null, text: `${categoryText} ${t.aids.noExpense}${straddle}` };
   const result = aidAmount({ table, key: category.retained, today: s.today, expense: s.expenseHT });
   if (result.kind !== 'amount') return { ...shell, status: 'not-computed', amount: null, text: t.aids.mprNoSchedule };
   const capped = result.capped && table.ceilings?.depense !== undefined ? ` ${t.aids.capped(table.ceilings.depense)}` : '';
@@ -243,6 +245,7 @@ function coupDePouceAid(ctx: TradeContext, s: Situation): AidEstimate {
   if (!FOSSIL.has(s.heating)) return { ...shell, status: 'not-eligible', amount: null, text: t.aids.coupDePouceFossilOnly };
   if (!table || tableState(table, s.today) !== 'valid') return { ...shell, status: 'not-computed', amount: null, text: t.aids.coupDePouceNotSet };
   if (s.climate.kind !== 'metropole') return { ...shell, status: 'not-computed', amount: null, text: t.aids.coupDePouceOverseas };
+  if (s.expenseHT === null) return { ...shell, status: 'not-computed', amount: null, text: t.aids.noExpense };
   const band = surfaceBand(s.surface);
   const result = aidAmount({ table, key: `${s.climate.zone}.${band}`, today: s.today, expense: s.expenseHT });
   if (result.kind !== 'amount') return { ...shell, status: 'not-computed', amount: null, text: t.aids.coupDePouceNotSet };
@@ -471,7 +474,7 @@ function computePac(ctx: TradeContext): TradeComputation {
     climate,
     idf: isIleDeFrance(ctx.region.department),
     today: ctx.today,
-    expenseHT: lines.reduce((sum, line) => sum + line.quantity * line.unitPriceHT, 0),
+    expenseHT: aidExpenseHT(lines),
   };
   const aids: AidEstimate[] = [];
   const mpr = mprAid(ctx, situation, internalWarnings);
