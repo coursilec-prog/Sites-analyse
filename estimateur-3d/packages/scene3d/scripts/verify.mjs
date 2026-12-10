@@ -1,0 +1,266 @@
+// Runtime checks in a real (headless) Chromium: draw calls, snapshot, dispose / remount,
+// update() leaks, render on demand, reduced motion, context loss, pixel ratio cap, SVG fallback.
+// Usage: node scripts/verify.mjs
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { WEBGL_ARGS, benchUrl, chromium, openBench, packageDir, settle, startBench } from './bench-server.mjs';
+
+const DESKTOP = { width: 1280, height: 800 };
+const results = [];
+const check = (name, ok, detail = '') => {
+  results.push(ok);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`);
+};
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+/** Heaviest realistic configuration of each preset, for the draw-call budget. */
+const HEAVY = {
+  pergola: { width: 7, depth: 6, height: 3, led: true, heater: true, left: 'zip-screen', right: 'slats', front: 'glass' },
+  carport: { width: 8, depth: 7.5, roof: 'solar', vehicles: 3, mount: 'wall', wallRight: true, wallBack: true },
+  veranda: { width: 8, depth: 5, shape: 'cut-corner', roof: 'mixed', leaves: 8, openAmount: 0.5 },
+  cloture: { length: 200, type: 'wall-railing', gateKind: 'sliding', gateOpen: 0.5, pedestrianGate: true },
+};
+
+/** Parameter sweeps used to look for leaks: every update changes the geometry. */
+const SWEEPS = {
+  pergola: (i) => ({
+    width: 2 + (i % 11) * 0.5, depth: 2 + (i % 9) * 0.5, roof: ['louvers', 'fixed', 'canvas', 'wood'][i % 4],
+    mount: i % 3 ? 'wall' : 'freestanding', left: ['none', 'zip-screen', 'glass', 'slats'][i % 4], led: i % 2 === 0,
+    louverAngle: (i * 17) % 135,
+  }),
+  carport: (i) => ({
+    width: 2.5 + (i % 12) * 0.5, depth: 4.5 + (i % 7) * 0.5, roof: ['polycarbonate', 'steel-deck', 'solar'][i % 3],
+    mount: ['freestanding', 'wall', 'between-walls'][i % 3], vehicles: i % 4, wallBack: i % 2 === 0,
+  }),
+  veranda: (i) => ({
+    width: 2 + (i % 13) * 0.5, depth: 2 + (i % 7) * 0.5, shape: ['rectangle', 'l-shape', 'cut-corner'][i % 3],
+    roof: ['glass', 'polycarbonate', 'insulated', 'mixed'][i % 4], leaves: 1 + (i % 8), roofPitch: 5 + (i % 6) * 5,
+  }),
+  cloture: (i) => ({
+    length: (i * 13) % 120, height: 1 + (i % 6) * 0.2,
+    type: ['mesh-panel', 'aluminium-slats', 'wood', 'composite', 'wall-railing'][i % 5],
+    gate: i % 4 !== 3, gateKind: i % 2 ? 'swing' : 'sliding', pedestrianGate: i % 3 === 0, gateOpen: (i % 5) / 4,
+  }),
+};
+
+const server = await startBench();
+const browser = await chromium.launch({ args: WEBGL_ARGS });
+await mkdir(resolve(packageDir, 'dev/shots'), { recursive: true });
+
+try {
+  /* 1. Draw calls, in normal and weak-device mode. */
+  for (const [preset, params] of Object.entries(HEAVY)) {
+    for (const low of ['0', '1']) {
+      const page = await openBench(browser, benchUrl(preset, params, { rm: '1', bare: '1', low }), DESKTOP);
+      // Orbit once so that a frame without the shadow pass is counted too.
+      await page.evaluate(() => window.__bench.view('front'));
+      await settle(page);
+      const stats = await page.evaluate(() => window.__bench.stats());
+      check(
+        `draw calls ${preset}${low === '1' ? ' (appareil faible)' : ''}`,
+        stats.peakDrawCalls <= 100 && page.errors.length === 0,
+        `max ${stats.peakDrawCalls} avec ombres, ${stats.drawCalls} en orbite, ${stats.triangles} triangles`,
+      );
+      await page.context().close();
+    }
+  }
+
+  /* 2. snapshot() returns a real PNG. */
+  {
+    const page = await openBench(browser, benchUrl('veranda', {}, { rm: '1', bare: '1' }), DESKTOP);
+    const shot = await page.evaluate(() => window.__bench.snapshotSize());
+    const png = shot.signature === '137,80,78,71,13,10,26,10';
+    check('snapshot() PNG non vide', png && shot.type === 'image/png' && shot.size > 20_000, `${shot.size} octets, ${shot.type}`);
+    // A blank frame compresses to a few hundred bytes: a second, different view must differ in size.
+    await page.evaluate(() => window.__bench.view('top'));
+    const top = await page.evaluate(() => window.__bench.snapshotSize());
+    check('snapshot() suit la vue courante', top.size !== shot.size, `${shot.size} → ${top.size} octets`);
+    await page.context().close();
+  }
+
+  /* 3. dispose() then remount on the same canvas, several times, and switch preset. */
+  {
+    const page = await openBench(browser, benchUrl('pergola', {}, { rm: '1', bare: '1' }), DESKTOP);
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => window.__bench.mount());
+      await settle(page);
+    }
+    for (const preset of ['carport', 'veranda', 'cloture', 'pergola']) {
+      await page.evaluate((name) => window.__bench.select(name), preset);
+      await settle(page);
+    }
+    const mode = await page.evaluate(() => window.__bench.mode());
+    const shot = await page.evaluate(() => window.__bench.snapshotSize());
+    await page.evaluate(() => window.__bench.unmount());
+    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `7 remontages, erreurs console : ${page.errors.length}`);
+    if (page.errors.length) console.log(page.errors);
+    await page.context().close();
+  }
+
+  /* 4. 50 successive update() calls: GPU resource counts must not grow. */
+  for (const [preset, sweep] of Object.entries(SWEEPS)) {
+    const page = await openBench(browser, benchUrl(preset, {}, { rm: '1', bare: '1' }), DESKTOP);
+    const samples = [];
+    for (let i = 0; i < 50; i++) {
+      await page.evaluate((patch) => window.__bench.set(patch), sweep(i));
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const { geometries, textures } = await page.evaluate(() => window.__bench.stats());
+      samples.push({ geometries, textures });
+    }
+    // Same configurations again: the counts must come back to exactly the same values.
+    const second = [];
+    for (let i = 0; i < 50; i++) {
+      await page.evaluate((patch) => window.__bench.set(patch), sweep(i));
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const { geometries, textures } = await page.evaluate(() => window.__bench.stats());
+      second.push({ geometries, textures });
+    }
+    const maxG = Math.max(...samples.map((s) => s.geometries));
+    const maxG2 = Math.max(...second.map((s) => s.geometries));
+    const maxT = Math.max(...samples.map((s) => s.textures));
+    const maxT2 = Math.max(...second.map((s) => s.textures));
+    const last = second[49];
+    check(
+      `50 update() sans fuite : ${preset}`,
+      maxG2 <= maxG && maxT2 <= maxT && last.geometries === samples[49].geometries && page.errors.length === 0,
+      `géométries ≤ ${maxG} (2e passe ≤ ${maxG2}), textures ≤ ${maxT} (2e passe ≤ ${maxT2}), fin : ${last.geometries} / ${last.textures}`,
+    );
+    await page.context().close();
+  }
+
+  /* 5. Render on demand, animation, reduced motion. */
+  {
+    const page = await openBench(browser, benchUrl('pergola', {}, { bare: '1', rm: '0' }), DESKTOP);
+    const before = (await page.evaluate(() => window.__bench.stats())).frames;
+    await sleep(700);
+    const idle = (await page.evaluate(() => window.__bench.stats())).frames;
+    check('rendu à la demande (aucune image au repos)', idle === before, `${idle - before} image en 700 ms`);
+    await page.evaluate(() => window.__bench.set({ louverAngle: 120 }));
+    await settle(page);
+    const animated = (await page.evaluate(() => window.__bench.stats())).frames - idle;
+    check('animation des lames', animated >= 5, `${animated} images pour passer de 45° à 120°`);
+    await page.evaluate(() => window.__bench.set({ louverAngle: 120 }));
+    await sleep(300);
+    const same = (await page.evaluate(() => window.__bench.stats())).frames - idle - animated;
+    check('update() idempotent', same === 0, `${same} image pour des paramètres identiques`);
+    await page.context().close();
+
+    const reduced = await openBench(browser, benchUrl('pergola', {}, { bare: '1', rm: '1' }), DESKTOP);
+    const start = (await reduced.evaluate(() => window.__bench.stats())).frames;
+    await reduced.evaluate(() => window.__bench.set({ louverAngle: 120 }));
+    await settle(reduced);
+    const jump = (await reduced.evaluate(() => window.__bench.stats())).frames - start;
+    check('prefers-reduced-motion : état final direct', jump <= 2, `${jump} image`);
+    await reduced.context().close();
+
+    // The media query itself, without the bench override.
+    const context = await browser.newContext({ viewport: DESKTOP, reducedMotion: 'reduce' });
+    const media = await context.newPage();
+    await media.goto(benchUrl('cloture', {}, { bare: '1' }));
+    await media.evaluate(() => window.__bench.ready);
+    await settle(media);
+    const f0 = (await media.evaluate(() => window.__bench.stats())).frames;
+    await media.evaluate(() => window.__bench.set({ gateOpen: 1 }));
+    await settle(media);
+    const f1 = (await media.evaluate(() => window.__bench.stats())).frames;
+    check('media query prefers-reduced-motion détectée', f1 - f0 <= 2, `${f1 - f0} image pour ouvrir le portail`);
+    await context.close();
+  }
+
+  /* 6. WebGL context loss and restoration. */
+  {
+    const page = await openBench(browser, benchUrl('carport', {}, { rm: '1', bare: '1' }), DESKTOP);
+    const before = await page.evaluate(() => window.__bench.snapshotSize());
+    await page.evaluate(() => {
+      const canvas = document.getElementById('scene');
+      const gl = canvas.getContext('webgl2');
+      window.__lose = gl.getExtension('WEBGL_lose_context');
+      window.__lose.loseContext();
+    });
+    await sleep(300);
+    const lostSnapshot = await page.evaluate(() => window.__bench.snapshotSize().then(() => 'resolved', () => 'rejected'));
+    await page.evaluate(() => window.__bench.set({ width: 7 })); // must not throw while the context is lost
+    await page.evaluate(() => window.__lose.restoreContext());
+    await sleep(500);
+    await settle(page);
+    const after = await page.evaluate(() => window.__bench.snapshotSize());
+    await page.screenshot({ path: resolve(packageDir, 'dev/shots/context-restored.png') });
+    check(
+      'perte puis restauration du contexte WebGL',
+      lostSnapshot === 'rejected' && after.size > 20_000 && page.errors.length === 0,
+      `snapshot pendant la perte : ${lostSnapshot} ; après restauration : ${after.size} octets (avant : ${before.size})`,
+    );
+    if (page.errors.length) console.log(page.errors);
+    await page.context().close();
+  }
+
+  /* 7. Pixel ratio caps. */
+  {
+    const hi = await openBench(browser, benchUrl('pergola', {}, { rm: '1', bare: '1' }), { width: 400, height: 400, dpr: 3 });
+    const normal = (await hi.evaluate(() => window.__bench.stats())).pixelRatio;
+    await hi.context().close();
+    const lo = await openBench(browser, benchUrl('pergola', {}, { rm: '1', bare: '1', low: '1' }), { width: 400, height: 400, dpr: 3 });
+    const weak = (await lo.evaluate(() => window.__bench.stats())).pixelRatio;
+    await lo.context().close();
+    check('devicePixelRatio plafonné', normal === 2 && weak === 1.5, `écran ×3 → ${normal} (normal), ${weak} (appareil faible)`);
+  }
+
+  /* 8. Resize follows the canvas. */
+  {
+    const page = await openBench(browser, benchUrl('veranda', {}, { rm: '1', bare: '1' }), DESKTOP);
+    await page.setViewportSize({ width: 700, height: 500 });
+    await sleep(300);
+    const size = await page.evaluate(() => {
+      const canvas = document.getElementById('scene');
+      return { w: canvas.width, h: canvas.height, cw: canvas.clientWidth, ch: canvas.clientHeight };
+    });
+    check('redimensionnement (ResizeObserver)', size.w === size.cw && size.h === size.ch && size.cw === 700, JSON.stringify(size));
+    await page.context().close();
+  }
+} finally {
+  await browser.close();
+}
+
+/* 9. SVG fallback when WebGL is unavailable. */
+{
+  const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
+  try {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture']) {
+      const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
+      const info = await page.evaluate(() => ({
+        mode: window.__bench.mode(),
+        webgl: !!document.createElement('canvas').getContext('webgl2') || !!document.createElement('canvas').getContext('webgl'),
+        svg: document.querySelector('#fallback svg')?.getAttribute('role') ?? null,
+        label: document.querySelector('#fallback svg')?.getAttribute('aria-label') ?? '',
+        shapes: document.querySelectorAll('#fallback svg rect, #fallback svg polygon').length,
+      }));
+      await page.screenshot({ path: resolve(packageDir, `dev/shots/fallback-${preset}.png`) });
+      check(
+        `repli SVG sans WebGL : ${preset}`,
+        info.mode === 'svg' && !info.webgl && info.svg === 'img' && info.shapes > 2 && page.errors.length === 0,
+        `WebGL disponible : ${info.webgl}, ${info.shapes} formes, « ${info.label.slice(0, 60)}… »`,
+      );
+      await page.context().close();
+    }
+  } finally {
+    await noGl.close();
+    await server.close();
+  }
+}
+
+async function openBenchNoGl(browserInstance, url) {
+  const context = await browserInstance.newContext({ viewport: DESKTOP });
+  const page = await context.newPage();
+  page.errors = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') page.errors.push(message.text());
+  });
+  page.on('pageerror', (error) => page.errors.push(String(error)));
+  await page.goto(url);
+  await page.evaluate(() => window.__bench.ready);
+  return page;
+}
+
+const failed = results.filter((ok) => !ok).length;
+console.log(`\n${results.length - failed}/${results.length} vérifications réussies`);
+process.exit(failed ? 1 : 0);

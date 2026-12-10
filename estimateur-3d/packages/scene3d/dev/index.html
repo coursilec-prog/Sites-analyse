@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banc d'essai scene3d</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 14px;
+        color: #1f2933;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #eef2f5; }
+      #app { display: grid; grid-template-columns: 330px 1fr; height: 100%; }
+      #panel { overflow-y: auto; padding: 14px 16px 24px; background: #fff; border-right: 1px solid #d8dee4; }
+      #panel h1 { font-size: 15px; margin: 0 0 10px; }
+      #panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #52606d; margin: 16px 0 6px; }
+      .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      button { font: inherit; padding: 6px 8px; border: 1px solid #bcc6d0; background: #f7f9fa; border-radius: 6px; cursor: pointer; }
+      button[aria-pressed='true'] { background: #1f2933; color: #fff; border-color: #1f2933; }
+      .row { display: grid; grid-template-columns: 128px 1fr 44px; align-items: center; gap: 8px; margin: 5px 0; }
+      .row label { color: #3e4c59; }
+      .row output { text-align: right; font-variant-numeric: tabular-nums; color: #52606d; }
+      .row input[type='range'], .row select { width: 100%; }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      #view { position: relative; min-width: 0; min-height: 0; }
+      #scene, #fallback { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #scene { touch-action: none; outline-offset: -3px; }
+      #fallback { display: none; padding: 16px; }
+      #fallback svg { width: 100%; height: 100%; }
+      #hud { position: absolute; left: 10px; bottom: 8px; right: 10px; pointer-events: none; font-size: 12px; color: #3e4c59; }
+      #notice { display: inline-block; background: #fff4d6; border: 1px solid #e6c66a; border-radius: 6px; padding: 3px 8px; margin-bottom: 4px; }
+      #notice:empty { display: none; }
+      #stats { font-variant-numeric: tabular-nums; }
+      #description { margin: 8px 0 0; color: #3e4c59; line-height: 1.45; }
+      #snapshot-out img { max-width: 100%; border: 1px solid #d8dee4; margin-top: 8px; }
+      body.bare #panel, body.bare #hud { display: none; }
+      body.bare #app { grid-template-columns: 1fr; }
+      @media (max-width: 720px) {
+        #app { grid-template-columns: 1fr; grid-template-rows: 54vh auto; height: auto; }
+        #view { grid-row: 1; height: 54vh; }
+        #panel { grid-row: 2; border-right: 0; border-top: 1px solid #d8dee4; }
+        body.bare #app { grid-template-rows: 100vh; }
+        body.bare #view { height: 100vh; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="panel">
+        <h1>Banc d'essai scene3d</h1>
+        <div class="tabs" id="presets"></div>
+        <h2>Paramètres</h2>
+        <div id="fields"></div>
+        <h2>Vue</h2>
+        <div class="actions" id="views"></div>
+        <h2>Rendu</h2>
+        <div class="actions" id="toggles"></div>
+        <h2>Actions</h2>
+        <div class="actions" id="actions"></div>
+        <p id="description"></p>
+        <div id="snapshot-out"></div>
+      </aside>
+      <main id="view">
+        <canvas id="scene" tabindex="0" role="img"></canvas>
+        <div id="fallback"></div>
+        <div id="hud">
+          <div id="notice"></div>
+          <div id="stats"></div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
