@@ -294,7 +294,7 @@ export function methodePage(ctx: SiteContext): PageSpec {
       <Section id="apres" title="Après la livraison" tone="alt">
         <p>
           Toute intervention ultérieure (grille, barème, texte, correction) est une nouvelle prestation, facturée à part (
-          {updatesPrice(config)}), avec une invitation temporaire sur votre compte. Les barèmes et mentions étant datés, vous savez
+          {updatesPrice(config)}), avec un accès temporaire à votre compte. Les barèmes et mentions étant datés, vous savez
           quand les faire revoir.
         </p>
       </Section>

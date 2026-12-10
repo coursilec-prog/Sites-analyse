@@ -38,7 +38,7 @@ Installer, configurer, tester et maintenir l'estimateur et l'envoi des demandes,
 
 ## 3. Durée
 
-La clause s'applique pendant chaque fenêtre d'accès, de l'invitation de l'éditeur sur le compte du client jusqu'au retrait de son accès. La première fenêtre se termine à la date de retrait inscrite sur la fiche de remise.
+La clause s'applique pendant chaque fenêtre d'accès, de l'ouverture d'un accès de l'éditeur au compte du client (jeton d'API ou invitation) jusqu'au retrait de cet accès. La première fenêtre se termine à la date de retrait inscrite sur la fiche de remise.
 
 ## 4. Données et personnes concernées
 
@@ -66,7 +66,7 @@ La clause s'applique pendant chaque fenêtre d'accès, de l'invitation de l'édi
 
 - L'éditeur supprime toute donnée qu'il détiendrait encore.
 - L'éditeur se retire du compte, ou le client le retire. Ce retrait est confirmé par écrit, avec sa date : à partir de cette date, l'éditeur n'a plus accès aux données.
-- Toute intervention ultérieure est une nouvelle prestation, avec une nouvelle invitation temporaire.
+- Toute intervention ultérieure est une nouvelle prestation, avec un nouvel accès temporaire.
 
 ## 8. Accès depuis la Géorgie
 

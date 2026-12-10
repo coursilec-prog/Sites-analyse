@@ -100,7 +100,7 @@ export function generalFaq(config: SiteConfig, ready: readonly ResolvedTrade[]):
     {
       question: 'Puis-je modifier mes prix moi-même après la livraison ?',
       answer: [
-        `Pas directement : une mise à jour de la grille, d’un barème ou d’un texte est une intervention facturée à part (${updatesPrice(config)}), avec une invitation temporaire sur votre compte. Les barèmes et les mentions affichés sont datés, pour savoir quand les revoir.`,
+        `Pas directement : une mise à jour de la grille, d’un barème ou d’un texte est une intervention facturée à part (${updatesPrice(config)}), avec un accès temporaire à votre compte. Les barèmes et les mentions affichés sont datés, pour savoir quand les revoir.`,
       ],
     },
     {
