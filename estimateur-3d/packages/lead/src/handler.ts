@@ -23,6 +23,7 @@ import { hashIp, IP_HASH_METHOD } from './crypto';
 import { type Env, type LeadConfig, resolveConfig } from './env';
 import { NBSP } from './format';
 import { isJsonContentType, jsonResponse, preflightResponse, readBodyLimited } from './http';
+import { checkLead, loadEstimatorData } from './recompute';
 import { createReference } from './reference';
 import {
   buildLeadJson,
@@ -40,6 +41,8 @@ export const MIN_ELAPSED_MS = 3000;
 
 export interface LeadTimeouts {
   turnstileMs?: number;
+  /** Reading `e3d-estimator.json` through the `ASSETS` binding. */
+  estimatorDataMs?: number;
   emailMs?: number;
   webhookMs?: number;
   sheetMs?: number;
@@ -250,19 +253,24 @@ async function processLead(
 
   const receivedAt = now();
   const reference = createReference(receivedAt);
+  // Estimate, score, summary and warnings are recomputed from the answers, with the data the page was built with.
+  const data = await loadEstimatorData(env.ASSETS, request.url, ctx.timeouts?.estimatorDataMs);
+  const checked = checkLead(validated.value.lead, data, new Date(receivedAt));
   const lead: DeliveredLead = {
-    ...validated.value.lead,
+    ...checked.lead,
     receipt: {
       reference,
       receivedAt: new Date(receivedAt).toISOString(),
       ipHash: ip && config.ipSalt ? await hashIp(ip, config.ipSalt) : null,
       ipHashMethod: IP_HASH_METHOD,
+      recomputed: checked.recomputed,
     },
   };
   const serverNotes = config.warnings.map((name) => CONFIG_NOTES[name] ?? `${name}${NBSP}: valeur invalide.`);
   if (config.ipSalt && !ip) {
     serverNotes.push(`Adresse IP du visiteur indisponible${NBSP}: empreinte non calculée.`);
   }
+  serverNotes.push(...checked.notes);
 
   // Optional channels first, so that a failure can be written in the email to the business.
   const optional: { label: string; adapter: LeadAdapter }[] = [];

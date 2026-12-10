@@ -6,6 +6,11 @@ import type { CfSendEmailBinding } from './adapters/cf-email';
 
 export type LeadChannel = 'brevo' | 'resend' | 'cf-email';
 
+/** `ASSETS` binding of Pages Functions: the static files of the same deployment. */
+export interface AssetsBinding {
+  fetch(input: string): Promise<Response>;
+}
+
 /**
  * Variables and secrets of the Pages project (`wrangler pages secret put <NAME>`).
  * Everything is a string at runtime; `resolveConfig` validates the values.
@@ -41,6 +46,8 @@ export interface Env {
   SHEET_URL?: string;
   /** `true` to send a confirmation email to the prospect. */
   CONFIRMATION_TO_PROSPECT?: string;
+  /** Provided by Pages: the Function reads the data the page was built with (`e3d-estimator.json`). */
+  ASSETS?: AssetsBinding;
 }
 
 export interface MailAddress {

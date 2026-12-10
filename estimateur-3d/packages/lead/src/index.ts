@@ -2,7 +2,16 @@ export { handleLead, createPagesHandlers, MIN_ELAPSED_MS } from './handler';
 export type { LeadContext, LeadTimeouts, PagesFunctionContext, PagesHandler, PagesHandlers } from './handler';
 
 export { resolveConfig, normalizeOrigin, isEmailAddress } from './env';
-export type { Env, LeadChannel, LeadConfig, ConfigResult, MailAddress } from './env';
+export type { AssetsBinding, Env, LeadChannel, LeadConfig, ConfigResult, MailAddress } from './env';
+
+export {
+  checkLead,
+  loadEstimatorData,
+  parseEstimatorData,
+  ESTIMATOR_DATA_PATH,
+  ESTIMATOR_DATA_FORMAT,
+} from './recompute';
+export type { EstimatorData, ProspectContent, ServerCheck } from './recompute';
 
 export { validateSubmission, validateLead, LIMITS, TURNSTILE_TOKEN_MAX } from './validate';
 export type { ValidationResult } from './validate';

@@ -13,6 +13,11 @@ export interface LeadReceipt {
   /** Salted hash of the visitor IP (consent evidence); null when it could not be computed. */
   ipHash: string | null;
   ipHashMethod: string;
+  /**
+   * True when estimate, score, summary and warnings were recomputed by the Function from the
+   * answers; false when they are the ones sent by the browser, unchecked.
+   */
+  recomputed: boolean;
 }
 
 /** What is actually delivered: the validated lead plus the receipt. Never contains the clear IP. */

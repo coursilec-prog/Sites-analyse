@@ -24,6 +24,7 @@ function delivered(overrides: Parameters<typeof makeLead>[0] = {}): DeliveredLea
       receivedAt: '2026-12-10T14:32:05.000Z',
       ipHash: 'ab'.repeat(32),
       ipHashMethod: 'test',
+      recomputed: true,
     },
   };
 }

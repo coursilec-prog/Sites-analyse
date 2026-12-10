@@ -6,6 +6,7 @@ import type { ConsentProof } from '@e3d/core';
 import type { DeliveredLead, DeliveryResult } from './adapters/types';
 import { type EmailDocument, type EmailLink, type EmailRow, type EmailSection, renderHtml, renderText } from './email-document';
 import {
+  CONSENT_LABELS,
   formatDateTime,
   formatEuro,
   formatInteger,
@@ -150,11 +151,9 @@ export function buildBusinessDocument(input: BusinessEmailInput): EmailDocument 
   }
   for (const item of project.summary) projectRows.push({ label: item.label, value: item.value });
 
-  const consentRows: EmailRow[] = [
-    { label: 'Être recontacté au sujet de la demande', value: consentValue(consents.recontact) },
-  ];
-  if (consents.phone) consentRows.push({ label: 'Appel téléphonique', value: consentValue(consents.phone) });
-  if (consents.newsletter) consentRows.push({ label: 'Lettre d’information', value: consentValue(consents.newsletter) });
+  const consentRows: EmailRow[] = [{ label: CONSENT_LABELS.recontact, value: consentValue(consents.recontact) }];
+  if (consents.phone) consentRows.push({ label: CONSENT_LABELS.phone, value: consentValue(consents.phone) });
+  if (consents.newsletter) consentRows.push({ label: CONSENT_LABELS.newsletter, value: consentValue(consents.newsletter) });
   consentRows.push({
     label: 'Empreinte de l’adresse IP (SHA-256 salée)',
     value: receipt.ipHash ?? 'non calculée',
@@ -184,9 +183,11 @@ export function buildBusinessDocument(input: BusinessEmailInput): EmailDocument 
     footer.unshift(`Pièce jointe${NBSP}: ${LEAD_ATTACHMENT_NAME} (données complètes de la demande).`);
   }
 
+  // Recomputed: estimate, score and warnings come from the Function. Otherwise they are the browser's, unchecked.
+  const checked = receipt.recomputed;
   return {
     badge: {
-      text: `${capitalize(PRIORITY_LABELS[score.priority])} · score ${formatInteger(score.value)}/100`,
+      text: `${capitalize(PRIORITY_LABELS[score.priority])} · score ${formatInteger(score.value)}/100${checked ? '' : ' (non vérifié)'}`,
       tone: TONES[score.priority],
     },
     headline: `Nouvelle demande · ${TRADE_LABELS[lead.trade]}`,
@@ -194,12 +195,12 @@ export function buildBusinessDocument(input: BusinessEmailInput): EmailDocument 
     actions,
     sections: [
       { title: 'Contact', rows: contactRows },
-      ...estimateSections(lead, 'Estimation affichée au visiteur'),
+      ...estimateSections(lead, checked ? 'Estimation recalculée par le serveur' : 'Estimation envoyée par le navigateur, non vérifiée'),
       { title: 'Projet', rows: projectRows },
       { title: 'Pourquoi ce score', bullets: score.reasons },
       { title: 'Consentements', rows: consentRows },
       // What the browser sent and what the Function observed stay apart: a forged warning cannot pass for a server note.
-      { title: 'Avertissements du navigateur', bullets: lead.warnings },
+      { title: checked ? 'Avertissements de l’estimation' : 'Avertissements du navigateur', bullets: lead.warnings },
       { title: 'Notes du serveur', bullets: input.serverNotes },
       {
         title: 'Transmission à vos outils',

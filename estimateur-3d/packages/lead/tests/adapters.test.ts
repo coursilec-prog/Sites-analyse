@@ -16,7 +16,7 @@ import { createFetchMock, hang, json, makeLead, PERSON, SHEET_URL, WEBHOOK_URL }
 
 const lead: DeliveredLead = {
   ...makeLead(),
-  receipt: { reference: 'EST-261210-K7QX4M', receivedAt: '2026-12-10T14:32:05.000Z', ipHash: 'a'.repeat(64), ipHashMethod: 'test' },
+  receipt: { reference: 'EST-261210-K7QX4M', receivedAt: '2026-12-10T14:32:05.000Z', ipHash: 'a'.repeat(64), ipHashMethod: 'test', recomputed: true },
 };
 const pkg: LeadPackage = {
   reference: lead.receipt.reference,
