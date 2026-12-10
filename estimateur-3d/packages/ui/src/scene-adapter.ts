@@ -10,6 +10,7 @@ import type { EstimatorInput, TradeTemplate } from '@e3d/core';
 import type {
   CarportParams,
   FenceParams,
+  GardenPath,
   GateParams,
   HexColor,
   PergolaParams,
@@ -17,6 +18,7 @@ import type {
   SceneParams,
   ScenePreset,
   SideClosure,
+  TerraceParams,
   VerandaParams,
 } from '@e3d/scene3d';
 
@@ -233,6 +235,60 @@ function fence(values: Values): FenceParams {
   });
 }
 
+/* --------------------------------------------------------------- terrasse */
+
+const TERRACE_SHAPE: Record<string, NonNullable<TerraceParams['shape']>> = {
+  rectangle: 'rectangle',
+  'en-l': 'l-shape',
+};
+const TERRACE_MATERIAL: Record<string, NonNullable<TerraceParams['material']>> = {
+  'pin-traite': 'pine',
+  exotique: 'exotic',
+  composite: 'composite',
+  'gres-cerame': 'porcelain',
+  pierre: 'stone',
+  'beton-desactive': 'concrete',
+};
+const LAWN_KIND: Record<string, NonNullable<TerraceParams['lawnKind']>> = {
+  seme: 'seeded',
+  rouleau: 'turf',
+};
+const PATH_MATERIAL: Record<string, NonNullable<GardenPath['material']>> = {
+  gravier: 'gravel',
+  paves: 'pavers',
+  dalles: 'slabs',
+  'beton-desactive': 'concrete',
+};
+
+function terrasse(values: Values): TerraceParams {
+  // A fence or gate asked for in the same project is not drawn: the clôture trade has its own scene.
+  const projects = list(values, 'projet');
+  const path: GardenPath | null = projects.includes('allee')
+    ? compact<GardenPath>({
+        length: number(values, 'alleeLongueur') ?? 8,
+        width: number(values, 'alleeLargeur') ?? 1.2,
+        material: pick(PATH_MATERIAL, text(values, 'alleeMateriau')),
+      })
+    : null;
+  return compact<TerraceParams>({
+    family: 'ground',
+    preset: 'terrasse',
+    terrace: projects.includes('terrasse'),
+    length: number(values, 'longueur') ?? 5,
+    width: number(values, 'largeur') ?? 4,
+    shape: pick(TERRACE_SHAPE, text(values, 'forme')),
+    material: pick(TERRACE_MATERIAL, text(values, 'revetement')),
+    raised: text(values, 'hauteur') === 'surelevee',
+    railing: number(values, 'gardeCorps'),
+    steps: number(values, 'marches'),
+    lights: number(values, 'eclairage'),
+    planter: values['jardiniere'] === true,
+    lawn: projects.includes('gazon') ? (number(values, 'gazonSurface') ?? 0) : 0,
+    lawnKind: pick(LAWN_KIND, text(values, 'gazonType')),
+    path,
+  });
+}
+
 /* ----------------------------------------------------------------- public */
 
 const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) => SceneParams }> = {
@@ -240,6 +296,7 @@ const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) =>
   'frame/carport': { preset: { family: 'frame', preset: 'carport' }, build: carport },
   'glazed/veranda': { preset: { family: 'glazed', preset: 'veranda' }, build: veranda },
   'fence/cloture': { preset: { family: 'fence', preset: 'cloture' }, build: fence },
+  'ground/terrasse': { preset: { family: 'ground', preset: 'terrasse' }, build: terrasse },
 };
 
 function adapterOf(template: Pick<TradeTemplate, 'scene'>): (typeof ADAPTERS)[string] | undefined {

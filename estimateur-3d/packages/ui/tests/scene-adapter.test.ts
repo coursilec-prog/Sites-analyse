@@ -26,10 +26,16 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     opening: ['sliding', 'pocket', 'hinged'],
   },
   cloture: { type: ['mesh-panel', 'aluminium-slats', 'wood', 'composite', 'wall-railing'] },
+  terrasse: {
+    shape: ['rectangle', 'l-shape'],
+    material: ['pine', 'exotic', 'composite', 'porcelain', 'stone', 'concrete'],
+    lawnKind: ['seeded', 'turf'],
+  },
 };
 const SIDE_CLOSURES = ['none', 'zip-screen', 'glass', 'slats'];
 const GATE_KINDS = ['swing', 'sliding'];
 const GATE_STYLES = ['solid', 'open', 'semi-open'];
+const PATH_MATERIALS = ['gravel', 'pavers', 'slabs', 'concrete'];
 const OPTION_TYPES = new Set(['cards', 'cards-multi', 'select', 'color']);
 const NUMERIC_TYPES = new Set(['slider', 'stepper']);
 
@@ -101,6 +107,9 @@ function expectValid(params: SceneParams, context: string): void {
   if (params.preset === 'cloture' && params.gate) {
     expect(GATE_KINDS, `${context}: gate kind`).toContain(params.gate.kind);
     if (params.gate.style !== undefined) expect(GATE_STYLES, `${context}: gate style`).toContain(params.gate.style);
+  }
+  if (params.preset === 'terrasse' && params.path?.material !== undefined) {
+    expect(PATH_MATERIALS, `${context}: path material`).toContain(params.path.material);
   }
   const resolved = resolveParams(params);
   // The fence line may legitimately be absent (gate only): the scene then draws no fence.

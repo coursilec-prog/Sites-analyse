@@ -6,7 +6,8 @@ import type { ClientConfig, TradeTemplate } from '@e3d/core';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 
-export const DEMO_IDS = ['demo-pergola', 'demo-carport', 'demo-veranda', 'demo-cloture'] as const;
+export const DEMO_IDS = ['demo-pergola', 'demo-carport', 'demo-veranda', 'demo-cloture',
+  'demo-terrasse'] as const;
 
 export interface DemoFixture {
   id: string;
