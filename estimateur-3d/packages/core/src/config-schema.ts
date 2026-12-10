@@ -5,7 +5,17 @@
  * font échouer `tsc` si les deux divergent.
  */
 import * as v from 'valibot';
-import type { AidTable, ClientConfig, Condition, FieldDef, PriceEntry, Source, TradeTemplate, VatRule } from './schema';
+import type {
+  AidTable,
+  ClientConfig,
+  Condition,
+  FieldDef,
+  MarketData,
+  PriceEntry,
+  Source,
+  TradeTemplate,
+  VatRule,
+} from './schema';
 
 export const TRADE_IDS = [
   'pergola',
@@ -171,6 +181,55 @@ export const TradeTemplateSchema = v.strictObject({
   defaultAids: v.optional(v.array(AidTableSchema)),
 });
 
+const euroPerSqm = v.pipe(v.number(), v.minValue(0), v.maxValue(100_000));
+const PriceQuartilesSchema = v.strictObject({ p25: euroPerSqm, p50: euroPerSqm, p75: euroPerSqm });
+const salesCount = v.pipe(v.number(), v.integer(), v.minValue(1));
+const effect = v.pipe(v.number(), v.minValue(-1), v.maxValue(1));
+
+const MarketTypeStatsSchema = v.strictObject({
+  sales: salesCount,
+  perSqm: PriceQuartilesSchema,
+  adjustedPerSqm: PriceQuartilesSchema,
+  reference: v.strictObject({
+    surface: v.pipe(v.number(), v.minValue(1), v.maxValue(10_000)),
+    land: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1_000_000))),
+  }),
+  years: v.optional(
+    v.array(
+      v.strictObject({ year: v.pipe(v.number(), v.integer(), v.minValue(2000), v.maxValue(2100)), sales: salesCount, p50: euroPerSqm }),
+    ),
+  ),
+});
+
+const MarketModelSchema = v.strictObject({
+  surface: effect,
+  dependency: effect,
+  land: v.optional(effect),
+  sales: v.pipe(v.number(), v.integer(), v.minValue(0)),
+});
+
+export const MarketDataSchema = v.strictObject({
+  source: v.strictObject({ label: nonEmpty, license: nonEmpty, updatedAt: isoDate }),
+  period: v.strictObject({ from: isoDate, to: isoDate }),
+  generatedAt: isoDate,
+  minSales: v.pipe(
+    v.number(),
+    v.integer(),
+    v.minValue(10),
+    v.description('Seuil de ventes : en dessous, aucune valeur affichée. 10 au minimum, aucun agrégat plus petit.'),
+  ),
+  models: v.strictObject({ maison: v.optional(MarketModelSchema), appartement: v.optional(MarketModelSchema) }),
+  sectors: v.array(
+    v.strictObject({
+      id: v.pipe(v.string(), v.regex(/^(?:\d{5}|[a-z0-9]+(?:-[a-z0-9]+)*)$/, 'Secteur attendu : code postal ou identifiant kebab-case.')),
+      label: nonEmpty,
+      postcodes: v.pipe(v.array(v.pipe(v.string(), v.regex(/^\d{5}$/, 'Code postal à 5 chiffres attendu.'))), v.minLength(1)),
+      maison: v.optional(MarketTypeStatsSchema),
+      appartement: v.optional(MarketTypeStatsSchema),
+    }),
+  ),
+});
+
 export const ClientConfigSchema = v.strictObject({
   schemaVersion: v.literal(2),
   clientId: v.pipe(kebabId, v.description('Identifiant du client : le nom de son dossier dans configs/clients/.')),
@@ -257,6 +316,9 @@ export const ClientConfigSchema = v.strictObject({
   ),
   analytics: v.picklist(['none', 'cf-web-analytics']),
   dates: v.strictObject({ gridValidFrom: isoDate, reviewedAt: isoDate }),
+  market: v.optional(
+    v.pipe(MarketDataSchema, v.description('Immobilier : ventes DVF agrégées de la zone du client, produites par tools/dvf.')),
+  ),
 });
 
 // Gardes de type : les schémas valibot et les types normatifs de `schema.ts` doivent rester identiques.
@@ -272,5 +334,6 @@ const typeChecks: [
   Same<v.InferOutput<typeof AidTableSchema>, AidTable>,
   Same<v.InferOutput<typeof TradeTemplateSchema>, TradeTemplate>,
   Same<v.InferOutput<typeof ClientConfigSchema>, ClientConfig>,
-] = [true, true, true, true, true, true, true];
+  Same<v.InferOutput<typeof MarketDataSchema>, MarketData>,
+] = [true, true, true, true, true, true, true, true];
 void typeChecks;

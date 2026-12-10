@@ -1,0 +1,20 @@
+{
+  "name": "@e3d/dvf",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dvf": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@e3d/core": "workspace:*",
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15"
+  }
+}

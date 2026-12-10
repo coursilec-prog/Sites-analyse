@@ -2,7 +2,7 @@
  * Printable summary. Hidden on screen, it is the only thing printed once the result is
  * displayed: the browser turns it into paper or into a PDF, no PDF library is shipped.
  */
-import { formatDateFr, formatEuro, formatPercent, formatQuantity } from '@e3d/core';
+import { formatArea, formatDateFr, formatEuro, formatPercent, formatQuantity } from '@e3d/core';
 import type { ClientConfig, PublicEstimate, TradeTemplate } from '@e3d/core';
 import { PDF_TITLE } from '@e3d/legal';
 import type { Mention } from '@e3d/legal';
@@ -10,6 +10,7 @@ import type { JSX } from 'preact';
 import type { ResultSection } from '../model';
 import { ui } from '../strings';
 import { MentionText } from './common';
+import { formatEffect } from './ResultPanel';
 
 export interface PrintSheetProps {
   template: TradeTemplate;
@@ -32,6 +33,7 @@ export function PrintSheet(props: PrintSheetProps): JSX.Element {
   const separate = sections.flatMap((section) => (section.kind === 'separate' ? section.items : []));
   const leadTime = sections.find((section) => section.kind === 'lead-time');
   const quoteOnly = estimate.status === 'quote-only';
+  const valuation = estimate.valuation;
   return (
     <article class="print-sheet">
       <header class="print-sheet__header">
@@ -47,10 +49,31 @@ export function PrintSheet(props: PrintSheetProps): JSX.Element {
         </div>
       </header>
       <h1 class="print-sheet__title">
-        {PDF_TITLE} : {template.label}
+        {valuation ? (
+          ui.valuation.printTitle
+        ) : (
+          <>
+            {PDF_TITLE} : {template.label}
+          </>
+        )}
       </h1>
 
-      {has('price-range') ? (
+      {has('price-range') && valuation ? (
+        <section class="print-sheet__price">
+          <p class="print-sheet__label">{ui.valuation.priceLabel}</p>
+          <p class="print-sheet__range">
+            {quoteOnly || !valuation.value
+              ? ui.valuation.visitNeeded
+              : ui.result.range(formatEuro(estimate.range.lowTTC), formatEuro(estimate.range.highTTC))}
+          </p>
+          {valuation.perSqm && valuation.confidence && !quoteOnly ? (
+            <p class="print-sheet__small">
+              {ui.valuation.perSqm(formatEuro(valuation.perSqm.central))} · {ui.valuation.confidence} :{' '}
+              {ui.valuation.confidenceLevels[valuation.confidence]}
+            </p>
+          ) : null}
+        </section>
+      ) : has('price-range') ? (
         <section class="print-sheet__price">
           <p class="print-sheet__label">{ui.result.priceLabel}</p>
           <p class="print-sheet__range">
@@ -126,6 +149,48 @@ export function PrintSheet(props: PrintSheetProps): JSX.Element {
             </tfoot>
           </table>
           <p class="print-sheet__small">{ui.result.totalNote}</p>
+        </section>
+      ) : null}
+
+      {valuation?.market && has('valuation-market') ? (
+        <section>
+          <h2>{ui.valuation.market}</h2>
+          <p>
+            {valuation.sector ? `${valuation.sector.label} · ` : ''}
+            {ui.valuation.salesValue(valuation.market.sales, valuation.propertyType)},{' '}
+            {ui.valuation.periodValue(formatDateFr(valuation.market.period.from), formatDateFr(valuation.market.period.to))}
+          </p>
+          <p class="print-sheet__small">
+            {ui.valuation.salesPerSqm} :{' '}
+            {ui.valuation.salesPerSqmValue(
+              formatEuro(valuation.market.perSqm.p25),
+              formatEuro(valuation.market.perSqm.p50),
+              formatEuro(valuation.market.perSqm.p75),
+            )}
+          </p>
+        </section>
+      ) : null}
+
+      {valuation?.market && valuation.perSqm && has('valuation-adjustments') ? (
+        <section>
+          <h2>{ui.valuation.adjustments}</h2>
+          <ul class="print-sheet__notices">
+            <li>
+              {ui.valuation.start} : {ui.valuation.startValue(formatEuro(valuation.market.basePerSqm), formatArea(valuation.market.reference.surface))}
+            </li>
+            {valuation.adjustments.map((adjustment) => (
+              <li key={adjustment.id}>
+                {adjustment.label} : {formatEffect(adjustment.effect)}
+                <span class="print-sheet__small">
+                  {' '}
+                  ({ui.result.source} : {adjustment.origin === 'dvf' ? ui.valuation.dvf : adjustment.source.label})
+                </span>
+              </li>
+            ))}
+            <li>
+              {ui.valuation.estimatedPerSqm} : <strong>{formatEuro(valuation.perSqm.central)}</strong>
+            </li>
+          </ul>
         </section>
       ) : null}
 

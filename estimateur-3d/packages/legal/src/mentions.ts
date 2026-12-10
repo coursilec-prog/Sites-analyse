@@ -263,6 +263,8 @@ export interface MentionContext {
   dvfUpdatedAt?: ISODate;
   /** Figures of the credit simulation actually displayed (ignored when the credit mode is `none`). */
   credit?: Partial<CreditFigures>;
+  /** The page suggests addresses through the IGN geocoding service: said in the privacy notice. */
+  addressSuggestions?: boolean;
 }
 
 /** An absolute http(s) URL or a root-relative path, without any space. */
@@ -431,7 +433,7 @@ export function requiredMentions(
     });
   }
 
-  const notice = shortNotice(client);
+  const notice = shortNotice(client, { addressSuggestions: context.addressSuggestions === true });
   mentions.push({
     id: 'rgpd-notice',
     text: notice.text,

@@ -5,7 +5,15 @@
  * - every string is bounded; single-line fields refuse control characters (header injection).
  * An error carries a static field path and a rule name, never a value: it is safe to log.
  */
-import type { ConsentProof, Lead, LeadEstimateSummary, LeadPriority, LeadSubmission, TradeId } from '@e3d/core';
+import type {
+  ConsentProof,
+  Lead,
+  LeadEstimateSummary,
+  LeadPriority,
+  LeadSubmission,
+  LeadValuationSummary,
+  TradeId,
+} from '@e3d/core';
 import { isEmailAddress } from './env';
 import { TRADE_LABELS } from './format';
 
@@ -56,6 +64,7 @@ type Json = Record<string, unknown>;
 
 const SINGLE_LINE_CONTROL = /[\u0000-\u001f\u007f\p{Zl}\p{Zp}]/u;
 const MULTI_LINE_CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/;
 const PHONE = /^\+?[\d\s().-]+$/;
 const PRIORITIES: readonly LeadPriority[] = ['prioritaire', 'normal', 'faible'];
@@ -161,7 +170,44 @@ function asEstimate(value: unknown, path: string): LeadEstimateSummary | null {
     max: LIMITS.notice,
     multiline: true,
   });
-  return { currency: 'EUR', lowTTC, centralTTC, highTTC, lines, notices };
+  const summary: LeadEstimateSummary = { currency: 'EUR', lowTTC, centralTTC, highTTC, lines, notices };
+  if (estimate.valuation !== undefined && estimate.valuation !== null) {
+    summary.valuation = asValuation(estimate.valuation, `${path}.valuation`);
+  }
+  return summary;
+}
+
+/** Immobilier: basis of the value range (sector, comparable sales, adjustments). */
+function asValuation(value: unknown, path: string): LeadValuationSummary {
+  const valuation = asObject(value, path);
+  const propertyType = valuation.propertyType;
+  if (propertyType !== 'maison' && propertyType !== 'appartement') fail(`${path}.propertyType`, 'enum');
+  const confidence = valuation.confidence;
+  if (confidence !== 'elevee' && confidence !== 'moyenne' && confidence !== 'faible') fail(`${path}.confidence`, 'enum');
+  const period = asObject(valuation.period, `${path}.period`);
+  const perSqm = asObject(valuation.perSqm, `${path}.perSqm`);
+  const price = (key: 'low' | 'central' | 'high'): number => asNumber(perSqm[key], `${path}.perSqm.${key}`, 0, LIMITS.amount);
+  const sales = asNumber(valuation.sales, `${path}.sales`, 0, LIMITS.amount);
+  if (!Number.isInteger(sales)) fail(`${path}.sales`, 'integer');
+  return {
+    propertyType,
+    surface: asNumber(valuation.surface, `${path}.surface`, 0, LIMITS.amount),
+    sector: asString(valuation.sector, `${path}.sector`, { max: LIMITS.lineLabel, min: 1 }),
+    sales,
+    period: {
+      from: asString(period.from, `${path}.period.from`, { max: 10, pattern: ISO_DATE }),
+      to: asString(period.to, `${path}.period.to`, { max: 10, pattern: ISO_DATE }),
+    },
+    perSqm: { low: price('low'), central: price('central'), high: price('high') },
+    confidence,
+    adjustments: asArray(valuation.adjustments, `${path}.adjustments`, LIMITS.estimateLines).map((item) => {
+      const adjustment = asObject(item, `${path}.adjustments`);
+      return {
+        label: asString(adjustment.label, `${path}.adjustments.label`, { max: LIMITS.lineLabel, min: 1 }),
+        effect: asNumber(adjustment.effect, `${path}.adjustments.effect`, -1, 10),
+      };
+    }),
+  };
 }
 
 /** Keys that reach an object's prototype in code that merges the lead (webhook receivers, CRMs). */

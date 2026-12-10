@@ -796,6 +796,50 @@ button.steps__dot:focus-visible {
   letter-spacing: 0.04em;
 }
 
+/* Address with suggestions */
+
+.combobox {
+  position: relative;
+}
+
+.combobox__list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1.5px solid var(--e3d-line-strong);
+  border-radius: 12px;
+  background: var(--e3d-surface);
+  box-shadow: var(--e3d-shadow-lg);
+  list-style: none;
+}
+
+.combobox__list[hidden] {
+  display: none;
+}
+
+.combobox__option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.combobox__option:hover,
+.combobox__option.is-active {
+  background: var(--e3d-primary-soft);
+}
+
 /* Drop-down list: the native arrow is replaced by a caret drawn in the text colour. */
 .input--select {
   padding-right: 44px;
@@ -1426,6 +1470,98 @@ button.steps__dot:focus-visible {
   color: var(--e3d-ink);
   font-size: 0.9375rem;
   font-weight: 700;
+}
+
+/* Property value (immobilier) */
+
+.confidence {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: calc(var(--e3d-radius) * 0.6);
+  background: color-mix(in srgb, var(--e3d-on-primary) 12%, transparent);
+  font-size: 0.875rem;
+}
+
+.confidence__help {
+  font-size: 0.8125rem;
+  opacity: 0.9;
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+}
+
+.facts__row {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 34%) 1fr;
+  gap: 4px 14px;
+  font-size: 0.9375rem;
+}
+
+.facts__row dt {
+  color: var(--e3d-ink-2);
+  font-size: 0.875rem;
+}
+
+.facts__row dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.calc {
+  display: grid;
+}
+
+.calc__row {
+  padding: 10px 0;
+  border-top: 1px solid var(--e3d-line);
+}
+
+.calc__row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.calc__row--total {
+  padding-bottom: 0;
+  border-top: 1.5px solid var(--e3d-ink);
+  font-weight: 700;
+}
+
+.calc__main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.calc__label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.calc__value {
+  flex: none;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.calc__detail {
+  margin-top: 3px;
+  color: var(--e3d-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 480px) {
+  .facts__row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Offers */

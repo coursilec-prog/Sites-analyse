@@ -3,7 +3,7 @@
  * Écrites avec des espaces ordinaires, puis passées par `typo()` (espaces insécables).
  * Les nombres passent par les helpers de `format.ts` (`Intl.NumberFormat('fr-FR')`).
  */
-import { formatArea, formatEuro, formatLength, formatNumber, formatPercent } from './format';
+import { formatArea, formatDateFr, formatEuro, formatLength, formatNumber, formatPercent } from './format';
 import { typo } from './typo';
 
 const t = typo;
@@ -85,6 +85,57 @@ const strings = {
     ),
     minimumBilling: (amountHT: number) =>
       t(`Un minimum de facturation de ${formatEuro(amountHT)} HT s'applique à ce projet.`),
+    indicativeValuation: t(
+      "Estimation indicative et non contractuelle, calculée à partir des ventes passées du secteur. Elle ne remplace pas l'estimation d'un conseiller après visite du bien.",
+    ),
+  },
+
+  valuation: {
+    adjustments: {
+      surface: (surface: number, reference: number) =>
+        t(`Surface de ${formatArea(surface)} (bien de référence du secteur : ${formatArea(reference)})`),
+      land: (land: number, reference: number) => t(`Terrain de ${formatArea(land)} (bien de référence : ${formatArea(reference)})`),
+      dependency: 'Stationnement ou cave',
+      agencyReference: "Prix de référence de l'agence pour ce secteur",
+      etat: (label: string) => t(`Bien ${label.charAt(0).toLowerCase()}${label.slice(1)}`),
+      dpe: (energyClass: string) => t(`Étiquette énergie ${energyClass}`),
+      floorGround: 'Rez-de-chaussée',
+      floor: (floor: number, lift: boolean) =>
+        t(`${formatNumber(floor)}e étage, ${lift ? 'avec ascenseur' : 'sans ascenseur'}`),
+      outdoorFlat: 'Balcon, terrasse ou jardin',
+      noOutdoorHouse: 'Maison sans terrasse ni jardin',
+      view: 'Vue dégagée',
+      marketUpdate: 'Évolution du marché depuis la période des ventes',
+    },
+    unpriced: (labels: string[]) =>
+      t(
+        `Faute de repère de prix publié, ${labels.length > 1 ? 'ces caractéristiques ne sont pas prises' : "cette caractéristique n'est pas prise"} en compte : ${labels.map((label) => label.charAt(0).toLowerCase() + label.slice(1)).join(', ')}. Un conseiller en tiendra compte lors d'une visite.`,
+      ),
+    dvfSource: (updatedAt: string) =>
+      t(`Effet mesuré sur les ventes DVF de la zone (fichiers mis à jour le ${formatDateFr(updatedAt)})`),
+    visitNeeded: {
+      'no-market': t(
+        "Nous ne disposons pas encore de ventes de référence pour afficher une fourchette : un conseiller peut estimer votre bien lors d'une visite.",
+      ),
+      'no-sector': t(
+        "Votre code postal est en dehors des secteurs couverts par nos données de ventes : un conseiller peut estimer votre bien lors d'une visite.",
+      ),
+      'few-sales': (minSales: number) =>
+        t(
+          `Moins de ${formatNumber(minSales)} ventes comparables dans votre secteur : trop peu pour afficher une fourchette fiable. Un conseiller peut estimer votre bien lors d'une visite.`,
+        ),
+    },
+    derived: {
+      perSqm: 'Prix au m² estimé',
+      surface: 'Surface habitable',
+    },
+    projet: {
+      'moins-3-mois': 'Vente envisagée dans moins de 3 mois',
+      '3-6-mois': 'Vente envisagée dans 3 à 6 mois',
+      'plus-6-mois': 'Vente envisagée dans plus de 6 mois',
+      curiosite: 'Simple curiosité',
+      'succession-divorce': 'Succession ou divorce',
+    },
   },
 
   lines: {
@@ -263,6 +314,7 @@ const strings = {
     outOfArea: 'Hors zone desservie (+0)',
     areaUnknown: (points: number) => t(`Zone non vérifiable, code postal absent (+${points})`),
     size: (amount: number, points: number) => t(`Taille du projet : environ ${formatEuro(amount)} TTC (+${points})`),
+    propertyValue: (amount: number, points: number) => t(`Valeur estimée du bien : environ ${formatEuro(amount)} (+${points})`),
     sizeUnknown: 'Taille du projet non chiffrée (+0)',
     tradeRule: (label: string, points: number) => t(`${label} (${points >= 0 ? '+' : ''}${points})`),
   },
@@ -270,6 +322,7 @@ const strings = {
   lead: {
     estimateHidden: "Prix masqué par l'entreprise : aucune estimation transmise au visiteur.",
     quoteOnly: 'Projet non chiffrable en ligne : devis à établir.',
+    visitNeeded: 'Bien non estimable en ligne faute de ventes comparables : visite à proposer.',
     outOfArea: (department: string) => t(`Demande hors zone desservie (département ${department}).`),
     separateItem: (label: string, amount: number) => t(`${label} : ${formatEuro(amount)} (hors estimation des travaux).`),
     noticeWithTitle: (title: string, text: string) => t(`${title}. ${text}`),
@@ -295,6 +348,7 @@ const strings = {
       t(`Aucun taux horaire pour le département ${department} : taux de la grille appliqué.`),
     minimumBilling: (topUp: number) => t(`Minimum de facturation appliqué : complément de ${formatEuro(topUp, { decimals: 2 })} HT.`),
     quoteOnly: 'Poste principal non chiffré dans la grille : estimation affichée « sur devis ».',
+    visitNeeded: (reason: string) => t(`Aucune valeur affichée au visiteur (${reason}) : visite proposée.`),
     unpricedLine: (label: string, keys: string[]) =>
       t(`Poste non chiffré : ${label} (${keys.join(', ')}).`),
   },
@@ -310,6 +364,7 @@ const strings = {
       t(`La configuration cliente vise le métier « ${clientTrade} », pas « ${templateId} ».`),
     inputMissing: (field: string) => t(`Valeur absente pour le champ « ${field} ».`),
     inputInvalid: (field: string) => t(`Valeur invalide pour le champ « ${field} ».`),
+    valuationWithLines: (trade: string) => t(`Métier « ${trade} » : une valeur de bien ne s'accompagne d'aucune ligne de travaux.`),
     fieldMissing: (field: string) => t(`Champ « ${field} » absent du template.`),
   },
 
@@ -361,6 +416,16 @@ const strings = {
     outputsEmpty: 'outputs : au moins un bloc de résultat est attendu.',
     flagMissing: (flag: string) => t(`legalFlags : le drapeau « ${flag} » est obligatoire.`),
     schema: (path: string, message: string) => (path ? t(`${path} : ${message}`) : message),
+    marketMissing: 'market : statistiques de ventes (DVF) absentes, à produire avec tools/dvf.',
+    honorairesMissing: "legal.honorairesUrl : lien vers le barème d'honoraires obligatoire en immobilier.",
+    marketDate: (path: string, date: string) => t(`${path} : date invalide « ${date} ».`),
+    marketPeriod: 'market.period : la date de début suit la date de fin.',
+    marketSectorDuplicate: (id: string) => t(`market.sectors : secteur « ${id} » en double.`),
+    marketPostcodeDuplicate: (postcode: string) => t(`market.sectors : code postal ${postcode} dans plusieurs secteurs.`),
+    marketSectorEmpty: (id: string) => t(`market.sectors : le secteur « ${id} » ne contient aucune statistique.`),
+    marketBelowThreshold: (path: string, sales: number, minSales: number) =>
+      t(`${path} : ${formatNumber(sales)} ventes, sous le seuil de publication de ${formatNumber(minSales)}.`),
+    marketQuartiles: (path: string) => t(`${path} : quartiles attendus dans l'ordre p25 ≤ p50 ≤ p75.`),
   },
 };
 

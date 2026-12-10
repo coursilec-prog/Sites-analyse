@@ -11,7 +11,17 @@ import { ClientConfigSchema, TradeTemplateSchema } from './config-schema';
 import { fr } from './i18n/fr';
 import { isValidISODate, resolveToday } from './i18n/format';
 import { isDepartmentCode } from './regions';
-import type { AidTable, ClientConfig, Family, ISODate, PriceGrid, TradeId, TradeTemplate } from './schema';
+import type {
+  AidTable,
+  ClientConfig,
+  Family,
+  ISODate,
+  MarketData,
+  PriceGrid,
+  PriceQuartiles,
+  TradeId,
+  TradeTemplate,
+} from './schema';
 import { isNumericField, isOptionField, validateField } from './steps';
 import { getTradeModule } from './trades/index';
 
@@ -208,6 +218,58 @@ export function validateTemplate(data: unknown, opts: ValidateOptions = {}): Val
   return out.result(template);
 }
 
+function quartilesInOrder(q: PriceQuartiles): boolean {
+  return q.p25 <= q.p50 && q.p50 <= q.p75;
+}
+
+/**
+ * Contrôles des statistiques DVF que le schéma ne sait pas exprimer : dates réelles, secteurs et codes
+ * postaux uniques, quartiles ordonnés, et aucun agrégat sous le seuil de ventes (pas de vente isolée).
+ */
+export function marketDataIssues(market: MarketData): { path: string; message: string }[] {
+  const issues: { path: string; message: string }[] = [];
+  const dates: [string, string][] = [
+    ['market.source.updatedAt', market.source.updatedAt],
+    ['market.period.from', market.period.from],
+    ['market.period.to', market.period.to],
+    ['market.generatedAt', market.generatedAt],
+  ];
+  for (const [path, date] of dates) {
+    if (!isValidISODate(date)) issues.push({ path, message: fr.config.marketDate(path, date) });
+  }
+  if (market.period.from > market.period.to) issues.push({ path: 'market.period', message: fr.config.marketPeriod });
+  const sectorIds = new Set<string>();
+  const postcodes = new Set<string>();
+  market.sectors.forEach((sector, index) => {
+    const path = `market.sectors[${index}]`;
+    if (sectorIds.has(sector.id)) issues.push({ path, message: fr.config.marketSectorDuplicate(sector.id) });
+    sectorIds.add(sector.id);
+    for (const postcode of sector.postcodes) {
+      if (postcodes.has(postcode)) issues.push({ path, message: fr.config.marketPostcodeDuplicate(postcode) });
+      postcodes.add(postcode);
+    }
+    if (!sector.maison && !sector.appartement) issues.push({ path, message: fr.config.marketSectorEmpty(sector.id) });
+    for (const type of ['maison', 'appartement'] as const) {
+      const stats = sector[type];
+      if (!stats) continue;
+      const typePath = `${path}.${type}`;
+      if (stats.sales < market.minSales) {
+        issues.push({ path: typePath, message: fr.config.marketBelowThreshold(typePath, stats.sales, market.minSales) });
+      }
+      if (!quartilesInOrder(stats.perSqm) || !quartilesInOrder(stats.adjustedPerSqm)) {
+        issues.push({ path: typePath, message: fr.config.marketQuartiles(typePath) });
+      }
+      stats.years?.forEach((year, yearIndex) => {
+        const yearPath = `${typePath}.years[${yearIndex}]`;
+        if (year.sales < market.minSales) {
+          issues.push({ path: yearPath, message: fr.config.marketBelowThreshold(yearPath, year.sales, market.minSales) });
+        }
+      });
+    }
+  });
+  return issues;
+}
+
 function crossCheckClient(client: ClientConfig, template: TradeTemplate | undefined, today: ISODate, out: Issues): void {
   if (TRADE_FAMILY[client.trade] === 'energie' && !client.flags.franceRenov) {
     out.error('flags.franceRenov', fr.config.franceRenovForced(client.trade));
@@ -235,6 +297,12 @@ function crossCheckClient(client: ClientConfig, template: TradeTemplate | undefi
 
   checkGrid(client.grid, 'grid', out);
   checkAids(client.aids, 'aids', today, out);
+
+  if (client.market) for (const issue of marketDataIssues(client.market)) out.error(issue.path, issue.message);
+  if (TRADE_FAMILY[client.trade] === 'immobilier') {
+    if (!client.market) out.error('market', fr.config.marketMissing);
+    if (!client.legal.honorairesUrl) out.error('legal.honorairesUrl', fr.config.honorairesMissing);
+  }
 
   if (!template) return;
   if (client.trade !== template.id) out.error('trade', fr.config.tradeMismatch(client.trade, template.id));

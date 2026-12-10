@@ -247,7 +247,8 @@ describe('built output of each demonstration', () => {
         expect(assets().some((name) => name.endsWith('.map'))).toBe(false);
         const headers = read('_headers');
         expect(headers).toMatch(/^\/\*\n {2}Content-Security-Policy: default-src 'self'; script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
-        expect(headers).toContain("connect-src 'self';");
+        // The address suggestions of the property form are the only other host the page may call.
+        expect(headers).toContain(demo.trade === 'immobilier' ? "connect-src 'self' https://data.geopf.fr;" : "connect-src 'self';");
         expect(headers).toContain('/assets/*\n  Cache-Control: public, max-age=31536000, immutable');
         const loader = read('embed.js');
         expect(loader.length).toBeGreaterThan(500);
@@ -283,6 +284,9 @@ describe('built output of each demonstration', () => {
         expect(hosts.has('challenges.cloudflare.com')).toBe(true);
         expect(/localStorage|sessionStorage|document\.cookie|indexedDB/.test(code), 'storage API in the bundle').toBe(false);
         expect(/dangerouslySetInnerHTML\s*:/.test(code), 'raw HTML injection in the bundle').toBe(false);
+        // Production JSX only: development JSX carries the source paths of the build machine.
+        expect(/lineNumber:\d+,columnNumber:\d+/.test(code), 'development JSX in the bundle').toBe(false);
+        expect(code.includes(repoRoot), 'path of the build machine in the bundle').toBe(false);
       });
 
       it('stays within the size budgets (gzip)', () => {

@@ -2,7 +2,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MAX_DRAWN_FENCE_LENGTH, defaultSceneParams, describeScene, renderFallbackSvg, resolveParams, sceneNotice } from '../src/index';
-import type { CarportParams, FenceParams, PergolaParams, ScenePreset, VerandaParams } from '../src/index';
+import type { CarportParams, FenceParams, PergolaParams, PropertyParams, ScenePreset, VerandaParams } from '../src/index';
+import { MAX_DRAWN_PLOT } from '../src/index';
+import { buildingLayout, houseLayout } from '../src/layout/building';
 import { fenceLayout, panelWidths } from '../src/layout/fence';
 import {
   SOLAR_MODULE,
@@ -21,7 +23,7 @@ import { vehicleParts } from '../src/model/car';
 import { buildModel } from '../src/model/index';
 import type { Part } from '../src/model/parts';
 import { countParts } from '../src/model/parts';
-import { resolveCarport, resolveFence, resolvePergola, resolveVeranda } from '../src/params';
+import { resolveCarport, resolveFence, resolvePergola, resolveProperty, resolveVeranda } from '../src/params';
 
 const PERGOLA: ScenePreset = { family: 'frame', preset: 'pergola' };
 const CARPORT: ScenePreset = { family: 'frame', preset: 'carport' };
@@ -337,6 +339,160 @@ describe('light entry', () => {
       const code = readFileSync(file, 'utf8');
       expect(code, file).not.toMatch(/from ['"]three/);
       expect(code, file).not.toMatch(/from ['"]\.\.?\/three\//);
+    }
+  });
+});
+
+/* ------------------------------------------------------------- property */
+
+const PROPERTY: ScenePreset = { family: 'building', preset: 'immobilier' };
+const house = (o: Partial<PropertyParams> = {}): PropertyParams => ({ family: 'building', preset: 'immobilier', kind: 'house', area: 110, rooms: 5, ...o });
+const flat = (o: Partial<PropertyParams> = {}): PropertyParams => ({ family: 'building', preset: 'immobilier', kind: 'apartment', area: 65, rooms: 3, floor: 2, ...o });
+
+describe('property layout', () => {
+  it('spreads the living area over the storeys of a house, one street window per room', () => {
+    const two = houseLayout(resolveProperty(house({ storeys: 2 })));
+    // 110 m² plus 10 % of walls, on two storeys.
+    expect(two.width * two.depth * 2).toBeCloseTo(121, 6);
+    expect(two.windows.map((xs) => xs.length)).toEqual([3, 2]);
+    const one = houseLayout(resolveProperty(house({ storeys: 1 })));
+    expect(one.width * one.depth).toBeCloseTo(121, 6);
+    expect(one.wallHeight).toBeLessThan(two.wallHeight);
+    // The door takes a slot of the ground floor, away from the windows.
+    for (const x of two.windows[0] ?? []) expect(Math.abs(x - two.doorX)).toBeGreaterThan(1);
+  });
+  it('draws a garage, a terrace and an upstairs balcony only when asked', () => {
+    const bare = houseLayout(resolveProperty(house()));
+    expect([bare.garage, bare.terrace, bare.balcony]).toEqual([null, null, null]);
+    const full = houseLayout(resolveProperty(house({ parking: true, terrace: true, balcony: true })));
+    expect(full.garage).not.toBeNull();
+    expect(full.terrace).not.toBeNull();
+    expect(full.balcony?.x).toBe(full.windows[1]?.[0]);
+    // No balcony on a single-storey house.
+    expect(houseLayout(resolveProperty(house({ storeys: 1, balcony: true }))).balcony).toBeNull();
+  });
+  it('draws the plot with its area, up to the cap, and trees only in a garden', () => {
+    const area = (r: { x0: number; x1: number; z0: number; z1: number } | null): number => (r ? (r.x1 - r.x0) * (r.z1 - r.z0) : 0);
+    expect(area(houseLayout(resolveProperty(house({ plot: 800 }))).plot)).toBeCloseTo(800, 6);
+    const big = resolveProperty(house({ plot: 5000, garden: true }));
+    expect([big.drawnPlot, big.plotTruncated]).toEqual([MAX_DRAWN_PLOT, true]);
+    const layout = houseLayout(big);
+    expect(area(layout.plot)).toBeCloseTo(MAX_DRAWN_PLOT, 6);
+    expect(layout.trees.length).toBeGreaterThanOrEqual(3);
+    for (const tree of layout.trees) {
+      expect(tree.x - tree.size / 2).toBeGreaterThanOrEqual(layout.plot!.x0);
+      expect(tree.z + tree.size / 2).toBeLessThanOrEqual(layout.plot!.z1);
+      // Never on the house.
+      expect(Math.abs(tree.x) > layout.width / 2 || tree.z < -layout.depth).toBe(true);
+    }
+    expect(houseLayout(resolveProperty(house({ plot: 800 }))).trees).toEqual([]);
+    expect(houseLayout(resolveProperty(house({ plot: 0, garden: true }))).plot).toBeNull();
+  });
+  it('puts the flat on its floor, with at least one storey above it', () => {
+    const low = buildingLayout(resolveProperty(flat({ floor: 0, style: 'postwar' })));
+    expect(low.storeys).toBe(5);
+    expect(low.flat.y0).toBe(0);
+    const high = buildingLayout(resolveProperty(flat({ floor: 12 })));
+    expect(high.storeys).toBe(14);
+    expect(high.flat.y0).toBeCloseTo(3 + 11 * 2.9, 6);
+    expect(high.flat.y1).toBeCloseTo(3 + 12 * 2.9, 6);
+    // Mansard: the last storey is in the roof, the flat never is.
+    const old = buildingLayout(resolveProperty(flat({ floor: 5, style: 'traditional' })));
+    expect([old.storeys, old.facadeStoreys]).toEqual([7, 6]);
+    expect(old.flat.y1).toBeLessThanOrEqual(old.wallTop);
+    // One window per room of the flat, within its span.
+    const inFlat = (l: ReturnType<typeof buildingLayout>): number => l.windowXs.filter((x) => x > l.flat.x0 && x < l.flat.x1).length;
+    expect(inFlat(buildingLayout(resolveProperty(flat({ rooms: 3 }))))).toBe(3);
+    expect(inFlat(buildingLayout(resolveProperty(flat({ area: 20, rooms: 9 }))))).toBe(2);
+  });
+  it('keeps every answer of the form unchanged, and ignores what does not apply', () => {
+    const p = resolveProperty(house({ area: 500, rooms: 15, plot: 10_000, storeys: 1 }));
+    expect([p.area, p.rooms, p.plot, p.storeys]).toEqual([500, 15, 10_000, 1]);
+    expect(resolveProperty(flat({ floor: 40, area: 9, rooms: 1 })).floor).toBe(40);
+    expect(resolveProperty(flat({ style: 'gothique' as never })).style).toBe('suburban');
+  });
+});
+
+describe('property models', () => {
+  const cases = [
+    resolveProperty(house()),
+    resolveProperty(house({ storeys: 1, style: 'traditional', parking: true, terrace: true, plot: 5000, garden: true })),
+    resolveProperty(house({ storeys: 2, style: 'contemporary', balcony: true, plot: 0, rooms: 15, area: 500 })),
+    resolveProperty(house({ style: 'postwar', area: 9, rooms: 1, plot: 100, parking: true })),
+    resolveProperty(flat()),
+    resolveProperty(flat({ floor: 0, style: 'traditional', garden: true, terrace: true, balcony: true, parking: true })),
+    resolveProperty(flat({ floor: 40, style: 'contemporary', area: 500, rooms: 15, balcony: true })),
+    resolveProperty(flat({ floor: 3, style: 'postwar', garden: true, parking: true })),
+  ];
+  it.each(cases.map((p, i) => [`${p.kind} ${i}`, p] as const))('%s: valid parts, above the ground, framed inside the bounds', (_, p) => {
+    const model = buildModel(p);
+    for (const part of [...model.parts, ...model.polys]) expect(model.materials[part.mat], part.mat).toBeDefined();
+    for (const part of model.parts) {
+      for (const v of [...part.p, ...part.s]) expect(Number.isFinite(v)).toBe(true);
+      for (const s of part.s) expect(s).toBeGreaterThan(0);
+    }
+    expect(extent(model.parts).min[1]).toBeGreaterThanOrEqual(model.ground.y - 1e-6);
+    model.focus.min.forEach((v, i) => expect(v).toBeGreaterThanOrEqual((model.bounds.min[i] ?? 0) - 1e-6));
+    model.focus.max.forEach((v, i) => expect(v).toBeLessThanOrEqual((model.bounds.max[i] ?? 0) + 1e-6));
+    // One instanced mesh per (material, shape): well under the draw-call budget, shadows included.
+    expect(new Set(model.parts.map((part) => `${part.mat}|${part.shape}`)).size + model.polys.length).toBeLessThanOrEqual(40);
+  });
+  it('lights the windows of the flat only', () => {
+    const model = buildModel(resolveProperty(flat({ rooms: 3 })));
+    // Three windows on each of the two long facades.
+    expect(countParts(model, 'window-lit')).toBe(6);
+    expect(countParts(model, 'highlight')).toBe(8);
+    expect(countParts(buildModel(resolveProperty(house())), 'window-lit')).toBe(0);
+  });
+  it('is deterministic', () => {
+    for (const p of cases) expect(buildModel(p)).toEqual(buildModel(p));
+  });
+});
+
+describe('property description and fallback', () => {
+  /** French typography: no-break spaces before the colon and the units, narrow ones between thousands. */
+  const plain = (text: string | null): string | null => text && text.replace(/[\u00a0\u202f]/g, ' ');
+  it('describes a house and a flat in French', () => {
+    expect(plain(describeScene(PROPERTY, house({ storeys: 1, parking: true, plot: 600, garden: true })))).toMatch(
+      /^Maison de plain-pied de style pavillonnaire d'environ 110 m² habitables, 5 pièces, toit de tuiles à deux pentes\. Terrain d'environ 600 m², avec jardin et arbres\. Garage attenant\.$/,
+    );
+    const text = plain(describeScene(PROPERTY, flat({ floor: 0, balcony: true, garden: true })));
+    expect(text).toContain("Appartement d'environ 65 m², 3 pièces, au rez-de-chaussée d'un immeuble de résidence à toit de tuiles de 4 niveaux.");
+    expect(text).toContain('Balcon et jardin privatif.');
+    expect(plain(describeScene(PROPERTY, flat({ floor: 1 })))).toContain('au 1er étage');
+    expect(plain(describeScene(PROPERTY, flat({ floor: 7 })))).toContain('au 7e étage');
+    expect(describeScene(PROPERTY, defaultSceneParams(PROPERTY)).length).toBeGreaterThan(60);
+  });
+  it('says when the plot is larger than what is drawn', () => {
+    const notice = sceneNotice(PROPERTY, house({ plot: 5000 }));
+    expect(plain(notice)).toBe('Terrain de 5 000 m² : seuls 1 500 m² autour de la maison sont représentés.');
+    expect(notice).toContain('5\u202f000\u00a0m²\u00a0:');
+    expect(sceneNotice(PROPERTY, house({ plot: 1500 }))).toBeNull();
+    expect(sceneNotice(PROPERTY, flat())).toBeNull();
+  });
+  it.each([
+    ['maison', house({ parking: true, terrace: true, balcony: true })],
+    ['maison contemporaine', house({ style: 'contemporary', plot: 0 })],
+    ['appartement', flat({ balcony: true })],
+    ['appartement ancien', flat({ style: 'traditional', floor: 4 })],
+  ])('draws an accessible schematic of a %s', (_, params) => {
+    const svg = renderFallbackSvg(PROPERTY, params);
+    expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="')).toBe(true);
+    expect(svg).not.toMatch(/NaN|Infinity|undefined/);
+    expect((svg.match(/<rect /g) ?? []).length).toBeGreaterThan(5);
+  });
+});
+
+describe('fallback SVG markup', () => {
+  // A repeated attribute makes the whole document invalid: shown as an image, it would not load.
+  it.each([[PERGOLA], [CARPORT], [VERANDA], [FENCE], [PROPERTY]])('never repeats an attribute in a tag (%o)', (preset) => {
+    const variants = preset === PROPERTY ? [house({ terrace: true, balcony: true, parking: true }), flat({ balcony: true })] : [defaultSceneParams(preset)];
+    for (const params of variants) {
+      const svg = renderFallbackSvg(preset, params);
+      for (const tag of svg.match(/<[a-z]+\b[^>]*>/g) ?? []) {
+        const names = [...tag.matchAll(/\s([a-zA-Z:-]+)="/g)].map((match) => match[1]);
+        expect(new Set(names).size, tag).toBe(names.length);
+      }
     }
   });
 });

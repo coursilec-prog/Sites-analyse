@@ -6,7 +6,9 @@
 import { formatNumber, formatQuantity, ralHex, resolveFieldOptions } from '@e3d/core';
 import type { ClientConfig, FieldDef, FieldOption } from '@e3d/core';
 import type { ComponentChildren, JSX, TargetedEvent } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { ADDRESS_DEBOUNCE_MS, addressSearchUrl, searchAddresses } from '../geocoding';
+import type { AddressSuggestion } from '../geocoding';
 import { ui } from '../strings';
 import { safeImageSrc } from './Chrome';
 import { Icon } from './icons';
@@ -17,6 +19,8 @@ export interface FieldProps {
   value: unknown;
   error?: string | undefined;
   onChange(value: unknown): void;
+  /** Address field: fills the postcode field of the same step with the postcode of a chosen suggestion. */
+  onPostcode?: ((postcode: string) => void) | undefined;
 }
 
 /** DOM id derived from a field id of the config (which may hold any character). */
@@ -422,6 +426,146 @@ function TextField({
   );
 }
 
+/**
+ * Address with suggestions (ARIA 1.2 combobox). The typed text goes to the geocoding service only,
+ * after a short pause and from 3 characters; a chosen suggestion also fills the postcode.
+ * Without suggestions (offline, blocked, no answer), the field stays a plain text input.
+ */
+function AddressField({ field, value, error, onChange, onPostcode }: FieldProps): JSX.Element {
+  const id = fieldDomId(field.id);
+  const listId = `${id}-listbox`;
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [announce, setAnnounce] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const request = useRef<AbortController | null>(null);
+
+  const cancel = (): void => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    request.current?.abort();
+    request.current = null;
+  };
+  useEffect(() => cancel, []);
+
+  const close = (): void => {
+    setOpen(false);
+    setActive(-1);
+  };
+
+  const search = (query: string): void => {
+    cancel();
+    if (!addressSearchUrl(query)) {
+      setSuggestions([]);
+      close();
+      return;
+    }
+    timer.current = setTimeout(() => {
+      const controller = new AbortController();
+      request.current = controller;
+      void searchAddresses(query, { signal: controller.signal }).then((found) => {
+        if (controller.signal.aborted) return;
+        setSuggestions(found);
+        setActive(-1);
+        setOpen(found.length > 0);
+        setAnnounce(ui.fields.addressCount(found.length));
+      });
+    }, ADDRESS_DEBOUNCE_MS);
+  };
+
+  const pick = (suggestion: AddressSuggestion): void => {
+    cancel();
+    onChange(suggestion.label);
+    if (suggestion.postcode) onPostcode?.(suggestion.postcode);
+    setSuggestions([]);
+    close();
+    setAnnounce('');
+  };
+
+  const move = (delta: number): void => {
+    if (suggestions.length === 0) return;
+    setOpen(true);
+    setActive((current) => (current + delta + suggestions.length) % suggestions.length);
+  };
+
+  return (
+    <div class={cx('field', 'field--address', error && 'field--invalid')} id={id}>
+      <label class="field__label" for={`${id}-input`}>
+        {field.label}
+        <Optional field={field} />
+      </label>
+      <Help id={id} field={field} extra={ui.fields.addressService} />
+      <div class="combobox">
+        <input
+          class="input"
+          id={`${id}-input`}
+          type="text"
+          role="combobox"
+          inputMode="text"
+          autocomplete="off"
+          spellcheck={false}
+          maxLength={300}
+          required={field.required}
+          aria-autocomplete="list"
+          aria-expanded={open ? 'true' : 'false'}
+          aria-controls={listId}
+          aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `${id}-help ${id}-error` : `${id}-help`}
+          value={typeof value === 'string' ? value : ''}
+          onInput={(event) => {
+            const next = event.currentTarget.value;
+            onChange(next === '' ? undefined : next);
+            search(next);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown') {
+              if (suggestions.length > 0) event.preventDefault();
+              move(1);
+            } else if (event.key === 'ArrowUp') {
+              if (suggestions.length > 0) event.preventDefault();
+              move(-1);
+            } else if (event.key === 'Enter') {
+              const chosen = open && active >= 0 ? suggestions[active] : undefined;
+              if (chosen) {
+                event.preventDefault();
+                pick(chosen);
+              }
+            } else if (event.key === 'Escape' && open) {
+              event.preventDefault();
+              close();
+            }
+          }}
+          onBlur={close}
+        />
+        <ul class="combobox__list" id={listId} role="listbox" aria-label={ui.fields.addressSuggestions} hidden={!open}>
+          {suggestions.map((suggestion, index) => (
+            <li
+              key={suggestion.label}
+              id={`${id}-option-${index}`}
+              class={cx('combobox__option', index === active && 'is-active')}
+              role="option"
+              aria-selected={index === active ? 'true' : 'false'}
+              // The input keeps the focus: the choice is made before its blur closes the list.
+              onMouseDown={(event) => {
+                event.preventDefault();
+                pick(suggestion);
+              }}
+            >
+              {suggestion.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="sr-only" aria-live="polite">
+        {announce}
+      </p>
+      <ErrorText id={id} error={error} />
+    </div>
+  );
+}
+
 function SelectField({ field, client, value, error, onChange }: FieldProps): JSX.Element {
   const id = fieldDomId(field.id);
   const options = resolveFieldOptions(field, client);
@@ -556,7 +700,7 @@ export function Field(props: FieldProps): JSX.Element | null {
     case 'postcode':
       return <TextField {...props} kind="postcode" />;
     case 'address':
-      return <TextField {...props} kind="address" />;
+      return <AddressField {...props} />;
     case 'lines':
       return (
         <ListField

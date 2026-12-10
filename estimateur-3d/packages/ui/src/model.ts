@@ -86,7 +86,10 @@ export type ResultSection =
   | { kind: 'separate'; items: SeparateItem[] }
   | { kind: 'notices'; notices: Notice[] }
   | { kind: 'lead-time'; text: string }
-  | { kind: 'booking'; url: string };
+  | { kind: 'booking'; url: string }
+  | { kind: 'valuation-market' }
+  | { kind: 'valuation-adjustments' }
+  | { kind: 'valuation-visit' };
 
 /** Notices about amounts: meaningless when the client hides its prices. */
 const PRICE_NOTICE_CODES = new Set(['unpriced-items', 'quote-only', 'minimum-billing']);
@@ -153,6 +156,16 @@ export function resultSections(
       case 'booking':
         if (client.booking) sections.push({ kind: 'booking', url: client.booking.url });
         break;
+      // Immobilier: sales of the sector and step-by-step calculation (amounts), then the visit offer.
+      case 'valuation-market':
+        if (!hidePrice && estimate.valuation?.market) sections.push({ kind: 'valuation-market' });
+        break;
+      case 'valuation-adjustments':
+        if (!hidePrice && estimate.valuation?.outcome === 'value') sections.push({ kind: 'valuation-adjustments' });
+        break;
+      case 'valuation-visit':
+        if (estimate.valuation) sections.push({ kind: 'valuation-visit' });
+        break;
       default:
         // Unknown block: nothing to render. The build reports it.
         break;
@@ -175,6 +188,9 @@ export const KNOWN_RESULT_BLOCKS: readonly string[] = [
   'notices',
   'lead-time',
   'booking',
+  'valuation-market',
+  'valuation-adjustments',
+  'valuation-visit',
 ];
 
 /**

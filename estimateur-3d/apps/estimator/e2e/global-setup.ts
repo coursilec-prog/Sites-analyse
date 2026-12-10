@@ -88,10 +88,13 @@ async function buildClient(id: string, outDir: string): Promise<void> {
 export default async function setup(): Promise<void> {
   const all = [...DEMOS, ...VARIANTS];
   if (process.env.E3D_E2E_SKIP_BUILD === '1' && all.every((demo) => existsSync(join(distOf(demo), 'index.html')))) return;
-  const previous = { client: process.env.E3D_CLIENT, root: process.env.E3D_CONFIG_ROOT };
+  const previous = { client: process.env.E3D_CLIENT, root: process.env.E3D_CONFIG_ROOT, nodeEnv: process.env.NODE_ENV };
   const roots: string[] = [];
   try {
     delete process.env.E3D_CONFIG_ROOT;
+    // Vitest sets NODE_ENV to "test", with which Vite emits development JSX (source paths and lines of
+    // every element): the pages under test, and their measured weight, must be the ones that ship.
+    process.env.NODE_ENV = 'production';
     for (const demo of DEMOS) await buildClient(demo.id, distOf(demo));
     for (const variant of VARIANTS) {
       const root = makeVariant(variant.id);
@@ -105,5 +108,7 @@ export default async function setup(): Promise<void> {
     else process.env.E3D_CLIENT = previous.client;
     if (previous.root === undefined) delete process.env.E3D_CONFIG_ROOT;
     else process.env.E3D_CONFIG_ROOT = previous.root;
+    if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous.nodeEnv;
   }
 }

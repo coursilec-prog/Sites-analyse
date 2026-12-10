@@ -37,6 +37,19 @@ const SHOTS = [
     length: 12, height: 1.6, type: 'wall-railing', color: '#0e0e10', gateStyle: 'open', pedestrianGate: true,
   }],
   ['cloture-wood-front', 'cloture', { length: 10, height: 1.8, type: 'wood', color: '#9a6b3f', gate: false }, { view: 'front' }],
+  ['immobilier-maison-jardin', 'immobilier', { kind: 'house', area: 110, rooms: 5, storeys: 2, plot: 600, garden: true, terrace: true, parking: true }],
+  ['immobilier-maison-ancienne', 'immobilier', {
+    kind: 'house', area: 140, rooms: 6, storeys: 2, plot: 1200, style: 'traditional', garden: true, balcony: true,
+  }],
+  ['immobilier-maison-contemporaine', 'immobilier', {
+    kind: 'house', area: 160, rooms: 6, storeys: 2, plot: 900, style: 'contemporary', garden: false, terrace: true, parking: true,
+  }],
+  ['immobilier-appartement-residence', 'immobilier', { kind: 'apartment', area: 65, rooms: 3, floor: 2, balcony: true, parking: true }],
+  ['immobilier-appartement-ancien', 'immobilier', { kind: 'apartment', area: 95, rooms: 4, floor: 3, style: 'traditional', balcony: true }],
+  ['immobilier-appartement-tour', 'immobilier', { kind: 'apartment', area: 70, rooms: 3, floor: 18, style: 'postwar', garden: true }],
+  ['immobilier-appartement-rdc', 'immobilier', {
+    kind: 'apartment', area: 80, rooms: 4, floor: 0, style: 'contemporary', garden: true, terrace: true,
+  }],
 ];
 
 const filter = process.argv[2] ?? '';

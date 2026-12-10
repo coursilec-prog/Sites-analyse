@@ -2,7 +2,7 @@
  * Email templates. They only assemble an `EmailDocument`; escaping lives in `email-document.ts`.
  * All visible text is French, with no-break spaces before « : » and in amounts.
  */
-import type { ConsentProof, TradeId } from '@e3d/core';
+import type { ConsentProof, LeadEstimateSummary, LeadValuationSummary, TradeId } from '@e3d/core';
 import type { DeliveredLead, DeliveryResult } from './adapters/types';
 import { type EmailDocument, type EmailLink, type EmailRow, type EmailSection, renderHtml, renderText } from './email-document';
 import {
@@ -63,6 +63,38 @@ export const INDICATIVE_MENTION =
   'Cette estimation est indicative et non contractuelle. Elle a été calculée à partir de vos réponses ' +
   'et ne constitue ni un devis ni un engagement de prix. Seul un devis établi après étude de votre projet engage l’entreprise.';
 
+/**
+ * Immobilier: the result is the value of the property, not the price of a job. Same commitments as
+ * the legal mention under the range: produced automatically, neither an expert appraisal nor a signed valuation.
+ */
+export const VALUATION_MENTION =
+  `Cette estimation est indicative et non contractuelle. Elle a été produite automatiquement à partir de vos réponses et des ventes passées de votre secteur${NBSP}: ` +
+  'ce n’est ni une expertise ni un avis de valeur signé. Un conseiller peut l’affiner lors d’une visite du bien.';
+
+const CONFIDENCE_LABELS: Record<LeadValuationSummary['confidence'], string> = {
+  elevee: 'élevé',
+  moyenne: 'moyen',
+  faible: 'faible',
+};
+
+const PROPERTY_LABELS: Record<LeadValuationSummary['propertyType'], string> = {
+  appartement: 'Appartement',
+  maison: 'Maison',
+};
+
+/** `0.052` -> « +5,2 % », `-0.09` -> « −9 % ». */
+function formatChange(effect: number): string {
+  const percent = Math.round(Math.abs(effect) * 1000) / 10;
+  const sign = percent === 0 ? '' : effect > 0 ? '+' : '−';
+  return `${sign}${String(percent).replace('.', ',')}${NBSP}%`;
+}
+
+/** `2025-12-31` -> « 31/12/2025 ». */
+function formatDay(iso: string): string {
+  const [year, month, day] = iso.split('-');
+  return `${day}/${month}/${year}`;
+}
+
 const TONES = { prioritaire: 'high', normal: 'normal', faible: 'low' } as const;
 
 function capitalize(value: string): string {
@@ -87,13 +119,45 @@ function consentValue(consent: ConsentProof): string {
   return `${state} le ${formatDateTime(consent.at)} · ${consent.at}\n«${NBSP}${consent.text}${NBSP}»\nFormulaire ${consent.version}`;
 }
 
+function valuationSections(estimate: LeadEstimateSummary, valuation: LeadValuationSummary, title: string): EmailSection[] {
+  const { perSqm, period } = valuation;
+  return [
+    {
+      title,
+      rows: [
+        { label: 'Fourchette de valeur', value: `${formatEuro(estimate.lowTTC)} à ${formatEuro(estimate.highTTC)}` },
+        { label: 'Valeur centrale', value: formatEuro(estimate.centralTTC) },
+        {
+          label: 'Prix au m²',
+          value: `${formatEuro(perSqm.central)}/m² (de ${formatEuro(perSqm.low)} à ${formatEuro(perSqm.high)})`,
+        },
+        { label: 'Bien', value: `${PROPERTY_LABELS[valuation.propertyType]} de ${formatInteger(valuation.surface)}${NBSP}m²` },
+        { label: 'Secteur', value: valuation.sector },
+        {
+          label: 'Ventes comparables',
+          value: `${formatInteger(valuation.sales)} ventes DVF du ${formatDay(period.from)} au ${formatDay(period.to)}`,
+        },
+        { label: 'Indice de confiance', value: CONFIDENCE_LABELS[valuation.confidence] },
+      ],
+    },
+    {
+      title: 'Ajustements appliqués',
+      bullets: valuation.adjustments.map((adjustment) => `${adjustment.label}${NBSP}: ${formatChange(adjustment.effect)}`),
+    },
+    { title: 'Mentions affichées au visiteur', bullets: estimate.notices },
+  ];
+}
+
 function estimateSections(lead: DeliveredLead, title: string): EmailSection[] {
   const estimate = lead.estimate;
   if (!estimate) {
-    return [
-      { title, paragraphs: [`Prix masqué pour ce parcours${NBSP}: aucun montant n’a été affiché au visiteur.`] },
-    ];
+    const paragraph =
+      lead.trade === 'immobilier'
+        ? `Aucune valeur n’a été affichée au visiteur${NBSP}: voir les avertissements plus bas.`
+        : `Prix masqué pour ce parcours${NBSP}: aucun montant n’a été affiché au visiteur.`;
+    return [{ title, paragraphs: [paragraph] }];
   }
+  if (estimate.valuation) return valuationSections(estimate, estimate.valuation, title);
   return [
     {
       title,
@@ -227,12 +291,18 @@ export function buildProspectDocument(input: ProspectEmailInput): EmailDocument 
   const { company, content } = input;
   const sections: EmailSection[] = [{ title: 'Votre projet', rows: content.summary.map(({ label, value }) => ({ label, value })) }];
   // The mention is part of the message itself, not small print, and stays even when no price is given.
+  // A property value has no VAT: no « TTC » after it.
+  const valuation = input.trade === 'immobilier';
   sections.push({
     title: 'Estimation indicative',
     rows: content.estimate
-      ? [{ label: 'Fourchette', value: `${formatEuro(content.estimate.lowTTC)} à ${formatEuro(content.estimate.highTTC)} TTC` }]
+      ? [
+          valuation
+            ? { label: 'Fourchette de valeur', value: `${formatEuro(content.estimate.lowTTC)} à ${formatEuro(content.estimate.highTTC)}` }
+            : { label: 'Fourchette', value: `${formatEuro(content.estimate.lowTTC)} à ${formatEuro(content.estimate.highTTC)} TTC` },
+        ]
       : [],
-    paragraphs: [INDICATIVE_MENTION],
+    paragraphs: [valuation ? VALUATION_MENTION : INDICATIVE_MENTION],
   });
   if (content.estimate) sections.push({ title: 'À savoir', bullets: content.estimate.notices });
   return {

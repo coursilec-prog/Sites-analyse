@@ -10,6 +10,7 @@ export * from './regions';
 export * from './urbanism';
 export * from './taxe-amenagement';
 export * from './engine';
+export * from './valuation';
 export * from './trades/index';
 export * from './i18n/fr';
 export * from './i18n/format';

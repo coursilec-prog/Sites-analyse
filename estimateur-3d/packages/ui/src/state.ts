@@ -35,6 +35,7 @@ import { canDisplayResult, canSubmitLead, consentRequests, makeConsentProofs, me
 import type { ConsentRequest, ConsentState, Mention } from '@e3d/legal';
 import type { SceneParams, ScenePreset } from '@e3d/scene3d';
 import { useCallback, useMemo, useRef, useState } from 'preact/hooks';
+import { usesAddressSuggestions } from './geocoding';
 import { LEAD_MIN_ELAPSED_MS, submitLead } from './lead-client';
 import type { LeadFailureReason, LeadOutcome } from './lead-client';
 import { contactFieldOf, firstInvalidStepIndex, initialJourney, isContactStep, resultSections } from './model';
@@ -189,7 +190,10 @@ export function useEstimator(options: EstimatorOptions): Estimator {
   }, [sections, template, client, journey.input]);
 
   const mentions = useMemo(() => {
-    const all = requiredMentions(template, client);
+    const all = requiredMentions(template, client, {
+      dvfUpdatedAt: client.market?.source.updatedAt,
+      addressSuggestions: usesAddressSuggestions(template),
+    });
     return {
       top: mentionsAt(all, 'banner-top'),
       underPrice: mentionsAt(all, 'under-price'),

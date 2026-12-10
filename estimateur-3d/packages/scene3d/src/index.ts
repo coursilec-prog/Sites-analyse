@@ -11,7 +11,7 @@ import { canUseWebGL } from './webgl';
 
 export type * from './types';
 export { canUseWebGL, isLowPowerDevice } from './webgl';
-export { MAX_DRAWN_FENCE_LENGTH, defaultSceneParams, resolveParams } from './params';
+export { MAX_DRAWN_FENCE_LENGTH, MAX_DRAWN_PLOT, defaultSceneParams, resolveParams } from './params';
 export { describeScene, sceneNotice } from './describe';
 export { renderFallbackSvg } from './fallback-svg';
 

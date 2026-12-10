@@ -23,6 +23,22 @@ export interface LeadEstimateSummary {
   lines: { label: string; totalTTC: number; vatRate: number }[];
   /** Mentions et alertes affichées au visiteur (urbanisme, TVA retenue…). */
   notices: string[];
+  /** Immobilier : base de la fourchette de valeur (les montants ci-dessus sont alors une valeur, sans TVA). */
+  valuation?: LeadValuationSummary;
+}
+
+/** Immobilier : ce que le visiteur a vu de la valeur de son bien. */
+export interface LeadValuationSummary {
+  propertyType: 'maison' | 'appartement';
+  surface: number;
+  sector: string;
+  /** Ventes comparables du secteur et période couverte. */
+  sales: number;
+  period: { from: string; to: string };
+  perSqm: { low: number; central: number; high: number };
+  confidence: 'elevee' | 'moyenne' | 'faible';
+  /** Ajustements appliqués : libellé et effet relatif (0.05 = +5 %). */
+  adjustments: { label: string; effect: number }[];
 }
 
 export interface Lead {

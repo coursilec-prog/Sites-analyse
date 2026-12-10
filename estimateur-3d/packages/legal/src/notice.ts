@@ -10,6 +10,18 @@ import { LegalConfigError, requireText } from './errors';
 import { frenchTypography as fr } from './typography';
 
 export type ShortNoticeClient = Pick<ClientConfig, 'brand' | 'contact' | 'legal'>;
+
+/** What the estimator page does beyond the client configuration (set from the trade template). */
+export interface NoticeOptions {
+  /**
+   * The page suggests addresses while the visitor types one: the typed characters are sent to the
+   * public geocoding service of the IGN (Géoplateforme), straight from the browser.
+   */
+  addressSuggestions?: boolean;
+}
+
+/** Third party that receives the typed address, as named to the visitor. */
+export const ADDRESS_SERVICE_LABEL = "service public de géocodage de l'IGN (Géoplateforme)";
 export type LongNoticeClient = Pick<ClientConfig, 'brand' | 'contact' | 'legal' | 'flags' | 'leads' | 'analytics'>;
 
 export interface ShortNotice {
@@ -64,13 +76,16 @@ function identity(client: ShortNoticeClient) {
 }
 
 /** Short notice displayed under the contact form. */
-export function shortNotice(client: ShortNoticeClient): ShortNotice {
+export function shortNotice(client: ShortNoticeClient, options: NoticeOptions = {}): ShortNotice {
   const { name, legalName, email, privacyPolicyUrl } = identity(client);
   return {
     text: fr(
       `${legalName} est responsable du traitement des informations saisies dans ce formulaire. ` +
         "Elles servent à répondre à votre demande d'estimation et à vous recontacter à ce sujet, sur la base de votre consentement. " +
         `Elles sont conservées ${retention(client)} au plus, sont destinées à ${name} et à ses prestataires techniques, et ne sont jamais revendues. ` +
+        (options.addressSuggestions
+          ? `Pour vous proposer des adresses, les caractères de l'adresse que vous tapez sont envoyés au ${ADDRESS_SERVICE_LABEL}, sans aucune autre donnée. `
+          : '') +
         `Vous pouvez retirer votre consentement et exercer vos droits (accès, rectification, effacement, opposition) en écrivant à ${email}.`,
     ),
     linkLabel: 'Politique de confidentialité',
@@ -79,7 +94,7 @@ export function shortNotice(client: ShortNoticeClient): ShortNotice {
 }
 
 /** Long notice, section by section, built from the client configuration. */
-export function longNotice(client: LongNoticeClient): NoticeSection[] {
+export function longNotice(client: LongNoticeClient, options: NoticeOptions = {}): NoticeSection[] {
   const { name, legalName, email } = identity(client);
   const siret = client.legal.siret.trim();
   const address = client.contact.address?.trim();
@@ -128,6 +143,7 @@ export function longNotice(client: LongNoticeClient): NoticeSection[] {
         "Les réponses que vous donnez dans l'estimateur et l'estimation affichée ; votre prénom, votre nom si vous l'indiquez, " +
           'votre adresse email ou votre numéro de téléphone et votre message éventuel ; la page et la campagne d\'où vous venez ; ' +
           "vos choix de consentement, avec le texte accepté, la date et l'heure.",
+        ...(options.addressSuggestions ? ["L'adresse du bien ou du chantier, si vous l'indiquez."] : []),
         'Un prénom et un moyen de contact (email ou téléphone) sont nécessaires pour vous répondre.',
         'Un indice de priorité est calculé automatiquement à partir de vos réponses ; il sert seulement à organiser le traitement des demandes.',
       ],
@@ -168,6 +184,12 @@ export function longNotice(client: LongNoticeClient): NoticeSection[] {
         `${name} : les personnes chargées de répondre aux demandes.`,
         `Ses prestataires techniques, qui agissent pour son compte : ${processors.join(' ; ')}.`,
         "Le prestataire chargé de l'installation et de la maintenance de l'outil, uniquement pendant ses interventions à la demande de l'entreprise.",
+        ...(options.addressSuggestions
+          ? [
+              `Pendant que vous tapez une adresse, les caractères saisis sont envoyés directement par votre navigateur au ${ADDRESS_SERVICE_LABEL}, ` +
+                "qui renvoie des adresses à choisir. Ce service ne reçoit aucune autre donnée du formulaire ; l'adresse n'apparaît ni dans le lien de la page ni dans le lien de partage.",
+            ]
+          : []),
         "Vos données ne sont ni vendues, ni louées, ni communiquées à d'autres entreprises pour leur propre usage.",
       ],
     },
@@ -212,8 +234,8 @@ export function longNotice(client: LongNoticeClient): NoticeSection[] {
 }
 
 /** Long notice as plain text: a title line, its paragraphs, a blank line between sections. */
-export function longNoticeText(client: LongNoticeClient): string {
-  return longNotice(client)
+export function longNoticeText(client: LongNoticeClient, options: NoticeOptions = {}): string {
+  return longNotice(client, options)
     .map((section) => [section.title, ...section.paragraphs].join('\n'))
     .join('\n\n');
 }
