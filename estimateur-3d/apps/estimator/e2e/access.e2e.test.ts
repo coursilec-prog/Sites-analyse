@@ -135,6 +135,8 @@ describe('keyboard only', () => {
       await sceneSettled(page);
       await page.locator('.step__nav button[type="submit"]').click();
       await page.waitForSelector('.slider');
+      // The new step takes the focus on its title: tabbing starts from there.
+      await page.waitForFunction(() => document.activeElement?.classList.contains('panel__title') === true);
       const seen = new Set<string>();
       for (let presses = 0; presses < 40; presses += 1) {
         await page.keyboard.press('Tab');

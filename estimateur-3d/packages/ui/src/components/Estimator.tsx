@@ -7,7 +7,7 @@ import type { ClientConfig, TradeTemplate } from '@e3d/core';
 import { renderFallbackSvg } from '@e3d/scene3d';
 import type { SceneHandle } from '@e3d/scene3d';
 import type { JSX } from 'preact';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useEstimator } from '../state';
 import type { LeadSource } from '../state';
 import { ui } from '../strings';
@@ -62,8 +62,9 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
   const title = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
-  // A new step: the focus goes to its title, which is brought back under the 3D view.
-  useEffect(() => {
+  // A new step: the focus goes to its title, which is brought back under the 3D view. Done as soon as
+  // the step is rendered (layout effect): a deferred move could pull back the focus of a quick Tab.
+  useLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
