@@ -1,0 +1,74 @@
+# Chaînes interdites dans tout fichier servi (brief, section P0).
+# Une entrée par ligne. Comparaison insensible à la casse, aux espaces insécables,
+# aux apostrophes typographiques et aux entités HTML courantes.
+# Préfixe « re: » = expression régulière JavaScript (drapeaux i et u).
+# Pour qu'un fichier cite volontairement ces chaînes (tests, listes d'interdits),
+# mettre « banned-claims: ignore-file » dans ses 5 premières lignes.
+
+# --- Preuve sociale non vérifiable
+217 installateurs actifs
+re:200\s?\+\s?installateurs
+re:4,9\s?/\s?5 sur 200
+re:9[36]\s?% (de )?satisfaction
+re:\+\s?34\s?% (de )?taux de signature
+Pierre M.
+Marc Rousel
+Pergola Sud
+Sophie Carrel
+Abri & Pergola Bretagne
+Thomas Leblanc
+Vérandas & Co
+Jean-François Dupont
+Nord Pergolas
+vient de signer
+Dernières commandes
+re:Devis signé\s?·\s?M\. Dupont
+re:\d+ créneaux disponibles
+
+# --- Allégations non vérifiables
+ISO 27001
+hébergé en France
+export et suppression conformément au RGPD
+13 régions, 96 départements
+re:IdF\s?\+\s?12\s?%
+re:(?<![\d,])5,9\s?%
+Sans 4G
+Paiement sécurisé
+Fabriqué en France
+Facture + SIRET
+fichier de configuration clair
+814 432 871 00015
+dupont-amenagements.fr
+
+# --- Aides, énergie et délais : formulations interdites
+re:\+\s?42\s?% de conversion
+re:9\s?700\s?€ d'aides moyennes
+re:3\s?[×x] plus de leads
+Basé sur les résultats observés chez nos clients actuels
+Déjà utilisé par des installateurs
+Marc B.
+Sophie L.
+Kevin D.
+Compatible HubSpot
+Données hébergées en France
+barèmes officiels
+mis à jour à chaque révision Anah
+Score lead reçu par email
+Email de confirmation automatique
+Premier mois offert
+Un conseiller PAC certifié vous contacte sous 24h
+re:\+\s?~?\s?15\s?000\s?€
+couleurs officielles MaPrimeRénov'
+GTM-XXXXXXX
+
+# --- Anciennes marques et identité périmée
+Digiflowx
+Conçu par Digiflowx
+
+# --- Anciennes grilles de prix (seule mention autorisée : « 945 € HT, paiement unique »)
+re:(?<!\d\s?)970\s?€
+re:(?<!\d\s?)97\s?€\s?/\s?mois
+re:(?<!\d\s?)(39|49|71|89|149|159|199)\s?€\s?/\s?mois
+re:dès 49\s?€
+re:(?<!\d\s?)(590|990)\s?€
+re:1\s?490\s?€
