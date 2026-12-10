@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "class": {
+      "enum": [
+        "interesse",
+        "question",
+        "plus-tard",
+        "desinscription",
+        "mecontent",
+        "absence",
+        "juridique"
+      ],
+      "type": "string"
+    },
+    "draft": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "class",
+    "draft"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

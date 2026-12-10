@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "properties": {
+    "emails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 70
+          },
+          "body": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 700
+          },
+          "delayDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 21
+          }
+        },
+        "required": [
+          "subject",
+          "body",
+          "delayDays"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 3,
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "emails"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
