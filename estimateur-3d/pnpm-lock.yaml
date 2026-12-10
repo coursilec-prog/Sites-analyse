@@ -40,7 +40,7 @@ importers:
         version: link:../../packages/ui
       preact:
         specifier: ^11.3.0
-        version: 11.3.0
+        version: 11.3.0(preact-render-to-string@6.8.4)
     devDependencies:
       '@types/node':
         specifier: ^22.0.0
@@ -48,6 +48,43 @@ importers:
       playwright:
         specifier: 1.63.0
         version: 1.63.0
+
+  apps/site:
+    dependencies:
+      '@e3d/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@e3d/lead':
+        specifier: workspace:*
+        version: link:../../packages/lead
+      '@e3d/legal':
+        specifier: workspace:*
+        version: link:../../packages/legal
+      '@e3d/scene3d':
+        specifier: workspace:*
+        version: link:../../packages/scene3d
+      '@e3d/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      preact:
+        specifier: ^11.3.0
+        version: 11.3.0(preact-render-to-string@6.8.4)
+      preact-render-to-string:
+        specifier: ^6.8.4
+        version: 6.8.4(preact@11.3.0)
+    devDependencies:
+      '@e3d/estimator':
+        specifier: workspace:*
+        version: link:../estimator
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
   packages/core:
     dependencies:
@@ -122,7 +159,7 @@ importers:
         version: link:../scene3d
       preact:
         specifier: ^11.3.0
-        version: 11.3.0
+        version: 11.3.0(preact-render-to-string@6.8.4)
     devDependencies:
       '@types/node':
         specifier: ^22.0.0
@@ -1200,6 +1237,11 @@ packages:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
 
+  preact-render-to-string@6.8.4:
+    resolution: {integrity: sha512-OsrJuD6MuGhgmrwdqjPU4iJaCLcgLLz9XUBVZmrjzqTgdLZ1dzlCOue+i2L4Tv9gSSw9rhTff5Zgu5lTfP4iZA==}
+    peerDependencies:
+      preact: '>=10 || >= 11.0.0-0'
+
   preact@11.3.0:
     resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
     peerDependencies:
@@ -2193,7 +2235,13 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  preact@11.3.0: {}
+  preact-render-to-string@6.8.4(preact@11.3.0):
+    dependencies:
+      preact: 11.3.0(preact-render-to-string@6.8.4)
+
+  preact@11.3.0(preact-render-to-string@6.8.4):
+    optionalDependencies:
+      preact-render-to-string: 6.8.4(preact@11.3.0)
 
   rolldown@1.4.0:
     dependencies:

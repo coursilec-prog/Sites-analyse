@@ -313,6 +313,11 @@ describe('renderFallbackSvg', () => {
     expect((svg.match(/<rect /g) ?? []).length).toBeGreaterThan(2);
     // Every opening tag is closed: self-closing shapes, paired text / title.
     expect((svg.match(/<text /g) ?? []).length).toBe((svg.match(/<\/text>/g) ?? []).length);
+    // No attribute twice in a tag: an SVG file (`<img src>`) with a duplicate does not display.
+    for (const tag of svg.match(/<[a-z]+\s[^>]*>/g) ?? []) {
+      const names = [...tag.matchAll(/\s([a-z-]+)="/g)].map((match) => match[1]);
+      expect(new Set(names).size, tag).toBe(names.length);
+    }
   });
   it('escapes text and reports a truncated fence', () => {
     expect(renderFallbackSvg(PERGOLA, pergola())).toContain('d&#39;avancée');
