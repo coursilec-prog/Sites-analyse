@@ -63,6 +63,7 @@ type LogDetails = Record<string, string | number | boolean | string[] | undefine
 const REQUEST_REFUSED = new Set(['http-400', 'http-413', 'http-415', 'http-422', 'E_VALIDATION_ERROR', 'E_CONTENT_TOO_LARGE']);
 
 const CONFIG_NOTES: Record<string, string> = {
+  TURNSTILE_SECRET_KEY: `TURNSTILE_SECRET_KEY est une clé de test publique${NBSP}: la vérification anti-robot laisse passer n’importe qui et aucune confirmation n’est envoyée au prospect.`,
   IP_SALT: `IP_SALT n’est pas défini${NBSP}: l’empreinte de l’adresse IP n’a pas pu être jointe à la preuve de consentement.`,
   WEBHOOK_URL: `WEBHOOK_URL n’est pas une URL https valide${NBSP}: le webhook est désactivé.`,
   WEBHOOK_SECRET: `WEBHOOK_SECRET n’est pas défini${NBSP}: le webhook est désactivé, car sa signature est obligatoire.`,

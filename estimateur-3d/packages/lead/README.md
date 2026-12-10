@@ -123,7 +123,7 @@ Clés factices officielles, relevées le 10/12/2026 dans la documentation Cloudf
 | `2x0000000000000000000000000000000AA` | la validation échoue toujours |
 | `3x0000000000000000000000000000000AA` | erreur « jeton déjà utilisé » (`timeout-or-duplicate`) |
 
-Les clés de site de test produisent le jeton `XXXX.DUMMY.TOKEN.XXXX`. Une clé secrète de test n'accepte que ce jeton ; une clé secrète réelle le refuse. Ne jamais laisser une clé de test en production : elle accepte n'importe qui.
+Les clés de site de test produisent le jeton `XXXX.DUMMY.TOKEN.XXXX`. Une clé secrète de test n'accepte que ce jeton ; une clé secrète réelle le refuse. Ne jamais laisser une clé de test en production : elle accepte n'importe qui. Avec une clé secrète de test, la fonction transmet toujours la demande à l'entreprise, avec un avertissement dans l'email, mais n'envoie jamais de confirmation au prospect.
 
 ## Développement local
 

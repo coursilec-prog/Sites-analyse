@@ -70,3 +70,26 @@ describe('confirmation au prospect : aucun lien venu du visiteur', () => {
     }
   });
 });
+
+describe('clé secrète Turnstile de test publiée par Cloudflare', () => {
+  // Cette clé fait réussir toute vérification avec le jeton factice public : plus aucune protection anti-robot.
+  const TEST_SECRET = '1x0000000000000000000000000000000AA';
+
+  it('ne fait pas de la fonction un relais : aucune confirmation, et l’entreprise est prévenue', async () => {
+    const net = createFetchMock();
+    const lead = makeLead({ identity: { firstName: 'Votre compte', lastName: 'Fictif' }, contact: { email: VICTIM } });
+    const response = await handleLead(
+      makeRequest(makeSubmission({ lead, turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX' })),
+      makeEnv({ TURNSTILE_SECRET_KEY: TEST_SECRET, CONFIRMATION_TO_PROSPECT: 'true' }),
+      makeContext(net.fetch),
+    );
+    // La demande arrive toujours à l'entreprise (développement local, démos)…
+    expect(response.status).toBe(200);
+    const emails = net.to('brevo').map(brevoBody);
+    expect(emails.map((email) => email.to.map((to) => to.email))).toEqual([
+      ['contact@artisan-fictif.example', 'devis@artisan-fictif.example'],
+    ]);
+    // … mais rien ne part vers l'adresse saisie, et l'email à l'entreprise le dit.
+    expect(emails[0]!.textContent).toContain('TURNSTILE_SECRET_KEY est une clé de test');
+  });
+});
