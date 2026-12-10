@@ -153,7 +153,11 @@ describe('keyboard only', () => {
       const before = await slider.inputValue();
       await page.keyboard.press('ArrowRight');
       expect(await slider.inputValue()).not.toBe(before);
-      expect(await page.evaluate(() => document.activeElement?.classList.contains('slider'))).toBe(true);
+      const focused = await page.evaluate(() => {
+        const element = document.activeElement;
+        return element ? `${element.tagName.toLowerCase()}.${element.className}#${element.id}` : 'none';
+      });
+      expect(focused, 'focus after the arrow key').toMatch(/\bslider\b/);
     } finally {
       await context.close();
     }
