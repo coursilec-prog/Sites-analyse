@@ -54,8 +54,7 @@ export function tarifPage(ctx: SiteContext): PageSpec {
         </ul>
         {withOffers.length > 0 && withOffers.length < ctx.ready.length ? (
           <p class="muted">
-            La comparaison de gammes dépend du métier : parmi les démos en ligne, elle fait partie de celles des métiers suivants :{' '}
-            {listing(withOffers)}.
+            La comparaison de gammes dépend du métier. Parmi les démos en ligne, elle est proposée pour {listing(withOffers)}.
           </p>
         ) : null}
       </Section>
@@ -277,9 +276,9 @@ export function methodePage(ctx: SiteContext): PageSpec {
       <Section id="hebergement" title="Hébergement et intégration" tone="alt">
         <p>
           L’outil est installé sur votre compte Cloudflare et publié sur un sous-domaine de votre nom de domaine. Il s’affiche dans vos
-          pages grâce à un court script qui ajoute un cadre ajusté à son contenu : bloc HTML personnalisé sur WordPress, élément iFrame
-          sur Wix, section Custom Liquid sur Shopify, Code Embed sur Webflow (plan payant). Sinon, un bouton vers le sous-domaine
-          suffit.
+          pages grâce à un court script qui ajoute un cadre ajusté à son contenu (sur Wix, le cadre garde la hauteur fixée dans
+          l’éditeur). L’intégration est vérifiée sur votre site pendant l’installation ; à défaut, un bouton vers le sous-domaine
+          suffit. <a href="/faq/">Compatibilité avec WordPress, Wix, Shopify ou Webflow</a>.
         </p>
         <p>
           L’hébergement est gratuit aujourd’hui, selon les conditions de Cloudflare, sans engagement de disponibilité de notre part.{' '}

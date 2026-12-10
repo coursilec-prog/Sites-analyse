@@ -4,7 +4,7 @@ import { Breadcrumbs } from '../components';
 import { isTodo, type SiteConfig } from '../config';
 import { tradeLabel } from '../data';
 import type { PageSpec, SiteContext } from '../page';
-import { capitalize, fr } from '../text';
+import { capitalize, elided, fr } from '../text';
 import { pageTitle } from './shared';
 
 /** Version of the form, sent with each request (it changes when a field or a text changes). */
@@ -24,7 +24,7 @@ export const FORM_FIELDS = {
 } as const;
 
 export function consentText(config: SiteConfig): string {
-  return fr(`J’accepte que ${config.brand.name} utilise ces informations pour préparer ma démo et me répondre par email.`);
+  return fr(`J’accepte ${elided('que', config.brand.name)} utilise ces informations pour préparer ma démo et me répondre par email.`);
 }
 
 function Controller({ config }: { config: SiteConfig }) {

@@ -32,7 +32,12 @@ function Questions({ sample, common }: { sample: TradeSample; common: ReadonlySe
               {step.questions.map((question) => (
                 <li>
                   {question.label}
-                  {question.options.length > 0 ? <span class="muted"> : {question.options.join(', ')}</span> : null}
+                  {question.options.length > 0 ? (
+                    <span class="muted">
+                      {question.label.trim().endsWith('?') ? ' ' : ' : '}
+                      {question.options.join(', ')}
+                    </span>
+                  ) : null}
                 </li>
               ))}
             </ul>

@@ -28,9 +28,19 @@ export function scriptJson(value: unknown): string {
 /** A tag with its attributes (quoted values may contain `>`), a comment, or a doctype. */
 const TAG = /<!--[\s\S]*?-->|<![^>]*>|<\/?[A-Za-z][^\s/>]*(?:\s+[^\s"'=/>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*\s*\/?>/g;
 
+/** « que » before a name, elided before a vowel: « qu’Estimateur 3D », « que Batifor » (h left alone). */
+export function elided(word: 'que' | 'de' | 'le', name: string): string {
+  return /^[aeiouyàâäéèêëîïôöûüÿæœ]/i.test(name.trim()) ? `${word.slice(0, -1)}’${name.trim()}` : `${word} ${name.trim()}`;
+}
+
+/** Typographic apostrophe inside words: labels of templates and configs use the straight one. */
+function apostrophes(text: string): string {
+  return text.replace(/(?<=\p{L})'(?=\p{L})/gu, '’');
+}
+
 /**
- * Applies the French typography of `@e3d/legal` to the text of a rendered page only:
- * tags, attribute values, scripts and styles are left as they are.
+ * Applies the French typography of `@e3d/legal` to the text of a rendered page only, with the
+ * typographic apostrophe: tags, attribute values, scripts and styles are left as they are.
  */
 export function typographHtml(html: string): string {
   let out = '';
@@ -38,7 +48,7 @@ export function typographHtml(html: string): string {
   let raw: string | null = null;
   for (const match of html.matchAll(TAG)) {
     const text = html.slice(last, match.index);
-    out += raw ? text : fr(text);
+    out += raw ? text : apostrophes(fr(text));
     out += match[0];
     last = match.index + match[0].length;
     const name = /^<(\/?)([A-Za-z]+)/.exec(match[0]);
@@ -49,7 +59,7 @@ export function typographHtml(html: string): string {
     }
   }
   const rest = html.slice(last);
-  return out + (raw ? rest : fr(rest));
+  return out + (raw ? rest : apostrophes(fr(rest)));
 }
 
 /** Visible text of a rendered page (without head, scripts, styles and tags), entities decoded. */

@@ -47,6 +47,7 @@ Une config hors dépôt se désigne avec `E3D_CONFIG_ROOT=<dossier contenant con
 | `packages/embed` | Script d'intégration en iframe pour les sites tiers. |
 | `packages/legal` | Mentions par métier, preuves de consentement, formulations interdites, gabarits de documents en brouillon. |
 | `apps/estimator` | L'application livrée. |
+| `apps/site` | Site de vente statique : config unique `site.config.ts`, démos en iframe, pages légales en brouillon ; le build de production est refusé tant qu'un point reste à décider (`pnpm --filter @e3d/site build:production` en donne la liste). |
 | `configs/templates` | Un template par métier : étapes, champs, grille de prix par défaut, règles de TVA. |
 | `configs/clients` | Une config par client : marque, zone, grille propre, options, destinataires. |
 | `tools/lint` | Contrôle des chaînes interdites. |

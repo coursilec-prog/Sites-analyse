@@ -1,8 +1,10 @@
 /**
  * `pnpm --filter @e3d/site measure`: measures, in Chromium, the height each demonstration takes
- * on its trade page for viewport widths from 320 to 1440 px, and writes the space to reserve,
- * band by band, to `src/demo-heights.json` (see `src/demo-frame.ts`). Run it again after a change
- * of the estimator, of a template or of the layout of the site; commit the file.
+ * once loaded, on its trade page (and on the home page for the demonstration shown there), for
+ * viewport widths from 320 to 1440 px, and writes the space to reserve, band by band, to
+ * `src/demo-heights.json` (see `src/demo-frame.ts`). Each width is a fresh load: the estimator
+ * does not lay out the same after a resize as after a load. Run it again after a change of the
+ * estimator, of a template or of the layout of the site; commit the file.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,10 +20,10 @@ import { localDemos } from './serve-common';
 
 export const CHROMIUM_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
-const WIDTHS: number[] = [];
-for (let width = 320; width <= 1440; width += 12) WIDTHS.push(width);
-for (const lower of BREAKPOINTS) if (lower >= 320) WIDTHS.push(lower, lower - 1);
-WIDTHS.sort((a, b) => a - b);
+const WIDTHS = new Set<number>();
+for (let width = 320; width <= 1440; width += 16) WIDTHS.add(width);
+for (const lower of BREAKPOINTS) if (lower >= 320) WIDTHS.add(lower).add(lower - 1);
+const CONCURRENCY = 3;
 
 /** Height of the iframe once it has stopped changing. */
 async function settledHeight(page: Page, selector: string): Promise<number> {
@@ -33,7 +35,7 @@ async function settledHeight(page: Page, selector: string): Promise<number> {
     if (height !== last) {
       last = height;
       stableSince = Date.now();
-    } else if (Date.now() - stableSince > 400) {
+    } else if (Date.now() - stableSince > 600) {
       return height;
     }
     await page.waitForTimeout(50);
@@ -48,25 +50,48 @@ writeSite(site, siteDir);
 const servers = await startLocalServers({ siteDir, sitePort: PORTS.dev, demoPort: PORTS.devDemos, demos: await localDemos() });
 const browser = await chromium.launch({ args: CHROMIUM_ARGS });
 const result: DemoHeights = { measuredAt: isoDate(new Date()), breakpoints: [...BREAKPOINTS], heights: {} };
-try {
-  for (const trade of site.ctx.ready) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    await page.goto(`${servers.siteUrl}${trade.path}`);
-    const iframe = `#demo-${trade.id} iframe`;
-    await page.waitForFunction((selector) => {
-      const element = document.querySelector<HTMLIFrameElement>(selector);
-      return element !== null && element.style.height !== '' && element.style.height !== element.style.minHeight;
-    }, iframe);
-    const bands = BREAKPOINTS.map(() => 0);
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 900 });
-      const height = await settledHeight(page, iframe);
-      const band = bandOf(width);
-      bands[band] = Math.max(bands[band]!, Math.ceil(height));
-      console.log(`[measure] ${trade.id} ${width} px : ${height} px`);
-    }
-    result.heights[trade.id] = bands.map((height, index) => (height > 0 ? height : bands[index + 1] ?? bands[index - 1]!) + HEIGHT_MARGIN);
+
+/** Settled height of the demonstration of `trade` on `path`, loaded afresh at `width`. */
+async function measure(path: string, trade: string, width: number): Promise<number> {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  try {
+    await page.goto(`${servers.siteUrl}${path}`);
+    const iframe = `#demo-${trade} iframe`;
+    await page.waitForFunction(
+      (selector) => {
+        const element = document.querySelector<HTMLIFrameElement>(selector);
+        return element !== null && element.style.height !== '' && element.style.height !== element.style.minHeight;
+      },
+      iframe,
+      { timeout: 60_000 },
+    );
+    return Math.ceil(await settledHeight(page, iframe));
+  } finally {
     await page.close();
+  }
+}
+
+try {
+  const jobs = site.ctx.ready.flatMap((trade) => {
+    const paths = trade.id === config.demos.home ? [trade.path, '/'] : [trade.path];
+    return paths.flatMap((path) => [...WIDTHS].map((width) => ({ trade: trade.id, path, width })));
+  });
+  const bands = new Map(site.ctx.ready.map((trade) => [trade.id, BREAKPOINTS.map(() => 0)]));
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: CONCURRENCY }, async () => {
+      while (next < jobs.length) {
+        const job = jobs[next++]!;
+        const height = await measure(job.path, job.trade, job.width);
+        const band = bandOf(job.width);
+        const heights = bands.get(job.trade)!;
+        heights[band] = Math.max(heights[band]!, height);
+        console.log(`[measure] ${job.trade} ${job.path} ${job.width} px : ${height} px`);
+      }
+    }),
+  );
+  for (const [trade, heights] of bands) {
+    result.heights[trade] = heights.map((height, index) => (height > 0 ? height : heights[index + 1] ?? heights[index - 1]!) + HEIGHT_MARGIN);
   }
 } finally {
   await browser.close();

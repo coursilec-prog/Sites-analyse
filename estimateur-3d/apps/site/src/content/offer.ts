@@ -93,8 +93,8 @@ export function generalFaq(config: SiteConfig, ready: readonly ResolvedTrade[]):
     {
       question: 'Mon site est sur WordPress, Wix ou Shopify : est-ce compatible ?',
       answer: [
-        'L’estimateur est installé sur un sous-domaine de votre nom de domaine, puis affiché dans vos pages par un court script qui ajoute un cadre ajusté à son contenu : bloc HTML personnalisé sur WordPress, élément iFrame sur Wix, section Custom Liquid sur Shopify, Code Embed sur Webflow (plan payant).',
-        'Si votre site ne permet pas d’ajouter de code, un bouton vers le sous-domaine suffit.',
+        'L’estimateur est installé sur un sous-domaine de votre nom de domaine, puis affiché dans vos pages par un court script qui ajoute un cadre ajusté à son contenu : bloc HTML personnalisé sur WordPress, section Custom Liquid sur Shopify, élément Code Embed sur Webflow (plan payant). Sur Wix, l’élément « HTML iFrame » garde la hauteur fixée dans l’éditeur.',
+        'L’intégration est vérifiée sur votre site pendant l’installation. Si votre site ne permet pas d’ajouter de code, un bouton vers le sous-domaine suffit.',
       ],
     },
     {

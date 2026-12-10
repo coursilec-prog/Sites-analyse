@@ -105,10 +105,14 @@
     summary.focus();
   }
 
-  form.addEventListener('change', function (event) {
+  // An error disappears as soon as the field is corrected, while typing: removed later, on blur,
+  // it would move the form under the pointer of a visitor already clicking the next field.
+  function recheck(event) {
     var input = event.target;
     if (input && input.getAttribute && input.getAttribute('aria-invalid') === 'true' && !check(input)) clearError(input);
-  });
+  }
+  form.addEventListener('input', recheck);
+  form.addEventListener('change', recheck);
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
