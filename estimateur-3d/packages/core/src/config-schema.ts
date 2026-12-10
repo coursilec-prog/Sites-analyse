@@ -47,6 +47,17 @@ const nonEmpty = v.pipe(v.string(), v.minLength(1));
 const isoDate = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/, 'Date attendue au format AAAA-MM-JJ.'));
 const hexColor = v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/, 'Couleur attendue au format #RRGGBB.'));
 const httpsUrl = v.pipe(v.string(), v.regex(/^https:\/\/[^\s]+$/, 'URL https attendue.'));
+/**
+ * Origin allowed to frame the estimator: https, or a loopback origin (`http://localhost:5360`,
+ * `http://127.0.0.1:5364`) so that a real build can be framed by a page served on the same machine.
+ */
+const embedOrigin = v.pipe(
+  v.string(),
+  v.regex(
+    /^(?:https:\/\/[^\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?)$/,
+    'URL https attendue (ou origine locale http://localhost ou http://127.0.0.1).',
+  ),
+);
 const email = v.pipe(v.string(), v.email('Email invalide.'));
 const vatRate = v.picklist([0.055, 0.1, 0.2], 'Taux de TVA attendu : 0.055, 0.1 ou 0.2.');
 const tradeId = v.picklist(TRADE_IDS);
@@ -234,7 +245,7 @@ export const ClientConfigSchema = v.strictObject({
     sheet: v.optional(v.strictObject({ url: httpsUrl })),
     confirmationToProspect: v.boolean(),
   }),
-  domain: v.strictObject({ host: nonEmpty, embedOrigins: v.array(httpsUrl) }),
+  domain: v.strictObject({ host: nonEmpty, embedOrigins: v.array(embedOrigin) }),
   turnstile: v.optional(
     v.strictObject({
       siteKey: v.pipe(
