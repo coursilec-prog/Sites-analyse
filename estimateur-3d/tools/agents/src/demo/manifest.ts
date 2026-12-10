@@ -7,7 +7,7 @@
 import { randomBytes } from 'node:crypto';
 import { PALETTE_COLOR } from '../audit/palette';
 
-/** 32 characters: 24 of them give 120 bits. */
+/** 33 characters (no l, 0 or 1): 24 of them give about 121 bits. */
 const TOKEN_ALPHABET = 'abcdefghijkmnopqrstuvwxyz23456789';
 export const TOKEN_LENGTH = 24;
 
