@@ -12,6 +12,7 @@ Règle absolue : `{ ok: true }` n'est renvoyé qu'après acceptation de l'email 
 | `src/handler.ts` | `handleLead(request, env, ctx?)` et `createPagesHandlers()`. |
 | `src/env.ts` | `Env` typé et `resolveConfig(env)`. |
 | `src/validate.ts` | Validation stricte de `LeadSubmission` (contrat de `@e3d/core`), sans dépendance. |
+| `src/recompute.ts` | Lecture de `e3d-estimator.json` et recalcul du lead côté serveur (`checkLead`). |
 | `src/adapters/` | `LeadAdapter` : `BrevoAdapter`, `ResendAdapter`, `CfEmailAdapter`, `WebhookAdapter`, `SheetsAdapter`. |
 | `src/templates.ts`, `src/email-document.ts` | Emails texte et HTML. L'échappement HTML est fait en un seul endroit (`email-document.ts`). |
 | `src/headers.ts` | `buildHeadersFile(config, options?)` pour `_headers`, `buildPagesVariables(config)`. |
@@ -36,6 +37,7 @@ Dans cet ordre. Chaque étape qui échoue arrête tout : aucun appel au canal d'
 | | Cloudflare injoignable | 503 `server` |
 | Hôte où le défi a été résolu (`hostname` de `siteverify`) parmi ceux d'`ALLOWED_ORIGINS`, c'est-à-dire `domain.host` | autre ou absent | 403 `forbidden` |
 | Validation du payload | invalide | 400 `invalid` |
+| Recalcul avec les données de la page (`e3d-estimator.json`) | données absentes ou réponses refusées | valeurs du navigateur livrées, marquées « non vérifié », note dans l'email ; sans effet sur la réponse |
 | Webhook et Google Sheet (facultatifs, en parallèle) | échec | noté dans l'email, sans effet sur la réponse |
 | Email à l'entreprise (canal principal) | échec | 502 `delivery-failed` |
 | Confirmation au prospect (option) | échec | sans effet sur la réponse |
@@ -46,7 +48,7 @@ Le corps des réponses suit `LeadResponse` de `@e3d/core`. Toutes portent `Cache
 Points à connaître :
 
 - Le webhook et la Sheet passent avant l'email, pour que leur échec soit écrit dans l'email à l'entreprise (« Transmission à vos outils »). Conséquence : si l'email échoue ensuite, la réponse est 502 alors que le webhook ou la Sheet ont pu recevoir la demande. Le visiteur qui réessaie crée alors un doublon avec une autre référence.
-- Durée maximale dans le pire cas : Turnstile 5 s, webhook 3 × 2,5 s + 1 s d'attente, Sheet 6 s (en parallèle du webhook), email 8 s. Côté navigateur, prévoir un délai d'attente d'au moins 30 s avant d'afficher l'échec.
+- Durée maximale dans le pire cas : Turnstile 5 s, lecture de `e3d-estimator.json` 2 s, webhook 3 × 2,5 s + 1 s d'attente, Sheet 6 s (en parallèle du webhook), email 8 s. Côté navigateur, prévoir un délai d'attente d'au moins 30 s avant d'afficher l'échec.
 - Si le canal refuse la requête elle-même (400, 413, 415, 422), l'email est renvoyé une fois sans pièce jointe, avec une note. Une panne (5xx, délai dépassé, réseau) n'est pas rejouée : réponse 502.
 - La référence a la forme `EST-AAMMJJ-XXXXXX` (date UTC de réception et suffixe aléatoire). Elle ne contient et ne dérive d'aucune donnée personnelle.
 - La preuve de consentement livrée contient `receipt.ipHash` = SHA-256 hexadécimal de `IP_SALT + ":" + ip`. L'IP en clair n'est envoyée qu'à Cloudflare (`siteverify`). Pour vérifier une IP connue : `printf '%s:%s' "$IP_SALT" "$IP" | sha256sum`.
@@ -73,7 +75,8 @@ Les destinataires et les origines viennent de l'environnement, jamais de la requ
 | `WEBHOOK_URL` | variable | non | URL https du webhook. |
 | `WEBHOOK_SECRET` | secret | si webhook | Clé HMAC. Sans elle le webhook est désactivé, avec un avertissement dans l'email. |
 | `SHEET_URL` | secret | non | URL de l'application web Apps Script. À traiter comme un secret : qui la connaît peut écrire dans la feuille. |
-| `CONFIRMATION_TO_PROSPECT` | variable | non | `true` pour envoyer la confirmation au prospect. |
+| `CONFIRMATION_TO_PROSPECT` | variable | non | `true` pour envoyer la confirmation au prospect. Elle ne part que si la page publiée l'annonce aussi (`leads.confirmationToProspect`, d'où `buildPagesVariables` tire cette variable) et si le serveur a recalculé la demande. |
+| `ASSETS` | binding fourni par Pages | — | Fichiers statiques du même déploiement. La Function y lit `e3d-estimator.json`. Rien à configurer. |
 
 `buildPagesVariables(config)` produit les variables en clair à partir d'un `ClientConfig` et la liste des secrets à poser.
 
@@ -88,6 +91,34 @@ wrangler pages secret put SHEET_URL --project-name <projet>          # si Google
 ```
 
 Variables en clair : section `[vars]` du `wrangler.toml` du projet Pages, ou tableau de bord du projet. Aucun secret, aucune vraie clé dans le dépôt : `.dev.vars` et `.env*` sont ignorés par git.
+
+## Recalcul côté serveur
+
+Le build de l'estimateur écrit `e3d-estimator.json` à la racine du site : `{ format, template, client }`, c'est-à-dire le template du métier et la configuration publique du client, les mêmes données que la page (ni destinataires, ni webhook, ni Sheet). La Function le lit par la liaison `ASSETS` de Pages : ce sont toujours les données du déploiement qui a servi la page, même quand plusieurs clients sont construits à la suite. Le nom est réservé : un fichier du dossier `public/` du client ne peut pas le remplacer.
+
+Pour chaque demande valide :
+
+- les réponses du parcours (`project.inputs`) sont validées contre le template (`validateJourney`), puis `buildLead` de `@e3d/core` recalcule fourchette, détail, mentions, score, priorité, récapitulatif, zone et avertissements ; l'heure de création reste celle du navigateur, `receipt.receivedAt` porte celle du serveur ;
+- ce sont ces valeurs qui partent dans l'email, la pièce jointe, le webhook et la Sheet, avec `receipt.recomputed: true` ;
+- un écart avec ce qu'a envoyé le navigateur (fourchette, score ou priorité, avertissements, version du formulaire, client, métier) devient une note dans « Notes du serveur » ; ces notes ne citent que des montants, des scores et des phrases fixes, jamais un texte envoyé par le navigateur ;
+- les preuves de consentement reçues sont comparées au texte et à la version du formulaire déployé (`verifyConsentProof` de `@e3d/legal`). Un écart est signalé dans l'email, la demande est quand même livrée : le texte affiché est public, un robot peut le recopier à l'identique, donc un refus ne prouverait rien ; il ferait en revanche perdre une vraie demande envoyée par une page restée ouverte pendant une mise à jour.
+
+Si le fichier manque, est illisible ou tarde (plus de 2 s), ou si les réponses ne passent pas la validation : les valeurs du navigateur sont livrées telles quelles, `receipt.recomputed: false`, l'email l'indique (« Estimation envoyée par le navigateur, non vérifiée », score « non vérifié », « Avertissements du navigateur ») et aucune confirmation n'est envoyée.
+
+Taille de la Function avec ce recalcul (mesurée avec esbuild, minifiée) : environ 115 Ko, 40 Ko gzip, contre 35 Ko et 13 Ko avant.
+
+Email à l'entreprise : « Avertissements de l'estimation » (calculés par le serveur) ou « Avertissements du navigateur » (non recalculés), et « Notes du serveur » à part (configuration, écarts, preuves de consentement, pièce jointe refusée).
+
+### Confirmation au prospect
+
+Désactivée par défaut. Elle part vers une adresse saisie par le visiteur, donc rien de ce qu'il a tapé n'y figure :
+
+- formule « Bonjour, » sans prénom ;
+- récapitulatif limité aux valeurs fermées (options, nombres, oui ou non, code postal), avec les libellés du template : ni adresse, ni message ;
+- fourchette et mentions recalculées par le serveur, mention « indicative et non contractuelle » ;
+- lien « Revoir mon estimation » : `https://<domain.host>/` suivi du hash recalculé par `buildShareHash`, jamais l'adresse de page envoyée par le navigateur.
+
+Elle n'est envoyée que si `CONFIRMATION_TO_PROSPECT` est activé, que la page publiée l'annonce (`leads.confirmationToProspect`), que le serveur a recalculé la demande et que le prospect a laissé une adresse. Sinon, une note le dit dans l'email à l'entreprise. L'interface suit le même réglage : bouton « Recevoir cette estimation » quand la confirmation est activée, « Être recontacté » sinon.
 
 ## En-têtes (`_headers`)
 
@@ -152,6 +183,8 @@ curl -i -X POST http://127.0.0.1:8788/api/lead \
 
 En local `CF-Connecting-IP` peut manquer : l'empreinte d'IP est alors absente et l'email le signale.
 
+Le dossier du build contient `e3d-estimator.json` : `wrangler pages dev` le sert par `ASSETS` comme en production. Le corps d'exemple ne vient d'aucune page réelle : il est livré non recalculé, avec une note. Pour voir le recalcul, envoyer une demande depuis la page servie.
+
 ## Test des 3 leads de bout en bout
 
 À faire avec le client, sur le projet Pages déployé, avec des données fictives uniquement (prénom « Test », domaine en `.example` sauf l'adresse de réception du test). Les envois passent par le vrai formulaire : en production le jeton Turnstile ne peut pas être fabriqué.
@@ -163,7 +196,8 @@ Avant de commencer : `wrangler pages deployment tail --project-name <projet>` da
    - email reçu par chaque destinataire, objet « Nouvelle demande · <métier> · priorité … · <référence> », même référence qu'à l'écran ;
    - boutons « Appeler », « WhatsApp », « Répondre par e-mail » fonctionnels sur téléphone ;
    - pièce jointe présente (`lead.json`, ou `lead.json.txt` avec Brevo) et lisible, avec `receipt.ipHash` rempli et aucune IP en clair ;
-   - si activés : ligne dans la Google Sheet, réception du webhook avec signature valide, confirmation reçue par le prospect avec la mention « indicative et non contractuelle ».
+   - aucune ligne « Estimation non recalculée » dans les notes du serveur (sinon `e3d-estimator.json` n'est pas lu : vérifier qu'il est servi à la racine du site) ;
+   - si activés : ligne dans la Google Sheet, réception du webhook avec signature valide et `receipt.recomputed: true`, confirmation reçue par le prospect, sans prénom, avec le récapitulatif, la mention « indicative et non contractuelle » et un lien « Revoir mon estimation » qui rouvre la même configuration.
 2. Lead minimal. Téléphone seul, sans email ni message, code postal hors zone. Attendu : succès, email reçu, « Dans votre zone d'intervention : non », aucune confirmation au prospect.
 3. Lead avec caractères spéciaux. Prénom `Test <b>&"é`, message sur plusieurs lignes avec `<script>alert(1)</script>`. Attendu : succès, texte affiché tel quel dans l'email, rien d'interprété.
 
