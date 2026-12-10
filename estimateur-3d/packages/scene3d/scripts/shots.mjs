@@ -21,7 +21,7 @@ const SHOTS = [
   ['carport-solar-wide', 'carport', { width: 8, depth: 6, height: 2.5, roof: 'solar', vehicles: 3, material: 'steel' }],
   ['carport-wood-wall-van', 'carport', {
     width: 3.5, depth: 6.5, height: 2.7, material: 'wood', roof: 'steel-deck', mount: 'wall', vehicles: 1,
-    vehicleKind: 'van', wallRight: true, color: '#9a6b3f',
+    vehicleKind: 'van', wallBack: true, color: '#9a6b3f',
   }],
   ['veranda-rect-glass', 'veranda', { width: 5, depth: 3.5 }],
   ['veranda-cut-corner-pvc', 'veranda', {

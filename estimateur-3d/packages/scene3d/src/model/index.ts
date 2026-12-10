@@ -1,4 +1,5 @@
 import type { ResolvedParams } from '../params';
+import { buildCarport } from './carport';
 import { buildPergola } from './pergola';
 import type { SceneModel } from './parts';
 
@@ -7,6 +8,8 @@ export function buildModel(params: ResolvedParams): SceneModel {
   switch (params.preset) {
     case 'pergola':
       return buildPergola(params);
+    case 'carport':
+      return buildCarport(params);
     default:
       throw new Error(`scene3d: preset "${params.preset}" is not implemented yet`);
   }

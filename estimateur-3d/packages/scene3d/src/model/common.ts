@@ -86,13 +86,16 @@ export function facade(o: FacadeOptions): Part[] {
   return parts;
 }
 
-/** Side wall of a house, in the plane x = `x`, extending towards `dir` (−1 = left, +1 = right). */
-export function sideWall(x: number, dir: -1 | 1, z0: number, z1: number, height: number): Part[] {
-  const t = FACADE_THICKNESS;
+/**
+ * Wall or house volume beside the structure, its inner face in the plane x = `x`
+ * and its body extending towards `dir` (−1 = left, +1 = right) over `thickness`.
+ */
+export function sideWall(x: number, dir: -1 | 1, z0: number, z1: number, height: number, thickness: number): Part[] {
+  const t = thickness;
   const xMin = dir < 0 ? x - t : x;
   return [
     boxFrom('wall', [xMin, -GROUND_DROP, z0], [t, height + GROUND_DROP, z1 - z0]),
-    boxFrom('plinth', [xMin - 0.012, -GROUND_DROP, z0 - 0.001], [t + 0.024, 0.3 + GROUND_DROP, z1 - z0 + 0.002]),
-    boxFrom('roof-edge', [xMin - 0.25, height, z0 - 0.25], [t + 0.5, 0.14, z1 - z0 + 0.5]),
+    boxFrom('plinth', [xMin - 0.012, -GROUND_DROP, z0 - 0.012], [t + 0.024, 0.3 + GROUND_DROP, z1 - z0 + 0.024]),
+    boxFrom('roof-edge', [xMin - 0.2, height, z0 - 0.2], [t + 0.4, 0.14, z1 - z0 + 0.4]),
   ];
 }

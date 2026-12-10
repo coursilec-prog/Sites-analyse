@@ -74,6 +74,8 @@ export interface SceneModel {
   timeOfDay: number;
   /** When set, the orbit is limited to ±this azimuth (degrees) around the front view. */
   maxAzimuth?: number;
+  /** Default camera angles in degrees, when the standard three-quarter view does not suit. */
+  view?: { azimuth: number; polar: number };
 }
 
 /* -------------------------------------------------------------- helpers */

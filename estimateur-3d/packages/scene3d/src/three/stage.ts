@@ -61,6 +61,7 @@ export class Stage {
   private radius = 1;
   private fitDistance = 1;
   private boundsKey = '';
+  private defaultView = VIEWS.default;
   private lightKey = '';
   private lastCalls = 0;
   private lastTriangles = 0;
@@ -134,9 +135,12 @@ export class Stage {
     this.parts.sync(model);
 
     const { min, max } = model.bounds;
-    const boundsKey = `${min.join(',')}|${max.join(',')}|${model.maxAzimuth ?? ''}`;
+    const viewKey = model.view ? `${model.view.azimuth},${model.view.polar}` : '';
+    const boundsKey = `${min.join(',')}|${max.join(',')}|${model.maxAzimuth ?? ''}|${viewKey}`;
     if (boundsKey !== this.boundsKey) {
-      const first = this.boundsKey === '';
+      // A different default view (e.g. walls on both sides) resets the camera like a first mount.
+      const first = this.boundsKey === '' || !this.boundsKey.endsWith(`|${viewKey}`);
+      this.defaultView = model.view ?? VIEWS.default;
       this.boundsKey = boundsKey;
       this.center.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
       this.radius = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2;
@@ -188,7 +192,7 @@ export class Stage {
 
     if (reset) {
       this.target.copy(this.center);
-      this.place(VIEWS.default.azimuth, VIEWS.default.polar, d);
+      this.place(this.defaultView.azimuth, this.defaultView.polar, d);
     } else {
       const offset = this.camera.position.clone().sub(this.target);
       offset.multiplyScalar(d / previousFit);
@@ -218,7 +222,7 @@ export class Stage {
 
   setView(view: SceneView): void {
     if (this.disposed) return;
-    const v = VIEWS[view];
+    const v = view === 'default' ? this.defaultView : VIEWS[view];
     this.place(v.azimuth, v.polar, this.fitDistance);
     this.controls?.update();
     this.invalidate();
