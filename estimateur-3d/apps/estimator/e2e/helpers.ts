@@ -34,6 +34,7 @@ export const DEMOS: readonly Demo[] = [
   { id: 'demo-veranda', trade: 'veranda', port: 5334 + PORT_OFFSET },
   { id: 'demo-cloture', trade: 'cloture', port: 5335 + PORT_OFFSET },
   { id: 'demo-terrasse', trade: 'terrasse', port: 5340 + PORT_OFFSET },
+  { id: 'demo-piscine', trade: 'piscine', port: 5341 + PORT_OFFSET },
 ];
 
 /**
