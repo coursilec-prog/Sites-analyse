@@ -39,8 +39,10 @@ jobs:
         run: pnpm lint:claims
       - name: Types
         run: pnpm typecheck
-      - name: Navigateur des tests à deux origines
-        run: pnpm --filter @e3d/embed exec playwright install --with-deps chromium
+      # Sans --with-deps : l'image du runner fournit déjà les bibliothèques de Chrome,
+      # et l'installation de paquets système échoue quand son index apt est incomplet.
+      - name: Navigateur des tests de bout en bout
+        run: pnpm --filter @e3d/embed exec playwright install chromium
       - name: Tests
         run: pnpm test
       - name: Build
