@@ -796,6 +796,50 @@ button.steps__dot:focus-visible {
   letter-spacing: 0.04em;
 }
 
+/* Address with suggestions */
+
+.combobox {
+  position: relative;
+}
+
+.combobox__list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1.5px solid var(--e3d-line-strong);
+  border-radius: 12px;
+  background: var(--e3d-surface);
+  box-shadow: var(--e3d-shadow-lg);
+  list-style: none;
+}
+
+.combobox__list[hidden] {
+  display: none;
+}
+
+.combobox__option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.combobox__option:hover,
+.combobox__option.is-active {
+  background: var(--e3d-primary-soft);
+}
+
 /* Drop-down list: the native arrow is replaced by a caret drawn in the text colour. */
 .input--select {
   padding-right: 44px;

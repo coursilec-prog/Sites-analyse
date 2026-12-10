@@ -81,6 +81,8 @@ export function StepForm(props: StepFormProps): JSX.Element {
   const { step, fields, client, values, errors, errorTick, canGoBack, onChange, onNext, onBack } = props;
   const form = useRef<HTMLFormElement>(null);
   const invalid = fields.filter((field) => errors[field.id]);
+  // An address suggestion fills the postcode asked on the same step.
+  const postcodeField = fields.find((field) => field.type === 'postcode');
 
   // After a refused validation, the focus goes to the first field to correct.
   useEffect(() => {
@@ -116,6 +118,7 @@ export function StepForm(props: StepFormProps): JSX.Element {
             value={values[field.id]}
             error={errors[field.id]}
             onChange={(value) => onChange(field.id, value)}
+            onPostcode={field.type === 'address' && postcodeField ? (postcode) => onChange(postcodeField.id, postcode) : undefined}
           />
         ))}
       </div>

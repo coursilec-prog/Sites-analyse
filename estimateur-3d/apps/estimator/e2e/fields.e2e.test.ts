@@ -10,7 +10,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { answerStep, closeServer, distOf, fillContact, launch, open, originOf, serveDist, VARIANTS } from './helpers';
 
 const variant = VARIANTS[2]!;
-/** Fictitious address, typed by the visitor: it must reach the company and nothing else. */
+/**
+ * Fictitious address, typed by the visitor: it must reach the company, and the address suggestions
+ * service (answered here by a local stand-in) must receive it alone.
+ */
 const ADDRESS = '12 rue des Essais, 69003 Ville-Test';
 let browser: Browser;
 let server: Server;
@@ -58,7 +61,23 @@ describe('field types outside the four demonstrations', () => {
       expect(await page.getAttribute('#e3d-f-acces-input', 'aria-invalid')).toBe('true');
       expect(await page.getAttribute('#e3d-f-acces-input', 'aria-describedby')).toContain('e3d-f-acces-error');
       await page.selectOption('#e3d-f-acces-input', 'etroit');
+      const geocoding: string[] = [];
+      await page.route('https://data.geopf.fr/**', async (route) => {
+        geocoding.push(route.request().url());
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ type: 'FeatureCollection', features: [] }) });
+      });
+      const suggested = page.waitForRequest((request) => request.url().startsWith('https://data.geopf.fr/'));
       await page.fill('#e3d-f-adresse-input', ADDRESS);
+      await suggested;
+      // Without any suggestion, the list stays closed and the typed address stays as it is.
+      expect(await page.getAttribute('#e3d-f-adresse-input', 'aria-expanded')).toBe('false');
+      expect(geocoding.length).toBeGreaterThan(0);
+      for (const url of geocoding) {
+        const target = new URL(url);
+        expect(`${target.origin}${target.pathname}`).toBe('https://data.geopf.fr/geocodage/search');
+        expect(target.searchParams.get('q')).toBe(ADDRESS);
+        expect([...target.searchParams.keys()].sort()).toEqual(['autocomplete', 'index', 'limit', 'q']);
+      }
 
       // Rooms: two added, the second removed, the first filled (French decimal comma).
       const rooms = page.locator('#e3d-f-pieces');
@@ -113,7 +132,8 @@ describe('field types outside the four demonstrations', () => {
         expect(summary).toContainEqual({ label: 'Adresse du chantier', value: ADDRESS });
       }
       expect(watch.errors).toEqual([]);
-      // Nothing but the anti-robot script (replaced by a local stand-in) was asked to another host.
+      // Besides the address suggestions checked above, nothing but the anti-robot script (replaced by
+      // a local stand-in) was asked to another host.
       expect(watch.external.filter((url) => new URL(url).origin !== 'https://challenges.cloudflare.com')).toEqual([]);
     } finally {
       await context.close();

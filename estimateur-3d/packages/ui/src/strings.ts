@@ -61,6 +61,9 @@ const raw = {
     lineNumber: (index: number) => `Ligne ${index}`,
     roomNumber: (index: number) => `Pièce ${index}`,
     listEmpty: 'Aucun élément pour le moment.',
+    addressSuggestions: 'Adresses suggérées',
+    addressCount: (count: number) =>
+      count === 0 ? 'Aucune adresse suggérée.' : count === 1 ? 'Une adresse suggérée.' : `${count} adresses suggérées.`,
   },
 
   scene: {

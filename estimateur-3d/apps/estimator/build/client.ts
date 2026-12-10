@@ -9,7 +9,7 @@ import { validateClientConfig, validateTemplate } from '@e3d/core';
 import type { ClientConfig, TradeTemplate } from '@e3d/core';
 import { consentRequests, requiredMentions } from '@e3d/legal';
 import { buildHeadersFile, createReference, validateSubmission } from '@e3d/lead';
-import { buildTheme, KNOWN_RESULT_BLOCKS, scenePresetOf, ui } from '@e3d/ui';
+import { buildTheme, GEOCODING_ORIGIN, KNOWN_RESULT_BLOCKS, scenePresetOf, ui, usesAddressSuggestions } from '@e3d/ui';
 
 /** Site keys published by Cloudflare for tests: accepted only for demonstration clients. */
 const TURNSTILE_TEST_KEYS = new Set([
@@ -104,8 +104,9 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
   }
 
   // Legal texts and consents are computed once here: a config that cannot produce them must not ship.
+  const addressSuggestions = usesAddressSuggestions(template);
   try {
-    requiredMentions(template, client);
+    requiredMentions(template, client, { dvfUpdatedAt: client.market?.source.updatedAt, addressSuggestions });
     consentRequests(template, client);
   } catch (error) {
     throw new ClientBuildError(`Mentions légales impossibles à établir pour « ${clientId} » : ${error instanceof Error ? error.message : String(error)}`);
@@ -151,8 +152,12 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
     template,
     publicClient: toPublicClient(client),
     turnstileSiteKey,
-    // Demonstrations must not be indexed by search engines.
-    headers: buildHeadersFile(client, clientId.startsWith('demo-') ? { robots: 'noindex, nofollow' } : {}),
+    // Demonstrations must not be indexed by search engines, nor any page built on sales data (DVF).
+    // The address suggestions are the only third-party calls of the page besides the anti-robot check.
+    headers: buildHeadersFile(client, {
+      ...(clientId.startsWith('demo-') || template.family === 'immobilier' ? { robots: 'noindex, nofollow' } : {}),
+      ...(addressSuggestions ? { extraCsp: { 'connect-src': [GEOCODING_ORIGIN] } } : {}),
+    }),
     page: {
       title: ui.app.documentTitle(template.label, client.brand.name),
       description: ui.app.description(template.label, client.brand.name),
