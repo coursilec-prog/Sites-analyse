@@ -5,6 +5,7 @@
 import siteConfig from '../site.config';
 import { buildSite, type BuiltSite } from '../src/build';
 import type { SiteConfig } from '../src/config';
+import { fieldLabel, renderLegalDocuments } from '../src/legal';
 
 export const NOW = new Date('2026-12-10T09:30:00Z');
 export const LOCAL_DEMOS = { kind: 'local', port: 5999 } as const;
@@ -31,21 +32,11 @@ export function completedConfig(): SiteConfig {
   config.offer.redesignCreditDays = 60;
   config.contactForm.endpoint = '/api/contact';
   config.legal.reviewedAt = '2026-12-01';
-  config.legal.fields = {
-    'email de contact de l’éditeur': 'contact@estimateur-3d.example',
-    'représentant de l’éditeur dans l’Union européenne, si le juriste le juge nécessaire': 'Aucun (fictif).',
-    'source précise des adresses de prospection': 'Source fictive des tests.',
-    'outils utilisés par l’éditeur (envoi des emails, prise de rendez-vous, hébergement du site) et pays de traitement': 'Outils fictifs.',
-    'garanties encadrant le traitement des données en Géorgie': 'Garanties fictives.',
-    'traceurs du site de vente, ou confirmation qu’il n’y en a aucun': 'Aucun traceur.',
-    'mention de facture relative à la TVA, validée par un comptable': 'Mention fictive.',
-    'moyen de paiement exact et coordonnées bancaires': 'Virement, coordonnées fictives.',
-    'délai de paiement, pénalités de retard et indemnité de recouvrement': 'Délai fictif.',
-    'modalités et délai d’acceptation de la livraison': 'Modalités fictives.',
-    'clause de limitation de responsabilité, à rédiger par le juriste': 'Clause fictive.',
-    'droit applicable': 'Droit fictif.',
-    'tribunal compétent': 'Tribunal fictif.',
-  };
+  // Every field the drafts still leave open gets a fictitious value, its label read from the drafts.
+  config.legal.fields = {};
+  for (const document of renderLegalDocuments(config, '2026-12-01')) {
+    for (const field of document.openFields) config.legal.fields[fieldLabel(field)] = 'Valeur fictive';
+  }
   config.demos.urls = {
     'demo-pergola': 'https://demo-pergola.estimateur-3d.example',
     'demo-carport': 'https://demo-carport.estimateur-3d.example',

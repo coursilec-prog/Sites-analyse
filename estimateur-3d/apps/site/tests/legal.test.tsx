@@ -36,13 +36,21 @@ describe('legal pages', () => {
   });
 
   it('fill every field from a completed configuration, by start of label or by exact label', () => {
-    const docs = renderLegalDocuments(completedConfig(), '01/12/2026');
+    const config = completedConfig();
+    // By exact label, apostrophes normalised: the drafts write this label with a straight apostrophe.
+    config.legal.fields = Object.fromEntries(
+      Object.entries(config.legal.fields).filter(([label]) => !label.includes('acceptation de la livraison')),
+    );
+    config.legal.fields['modalités et délai d’acceptation de la livraison'] = 'Modalités fictives.';
+    config.legal.fields['tribunal compétent'] = 'Tribunal fictif.';
+    const docs = renderLegalDocuments(config, '01/12/2026');
     for (const doc of docs) expect(doc.openFields, doc.id).toEqual([]);
     const cgv = docs.find((doc) => doc.id === 'cgv')!;
     expect(cgv.markdown).toContain('vendu par Dominique Fictif, entrepreneur individuel');
     expect(cgv.markdown).toContain(`${euros(90)} HT par heure`);
     expect(cgv.markdown).toContain('dans un délai de 60 jours après la livraison');
     expect(cgv.markdown).toContain('Tribunal fictif.');
+    expect(cgv.markdown).toContain('Modalités fictives.');
     expect(docs.every((doc) => !doc.brandMismatch)).toBe(true);
   });
 
