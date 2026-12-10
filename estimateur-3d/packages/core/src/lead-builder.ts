@@ -7,7 +7,7 @@ import type { Estimate } from './estimate';
 import { fr } from './i18n/fr';
 import { formatQuantity } from './i18n/format';
 import type { ConsentProof, Lead, LeadEstimateSummary } from './lead';
-import type { ClientConfig, EstimatorInput, FieldDef, TradeTemplate } from './schema';
+import type { ClientConfig, EstimatorInput, FieldDef, FieldType, TradeTemplate } from './schema';
 import { contactFromInput, scoreLead } from './scoring';
 import { normalizeInput, optionLabel, validateContact, visibleFields, visibleSteps } from './steps';
 import type { ContactValue } from './steps';
@@ -45,17 +45,22 @@ function formatValue(field: FieldDef, value: unknown, client: ClientConfig): str
   }
 }
 
-/** Récapitulatif lisible « Champ : valeur », dans l'ordre du parcours, sans le champ contact. */
+/**
+ * Récapitulatif lisible « Champ : valeur », dans l'ordre du parcours, sans le champ contact.
+ * `types` limite le récapitulatif à ces types de champs (par exemple les valeurs fermées, sans texte libre).
+ */
 export function buildLeadSummary(
   template: TradeTemplate,
   client: ClientConfig,
   input: EstimatorInput,
+  options: { types?: readonly FieldType[] } = {},
 ): { label: string; value: string }[] {
   const normalized = normalizeInput(template, input);
   const summary: { label: string; value: string }[] = [];
   for (const step of visibleSteps(template, input)) {
     for (const field of visibleFields(template, step, input)) {
       if (field.type === 'contact') continue;
+      if (options.types && !options.types.includes(field.type)) continue;
       const value = normalized[field.id];
       if (value === undefined && !field.required) continue;
       summary.push({ label: field.label, value: formatValue(field, value, client) });

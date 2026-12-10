@@ -3,6 +3,7 @@ import {
   LeadError,
   SCORE_THRESHOLDS,
   SHARE_HASH_PREFIX,
+  SHAREABLE_FIELD_TYPES,
   buildLead,
   buildLeadSummary,
   buildShareHash,
@@ -233,6 +234,25 @@ describe('construction du lead', () => {
     // Récapitulatif d'un parcours incomplet : les champs requis sans réponse sont signalés.
     expect(buildLeadSummary(template, client, {}).find((row) => plain(row.label).startsWith('Code postal'))?.value).toBe('Non précisé');
     expect(buildLeadSummary(template, client, {}).find((row) => plain(row.label).startsWith('Quelles options'))?.value).toBe('Aucune');
+  });
+
+  it('limite le récapitulatif aux types de champs demandés, sans texte libre', () => {
+    const withAddress = {
+      ...template,
+      fields: { ...template.fields, adresse: { id: 'adresse', type: 'address' as const, label: 'Adresse du chantier', required: false, affects: [] } },
+      steps: template.steps.map((step, index) => (index === 0 ? { ...step, fields: [...step.fields, 'adresse'] } : step)),
+    };
+    const input = { ...fullInput, adresse: '12 rue Fictive, 69003 Lyon' };
+    const all = buildLeadSummary(withAddress, client, input).map((row) => row.value);
+    expect(all).toContain('12 rue Fictive, 69003 Lyon');
+    const closed = buildLeadSummary(withAddress, client, input, { types: SHAREABLE_FIELD_TYPES });
+    expect(closed.map((row) => row.value)).not.toContain('12 rue Fictive, 69003 Lyon');
+    expect(closed.map((row) => `${plain(row.label)} : ${plain(row.value)}`)).toContain('Largeur : 4,5 m');
+    expect(closed).toHaveLength(all.length - 1);
+    const sliderLabels = Object.values(withAddress.fields).filter((field) => field.type === 'slider').map((field) => field.label);
+    const sliders = buildLeadSummary(withAddress, client, input, { types: ['slider'] });
+    expect(sliders.length).toBeGreaterThan(0);
+    for (const row of sliders) expect(sliderLabels).toContain(row.label);
   });
 
   it('signale une demande hors zone et refuse un lead sans contact ni consentement', () => {
