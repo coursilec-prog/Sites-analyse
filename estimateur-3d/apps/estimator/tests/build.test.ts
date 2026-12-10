@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseEstimatorData } from '@e3d/lead';
 import { ClientBuildError, devLeadAnswer, loadClientBuild, toPublicClient } from '../build/client';
 import { appRoot, DEMOS, distOf } from '../e2e/helpers';
 
@@ -62,6 +63,11 @@ describe('loading a client at build time', () => {
     expect(build.publicClient.leads.recipients).toEqual([]);
     expect(build.publicClient.contact.email).toBe('contact@entreprise-demo.example');
     expect(toPublicClient(build.publicClient)).toEqual(build.publicClient);
+    // The file the Function reads holds the same public data as the page, nothing more.
+    expect(build.estimatorData.fileName).toBe('e3d-estimator.json');
+    expect(build.estimatorData.source).not.toContain('boite-interne');
+    expect(build.estimatorData.source).not.toContain('jeton-a-ne-pas-publier');
+    expect(parseEstimatorData(JSON.parse(build.estimatorData.source))).toEqual({ template: build.template, client: build.publicClient });
   });
 
   it('stops on a configuration that does not validate', () => {
@@ -114,6 +120,10 @@ describe('loading a client at build time', () => {
     // A client file cannot replace what the build or Pages own.
     writeFileSync(join(sandbox, 'configs/clients', present, 'public/_headers'), '/*\n  X-Test: 1\n');
     expect(() => loadClientBuild(present, sandbox)).toThrow(/fichiers réservés/);
+    rmSync(join(sandbox, 'configs/clients', present, 'public/_headers'));
+    // Nor the data the Function recomputes leads with.
+    writeFileSync(join(sandbox, 'configs/clients', present, 'public/e3d-estimator.json'), '{}');
+    expect(() => loadClientBuild(present, sandbox)).toThrow(/fichiers réservés dans public\/ \(e3d-estimator\.json\)/);
   });
 
   it('takes option pictures only from the public folder of the client, like the logo', () => {
@@ -230,7 +240,8 @@ describe('built output of each demonstration', () => {
       const read = (path: string): string => readFileSync(join(dist, path), 'utf8');
 
       it('holds the page, hashed assets, _headers and embed.js, and nothing unexpected', () => {
-        expect(readdirSync(dist).sort()).toEqual(['_headers', 'assets', 'embed.js', 'index.html']);
+        expect(readdirSync(dist).sort()).toEqual(['_headers', 'assets', 'e3d-estimator.json', 'embed.js', 'index.html']);
+        expect(parseEstimatorData(JSON.parse(read('e3d-estimator.json')))?.client.clientId).toBe(demo.id);
         for (const name of assets()) expect(name).toMatch(/^[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/);
         expect(assets().some((name) => name.endsWith('.map'))).toBe(false);
         const headers = read('_headers');

@@ -105,6 +105,8 @@ function e3dClient(): Plugin {
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: '_headers', source: loaded.headers });
+      // Read by the Function (`ASSETS`) to recompute each lead with the data of this very page.
+      this.emitFile({ type: 'asset', fileName: loaded.estimatorData.fileName, source: loaded.estimatorData.source });
       this.emitFile({ type: 'asset', fileName: 'embed.js', source: readFileSync(resolve(embedRoot, 'dist/embed.js')) });
     },
     configureServer(server) {

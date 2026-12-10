@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { validateClientConfig, validateTemplate } from '@e3d/core';
 import type { ClientConfig, TradeTemplate } from '@e3d/core';
 import { consentRequests, requiredMentions } from '@e3d/legal';
-import { buildHeadersFile, createReference, validateSubmission } from '@e3d/lead';
+import { buildHeadersFile, createReference, ESTIMATOR_DATA_FORMAT, ESTIMATOR_DATA_PATH, validateSubmission } from '@e3d/lead';
 import { buildTheme, KNOWN_RESULT_BLOCKS, scenePresetOf, ui } from '@e3d/ui';
 
 /** Site keys published by Cloudflare for tests: accepted only for demonstration clients. */
@@ -26,7 +26,7 @@ const CLIENT_ID = /^[a-z0-9][a-z0-9-]{1,62}$/;
 const LOGO_PATH = /^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:svg|png|webp|avif|jpe?g)$/;
 
 /** Names that the build or Pages own at the root of the output: a client file must not take them. */
-const RESERVED_PUBLIC_NAMES = new Set(['index.html', '_headers', '_redirects', '_routes.json', '_worker.js', 'embed.js', 'assets', 'api', 'functions']);
+const RESERVED_PUBLIC_NAMES = new Set(['index.html', '_headers', '_redirects', '_routes.json', '_worker.js', 'embed.js', 'assets', 'api', 'functions', ESTIMATOR_DATA_PATH.slice(1)]);
 
 /** Folder of the files a client ships as they are (logo): `configs/clients/<id>/public`, or null. */
 export function clientPublicDir(clientId: string, repoRoot: string): string | null {
@@ -42,6 +42,11 @@ export interface ClientBuild {
   turnstileSiteKey: string;
   /** Content of the Pages `_headers` file. */
   headers: string;
+  /**
+   * File the Function reads through `ASSETS` to recompute each lead: the public client and its template,
+   * the same data as the page. Nothing in it that the page does not already ship.
+   */
+  estimatorData: { fileName: string; source: string };
   /** Values for `index.html`, not yet escaped. */
   page: { title: string; description: string; noScript: string; themeColor: string; themeCss: string };
   warnings: string[];
@@ -164,13 +169,18 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
     .join(';')}}`;
   if (/[<>{}]/.test(themeCss.slice(6, -1))) throw new ClientBuildError('Thème : valeur de couleur ou de police inattendue.');
 
+  const publicClient = toPublicClient(client);
   return {
     clientId,
     template,
-    publicClient: toPublicClient(client),
+    publicClient,
     turnstileSiteKey,
     // Demonstrations must not be indexed by search engines.
     headers: buildHeadersFile(client, clientId.startsWith('demo-') ? { robots: 'noindex, nofollow' } : {}),
+    estimatorData: {
+      fileName: ESTIMATOR_DATA_PATH.slice(1),
+      source: JSON.stringify({ format: ESTIMATOR_DATA_FORMAT, template, client: publicClient }),
+    },
     page: {
       title: ui.app.documentTitle(template.label, client.brand.name),
       description: ui.app.description(template.label, client.brand.name),
