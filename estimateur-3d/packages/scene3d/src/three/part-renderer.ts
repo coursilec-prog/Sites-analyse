@@ -76,6 +76,42 @@ function stuccoTexture(): Texture {
   return texture;
 }
 
+/** Sand with scattered pebbles, used as a colour map on gravel and exposed-aggregate concrete. Deterministic. */
+function aggregateTexture(): Texture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const image = ctx.createImageData(size, size);
+    let seed = 7654321;
+    const next = (): number => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const paint = (i: number, v: number): void => {
+      image.data[i * 4] = v;
+      image.data[i * 4 + 1] = v;
+      image.data[i * 4 + 2] = v;
+      image.data[i * 4 + 3] = 255;
+    };
+    for (let i = 0; i < size * size; i++) paint(i, 214 + Math.floor(next() * 41));
+    for (let k = 0; k < 1400; k++) {
+      const x = Math.floor(next() * size);
+      const y = Math.floor(next() * size);
+      const v = next() < 0.65 ? 150 + Math.floor(next() * 45) : 255;
+      const r = next() < 0.6 ? 1 : 2;
+      for (let dy = 0; dy < r; dy++) for (let dx = 0; dx < r; dx++) paint(((y + dy) % size) * size + ((x + dx) % size), v);
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.repeat.set(6, 6);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 interface Slot {
   mesh: InstancedMesh;
   capacity: number;
@@ -103,6 +139,7 @@ export class PartRenderer {
   private readonly materials = new Map<string, MaterialEntry>();
   private readonly polys = new Map<string, { mesh: Mesh; geometry: ExtrudeGeometry; key: string }>();
   private stucco: Texture | null = null;
+  private aggregate: Texture | null = null;
 
   constructor(
     private readonly scene: Scene,
@@ -257,6 +294,9 @@ export class PartRenderer {
     if (spec.grain === 'stucco') {
       this.stucco ??= stuccoTexture();
       m.map = this.stucco;
+    } else if (spec.grain === 'aggregate') {
+      this.aggregate ??= aggregateTexture();
+      m.map = this.aggregate;
     }
     m.needsUpdate = true;
     return m;
@@ -277,6 +317,8 @@ export class PartRenderer {
     this.materials.clear();
     this.stucco?.dispose();
     this.stucco = null;
+    this.aggregate?.dispose();
+    this.aggregate = null;
     for (const geometry of Object.values(this.geometries)) geometry.dispose();
   }
 }

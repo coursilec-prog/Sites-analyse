@@ -58,8 +58,11 @@ export interface MaterialSpec {
   opacity?: number;
   castShadow?: boolean;
   receiveShadow?: boolean;
-  /** Procedural surface grain generated at runtime (no external texture). */
-  grain?: 'stucco';
+  /**
+   * Procedural surface grain generated at runtime (no external texture): `stucco` for render,
+   * `aggregate` for gravel and exposed-aggregate concrete.
+   */
+  grain?: 'stucco' | 'aggregate';
 }
 
 export interface SceneModel {

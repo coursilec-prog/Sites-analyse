@@ -19,6 +19,10 @@ const HEAVY = {
   carport: { width: 8, depth: 7.5, roof: 'solar', vehicles: 3, mount: 'wall', wallRight: true, wallBack: true },
   veranda: { width: 8, depth: 5, shape: 'cut-corner', roof: 'mixed', leaves: 8, openAmount: 0.5 },
   cloture: { length: 200, type: 'wall-railing', gateKind: 'sliding', gateOpen: 0.5, pedestrianGate: true },
+  terrasse: {
+    length: 15, width: 10, shape: 'l-shape', material: 'exotic', raised: true, railing: 60, steps: 10, lights: 20, planter: true,
+    lawn: 2000, lawnKind: 'turf', path: true, pathLength: 50, pathWidth: 3, pathMaterial: 'pavers',
+  },
 };
 
 /** Parameter sweeps used to look for leaks: every update changes the geometry. */
@@ -40,6 +44,13 @@ const SWEEPS = {
     length: (i * 13) % 120, height: 1 + (i % 6) * 0.2,
     type: ['mesh-panel', 'aluminium-slats', 'wood', 'composite', 'wall-railing'][i % 5],
     gate: i % 4 !== 3, gateKind: i % 2 ? 'swing' : 'sliding', pedestrianGate: i % 3 === 0, gateOpen: (i % 5) / 4,
+  }),
+  terrasse: (i) => ({
+    terrace: i % 7 !== 6, length: 1 + (i % 15), width: 1 + (i % 10) * 0.9, shape: i % 2 ? 'l-shape' : 'rectangle',
+    material: ['pine', 'exotic', 'composite', 'porcelain', 'stone', 'concrete'][i % 6], raised: i % 3 === 0,
+    railing: (i * 7) % 60, steps: i % 11, lights: i % 21, planter: i % 2 === 0, lawn: (i * 97) % 2000,
+    lawnKind: i % 2 ? 'turf' : 'seeded', path: i % 4 !== 3, pathLength: 1 + ((i * 3) % 50),
+    pathMaterial: ['gravel', 'pavers', 'slabs', 'concrete'][i % 4],
   }),
 };
 
@@ -225,7 +236,7 @@ try {
 {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
-    for (const preset of ['pergola', 'carport', 'veranda', 'cloture']) {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'terrasse']) {
       const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
       const info = await page.evaluate(() => ({
         mode: window.__bench.mode(),

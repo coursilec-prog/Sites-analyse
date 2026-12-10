@@ -22,6 +22,7 @@ import type {
   ScenePreset,
   SceneStats,
   SceneView,
+  TerraceParams,
   VerandaParams,
 } from '../src/index';
 
@@ -171,6 +172,41 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       gateWidth: 3.5, gateStyle: 'semi-open', gateOpen: 0, pedestrianGate: false, pillars: true, timeOfDay: 15,
     },
   },
+  terrasse: {
+    preset: { family: 'ground', preset: 'terrasse' },
+    label: 'Terrasse',
+    fields: [
+      checkbox('terrace', 'Terrasse'),
+      range('length', 'Longueur (m)', 1, 15),
+      range('width', 'Avancée (m)', 1, 10),
+      select('shape', 'Forme', [['rectangle', 'Rectangulaire'], ['l-shape', 'En L']]),
+      select('material', 'Revêtement', [
+        ['pine', 'Pin traité'],
+        ['exotic', 'Bois exotique'],
+        ['composite', 'Composite'],
+        ['porcelain', 'Grès cérame'],
+        ['stone', 'Pierre naturelle'],
+        ['concrete', 'Béton désactivé'],
+      ]),
+      checkbox('raised', 'Surélevée'),
+      range('railing', 'Garde-corps (m)', 0, 60, 0.5),
+      range('steps', 'Marches', 0, 10, 1),
+      range('lights', 'Spots', 0, 20, 1),
+      checkbox('planter', 'Jardinière'),
+      range('lawn', 'Gazon (m²)', 0, 2000, 5),
+      select('lawnKind', 'Gazon', [['seeded', 'Semé'], ['turf', 'En rouleaux']]),
+      checkbox('path', 'Allée'),
+      range('pathLength', 'Longueur de l\'allée (m)', 1, 50, 0.5),
+      range('pathWidth', 'Largeur de l\'allée (m)', 0.6, 3),
+      select('pathMaterial', 'Allée', [['gravel', 'Gravier'], ['pavers', 'Pavés'], ['slabs', 'Dalles'], ['concrete', 'Béton désactivé']]),
+      HOUR,
+    ],
+    defaults: {
+      terrace: true, length: 5, width: 4, shape: 'rectangle', material: 'composite', raised: false, railing: 0,
+      steps: 0, lights: 0, planter: false, lawn: 0, lawnKind: 'seeded', path: false, pathLength: 8, pathWidth: 1.2,
+      pathMaterial: 'pavers', timeOfDay: 15,
+    },
+  },
 };
 
 function toParams(name: PresetName, s: State): SceneParams {
@@ -213,6 +249,15 @@ function toParams(name: PresetName, s: State): SceneParams {
           : null,
         pedestrianGate: b('pedestrianGate'), pillars: b('pillars'), timeOfDay: n('timeOfDay'),
       } satisfies FenceParams;
+    case 'terrasse':
+      return {
+        family: 'ground', preset: 'terrasse',
+        terrace: b('terrace'), length: n('length'), width: n('width'), shape: str('shape'), material: str('material'),
+        raised: b('raised'), railing: n('railing'), steps: n('steps'), lights: n('lights'), planter: b('planter'),
+        lawn: n('lawn'), lawnKind: str('lawnKind'),
+        path: b('path') ? { length: n('pathLength'), width: n('pathWidth'), material: str('pathMaterial') } : null,
+        timeOfDay: n('timeOfDay'),
+      } satisfies TerraceParams;
   }
 }
 

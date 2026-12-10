@@ -37,6 +37,17 @@ const SHOTS = [
     length: 12, height: 1.6, type: 'wall-railing', color: '#0e0e10', gateStyle: 'open', pedestrianGate: true,
   }],
   ['cloture-wood-front', 'cloture', { length: 10, height: 1.8, type: 'wood', color: '#9a6b3f', gate: false }, { view: 'front' }],
+  ['terrasse-composite', 'terrasse', { length: 5, width: 4 }],
+  ['terrasse-raised-pine', 'terrasse', { length: 6, width: 4, material: 'pine', raised: true, steps: 5, railing: 12, lights: 6, planter: true }],
+  ['terrasse-l-porcelain-garden', 'terrasse', {
+    length: 8, width: 5, shape: 'l-shape', material: 'porcelain', steps: 1, lawn: 80, lawnKind: 'turf', path: true, pathLength: 8,
+  }],
+  ['terrasse-exotic-top', 'terrasse', { length: 7, width: 4, material: 'exotic', steps: 2, lights: 8 }, { view: 'top' }],
+  ['terrasse-stone-planter', 'terrasse', { length: 5, width: 3.5, material: 'stone', planter: true }],
+  ['terrasse-concrete-gravel', 'terrasse', {
+    length: 6, width: 4, material: 'concrete', lawn: 60, path: true, pathLength: 10, pathWidth: 1, pathMaterial: 'gravel',
+  }],
+  ['terrasse-garden-only', 'terrasse', { terrace: false, lawn: 150, path: true, pathLength: 12, pathMaterial: 'slabs' }],
 ];
 
 const filter = process.argv[2] ?? '';

@@ -1,12 +1,24 @@
 /**
- * 2D fallback when WebGL is missing: a schematic front elevation per family,
- * returned as a standalone SVG string. Pure, part of the light entry.
+ * 2D fallback when WebGL is missing: a schematic front elevation per family
+ * (a plan for the ground family), returned as a standalone SVG string. Pure, part of the light entry.
  */
 import { describeScene, formatNumber } from './describe';
 import { fenceLayout } from './layout/fence';
 import { VEHICLES, carportFrame, carportHeightAt, pergolaFrame } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
+import {
+  concreteJoints,
+  isDecking,
+  lawnLayout,
+  lightSpots,
+  pathLayout,
+  planterLayout,
+  railingLayout,
+  stairsLayout,
+  terraceZones,
+} from './layout/ground';
 import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedVeranda } from './params';
+import type { ResolvedTerrace } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset } from './types';
 
@@ -195,6 +207,67 @@ function fence(p: ResolvedFence, s: Sketch): string {
   return 'Vue de face schématique, côté rue.';
 }
 
+const PLAN_COVERING: Record<ResolvedTerrace['material'], [string, string]> = {
+  pine: ['#c9a676', '#b8915d'],
+  exotic: ['#946146', '#7b4a30'],
+  composite: ['#837a71', '#6e655c'],
+  porcelain: ['#e2ddd3', '#cfc8bc'],
+  stone: ['#e6d9bf', '#d4c29f'],
+  concrete: ['#cdc3b2', '#8b8375'],
+};
+
+/** Plan seen from above: the facade along the base line, the garden going up the drawing. */
+function terrace(p: ResolvedTerrace, s: Sketch): string {
+  const L = p.length;
+  const W = p.width;
+  const lawn = lawnLayout(p);
+  if (lawn) s.rect(lawn.x0, lawn.z0, lawn.x1 - lawn.x0, lawn.z1 - lawn.z0, '#a9c886');
+  const path = pathLayout(p);
+  if (path) s.rect(path.x - path.width / 2, path.z0, path.width, path.z1 - path.z0, p.path?.material === 'gravel' ? '#d6cfc2' : '#b9ad9c');
+  const doorX = p.terrace && p.shape === 'l-shape' ? -L / 4 : 0;
+  const doorWidth = p.terrace ? Math.min(2.4, Math.max(0.9, (p.shape === 'l-shape' ? L / 2 : L) - 0.6)) : 1.8;
+  s.rect(doorX - doorWidth / 2, 0, doorWidth, 0.12, GLASS);
+  if (!p.terrace) {
+    if (lawn) s.width(lawn.x0, lawn.x1, `Gazon ${m(lawn.x1 - lawn.x0)} de large`);
+    else if (path) s.width(path.x - path.width / 2, path.x + path.width / 2, `Allée ${m(path.width)}`);
+    return 'Plan vu de dessus, façade en bas.';
+  }
+  const [light, dark] = PLAN_COVERING[p.material];
+  const outline: Array<[number, number]> =
+    p.shape === 'l-shape'
+      ? [[-L / 2, 0], [L / 2, 0], [L / 2, W / 2], [0, W / 2], [0, W], [-L / 2, W]]
+      : [[-L / 2, 0], [L / 2, 0], [L / 2, W], [-L / 2, W]];
+  s.polygon(outline, light);
+  for (const zone of terraceZones(p)) {
+    const w = zone.x1 - zone.x0;
+    if (p.material === 'concrete') continue;
+    // Bands across the depth show the laying direction: boards, tile rows or stone rows.
+    const band = isDecking(p.material) ? 0.3 : p.material === 'porcelain' ? 0.6 : 0.36;
+    for (let i = 0, z = zone.z0; z < zone.z1 - 0.02; i++, z += band) {
+      if (i % 2 === 1) s.rect(zone.x0, z, w, Math.min(band, zone.z1 - z), dark, 'none', ' fill-opacity="0.45"');
+    }
+    if (p.material === 'porcelain') {
+      for (let x = -L / 2 + 0.6; x < zone.x1 - 0.02; x += 0.6) if (x > zone.x0 + 0.02) s.line(x, zone.z0, x, zone.z1, ' stroke-opacity="0.3"');
+    }
+  }
+  if (p.material === 'concrete') for (const j of concreteJoints(p)) s.line(j.a[0], j.a[1], j.b[0], j.b[1], ' stroke-opacity="0.45"');
+  const stairs = stairsLayout(p);
+  if (stairs) {
+    for (let i = 0; i < stairs.count; i++) s.rect(stairs.x - stairs.width / 2, stairs.z + i * stairs.tread, stairs.width, stairs.tread, dark);
+  }
+  for (const run of railingLayout(p).runs) {
+    const x0 = Math.min(run.a[0], run.b[0]);
+    const z0 = Math.min(run.a[1], run.b[1]);
+    const alongX = Math.abs(run.b[1] - run.a[1]) < 1e-9;
+    s.rect(x0 - 0.04, z0 - 0.04, alongX ? Math.abs(run.b[0] - run.a[0]) + 0.08 : 0.08, alongX ? 0.08 : Math.abs(run.b[1] - run.a[1]) + 0.08, '#383e42');
+  }
+  for (const [x, z] of lightSpots(p)) s.rect(x - 0.06, z - 0.06, 0.12, 0.12, '#f2c94c');
+  const planter = planterLayout(p);
+  if (planter) s.rect(planter.x0, planter.z0, planter.x1 - planter.x0, planter.z1 - planter.z0, '#6f8f4e');
+  s.width(-L / 2, L / 2, `Longueur ${m(L)}`).height(-L / 2, W, m(W));
+  return `Plan vu de dessus, façade en bas. Avancée ${m(W)}.`;
+}
+
 /** Schematic 2D drawing of the configuration, as an SVG document string. */
 export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -213,6 +286,9 @@ export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): str
       break;
     case 'cloture':
       caption = fence(p, sketch);
+      break;
+    case 'terrasse':
+      caption = terrace(p, sketch);
       break;
   }
   return sketch.render(describeScene(preset, params), caption);

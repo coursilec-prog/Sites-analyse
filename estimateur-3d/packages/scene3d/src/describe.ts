@@ -5,9 +5,13 @@
 import { fenceLayout } from './layout/fence';
 import { carportFrame, carportRoof, louverLayout, pergolaFrame, rafterPositions, solarLayout, vehicleCapacity } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
+import { deckTop, lawnLayout, lightSpots, planterLayout, railingLayout, stairsLayout, terraceArea } from './layout/ground';
 import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedVeranda } from './params';
+import type { ResolvedTerrace } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
+import { MAX_DRAWN_LAWN_AREA, MAX_DRAWN_PATH_LENGTH } from './params';
 import type { SceneParams, ScenePreset, SideClosure } from './types';
+import type { PathMaterial, TerraceMaterial } from './types';
 
 const NBSP = ' ';
 
@@ -156,6 +160,87 @@ function fenceNotice(p: ResolvedFence): string | null {
   return `Clôture de ${metres(p.length)}${NBSP}: seuls ${metres(MAX_DRAWN_FENCE_LENGTH)} sont représentés, le reste se prolonge à l'identique.`;
 }
 
+const TERRACE_COVERING: Record<TerraceMaterial, string> = {
+  pine: 'en lames de pin traité',
+  exotic: 'en lames de bois exotique',
+  composite: 'en lames composites',
+  porcelain: 'en carrelage grès cérame',
+  stone: 'en dalles de pierre naturelle',
+  concrete: 'en béton désactivé',
+};
+
+const TERRACE_PATTERN: Record<TerraceMaterial, string> = {
+  pine: 'Lames posées parallèlement à la façade, joints décalés.',
+  exotic: 'Lames posées parallèlement à la façade, joints décalés.',
+  composite: 'Lames posées parallèlement à la façade, joints décalés.',
+  porcelain: `Carreaux de 60${NBSP}×${NBSP}60${NBSP}cm posés à joints alignés.`,
+  stone: 'Dalles de longueurs variées posées en rangs.',
+  concrete: `Joints de fractionnement tous les 2,5${NBSP}m environ.`,
+};
+
+const PATH_TEXT: Record<PathMaterial, string> = {
+  gravel: 'en gravier',
+  pavers: 'en pavés',
+  slabs: 'en dalles',
+  concrete: 'en béton désactivé',
+};
+
+/** 2000 → "2 000" (non-breaking space between thousands). */
+const grouped = (value: number): string => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+const squareMetres = (value: number): string => `${value >= 1000 ? grouped(value) : formatNumber(value, 1)}${NBSP}m²`;
+
+function describeTerrace(p: ResolvedTerrace): string {
+  const sentences: string[] = [];
+  if (p.terrace) {
+    const shape = p.shape === 'l-shape' ? 'en L' : 'rectangulaire';
+    const level = p.raised ? `surélevée à ${metres(deckTop(p))} du jardin` : 'de plain-pied';
+    sentences.push(
+      `Terrasse ${shape} ${TERRACE_COVERING[p.material]}, ${metres(p.length)} le long de la façade sur ` +
+        `${metres(p.width)} d'avancée (${squareMetres(terraceArea(p))}), ${level}.`,
+      TERRACE_PATTERN[p.material],
+    );
+    const stairs = stairsLayout(p);
+    const railing = railingLayout(p);
+    const spots = lightSpots(p).length;
+    const extras = [
+      stairs ? `escalier de ${plural(stairs.count, 'marche')}` : '',
+      railing.drawn > 0 ? `garde-corps sur ${metres(railing.drawn)}` : '',
+      spots > 0 ? plural(spots, 'spot encastré', 'spots encastrés') : '',
+      planterLayout(p) ? 'jardinière' : '',
+    ].filter(Boolean);
+    if (extras.length) sentences.push(`${capitalize(list(extras))}.`);
+  }
+  if (lawnLayout(p)) {
+    const where = p.terrace ? 'devant la terrasse' : 'devant la maison';
+    sentences.push(`Gazon ${p.lawnKind === 'turf' ? 'en rouleaux' : 'semé'} de ${squareMetres(p.lawn)} ${where}.`);
+  }
+  if (p.path) sentences.push(`Allée ${PATH_TEXT[p.path.material]} de ${metres(p.path.length)} sur ${metres(p.path.width)} de large.`);
+  if (!sentences.length) sentences.push('Façade de la maison et jardin, sans aménagement représenté.');
+  const notice = terraceNotice(p);
+  if (notice) sentences.push(notice);
+  return sentences.join(' ');
+}
+
+function terraceNotice(p: ResolvedTerrace): string | null {
+  const notes: string[] = [];
+  if (p.lawn > MAX_DRAWN_LAWN_AREA) {
+    notes.push(`Gazon de ${squareMetres(p.lawn)}${NBSP}: seuls ${squareMetres(MAX_DRAWN_LAWN_AREA)} sont représentés.`);
+  }
+  if (p.path?.truncated) {
+    notes.push(
+      `Allée de ${metres(p.path.length)}${NBSP}: seuls ${metres(MAX_DRAWN_PATH_LENGTH)} sont représentés, le reste se prolonge à l'identique.`,
+    );
+  }
+  if (p.terrace) {
+    const drawn = railingLayout(p).drawn;
+    if (p.railing - drawn > 0.05) {
+      notes.push(`Garde-corps de ${metres(p.railing)}${NBSP}: ${metres(drawn)} seulement tiennent sur les bords libres de la terrasse.`);
+    }
+    if (p.planter && !planterLayout(p)) notes.push('Jardinière non représentée, faute de place sur la terrasse.');
+  }
+  return notes.length ? notes.join(' ') : null;
+}
+
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -173,6 +258,8 @@ export function describeScene(preset: ScenePreset, params: SceneParams): string 
       return describeVeranda(p);
     case 'cloture':
       return describeFence(p);
+    case 'terrasse':
+      return describeTerrace(p);
   }
 }
 
@@ -184,6 +271,7 @@ export function sceneNotice(preset: ScenePreset, params: SceneParams): string | 
   assertPresetMatches(preset, params);
   const p = resolveParams(params);
   if (p.preset === 'cloture') return fenceNotice(p);
+  if (p.preset === 'terrasse') return terraceNotice(p);
   if (p.preset === 'carport') {
     const capacity = vehicleCapacity(p.width, p.vehicleKind);
     if (p.vehicles > capacity) {

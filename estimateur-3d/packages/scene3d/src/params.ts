@@ -1,6 +1,7 @@
 import type {
   CarportParams,
   FenceParams,
+  GardenPath,
   GateParams,
   HexColor,
   PergolaParams,
@@ -8,11 +9,15 @@ import type {
   ScenePreset,
   SceneParams,
   SideClosure,
+  TerraceParams,
   VerandaParams,
 } from './types';
 
 /** Longest fence line actually drawn, in metres. Longer fences are truncated. */
 export const MAX_DRAWN_FENCE_LENGTH = 30;
+/** Largest new lawn drawn in front of a terrace, in m², and longest garden path drawn, in metres. */
+export const MAX_DRAWN_LAWN_AREA = 200;
+export const MAX_DRAWN_PATH_LENGTH = 15;
 
 export const DEFAULT_COLORS = {
   anthracite: '#383e42', // RAL 7016, indicative
@@ -51,7 +56,14 @@ export type ResolvedFence = Omit<Resolved<FenceParams>, 'gate'> & {
   drawnLength: number;
   truncated: boolean;
 };
-export type ResolvedParams = ResolvedPergola | ResolvedCarport | ResolvedVeranda | ResolvedFence;
+export type ResolvedPath = Resolved<GardenPath> & {
+  /** Length actually drawn (≤ MAX_DRAWN_PATH_LENGTH). */
+  drawnLength: number;
+  truncated: boolean;
+};
+export type ResolvedTerrace = Omit<Resolved<TerraceParams>, 'path'> & { path: ResolvedPath | null };
+export type ResolvedParams = ResolvedPergola | ResolvedCarport | ResolvedVeranda | ResolvedFence
+  | ResolvedTerrace;
 
 export function resolvePergola(p: PergolaParams): ResolvedPergola {
   const roof = p.roof ?? 'louvers';
@@ -171,6 +183,38 @@ export function resolveFence(p: FenceParams): ResolvedFence {
   };
 }
 
+export function resolveTerrace(p: TerraceParams): ResolvedTerrace {
+  let path: ResolvedPath | null = null;
+  if (p.path) {
+    const length = clamp(p.path.length, 1, 50);
+    path = {
+      length,
+      width: clamp(p.path.width, 0.6, 3),
+      material: p.path.material ?? 'pavers',
+      drawnLength: Math.min(length, MAX_DRAWN_PATH_LENGTH),
+      truncated: length > MAX_DRAWN_PATH_LENGTH,
+    };
+  }
+  return {
+    family: 'ground',
+    preset: 'terrasse',
+    terrace: p.terrace ?? true,
+    length: clamp(p.length, 1, 15),
+    width: clamp(p.width, 1, 10),
+    shape: p.shape ?? 'rectangle',
+    material: p.material ?? 'composite',
+    raised: p.raised ?? false,
+    railing: clamp(p.railing ?? 0, 0, 60),
+    steps: Math.round(clamp(p.steps ?? 0, 0, 10)),
+    lights: Math.round(clamp(p.lights ?? 0, 0, 20)),
+    planter: p.planter ?? false,
+    lawn: clamp(p.lawn ?? 0, 0, 2000),
+    lawnKind: p.lawnKind ?? 'seeded',
+    path,
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+  };
+}
+
 /** Clamps every value to its documented range and fills the defaults. Pure. */
 export function resolveParams(params: SceneParams): ResolvedParams {
   switch (params.preset) {
@@ -182,6 +226,8 @@ export function resolveParams(params: SceneParams): ResolvedParams {
       return resolveVeranda(params);
     case 'cloture':
       return resolveFence(params);
+    case 'terrasse':
+      return resolveTerrace(params);
   }
 }
 
@@ -202,6 +248,8 @@ export function defaultSceneParams(preset: ScenePreset): SceneParams {
         height: 1.5,
         gate: { kind: 'swing', width: 3.5 },
       };
+    case 'terrasse':
+      return { family: 'ground', preset: 'terrasse', length: 5, width: 4 };
   }
 }
 

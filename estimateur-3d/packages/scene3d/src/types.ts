@@ -14,7 +14,8 @@ export type HexColor = `#${string}`;
 export type ScenePreset =
   | { family: 'frame'; preset: 'pergola' | 'carport' }
   | { family: 'glazed'; preset: 'veranda' }
-  | { family: 'fence'; preset: 'cloture' };
+  | { family: 'fence'; preset: 'cloture' }
+  | { family: 'ground'; preset: 'terrasse' };
 
 export type PresetName = ScenePreset['preset'];
 
@@ -172,9 +173,63 @@ export interface FenceParams {
 
 export type FenceSceneParams = FenceParams;
 
+/* ----------------------------------------------------------------- ground */
+
+/** Decking boards (`pine`, `exotic`, `composite`), tiles (`porcelain`), flagstones (`stone`) or exposed-aggregate concrete. */
+export type TerraceMaterial = 'pine' | 'exotic' | 'composite' | 'porcelain' | 'stone' | 'concrete';
+/** `l-shape`: the front corner on the right of the rectangle is left out (a quarter of its area). */
+export type TerraceShape = 'rectangle' | 'l-shape';
+export type LawnKind = 'seeded' | 'turf';
+export type PathMaterial = 'gravel' | 'pavers' | 'slabs' | 'concrete';
+
+export interface GardenPath {
+  /** 1–50 m, from the terrace (or the house) into the garden. At most `MAX_DRAWN_PATH_LENGTH` metres are drawn. */
+  length: number;
+  /** 0.6–3 m. */
+  width: number;
+  /** Default `pavers`. */
+  material?: PathMaterial;
+}
+
+export interface TerraceParams {
+  family: 'ground';
+  preset: 'terrasse';
+  /** Terrace against the facade. Default true; false shows the lawn and the path only. */
+  terrace?: boolean;
+  /** Along the facade, 1–15 m. */
+  length: number;
+  /** Projection from the facade, 1–10 m. */
+  width: number;
+  /** Default `rectangle`. */
+  shape?: TerraceShape;
+  /** Default `composite`. */
+  material?: TerraceMaterial;
+  /** Raised deck, more than 60 cm above the garden, on posts or on a masonry base. */
+  raised?: boolean;
+  /** Railing length along the free edges, 0–60 m (capped to the edges available). */
+  railing?: number;
+  /** Steps down to the garden, 0–10. */
+  steps?: number;
+  /** Recessed light points along the edges, 0–20. */
+  lights?: number;
+  /** Planter box at a corner of the terrace. */
+  planter?: boolean;
+  /** New lawn in front of the terrace, 0–2 000 m². At most `MAX_DRAWN_LAWN_AREA` m² are drawn. */
+  lawn?: number;
+  /** Default `seeded`. Turf shows its rolls. */
+  lawnKind?: LawnKind;
+  /** Garden path, or none. */
+  path?: GardenPath | null;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type GroundSceneParams = TerraceParams;
+
 /* ------------------------------------------------------------------ union */
 
-export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams;
+export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams
+  | GroundSceneParams;
 
 /** Params type matching a given preset. */
 export type ParamsFor<P extends ScenePreset> = Extract<SceneParams, { family: P['family']; preset: P['preset'] }>;
