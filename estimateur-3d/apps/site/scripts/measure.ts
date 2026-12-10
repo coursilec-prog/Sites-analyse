@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import config from '../site.config';
 import { buildSite, writeSite } from '../src/build';
-import { bandOf, BREAKPOINTS, HEIGHT_MARGIN, HEIGHTS_FILE, type DemoHeights } from '../src/demo-frame';
+import { bandOf, BREAKPOINTS, HEIGHTS_FILE, withMargin, type DemoHeights } from '../src/demo-frame';
 import { isoDate } from '../src/text';
 import { PORTS } from '../tools/ports';
 import { startLocalServers } from '../tools/serve';
@@ -91,7 +91,7 @@ try {
     }),
   );
   for (const [trade, heights] of bands) {
-    result.heights[trade] = heights.map((height, index) => (height > 0 ? height : heights[index + 1] ?? heights[index - 1]!) + HEIGHT_MARGIN);
+    result.heights[trade] = heights.map((height, index) => withMargin(height > 0 ? height : heights[index + 1] ?? heights[index - 1]!));
   }
 } finally {
   await browser.close();
