@@ -5,6 +5,7 @@
 import type { TradeId } from '../schema';
 import { carportModule } from './carport';
 import { clotureModule } from './cloture';
+import { climatisationModule } from './climatisation';
 import { pacModule } from './pac';
 import { pergolaModule } from './pergola';
 import type { TradeModule } from './types';
@@ -27,11 +28,13 @@ export function listTradeModules(): TradeModule[] {
 
 for (const module of [pergolaModule, carportModule, verandaModule, clotureModule]) registerTrade(module);
 registerTrade(pacModule);
+registerTrade(climatisationModule);
 
 export * from './shared';
 export * from './pergola';
 export * from './carport';
 export * from './veranda';
 export * from './cloture';
+export * from './climatisation';
 export * from './pac';
 export * from './types';

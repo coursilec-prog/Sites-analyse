@@ -59,6 +59,8 @@ const strings = {
     text: 'Indiquez une valeur.',
     textTooLong: (max: number) => t(`Ce texte dépasse ${formatNumber(max)} caractères.`),
     list: 'Cette liste est invalide.',
+    roomArea: (min: number, max: number) => t(`Indiquez pour chaque pièce une surface de ${formatNumber(min)} à ${formatNumber(max)} m².`),
+    roomCount: (max: number) => t(`Indiquez au plus ${formatNumber(max)} pièces.`),
     contactFirstName: 'Indiquez votre prénom.',
     contactReach: 'Indiquez un email ou un numéro de téléphone.',
     contactEmail: 'Cet email ne semble pas valide.',

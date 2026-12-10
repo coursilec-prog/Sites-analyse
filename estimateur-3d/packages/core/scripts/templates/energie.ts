@@ -19,6 +19,17 @@ export const ENERGY_SOURCES = {
     url: 'https://bofip.impots.gouv.fr/bofip/9417-PGP.html/identifiant=BOI-TVA-LIQ-30-20-95-20260909',
     date: '2026-09-09',
   },
+  bofipGrosEquipements: {
+    label:
+      'BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, § 50 et 100 : fourniture des systèmes de climatisation et des pompes à chaleur air/air exclue du taux de 10 %, travaux d’installation à 10 %, sans incidence sur le taux de 5,5 %',
+    url: 'https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909',
+    date: '2026-09-09',
+  },
+  selectraTvaClim: {
+    label: 'Selectra, TVA à 5,5 % pour les pompes à chaleur air/air posées depuis le 18/07/2026 (arrêté du 13/07/2026), article du 20/07/2026',
+    url: 'https://selectra.info/energie/actualites/renovation-energetique/tva-5-5-climatisation-pac-air-air-arrete-juillet-2026',
+    date: '2026-07-20',
+  },
   servicePublicMpr: {
     label: "Service-public.gouv.fr, fiche F35083 « MaPrimeRénov' » (vérifiée le 01/09/2026, consultée le 10/12/2026)",
     url: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F35083',

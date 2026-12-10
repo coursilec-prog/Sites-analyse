@@ -1,5 +1,6 @@
 import type { TradeTemplate } from '../../src/schema';
 import { carportTemplate } from './carport';
+import { climatisationTemplate } from './climatisation';
 import { clotureTemplate } from './cloture';
 import { energyDemoClient } from './energie';
 import { pacTemplate } from './pac';
@@ -10,7 +11,7 @@ import { verandaTemplate } from './veranda';
 export const exteriorTemplates: TradeTemplate[] = [pergolaTemplate, carportTemplate, verandaTemplate, clotureTemplate];
 
 /** Famille Énergie : leurs démonstrations affichent le bandeau France Rénov'. */
-export const energyTemplates: TradeTemplate[] = [pacTemplate];
+export const energyTemplates: TradeTemplate[] = [pacTemplate, climatisationTemplate];
 
 /** Chemin relatif à `configs/` -> contenu JSON. */
 export function generatedConfigs(): Record<string, string> {

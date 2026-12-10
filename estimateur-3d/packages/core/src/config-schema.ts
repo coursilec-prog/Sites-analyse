@@ -101,6 +101,7 @@ export const FieldDefSchema = v.strictObject({
   max: v.optional(v.number()),
   step: v.optional(v.number()),
   unit: v.optional(v.string()),
+  maxItems: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
   default: v.optional(v.unknown()),
   visibleIf: v.optional(ConditionSchema),
   affects: v.array(v.picklist(['price', 'scene', 'vat', 'aids', 'legal', 'score'])),

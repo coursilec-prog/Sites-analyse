@@ -1,0 +1,588 @@
+{
+  "id": "climatisation",
+  "version": "2.0.0",
+  "family": "energie",
+  "label": "Climatisation et pompe à chaleur air/air",
+  "steps": [
+    {
+      "id": "projet",
+      "title": "Votre projet",
+      "cta": "Ajouter les pièces",
+      "fields": [
+        "besoin",
+        "logement",
+        "logementPlus2Ans"
+      ]
+    },
+    {
+      "id": "pieces",
+      "title": "Les pièces à équiper",
+      "cta": "Choisir les unités",
+      "fields": [
+        "pieces"
+      ]
+    },
+    {
+      "id": "unites",
+      "title": "Unités et liaisons",
+      "cta": "Indiquer l’adresse",
+      "fields": [
+        "typeUnite",
+        "comblesAccessibles",
+        "gamme",
+        "emplacementExterieur",
+        "distanceLiaisons",
+        "finition"
+      ]
+    },
+    {
+      "id": "adresse",
+      "title": "Adresse et calendrier",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "besoin": {
+      "id": "besoin",
+      "type": "cards",
+      "label": "Que doit faire l’installation\u00a0?",
+      "help": "Une pompe à chaleur air/air réversible chauffe aussi en hiver. Seule une installation réversible peut ouvrir droit à la prime CEE et au taux de TVA de 5,5\u00a0%.",
+      "required": true,
+      "options": [
+        {
+          "id": "reversible",
+          "label": "Chauffer et rafraîchir (réversible)"
+        },
+        {
+          "id": "rafraichir",
+          "label": "Rafraîchir seulement"
+        }
+      ],
+      "default": "reversible",
+      "affects": [
+        "vat",
+        "aids"
+      ]
+    },
+    "logement": {
+      "id": "logement",
+      "type": "cards",
+      "label": "Quel type de logement\u00a0?",
+      "help": "En appartement, l’unité extérieure demande l’accord de la copropriété.",
+      "required": true,
+      "options": [
+        {
+          "id": "maison",
+          "label": "Maison"
+        },
+        {
+          "id": "appartement",
+          "label": "Appartement"
+        }
+      ],
+      "default": "maison",
+      "affects": [
+        "scene",
+        "legal"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA et l’accès à la prime CEE.",
+      "required": true,
+      "affects": [
+        "vat",
+        "aids"
+      ]
+    },
+    "pieces": {
+      "id": "pieces",
+      "type": "rooms",
+      "label": "Quelles pièces équiper\u00a0?",
+      "help": "Ajoutez chaque pièce avec sa surface, de 5 à 60\u00a0m², 8 pièces au plus. Chaque pièce reçoit son unité intérieure (ou sa bouche, en gainable).",
+      "required": true,
+      "min": 5,
+      "max": 60,
+      "maxItems": 8,
+      "unit": "m²",
+      "default": [
+        {
+          "name": "Séjour",
+          "area": 28
+        },
+        {
+          "name": "Chambre",
+          "area": 12
+        }
+      ],
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "typeUnite": {
+      "id": "typeUnite",
+      "type": "cards",
+      "label": "Quel type d’unité intérieure\u00a0?",
+      "help": "Murale\u00a0: la plus courante. Console\u00a0: posée en bas du mur. Cassette\u00a0: encastrée dans un faux plafond. Gainable\u00a0: une seule unité cachée, une bouche par pièce.",
+      "required": true,
+      "options": [
+        {
+          "id": "mural",
+          "label": "Murale"
+        },
+        {
+          "id": "console",
+          "label": "Console"
+        },
+        {
+          "id": "cassette",
+          "label": "Cassette"
+        },
+        {
+          "id": "gainable",
+          "label": "Gainable"
+        }
+      ],
+      "default": "mural",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "comblesAccessibles": {
+      "id": "comblesAccessibles",
+      "type": "toggle",
+      "label": "Avez-vous des combles accessibles au-dessus des pièces\u00a0?",
+      "help": "Les gaines y passent. Sinon, un faux plafond ou un coffrage est à créer.",
+      "required": true,
+      "visibleIf": {
+        "field": "typeUnite",
+        "op": "eq",
+        "value": "gainable"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gamme": {
+      "id": "gamme",
+      "type": "cards",
+      "label": "Quelle gamme d’unités\u00a0?",
+      "help": "Silencieuse\u00a0: unités plus discrètes. Design\u00a0: finition soignée, coloris au choix.",
+      "required": true,
+      "options": [
+        {
+          "id": "standard",
+          "label": "Standard"
+        },
+        {
+          "id": "silencieuse",
+          "label": "Silencieuse"
+        },
+        {
+          "id": "design",
+          "label": "Design"
+        }
+      ],
+      "default": "standard",
+      "visibleIf": {
+        "field": "typeUnite",
+        "op": "neq",
+        "value": "gainable"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "emplacementExterieur": {
+      "id": "emplacementExterieur",
+      "type": "cards",
+      "label": "Où placer l’unité extérieure\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "sol",
+          "label": "Au sol"
+        },
+        {
+          "id": "mur",
+          "label": "Au mur"
+        },
+        {
+          "id": "balcon",
+          "label": "Sur un balcon"
+        },
+        {
+          "id": "toit",
+          "label": "Sur le toit"
+        }
+      ],
+      "default": "sol",
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "distanceLiaisons": {
+      "id": "distanceLiaisons",
+      "type": "slider",
+      "label": "Distance entre l’unité extérieure et les unités intérieures",
+      "help": "Longueur approximative des liaisons frigorifiques. Au-delà de 5\u00a0m par unité, le supplément est chiffré par l’entreprise.",
+      "required": true,
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "unit": "m",
+      "default": 5,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "finition": {
+      "id": "finition",
+      "type": "cards",
+      "label": "Comment passer les liaisons\u00a0?",
+      "help": "En goulotte\u00a0: apparentes, dans un habillage. Encastrées\u00a0: dans les murs ou les cloisons, poste chiffré par l’entreprise.",
+      "required": true,
+      "options": [
+        {
+          "id": "goulotte",
+          "label": "Apparentes, en goulotte"
+        },
+        {
+          "id": "encastrees",
+          "label": "Encastrées"
+        }
+      ],
+      "default": "goulotte",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d’intervention et à situer la zone climatique de la prime CEE.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ],
+      "help": "De mai à juillet, la demande est forte et les délais d’intervention s’allongent."
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "climatisation",
+  "vatRules": [
+    {
+      "id": "clim-materiel",
+      "label": "matériel de climatisation ou de pompe à chaleur air/air\u00a0: 20\u00a0%, gros équipement exclu du taux de 10\u00a0% (5,5\u00a0% seulement si toutes les conditions du taux réduit sont réunies)",
+      "rate": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, § 50 et 100\u00a0: fourniture des systèmes de climatisation et des pompes à chaleur air/air exclue du taux de 10\u00a0%, travaux d’installation à 10\u00a0%, sans incidence sur le taux de 5,5\u00a0%",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    },
+    {
+      "id": "clim-pose",
+      "label": "pose et mise en service\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon (5,5\u00a0% seulement si toutes les conditions du taux réduit sont réunies)",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, § 50 et 100\u00a0: fourniture des systèmes de climatisation et des pompes à chaleur air/air exclue du taux de 10\u00a0%, travaux d’installation à 10\u00a0%, sans incidence sur le taux de 5,5\u00a0%",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "sizing",
+    "aids",
+    "notices",
+    "lead-time",
+    "booking"
+  ],
+  "scene": {
+    "family": "energy",
+    "preset": "floorplan"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "france-renov",
+    "demarchage-interdit",
+    "aides-datees",
+    "opt-in-telephone"
+  ],
+  "defaultGrid": {
+    "monosplit.mural.materiel": {
+      "value": [
+        625,
+        1250
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: monosplit mural, matériel seul 750–1 500\u00a0€ TTC (TVA 20\u00a0%)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "monosplit.mural.pose": {
+      "value": [
+        727.27,
+        1363.64
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: installation d’un monosplit mural 800–1 500\u00a0€ TTC (10\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "monosplit.console.materiel": {
+      "value": [
+        1250,
+        2083.33
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: monosplit au sol (console), matériel seul 1 500–2 500\u00a0€ TTC (TVA 20\u00a0%)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "monosplit.console.pose": {
+      "value": [
+        1363.64,
+        2272.73
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: installation d’un monosplit au sol 1 500–2 500\u00a0€ TTC (10\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "multisplit.materiel": {
+      "value": [
+        1250,
+        5833.33
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: multisplit, matériel seul 1 500–7 000\u00a0€ TTC (TVA 20\u00a0%)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "multisplit.pose.bisplit": {
+      "value": [
+        909.09,
+        1363.64
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: installation d’un bisplit 1 000–1 500\u00a0€ TTC (10\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "multisplit.pose.trisplit": {
+      "value": [
+        1181.82,
+        1727.27
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: installation d’un trisplit 1 300–1 900\u00a0€ TTC (10\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "multisplit.pose.quadrisplit": {
+      "value": [
+        1454.55,
+        2272.73
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: installation d’un quadrisplit 1 600–2 500\u00a0€ TTC (10\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "mise-en-service.monosplit": {
+      "value": [
+        90.91,
+        181.82
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: mise en service d’un monosplit 100–200\u00a0€ TTC (10\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "mise-en-service.multisplit": {
+      "value": [
+        136.36,
+        454.55
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: mise en service d’un multisplit 150–500\u00a0€ TTC (10\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "gainable.materiel": {
+      "value": [
+        833.33,
+        6666.67
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: gainable, matériel seul 1 000–8 000\u00a0€ TTC (TVA 20\u00a0%)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "gainable.pose": {
+      "value": [
+        2272.73,
+        4545.45
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Selectra, prix d’une climatisation (page mise à jour le 23/07/2026, prix hors mise en service)\u00a0: installation d’un gainable 2 500–5 000\u00a0€ TTC (10\u00a0% retenu, J)",
+        "url": "https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/climatisation/prix",
+        "date": "2026-07-23"
+      },
+      "calibrated": false
+    },
+    "multisplit.supplement-console": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le supplément des unités consoles en multisplit\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "cassette": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour une climatisation à cassette\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "gainable.faux-plafond": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le faux plafond ou le coffrage des gaines\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "liaisons.supplement": {
+      "value": 0,
+      "unit": "€/ml",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les liaisons frigorifiques au-delà de 5\u00a0m\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "liaisons.encastrement": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour l’encastrement des liaisons\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "support.toiture": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le support et l’accès en toiture\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}

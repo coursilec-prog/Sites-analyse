@@ -228,6 +228,7 @@ export function validateField(field: FieldDef, value: unknown, client?: ClientOp
       return value.length > MAX_TEXT_LENGTH ? fr.validation.textTooLong(MAX_TEXT_LENGTH) : null;
     }
     case 'rooms':
+      return Array.isArray(value) ? validateRooms(field, value) : fr.validation.list;
     case 'lines':
       return Array.isArray(value) ? null : fr.validation.list;
     case 'contact': {
@@ -237,6 +238,22 @@ export function validateField(field: FieldDef, value: unknown, client?: ClientOp
     default:
       return fr.validation.text;
   }
+}
+
+/**
+ * Pièces : au plus `maxItems` lignes ; avec `min` et `max`, chaque surface doit être dans ces bornes
+ * (m²). Sans ces bornes, toute liste est acceptée, comme auparavant.
+ */
+function validateRooms(field: FieldDef, rows: readonly unknown[]): string | null {
+  if (field.maxItems !== undefined && rows.length > field.maxItems) return fr.validation.roomCount(field.maxItems);
+  if (field.min === undefined || field.max === undefined) return null;
+  for (const row of rows) {
+    const area = typeof row === 'object' && row !== null ? (row as Record<string, unknown>).area : undefined;
+    if (typeof area !== 'number' || !Number.isFinite(area) || area < field.min || area > field.max) {
+      return fr.validation.roomArea(field.min, field.max);
+    }
+  }
+  return null;
 }
 
 export interface StepValidation {
