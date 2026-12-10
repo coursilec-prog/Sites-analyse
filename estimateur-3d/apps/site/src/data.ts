@@ -167,8 +167,11 @@ export interface TradeSample {
   /** Locked mentions of the estimator, with « votre entreprise » for the fictitious company. */
   mentions: { id: string; text: string }[];
   vatRules: string[];
-  /** Static picture of the default configuration (SVG document) and its text alternative. */
-  poster: { svg: string; alt: string } | null;
+  /**
+   * Static picture of the default configuration (SVG document) and its text alternative; `card`,
+   * the picture of the home page card, shows a long fence as a shorter stretch.
+   */
+  poster: { svg: string; alt: string; card: string } | null;
 }
 
 function optionLabels(field: TradeTemplate['fields'][string]): string[] {
@@ -193,13 +196,18 @@ function generalize(text: string, client: ClientConfig): string {
   return text.split(client.brand.legalName ?? client.brand.name).join('votre entreprise').split(client.brand.name).join('votre entreprise');
 }
 
+/** Longest stretch of fence drawn on a card: at 30 m, the drawing would be a thin line there. */
+const CARD_FENCE_LENGTH = 6;
+
 function posterOf(template: TradeTemplate, input: EstimatorInput): TradeSample['poster'] {
   const preset = scenePresetOf(template);
   const params = toSceneParams(template, input);
   if (!preset || !params) return null;
   const svg = renderFallbackSvg(preset, params);
   const label = /aria-label="([^"]*)"/.exec(svg)?.[1];
-  return { svg, alt: label ? decodeEntities(label) : `Vue du projet : ${tradeLabel(template.id as TradeId)}` };
+  const card =
+    'length' in params && params.length > CARD_FENCE_LENGTH ? renderFallbackSvg(preset, { ...params, length: CARD_FENCE_LENGTH }) : svg;
+  return { svg, alt: label ? decodeEntities(label) : `Vue du projet : ${tradeLabel(template.id as TradeId)}`, card };
 }
 
 export function buildTradeSample(trade: ResolvedTrade, now: Date): TradeSample {

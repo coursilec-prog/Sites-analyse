@@ -118,6 +118,19 @@ describe('the draft of the site', () => {
     expect(tarif).toContain('fixé dans la proposition écrite');
   });
 
+  it('serves pictures a browser can display: SVG files without a duplicate attribute', async () => {
+    const site = await draftSite();
+    const svgs = [...site.files].filter(([path]) => path.endsWith('.svg'));
+    expect(svgs.length).toBeGreaterThanOrEqual(6);
+    for (const [path, svg] of svgs) {
+      expect(svg, path).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+      for (const tag of svg.match(/<[a-z]+\s[^>]*>/g) ?? []) {
+        const names = [...tag.matchAll(/\s([a-z-]+)="/g)].map((match) => match[1]);
+        expect(new Set(names).size, `${path} ${tag}`).toBe(names.length);
+      }
+    }
+  });
+
   it('writes trade pages that do not repeat one another', async () => {
     const site = await draftSite();
     const sets = TRADE_PAGES.map((path) => shingles(mainText(site.files.get(`${path.slice(1)}index.html`)!)));

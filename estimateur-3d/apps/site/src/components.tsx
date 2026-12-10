@@ -177,7 +177,17 @@ export function CallToAction({ ctx, trade, light }: { ctx: SiteContext; trade?: 
   );
 }
 
-export function CtaBand({ ctx, title, text, trade }: { ctx: SiteContext; title: string; text: string; trade?: ResolvedTrade }): JSX.Element {
+export function CtaBand({
+  ctx,
+  title,
+  text,
+  trade,
+}: {
+  ctx: SiteContext;
+  title: string;
+  text: ComponentChildren;
+  trade?: ResolvedTrade;
+}): JSX.Element {
   return (
     <section class="cta-band" aria-labelledby="cta-titre">
       <div class="wrap">

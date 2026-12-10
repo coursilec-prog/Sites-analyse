@@ -143,7 +143,14 @@ export async function buildSite(config: SiteConfig, options: SiteBuildOptions): 
   const posters = new Map<TradeId, Poster>();
   for (const [id, sample] of samples) {
     if (!sample.poster) continue;
-    posters.set(id, { href: asset(`demo-${id}`, 'svg', sample.poster.svg), alt: sample.poster.alt, ...posterSize(sample.poster.svg) });
+    const href = asset(`demo-${id}`, 'svg', sample.poster.svg);
+    const { card } = sample.poster;
+    posters.set(id, {
+      href,
+      alt: sample.poster.alt,
+      ...posterSize(sample.poster.svg),
+      card: { href: card === sample.poster.svg ? href : asset(`demo-${id}-carte`, 'svg', card), ...posterSize(card) },
+    });
   }
   const contactScript = asset('contact', 'js', await minifyJs('contact.js', readFileSync(join(SRC, 'client/contact.js'), 'utf8')));
   files.set('favicon.svg', readFileSync(join(SRC, 'client/favicon.svg'), 'utf8'));

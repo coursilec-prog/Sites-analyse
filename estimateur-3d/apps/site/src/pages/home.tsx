@@ -54,16 +54,7 @@ export function homePage(ctx: SiteContext): PageSpec {
             <h3>Une réponse chiffrée, à toute heure</h3>
             <p>
               Le soir ou le week-end, le visiteur obtient tout de suite une fourchette de prix TTC pour son projet, au lieu d’un
-              formulaire qui attend votre rappel.
-            </p>
-            <p>
-              Sa demande vous arrive aussitôt par email, avec un lien pour l’appeler. Rappeler vite compte : selon une étude publiée
-              dans la{' '}
-              <a href={HBR_URL} rel="noopener">
-                Harvard Business Review en mars 2011
-              </a>{' '}
-              sur des entreprises américaines, celles qui tentaient de joindre un prospect dans l’heure avaient près de 7 fois plus de
-              chances de qualifier la demande que celles qui attendaient une heure de plus.
+              formulaire qui attend votre rappel. Sa demande vous arrive aussitôt par email, avec un lien pour l’appeler.
             </p>
           </article>
           <article class="card">
@@ -81,6 +72,14 @@ export function homePage(ctx: SiteContext): PageSpec {
             </p>
           </article>
         </div>
+        <p class="source">
+          Rappeler vite compte : selon une étude publiée dans la{' '}
+          <a href={HBR_URL} rel="noopener">
+            Harvard Business Review en mars 2011
+          </a>{' '}
+          sur des entreprises américaines, celles qui tentaient de joindre un prospect dans l’heure avaient près de 7 fois plus de
+          chances de qualifier la demande que celles qui attendaient une heure de plus.
+        </p>
       </Section>
 
       <Section id="etapes" title="Comment ça marche, en quatre étapes" tone="alt">
@@ -125,7 +124,7 @@ export function homePage(ctx: SiteContext): PageSpec {
             const poster = ctx.posters.get(trade.id);
             return (
               <li class="card card--trade">
-                {poster ? <img src={poster.href} width={poster.width} height={poster.height} alt="" loading="lazy" /> : null}
+                {poster ? <img src={poster.card.href} width={poster.card.width} height={poster.card.height} alt="" loading="lazy" /> : null}
                 <h3>
                   <a href={trade.path}>Estimateur {trade.label}</a>
                 </h3>

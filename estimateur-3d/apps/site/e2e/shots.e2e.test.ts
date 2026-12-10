@@ -48,7 +48,13 @@ describe.runIf(process.env.E3D_SHOTS === '1')('screenshots', () => {
           }
           await page.waitForTimeout(200);
           await page.screenshot({ path: join(shotsRoot, `${target.name}-${name}.png`) });
-          await page.screenshot({ path: join(shotsRoot, `${target.name}-${name}-page.png`), fullPage: true });
+          // Whole page: the window is stretched to the height of the page, so that lazy pictures load
+          // and the demonstration, out of view, is painted (a capture beyond the window leaves it blank).
+          const height = await page.evaluate(() => document.documentElement.scrollHeight);
+          await page.setViewportSize({ width: viewport.width, height });
+          await page.waitForLoadState('networkidle');
+          await page.waitForTimeout(1500);
+          await page.screenshot({ path: join(shotsRoot, `${target.name}-${name}-page.png`) });
         } finally {
           await page.close();
         }

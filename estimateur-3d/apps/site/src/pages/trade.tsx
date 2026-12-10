@@ -2,7 +2,7 @@ import { Breadcrumbs, CallToAction, CtaBand, DemoEmbed, FaqList, listing, Sectio
 import { priceHT } from '../content/offer';
 import { FICTITIOUS_CONTACT, type ResolvedTrade, type TradeSample } from '../data';
 import type { PageSpec, SiteContext } from '../page';
-import { capitalize, euros, percent } from '../text';
+import { capitalize, euros, NBSP, percent } from '../text';
 import { faqJsonLd } from '../seo';
 import { commonMentionIds, commonQuestionIds, demoScript, pageTitle } from './shared';
 
@@ -101,7 +101,8 @@ function ExampleEmail({ sample, common }: { sample: TradeSample; common: Readonl
           <div>
             <dt>Contact (fictif)</dt>
             <dd>
-              {FICTITIOUS_CONTACT.firstName} {FICTITIOUS_CONTACT.lastName} · {FICTITIOUS_CONTACT.email} · {FICTITIOUS_CONTACT.phone}
+              {FICTITIOUS_CONTACT.firstName} {FICTITIOUS_CONTACT.lastName} · {FICTITIOUS_CONTACT.email} ·{' '}
+              {FICTITIOUS_CONTACT.phone.replaceAll(' ', NBSP)}
             </dd>
           </div>
           {estimate ? (

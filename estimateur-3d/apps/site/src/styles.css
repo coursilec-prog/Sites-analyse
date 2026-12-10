@@ -120,7 +120,8 @@ mark,
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
-.wrap--narrow {
+/* A narrower measure for reading, aligned on the left edge of the page like everything else. */
+.wrap--narrow > * {
   max-width: 48rem;
 }
 
@@ -347,6 +348,8 @@ mark,
 }
 .demo__frame {
   position: relative;
+  /* Close to the background of the estimator: the margin kept under it does not show as a band. */
+  background: var(--bg-2);
 }
 .demo__frame iframe {
   position: relative;
@@ -401,6 +404,12 @@ mark,
 }
 
 /* Cards and lists */
+.source {
+  max-width: 46rem;
+  margin: 1.25rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-2);
+}
 .cards {
   display: grid;
   gap: 1rem;
@@ -608,7 +617,6 @@ mark,
 .table {
   border-collapse: collapse;
   width: 100%;
-  min-width: 34rem;
   font-size: 0.95rem;
   background: #fff;
 }
@@ -639,6 +647,9 @@ mark,
 }
 .cta-band p {
   max-width: 44rem;
+}
+.cta-band a:not(.btn) {
+  color: #fff;
 }
 .cta-band .actions {
   margin-bottom: 0;

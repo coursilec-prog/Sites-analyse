@@ -43,6 +43,8 @@ export interface Poster {
   width: number;
   height: number;
   alt: string;
+  /** Picture of the home page card (decorative). */
+  card: { href: string; width: number; height: number };
 }
 
 export interface SiteContext {

@@ -86,8 +86,9 @@ export function tarifPage(ctx: SiteContext): PageSpec {
 
       <Section id="tva" title="TVA : autoliquidée par votre entreprise">
         <p>
-          Le vendeur est établi hors de France. La facture est émise sans TVA et c’est votre entreprise qui déclare la TVA française
-          de {percent(config.offer.vatRate)} sur cette prestation : c’est l’autoliquidation.
+          Le vendeur est établi hors de France. La facture est émise sans TVA : vous payez {euros(config.offer.priceHT)} au vendeur,
+          et c’est votre entreprise qui déclare la TVA française de {percent(config.offer.vatRate)} sur cette prestation, soit{' '}
+          {euros(vat)} : c’est l’autoliquidation.
         </p>
         <div class="table-wrap">
           <table class="table">
@@ -95,22 +96,19 @@ export function tarifPage(ctx: SiteContext): PageSpec {
             <thead>
               <tr>
                 <th scope="col">Votre situation</th>
-                <th scope="col">Payé au vendeur</th>
-                <th scope="col">TVA autoliquidée</th>
+                <th scope="col">TVA autoliquidée ({euros(vat)})</th>
                 <th scope="col">Coût pour vous</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th scope="row">Vous récupérez la TVA</th>
-                <td>{euros(config.offer.priceHT)}</td>
-                <td>{euros(vat)}, déclarés et déduits sur la même déclaration</td>
+                <td>Déclarée et déduite sur la même déclaration</td>
                 <td>{euros(config.offer.priceHT)}</td>
               </tr>
               <tr>
                 <th scope="row">Vous êtes en franchise en base de TVA</th>
-                <td>{euros(config.offer.priceHT)}</td>
-                <td>{euros(vat)}, à déclarer et à payer, sans pouvoir les déduire</td>
+                <td>À déclarer et à payer, sans pouvoir la déduire</td>
                 <td>{euros(total)}</td>
               </tr>
             </tbody>
@@ -336,7 +334,16 @@ export function faqPage(ctx: SiteContext): PageSpec {
           <FaqList items={items} headingLevel={2} />
         </div>
       </section>
-      <CtaBand ctx={ctx} title="Une autre question ?" text={`Écrivez-nous à ${ctx.config.contactEmail}, ou demandez directement une démo.`} />
+      <CtaBand
+        ctx={ctx}
+        title="Une autre question ?"
+        text={
+          <>
+            Écrivez-nous à <a href={`mailto:${ctx.config.contactEmail}`}>{ctx.config.contactEmail}</a>, ou demandez directement une
+            démo.
+          </>
+        }
+      />
     </>
   );
   return {
