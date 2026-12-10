@@ -19,6 +19,9 @@ const HEAVY = {
   carport: { width: 8, depth: 7.5, roof: 'solar', vehicles: 3, mount: 'wall', wallRight: true, wallBack: true },
   veranda: { width: 8, depth: 5, shape: 'cut-corner', roof: 'mixed', leaves: 8, openAmount: 0.5 },
   cloture: { length: 200, type: 'wall-railing', gateKind: 'sliding', gateOpen: 0.5, pedestrianGate: true },
+  immobilier: {
+    kind: 'house', area: 500, rooms: 15, storeys: 3, plot: 10000, style: 'traditional', garden: true, terrace: true, balcony: true, parking: true,
+  },
 };
 
 /** Parameter sweeps used to look for leaks: every update changes the geometry. */
@@ -40,6 +43,11 @@ const SWEEPS = {
     length: (i * 13) % 120, height: 1 + (i % 6) * 0.2,
     type: ['mesh-panel', 'aluminium-slats', 'wood', 'composite', 'wall-railing'][i % 5],
     gate: i % 4 !== 3, gateKind: i % 2 ? 'swing' : 'sliding', pedestrianGate: i % 3 === 0, gateOpen: (i % 5) / 4,
+  }),
+  immobilier: (i) => ({
+    kind: i % 2 ? 'apartment' : 'house', area: 9 + ((i * 37) % 490), rooms: 1 + (i % 15), storeys: 1 + (i % 3),
+    plot: (i * 413) % 10000, floor: (i * 7) % 41, style: ['traditional', 'postwar', 'suburban', 'contemporary'][i % 4],
+    balcony: i % 3 === 0, terrace: i % 4 === 1, garden: i % 2 === 0, parking: i % 5 < 2,
   }),
 };
 
@@ -85,14 +93,14 @@ try {
       await page.evaluate(() => window.__bench.mount());
       await settle(page);
     }
-    for (const preset of ['carport', 'veranda', 'cloture', 'pergola']) {
+    for (const preset of ['carport', 'veranda', 'cloture', 'immobilier', 'pergola']) {
       await page.evaluate((name) => window.__bench.select(name), preset);
       await settle(page);
     }
     const mode = await page.evaluate(() => window.__bench.mode());
     const shot = await page.evaluate(() => window.__bench.snapshotSize());
     await page.evaluate(() => window.__bench.unmount());
-    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `7 remontages, erreurs console : ${page.errors.length}`);
+    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `8 remontages, erreurs console : ${page.errors.length}`);
     if (page.errors.length) console.log(page.errors);
     await page.context().close();
   }
@@ -225,7 +233,7 @@ try {
 {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
-    for (const preset of ['pergola', 'carport', 'veranda', 'cloture']) {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'immobilier']) {
       const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
       const info = await page.evaluate(() => ({
         mode: window.__bench.mode(),

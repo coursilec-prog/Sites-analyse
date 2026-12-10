@@ -2,11 +2,12 @@
  * 2D fallback when WebGL is missing: a schematic front elevation per family,
  * returned as a standalone SVG string. Pure, part of the light entry.
  */
-import { describeScene, formatNumber } from './describe';
+import { describeScene, floorText, formatNumber, squareMetres } from './describe';
+import { HOUSE_STOREY, STYLE_LOOKS, buildingLayout, houseLayout } from './layout/building';
 import { fenceLayout } from './layout/fence';
 import { VEHICLES, carportFrame, carportHeightAt, pergolaFrame } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedVeranda } from './params';
+import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedProperty, ResolvedVeranda } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset } from './types';
 
@@ -39,8 +40,10 @@ class Sketch {
   rect(x: number, y: number, w: number, h: number, fill: string, stroke = INK, extra = ''): this {
     if (w <= 0 || h <= 0) return this;
     this.grow(x, x + w, y + h);
+    // An attribute given twice makes the whole SVG invalid (an image that does not load): `extra` may override the width.
+    const width = extra.includes('stroke-width=') ? '' : ' stroke-width="1.5"';
     this.shapes.push(
-      `<rect x="${n(x * S)}" y="${n(-(y + h) * S)}" width="${n(w * S)}" height="${n(h * S)}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"${extra}/>`,
+      `<rect x="${n(x * S)}" y="${n(-(y + h) * S)}" width="${n(w * S)}" height="${n(h * S)}" fill="${fill}" stroke="${stroke}"${width}${extra}/>`,
     );
     return this;
   }
@@ -83,6 +86,13 @@ class Sketch {
 
   note(x: number, y: number, label: string): this {
     this.labels.push(`<text x="${n(x * S)}" y="${n(-y * S)}" text-anchor="middle">${escapeXml(label)}</text>`);
+    return this;
+  }
+
+  /** Text starting at `x`, kept inside the drawing (about 0.14 m per character). */
+  label(x: number, y: number, text: string): this {
+    this.grow(x, x + text.length * 0.14, y + 0.3);
+    this.labels.push(`<text x="${n(x * S)}" y="${n(-y * S)}" dominant-baseline="middle">${escapeXml(text)}</text>`);
     return this;
   }
 
@@ -195,6 +205,72 @@ function fence(p: ResolvedFence, s: Sketch): string {
   return 'Vue de face schématique, côté rue.';
 }
 
+const PANE = '#93a4b2';
+const LIT = '#f3c56c';
+const ACCENT = '#e2742f';
+
+function property(p: ResolvedProperty, s: Sketch): string {
+  const look = STYLE_LOOKS[p.style];
+  if (p.kind === 'house') {
+    const L = houseLayout(p);
+    const W = L.width;
+    if (L.garage) {
+      const g = L.garage;
+      s.rect(g.x0, 0, g.x1 - g.x0, 2.6, look.wall);
+      s.rect((g.x0 + g.x1) / 2 - 1.2, 0, 2.4, 2.1, '#e8e6e0');
+    }
+    s.rect(-W / 2, 0, W, L.wallHeight, look.wall);
+    if (L.pitch > 0) {
+      const o = L.overhang;
+      const drop = o * Math.tan((L.pitch * Math.PI) / 180);
+      s.polygon([[-W / 2 - o, L.wallHeight - drop], [W / 2 + o, L.wallHeight - drop], [W / 2 + o, L.wallHeight + L.rise], [-W / 2 - o, L.wallHeight + L.rise]], look.roof);
+    } else {
+      s.rect(-W / 2 - L.overhang, L.wallHeight, W + 2 * L.overhang, L.rise, look.wall);
+    }
+    const french = { ...L.window, width: L.window.width + 0.3, height: 2.15, sill: 0 };
+    L.windows.forEach((xs, storey) => {
+      for (const x of xs) {
+        const glazedDoor = (storey === 0 && L.terrace !== null && x < L.terrace.x1) || (storey === 1 && L.balcony !== null && Math.abs(x - L.balcony.x) < 1e-6);
+        const w = glazedDoor ? french : L.window;
+        s.rect(x - w.width / 2, storey * HOUSE_STOREY + w.sill, w.width, w.height, PANE);
+      }
+    });
+    s.rect(L.doorX - 0.47, 0, 0.94, 2.1, look.door);
+    if (L.balcony) {
+      const b = L.balcony;
+      s.rect(b.x - b.width / 2, HOUSE_STOREY - 0.16, b.width, 0.16, '#d9d4cb');
+      s.line(b.x - b.width / 2, HOUSE_STOREY + 1, b.x + b.width / 2, HOUSE_STOREY + 1);
+    }
+    if (L.terrace) s.rect(L.terrace.x0, 0, L.terrace.x1 - L.terrace.x0, 0.12, '#b9a689');
+    s.note(0, L.top + 0.35, `Maison d'environ ${squareMetres(p.area)}`);
+    return p.plot > 0 ? `Vue de face schématique, côté rue. Terrain d'environ ${squareMetres(p.plot)}.` : 'Vue de face schématique, côté rue.';
+  }
+  const L = buildingLayout(p);
+  const W = L.width;
+  const { flat } = L;
+  s.rect(-W / 2, 0, W, L.wallTop, look.wall);
+  if (L.roof === 'flat') s.rect(-W / 2, L.wallTop, W, L.roofRise, look.wall);
+  else s.rect(-W / 2 - (L.roof === 'gable' ? 0.5 : 0), L.wallTop, W + (L.roof === 'gable' ? 1 : 0), L.roofRise, look.buildingRoofColor);
+  for (let storey = 0; storey < L.facadeStoreys; storey++) {
+    for (const x of L.windowXs) {
+      if (storey === 0 && Math.abs(x - L.entranceX) < 1.05 + L.window.width / 2) continue;
+      const lit = storey === flat.floor && x > flat.x0 && x < flat.x1;
+      s.rect(x - L.window.width / 2, (L.levels[storey] ?? 0) + L.window.sill, L.window.width, L.window.height, lit ? LIT : PANE);
+    }
+  }
+  const doorH = Math.min(2.6, (L.levels[1] ?? 3) - 0.4);
+  s.rect(L.entranceX - 0.85, 0, 1.7, doorH, look.door);
+  s.rect(flat.x0, flat.y0, flat.x1 - flat.x0, flat.y1 - flat.y0, 'none', ACCENT, ' stroke-width="4"');
+  if (L.outdoor && flat.floor > 0) {
+    s.rect(L.outdoor.x0, flat.y0 - 0.18, L.outdoor.x1 - L.outdoor.x0, 0.18, '#d9d4cb');
+    s.line(L.outdoor.x0, flat.y0 + 1, L.outdoor.x1, flat.y0 + 1);
+  }
+  const middle = (flat.y0 + flat.y1) / 2;
+  s.line(flat.x1, middle, W / 2 + 0.8, middle);
+  s.label(W / 2 + 1, middle, `Votre appartement, ${floorText(p.floor)}`);
+  return `Vue de face schématique, côté rue. Immeuble de ${formatNumber(L.storeys, 0)} niveaux.`;
+}
+
 /** Schematic 2D drawing of the configuration, as an SVG document string. */
 export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -213,6 +289,9 @@ export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): str
       break;
     case 'cloture':
       caption = fence(p, sketch);
+      break;
+    case 'immobilier':
+      caption = property(p, sketch);
       break;
   }
   return sketch.render(describeScene(preset, params), caption);

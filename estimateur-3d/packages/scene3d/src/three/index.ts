@@ -22,6 +22,7 @@ function animated(p: ResolvedParams): number[] {
     case 'cloture':
       return [p.gate ? p.gate.open : 0];
     case 'carport':
+    case 'immobilier':
       return [];
   }
 }
@@ -35,6 +36,7 @@ function withAnimated(p: ResolvedParams, v: readonly number[]): ResolvedParams {
     case 'cloture':
       return p.gate ? { ...p, gate: { ...p.gate, open: v[0] ?? p.gate.open } } : p;
     case 'carport':
+    case 'immobilier':
       return p;
   }
 }

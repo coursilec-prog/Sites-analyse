@@ -2,12 +2,13 @@
  * French text alternative of a scene (accessibility, PDF caption) and
  * user-facing notices. Pure functions, part of the light entry.
  */
+import { buildingLayout, houseLayout } from './layout/building';
 import { fenceLayout } from './layout/fence';
 import { carportFrame, carportRoof, louverLayout, pergolaFrame, rafterPositions, solarLayout, vehicleCapacity } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedVeranda } from './params';
-import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
-import type { SceneParams, ScenePreset, SideClosure } from './types';
+import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedProperty, ResolvedVeranda } from './params';
+import { MAX_DRAWN_FENCE_LENGTH, MAX_DRAWN_PLOT, assertPresetMatches, resolveParams } from './params';
+import type { BuildingStyle, SceneParams, ScenePreset, SideClosure } from './types';
 
 const NBSP = ' ';
 
@@ -156,6 +157,79 @@ function fenceNotice(p: ResolvedFence): string | null {
   return `Clôture de ${metres(p.length)}${NBSP}: seuls ${metres(MAX_DRAWN_FENCE_LENGTH)} sont représentés, le reste se prolonge à l'identique.`;
 }
 
+const AREA_FORMAT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+/** 1500 → "1 500 m²" (narrow no-break space between thousands, as `Intl` writes it). */
+export const squareMetres = (value: number): string => `${AREA_FORMAT.format(value)}${NBSP}m²`;
+
+/** 0 → "au rez-de-chaussée", 1 → "au 1er étage", 3 → "au 3e étage". */
+export function floorText(floor: number): string {
+  if (floor === 0) return 'au rez-de-chaussée';
+  return `au ${floor}${floor === 1 ? 'er' : 'e'}${NBSP}étage`;
+}
+
+const HOUSE_STYLE: Record<BuildingStyle, string> = {
+  traditional: 'de style ancien',
+  postwar: "de style d'après-guerre",
+  suburban: 'de style pavillonnaire',
+  contemporary: 'de style contemporain',
+};
+
+const BUILDING_STYLE: Record<BuildingStyle, string> = {
+  traditional: 'ancien à toit mansardé',
+  postwar: "d'après-guerre à toit plat",
+  suburban: 'de résidence à toit de tuiles',
+  contemporary: 'contemporain à toit plat',
+};
+
+function describeProperty(p: ResolvedProperty): string {
+  const sentences: string[] = [];
+  if (p.kind === 'house') {
+    const layout = houseLayout(p);
+    const storeys = p.storeys === 1 ? 'de plain-pied' : p.storeys === 2 ? 'à un étage' : `à ${p.storeys - 1}${NBSP}étages`;
+    const roof = layout.pitch > 0 ? 'toit de tuiles à deux pentes' : 'toit plat';
+    sentences.push(
+      `Maison ${storeys} ${HOUSE_STYLE[p.style]} d'environ ${squareMetres(p.area)} habitables, ${plural(p.rooms, 'pièce')}, ${roof}.`,
+    );
+    sentences.push(
+      p.plot > 0
+        ? `Terrain d'environ ${squareMetres(p.plot)}, ${p.garden ? 'avec jardin et arbres' : 'sans jardin'}.`
+        : 'Maison sans terrain, en bord de rue.',
+    );
+    const extras = [
+      layout.garage ? 'garage attenant' : '',
+      layout.terrace ? 'terrasse devant la maison' : '',
+      layout.balcony ? "balcon à l'étage" : '',
+    ].filter(Boolean);
+    if (extras.length) sentences.push(`${capitalize(list(extras))}.`);
+  } else {
+    const layout = buildingLayout(p);
+    sentences.push(
+      `Appartement d'environ ${squareMetres(p.area)}, ${plural(p.rooms, 'pièce')}, ${floorText(p.floor)} ` +
+        `d'un immeuble ${BUILDING_STYLE[p.style]} de ${layout.storeys}${NBSP}niveaux.`,
+    );
+    sentences.push("L'appartement est signalé par ses fenêtres éclairées et un cadre orange sur les façades.");
+    const outdoor =
+      layout.outdoor && layout.backBalcony
+        ? 'terrasse côté rue et balcon côté cour'
+        : layout.outdoor?.kind === 'terrace'
+          ? 'terrasse'
+          : layout.outdoor
+            ? 'balcon'
+            : '';
+    const garden = layout.garden ? (layout.garden.kind === 'private' ? 'jardin privatif' : "espace vert devant l'immeuble") : '';
+    const extras = [outdoor, garden, layout.parking ? "place de stationnement à côté de l'immeuble" : ''].filter(Boolean);
+    if (extras.length) sentences.push(`${capitalize(list(extras))}.`);
+  }
+  const notice = propertyNotice(p);
+  if (notice) sentences.push(notice);
+  return sentences.join(' ');
+}
+
+function propertyNotice(p: ResolvedProperty): string | null {
+  if (p.kind !== 'house' || !p.plotTruncated) return null;
+  return `Terrain de ${squareMetres(p.plot)}${NBSP}: seuls ${squareMetres(MAX_DRAWN_PLOT)} autour de la maison sont représentés.`;
+}
+
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -173,6 +247,8 @@ export function describeScene(preset: ScenePreset, params: SceneParams): string 
       return describeVeranda(p);
     case 'cloture':
       return describeFence(p);
+    case 'immobilier':
+      return describeProperty(p);
   }
 }
 
@@ -184,6 +260,7 @@ export function sceneNotice(preset: ScenePreset, params: SceneParams): string | 
   assertPresetMatches(preset, params);
   const p = resolveParams(params);
   if (p.preset === 'cloture') return fenceNotice(p);
+  if (p.preset === 'immobilier') return propertyNotice(p);
   if (p.preset === 'carport') {
     const capacity = vehicleCapacity(p.width, p.vehicleKind);
     if (p.vehicles > capacity) {

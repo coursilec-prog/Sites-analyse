@@ -14,7 +14,8 @@ export type HexColor = `#${string}`;
 export type ScenePreset =
   | { family: 'frame'; preset: 'pergola' | 'carport' }
   | { family: 'glazed'; preset: 'veranda' }
-  | { family: 'fence'; preset: 'cloture' };
+  | { family: 'fence'; preset: 'cloture' }
+  | { family: 'building'; preset: 'immobilier' };
 
 export type PresetName = ScenePreset['preset'];
 
@@ -172,9 +173,56 @@ export interface FenceParams {
 
 export type FenceSceneParams = FenceParams;
 
+/* --------------------------------------------------------------- building */
+
+/** `house`: a detached house on its plot. `apartment`: one flat, highlighted in its building. */
+export type PropertyKind = 'house' | 'apartment';
+/**
+ * Look of the building, from its construction period: `traditional` (before 1948),
+ * `postwar` (1948–1974), `suburban` (1975–2012), `contemporary` (after 2012).
+ */
+export type BuildingStyle = 'traditional' | 'postwar' | 'suburban' | 'contemporary';
+
+/**
+ * A property to value: a schematic house, or a building with the flat highlighted. Only the
+ * answers that change its look are given; nothing here comes from the real property.
+ */
+export interface PropertyParams {
+  family: 'building';
+  preset: 'immobilier';
+  kind: PropertyKind;
+  /** Living area, 9–500 m². Sets the footprint of the house, or the facade length of the flat. */
+  area: number;
+  /** Main rooms, 1–15: windows of the street facade. Default 3. */
+  rooms?: number;
+  /** House: storeys, 1 (single-storey) to 3. Default 2. Ignored for a flat. */
+  storeys?: number;
+  /**
+   * House: plot area, 0–10 000 m², house included. At most `MAX_DRAWN_PLOT` m² are drawn;
+   * see `sceneNotice()`. Default 400. Ignored for a flat.
+   */
+  plot?: number;
+  /** Flat: floor, 0 (ground floor) to 40. The building has at least one storey above. Default 2. Ignored for a house. */
+  floor?: number;
+  /** Default `suburban`. */
+  style?: BuildingStyle;
+  /** Balcony: upstairs on a house of two storeys or more, in front of the flat. */
+  balcony?: boolean;
+  /** Terrace: in front of the house, or a deep balcony in front of the flat. */
+  terrace?: boolean;
+  /** Garden: lawn and trees on the plot; a lawn in front of the building for a flat. */
+  garden?: boolean;
+  /** Parking: an attached garage for a house, a parking space beside the building for a flat. */
+  parking?: boolean;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type BuildingSceneParams = PropertyParams;
+
 /* ------------------------------------------------------------------ union */
 
-export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams;
+export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams | BuildingSceneParams;
 
 /** Params type matching a given preset. */
 export type ParamsFor<P extends ScenePreset> = Extract<SceneParams, { family: P['family']; preset: P['preset'] }>;
