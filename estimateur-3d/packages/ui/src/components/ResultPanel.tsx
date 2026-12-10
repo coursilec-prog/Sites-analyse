@@ -2,8 +2,8 @@
  * Result panel: the blocks listed by the template, in its order. The amount is always a range,
  * and every figure comes from the engine: nothing is computed here.
  */
-import { formatEuro, formatPercent, formatQuantity } from '@e3d/core';
-import type { ClientConfig, EstimateLine, Notice, PublicEstimate, SeparateItem, Source } from '@e3d/core';
+import { formatArea, formatDateFr, formatEuro, formatNumber, formatPercent, formatQuantity } from '@e3d/core';
+import type { ClientConfig, EstimateLine, Notice, PropertyValuation, PublicEstimate, SeparateItem, Source } from '@e3d/core';
 import type { Mention } from '@e3d/legal';
 import type { ComponentChildren, JSX } from 'preact';
 import type { ResultSection } from '../model';
@@ -96,6 +96,172 @@ function PriceRange({ estimate, mentions, onContact }: { estimate: PublicEstimat
       ) : null}
       <Mentions items={mentions} class="mentions--price" />
     </section>
+  );
+}
+
+/* ------------------------------------------------------------ immobilier */
+
+/** Relative effect for display: `0.052` -> « +5,2 % » ; under 0.5 % in absolute value, « effet négligeable ». */
+export function formatEffect(effect: number): string {
+  if (Math.abs(effect) < 0.005) return ui.valuation.effectNegligible;
+  const text = formatPercent(Math.abs(effect));
+  return `${effect > 0 ? '+' : '−'}${text}`;
+}
+
+/** Price block of a property value: range without VAT, price per m² and confidence, or a visit. */
+function ValuationPrice({
+  estimate,
+  valuation,
+  mentions,
+  onContact,
+}: {
+  estimate: PublicEstimate;
+  valuation: PropertyValuation;
+  mentions: Mention[];
+  onContact?: (() => void) | undefined;
+}): JSX.Element {
+  const priced = valuation.outcome === 'value' && estimate.status !== 'quote-only';
+  const low = formatEuro(estimate.range.lowTTC);
+  const high = formatEuro(estimate.range.highTTC);
+  return (
+    <section class="price" aria-labelledby="e3d-price-label">
+      <p class="price__label" id="e3d-price-label">
+        {ui.valuation.priceLabel}
+      </p>
+      <p class="price__range" aria-hidden="true" data-testid="price-range">
+        {priced ? (
+          <>
+            <span class="price__amount">{low}</span>
+            <span class="price__to"> à </span>
+            <span class="price__amount">{high}</span>
+          </>
+        ) : (
+          ui.valuation.visitNeeded
+        )}
+      </p>
+      <p class="sr-only" aria-live="polite" aria-atomic="true">
+        {priced ? ui.valuation.rangeSpoken(low, high) : ui.valuation.visitNeededSpoken}
+      </p>
+      {priced && valuation.perSqm ? <p class="price__basis">{ui.valuation.perSqm(formatEuro(valuation.perSqm.central))}</p> : null}
+      {priced && valuation.confidence ? (
+        <p class={cx('confidence', `confidence--${valuation.confidence}`)} data-testid="confidence">
+          <span class="confidence__label">
+            {ui.valuation.confidence} : <strong>{ui.valuation.confidenceLevels[valuation.confidence]}</strong>
+          </span>
+          <span class="confidence__help">{ui.valuation.confidenceHelp[valuation.confidence]}</span>
+        </p>
+      ) : null}
+      {onContact ? (
+        <button class="button button--inverse price__cta" type="button" onClick={onContact}>
+          <span>{ui.result.toContact}</span>
+          <Icon name="arrow-right" size={18} />
+        </button>
+      ) : null}
+      <Mentions items={mentions} class="mentions--price" />
+    </section>
+  );
+}
+
+/** Aggregated comparable sales of the sector: count, period, quartiles, trend. Never a single sale. */
+function ValuationMarket({ valuation, mentions }: { valuation: PropertyValuation; mentions: Mention[] }): JSX.Element | null {
+  const market = valuation.market;
+  if (!market) return null;
+  const { perSqm, period, trend } = market;
+  const updated = valuation.adjustments.some((adjustment) => adjustment.id === 'remise-a-date');
+  return (
+    <Block title={ui.valuation.market} icon={<Icon name="file" size={18} />}>
+      <dl class="facts" data-testid="valuation-market">
+        {valuation.sector ? (
+          <div class="facts__row">
+            <dt>{ui.valuation.sector}</dt>
+            <dd>{valuation.sector.label}</dd>
+          </div>
+        ) : null}
+        <div class="facts__row">
+          <dt>{ui.valuation.sales}</dt>
+          <dd>{ui.valuation.salesValue(market.sales, valuation.propertyType)}</dd>
+        </div>
+        <div class="facts__row">
+          <dt>{ui.valuation.period}</dt>
+          <dd>{ui.valuation.periodValue(formatDateFr(period.from), formatDateFr(period.to))}</dd>
+        </div>
+        <div class="facts__row">
+          <dt>{ui.valuation.salesPerSqm}</dt>
+          <dd>{ui.valuation.salesPerSqmValue(formatEuro(perSqm.p25), formatEuro(perSqm.p50), formatEuro(perSqm.p75))}</dd>
+        </div>
+        {trend ? (
+          <div class="facts__row">
+            <dt>{ui.valuation.trend}</dt>
+            <dd>{ui.valuation.trendValue(formatEffect(trend.change), trend.fromYear, trend.toYear)}</dd>
+          </div>
+        ) : null}
+      </dl>
+      {updated ? null : <p class="block__note">{ui.valuation.notUpdated}</p>}
+      <Mentions items={mentions} />
+    </Block>
+  );
+}
+
+/** From the sector median to the estimated price per m²: each adjustment with its effect and its source. */
+function ValuationAdjustments({ valuation }: { valuation: PropertyValuation }): JSX.Element | null {
+  const market = valuation.market;
+  if (!market || !valuation.perSqm) return null;
+  const surface = formatArea(market.reference.surface);
+  const reference =
+    valuation.propertyType === 'maison' && market.reference.land !== undefined
+      ? ui.valuation.referenceHouse(surface, formatArea(market.reference.land))
+      : surface;
+  return (
+    <Block title={ui.valuation.adjustments}>
+      <ul class="calc" data-testid="valuation-adjustments">
+        <li class="calc__row">
+          <div class="calc__main">
+            <span class="calc__label">{ui.valuation.start}</span>
+            <span class="calc__value">{formatEuro(market.basePerSqm)}</span>
+          </div>
+          <p class="calc__detail">{ui.valuation.startValue(formatEuro(market.basePerSqm), reference)}</p>
+        </li>
+        {valuation.adjustments.map((adjustment) => (
+          <li key={adjustment.id} class="calc__row">
+            <div class="calc__main">
+              <span class="calc__label">{adjustment.label}</span>
+              <span class="calc__value">{formatEffect(adjustment.effect)}</span>
+            </div>
+            <p class="calc__detail">
+              {ui.result.source} : {adjustment.origin === 'dvf' ? ui.valuation.dvf : null}
+              {adjustment.origin === 'dvf' ? null : safeHref(adjustment.source.url) ? (
+                <ExternalLink href={adjustment.source.url}>{adjustment.source.label}</ExternalLink>
+              ) : (
+                adjustment.source.label
+              )}
+            </p>
+          </li>
+        ))}
+        <li class="calc__row calc__row--total">
+          <div class="calc__main">
+            <span class="calc__label">{ui.valuation.estimatedPerSqm}</span>
+            <span class="calc__value">{formatEuro(valuation.perSqm.central)}</span>
+          </div>
+        </li>
+      </ul>
+      {valuation.adjustments.length === 0 ? <p class="block__note">{ui.valuation.noAdjustment}</p> : null}
+    </Block>
+  );
+}
+
+/** Offer of a visit by an adviser, with the link to the agency fee schedule. */
+function ValuationVisit({ client, mentions, onContact }: { client: ClientConfig; mentions: Mention[]; onContact?: (() => void) | undefined }): JSX.Element {
+  return (
+    <Block title={ui.valuation.visit} icon={<Icon name="calendar" size={18} />}>
+      <p class="block__text">{ui.valuation.visitText(client.brand.name)}</p>
+      {onContact ? (
+        <button class="button button--secondary" type="button" onClick={onContact}>
+          <span>{ui.valuation.visitCta}</span>
+          <Icon name="arrow-right" size={18} />
+        </button>
+      ) : null}
+      <Mentions items={mentions} />
+    </Block>
   );
 }
 
@@ -255,6 +421,9 @@ function Section(props: ResultPanelProps & { section: ResultSection; estimate: P
   const { section, estimate, client } = props;
   switch (section.kind) {
     case 'price-range':
+      if (estimate.valuation) {
+        return <ValuationPrice estimate={estimate} valuation={estimate.valuation} mentions={props.mentions.underPrice} onContact={props.onContact} />;
+      }
       return <PriceRange estimate={estimate} mentions={props.mentions.underPrice} onContact={props.onContact} />;
     case 'breakdown':
       return <Breakdown estimate={estimate} vatNotices={section.vatNotices} />;
@@ -285,6 +454,12 @@ function Section(props: ResultPanelProps & { section: ResultSection; estimate: P
           <p class="block__text">{section.text}</p>
         </Block>
       );
+    case 'valuation-market':
+      return estimate.valuation ? <ValuationMarket valuation={estimate.valuation} mentions={props.flagged('dvf')} /> : null;
+    case 'valuation-adjustments':
+      return estimate.valuation ? <ValuationAdjustments valuation={estimate.valuation} /> : null;
+    case 'valuation-visit':
+      return <ValuationVisit client={client} mentions={props.flagged('honoraires-immo')} onContact={props.onContact} />;
     case 'booking': {
       const href = safeHref(section.url);
       if (!href) return null;
@@ -334,6 +509,8 @@ export function ResultPanel(props: ResultPanelProps): JSX.Element {
   };
   if (kinds.has('urbanism')) flagged('urbanisme');
   if (hasTax) flagged('taxe-amenagement');
+  if (kinds.has('valuation-market')) flagged('dvf');
+  if (kinds.has('valuation-visit')) flagged('honoraires-immo');
   const remaining = mentions.result.filter((mention) => !placed.has(mention.id));
   const hidePrice = client.flags.hidePrice;
 

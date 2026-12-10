@@ -129,6 +129,47 @@ const raw = {
     edit: 'Modifier mon projet',
   },
 
+  /** Immobilier: the result is the value of the property, without VAT. */
+  valuation: {
+    priceLabel: 'Estimation de la valeur de votre bien',
+    rangeSpoken: (low: string, high: string) => `Estimation de la valeur de votre bien : de ${low} à ${high}.`,
+    visitNeeded: 'À estimer lors d\'une visite',
+    visitNeededSpoken: 'Votre bien sera estimé lors d\'une visite.',
+    perSqm: (central: string) => `Soit environ ${central} le m²`,
+    confidence: 'Indice de confiance',
+    confidenceLevels: { elevee: 'élevé', moyenne: 'moyen', faible: 'faible' },
+    confidenceHelp: {
+      elevee: 'De nombreuses ventes comparables, à des prix proches les uns des autres.',
+      moyenne: 'Des ventes comparables moins nombreuses ou des prix plus dispersés.',
+      faible: 'Peu de ventes comparables ou des prix très dispersés : la visite d\'un conseiller est conseillée.',
+    },
+    market: 'Les ventes de votre secteur',
+    sector: 'Secteur',
+    sales: 'Ventes retenues',
+    salesValue: (count: number, type: 'maison' | 'appartement') =>
+      `${formatNumber(count)} ventes ${type === 'maison' ? 'de maisons' : 'd\'appartements'}`,
+    period: 'Période',
+    periodValue: (from: string, to: string) => `du ${from} au ${to}`,
+    salesPerSqm: 'Prix au m² constatés',
+    salesPerSqmValue: (p25: string, p50: string, p75: string) => `médiane ${p50} ; la moitié des ventes entre ${p25} et ${p75}`,
+    trend: 'Évolution de la médiane',
+    trendValue: (change: string, from: number, to: number) => `${change} entre ${from} et ${to}`,
+    notUpdated: 'Prix des ventes de la période, sans actualisation.',
+    adjustments: 'Le calcul pas à pas',
+    start: 'Point de départ',
+    startValue: (perSqm: string, reference: string) => `${perSqm} le m², prix médian des ventes du secteur ramenées à un bien de ${reference}`,
+    referenceHouse: (surface: string, land: string) => `${surface} sur ${land} de terrain`,
+    estimatedPerSqm: 'Prix au m² estimé',
+    noAdjustment: 'Votre bien correspond au bien de référence du secteur : aucun ajustement.',
+    effectNegligible: 'effet négligeable',
+    dvf: 'mesuré sur les ventes du secteur',
+    visit: 'Affiner avec une visite',
+    visitText: (brand: string) =>
+      `Une estimation en ligne ne voit ni la luminosité, ni le vis-à-vis, ni l'état réel du bien. Un conseiller de ${brand} peut l'estimer sur place.`,
+    visitCta: 'Demander une visite',
+    printTitle: 'Estimation de la valeur du bien',
+  },
+
   contact: {
     firstName: 'Prénom',
     lastName: 'Nom',

@@ -160,6 +160,8 @@ export interface ValuationMarketBasis {
   perSqm: PriceQuartiles;
   /** Bien de référence des ventes ramenées : surface médiane, terrain médian (maisons). */
   reference: { surface: number; land?: number };
+  /** Point de départ : prix au m² médian des ventes ramenées au bien de référence. */
+  basePerSqm: number;
   /** Évolution du prix au m² médian entre les deux dernières années publiées. */
   trend: { fromYear: number; toYear: number; change: number } | null;
   /** Attribution des données (Licence Ouverte 2.0). */

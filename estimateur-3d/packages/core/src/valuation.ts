@@ -195,6 +195,7 @@ export function valueProperty(market: MarketData | undefined, request: Valuation
       period: market.period,
       perSqm: stats.perSqm,
       reference: stats.reference,
+      basePerSqm: stats.adjustedPerSqm.p50,
       trend: trendOf(stats),
       source: market.source,
     },
