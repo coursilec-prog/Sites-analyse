@@ -45,8 +45,9 @@ export function adaptersFor(
   config: LoadedConfig,
   clock: Clock,
   overrides: Partial<Adapters> = {},
+  store?: DataStore,
 ): Partial<Adapters> {
-  const defaults = defaultAdapters(mode, config, clock);
+  const defaults = defaultAdapters(mode, config, clock, store);
   const handed: Partial<Record<AdapterName, unknown>> = {};
   for (const name of definition.adapters) {
     handed[name] = overrides[name] ?? (defaults[name] as () => unknown)();
@@ -76,7 +77,7 @@ export async function runJob(input: RunJobInput): Promise<RunJobResult> {
       journal,
       budget: new Budget(db, clock, input.config.agents.budget.monthlyCapUsd, journal),
       options: { positionals: [], ...input.options },
-      adapters: adaptersFor(definition, input.mode, input.config, clock, input.adapters),
+      adapters: adaptersFor(definition, input.mode, input.config, clock, input.adapters, input.store),
       log,
     };
     const outcome = await definition.run(ctx);

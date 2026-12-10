@@ -5,12 +5,13 @@ import { demoJob } from './demo';
 import { enrichJob } from './enrich';
 import { enrichDropcontactJob } from './enrich-dropcontact';
 import { initJob } from './init';
+import { pushJob } from './push';
 import { sourceJob } from './source';
 import { statusJob } from './status';
 import type { JobDefinition } from './types';
 import { verifyJob } from './verify';
 
-export const JOBS: readonly JobDefinition[] = [initJob, statusJob, sourceJob, enrichJob, enrichDropcontactJob, verifyJob, auditJob, demoJob, copyJob, approveJob, rejectJob];
+export const JOBS: readonly JobDefinition[] = [initJob, statusJob, sourceJob, enrichJob, enrichDropcontactJob, verifyJob, auditJob, demoJob, copyJob, approveJob, rejectJob, pushJob];
 
 export function findJob(name: string): JobDefinition | undefined {
   return JOBS.find((job) => job.name === name);

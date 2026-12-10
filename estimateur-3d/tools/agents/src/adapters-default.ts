@@ -11,6 +11,8 @@ import { DropcontactNotConnected, FixtureDropcontact } from './enrich/dropcontac
 import { ClaudeCliLlm, LLM_KEYS } from './llm/claude-cli';
 import { FixtureLlm } from './llm/fixture';
 import type { LlmRequest } from './llm/types';
+import type { DataStore } from './paths';
+import { SimulatedSmartlead, SmartleadNotConnected } from './push/smartlead';
 import type { Clock } from './clock';
 import type { LoadedConfig } from './config';
 import type { RunMode } from './paths';
@@ -103,7 +105,7 @@ export function liveTransport(config: LoadedConfig): HttpTransport {
   return new LiveTransport({ userAgent, timeoutMs, maxBytes });
 }
 
-export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clock): AdapterFactory {
+export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clock, store?: DataStore): AdapterFactory {
   if (mode === 'simulation') {
     return {
       ademe: () => new AdemeClient(new FixtureTransport([ademeFixtureRoute]), noWait()),
@@ -120,6 +122,10 @@ export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clo
       bouncer: () => new FixtureBouncer(fixtureOr('bouncer/verifications.json', {}) as Record<string, unknown>),
       pagespeed: () => new FixturePageSpeed(),
       llm: () => new FixtureLlm(llmFixtureAnswer),
+      smartlead: () => {
+        if (!store) throw new Error('La simulation de Smartlead écrit dans le dossier de données.');
+        return new SimulatedSmartlead(store);
+      },
     };
   }
   return {
@@ -138,5 +144,6 @@ export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clo
     bouncer: () => new BouncerNotConnected(),
     pagespeed: () => new PageSpeedNotConnected(),
     llm: () => new ClaudeCliLlm({ keyFor: (job) => process.env[LLM_KEYS[job]] }),
+    smartlead: () => new SmartleadNotConnected(),
   };
 }
