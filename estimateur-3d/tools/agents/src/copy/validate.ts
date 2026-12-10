@@ -49,6 +49,7 @@ export function proseIssues(written: string, substitutions: readonly string[]): 
   if (/\{\{|\}\}/.test(written)) issues.push('variable non remplacée');
   if (/<[a-z!/]/i.test(written)) issues.push('balise HTML');
   if (EMOJI.test(written)) issues.push('émoji');
+  if (written.includes('\u2014')) issues.push('tiret cadratin');
   if (TU.test(prose)) issues.push('tutoiement');
   if (!VOUS.test(prose)) issues.push('vouvoiement absent');
   for (const match of findForbiddenWording(prose)) issues.push(`formulation interdite : ${match.label}`);
@@ -87,6 +88,7 @@ export function emailIssues(email: EmailToCheck): string[] {
   if (/\{\{|\}\}/.test(email.written + email.subject)) issues.push('variable non remplacée');
   if (/<[a-z!/]/i.test(email.written + email.subject)) issues.push('balise HTML');
   if (EMOJI.test(email.written + email.subject)) issues.push('émoji');
+  if ((email.written + email.subject).includes('\u2014')) issues.push('tiret cadratin');
   if (TU.test(prose) || TU.test(subject)) issues.push('tutoiement');
   if (!VOUS.test(prose)) issues.push('vouvoiement absent');
   if (FAKE_REPLY.test(email.subject)) issues.push('objet imitant une réponse');

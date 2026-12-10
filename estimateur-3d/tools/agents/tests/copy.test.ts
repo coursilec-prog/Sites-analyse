@@ -43,6 +43,7 @@ describe('email rules', () => {
     ['Tu peux regarder la maquette, vous verrez', 'tutoiement'],
     ['Voici la maquette, regardez-la', 'vouvoiement absent'],
     ['Vous allez adorer 🚀', 'émoji'],
+    ['Votre maquette \u2014 prête à l’essai', 'tiret cadratin'],
     ['Vous aurez un <b>prix</b>', 'balise HTML'],
     ['Vous verrez {{ville}}', 'variable non remplacée'],
   ])('refuses « %s »', (text, issue) => {

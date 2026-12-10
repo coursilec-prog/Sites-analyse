@@ -11,7 +11,7 @@ Règles, toutes obligatoires :
 - N'écrivez aucun chiffre, aucun pourcentage, aucun prix, aucune durée chiffrée, aucune statistique.
 - Aucun lien, sauf la variable `{{lien_demo}}`, obligatoire dans le premier email, sur sa propre ligne. Aucune pièce jointe.
 - Pour nommer l'entreprise, utilisez la variable `{{entreprise}}`. N'utilisez aucune autre variable.
-- Pas d'émoji, pas de HTML, pas de mise en forme Markdown.
+- Pas d'émoji, pas de tiret cadratin, pas de HTML, pas de mise en forme Markdown.
 - Ne citez aucun organisme public, aucun label, aucune aide financière.
 - Le dernier email clôt poliment la séquence, sans reproche.
 - Objets courts, sans « RE : » ni « TR : », sans majuscules criardes.
