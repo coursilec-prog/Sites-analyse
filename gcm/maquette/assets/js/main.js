@@ -344,6 +344,202 @@
     });
   });
 
+  /* 9. Recherche rapide dans le site : bouton loupe, touche / ou Ctrl K */
+
+  var INDEX = [
+    { r: 'Outils', t: 'Estimer mon chantier', d: 'Fourchette de prix, durée, engins et démarches à partir de la carte du lieu', l: 'estimer.html', i: 'euro', m: 'estimateur estimation devis prix tarif cout chiffrage carte cadastre parcelle simulateur' },
+    { r: 'Outils', t: 'Calculer mes matériaux recyclés', d: 'Volume, tonnage et nombre de camions pour votre grave ou votre sable recyclé', l: 'environnement.html#materiaux', i: 'poids', m: 'calculateur quantite tonnes volume grave sable concasse granulats' },
+    { r: 'Outils', t: 'Louer un engin', d: 'Pelles, chargeuses, compacteurs et tombereaux, avec ou sans conducteur', l: 'environnement.html#location', i: 'cle', m: 'location reservation pelle mecanique minipelle chargeuse compacteur tombereau engin materiel' },
+    { r: 'Outils', t: 'Temps de route depuis Bouxwiller', d: 'Calculez le trajet de nos équipes jusqu’à votre chantier', l: 'index.html#zone', i: 'route', m: 'zone intervention secteur carte trajet distance alsace bas rhin moselle' },
+    { r: 'Métiers', t: 'Terrassement', d: 'GCM TP, terrassements généraux, plateformes et fouilles guidés par GPS', l: 'travaux-publics.html#terrassement', i: 'pelle', m: 'terrassement deblai remblai plateforme fouille nivellement gps tp' },
+    { r: 'Métiers', t: 'Voirie et réseaux divers', d: 'GCM TP, voiries, parkings, trottoirs, bordures et enrobés', l: 'travaux-publics.html#vrd', i: 'route', m: 'vrd voirie route enrobe bitume parking trottoir bordure amenagement' },
+    { r: 'Métiers', t: 'Assainissement', d: 'GCM TP, réseaux d’eaux usées et pluviales, regards et branchements', l: 'travaux-publics.html#assainissement', i: 'tuyau', m: 'assainissement canalisation reseau eaux usees pluviales regard branchement tranchee' },
+    { r: 'Métiers', t: 'Transport de matériaux', d: 'GCM TP, camions et semi remorques pour vos déblais et vos granulats', l: 'travaux-publics.html#transport', i: 'camion', m: 'transport camion semi benne evacuation livraison' },
+    { r: 'Métiers', t: 'Désamiantage', d: 'GCM Démolition, retrait de l’amiante en zone confinée, Qualibat 1552', l: 'demolition.html#desamiantage', i: 'bouclier', m: 'amiante desamiantage retrait confinement plan de retrait ss3 encapsulage 1552' },
+    { r: 'Métiers', t: 'Démolition', d: 'GCM Démolition, bâtiments industriels, militaires et résidentiels, Qualibat 1112', l: 'demolition.html#demolition', i: 'batiment', m: 'demolition batiment grande hauteur pelle cisaille immeuble hangar 1112' },
+    { r: 'Métiers', t: 'Déconstruction et curage', d: 'GCM Démolition, tri des matériaux à la source avant démolition', l: 'demolition.html#deconstruction', i: 'calque', m: 'deconstruction curage tri selectif dechets pemd' },
+    { r: 'Métiers', t: 'Dépollution des sols', d: 'GCM Démolition, terres polluées et remise en état des terrains', l: 'demolition.html#depollution', i: 'goutte', m: 'depollution sols pollues terres friche remise en etat' },
+    { r: 'Métiers', t: 'Concassage et criblage', d: 'GCM Environnement, concasseurs mobiles sur la plateforme ou sur votre chantier', l: 'environnement.html#concassage', i: 'recyclage', m: 'concassage concasseur criblage crible mobile beton enrobe' },
+    { r: 'Métiers', t: 'Revalorisation des inertes', d: 'GCM Environnement, bétons, enrobés et gravats transformés en granulats', l: 'environnement.html#revalorisation', i: 'feuille', m: 'recyclage revalorisation inertes gravats beton economie circulaire dechets' },
+    { r: 'Le groupe', t: 'Histoire et valeurs', d: 'Depuis 1994 à Bouxwiller, trois sociétés et un bureau d’études', l: 'groupe.html#histoire', i: 'horloge', m: 'histoire groupe georges metzger valeurs bouxwiller entreprise' },
+    { r: 'Le groupe', t: 'Engagements et certifications', d: 'ISO 9001, 14001, 45001, 26000, MASE, Qualibat 1112 et 1552', l: 'groupe.html#engagements', i: 'coche', m: 'qse qualite securite environnement certification iso mase qualibat rse' },
+    { r: 'Le groupe', t: 'Nos réalisations', d: 'Chantiers de travaux publics, de démolition et de recyclage', l: 'realisations.html', i: 'grille', m: 'realisations references chantiers projets photos' },
+    { r: 'Le groupe', t: 'Démolition de l’ancien Simply Market à Schiltigheim', d: 'Le film du chantier de GCM Démolition', l: 'realisations.html#schiltigheim', i: 'lecture', m: 'schiltigheim simply market film video' },
+    { r: 'Carrières', t: 'Conducteur d’engins guidage GPS', d: 'CDI à temps plein dans le Bas Rhin', l: 'recrutement.html#conducteur-engins', i: 'pelle', m: 'emploi offre recrutement conducteur engins pelle gps cdi' },
+    { r: 'Carrières', t: 'Mécanicien engins de travaux publics', d: 'CDI à l’atelier et sur les chantiers', l: 'recrutement.html#mecanicien', i: 'cle', m: 'emploi offre recrutement mecanicien atelier maintenance cdi' },
+    { r: 'Carrières', t: 'Opérateur de désamiantage', d: 'CDI, débutant accepté, formation SS3', l: 'recrutement.html#operateur-desamiantage', i: 'bouclier', m: 'emploi offre recrutement operateur desamiantage amiante ss3 urgent cdi' },
+    { r: 'Carrières', t: 'Candidature spontanée', d: 'Envoyez nous votre profil, nous vous répondons', l: 'recrutement.html#candidature', i: 'utilisateur', m: 'emploi candidature spontanee cv postuler' },
+    { r: 'Contact', t: 'Nous écrire', d: 'Devis, matériaux, location ou recrutement : la bonne équipe vous répond', l: 'contact.html', i: 'mail', m: 'contact devis demande message formulaire adresse courriel' },
+    { r: 'Contact', t: 'Appeler le 03 88 70 71 64', d: 'Siège du groupe, Route d’Obermodern à Bouxwiller', l: 'tel:+33388707164', i: 'telephone', m: 'telephone appeler numero standard' },
+    { r: 'Contact', t: 'Mentions légales', d: 'Éditeur, hébergement, crédits et données personnelles', l: 'mentions-legales.html', i: 'info', m: 'mentions legales rgpd donnees cookies credits' }
+  ];
+  var ACCES_RAPIDE = [0, 1, 2, 18, 22];
+
+  function sansAccent(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function echappe(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  INDEX.forEach(function (e) {
+    e.nt = sansAccent(e.t);
+    e.tout = sansAccent(e.t + ' ' + e.d + ' ' + e.m + ' ' + e.r);
+  });
+
+  function chercher(requete) {
+    var termes = sansAccent(requete).split(/[\s,']+/).filter(function (t) { return t.length > 0; });
+    if (!termes.length) return null;
+    var trouves = [];
+    INDEX.forEach(function (e, rang) {
+      var score = 0;
+      for (var i = 0; i < termes.length; i++) {
+        var t = termes[i];
+        var dans = e.tout.indexOf(t);
+        if (dans === -1) return;
+        var titre = e.nt.indexOf(t);
+        if (titre === 0) score += 8;
+        else if (titre > 0 && e.nt.charAt(titre - 1) === ' ') score += 6;
+        else if (titre > 0) score += 3;
+        else if (e.tout.indexOf(' ' + t) > -1 || dans === 0) score += 2;
+        else score += 1;
+      }
+      trouves.push({ e: e, s: score, rang: rang });
+    });
+    trouves.sort(function (a, b) { return b.s - a.s || a.rang - b.rang; });
+    return trouves.map(function (x) { return x.e; });
+  }
+
+  function surligne(texte, requete) {
+    var termes = sansAccent(requete).split(/[\s,']+/).filter(function (t) { return t.length > 1; });
+    if (!termes.length) return echappe(texte);
+    var plat = '';
+    for (var k = 0; k < texte.length; k++) plat += sansAccent(texte.charAt(k)).charAt(0) || ' ';
+    var marque = new Array(texte.length).fill(false);
+    termes.forEach(function (t) {
+      var depuis = 0, pos;
+      while ((pos = plat.indexOf(t, depuis)) > -1) {
+        for (var j = pos; j < pos + t.length; j++) marque[j] = true;
+        depuis = pos + t.length;
+      }
+    });
+    var html = '', ouvert = false;
+    for (var n = 0; n < texte.length; n++) {
+      if (marque[n] && !ouvert) { html += '<mark>'; ouvert = true; }
+      if (!marque[n] && ouvert) { html += '</mark>'; ouvert = false; }
+      html += echappe(texte.charAt(n));
+    }
+    return html + (ouvert ? '</mark>' : '');
+  }
+
+  var boutonsRecherche = doc.querySelectorAll('[data-recherche]');
+  var recherche = cree('div', 'fenetre fenetre--recherche');
+  recherche.id = 'recherche';
+  recherche.setAttribute('role', 'dialog');
+  recherche.setAttribute('aria-modal', 'true');
+  recherche.setAttribute('aria-label', 'Rechercher sur le site');
+  recherche.innerHTML =
+    '<div class="recherche">' +
+      '<div class="recherche__champ">' + icone('recherche') +
+        '<input class="recherche__saisie" type="search" id="recherche-saisie" placeholder="Un métier, un outil, une offre d’emploi" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="recherche-liste" aria-autocomplete="list" aria-label="Rechercher sur le site" data-focus>' +
+        '<button class="recherche__fermer" type="button" data-fermer aria-label="Fermer la recherche">Échap</button>' +
+      '</div>' +
+      '<div class="recherche__corps" id="recherche-liste" role="listbox" aria-label="Résultats"></div>' +
+      '<p class="recherche__pied"><span><kbd>↑</kbd><kbd>↓</kbd>pour parcourir</span><span><kbd>Entrée</kbd>pour ouvrir</span><span><kbd>/</kbd>ou<kbd style="margin-left:.2rem">Ctrl K</kbd>depuis toutes les pages</span></p>' +
+    '</div>' +
+    '<p class="visuellement-cache" aria-live="polite" data-recherche-annonce></p>';
+  corps.appendChild(recherche);
+  var saisieRecherche = recherche.querySelector('.recherche__saisie');
+  var listeRecherche = recherche.querySelector('.recherche__corps');
+  var annonceRecherche = recherche.querySelector('[data-recherche-annonce]');
+  var optionActive = -1;
+
+  function option(e, n, requete) {
+    return '<a class="recherche__option" role="option" id="recherche-option-' + n + '" href="' + e.l + '" tabindex="-1" aria-selected="false">' +
+      '<span class="recherche__puce">' + icone(e.i) + '</span>' +
+      '<span class="recherche__texte"><span class="recherche__titre">' + surligne(e.t, requete) + '</span><span class="recherche__desc">' + echappe(e.d) + '</span></span>' +
+      icone('fleche', 'recherche__aller') + '</a>';
+  }
+
+  function afficheResultats() {
+    var requete = saisieRecherche.value.trim();
+    var resultats = chercher(requete);
+    var html = '', n = 0;
+    if (resultats === null) {
+      html += '<p class="recherche__groupe" role="presentation">Accès rapide</p>';
+      ACCES_RAPIDE.forEach(function (rang) { html += option(INDEX[rang], n++, ''); });
+    } else if (!resultats.length) {
+      html = '<p class="recherche__vide">Aucun résultat pour « ' + echappe(requete) + ' »<br>Appelez nous au <a href="tel:+33388707164">03&nbsp;88&nbsp;70&nbsp;71&nbsp;64</a> ou <a href="contact.html">écrivez nous</a></p>';
+    } else {
+      var rubriques = [];
+      resultats.forEach(function (e) { if (rubriques.indexOf(e.r) === -1) rubriques.push(e.r); });
+      rubriques.forEach(function (r) {
+        html += '<p class="recherche__groupe" role="presentation">' + r + '</p>';
+        resultats.forEach(function (e) { if (e.r === r) html += option(e, n++, requete); });
+      });
+    }
+    listeRecherche.innerHTML = html;
+    annonceRecherche.textContent = resultats === null ? '' : (resultats.length ? resultats.length + (resultats.length > 1 ? ' résultats' : ' résultat') : 'Aucun résultat');
+    activeOption(n ? 0 : -1, true);
+  }
+
+  function activeOption(n, sansDefilement) {
+    var options = listeRecherche.querySelectorAll('.recherche__option');
+    if (!options.length) { optionActive = -1; saisieRecherche.removeAttribute('aria-activedescendant'); return; }
+    optionActive = (n + options.length) % options.length;
+    options.forEach(function (o, k) { o.setAttribute('aria-selected', k === optionActive ? 'true' : 'false'); });
+    saisieRecherche.setAttribute('aria-activedescendant', options[optionActive].id);
+    if (!sansDefilement) options[optionActive].scrollIntoView({ block: 'nearest' });
+  }
+
+  function ouvrirRecherche() {
+    if (recherche.hasAttribute('data-ouvert')) return;
+    if (corps.classList.contains('menu-ouvert')) fermerMenu();
+    if (panneauMega && !panneauMega.hidden) fermerMega(true);
+    saisieRecherche.value = '';
+    afficheResultats();
+    ouvrir(recherche);
+  }
+
+  saisieRecherche.addEventListener('input', afficheResultats);
+  saisieRecherche.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); activeOption(optionActive + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); activeOption(optionActive - 1); }
+    else if (e.key === 'Enter') {
+      var choisie = listeRecherche.querySelectorAll('.recherche__option')[optionActive];
+      if (choisie) { e.preventDefault(); choisie.click(); }
+    }
+  });
+  listeRecherche.addEventListener('mousemove', function (e) {
+    var o = e.target.closest('.recherche__option');
+    if (!o) return;
+    var options = Array.prototype.slice.call(listeRecherche.querySelectorAll('.recherche__option'));
+    var k = options.indexOf(o);
+    if (k !== optionActive) activeOption(k, true);
+  });
+  listeRecherche.addEventListener('click', function (e) {
+    var o = e.target.closest('a');
+    if (!o || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    fermer(recherche, true);
+  });
+  recherche.addEventListener('click', function (e) {
+    if (e.target === recherche || e.target.closest('[data-fermer]')) fermer(recherche);
+  });
+  recherche.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    e.stopPropagation();
+    var fermerBouton = recherche.querySelector('.recherche__fermer');
+    (doc.activeElement === saisieRecherche ? fermerBouton : saisieRecherche).focus();
+  });
+  boutonsRecherche.forEach(function (b) { b.addEventListener('click', ouvrirRecherche); });
+  doc.addEventListener('keydown', function (e) {
+    var cible = e.target;
+    var tape = cible && (/^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName) || cible.isContentEditable);
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !e.altKey) {
+      e.preventDefault();
+      if (recherche.hasAttribute('data-ouvert')) fermer(recherche); else ouvrirRecherche();
+    } else if (e.key === '/' && !tape && !fenetreOuverte && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      ouvrirRecherche();
+    }
+  });
+
   window.GCM = {
     capture: capture,
     reduit: reduit,
@@ -354,7 +550,8 @@
     arrondiCommercial: arrondiCommercial,
     fenetre: fenetre,
     ouvrir: ouvrir,
-    fermer: fermer
+    fermer: fermer,
+    recherche: ouvrirRecherche
   };
   doc.dispatchEvent(new CustomEvent('gcm:pret'));
 })();

@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/dosis-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/raleway-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=e4daa3c3">
+<link rel="stylesheet" href="assets/css/style.css?v=9cb5e7b2">
 <script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
 <!-- /tete -->
 <link rel="preload" as="image" href="assets/img/schiltigheim-affiche.webp" fetchpriority="high">
@@ -39,6 +39,7 @@
       </ul>
     </nav>
     <div class="entete__actions">
+      <button class="entete__recherche" type="button" data-recherche aria-label="Rechercher sur le site" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K"><svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg></button>
       <a class="entete__tel" href="tel:+33388707164" aria-label="Appeler le 03 88 70 71 64"><svg class="icone" aria-hidden="true"><use href="#i-telephone"/></svg><span>03 88 70 71 64</span></a>
       <a class="bouton bouton--petit entete__cta" href="estimer.html">Estimer mon chantier</a>
       <button class="entete__burger" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Ouvrir le menu" data-burger><span></span><span></span></button>
@@ -397,7 +398,7 @@
           <div class="zone__saisie">
             <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
             <input class="saisie" id="zone-commune" type="search" placeholder="Commune ou adresse" aria-describedby="zone-resultat" data-zone-saisie>
-            <button class="bouton bouton--petit" type="submit">Calculer</button>
+            <button class="bouton bouton--petit zone__calculer" type="submit"><span class="zone__calculer-texte">Calculer</span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></button>
           </div>
           <ul class="zone__suggestions" data-zone-suggestions role="listbox" aria-label="Suggestions" hidden></ul>
           <p class="zone__resultat" id="zone-resultat" data-zone-resultat aria-live="polite"></p>
@@ -605,7 +606,7 @@
   <symbol id="i-tuyau" viewBox="0 0 24 24"><path d="M3.5 8.5h9a4 4 0 0 1 4 4v8M3.5 13.5h6.5a1.5 1.5 0 0 1 1.5 1.5v5.5"/><path d="M3.5 7v8M14.5 20.5h4"/></symbol>
   <symbol id="i-partager" viewBox="0 0 24 24"><circle cx="17.5" cy="5.5" r="2.3"/><circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="18.5" r="2.3"/><path d="M8.5 10.8l7-4M8.5 13.2l7 4"/></symbol>
 </svg>
-<script src="assets/js/main.js?v=30821a8a" defer></script>
+<script src="assets/js/main.js?v=0eba2b03" defer></script>
 <!-- /pied -->
 <script src="assets/js/accueil.js?v=f52b5b32" defer></script>
 <script src="assets/js/zone.js?v=e46c427f" defer></script>
