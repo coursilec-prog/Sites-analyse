@@ -79,6 +79,7 @@ Les destinataires et les origines viennent de l'environnement, jamais de la requ
 | `ASSETS` | binding fourni par Pages | — | Fichiers statiques du même déploiement. La Function y lit `e3d-estimator.json`. Rien à configurer. |
 
 `buildPagesVariables(config)` produit les variables en clair à partir d'un `ClientConfig` et la liste des secrets à poser.
+`LEAD_FROM` n'est pas dans `ClientConfig` : il s'ajoute avec `buildPagesVariables(config, { leadFrom })`.
 
 Secrets (idéalement saisis par le client pendant la visio, Digi ne voit pas la valeur) :
 

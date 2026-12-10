@@ -1,0 +1,115 @@
+{
+  "format": "e3d-questionnaire/1",
+  "fictitious": true,
+  "note": "Entreprise inventée pour la documentation et les tests : noms, numéros, domaines, prix et devis sont fictifs. Le déploiement réel la refuse.",
+  "clientId": "atelier-fictif-pergolas",
+  "trade": "pergola",
+  "answeredOn": "2026-12-07",
+  "company": {
+    "name": "Atelier Fictif",
+    "legalName": "Atelier Fictif SARL (entreprise fictive)",
+    "siret": "000 000 000 00000",
+    "legalForm": "SARL au capital de 1 000 € (fictif)",
+    "registration": "RCS Exemple 000 000 000 (fictif)",
+    "vatNumber": null,
+    "publicationDirector": "Camille Exemple (personne fictive)",
+    "mediator": null,
+    "address": "1 rue de l'Exemple, 69000 Lyon (adresse fictive)",
+    "phone": "01 99 00 12 34",
+    "email": "contact@atelier-fictif.example",
+    "whatsapp": null,
+    "website": "https://www.atelier-fictif.example"
+  },
+  "vat": { "regime": "assujetti" },
+  "insurance": { "insurer": "Assureur Fictif", "policy": "POLICE-FICTIVE-0001", "area": "France métropolitaine" },
+  "rge": null,
+  "labels": [],
+  "reviewsUrl": "https://avis.atelier-fictif.example/",
+  "legalPages": {
+    "legalNoticeUrl": "https://www.atelier-fictif.example/mentions-legales",
+    "privacyPolicyUrl": "https://www.atelier-fictif.example/confidentialite"
+  },
+  "retentionMonths": 24,
+  "brand": {
+    "colors": { "primary": "#2F4F3A", "accent": "#B5651D", "background": null, "text": null },
+    "logo": { "file": "logo.svg", "alt": "Atelier Fictif" },
+    "fonts": null,
+    "poweredBy": null
+  },
+  "prices": {
+    "source": "Grille tarifaire 2027 de l'Atelier Fictif (fictive)",
+    "validFrom": "2026-12-01",
+    "items": {
+      "base.bioclimatique.essentiel": { "valueHT": 480, "unit": "€/m²" },
+      "base.bioclimatique.confort": { "valueHT": 690, "unit": "€/m²" },
+      "base.bioclimatique.premium": { "valueHT": 1180, "unit": "€/m²" },
+      "base.alu-toit-fixe.essentiel": { "valueHT": 260, "unit": "€/m²" },
+      "base.alu-toit-fixe.confort": { "valueHT": null, "unit": "€/m²", "note": "pas encore chiffré" },
+      "majoration.autoportee": { "valueHT": 15, "unit": "%" },
+      "option.led": { "valueHT": 620, "unit": "€" },
+      "option.capteurs-pluie-vent": { "onQuote": true, "unit": "€" },
+      "option.motorisation-connectee": { "valueHT": 750, "unit": "€" },
+      "pose.forfait": { "valueHT": 900, "unit": "€", "note": "forfait de pose hors terrassement" }
+    }
+  },
+  "options": {
+    "type.bois": { "offered": false },
+    "options.chauffage-infrarouge": { "offered": false },
+    "fermeture.claustra": { "offered": false },
+    "options.led": { "offered": true, "label": "Éclairage LED intégré aux lames" }
+  },
+  "zones": {
+    "serviceArea": ["69", "01", "38", "42"],
+    "coefficients": { "01": 0.97, "42": 0.95 },
+    "mode": null,
+    "outOfArea": "flag-lead"
+  },
+  "range": null,
+  "display": { "showPriceBeforeContact": true, "hidePrice": false, "phoneOptIn": true, "newsletterOptIn": false },
+  "credit": null,
+  "booking": null,
+  "leads": {
+    "recipients": ["demandes@atelier-fictif.example"],
+    "channel": "brevo",
+    "sender": "Atelier Fictif <estimation@atelier-fictif.example>",
+    "senderDomainAuthenticated": true,
+    "resendAccountEmail": null,
+    "confirmationToProspect": false,
+    "webhook": null,
+    "sheet": null
+  },
+  "estimator": {
+    "host": "estimation.atelier-fictif.example",
+    "embedOrigins": ["https://www.atelier-fictif.example"],
+    "cms": "wordpress",
+    "dnsProvider": "OVH"
+  },
+  "turnstileSiteKey": "0x4AAAAAAAexempleFictif01",
+  "analytics": null,
+  "quotes": {
+    "synthetic": true,
+    "items": [
+      {
+        "id": "devis-1",
+        "label": "Bioclimatique adossée 4 × 3,5 m, gamme confort",
+        "date": "2026-10-14",
+        "input": { "type": "bioclimatique", "implantation": "adossee", "largeur": 4, "avancee": 3.5, "gamme": "confort", "cp": "69003", "logementPlus2Ans": true },
+        "totalTTC": 13040
+      },
+      {
+        "id": "devis-2",
+        "label": "Bioclimatique autoportée 5 × 4 m, gamme premium, LED et motorisation",
+        "date": "2026-11-02",
+        "input": { "type": "bioclimatique", "implantation": "autoportee", "largeur": 5, "avancee": 4, "gamme": "premium", "options": ["led", "motorisation-connectee"], "cp": "01700", "logementPlus2Ans": true },
+        "totalTTC": 30410
+      },
+      {
+        "id": "devis-3",
+        "label": "Aluminium toit fixe adossée 3 × 3 m, gamme essentiel, logement neuf",
+        "date": "2026-11-20",
+        "input": { "type": "alu-toit-fixe", "implantation": "adossee", "largeur": 3, "avancee": 3, "gamme": "essentiel", "cp": "38200", "logementPlus2Ans": false },
+        "totalTTC": 4980
+      }
+    ]
+  }
+}

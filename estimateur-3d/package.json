@@ -9,7 +9,8 @@
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
     "lint:claims": "node tools/lint/banned-claims.mjs",
-    "dev": "pnpm --filter @e3d/estimator dev"
+    "dev": "pnpm --filter @e3d/estimator dev",
+    "deliver": "pnpm --filter @e3d/deliver --silent cli"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
