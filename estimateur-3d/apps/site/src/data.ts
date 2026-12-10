@@ -229,7 +229,8 @@ export function buildTradeSample(trade: ResolvedTrade, now: Date): TradeSample {
   });
   const delivered: DeliveredLead = {
     ...lead,
-    receipt: { reference: exampleReference(trade.id, now), receivedAt: now.toISOString(), ipHash: null, ipHashMethod: 'aucune' },
+    // As in production: the Function recomputed the lead with the data of the deployed page.
+    receipt: { reference: exampleReference(trade.id, now), receivedAt: now.toISOString(), ipHash: null, ipHashMethod: 'aucune', recomputed: true },
   };
   const mentions = requiredMentions(template, client)
     .filter((mention) => mention.id !== 'rgpd-notice')
