@@ -52,6 +52,10 @@ const SHOTS = [
   ['floorplan-ducted-roof', 'floorplan', {
     rooms: [{ area: 45, kw: 5 }, { area: 25, kw: 3.5 }, { area: 15, kw: 2 }], unitKind: 'ducted', outdoor: 'roof',
   }],
+  ['roof-gable-south', 'roof', { roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south' }],
+  ['roof-hip-southeast', 'roof', { roofShape: 'hip', panArea: 40, pitch: 35, facing: 'south-east', battery: true }],
+  ['roof-flat', 'roof', { roofShape: 'flat', panArea: 60 }],
+  ['roof-shed-east-large', 'roof', { roofShape: 'shed', panArea: 80, pitch: 15, facing: 'east-west' }],
 ];
 
 const filter = process.argv[2] ?? '';

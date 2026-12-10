@@ -8,7 +8,8 @@ import { FLOORPLAN, floorplanLayout } from './layout/floorplan';
 import { fenceLayout } from './layout/fence';
 import { VEHICLES, carportFrame, carportHeightAt, pergolaFrame } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedVeranda } from './params';
+import { ROOF, roofLayout } from './layout/roof';
+import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedRoof, ResolvedVeranda } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset } from './types';
 
@@ -266,6 +267,33 @@ function floorplan(p: ResolvedFloorplan, s: Sketch): string {
   return 'Plan schématique vu de dessus : pièces, unités intérieures et extérieures, liaisons.';
 }
 
+/** The equipped face drawn square above the front wall (a flat roof: seen from above, south at the bottom). */
+function roof(p: ResolvedRoof, s: Sketch): string {
+  const layout = roofLayout(p);
+  const { pan, panels } = layout;
+  const W = pan.width;
+  const H = ROOF.wallHeight;
+  const flat = p.roofShape === 'flat';
+  s.rect(-W / 2, 0, W, H, WALL);
+  if (p.roofShape === 'hip') {
+    s.polygon([[-W / 2, H], [W / 2, H], [pan.topWidth / 2, H + pan.length], [-pan.topWidth / 2, H + pan.length]], '#b5654a');
+  } else {
+    s.rect(-W / 2, H, W, pan.length, flat ? '#cfcac0' : '#b5654a');
+  }
+  const depth = flat ? panels.moduleV * Math.cos((ROOF.flatTilt * Math.PI) / 180) : panels.moduleV;
+  for (const c of panels.centers) s.rect(c.u - panels.moduleU / 2, H + c.v - depth / 2, panels.moduleU, depth, '#16233b', '#8fa3b8');
+  s.note(
+    0,
+    H / 2,
+    panels.count > 0 ? `${panels.count} panneau${panels.count > 1 ? 'x' : ''} · ${formatNumber(layout.kWc, 2)} kWc` : 'Aucun panneau',
+  );
+  if (p.battery) s.rect(W / 2 + 0.15, 0, 0.6, 1, '#f1f2f0').note(W / 2 + 0.45, 1.3, 'Batterie');
+  s.width(-W / 2, W / 2, `${flat ? 'Toit' : 'Pan'} ${m(W)}`);
+  return flat
+    ? 'Toit plat vu de dessus au-dessus de la façade, sud en bas : rangées de panneaux sur supports.'
+    : `Pan de toiture déplié au-dessus de la façade, ${m(pan.length)} de rampant : panneaux et marges.`;
+}
+
 /** Schematic 2D drawing of the configuration, as an SVG document string. */
 export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -290,6 +318,9 @@ export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): str
       break;
     case 'floorplan':
       caption = floorplan(p, sketch);
+      break;
+    case 'roof':
+      caption = roof(p, sketch);
       break;
   }
   return sketch.render(describeScene(preset, params), caption);

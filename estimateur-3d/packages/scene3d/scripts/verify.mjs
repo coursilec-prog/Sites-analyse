@@ -24,6 +24,7 @@ const HEAVY = {
     rooms: [60, 50, 40, 30, 20, 10, 5, 60].map((area) => ({ area, kw: Math.min(7, Math.max(2, Math.round(area * 0.225) / 2)) })),
     unitKind: 'cassette', outdoor: 'balcony', concealedLines: false, darkUnits: true, lineLength: 30,
   },
+  roof: { roofShape: 'hip', panArea: 80, pitch: 45, facing: 'south-east', battery: true },
 };
 
 /** Parameter sweeps used to look for leaks: every update changes the geometry. */
@@ -55,6 +56,10 @@ const SWEEPS = {
     floorArea: 40 + ((i * 23) % 261), housing: i % 3 === 2 ? 'apartment' : 'house', emitters: i % 4 === 1 ? 'underfloor' : 'radiators',
     hotWaterTank: i % 2 === 0, unitType: i % 5 === 3 ? 'monobloc' : 'split', powerKw: 4 + (i % 13),
     oldHeating: ['none', 'boiler', 'boiler-and-tank'][i % 3], neighbourDistance: 1 + (i % 10),
+  }),
+  roof: (i) => ({
+    roofShape: ['gable', 'hip', 'flat', 'shed'][i % 4], panArea: 10 + ((i * 7) % 71), pitch: (i * 5) % 50,
+    facing: ['south', 'south-east', 'east-west'][i % 3], battery: i % 2 === 0,
   }),
 };
 
@@ -100,14 +105,14 @@ try {
       await page.evaluate(() => window.__bench.mount());
       await settle(page);
     }
-    for (const preset of ['carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'pergola']) {
+    for (const preset of ['carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'pergola']) {
       await page.evaluate((name) => window.__bench.select(name), preset);
       await settle(page);
     }
     const mode = await page.evaluate(() => window.__bench.mode());
     const shot = await page.evaluate(() => window.__bench.snapshotSize());
     await page.evaluate(() => window.__bench.unmount());
-    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `9 remontages, erreurs console : ${page.errors.length}`);
+    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `10 remontages, erreurs console : ${page.errors.length}`);
     if (page.errors.length) console.log(page.errors);
     await page.context().close();
   }
@@ -240,7 +245,7 @@ try {
 {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
-    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan']) {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof']) {
       const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
       const info = await page.evaluate(() => ({
         mode: window.__bench.mode(),

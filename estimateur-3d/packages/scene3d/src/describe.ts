@@ -4,10 +4,11 @@
  */
 import { houseEnergyLayout } from './layout/energy';
 import { floorplanLayout } from './layout/floorplan';
+import { ROOF, roofLayout } from './layout/roof';
 import { fenceLayout } from './layout/fence';
 import { carportFrame, carportRoof, louverLayout, pergolaFrame, rafterPositions, solarLayout, vehicleCapacity } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedVeranda } from './params';
+import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedRoof, ResolvedVeranda } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, MAX_FLOORPLAN_ROOMS, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset, SideClosure } from './types';
 
@@ -210,6 +211,39 @@ function describeFloorplan(p: ResolvedFloorplan): string {
   return `${parts.join(`${NBSP}; `)}.`;
 }
 
+const ROOF_SHAPES: Record<ResolvedRoof['roofShape'], string> = {
+  gable: 'toit à deux pans',
+  hip: 'toit à quatre pans',
+  flat: 'toit plat',
+  shed: 'toit à un seul pan',
+};
+const FACINGS: Record<ResolvedRoof['facing'], string> = { south: 'au sud', 'south-east': 'au sud-est', 'east-west': "à l'est" };
+
+function describeRoof(p: ResolvedRoof): string {
+  const layout = roofLayout(p);
+  const { panels } = layout;
+  const area = `${formatNumber(p.panArea, 0)}${NBSP}m²`;
+  const head =
+    p.roofShape === 'flat'
+      ? `Maison au toit plat de ${area}`
+      : `Maison au ${ROOF_SHAPES[p.roofShape]} incliné à ${formatNumber(p.pitch, 0)}°, pan équipé de ${area} orienté ${FACINGS[p.facing]}`;
+  const parts = [head];
+  if (panels.count === 0) {
+    parts.push('aucun panneau ne tient sur le pan avec les marges retenues');
+  } else {
+    const modules = `${plural(panels.count, 'panneau', 'panneaux')} de 425${NBSP}Wc (${formatNumber(layout.kWc, 2)}${NBSP}kWc)`;
+    const rows = plural(panels.rows, 'rangée');
+    parts.push(
+      p.roofShape === 'flat'
+        ? `${modules} sur supports inclinés à ${ROOF.flatTilt}° vers le sud, en ${rows} espacées, à ${metres(ROOF.flatMargin)} des bords`
+        : `${modules} en ${rows}, à ${formatNumber(ROOF.margin * 100, 0)}${NBSP}cm des bords${p.roofShape === 'hip' ? ', sous les arêtiers' : ''}`,
+    );
+  }
+  if (p.battery) parts.push('batterie de stockage contre le mur de droite');
+  parts.push('flèche rouge au sol vers le sud');
+  return `${parts.join(`${NBSP}; `)}.`;
+}
+
 /** French text alternative of the scene (accessibility). */
 export function describeScene(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -227,6 +261,8 @@ export function describeScene(preset: ScenePreset, params: SceneParams): string 
       return describeHouseEnergy(p);
     case 'floorplan':
       return describeFloorplan(p);
+    case 'roof':
+      return describeRoof(p);
   }
 }
 
@@ -240,6 +276,11 @@ export function sceneNotice(preset: ScenePreset, params: SceneParams): string | 
   if (p.preset === 'cloture') return fenceNotice(p);
   if (params.preset === 'floorplan' && Array.isArray(params.rooms) && params.rooms.length > MAX_FLOORPLAN_ROOMS) {
     return `${plural(params.rooms.length, 'pièce')} demandées${NBSP}: seules les ${MAX_FLOORPLAN_ROOMS} premières sont représentées.`;
+  }
+  if (p.preset === 'roof' && p.facing !== 'south') {
+    return p.facing === 'south-east'
+      ? `Pan orienté au sud-est ou au sud-ouest${NBSP}: il est représenté au sud-est.`
+      : `Pan orienté à l'est ou à l'ouest${NBSP}: il est représenté à l'est.`;
   }
   if (p.preset === 'carport') {
     const capacity = vehicleCapacity(p.width, p.vehicleKind);

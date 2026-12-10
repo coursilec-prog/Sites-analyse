@@ -15,7 +15,7 @@ export type ScenePreset =
   | { family: 'frame'; preset: 'pergola' | 'carport' }
   | { family: 'glazed'; preset: 'veranda' }
   | { family: 'fence'; preset: 'cloture' }
-  | { family: 'energy'; preset: 'house-energy' | 'floorplan' };
+  | { family: 'energy'; preset: 'house-energy' | 'floorplan' | 'roof' };
 
 export type PresetName = ScenePreset['preset'];
 
@@ -244,7 +244,32 @@ export interface FloorplanParams {
   timeOfDay?: number;
 }
 
-export type EnergySceneParams = HouseEnergyParams | FloorplanParams;
+export type RoofShape = 'gable' | 'hip' | 'flat' | 'shed';
+/** Direction the equipped roof face looks at. `south-east`: also stands for south-west. */
+export type RoofFacing = 'south' | 'south-east' | 'east-west';
+
+/**
+ * House with a parametric roof and photovoltaic modules laid out on its best face, with margins
+ * (`solarLayout` of the carport; a hip face is a trapezoid). A ground arrow points south.
+ */
+export interface RoofParams {
+  family: 'energy';
+  preset: 'roof';
+  /** Default `gable`. */
+  roofShape?: RoofShape;
+  /** Area of the equipped face, 10–80 m² (the whole roof when flat). Default 30. */
+  panArea?: number;
+  /** Roof pitch, 0–45°. Ignored when flat (modules on 10° frames facing south). Default 30. */
+  pitch?: number;
+  /** Default `south`. Ignored when flat. */
+  facing?: RoofFacing;
+  /** Storage battery against the side wall. Default false. */
+  battery?: boolean;
+  /** Solar hour, 6–20. Default 13. */
+  timeOfDay?: number;
+}
+
+export type EnergySceneParams = HouseEnergyParams | FloorplanParams | RoofParams;
 
 /* ------------------------------------------------------------------ union */
 

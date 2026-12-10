@@ -20,6 +20,7 @@ import type {
   HouseEnergyParams,
   PergolaParams,
   PresetName,
+  RoofParams,
   SceneHandle,
   SceneParams,
   ScenePreset,
@@ -212,6 +213,19 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       darkUnits: false, housing: 'house', timeOfDay: 15,
     },
   },
+  roof: {
+    preset: { family: 'energy', preset: 'roof' },
+    label: 'Photovoltaïque',
+    fields: [
+      select('roofShape', 'Toit', [['gable', 'Deux pans'], ['hip', 'Quatre pans'], ['flat', 'Plat'], ['shed', 'Un pan']]),
+      range('panArea', 'Pan équipé (m²)', 10, 80, 1),
+      range('pitch', 'Inclinaison (°)', 0, 45, 5),
+      select('facing', 'Orientation', [['south', 'Sud'], ['south-east', 'Sud-est / sud-ouest'], ['east-west', 'Est / ouest']]),
+      checkbox('battery', 'Batterie'),
+      HOUR,
+    ],
+    defaults: { roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south', battery: false, timeOfDay: 13 },
+  },
 };
 
 /** Areas of the rooms after the first one, in the bench (the URL may give `rooms` instead). */
@@ -275,6 +289,12 @@ function toParams(name: PresetName, s: State): SceneParams {
         lineLength: n('lineLength'), darkUnits: b('darkUnits'), housing: str('housing'), timeOfDay: n('timeOfDay'),
       } satisfies FloorplanParams;
     }
+    case 'roof':
+      return {
+        family: 'energy', preset: 'roof',
+        roofShape: str('roofShape'), panArea: n('panArea'), pitch: n('pitch'), facing: str('facing'),
+        battery: b('battery'), timeOfDay: n('timeOfDay'),
+      } satisfies RoofParams;
   }
 }
 

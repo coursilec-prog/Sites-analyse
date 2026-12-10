@@ -24,6 +24,7 @@ function animated(p: ResolvedParams): number[] {
     case 'carport':
     case 'house-energy':
     case 'floorplan':
+    case 'roof':
       return [];
   }
 }
@@ -39,6 +40,7 @@ function withAnimated(p: ResolvedParams, v: readonly number[]): ResolvedParams {
     case 'carport':
     case 'house-energy':
     case 'floorplan':
+    case 'roof':
       return p;
   }
 }

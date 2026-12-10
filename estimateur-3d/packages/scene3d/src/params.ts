@@ -5,6 +5,7 @@ import type {
   HexColor,
   FloorplanParams,
   FloorplanRoom,
+  RoofParams,
   HouseEnergyParams,
   PergolaParams,
   PergolaSide,
@@ -56,13 +57,30 @@ export type ResolvedFence = Omit<Resolved<FenceParams>, 'gate'> & {
 };
 export type ResolvedHouseEnergy = Resolved<HouseEnergyParams>;
 export type ResolvedFloorplan = Omit<Resolved<FloorplanParams>, 'rooms'> & { rooms: Array<Required<FloorplanRoom>> };
+export type ResolvedRoof = Resolved<RoofParams>;
 export type ResolvedParams =
   | ResolvedPergola
   | ResolvedCarport
   | ResolvedVeranda
   | ResolvedFence
   | ResolvedHouseEnergy
-  | ResolvedFloorplan;
+  | ResolvedFloorplan
+  | ResolvedRoof;
+
+export function resolveRoof(p: RoofParams): ResolvedRoof {
+  const roofShape = p.roofShape ?? 'gable';
+  const flat = roofShape === 'flat';
+  return {
+    family: 'energy',
+    preset: 'roof',
+    roofShape,
+    panArea: clamp(Number.isFinite(p.panArea) ? (p.panArea as number) : 30, 10, 80),
+    pitch: flat ? 0 : clamp(Number.isFinite(p.pitch) ? (p.pitch as number) : 30, 0, 45),
+    facing: flat ? 'south' : (p.facing ?? 'south'),
+    battery: p.battery ?? false,
+    timeOfDay: clamp(p.timeOfDay ?? 13, 6, 20),
+  };
+}
 
 /** Most rooms drawn on a floor plan. */
 export const MAX_FLOORPLAN_ROOMS = 8;
@@ -242,6 +260,8 @@ export function resolveParams(params: SceneParams): ResolvedParams {
       return resolveHouseEnergy(params);
     case 'floorplan':
       return resolveFloorplan(params);
+    case 'roof':
+      return resolveRoof(params);
   }
 }
 
@@ -266,6 +286,8 @@ export function defaultSceneParams(preset: ScenePreset): SceneParams {
       return { family: 'energy', preset: 'house-energy', floorArea: 100, powerKw: 8, oldHeating: 'boiler' };
     case 'floorplan':
       return { family: 'energy', preset: 'floorplan', rooms: [{ area: 28, kw: 3.5 }, { area: 12, kw: 2 }] };
+    case 'roof':
+      return { family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south' };
   }
 }
 
