@@ -38,7 +38,7 @@ Remise du {{documentDate}}.
 2. envoyez une demande de test depuis l'estimateur ;
 3. vérifiez dans {{emailProvider}} que l'expéditeur est toujours validé et que le quota de l'offre gratuite n'est pas atteint ;
 4. vérifiez que la clé n'a pas été supprimée ;
-5. sinon, écrivez à [À COMPLÉTER : email de contact de l'éditeur]. Toute intervention est une nouvelle prestation, avec une invitation temporaire sur votre compte.
+5. sinon, écrivez à [À COMPLÉTER : email de contact de l'éditeur]. Toute intervention est une nouvelle prestation, avec un nouvel accès temporaire à votre compte, retiré à la fin de l'intervention.
 
 **Appels téléphoniques** :
 
