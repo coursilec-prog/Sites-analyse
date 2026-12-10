@@ -280,9 +280,16 @@ export interface ExecutionLog {
   detail: string;
 }
 
-/** Runs the plan through a gateway, stopping at the first failure. Returns what was done. */
-export async function executePlan(plan: DeployPlan, gateway: Gateway, context: { accountId: string; livrable: string; sheetUrl: string | null; digest: string; say: (line: string) => void }): Promise<ExecutionLog[]> {
-  const log: ExecutionLog[] = [];
+/**
+ * Runs the plan through a gateway, stopping at the first failure. `log` receives each step as it is
+ * done, so that a failure still says what was done before it.
+ */
+export async function executePlan(
+  plan: DeployPlan,
+  gateway: Gateway,
+  context: { accountId: string; livrable: string; sheetUrl: string | null; digest: string; say: (line: string) => void },
+  log: ExecutionLog[] = [],
+): Promise<ExecutionLog[]> {
   const base = `/accounts/${context.accountId}/pages/projects/${plan.project}`;
   const step = (id: string, ok: boolean, detail: string): void => {
     log.push({ step: id, ok, detail });
@@ -384,17 +391,23 @@ export async function runDeploy(ctx: Context, options: DeployOptions, deps: Depl
   }
   writeText(reportPath, renderPlan(client, plan, 'reel'));
   const gateway = deps.createGateway(ctx.env);
-  let log: ExecutionLog[] = [];
+  const log: ExecutionLog[] = [];
   try {
-    log = await executePlan(plan, gateway, {
-      accountId: ctx.env.CLOUDFLARE_ACCOUNT_ID ?? '',
-      livrable: paths.livrable,
-      sheetUrl: config.leads.sheet?.url ?? null,
-      digest: current ?? '',
-      say: (line) => ctx.io.say(line),
-    });
+    await executePlan(
+      plan,
+      gateway,
+      {
+        accountId: ctx.env.CLOUDFLARE_ACCOUNT_ID ?? '',
+        livrable: paths.livrable,
+        sheetUrl: config.leads.sheet?.url ?? null,
+        digest: current ?? '',
+        say: (line) => ctx.io.say(line),
+      },
+      log,
+    );
   } catch (error) {
-    record(ctx, paths, { step: 'deploiement', command: options.command, outcome: 'echec', summary: error instanceof Error ? error.message : String(error), data: { project, livrableSha256: current, done: log.map((item) => item.step) } });
+    const done = log.filter((item) => item.ok).map((item) => item.step);
+    record(ctx, paths, { step: 'deploiement', command: options.command, outcome: 'echec', summary: error instanceof Error ? error.message : String(error), data: { project, livrableSha256: current, done } });
     throw error;
   }
   record(ctx, paths, {

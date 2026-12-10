@@ -2,7 +2,7 @@
  * Test context: a temporary folder of clients, output in memory, a fixed clock. Nothing reads the
  * real terminal or the real client folders, nothing leaves the machine.
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { plainSpaces } from '@e3d/legal';
@@ -40,7 +40,7 @@ export function writeQuestionnaire(dir: string, edit: (q: Record<string, any>) =
   const q = JSON.parse(readFileSync(EXAMPLE, 'utf8')) as Record<string, any>;
   edit(q);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'logo.svg'), readFileSync(join(DELIVER_ROOT, 'examples/logo.svg')));
+  copyFileSync(join(DELIVER_ROOT, 'examples/logo.svg'), join(dir, 'logo.svg'));
   const path = join(dir, name);
   writeFileSync(path, JSON.stringify(q, null, 2));
   return path;
