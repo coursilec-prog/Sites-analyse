@@ -201,7 +201,7 @@ export interface PagesDev {
   stop(): Promise<void>;
 }
 
-function wranglerBin(): string {
+export function wranglerBin(): string {
   return join(dirname(createRequire(import.meta.url).resolve('wrangler/package.json')), 'bin/wrangler.js');
 }
 

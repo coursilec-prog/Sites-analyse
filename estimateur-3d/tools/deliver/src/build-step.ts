@@ -14,7 +14,7 @@ import { loadClient, record } from './client';
 import type { LoadedClient } from './client';
 import { DeliverError, EXIT } from './context';
 import type { Context } from './context';
-import { describeFiles, readJsonFile, sha256, writeJson } from './files';
+import { describeFiles, readBytes, readJsonFile, sha256, writeJson } from './files';
 import type { FileEntry } from './files';
 import { ESTIMATOR_ROOT } from './paths';
 import type { ClientPaths } from './paths';
@@ -53,7 +53,7 @@ export function measureSizes(dist: string): SizeReport {
   const html = existsSync(join(dist, 'index.html')) ? readFileSync(join(dist, 'index.html'), 'utf8') : '';
   const referenced = new Set([...html.matchAll(/(?:src|href)="\/?(assets\/[^"]+)"/g)].map((match) => match[1]));
   const files = describeFiles(dist);
-  const gzip = (file: string): number => gzipSync(readFileSync(join(dist, file)), { level: 9 }).length;
+  const gzip = (file: string): number => gzipSync(readBytes(join(dist, file)), { level: 9 }).length;
   const rows = files
     .filter((file) => /\.(?:js|css|html)$/.test(file.path))
     .map((file) => {

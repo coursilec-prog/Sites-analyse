@@ -3,6 +3,9 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+// `@e3d/legal/templates` declares a minimal `node:fs` (text reads only) that shadows the Node typings
+// of `readFileSync` in every program importing it: bytes are read through the `fs` specifier.
+import { readFileSync as readFileBytes } from 'fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { DeliverError } from './context';
 
@@ -39,8 +42,13 @@ export function sha256(content: string | Uint8Array): string {
   return createHash('sha256').update(content).digest('hex');
 }
 
+/** Content of a file as bytes. */
+export function readBytes(path: string): Buffer {
+  return readFileBytes(path);
+}
+
 export function sha256File(path: string): string {
-  return sha256(readFileSync(path));
+  return sha256(readBytes(path));
 }
 
 /** Every file under `dir`, as paths relative to it with forward slashes, sorted. */
@@ -65,7 +73,7 @@ export interface FileEntry {
 
 export function describeFiles(dir: string): FileEntry[] {
   return listFiles(dir).map((path) => {
-    const content = readFileSync(join(dir, path));
+    const content = readBytes(join(dir, path));
     return { path, bytes: content.length, sha256: sha256(content) };
   });
 }

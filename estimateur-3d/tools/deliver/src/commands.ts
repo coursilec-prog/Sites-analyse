@@ -5,7 +5,12 @@ import { runAcceptanceStep } from './acceptance-step';
 import { runBuild } from './build-step';
 import { runConfig, runQuestionnaire } from './config-step';
 import { runControl } from './control-step';
+import { realGateway, runDeploy } from './deploy-step';
+import { runHandover } from './handover-step';
+import { wranglerBin } from './local';
 import { runRecette } from './recette-step';
+import { runReport } from './report-step';
+import { runBoard, runJournal, runStatus } from './status-step';
 import { DeliverError } from './context';
 import type { CliValues, Command } from './options';
 import { commandLine } from './options';
@@ -37,6 +42,26 @@ export const COMMANDS: Record<string, Command> = {
     }),
   build: (ctx, values) => runBuild(ctx, { clientId: client(values), command: commandLine('build', values) }),
   controle: (ctx, values) => runControl(ctx, { clientId: client(values), command: commandLine('controle', values) }),
+  deploiement: (ctx, values) =>
+    runDeploy(
+      ctx,
+      {
+        clientId: client(values),
+        ...(values.projet !== undefined ? { project: values.projet } : {}),
+        real: values.reel === true,
+        command: commandLine('deploiement', values),
+      },
+      { createGateway: (env) => realGateway(env, wranglerBin()) },
+    ),
+  remise: (ctx, values) =>
+    runHandover(ctx, {
+      clientId: client(values),
+      ...(values.date !== undefined ? { date: values.date } : {}),
+      ...(values['retrait-acces'] !== undefined ? { accessRemoval: values['retrait-acces'] } : {}),
+      ...(values['contact-editeur'] !== undefined ? { editorContact: values['contact-editeur'] } : {}),
+      ...(values.projet !== undefined ? { project: values.projet } : {}),
+      command: commandLine('remise', values),
+    }),
   recette: (ctx, values) =>
     runRecette(ctx, {
       clientId: client(values),
@@ -45,4 +70,16 @@ export const COMMANDS: Record<string, Command> = {
       sendTest: values['envoi-test'] === true,
       command: commandLine('recette', values),
     }),
+  bilan: (ctx, values) =>
+    runReport(ctx, {
+      clientId: client(values),
+      ...(values.statistiques !== undefined ? { statistics: values.statistiques } : {}),
+      ...(values.demandes !== undefined ? { leads: values.demandes } : {}),
+      ...(values.performance !== undefined ? { performance: values.performance } : {}),
+      ...(values.date !== undefined ? { date: values.date } : {}),
+      command: commandLine('bilan', values),
+    }),
+  journal: (ctx, values) => runJournal(ctx, client(values)),
+  etat: (ctx, values) => runStatus(ctx, client(values)),
+  tableau: (ctx) => runBoard(ctx),
 };
