@@ -149,7 +149,7 @@ export function exampleReference(tradeId: string, date: Date): string {
 
 export interface QuestionStep {
   title: string;
-  questions: { label: string; options: string[] }[];
+  questions: { id: string; label: string; options: string[] }[];
 }
 
 export interface TradeSample {
@@ -165,7 +165,7 @@ export interface TradeSample {
   subject: string;
   priorityLabel: string;
   /** Locked mentions of the estimator, with « votre entreprise » for the fictitious company. */
-  mentions: string[];
+  mentions: { id: string; text: string }[];
   vatRules: string[];
   /** Static picture of the default configuration (SVG document) and its text alternative. */
   poster: { svg: string; alt: string } | null;
@@ -179,10 +179,10 @@ function optionLabels(field: TradeTemplate['fields'][string]): string[] {
 function journeySteps(template: TradeTemplate): QuestionStep[] {
   const steps: QuestionStep[] = [];
   for (const step of template.steps) {
-    const questions = step.fields
-      .map((id) => template.fields[id])
-      .filter((field): field is NonNullable<typeof field> => field !== undefined && field.type !== 'contact')
-      .map((field) => ({ label: field.label, options: optionLabels(field) }));
+    const questions = step.fields.flatMap((id) => {
+      const field = template.fields[id];
+      return field && field.type !== 'contact' ? [{ id, label: field.label, options: optionLabels(field) }] : [];
+    });
     if (questions.length > 0) steps.push({ title: step.title, questions });
   }
   return steps;
@@ -225,7 +225,7 @@ export function buildTradeSample(trade: ResolvedTrade, now: Date): TradeSample {
   };
   const mentions = requiredMentions(template, client)
     .filter((mention) => mention.id !== 'rgpd-notice')
-    .map((mention) => generalize(mention.text, client));
+    .map((mention) => ({ id: mention.id, text: generalize(mention.text, client) }));
   return {
     trade,
     template,

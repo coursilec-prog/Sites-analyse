@@ -1,16 +1,31 @@
-import { Breadcrumbs, CallToAction, CtaBand, DemoEmbed, FaqList, Section } from '../components';
+import { Breadcrumbs, CallToAction, CtaBand, DemoEmbed, FaqList, listing, Section } from '../components';
 import { priceHT } from '../content/offer';
 import { FICTITIOUS_CONTACT, type ResolvedTrade, type TradeSample } from '../data';
 import type { PageSpec, SiteContext } from '../page';
 import { capitalize, euros, percent } from '../text';
 import { faqJsonLd } from '../seo';
-import { demoScript, pageTitle } from './shared';
+import { commonMentionIds, commonQuestionIds, demoScript, pageTitle } from './shared';
 
-function Questions({ sample }: { sample: TradeSample }) {
+/** Short names of the questions every published estimator asks, said once instead of listed again. */
+const COMMON_QUESTION_NAMES: Record<string, string> = {
+  ral: 'la couleur',
+  cp: 'le code postal du chantier',
+  logementPlus2Ans: 'l’ancienneté du logement',
+  delai: 'le délai du projet',
+};
+
+function Questions({ sample, common }: { sample: TradeSample; common: ReadonlySet<string> }) {
+  const steps = sample.steps
+    .map((step) => ({ ...step, questions: step.questions.filter((question) => !common.has(question.id)) }))
+    .filter((step) => step.questions.length > 0);
+  const shared = sample.steps
+    .flatMap((step) => step.questions)
+    .filter((question) => common.has(question.id))
+    .map((question) => COMMON_QUESTION_NAMES[question.id] ?? question.label.replace(/\s*\?$/, '').toLowerCase());
   return (
     <>
       <ol class="journey">
-        {sample.steps.map((step) => (
+        {steps.map((step) => (
           <li>
             <h3>{step.title}</h3>
             <ul>
@@ -24,10 +39,7 @@ function Questions({ sample }: { sample: TradeSample }) {
           </li>
         ))}
       </ol>
-      <p>
-        Viennent ensuite les coordonnées du visiteur, envoyées seulement s’il coche lui-même la case d’accord. Certaines questions
-        n’apparaissent que si elles ont un sens pour le projet décrit.
-      </p>
+      {shared.length > 0 ? <p>Puis, comme dans chaque estimateur : {listing(shared)}.</p> : null}
     </>
   );
 }
@@ -36,7 +48,7 @@ function PriceStructure({ sample, ctx }: { sample: TradeSample; ctx: SiteContext
   const { estimate } = sample;
   return (
     <>
-      <p>Pour la configuration de départ de la démo, l’estimateur calcule ces postes, chacun avec son taux de TVA :</p>
+      <p>Pour la configuration de départ de la démo, l’estimateur chiffre ces postes, chacun avec son taux de TVA :</p>
       <ul class="lines">
         {estimate.lines.map((line) => (
           <li>
@@ -58,21 +70,19 @@ function PriceStructure({ sample, ctx }: { sample: TradeSample; ctx: SiteContext
         </p>
       ) : null}
       <p>
-        La fourchette affichée va de {percent(Math.abs(estimate.range.lowPct))} en dessous à {percent(estimate.range.highPct)} au-dessus
-        du total calculé, un écart que vous réglez. Un poste que votre grille ne chiffre pas s’affiche « sur devis ».
-      </p>
-      <p>
-        La démo utilise des prix de marché par défaut. Votre estimateur utilise votre grille, calibrée sur trois de vos devis réels :
-        l’estimation de chacun s’en écarte de 15 % au plus. Tout cela pour {priceHT(ctx.config)}, en une fois :{' '}
-        <a href="/tarif/">voir le tarif</a>.
+        Un poste que votre grille ne chiffre pas s’affiche « sur devis ». <a href="/methode/#calibrage">Le calibrage de la grille</a>{' '}
+        est expliqué page Fonctionnement ; l’estimateur complet coûte {priceHT(ctx.config)}, en une fois.
       </p>
     </>
   );
 }
 
-function ExampleEmail({ sample }: { sample: TradeSample }) {
-  const { lead } = sample;
+function ExampleEmail({ sample, common }: { sample: TradeSample; common: ReadonlySet<string> }) {
+  const { lead, template } = sample;
   const estimate = lead.estimate;
+  const hidden = new Set(
+    [...common].filter((id) => id !== 'cp').flatMap((id) => (template.fields[id] ? [template.fields[id]!.label] : [])),
+  );
   return (
     <>
       <div class="email" role="group" aria-label="Exemple fictif d’email de demande">
@@ -97,39 +107,51 @@ function ExampleEmail({ sample }: { sample: TradeSample }) {
               </dd>
             </div>
           ) : null}
-          {lead.project.summary.map((row) => (
-            <div>
-              <dt>{row.label}</dt>
-              <dd>{row.value}</dd>
-            </div>
-          ))}
+          {lead.project.summary
+            .filter((row) => !hidden.has(row.label))
+            .map((row) => (
+              <div>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
         </dl>
-        <p class="email__key">Pourquoi ce score</p>
-        <ul class="email__reasons">
-          {lead.score.reasons.map((reason) => (
-            <li>{reason}</li>
-          ))}
-        </ul>
       </div>
       <p class="muted">
-        Exemple produit par la démo avec un visiteur fictif. L’email contient aussi le détail par poste, les mentions affichées au
-        visiteur, la preuve de ses consentements et l’origine de la demande, et toutes les données en pièce jointe (lead.json).
+        Extrait d’un exemple fictif produit par la démo. L’email complet donne aussi le détail par poste, les raisons du score, la
+        preuve des consentements et les données en pièce jointe (lead.json).
       </p>
     </>
   );
 }
 
-function Mentions({ sample }: { sample: TradeSample }) {
+/** Short names of the mentions every published estimator shows, quoted in full on the page « Fonctionnement ». */
+const COMMON_MENTION_NAMES: Record<string, string> = {
+  'estimation-indicative': 'estimation indicative et non contractuelle',
+  urbanisme: 'formalités d’urbanisme à confirmer en mairie',
+};
+
+function Mentions({ sample, common }: { sample: TradeSample; common: ReadonlySet<string> }) {
+  const shared = sample.mentions.filter((mention) => common.has(mention.id));
+  const own = sample.mentions.filter((mention) => !common.has(mention.id));
   return (
     <div class="split split--even">
       <div>
         <h3>Mentions verrouillées</h3>
-        <ul>
-          {sample.mentions.map((mention) => (
-            <li>{mention}</li>
-          ))}
-          <li>Au formulaire : la notice d’information de votre entreprise et une case d’accord non cochée.</li>
-        </ul>
+        {shared.length > 0 ? (
+          <p>
+            Sous le prix, <a href="/methode/#mentions">les mentions de chaque estimateur</a> :{' '}
+            {listing(shared.map((mention) => COMMON_MENTION_NAMES[mention.id] ?? mention.text))}.
+            {own.length > 0 ? ' Et pour ce métier :' : null}
+          </p>
+        ) : null}
+        {own.length > 0 ? (
+          <ul>
+            {own.map((mention) => (
+              <li>{mention.text}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
       <div>
         <h3>Règles de TVA de la configuration</h3>
@@ -138,10 +160,7 @@ function Mentions({ sample }: { sample: TradeSample }) {
             <li>{capitalize(rule)}</li>
           ))}
         </ul>
-        <p class="muted">
-          Ces règles sont celles de la démo : faites-les valider par votre comptable pour votre entreprise. Le taux définitif reste
-          celui de votre devis.
-        </p>
+        <p class="muted">Règles de la démo, à faire valider par votre comptable ; le taux définitif reste celui du devis.</p>
       </div>
     </div>
   );
@@ -153,6 +172,8 @@ export function tradePage(ctx: SiteContext, trade: ResolvedTrade): PageSpec {
   if (!content || !sample) throw new Error(`Page du métier ${trade.id} : contenu ou démo absents.`);
   const others = ctx.ready.filter((other) => other.id !== trade.id);
   const name = `Estimateur ${trade.label}`;
+  const common = commonQuestionIds(ctx);
+  const commonMentions = commonMentionIds(ctx);
 
   const main = (
     <>
@@ -172,7 +193,7 @@ export function tradePage(ctx: SiteContext, trade: ResolvedTrade): PageSpec {
       </section>
 
       <Section id="questions" title="Les questions posées à vos visiteurs" tone="alt">
-        <Questions sample={sample} />
+        <Questions sample={sample} common={common} />
       </Section>
 
       <Section id="prix" title="Comment le prix est construit">
@@ -180,11 +201,11 @@ export function tradePage(ctx: SiteContext, trade: ResolvedTrade): PageSpec {
       </Section>
 
       <Section id="demande" title="La demande que vous recevez" tone="alt">
-        <ExampleEmail sample={sample} />
+        <ExampleEmail sample={sample} common={common} />
       </Section>
 
       <Section id="mentions" title="Mentions et règles intégrées">
-        <Mentions sample={sample} />
+        <Mentions sample={sample} common={commonMentions} />
       </Section>
 
       <Section id="questions-frequentes" title={`Questions fréquentes sur l’estimateur ${trade.label}`} tone="alt">

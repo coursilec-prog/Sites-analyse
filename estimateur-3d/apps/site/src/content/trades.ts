@@ -68,7 +68,7 @@ export const TRADE_CONTENT: Partial<Record<TradeId, TradeContent>> = {
   carport: {
     metaTitle: 'Estimateur de prix de carport en 3D pour votre site',
     metaDescription:
-      'Nombre de véhicules, matériau, toit polycarbonate, bac acier ou solaire, implantation, options : vos visiteurs configurent leur carport en 3D et voient une fourchette TTC.',
+      'Véhicules, matériau, toit polycarbonate, bac acier ou solaire, implantation, options : vos visiteurs configurent leur carport en 3D et voient une fourchette TTC.',
     h1: 'Un estimateur de carport en 3D, sur votre site',
     intro: [
       'Le visiteur part du besoin : un, deux ou trois véhicules, ou un camping-car. Il choisit l’aluminium, le bois ou l’acier, un toit en polycarbonate, en bac acier ou en panneaux solaires, et place son carport : autoporté, adossé à la maison ou entre deux murs.',

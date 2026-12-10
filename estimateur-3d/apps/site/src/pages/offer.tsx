@@ -11,7 +11,7 @@ import {
 import type { PageSpec, SiteContext } from '../page';
 import { faqJsonLd, serviceJsonLd } from '../seo';
 import { euros, percent } from '../text';
-import { pageTitle } from './shared';
+import { commonMentionIds, pageTitle } from './shared';
 
 export function tarifPage(ctx: SiteContext): PageSpec {
   const { config } = ctx;
@@ -177,6 +177,10 @@ export function tarifPage(ctx: SiteContext): PageSpec {
 
 export function methodePage(ctx: SiteContext): PageSpec {
   const { config } = ctx;
+  const reference = ctx.samples.get(ctx.config.demos.home) ?? ctx.samples.values().next().value;
+  const range = reference?.estimate.range;
+  const common = commonMentionIds(ctx);
+  const quoted = reference ? reference.mentions.filter((mention) => common.has(mention.id)) : [];
   const main = (
     <>
       <Breadcrumbs crumbs={[{ name: 'Fonctionnement', path: '/methode/' }]} />
@@ -208,7 +212,10 @@ export function methodePage(ctx: SiteContext): PageSpec {
           </li>
           <li>
             <h3>Vous la recevez</h3>
-            <p>Par email, avec la configuration complète, la fourchette affichée et un score de priorité expliqué.</p>
+            <p>
+              Par email, avec la configuration complète, la fourchette affichée et un score de priorité dont chaque point est
+              expliqué (délai du projet, coordonnées fournies, zone desservie, taille du projet…).
+            </p>
           </li>
         </ol>
       </Section>
@@ -223,6 +230,13 @@ export function methodePage(ctx: SiteContext): PageSpec {
           Ce résultat est constaté à la livraison, sur ces trois devis seulement : il ne vaut pas engagement sur d’autres projets.
           C’est pour cela que l’estimateur affiche une fourchette indicative : seul votre devis fixe le prix.
         </p>
+        {range ? (
+          <p>
+            Dans les démos, la fourchette va de {percent(Math.abs(range.lowPct))} en dessous à {percent(range.highPct)} au-dessus du
+            total calculé ; pour votre estimateur, cet écart se règle. Un poste que votre grille ne chiffre pas s’affiche « sur
+            devis » : l’estimateur n’invente aucun prix.
+          </p>
+        ) : null}
       </Section>
 
       <Section id="mentions" title="Des mentions intégrées et datées" tone="alt">
@@ -232,6 +246,16 @@ export function methodePage(ctx: SiteContext): PageSpec {
           <li>Chaque règle de TVA, chaque barème et chaque aide affichée porte sa source et sa date.</li>
           <li>Pour les métiers de la rénovation énergétique, le bandeau France Rénov’ est verrouillé et aucune aide n’est présentée comme acquise.</li>
         </ul>
+        {quoted.length > 0 ? (
+          <>
+            <p>Le texte exact de ces mentions, dans chaque démo :</p>
+            <ul>
+              {quoted.map((mention) => (
+                <li>« {mention.text} »</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         <p class="muted">
           Les textes du kit légal sont des brouillons, à faire relire par un professionnel du droit : ils ne constituent pas un avis
           juridique.
