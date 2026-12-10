@@ -227,7 +227,8 @@ let presetName: PresetName = (query.get('preset') as PresetName | null) ?? 'perg
 if (!(presetName in PRESETS)) presetName = 'pergola';
 let state: State = { ...PRESETS[presetName].defaults, ...(JSON.parse(query.get('p') ?? '{}') as State) };
 let lowPower = query.get('low') === '1';
-let reducedMotion = query.get('rm') === '1' ? true : undefined;
+const rm = query.get('rm');
+let reducedMotion: boolean | undefined = rm === '1' ? true : rm === '0' ? false : undefined;
 const forceSvg = query.get('svg') === '1';
 let handle: SceneHandle | null = null;
 let mode: 'webgl' | 'svg' | 'none' = 'none';

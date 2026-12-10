@@ -1,5 +1,5 @@
 import type { ResolvedCarport } from '../params';
-import { VEHICLES, carportFrame, carportHeightAt, solarLayout, spread, SOLAR_MODULE } from '../layout/frame';
+import { SOLAR_MODULE, VEHICLES, carportFrame, carportHeightAt, carportRoof, solarLayout, spread } from '../layout/frame';
 import { VEHICLE_MATERIALS, vehicleParts } from './car';
 import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, pick, sideWall, structureMaterial } from './common';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
@@ -48,12 +48,8 @@ export function buildCarport(p: ResolvedCarport): SceneModel {
   }
 
   /* Purlins and covering. */
-  const ov = 0.15;
-  const u0 = -W / 2 - (houseLeft ? 0 : ov);
-  const u1 = W / 2 + (wallRight ? 0 : ov);
-  const roofW = u1 - u0;
+  const { u0, u1, width: roofW, length: roofL } = carportRoof(p);
   const uMid = (u0 + u1) / 2;
-  const roofL = L + 2 * ov;
   const purlin = 0.07;
   const purlins = Math.max(3, Math.ceil(L / 0.9) + 1);
   for (const v of spread(0.03, L - 0.03, purlins)) {

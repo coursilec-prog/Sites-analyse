@@ -200,6 +200,21 @@ export function carportFrame(p: ResolvedCarport): CarportFrame {
   };
 }
 
+export const CARPORT_OVERHANG = 0.15;
+
+/** Roof plane of a carport: it overhangs every free edge, not the house walls. */
+export function carportRoof(p: Pick<ResolvedCarport, 'width' | 'depth' | 'mount' | 'roof'>): {
+  u0: number;
+  u1: number;
+  width: number;
+  length: number;
+} {
+  const u0 = -p.width / 2 - (p.mount === 'freestanding' ? CARPORT_OVERHANG : 0);
+  const u1 = p.width / 2 + (p.mount === 'between-walls' ? 0 : CARPORT_OVERHANG);
+  const slope = p.depth / Math.cos((carportPitch(p.roof) * Math.PI) / 180);
+  return { u0, u1, width: u1 - u0, length: slope + 2 * CARPORT_OVERHANG };
+}
+
 export const SOLAR_MODULE = { long: 1.722, short: 1.134, thickness: 0.035, gap: 0.02, wattPeak: 425 } as const;
 
 export interface SolarLayout {
