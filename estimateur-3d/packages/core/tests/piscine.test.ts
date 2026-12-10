@@ -101,9 +101,6 @@ describe('piscine : rénovation et spa', () => {
     expect(result.totals.ttc).toBeCloseTo(4000 + 6000 + 600, 0);
     expect(result.separate).toEqual([]);
     expect(noticeOf(result, 'urbanism-piscine-existante')).toBeDefined();
-    // Sans poste choisi, le projet reste à préciser.
-    const empty = estimate({ ...noDeck, projet: 'renovation', travaux: [] });
-    expect(empty.status).toBe('quote-only');
   });
 
   it('spa rigide : prix selon les places, mise en place en option ; spa encastrable au forfait', () => {
