@@ -90,6 +90,17 @@ export interface TradeModule {
   /** Champ qui porte la gamme pour les offres A/B/C, ou null si le métier n'en a pas. */
   offers: { field: string; tiers: readonly OfferTier[] } | null;
   compute(ctx: TradeContext): TradeComputation;
+  /**
+   * Règles de scoring propres au métier (ex. PAC : chauffage au fioul +30). Points signés, ajoutés
+   * aux critères génériques ; le total reste borné entre 0 et 100.
+   */
+  score?(input: EstimatorInput): ScoreRule[];
+}
+
+export interface ScoreRule {
+  /** Raison lisible par l'entreprise. */
+  label: string;
+  points: number;
 }
 
 export type TradeRegistry = ReadonlyMap<TradeId, TradeModule>;

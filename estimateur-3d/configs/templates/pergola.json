@@ -1,0 +1,718 @@
+{
+  "id": "pergola",
+  "version": "2.0.0",
+  "family": "exterieur",
+  "label": "Pergola",
+  "steps": [
+    {
+      "id": "modele",
+      "title": "Votre pergola",
+      "cta": "Choisir les dimensions",
+      "fields": [
+        "type",
+        "implantation"
+      ]
+    },
+    {
+      "id": "dimensions",
+      "title": "Les dimensions",
+      "cta": "Choisir la gamme et la couleur",
+      "fields": [
+        "largeur",
+        "avancee",
+        "hauteur"
+      ]
+    },
+    {
+      "id": "finitions",
+      "title": "Gamme et couleur",
+      "cta": "Ajouter les fermetures et les options",
+      "fields": [
+        "gamme",
+        "ral"
+      ]
+    },
+    {
+      "id": "equipements",
+      "title": "Fermetures, options et sol",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "cotesFermes",
+        "fermeture",
+        "options",
+        "sol"
+      ]
+    },
+    {
+      "id": "projet",
+      "title": "Votre projet",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "zoneUrbaine",
+        "logementPlus2Ans",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "type": {
+      "id": "type",
+      "type": "cards",
+      "label": "Quel type de pergola\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "bioclimatique",
+          "label": "Bioclimatique alu"
+        },
+        {
+          "id": "alu-toit-fixe",
+          "label": "Alu à toit fixe"
+        },
+        {
+          "id": "toile-retractable",
+          "label": "Toile rétractable"
+        },
+        {
+          "id": "bois",
+          "label": "Bois"
+        }
+      ],
+      "default": "bioclimatique",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "implantation": {
+      "id": "implantation",
+      "type": "cards",
+      "label": "Quelle implantation\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "adossee",
+          "label": "Adossée à la maison"
+        },
+        {
+          "id": "autoportee",
+          "label": "Autoportée"
+        }
+      ],
+      "default": "adossee",
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "largeur": {
+      "id": "largeur",
+      "type": "slider",
+      "label": "Largeur",
+      "required": true,
+      "min": 2,
+      "max": 7,
+      "step": 0.1,
+      "unit": "m",
+      "default": 4,
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "avancee": {
+      "id": "avancee",
+      "type": "slider",
+      "label": "Avancée",
+      "required": true,
+      "min": 2,
+      "max": 6,
+      "step": 0.1,
+      "unit": "m",
+      "default": 3.5,
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "hauteur": {
+      "id": "hauteur",
+      "type": "slider",
+      "label": "Hauteur",
+      "help": "Sert au rendu 3D et au calcul des fermetures.",
+      "required": true,
+      "min": 2.2,
+      "max": 3.2,
+      "step": 0.1,
+      "unit": "m",
+      "default": 2.5,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gamme": {
+      "id": "gamme",
+      "type": "cards",
+      "label": "Quelle gamme\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "essentiel",
+          "label": "Essentiel"
+        },
+        {
+          "id": "confort",
+          "label": "Confort"
+        },
+        {
+          "id": "premium",
+          "label": "Premium"
+        }
+      ],
+      "default": "confort",
+      "affects": [
+        "price"
+      ]
+    },
+    "ral": {
+      "id": "ral",
+      "type": "color",
+      "label": "Quelle couleur\u00a0?",
+      "help": "Rendu indicatif des couleurs.",
+      "required": true,
+      "options": [
+        {
+          "id": "ral-7016",
+          "label": "Gris anthracite (RAL 7016)"
+        },
+        {
+          "id": "ral-9016",
+          "label": "Blanc (RAL 9016)"
+        },
+        {
+          "id": "ral-9005",
+          "label": "Noir (RAL 9005)"
+        },
+        {
+          "id": "ral-1015",
+          "label": "Ivoire clair (RAL 1015)"
+        },
+        {
+          "id": "imitation-bois",
+          "label": "Imitation bois"
+        },
+        {
+          "id": "autre-ral",
+          "label": "Autre RAL"
+        }
+      ],
+      "default": "ral-7016",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "cotesFermes": {
+      "id": "cotesFermes",
+      "type": "stepper",
+      "label": "Combien de côtés souhaitez-vous fermer\u00a0?",
+      "help": "Les côtés latéraux sont fermés en premier, puis la façade.",
+      "required": true,
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "default": 0,
+      "affects": [
+        "price",
+        "scene",
+        "vat"
+      ]
+    },
+    "fermeture": {
+      "id": "fermeture",
+      "type": "cards",
+      "label": "Quelle fermeture pour ces côtés\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "aucune",
+          "label": "Aucune"
+        },
+        {
+          "id": "store-zip",
+          "label": "Store zip"
+        },
+        {
+          "id": "vitrage-coulissant",
+          "label": "Panneau vitré coulissant"
+        },
+        {
+          "id": "claustra",
+          "label": "Claustra"
+        }
+      ],
+      "default": "aucune",
+      "visibleIf": {
+        "field": "cotesFermes",
+        "op": "gte",
+        "value": 1
+      },
+      "affects": [
+        "price",
+        "scene",
+        "vat"
+      ]
+    },
+    "options": {
+      "id": "options",
+      "type": "cards-multi",
+      "label": "Quelles options\u00a0?",
+      "required": false,
+      "options": [
+        {
+          "id": "led",
+          "label": "LED dans les lames"
+        },
+        {
+          "id": "capteurs-pluie-vent",
+          "label": "Capteurs pluie et vent"
+        },
+        {
+          "id": "chauffage-infrarouge",
+          "label": "Chauffage infrarouge"
+        },
+        {
+          "id": "motorisation-connectee",
+          "label": "Motorisation connectée"
+        }
+      ],
+      "default": [],
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "sol": {
+      "id": "sol",
+      "type": "cards",
+      "label": "Sur quel sol\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "existant",
+          "label": "Sol existant"
+        },
+        {
+          "id": "plots-beton",
+          "label": "Plots béton"
+        },
+        {
+          "id": "dalle",
+          "label": "Dalle à créer"
+        }
+      ],
+      "default": "existant",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "zoneUrbaine": {
+      "id": "zoneUrbaine",
+      "type": "cards",
+      "label": "Votre terrain est-il en zone urbaine d'un PLU\u00a0?",
+      "help": "Votre mairie peut vous le confirmer. Dans le doute, nous retenons la règle la plus stricte.",
+      "required": false,
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui"
+        },
+        {
+          "id": "non",
+          "label": "Non"
+        },
+        {
+          "id": "ne-sait-pas",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "ne-sait-pas",
+      "affects": [
+        "legal"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA.",
+      "required": true,
+      "affects": [
+        "vat"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "pergola",
+  "vatRules": [
+    {
+      "id": "pergola-avancee-de-toit",
+      "label": "pergola non close, assimilée à une avancée de toit\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-ANNX-000208",
+        "url": "https://bofip.impots.gouv.fr/bofip/1735-PGP.html/identifiant=BOI-ANNX-000208-20240731",
+        "date": "2024-07-31"
+      }
+    },
+    {
+      "id": "pergola-espace-clos",
+      "label": "pergola dont les fermetures vitrées closent l'espace\u00a0: 20\u00a0%",
+      "rate": 0.2,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026, règle (J)\u00a0: tous les côtés ouverts fermés par du vitrage",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "offers",
+    "urbanism",
+    "lead-time",
+    "booking"
+  ],
+  "scene": {
+    "family": "frame",
+    "preset": "pergola"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "urbanisme",
+    "credit"
+  ],
+  "defaultGrid": {
+    "base.bioclimatique.essentiel": {
+      "value": 500,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bioclimatique 550 / 800 / 1400\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.bioclimatique.confort": {
+      "value": 727.27,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bioclimatique 550 / 800 / 1400\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.bioclimatique.premium": {
+      "value": 1272.73,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bioclimatique 550 / 800 / 1400\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.alu-toit-fixe.essentiel": {
+      "value": 254.55,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: alu 280 / 380 / 550\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.alu-toit-fixe.confort": {
+      "value": 345.45,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: alu 280 / 380 / 550\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.alu-toit-fixe.premium": {
+      "value": 500,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: alu 280 / 380 / 550\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.toile-retractable.essentiel": {
+      "value": [
+        275,
+        533.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "info.fr, pergola (TTC à 20\u00a0%, base 16\u00a0m²)\u00a0: toile 330–1 260\u00a0€/m² posé TTC, fourchette découpée en trois tiers (J), prix posé repris comme prix de fourniture",
+        "url": "https://info.fr/pergola/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "base.toile-retractable.confort": {
+      "value": [
+        533.33,
+        791.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "info.fr, pergola (TTC à 20\u00a0%, base 16\u00a0m²)\u00a0: toile 330–1 260\u00a0€/m² posé TTC, fourchette découpée en trois tiers (J), prix posé repris comme prix de fourniture",
+        "url": "https://info.fr/pergola/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "base.toile-retractable.premium": {
+      "value": [
+        791.67,
+        1050
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "info.fr, pergola (TTC à 20\u00a0%, base 16\u00a0m²)\u00a0: toile 330–1 260\u00a0€/m² posé TTC, fourchette découpée en trois tiers (J), prix posé repris comme prix de fourniture",
+        "url": "https://info.fr/pergola/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "base.bois.essentiel": {
+      "value": 181.82,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bois 200 / 350 / 600\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.bois.confort": {
+      "value": 318.18,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bois 200 / 350 / 600\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.bois.premium": {
+      "value": 545.45,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bois 200 / 350 / 600\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "majoration.autoportee": {
+      "value": 18,
+      "unit": "%",
+      "source": {
+        "label": "Quelle Énergie, prix 2026\u00a0: adossée ~400–700\u00a0€/m², autoportée ~500–800\u00a0€/m²\u00a0; écart des milieux de fourchette (650 / 550), soit +18\u00a0% (J)",
+        "url": "https://www.quelleenergie.fr/pergola-bioclimatique/prix",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "majoration.ral-autre": {
+      "value": 10,
+      "unit": "%",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: thermolaquage RAL +10\u00a0%",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "fermeture.store-zip": {
+      "value": 109.09,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: stores ZIP 1 200\u00a0€ TTC par face, ramenés au m² pour une face de référence de 4\u00a0m × 2,5\u00a0m, soit 10\u00a0m² (J)",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "fermeture.vitrage-coulissant": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les panneaux vitrés coulissants\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "fermeture.claustra": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour les claustras\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "option.led": {
+      "value": 590.91,
+      "unit": "€",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: LED 650\u00a0€ TTC",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "option.capteurs-pluie-vent": {
+      "value": 500,
+      "unit": "€",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: capteurs 550\u00a0€ TTC",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "option.chauffage-infrarouge": {
+      "value": 1090.91,
+      "unit": "€",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: chauffage infrarouge 1 200\u00a0€ TTC",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "option.motorisation-connectee": {
+      "value": 772.73,
+      "unit": "€",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: motorisation 850\u00a0€ TTC",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "sol.plots-beton": {
+      "value": [
+        8.33,
+        25
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: plots 300–900\u00a0€ TTC pour environ 30\u00a0m², transposés du carport à la pergola (J)",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "sol.dalle": {
+      "value": 100,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: dalle béton 110\u00a0€/m² TTC",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "pose.forfait": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Quelle Énergie, prix 2026\u00a0: pose 500–1 500\u00a0€ en standard\u00a0: fourchette déjà couverte par 1 à 2\u00a0jours d'équipe au taux horaire, forfait de déplacement laissé à 0, à calibrer",
+        "url": "https://www.quelleenergie.fr/pergola-bioclimatique/prix",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "pose.taux-horaire": {
+      "value": 45,
+      "unit": "€/h",
+      "source": {
+        "label": "info.fr, repère de méthode (taux horaire moyen national)\u00a0: ≈ 45\u00a0€/h en moyenne nationale (40\u00a0€/h dans le Cantal, 56\u00a0€/h à Paris), pris hors taxes (J)",
+        "url": "https://info.fr/pergola/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "minimum-facturation": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun minimum de facturation par défaut, à fixer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}

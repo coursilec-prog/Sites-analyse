@@ -1,0 +1,755 @@
+{
+  "id": "carport",
+  "version": "2.0.0",
+  "family": "exterieur",
+  "label": "Carport",
+  "steps": [
+    {
+      "id": "modele",
+      "title": "Votre carport",
+      "cta": "Choisir les dimensions",
+      "fields": [
+        "vehicules",
+        "materiau",
+        "toit",
+        "implantation"
+      ]
+    },
+    {
+      "id": "dimensions",
+      "title": "Dimensions et couleur",
+      "cta": "Ajouter les options",
+      "fields": [
+        "largeur",
+        "profondeur",
+        "hauteur",
+        "ral"
+      ]
+    },
+    {
+      "id": "equipements",
+      "title": "Options et sol",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "options",
+        "sol"
+      ]
+    },
+    {
+      "id": "projet",
+      "title": "Votre projet",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "zoneUrbaine",
+        "consoAnnuelle",
+        "vehiculeElectrique",
+        "logementPlus2Ans",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "vehicules": {
+      "id": "vehicules",
+      "type": "cards",
+      "label": "Combien de véhicules à abriter\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "1-vehicule",
+          "label": "1 véhicule"
+        },
+        {
+          "id": "2-vehicules",
+          "label": "2 véhicules"
+        },
+        {
+          "id": "3-vehicules",
+          "label": "3 véhicules"
+        },
+        {
+          "id": "camping-car",
+          "label": "Camping-car"
+        }
+      ],
+      "default": "2-vehicules",
+      "affects": [
+        "scene"
+      ]
+    },
+    "materiau": {
+      "id": "materiau",
+      "type": "cards",
+      "label": "Quel matériau\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "alu",
+          "label": "Aluminium"
+        },
+        {
+          "id": "bois",
+          "label": "Bois"
+        },
+        {
+          "id": "acier",
+          "label": "Acier"
+        }
+      ],
+      "default": "alu",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "toit": {
+      "id": "toit",
+      "type": "cards",
+      "label": "Quel toit\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "polycarbonate",
+          "label": "Polycarbonate"
+        },
+        {
+          "id": "bac-acier",
+          "label": "Bac acier"
+        },
+        {
+          "id": "solaire",
+          "label": "Panneaux solaires"
+        }
+      ],
+      "default": "polycarbonate",
+      "affects": [
+        "price",
+        "scene",
+        "vat",
+        "legal"
+      ]
+    },
+    "implantation": {
+      "id": "implantation",
+      "type": "cards",
+      "label": "Quelle implantation\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "autoporte",
+          "label": "Autoporté"
+        },
+        {
+          "id": "adosse",
+          "label": "Adossé à la maison"
+        },
+        {
+          "id": "entre-murs",
+          "label": "Entre deux murs"
+        }
+      ],
+      "default": "autoporte",
+      "affects": [
+        "price",
+        "scene",
+        "vat",
+        "legal"
+      ]
+    },
+    "largeur": {
+      "id": "largeur",
+      "type": "slider",
+      "label": "Largeur",
+      "required": true,
+      "min": 2.5,
+      "max": 8,
+      "step": 0.1,
+      "unit": "m",
+      "default": 6,
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "profondeur": {
+      "id": "profondeur",
+      "type": "slider",
+      "label": "Profondeur",
+      "required": true,
+      "min": 4.5,
+      "max": 7.5,
+      "step": 0.1,
+      "unit": "m",
+      "default": 5,
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "hauteur": {
+      "id": "hauteur",
+      "type": "slider",
+      "label": "Hauteur de passage",
+      "help": "Comptez 2,5\u00a0m pour un van.",
+      "required": true,
+      "min": 2.1,
+      "max": 2.8,
+      "step": 0.1,
+      "unit": "m",
+      "default": 2.3,
+      "affects": [
+        "scene"
+      ]
+    },
+    "ral": {
+      "id": "ral",
+      "type": "color",
+      "label": "Quelle couleur\u00a0?",
+      "help": "Rendu indicatif des couleurs.",
+      "required": true,
+      "options": [
+        {
+          "id": "ral-7016",
+          "label": "Gris anthracite (RAL 7016)"
+        },
+        {
+          "id": "ral-9016",
+          "label": "Blanc (RAL 9016)"
+        },
+        {
+          "id": "ral-9005",
+          "label": "Noir (RAL 9005)"
+        },
+        {
+          "id": "ral-1015",
+          "label": "Ivoire clair (RAL 1015)"
+        },
+        {
+          "id": "imitation-bois",
+          "label": "Imitation bois"
+        },
+        {
+          "id": "autre-ral",
+          "label": "Autre RAL"
+        }
+      ],
+      "default": "ral-7016",
+      "affects": [
+        "scene"
+      ]
+    },
+    "options": {
+      "id": "options",
+      "type": "cards-multi",
+      "label": "Quelles options\u00a0?",
+      "required": false,
+      "options": [
+        {
+          "id": "parois-laterales",
+          "label": "Parois latérales"
+        },
+        {
+          "id": "led",
+          "label": "Éclairage LED"
+        },
+        {
+          "id": "borne-recharge",
+          "label": "Borne de recharge"
+        },
+        {
+          "id": "gouttiere",
+          "label": "Gouttière"
+        },
+        {
+          "id": "rangement",
+          "label": "Rangement"
+        },
+        {
+          "id": "sans-poteau-central",
+          "label": "Sans poteau central"
+        }
+      ],
+      "default": [],
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "sol": {
+      "id": "sol",
+      "type": "cards",
+      "label": "Sur quel sol\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "existant",
+          "label": "Sol existant"
+        },
+        {
+          "id": "plots",
+          "label": "Plots béton"
+        },
+        {
+          "id": "gravier-stabilise",
+          "label": "Gravier stabilisé"
+        },
+        {
+          "id": "dalle",
+          "label": "Dalle béton"
+        }
+      ],
+      "default": "existant",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "zoneUrbaine": {
+      "id": "zoneUrbaine",
+      "type": "cards",
+      "label": "Votre terrain est-il en zone urbaine d'un PLU\u00a0?",
+      "help": "Votre mairie peut vous le confirmer. Dans le doute, nous retenons la règle la plus stricte.",
+      "required": false,
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui"
+        },
+        {
+          "id": "non",
+          "label": "Non"
+        },
+        {
+          "id": "ne-sait-pas",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "ne-sait-pas",
+      "affects": [
+        "legal"
+      ]
+    },
+    "consoAnnuelle": {
+      "id": "consoAnnuelle",
+      "type": "slider",
+      "label": "Votre consommation annuelle d'électricité",
+      "help": "Sert à préparer l'étude solaire. Aucune production n'est estimée ici.",
+      "required": false,
+      "min": 1000,
+      "max": 20000,
+      "step": 500,
+      "unit": "kWh",
+      "visibleIf": {
+        "field": "toit",
+        "op": "eq",
+        "value": "solaire"
+      },
+      "affects": [
+        "score"
+      ]
+    },
+    "vehiculeElectrique": {
+      "id": "vehiculeElectrique",
+      "type": "toggle",
+      "label": "Avez-vous un véhicule électrique\u00a0?",
+      "required": false,
+      "visibleIf": {
+        "field": "toit",
+        "op": "eq",
+        "value": "solaire"
+      },
+      "affects": [
+        "score"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA.",
+      "required": true,
+      "affects": [
+        "vat"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "carport",
+  "vatRules": [
+    {
+      "id": "carport-autoporte",
+      "label": "carport autoporté, indépendant de la maison\u00a0: 20\u00a0%",
+      "rate": 0.2,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026, règle (J) à valider\u00a0: le BOFiP ne classe pas le carport",
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "carport-adosse",
+      "label": "carport adossé, assimilé à une avancée de toit\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-ANNX-000208, assimilation (J) à valider\u00a0: le BOFiP ne classe pas le carport",
+        "url": "https://bofip.impots.gouv.fr/bofip/1735-PGP.html/identifiant=BOI-ANNX-000208-20240731",
+        "date": "2024-07-31"
+      }
+    },
+    {
+      "id": "carport-entre-murs",
+      "label": "carport entre deux murs, traité comme un carport adossé\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-ANNX-000208, assimilation (J) à valider\u00a0: cas absent du brief",
+        "url": "https://bofip.impots.gouv.fr/bofip/1735-PGP.html/identifiant=BOI-ANNX-000208-20240731",
+        "date": "2024-07-31"
+      }
+    },
+    {
+      "id": "carport-toit-solaire",
+      "label": "toit solaire, règles du photovoltaïque\u00a0: 20\u00a0% par défaut, 5,5\u00a0% seulement sous conditions",
+      "rate": 0.2,
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: 5,5\u00a0% si 9\u00a0kWc au plus et 6 critères cumulés (arrêté du 10/11/2026), sinon 20\u00a0%",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "urbanism",
+    "notices",
+    "lead-time",
+    "booking"
+  ],
+  "scene": {
+    "family": "frame",
+    "preset": "carport"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "urbanisme",
+    "taxe-amenagement",
+    "credit"
+  ],
+  "defaultGrid": {
+    "base.alu": {
+      "value": [
+        83.33,
+        250
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: kit alu 3 000–9 000\u00a0€ TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "base.bois": {
+      "value": [
+        41.67,
+        125
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: kit pin autoclave 1 500–4 500\u00a0€ TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "base.acier": {
+      "value": [
+        33.33,
+        83.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: kit acier 1 200–3 000\u00a0€ TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "majoration.implantation.adosse": {
+      "value": [
+        -20,
+        -10
+      ],
+      "unit": "%",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: adossé −10 à 20\u00a0%",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "majoration.implantation.entre-murs": {
+      "value": [
+        -20,
+        -10
+      ],
+      "unit": "%",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: adossé −10 à 20\u00a0%, appliqué aussi entre deux murs (J)",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "toit.bac-acier": {
+      "value": [
+        12.5,
+        25
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: bac acier isolé +15–30\u00a0€/m² TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "toit.solaire": {
+      "value": [
+        166.67,
+        305.56
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: surcoût du toit solaire = kit solaire (9 000–20 000\u00a0€ TTC, ~6\u00a0kWc) moins kit alu (3 000–9 000\u00a0€ TTC), borne à borne (J)",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "option.parois-laterales": {
+      "value": [
+        125,
+        2083.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: équipements 150–2 500\u00a0€ TTC, fourchette générique à calibrer par équipement",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "option.led": {
+      "value": 590.91,
+      "unit": "€",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: LED 650\u00a0€ TTC, transposé de la pergola (J)",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "option.borne-recharge": {
+      "value": [
+        125,
+        2083.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: équipements 150–2 500\u00a0€ TTC, fourchette générique à calibrer par équipement",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "option.gouttiere": {
+      "value": [
+        125,
+        416.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: gouttières 150–500\u00a0€ TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "option.rangement": {
+      "value": [
+        125,
+        2083.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: équipements 150–2 500\u00a0€ TTC, fourchette générique à calibrer par équipement",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "option.sans-poteau-central": {
+      "value": [
+        333.33,
+        1250
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: sans poteau central +400–1 500\u00a0€ TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "sol.plots": {
+      "value": [
+        8.33,
+        25
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: plots 300–900\u00a0€ TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "sol.gravier-stabilise": {
+      "value": [
+        25,
+        50
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: gravier 900–1 800\u00a0€ TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "sol.dalle": {
+      "value": [
+        58.33,
+        100
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: dalle armée de 12 cm 2 100–3 600\u00a0€ TTC",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "pose.forfait": {
+      "value": [
+        36.67,
+        823.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: pose seule 800–2 500\u00a0€ TTC pour 1 à 2\u00a0jours à deux\u00a0: reliquat une fois déduits 14\u00a0h puis 28\u00a0h au taux horaire de 45\u00a0€/h (J)",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "pose.taux-horaire": {
+      "value": 45,
+      "unit": "€/h",
+      "source": {
+        "label": "info.fr, repère de méthode (taux horaire moyen national)\u00a0: ≈ 45\u00a0€/h en moyenne nationale (40\u00a0€/h dans le Cantal, 56\u00a0€/h à Paris), pris hors taxes (J)",
+        "url": "https://info.fr/pergola/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "majoration.neige-vent.defaut": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "abctravaux, carport 2 voitures (27/11/2026, environ 30\u00a0m², TTC à 20\u00a0%)\u00a0: coefficient neige/vent +10 à 25\u00a0% selon la zone\u00a0; aucun zonage par département dans les sources, 0 par défaut, à régler par département (clés majoration.neige-vent.dept.<code>)",
+        "url": "https://abctravaux.org/carport-2-voitures/",
+        "date": "2026-11-27"
+      },
+      "calibrated": false
+    },
+    "minimum-facturation": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun minimum de facturation par défaut, à fixer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}

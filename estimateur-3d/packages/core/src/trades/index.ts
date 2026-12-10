@@ -3,8 +3,11 @@
  * (ou en complétant la liste ci-dessous quand son module vit dans ce paquet).
  */
 import type { TradeId } from '../schema';
+import { carportModule } from './carport';
+import { clotureModule } from './cloture';
 import { pergolaModule } from './pergola';
 import type { TradeModule } from './types';
+import { verandaModule } from './veranda';
 
 const registry = new Map<TradeId, TradeModule>();
 
@@ -21,7 +24,11 @@ export function listTradeModules(): TradeModule[] {
   return [...registry.values()];
 }
 
-for (const module of [pergolaModule]) registerTrade(module);
+for (const module of [pergolaModule, carportModule, verandaModule, clotureModule]) registerTrade(module);
 
-export { pergolaModule };
+export * from './shared';
+export * from './pergola';
+export * from './carport';
+export * from './veranda';
+export * from './cloture';
 export * from './types';

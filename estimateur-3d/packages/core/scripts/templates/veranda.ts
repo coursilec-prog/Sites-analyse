@@ -1,0 +1,282 @@
+import type { Condition, TradeTemplate } from '../../src/schema';
+import {
+  SOURCES,
+  TEMPLATE_VERSION,
+  contactField,
+  delaiField,
+  direct,
+  fieldMap,
+  fromTTC,
+  gammeField,
+  logementField,
+  option,
+  postcodeField,
+  ralField,
+  uncosted,
+  zoneUrbaineField,
+} from './shared';
+
+const E = SOURCES.estimPro;
+const C = SOURCES.construires;
+const tiers = ['essentiel', 'confort', 'premium'] as const;
+const logementPlus2Ans: Condition = { field: 'logementPlus2Ans', op: 'eq', value: true };
+const notRoofOnly: Condition = { field: 'projet', op: 'neq', value: 'renovation-toit' };
+const creationOnly: Condition = { field: 'projet', op: 'eq', value: 'creation' };
+
+function estimProTiers(structure: string, label: string, values: [number, number, number]) {
+  return Object.fromEntries(
+    tiers.map((tier, index) => [
+      `base.${structure}.${tier}`,
+      fromTTC(values[index] ?? 0, 0.1, '€/m²', E, `${label} ${values.join(' / ')} €/m² TTC en éco / milieu / premium`),
+    ]),
+  );
+}
+
+/** (J) Construires donne une seule fourchette pour l'acier : elle est découpée en trois tiers, un par gamme. */
+function steelTiers() {
+  const bounds: [number, number][] = [
+    [1000, 1600],
+    [1600, 2200],
+    [2200, 2800],
+  ];
+  return Object.fromEntries(
+    tiers.map((tier, index) => [
+      `base.acier.${tier}`,
+      fromTTC(bounds[index] ?? [0, 0], 0.2, '€/m²', C, 'acier 1 000–2 800 €/m² TTC hors dalle, fourchette découpée en trois tiers (J)'),
+    ]),
+  );
+}
+
+const roofs = [
+  option('verre', 'Verre'),
+  option('polycarbonate', 'Polycarbonate'),
+  option('toit-plein-isole', 'Toit plein isolé'),
+  option('mixte', 'Mixte verre et toit plein'),
+];
+
+export const verandaTemplate: TradeTemplate = {
+  id: 'veranda',
+  version: TEMPLATE_VERSION,
+  family: 'exterieur',
+  label: 'Véranda',
+  steps: [
+    { id: 'projet', title: 'Votre projet de véranda', cta: 'Choisir les dimensions', fields: ['projet', 'usage', 'forme'] },
+    { id: 'dimensions', title: 'Les dimensions', cta: 'Choisir la structure et le toit', fields: ['largeur', 'avancee'] },
+    { id: 'structure', title: 'Structure, toit et couleur', cta: 'Choisir les ouvertures et le confort', fields: ['structure', 'gamme', 'toit', 'ral'] },
+    { id: 'ouvertures', title: 'Ouvertures, vitrage et confort', cta: 'Préciser ma situation', fields: ['ouvertures', 'vantaux', 'vitrage', 'confort', 'sol'] },
+    {
+      id: 'situation',
+      title: 'Votre situation',
+      cta: 'Voir mon prix',
+      fields: ['cp', 'zoneUrbaine', 'surfaceHabitableActuelle', 'logementPlus2Ans', 'delai'],
+    },
+    { id: 'coordonnees', title: 'Vos coordonnées', cta: 'Recevoir mon estimation détaillée', fields: ['contact'] },
+  ],
+  fields: fieldMap([
+    {
+      id: 'projet',
+      type: 'cards',
+      label: 'Quel est votre projet ?',
+      required: true,
+      options: [
+        option('creation', "Création d'une véranda"),
+        option('remplacement', "Remplacement d'une véranda"),
+        option('renovation-toit', 'Rénovation du toit'),
+      ],
+      default: 'creation',
+      affects: ['price', 'vat', 'legal'],
+    },
+    {
+      id: 'usage',
+      type: 'cards',
+      label: 'Quel usage ?',
+      required: true,
+      options: [
+        option('piece-a-vivre', "Pièce à vivre toute l'année"),
+        option('jardin-hiver', "Jardin d'hiver"),
+        option('cuisine', 'Cuisine'),
+      ],
+      default: 'piece-a-vivre',
+      affects: ['score'],
+    },
+    {
+      id: 'forme',
+      type: 'cards',
+      label: 'Quelle forme ?',
+      required: true,
+      options: [option('rectangulaire', 'Adossée rectangulaire'), option('en-l', 'En L'), option('pan-coupe', 'À pan coupé')],
+      default: 'rectangulaire',
+      affects: ['scene'],
+    },
+    { id: 'largeur', type: 'slider', label: 'Largeur', required: true, min: 2, max: 8, step: 0.1, unit: 'm', default: 5, affects: ['price', 'scene', 'vat', 'legal'] },
+    { id: 'avancee', type: 'slider', label: 'Avancée', required: true, min: 2, max: 5, step: 0.1, unit: 'm', default: 3.5, affects: ['price', 'scene', 'vat', 'legal'] },
+    { id: 'toit', type: 'cards', label: 'Quel toit ?', required: true, options: roofs, default: 'verre', affects: ['price', 'scene'] },
+    {
+      id: 'structure',
+      type: 'cards',
+      label: 'Quelle structure ?',
+      required: true,
+      options: [option('alu', 'Aluminium'), option('pvc', 'PVC'), option('bois', 'Bois'), option('acier', 'Acier')],
+      default: 'alu',
+      affects: ['price', 'scene'],
+    },
+    gammeField({ visibleIf: notRoofOnly }),
+    ralField(),
+    {
+      id: 'ouvertures',
+      type: 'cards',
+      label: 'Quelles ouvertures ?',
+      required: true,
+      options: [option('coulissant', 'Coulissant'), option('galandage', 'À galandage'), option('frappe', 'À frappe')],
+      default: 'coulissant',
+      visibleIf: notRoofOnly,
+      affects: ['price', 'scene'],
+    },
+    {
+      id: 'vantaux',
+      type: 'stepper',
+      label: 'Combien de vantaux ?',
+      required: true,
+      min: 1,
+      max: 8,
+      step: 1,
+      default: 2,
+      visibleIf: notRoofOnly,
+      affects: ['price', 'scene'],
+    },
+    {
+      id: 'vitrage',
+      type: 'cards',
+      label: 'Quel vitrage ?',
+      required: true,
+      options: [option('standard', 'Standard'), option('controle-solaire', 'Contrôle solaire'), option('renforce', 'Renforcé')],
+      default: 'standard',
+      visibleIf: notRoofOnly,
+      affects: ['price'],
+    },
+    {
+      id: 'confort',
+      type: 'cards-multi',
+      label: 'Quel confort ajouter ?',
+      help: "Ne cochez rien si vous ne prévoyez ni chauffage, ni stores, ni volets.",
+      required: false,
+      options: [
+        option('clim', 'Climatisation réversible'),
+        option('poele', 'Poêle'),
+        option('plancher-chauffant', 'Plancher chauffant'),
+        option('stores', 'Stores intérieurs'),
+        option('volets', 'Volets'),
+      ],
+      default: [],
+      affects: ['price'],
+    },
+    {
+      id: 'sol',
+      type: 'cards',
+      label: 'Quel sol ?',
+      required: true,
+      options: [option('dalle-a-creer', 'Dalle à créer'), option('dalle-existante', 'Dalle existante')],
+      default: 'dalle-a-creer',
+      visibleIf: notRoofOnly,
+      affects: ['price'],
+    },
+    postcodeField(),
+    { ...zoneUrbaineField(), visibleIf: creationOnly },
+    {
+      id: 'surfaceHabitableActuelle',
+      type: 'slider',
+      label: 'Surface habitable actuelle de la maison',
+      help: 'Sert à déterminer le taux de TVA et les formalités.',
+      required: true,
+      min: 30,
+      max: 400,
+      step: 5,
+      unit: 'm²',
+      default: 100,
+      visibleIf: creationOnly,
+      affects: ['vat', 'legal'],
+    },
+    logementField(),
+    delaiField(),
+    contactField(),
+  ]),
+  pricingModule: 'veranda',
+  vatRules: [
+    {
+      id: 'veranda-extension-limitee',
+      label: 'surface créée de 9 m² au plus et augmentation de 10 % au plus : 10 % si le logement est achevé depuis plus de 2 ans, 20 % sinon',
+      rate: 0.1,
+      when: logementPlus2Ans,
+      otherwise: 0.2,
+      source: SOURCES.bofipTauxReduit,
+    },
+    {
+      id: 'veranda-creation-surface',
+      label: 'création de surface au-delà de 9 m² ou de 10 % : 20 %',
+      rate: 0.2,
+      when: logementPlus2Ans,
+      otherwise: 0.2,
+      source: SOURCES.bofipTauxReduit,
+    },
+    {
+      id: 'veranda-existante',
+      label: 'travaux sur une véranda existante, sans surface créée : 10 % si le logement est achevé depuis plus de 2 ans, 20 % sinon',
+      rate: 0.1,
+      when: logementPlus2Ans,
+      otherwise: 0.2,
+      source: { ...SOURCES.bofipTauxReduit, label: 'BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, extension (J) du cas « serre accolée aménagée en véranda »' },
+    },
+    {
+      id: 'veranda-dossier-urbanisme',
+      label: "constitution du dossier d'urbanisme : 20 %",
+      rate: 0.2,
+      source: { ...SOURCES.brief, label: 'Brief Estimateurs 3D du 10/12/2026, règle (J) : prestation de dossier au taux normal' },
+    },
+  ],
+  outputs: ['price-range', 'breakdown', 'offers', 'urbanism', 'taxe-amenagement', 'lead-time', 'booking'],
+  scene: { family: 'glazed', preset: 'veranda' },
+  legalFlags: ['estimation-indicative', 'urbanisme', 'taxe-amenagement', 'credit'],
+  defaultGrid: {
+    ...estimProTiers('alu', 'alu', [1090, 1500, 2300]),
+    ...estimProTiers('pvc', 'PVC', [850, 1200, 1600]),
+    ...estimProTiers('bois', 'bois', [1200, 1500, 1800]),
+    ...steelTiers(),
+    'coef.toit.polycarbonate': uncosted('%', 'le toit en polycarbonate (coefficient neutre)'),
+    'coef.toit.toit-plein-isole': uncosted('%', 'le toit plein isolé (coefficient neutre)'),
+    'coef.toit.mixte': uncosted('%', 'le toit mixte (coefficient neutre)'),
+    'coef.vitrage.controle-solaire': direct([15, 25], '%', C, 'vitrage de contrôle solaire +15 à 25 %'),
+    'coef.vitrage.renforce': uncosted('%', 'le vitrage renforcé (coefficient neutre)'),
+    'ouvrant.coulissant': uncosted('€/u', 'un supplément par vantail coulissant (ouvrants standard compris dans le prix au m²)'),
+    'ouvrant.galandage': uncosted('€/u', 'un supplément par vantail à galandage (ouvrants standard compris dans le prix au m²)'),
+    'ouvrant.frappe': uncosted('€/u', 'un supplément par vantail à frappe (ouvrants standard compris dans le prix au m²)'),
+    'confort.clim': fromTTC([2500, 6000], 0.2, '€', C, 'PAC air/air 2 500–6 000 € TTC'),
+    'confort.poele': fromTTC([3000, 7000], 0.2, '€', C, 'poêle 3 000–7 000 € TTC'),
+    'confort.plancher-chauffant': fromTTC([1500, 3000], 0.2, '€', C, 'plancher chauffant 1 500–3 000 € TTC'),
+    'confort.store': fromTTC([300, 800], 0.2, '€/u', C, 'store intérieur manuel 300–800 € TTC par ouverture'),
+    'confort.volet': fromTTC([400, 900], 0.2, '€/u', C, 'volet 400–900 € TTC par vantail'),
+    'sol.dalle': fromTTC([5000, 10000], 0.2, '€/m²', C, 'dalle isolée de 20 m² 5 000–10 000 € TTC', 20),
+    'pose.taux-horaire': direct(45, '€/h', SOURCES.infoFrMethode, '≈ 45 €/h en moyenne nationale (40 €/h dans le Cantal, 56 €/h à Paris), pris hors taxes (J)'),
+    'urbanisme.dossier-dp': fromTTC([300, 800], 0.2, '€', C, 'dossier DP fait par un professionnel 300–800 € TTC'),
+    'urbanisme.dossier-pc': uncosted('€', 'le dossier de permis de construire'),
+    'depose.forfait': uncosted('€', "la dépose de l'ancienne véranda"),
+    'renovation-toit.verre': uncosted('€/m²', 'la rénovation du toit en verre'),
+    'renovation-toit.polycarbonate': uncosted('€/m²', 'la rénovation du toit en polycarbonate'),
+    'renovation-toit.toit-plein-isole': uncosted('€/m²', 'la rénovation en toit plein isolé'),
+    'renovation-toit.mixte': uncosted('€/m²', 'la rénovation en toit mixte'),
+    'taxe-amenagement.valeur.hors-idf': direct(892, '€/m²', SOURCES.queChoisirTaxe, 'valeur forfaitaire 2026 hors Île-de-France'),
+    'taxe-amenagement.valeur.idf': direct(1011, '€/m²', SOURCES.queChoisirTaxe, 'valeur forfaitaire 2026 en Île-de-France'),
+    'taxe-amenagement.taux-communal': direct(
+      5,
+      '%',
+      SOURCES.brief,
+      'taux communal par défaut « à confirmer » ; 5 % retenu comme hypothèse haute (J, à vérifier), à remplacer par le taux de la commune',
+    ),
+    'taxe-amenagement.taux-departemental': direct(
+      2.5,
+      '%',
+      SOURCES.brief,
+      'taux départemental par défaut « à confirmer » ; 2,5 % retenu comme hypothèse haute (J, à vérifier), à remplacer par le taux du département',
+    ),
+    'minimum-facturation': direct(0, '€', SOURCES.brief, 'aucun minimum de facturation par défaut, à fixer avec le client'),
+  },
+};

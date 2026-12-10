@@ -17,6 +17,8 @@ const strings = {
     yes: 'Oui',
     no: 'Non',
     notProvided: 'Non précisé',
+    none: 'Aucune',
+    items: (count: number) => plural(count, 'élément', 'éléments'),
     listSeparator: ', ',
   },
 
@@ -269,6 +271,8 @@ const strings = {
     estimateHidden: "Prix masqué par l'entreprise : aucune estimation transmise au visiteur.",
     quoteOnly: 'Projet non chiffrable en ligne : devis à établir.',
     outOfArea: (department: string) => t(`Demande hors zone desservie (département ${department}).`),
+    separateItem: (label: string, amount: number) => t(`${label} : ${formatEuro(amount)} (hors estimation des travaux).`),
+    noticeWithTitle: (title: string, text: string) => t(`${title}. ${text}`),
     errors: {
       firstName: 'Le prénom est obligatoire.',
       reach: 'Un email ou un téléphone est obligatoire.',
@@ -287,8 +291,6 @@ const strings = {
       t(`La configuration vise le template ${clientVersion}, mais le template chargé est en version ${templateVersion}.`),
     unknownDepartment: (postcode: string) => t(`Code postal non reconnu : ${postcode}.`),
     outOfArea: (department: string) => t(`Département ${department} hors de la zone desservie.`),
-    noRegionalCoefficient: (department: string) =>
-      t(`Aucun coefficient régional pour le département ${department} : coefficient 1 appliqué.`),
     noHourlyRate: (department: string) =>
       t(`Aucun taux horaire pour le département ${department} : taux de la grille appliqué.`),
     minimumBilling: (topUp: number) => t(`Minimum de facturation appliqué : complément de ${formatEuro(topUp, { decimals: 2 })} HT.`),

@@ -1,0 +1,714 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClientConfig",
+  "description": "Configuration d'un client de l'Estimateur 3D (moteur v2). Générée depuis packages/core/src/config-schema.ts : ne pas modifier à la main.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "clientId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Identifiant du client : le nom de son dossier dans configs/clients/."
+    },
+    "trade": {
+      "enum": [
+        "pergola",
+        "carport",
+        "veranda",
+        "cloture",
+        "terrasse",
+        "piscine",
+        "extension",
+        "toiture",
+        "menuiseries",
+        "cuisine",
+        "salle-de-bain",
+        "pac",
+        "climatisation",
+        "photovoltaique",
+        "immobilier"
+      ],
+      "type": "string"
+    },
+    "templateVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legalName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logo": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string",
+              "minLength": 1
+            },
+            "alt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "src",
+            "alt"
+          ],
+          "additionalProperties": false
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "primary": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "ink": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "required": [
+            "primary",
+            "accent"
+          ],
+          "additionalProperties": false
+        },
+        "fonts": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ui": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "poweredBy": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "legalName",
+        "colors",
+        "poweredBy"
+      ],
+      "additionalProperties": false
+    },
+    "contact": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "email"
+      ],
+      "additionalProperties": false
+    },
+    "booking": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https:\\/\\/[^\\s]+$"
+        },
+        "provider": {
+          "enum": [
+            "calcom",
+            "calendly",
+            "autre"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "provider"
+      ],
+      "additionalProperties": false
+    },
+    "legal": {
+      "type": "object",
+      "properties": {
+        "siret": {
+          "type": "string",
+          "pattern": "^\\d{3} ?\\d{3} ?\\d{3} ?\\d{5}$"
+        },
+        "insurance": {
+          "type": "object",
+          "properties": {
+            "insurer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "policy": {
+              "type": "string",
+              "minLength": 1
+            },
+            "area": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "insurer"
+          ],
+          "additionalProperties": false
+        },
+        "rge": {
+          "type": "object",
+          "properties": {
+            "domains": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "validUntil": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "domains"
+          ],
+          "additionalProperties": false
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "legalNoticeUrl": {
+          "type": "string",
+          "pattern": "^https:\\/\\/[^\\s]+$"
+        },
+        "privacyPolicyUrl": {
+          "type": "string",
+          "pattern": "^https:\\/\\/[^\\s]+$"
+        },
+        "honorairesUrl": {
+          "type": "string",
+          "pattern": "^https:\\/\\/[^\\s]+$"
+        },
+        "retentionMonths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        }
+      },
+      "required": [
+        "siret",
+        "legalNoticeUrl",
+        "privacyPolicyUrl",
+        "retentionMonths"
+      ],
+      "additionalProperties": false
+    },
+    "flags": {
+      "type": "object",
+      "properties": {
+        "franceRenov": {
+          "type": "boolean"
+        },
+        "credit": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "none",
+                "illustrative",
+                "partner"
+              ],
+              "type": "string"
+            },
+            "taeg": {
+              "type": "number",
+              "minimum": 0
+            },
+            "months": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "lender": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        "phoneOptIn": {
+          "type": "boolean"
+        },
+        "newsletterOptIn": {
+          "type": "boolean"
+        },
+        "showPriceBeforeContact": {
+          "type": "boolean"
+        },
+        "hidePrice": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "franceRenov",
+        "credit",
+        "phoneOptIn",
+        "newsletterOptIn",
+        "showPriceBeforeContact",
+        "hidePrice"
+      ],
+      "additionalProperties": false
+    },
+    "grid": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2
+              }
+            ]
+          },
+          "unit": {
+            "enum": [
+              "€/m²",
+              "€/ml",
+              "€/u",
+              "€",
+              "€/Wc",
+              "€/h",
+              "%"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https:\\/\\/[^\\s]+$"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "label",
+              "date"
+            ],
+            "additionalProperties": false
+          },
+          "calibrated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value",
+          "unit",
+          "source",
+          "calibrated"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Grille du client, en HT : surcharge la grille par défaut du template clé par clé."
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "enabled"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "vatOverrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rate": {
+            "enum": [
+              0.055,
+              0.1,
+              0.2
+            ],
+            "type": "number"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ruleId",
+          "rate",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "department",
+            "hourly-rate"
+          ],
+          "type": "string"
+        },
+        "coefficients": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "serviceArea": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "outOfArea": {
+          "enum": [
+            "flag-lead",
+            "message-only"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "coefficients",
+        "serviceArea",
+        "outOfArea"
+      ],
+      "additionalProperties": false
+    },
+    "aids": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authority": {
+            "type": "string",
+            "minLength": 1
+          },
+          "amounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "ceilings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "validFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "validUntil": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https:\\/\\/[^\\s]+$"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "label",
+              "date"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "authority",
+          "amounts",
+          "conditions",
+          "validFrom",
+          "validUntil",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "range": {
+      "type": "object",
+      "properties": {
+        "low": {
+          "type": "number",
+          "minimum": -0.5,
+          "maximum": 0
+        },
+        "high": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "low",
+        "high"
+      ],
+      "additionalProperties": false
+    },
+    "leads": {
+      "type": "object",
+      "properties": {
+        "recipients": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "email"
+          },
+          "minItems": 1
+        },
+        "channel": {
+          "enum": [
+            "brevo",
+            "resend",
+            "cf-email"
+          ],
+          "type": "string"
+        },
+        "webhook": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https:\\/\\/[^\\s]+$"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "sheet": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https:\\/\\/[^\\s]+$"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "confirmationToProspect": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "recipients",
+        "channel",
+        "confirmationToProspect"
+      ],
+      "additionalProperties": false
+    },
+    "domain": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "embedOrigins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^https:\\/\\/[^\\s]+$"
+          }
+        }
+      },
+      "required": [
+        "host",
+        "embedOrigins"
+      ],
+      "additionalProperties": false
+    },
+    "analytics": {
+      "enum": [
+        "none",
+        "cf-web-analytics"
+      ],
+      "type": "string"
+    },
+    "dates": {
+      "type": "object",
+      "properties": {
+        "gridValidFrom": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "gridValidFrom",
+        "reviewedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "clientId",
+    "trade",
+    "templateVersion",
+    "brand",
+    "contact",
+    "legal",
+    "flags",
+    "grid",
+    "options",
+    "regions",
+    "range",
+    "leads",
+    "domain",
+    "analytics",
+    "dates"
+  ],
+  "additionalProperties": false
+}

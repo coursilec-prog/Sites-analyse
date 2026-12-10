@@ -339,12 +339,9 @@ export function computeEstimate(
       notices.push({ kind: 'info', code: 'out-of-area', severity: 'warning', text: fr.notices.outOfArea });
       internalWarnings.push(fr.internal.outOfArea(region.department));
     }
-    if (region.usesDefault && Object.keys(client.regions.coefficients).length > 0) {
-      internalWarnings.push(
-        region.mode === 'hourly-rate'
-          ? fr.internal.noHourlyRate(region.department)
-          : fr.internal.noRegionalCoefficient(region.department),
-      );
+    // En mode `department`, l'absence de coefficient vaut 1 : rien à signaler.
+    if (region.usesDefault && region.mode === 'hourly-rate') {
+      internalWarnings.push(fr.internal.noHourlyRate(region.department));
     }
   }
 

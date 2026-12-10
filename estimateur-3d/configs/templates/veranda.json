@@ -1,0 +1,1023 @@
+{
+  "id": "veranda",
+  "version": "2.0.0",
+  "family": "exterieur",
+  "label": "Véranda",
+  "steps": [
+    {
+      "id": "projet",
+      "title": "Votre projet de véranda",
+      "cta": "Choisir les dimensions",
+      "fields": [
+        "projet",
+        "usage",
+        "forme"
+      ]
+    },
+    {
+      "id": "dimensions",
+      "title": "Les dimensions",
+      "cta": "Choisir la structure et le toit",
+      "fields": [
+        "largeur",
+        "avancee"
+      ]
+    },
+    {
+      "id": "structure",
+      "title": "Structure, toit et couleur",
+      "cta": "Choisir les ouvertures et le confort",
+      "fields": [
+        "structure",
+        "gamme",
+        "toit",
+        "ral"
+      ]
+    },
+    {
+      "id": "ouvertures",
+      "title": "Ouvertures, vitrage et confort",
+      "cta": "Préciser ma situation",
+      "fields": [
+        "ouvertures",
+        "vantaux",
+        "vitrage",
+        "confort",
+        "sol"
+      ]
+    },
+    {
+      "id": "situation",
+      "title": "Votre situation",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "zoneUrbaine",
+        "surfaceHabitableActuelle",
+        "logementPlus2Ans",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "projet": {
+      "id": "projet",
+      "type": "cards",
+      "label": "Quel est votre projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "creation",
+          "label": "Création d'une véranda"
+        },
+        {
+          "id": "remplacement",
+          "label": "Remplacement d'une véranda"
+        },
+        {
+          "id": "renovation-toit",
+          "label": "Rénovation du toit"
+        }
+      ],
+      "default": "creation",
+      "affects": [
+        "price",
+        "vat",
+        "legal"
+      ]
+    },
+    "usage": {
+      "id": "usage",
+      "type": "cards",
+      "label": "Quel usage\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "piece-a-vivre",
+          "label": "Pièce à vivre toute l'année"
+        },
+        {
+          "id": "jardin-hiver",
+          "label": "Jardin d'hiver"
+        },
+        {
+          "id": "cuisine",
+          "label": "Cuisine"
+        }
+      ],
+      "default": "piece-a-vivre",
+      "affects": [
+        "score"
+      ]
+    },
+    "forme": {
+      "id": "forme",
+      "type": "cards",
+      "label": "Quelle forme\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "rectangulaire",
+          "label": "Adossée rectangulaire"
+        },
+        {
+          "id": "en-l",
+          "label": "En L"
+        },
+        {
+          "id": "pan-coupe",
+          "label": "À pan coupé"
+        }
+      ],
+      "default": "rectangulaire",
+      "affects": [
+        "scene"
+      ]
+    },
+    "largeur": {
+      "id": "largeur",
+      "type": "slider",
+      "label": "Largeur",
+      "required": true,
+      "min": 2,
+      "max": 8,
+      "step": 0.1,
+      "unit": "m",
+      "default": 5,
+      "affects": [
+        "price",
+        "scene",
+        "vat",
+        "legal"
+      ]
+    },
+    "avancee": {
+      "id": "avancee",
+      "type": "slider",
+      "label": "Avancée",
+      "required": true,
+      "min": 2,
+      "max": 5,
+      "step": 0.1,
+      "unit": "m",
+      "default": 3.5,
+      "affects": [
+        "price",
+        "scene",
+        "vat",
+        "legal"
+      ]
+    },
+    "toit": {
+      "id": "toit",
+      "type": "cards",
+      "label": "Quel toit\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "verre",
+          "label": "Verre"
+        },
+        {
+          "id": "polycarbonate",
+          "label": "Polycarbonate"
+        },
+        {
+          "id": "toit-plein-isole",
+          "label": "Toit plein isolé"
+        },
+        {
+          "id": "mixte",
+          "label": "Mixte verre et toit plein"
+        }
+      ],
+      "default": "verre",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "structure": {
+      "id": "structure",
+      "type": "cards",
+      "label": "Quelle structure\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "alu",
+          "label": "Aluminium"
+        },
+        {
+          "id": "pvc",
+          "label": "PVC"
+        },
+        {
+          "id": "bois",
+          "label": "Bois"
+        },
+        {
+          "id": "acier",
+          "label": "Acier"
+        }
+      ],
+      "default": "alu",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "gamme": {
+      "id": "gamme",
+      "type": "cards",
+      "label": "Quelle gamme\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "essentiel",
+          "label": "Essentiel"
+        },
+        {
+          "id": "confort",
+          "label": "Confort"
+        },
+        {
+          "id": "premium",
+          "label": "Premium"
+        }
+      ],
+      "default": "confort",
+      "affects": [
+        "price"
+      ],
+      "visibleIf": {
+        "field": "projet",
+        "op": "neq",
+        "value": "renovation-toit"
+      }
+    },
+    "ral": {
+      "id": "ral",
+      "type": "color",
+      "label": "Quelle couleur\u00a0?",
+      "help": "Rendu indicatif des couleurs.",
+      "required": true,
+      "options": [
+        {
+          "id": "ral-7016",
+          "label": "Gris anthracite (RAL 7016)"
+        },
+        {
+          "id": "ral-9016",
+          "label": "Blanc (RAL 9016)"
+        },
+        {
+          "id": "ral-9005",
+          "label": "Noir (RAL 9005)"
+        },
+        {
+          "id": "ral-1015",
+          "label": "Ivoire clair (RAL 1015)"
+        },
+        {
+          "id": "imitation-bois",
+          "label": "Imitation bois"
+        },
+        {
+          "id": "autre-ral",
+          "label": "Autre RAL"
+        }
+      ],
+      "default": "ral-7016",
+      "affects": [
+        "scene"
+      ]
+    },
+    "ouvertures": {
+      "id": "ouvertures",
+      "type": "cards",
+      "label": "Quelles ouvertures\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "coulissant",
+          "label": "Coulissant"
+        },
+        {
+          "id": "galandage",
+          "label": "À galandage"
+        },
+        {
+          "id": "frappe",
+          "label": "À frappe"
+        }
+      ],
+      "default": "coulissant",
+      "visibleIf": {
+        "field": "projet",
+        "op": "neq",
+        "value": "renovation-toit"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "vantaux": {
+      "id": "vantaux",
+      "type": "stepper",
+      "label": "Combien de vantaux\u00a0?",
+      "required": true,
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 2,
+      "visibleIf": {
+        "field": "projet",
+        "op": "neq",
+        "value": "renovation-toit"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "vitrage": {
+      "id": "vitrage",
+      "type": "cards",
+      "label": "Quel vitrage\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "standard",
+          "label": "Standard"
+        },
+        {
+          "id": "controle-solaire",
+          "label": "Contrôle solaire"
+        },
+        {
+          "id": "renforce",
+          "label": "Renforcé"
+        }
+      ],
+      "default": "standard",
+      "visibleIf": {
+        "field": "projet",
+        "op": "neq",
+        "value": "renovation-toit"
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "confort": {
+      "id": "confort",
+      "type": "cards-multi",
+      "label": "Quel confort ajouter\u00a0?",
+      "help": "Ne cochez rien si vous ne prévoyez ni chauffage, ni stores, ni volets.",
+      "required": false,
+      "options": [
+        {
+          "id": "clim",
+          "label": "Climatisation réversible"
+        },
+        {
+          "id": "poele",
+          "label": "Poêle"
+        },
+        {
+          "id": "plancher-chauffant",
+          "label": "Plancher chauffant"
+        },
+        {
+          "id": "stores",
+          "label": "Stores intérieurs"
+        },
+        {
+          "id": "volets",
+          "label": "Volets"
+        }
+      ],
+      "default": [],
+      "affects": [
+        "price"
+      ]
+    },
+    "sol": {
+      "id": "sol",
+      "type": "cards",
+      "label": "Quel sol\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "dalle-a-creer",
+          "label": "Dalle à créer"
+        },
+        {
+          "id": "dalle-existante",
+          "label": "Dalle existante"
+        }
+      ],
+      "default": "dalle-a-creer",
+      "visibleIf": {
+        "field": "projet",
+        "op": "neq",
+        "value": "renovation-toit"
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "zoneUrbaine": {
+      "id": "zoneUrbaine",
+      "type": "cards",
+      "label": "Votre terrain est-il en zone urbaine d'un PLU\u00a0?",
+      "help": "Votre mairie peut vous le confirmer. Dans le doute, nous retenons la règle la plus stricte.",
+      "required": false,
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui"
+        },
+        {
+          "id": "non",
+          "label": "Non"
+        },
+        {
+          "id": "ne-sait-pas",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "ne-sait-pas",
+      "affects": [
+        "legal"
+      ],
+      "visibleIf": {
+        "field": "projet",
+        "op": "eq",
+        "value": "creation"
+      }
+    },
+    "surfaceHabitableActuelle": {
+      "id": "surfaceHabitableActuelle",
+      "type": "slider",
+      "label": "Surface habitable actuelle de la maison",
+      "help": "Sert à déterminer le taux de TVA et les formalités.",
+      "required": true,
+      "min": 30,
+      "max": 400,
+      "step": 5,
+      "unit": "m²",
+      "default": 100,
+      "visibleIf": {
+        "field": "projet",
+        "op": "eq",
+        "value": "creation"
+      },
+      "affects": [
+        "vat",
+        "legal"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA.",
+      "required": true,
+      "affects": [
+        "vat"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "veranda",
+  "vatRules": [
+    {
+      "id": "veranda-extension-limitee",
+      "label": "surface créée de 9\u00a0m² au plus et augmentation de 10\u00a0% au plus\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    },
+    {
+      "id": "veranda-creation-surface",
+      "label": "création de surface au-delà de 9\u00a0m² ou de 10\u00a0%\u00a0: 20\u00a0%",
+      "rate": 0.2,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    },
+    {
+      "id": "veranda-existante",
+      "label": "travaux sur une véranda existante, sans surface créée\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, extension (J) du cas «\u00a0serre accolée aménagée en véranda\u00a0»",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    },
+    {
+      "id": "veranda-dossier-urbanisme",
+      "label": "constitution du dossier d'urbanisme\u00a0: 20\u00a0%",
+      "rate": 0.2,
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026, règle (J)\u00a0: prestation de dossier au taux normal",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "offers",
+    "urbanism",
+    "taxe-amenagement",
+    "lead-time",
+    "booking"
+  ],
+  "scene": {
+    "family": "glazed",
+    "preset": "veranda"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "urbanisme",
+    "taxe-amenagement",
+    "credit"
+  ],
+  "defaultGrid": {
+    "base.alu.essentiel": {
+      "value": 990.91,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: alu 1090 / 1500 / 2300\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.alu.confort": {
+      "value": 1363.64,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: alu 1090 / 1500 / 2300\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.alu.premium": {
+      "value": 2090.91,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: alu 1090 / 1500 / 2300\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.pvc.essentiel": {
+      "value": 772.73,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: PVC 850 / 1200 / 1600\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.pvc.confort": {
+      "value": 1090.91,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: PVC 850 / 1200 / 1600\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.pvc.premium": {
+      "value": 1454.55,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: PVC 850 / 1200 / 1600\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.bois.essentiel": {
+      "value": 1090.91,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bois 1200 / 1500 / 1800\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.bois.confort": {
+      "value": 1363.64,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bois 1200 / 1500 / 1800\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.bois.premium": {
+      "value": 1636.36,
+      "unit": "€/m²",
+      "source": {
+        "label": "Repli historique EstimPro («\u00a0marché 2025\u00a0», TTC à 10\u00a0%)\u00a0: bois 1200 / 1500 / 1800\u00a0€/m² TTC en éco / milieu / premium",
+        "date": "2025-01-01"
+      },
+      "calibrated": false
+    },
+    "base.acier.essentiel": {
+      "value": [
+        833.33,
+        1333.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: acier 1 000–2 800\u00a0€/m² TTC hors dalle, fourchette découpée en trois tiers (J)",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "base.acier.confort": {
+      "value": [
+        1333.33,
+        1833.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: acier 1 000–2 800\u00a0€/m² TTC hors dalle, fourchette découpée en trois tiers (J)",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "base.acier.premium": {
+      "value": [
+        1833.33,
+        2333.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: acier 1 000–2 800\u00a0€/m² TTC hors dalle, fourchette découpée en trois tiers (J)",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "coef.toit.polycarbonate": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le toit en polycarbonate (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.toit.toit-plein-isole": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le toit plein isolé (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.toit.mixte": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le toit mixte (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.vitrage.controle-solaire": {
+      "value": [
+        15,
+        25
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: vitrage de contrôle solaire +15 à 25\u00a0%",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "coef.vitrage.renforce": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le vitrage renforcé (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "ouvrant.coulissant": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour un supplément par vantail coulissant (ouvrants standard compris dans le prix au m²)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "ouvrant.galandage": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour un supplément par vantail à galandage (ouvrants standard compris dans le prix au m²)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "ouvrant.frappe": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour un supplément par vantail à frappe (ouvrants standard compris dans le prix au m²)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "confort.clim": {
+      "value": [
+        2083.33,
+        5000
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: PAC air/air 2 500–6 000\u00a0€ TTC",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "confort.poele": {
+      "value": [
+        2500,
+        5833.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: poêle 3 000–7 000\u00a0€ TTC",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "confort.plancher-chauffant": {
+      "value": [
+        1250,
+        2500
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: plancher chauffant 1 500–3 000\u00a0€ TTC",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "confort.store": {
+      "value": [
+        250,
+        666.67
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: store intérieur manuel 300–800\u00a0€ TTC par ouverture",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "confort.volet": {
+      "value": [
+        333.33,
+        750
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: volet 400–900\u00a0€ TTC par vantail",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "sol.dalle": {
+      "value": [
+        208.33,
+        416.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: dalle isolée de 20\u00a0m² 5 000–10 000\u00a0€ TTC",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "pose.taux-horaire": {
+      "value": 45,
+      "unit": "€/h",
+      "source": {
+        "label": "info.fr, repère de méthode (taux horaire moyen national)\u00a0: ≈ 45\u00a0€/h en moyenne nationale (40\u00a0€/h dans le Cantal, 56\u00a0€/h à Paris), pris hors taxes (J)",
+        "url": "https://info.fr/pergola/",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "urbanisme.dossier-dp": {
+      "value": [
+        250,
+        666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix véranda 2026 (31/10/2026, TTC à 20\u00a0%)\u00a0: dossier DP fait par un professionnel 300–800\u00a0€ TTC",
+        "url": "https://www.construires.fr/veranda-prix-2026-aluminium-bois-acier/",
+        "date": "2026-10-31"
+      },
+      "calibrated": false
+    },
+    "urbanisme.dossier-pc": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour le dossier de permis de construire\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "depose.forfait": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la dépose de l'ancienne véranda\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "renovation-toit.verre": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la rénovation du toit en verre\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "renovation-toit.polycarbonate": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la rénovation du toit en polycarbonate\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "renovation-toit.toit-plein-isole": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la rénovation en toit plein isolé\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "renovation-toit.mixte": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la rénovation en toit mixte\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.valeur.hors-idf": {
+      "value": 892,
+      "unit": "€/m²",
+      "source": {
+        "label": "Que Choisir, taxe d'aménagement 2026\u00a0: valeur forfaitaire 2026 hors Île-de-France",
+        "url": "https://www.quechoisir.org/actualite-piscine-abri-de-jardin-la-taxe-d-amenagement-baisse-en-2026-n174050/",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.valeur.idf": {
+      "value": 1011,
+      "unit": "€/m²",
+      "source": {
+        "label": "Que Choisir, taxe d'aménagement 2026\u00a0: valeur forfaitaire 2026 en Île-de-France",
+        "url": "https://www.quechoisir.org/actualite-piscine-abri-de-jardin-la-taxe-d-amenagement-baisse-en-2026-n174050/",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.taux-communal": {
+      "value": 5,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: taux communal par défaut «\u00a0à confirmer\u00a0»\u00a0; 5\u00a0% retenu comme hypothèse haute (J, à vérifier), à remplacer par le taux de la commune",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.taux-departemental": {
+      "value": 2.5,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: taux départemental par défaut «\u00a0à confirmer\u00a0»\u00a0; 2,5\u00a0% retenu comme hypothèse haute (J, à vérifier), à remplacer par le taux du département",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "minimum-facturation": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun minimum de facturation par défaut, à fixer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}
