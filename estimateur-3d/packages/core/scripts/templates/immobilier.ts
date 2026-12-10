@@ -47,7 +47,7 @@ export const immobilierTemplate: TradeTemplate = {
   id: 'immobilier',
   version: TEMPLATE_VERSION,
   family: 'immobilier',
-  label: 'Estimation immobilière',
+  label: 'Bien immobilier',
   steps: [
     { id: 'bien', title: 'Votre bien', cta: 'Indiquer la surface', fields: ['adresse', 'cp', 'type'] },
     {
