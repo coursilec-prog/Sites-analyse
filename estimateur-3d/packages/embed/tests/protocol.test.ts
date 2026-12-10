@@ -98,6 +98,16 @@ describe('matchOrigin', () => {
     }
     expect(matchOrigin('https://pirate.example', ['*'])).toBe(false);
     expect(matchOrigin('https://pirate.example', ['https://*'])).toBe(false);
+    // A wildcard on a public suffix (or on any host that does not need one) would let every site in.
+    for (const [origin, wildcard] of [
+      ['https://pirate.com', 'https://*.com'],
+      ['https://pirate.co.uk', 'https://*.co.uk'],
+      ['https://pirate.pages.dev', 'https://*.pages.dev'],
+      ['https://pirate.wixsite.com', 'https://*.wixsite.com'],
+      ['https://blog.client-fictif.example', 'https://*.client-fictif.example'],
+    ] as const) {
+      expect(matchOrigin(origin, [wildcard]), wildcard).toBe(false);
+    }
     expect(matchOrigin('https://pirate.example', ['https://*.'])).toBe(false);
     expect(matchOrigin('https://a.pirate.example', ['https://*.*.example'])).toBe(false);
     expect(matchOrigin('https://pirate.example', [])).toBe(false);

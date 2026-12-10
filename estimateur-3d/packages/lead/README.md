@@ -96,7 +96,7 @@ import { buildHeadersFile } from '@e3d/lead';
 const content = buildHeadersFile(config, { robots: 'noindex' }); // robots : démos uniquement
 ```
 
-- `Content-Security-Policy` avec `frame-ancestors 'self'` plus `config.domain.embedOrigins`, rien d'autre. Une entrée peut être une origine (`https://www.client.fr`) ou un joker d'hôte CSP (`https://*.filesusr.com`, cadre intermédiaire de l'élément HTML de Wix, à relever par test).
+- `Content-Security-Policy` avec `frame-ancestors 'self'` plus `config.domain.embedOrigins`, rien d'autre. Une entrée peut être une origine (`https://www.client.fr`) ou le seul joker d'hôte accepté, `https://*.filesusr.com` (cadre intermédiaire de l'élément HTML de Wix, à relever par test ; `filesusr.com` n'est pas dans la liste des suffixes publics, relevé le 10/12/2026). Tout autre joker fait échouer le build : un joker sur un suffixe public (`*.com`, `*.co.uk`, `*.pages.dev`) laisserait n'importe quel site encadrer l'estimateur.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
 - `Strict-Transport-Security: max-age=31536000`, sans `includeSubDomains` : l'estimateur peut être servi sur le domaine principal du client, dont les sous-domaines ne doivent pas être forcés en HTTPS à son insu.
 - `Permissions-Policy` : caméra, micro, géolocalisation, paiement et USB refusés (rien ne s'en sert ; le plein écran reste permis pour le mode présentation).

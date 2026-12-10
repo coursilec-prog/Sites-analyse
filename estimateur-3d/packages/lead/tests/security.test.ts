@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildResendBody } from '../src/adapters/resend';
-import { defang, handleLead, validateLead } from '../src/index';
+import { buildHeadersFile, defang, handleLead, validateLead } from '../src/index';
 import {
   brevoBody,
   createFetchMock,
@@ -169,5 +169,20 @@ describe('nom de l’expéditeur Resend', () => {
     expect(from('Le "Bon" Artisan \\ Cie')).toBe('"Le \\"Bon\\" Artisan \\\\ Cie" <estimation@artisan-fictif.example>');
     expect(from('Nom\r\nBcc: autre@ailleurs.example')).toBe('"Nom Bcc: autre@ailleurs.example" <estimation@artisan-fictif.example>');
     expect(from('  ')).toBe('estimation@artisan-fictif.example');
+  });
+});
+
+describe('frame-ancestors', () => {
+  const headersFor = (embedOrigins: string[]): string =>
+    buildHeadersFile({ domain: { host: 'estimation.artisan-fictif.example', embedOrigins } });
+
+  it('refuse un joker sur un suffixe public ou sur un hôte qui n’en a pas besoin', () => {
+    for (const wildcard of ['https://*.com', 'https://*.co.uk', 'https://*.pages.dev', 'https://*.wixsite.com', 'https://*.artisan-fictif.example']) {
+      expect(() => headersFor([wildcard]), wildcard).toThrow(/embed origin/);
+    }
+  });
+
+  it('garde le seul joker utile : le cadre de l’élément HTML de Wix', () => {
+    expect(headersFor(['https://*.filesusr.com'])).toContain("frame-ancestors 'self' https://*.filesusr.com");
   });
 });

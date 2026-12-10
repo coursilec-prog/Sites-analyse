@@ -27,6 +27,23 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
 
 /** `https://www.client.fr`, or a CSP host wildcard such as `https://*.filesusr.com` (Wix HTML element). */
 const FRAME_ANCESTOR = /^https?:\/\/(?:\*\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::\d{1,5})?$/;
+/**
+ * Suffixes a host wildcard may use: only frames that cannot be listed one by one (`filesusr.com`, the
+ * HTML element of Wix sites, is not a public suffix). `https://*.com`, `https://*.co.uk` or
+ * `https://*.pages.dev` would let every site frame the estimator. Same list as `matchOrigin` in `@e3d/embed`.
+ */
+const WILDCARD_FRAME_SUFFIXES: readonly string[] = ['filesusr.com'];
+
+function frameAncestor(origin: string): string {
+  const value = assertValid(FRAME_ANCESTOR, origin.trim().toLowerCase().replace(/\/$/, ''), 'embed origin');
+  const wildcard = /^https?:\/\/\*\.(.+)$/.exec(value);
+  if (wildcard && !WILDCARD_FRAME_SUFFIXES.includes(wildcard[1] ?? '')) {
+    throw new Error(
+      `buildHeadersFile: invalid embed origin: ${JSON.stringify(value)} (host wildcard allowed only on ${WILDCARD_FRAME_SUFFIXES.join(', ')})`,
+    );
+  }
+  return value;
+}
 const CSP_SOURCE = /^[A-Za-z0-9'*:/._-]+$/;
 const HEADER_VALUE = /^[\x20-\x7e]+$/;
 const ASSET_PATH = /^\/[A-Za-z0-9/._*:-]*$/;
@@ -64,9 +81,7 @@ export function buildContentSecurityPolicy(config: HeadersFileConfig, options: H
     if (!target) throw new Error(`buildHeadersFile: unknown CSP directive: ${JSON.stringify(directive)}`);
     for (const source of sources ?? []) target.push(assertValid(CSP_SOURCE, source, 'CSP source'));
   }
-  const ancestors = config.domain.embedOrigins.map((origin) =>
-    assertValid(FRAME_ANCESTOR, origin.trim().toLowerCase().replace(/\/$/, ''), 'embed origin'),
-  );
+  const ancestors = config.domain.embedOrigins.map(frameAncestor);
   const parts = Object.entries(directives).map(([directive, sources]) => `${directive} ${unique(sources).join(' ')}`);
   parts.push(`frame-ancestors ${unique(["'self'", ...ancestors]).join(' ')}`);
   return parts.join('; ');

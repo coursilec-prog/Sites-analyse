@@ -91,9 +91,17 @@ export function scrubDetail(detail: unknown): EmbedEventDetail {
 }
 
 /**
+ * Suffixes a host wildcard may use: only frames that cannot be listed one by one. `filesusr.com`
+ * serves the HTML element of Wix sites, one subdomain per site (not a public suffix). Any other
+ * wildcard (`https://*.com`, `https://*.co.uk`, `https://*.pages.dev`…) matches nothing: list the
+ * exact origins instead. Same list as `frame-ancestors` in `@e3d/lead`.
+ */
+export const WILDCARD_EMBED_SUFFIXES: readonly string[] = ['.filesusr.com'];
+
+/**
  * True when `origin` is one of the allowed origins. An entry is an exact origin
- * (`https://www.client.fr`) or a host wildcard (`https://*.filesusr.com`), as in `frame-ancestors`.
- * A bare `*` never matches.
+ * (`https://www.client.fr`) or a host wildcard on an allowed suffix (`https://*.filesusr.com`),
+ * as in `frame-ancestors`. A bare `*` never matches.
  */
 export function matchOrigin(origin: string, allowed: readonly string[]): boolean {
   if (!origin || origin === 'null') return false;
@@ -106,8 +114,7 @@ export function matchOrigin(origin: string, allowed: readonly string[]): boolean
       const suffix = pattern.slice(star + 4);
       const host = origin.slice(scheme.length, origin.length - suffix.length);
       if (
-        suffix.length > 1 &&
-        !suffix.includes('*') &&
+        WILDCARD_EMBED_SUFFIXES.includes(suffix) &&
         origin.startsWith(scheme) &&
         origin.endsWith(suffix) &&
         /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/.test(host)
