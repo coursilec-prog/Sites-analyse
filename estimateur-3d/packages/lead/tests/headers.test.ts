@@ -18,6 +18,8 @@ describe('buildHeadersFile', () => {
           "object-src 'none'; frame-ancestors 'self' https://www.artisan-fictif.example https://*.filesusr.com",
         '  X-Content-Type-Options: nosniff',
         '  Referrer-Policy: strict-origin-when-cross-origin',
+        '  Strict-Transport-Security: max-age=31536000',
+        '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
         '',
         '/assets/*',
         '  Cache-Control: public, max-age=31536000, immutable',

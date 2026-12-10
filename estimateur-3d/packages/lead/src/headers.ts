@@ -74,7 +74,7 @@ export function buildContentSecurityPolicy(config: HeadersFileConfig, options: H
 
 /**
  * Content of the Pages `_headers` file: CSP with `frame-ancestors` limited to `domain.embedOrigins`,
- * `nosniff`, `Referrer-Policy`, immutable cache on hashed assets, short cache on `/embed.js`,
+ * `nosniff`, `Referrer-Policy`, HSTS, `Permissions-Policy`, immutable cache on hashed assets, short cache on `/embed.js`,
  * and an optional `X-Robots-Tag`. Throws on a value that could break or inject a header.
  */
 export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFileOptions = {}): string {
@@ -82,6 +82,10 @@ export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFile
     `Content-Security-Policy: ${buildContentSecurityPolicy(config, options)}`,
     'X-Content-Type-Options: nosniff',
     'Referrer-Policy: strict-origin-when-cross-origin',
+    // HTTPS only on this host for a year. No `includeSubDomains`: the estimator may sit on the client's apex domain.
+    'Strict-Transport-Security: max-age=31536000',
+    // Features the page never uses (full screen stays allowed: presentation mode).
+    'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   ];
   if (options.robots) global.push(`X-Robots-Tag: ${assertValid(HEADER_VALUE, options.robots, 'X-Robots-Tag')}`);
 
