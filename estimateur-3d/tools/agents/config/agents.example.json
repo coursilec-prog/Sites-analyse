@@ -1,0 +1,28 @@
+{
+  "operator": "Opérateur fictif",
+  "budget": {
+    "monthlyCapUsd": 25,
+    "llmMaxPerCallUsd": { "audit": 0.05, "copy": 0.5, "replies": 0.05 }
+  },
+  "unitCostsUsd": { "bouncer": 0.0049, "dropcontact": 0.043, "places": 0.02 },
+  "crawler": {
+    "userAgent": "E3D-Prospection/0.1 (+https://robot.exemple.example)",
+    "minDelayMs": 2000,
+    "maxPagesPerSite": 4,
+    "timeoutMs": 10000,
+    "maxBytes": 1500000
+  },
+  "sending": {
+    "protectedDomains": ["domaine-principal.example", "site-de-vente.example"],
+    "mailboxes": [
+      { "address": "camille@envoi-un.example", "domain": "envoi-un.example", "spf": true, "dkim": true, "dmarc": "none", "warmupStartedAt": "2026-10-15", "dailyCap": 12 },
+      { "address": "camille@envoi-deux.example", "domain": "envoi-deux.example", "spf": true, "dkim": true, "dmarc": "none", "warmupStartedAt": "2026-10-15", "dailyCap": 12 }
+    ],
+    "minWarmupDays": 28,
+    "cruiseDailyPerMailbox": 12,
+    "allowCatchAll": false
+  },
+  "demos": { "baseUrl": "https://demos.exemple.example", "ttlDays": 45 },
+  "naf": { "nomenclature": "rev2" },
+  "networks": ["Réseau Fictif Alu", "Franchise Imaginaire Habitat"]
+}

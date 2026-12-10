@@ -121,6 +121,37 @@ importers:
         specifier: ^22.0.0
         version: 22.20.7
 
+  tools/agents:
+    dependencies:
+      '@e3d/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@e3d/legal':
+        specifier: workspace:*
+        version: link:../../packages/legal
+      '@valibot/to-json-schema':
+        specifier: ^1.8.1
+        version: 1.8.1(valibot@1.6.0(typescript@7.0.2))
+      parse5:
+        specifier: ^8.1.1
+        version: 8.1.1
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      valibot:
+        specifier: ^1.6.0
+        version: 1.6.0(typescript@7.0.2)
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
+
   tools/lint: {}
 
 packages:
@@ -611,6 +642,10 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
+  entities@9.0.0:
+    resolution: {integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==}
+    engines: {node: '>=20.19.0'}
+
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
 
@@ -739,6 +774,9 @@ packages:
   obug@3.0.0:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
+
+  parse5@8.1.1:
+    resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -1203,6 +1241,8 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
+  entities@9.0.0: {}
+
   es-module-lexer@2.3.2: {}
 
   esbuild@0.28.2:
@@ -1318,6 +1358,10 @@ snapshots:
     optional: true
 
   obug@3.0.0: {}
+
+  parse5@8.1.1:
+    dependencies:
+      entities: 9.0.0
 
   picocolors@1.1.1: {}
 
