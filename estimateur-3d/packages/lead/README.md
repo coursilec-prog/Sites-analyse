@@ -81,7 +81,7 @@ Les destinataires et les origines viennent de l'environnement, jamais de la requ
 `buildPagesVariables(config)` produit les variables en clair à partir d'un `ClientConfig` et la liste des secrets à poser.
 `LEAD_FROM` n'est pas dans `ClientConfig` : il s'ajoute avec `buildPagesVariables(config, { leadFrom })`.
 
-Secrets (idéalement saisis par le client pendant la visio, Digi ne voit pas la valeur) :
+Secrets (idéalement saisis par le client pendant la visio, le prestataire ne voit pas la valeur) :
 
 ```sh
 wrangler pages secret put TURNSTILE_SECRET_KEY --project-name <projet>
