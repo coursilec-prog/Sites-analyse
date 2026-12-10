@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { consentRequests, FRANCE_RENOV_BANNER_TEXT, FRANCE_RENOV_URL, findForbiddenWording } from '@e3d/legal';
 import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { appRoot, closeServer, DEMOS, distOf, launch, open, originOf, reachResult, serveDist } from './helpers';
+import { answerStep, appRoot, closeServer, DEMOS, distOf, launch, open, originOf, reachResult, serveDist } from './helpers';
 
 const ENERGY_TRADES = new Set(['pac', 'climatisation', 'photovoltaique']);
 const ENERGY_DEMOS = DEMOS.filter((demo) => ENERGY_TRADES.has(demo.trade));
@@ -96,6 +96,53 @@ describe('energy demonstrations', () => {
       await page.keyboard.press('End');
       expect(flat(await page.innerText('.savings-chart__tip'))).toMatch(/^Après \d+ ans De \d[\d ]* € à \d[\d ]* € Économies cumulées estimées$/u);
       expect(await page.locator('.savings-chart__table tbody tr').count()).toBeGreaterThanOrEqual(10);
+      expect(watch.errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  const clim = ENERGY_DEMOS.find((demo) => demo.trade === 'climatisation');
+  it.runIf(clim)('demo-climatisation: up to 8 rooms, VAT by part, the CEE premium left to its dated benchmark', async () => {
+    const { context, page, watch } = await open(browser, originOf(clim!));
+    try {
+      await answerStep(page);
+      await page.locator('.step__nav button[type="submit"]').click();
+      await page.waitForFunction(() => document.querySelector('.app')?.getAttribute('data-step') === 'pieces');
+
+      // Rooms: a new one starts at the smallest accepted area; the list stops at 8.
+      const rooms = page.locator('#e3d-f-pieces');
+      const areas = rooms.getByLabel('Surface (m²)');
+      expect(await rooms.locator('.list__row').count()).toBe(2);
+      const add = rooms.getByRole('button', { name: 'Ajouter une pièce' });
+      await add.click();
+      expect(await areas.nth(2).inputValue()).toBe('5');
+      while ((await rooms.locator('.list__row').count()) < 8) await add.click();
+      expect(await add.count()).toBe(0);
+      // An area out of bounds is refused, with the bounds.
+      await areas.nth(7).fill('80');
+      await areas.nth(7).blur();
+      await page.locator('.step__nav button[type="submit"]').click();
+      await page.waitForSelector('#e3d-f-pieces-error');
+      expect(flat(await page.innerText('#e3d-f-pieces-error'))).toBe('Indiquez pour chaque pièce une surface de 5 à 60 m².');
+      for (let count = 8; count > 3; count -= 1) await rooms.getByRole('button', { name: `Supprimer : Pièce ${count}` }).click();
+      expect(await add.count()).toBe(1);
+      await areas.nth(2).fill('14,5');
+      await areas.nth(2).blur();
+      await reachResult(page);
+
+      // Three rooms: a trisplit, equipment at 20 %, installation at 10 % (home of more than 2 years).
+      const main = flat(await page.innerText('main'));
+      expect(main).toContain('Climatisation trisplit réversible');
+      expect(main).toContain('TVA : 20 % sur le matériel, exclu du taux de 10 %, et 10 % sur la pose');
+      expect(flat(await page.innerText('[data-testid="energy-sizing"]'))).toMatch(/^Environ \d+(?:,5)? kW$/u);
+      // The premium is never given an amount without the schedule of the company.
+      const aids = flat(await page.innerText('[data-testid="energy-aids"]'));
+      expect(aids).toContain('Prime CEE « pompe à chaleur air/air » (fiche BAR-TH-129)');
+      expect(aids).toContain('Non chiffrée');
+      expect(aids).toContain('Repère Selectra du 23/07/2026 : de 300 à 900 € environ, à confirmer.');
+      expect(main).toContain('MaPrimeRénov’ ne finance ni la climatisation ni les pompes à chaleur air/air.');
+      expect(await page.locator('[data-testid="energy-net-cost"]').count()).toBe(0);
       expect(watch.errors).toEqual([]);
     } finally {
       await context.close();
