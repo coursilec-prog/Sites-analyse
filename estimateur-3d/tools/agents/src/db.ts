@@ -142,6 +142,8 @@ const MIGRATIONS: readonly string[] = [
     classified_by TEXT NOT NULL CHECK (classified_by IN ('rule', 'llm', 'fallback')),
     auto_action TEXT CHECK (auto_action IS NULL OR auto_action IN ('suppressed', 'rescheduled')),
     rescheduled_to TEXT,
+    -- Start of the reply, addresses and phone numbers masked, for the operator; deleted with the company.
+    excerpt TEXT,
     draft TEXT,
     status TEXT NOT NULL CHECK (status IN ('auto-handled', 'pending-approval', 'approved', 'rejected', 'sent')),
     approved_by TEXT,

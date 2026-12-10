@@ -39,6 +39,33 @@ function withoutSubstitutions(text: string, substitutions: readonly string[]): s
   return substitutions.filter((value) => value.length > 0).reduce((out, value) => out.split(value).join(' X '), text);
 }
 
+/** Rules on the text itself, shared by the emails of a sequence and the answers to replies. */
+export function proseIssues(written: string, substitutions: readonly string[]): string[] {
+  const issues: string[] = [];
+  const prose = withoutSubstitutions(written, substitutions);
+  if (FIGURE.test(prose)) issues.push('chiffre ou allégation chiffrée sans source');
+  if (ATTACHMENT.test(prose)) issues.push('pièce jointe mentionnée');
+  if (LINK.test(prose)) issues.push('lien autre que celui de la démo');
+  if (/\{\{|\}\}/.test(written)) issues.push('variable non remplacée');
+  if (/<[a-z!/]/i.test(written)) issues.push('balise HTML');
+  if (EMOJI.test(written)) issues.push('émoji');
+  if (TU.test(prose)) issues.push('tutoiement');
+  if (!VOUS.test(prose)) issues.push('vouvoiement absent');
+  for (const match of findForbiddenWording(prose)) issues.push(`formulation interdite : ${match.label}`);
+  if (typographyIssues(prose).length > 0) issues.push('typographie française');
+  return issues;
+}
+
+/** An answer to a reply, before the operator approves it. */
+export const MAX_REPLY_WORDS = 120;
+
+export function replyDraftIssues(draft: string): string[] {
+  const issues = proseIssues(draft, []);
+  const words = countWords(draft);
+  if (words > MAX_REPLY_WORDS) issues.push(`${words} mots (${MAX_REPLY_WORDS} au plus)`);
+  return issues;
+}
+
 export function emailIssues(email: EmailToCheck): string[] {
   const issues: string[] = [];
   const prose = withoutSubstitutions(email.written, email.substitutions);

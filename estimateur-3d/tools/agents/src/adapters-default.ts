@@ -13,6 +13,7 @@ import { FixtureLlm } from './llm/fixture';
 import type { LlmRequest } from './llm/types';
 import type { DataStore } from './paths';
 import { SimulatedSmartlead, SmartleadNotConnected } from './push/smartlead';
+import { FixtureReplyFeed, ReplyFeedNotConnected } from './replies/feed';
 import type { Clock } from './clock';
 import type { LoadedConfig } from './config';
 import type { RunMode } from './paths';
@@ -126,6 +127,7 @@ export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clo
         if (!store) throw new Error('La simulation de Smartlead écrit dans le dossier de données.');
         return new SimulatedSmartlead(store);
       },
+      replyFeed: () => new FixtureReplyFeed(),
     };
   }
   return {
@@ -145,5 +147,6 @@ export function defaultAdapters(mode: RunMode, config: LoadedConfig, _clock: Clo
     pagespeed: () => new PageSpeedNotConnected(),
     llm: () => new ClaudeCliLlm({ keyFor: (job) => process.env[LLM_KEYS[job]] }),
     smartlead: () => new SmartleadNotConnected(),
+    replyFeed: () => new ReplyFeedNotConnected(),
   };
 }

@@ -8,6 +8,7 @@ import type { BouncerClient } from './enrich/bouncer';
 import type { DropcontactClient } from './enrich/dropcontact';
 import type { LlmClient } from './llm/types';
 import type { SmartleadClient } from './push/smartlead';
+import type { ReplyFeed } from './replies/feed';
 import type { AdemeClient } from './sources/ademe-rge';
 import type { PlacesSource } from './sources/google-places';
 import type { RechercheEntreprisesClient } from './sources/recherche-entreprises';
@@ -26,6 +27,8 @@ export interface Adapters {
   llm: LlmClient;
   /** Sending platform: only `push`, simulated in this version. */
   smartlead: SmartleadClient;
+  /** Events of the sending platform (read only). */
+  replyFeed: ReplyFeed;
 }
 
 export type AdapterFactory = { [K in keyof Adapters]: () => Adapters[K] };
