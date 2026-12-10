@@ -23,6 +23,7 @@ const MIGRATIONS: readonly string[] = [
     postcode TEXT,
     city TEXT,
     website TEXT,
+    website_source TEXT CHECK (website_source IS NULL OR website_source IN ('ademe-rge', 'google-places', 'import')),
     domain TEXT,
     place_id TEXT,
     place_fetched_at TEXT,
