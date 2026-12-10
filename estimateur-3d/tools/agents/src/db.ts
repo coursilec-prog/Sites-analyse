@@ -51,6 +51,7 @@ const MIGRATIONS: readonly string[] = [
     kind TEXT NOT NULL CHECK (kind IN ('generic', 'nominative', 'unknown')),
     origin TEXT NOT NULL CHECK (origin IN ('site', 'ademe-rge', 'dropcontact', 'import')),
     origin_url TEXT,
+    origin_label TEXT NOT NULL,
     evidence TEXT NOT NULL,
     verification TEXT NOT NULL DEFAULT 'unverified'
       CHECK (verification IN ('unverified', 'valid', 'invalid', 'catch-all', 'unknown')),

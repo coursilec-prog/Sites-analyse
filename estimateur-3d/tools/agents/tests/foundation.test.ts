@@ -69,7 +69,7 @@ describe('database', () => {
     const id = db.run(
       `INSERT INTO companies (name, trade, source, sourced_at, last_seen_at) VALUES ('Atelier Fictif', 'pergola', 'ademe-rge', '2026-01-01', '2026-01-01')`,
     ).lastInsertRowid;
-    db.run(`INSERT INTO contacts (company_id, email, kind, origin, evidence, found_at) VALUES (?, 'contact@atelier-fictif.example', 'generic', 'site', 'mailto', '2026-01-01')`, [id]);
+    db.run(`INSERT INTO contacts (company_id, email, kind, origin, origin_label, evidence, found_at) VALUES (?, 'contact@atelier-fictif.example', 'generic', 'site', 'votre site', 'mailto', '2026-01-01')`, [id]);
     db.run('DELETE FROM companies WHERE id = ?', [id]);
     expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM contacts')?.n).toBe(0);
   });
