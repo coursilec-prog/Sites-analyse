@@ -13,7 +13,9 @@ import { readJsonFile, sha256File } from './files';
 import { appendJournal, readJournal } from './journal';
 import type { JournalEntry, Outcome, Step } from './journal';
 import type { ClientPaths } from './paths';
-import { clientPaths, CLIENT_ID } from './paths';
+
+export { clientFolder };
+import { clientFolder } from './guard';
 import { parisDate } from './text';
 
 export interface LoadedClient {
@@ -29,11 +31,6 @@ export interface LoadedClient {
   /** Why this client is made up (empty for a real client). */
   fictitious: string[];
   today: string;
-}
-
-export function clientFolder(ctx: Context, clientId: string): ClientPaths {
-  if (!CLIENT_ID.test(clientId)) throw new DeliverError(`Identifiant de client invalide : « ${clientId} » (minuscules, chiffres et tirets).`);
-  return clientPaths(ctx.clientsDir, clientId);
 }
 
 export function loadClient(ctx: Context, clientId: string): LoadedClient {

@@ -107,6 +107,8 @@ export interface Questionnaire {
   turnstileSiteKey?: string | null;
   analytics?: 'none' | 'cf-web-analytics' | null;
   quotes?: { synthetic?: boolean | null; items?: AcceptanceQuote[] | null } | null;
+  /** Help texts of the blank questionnaire, by question. Ignored by the mapping. */
+  aide?: Record<string, string> | null;
 }
 
 export type ReadResult = { ok: true; value: Questionnaire } | { ok: false; missing: string[]; invalid: string[] };
@@ -233,7 +235,7 @@ export function readQuestionnaire(data: unknown, template: TradeTemplate | null)
   const root = r.object(data, 'questionnaire', [
     'format', 'fictitious', 'note', 'clientId', 'trade', 'answeredOn', 'company', 'vat', 'insurance', 'rge', 'labels', 'reviewsUrl',
     'legalPages', 'retentionMonths', 'brand', 'prices', 'options', 'zones', 'range', 'display', 'credit', 'booking', 'leads',
-    'estimator', 'turnstileSiteKey', 'analytics', 'quotes',
+    'estimator', 'turnstileSiteKey', 'analytics', 'quotes', 'aide',
   ]);
   if (!root) return { ok: false, missing: r.missing, invalid: r.invalid };
   const q = 'questionnaire';
@@ -366,6 +368,10 @@ export function readQuestionnaire(data: unknown, template: TradeTemplate | null)
 
   r.text(root, 'turnstileSiteKey', q, { pattern: /^[0-9A-Za-z_-]{16,64}$/, what: 'clé de site Turnstile (16 à 64 caractères)' });
   r.choice(root, 'analytics', q, ['none', 'cf-web-analytics'] as const);
+  const aide = r.map(root.aide, `${q}.aide`);
+  for (const [key, text] of Object.entries(aide ?? {})) {
+    if (typeof text !== 'string') r.invalid.push(`${q}.aide.${key} : texte attendu`);
+  }
   readQuotes(r, root.quotes, `${q}.quotes`, template);
 
   if (r.missing.length > 0 || r.invalid.length > 0) return { ok: false, missing: r.missing, invalid: r.invalid };
@@ -468,6 +474,26 @@ function readQuotes(r: Reader, value: unknown, path: string, template: TradeTemp
   });
 }
 
+/**
+ * Help shown in the blank questionnaire for the questions that need one. A null answer keeps the
+ * template value or the product default, and the report of the config says so.
+ */
+export const QUESTION_HELP: Readonly<Record<string, string>> = {
+  'leads.confirmationToProspect':
+    "Envoyer un email de confirmation au visiteur après sa demande ? Non par défaut. Si oui, chaque demande déclenche, depuis l'expéditeur de l'entreprise (leads.sender), un email à l'adresse saisie dans le formulaire : référence de la demande, résumé du projet, fourchette affichée avec la mention « estimation indicative », lien pour revoir l'estimation, nom et téléphone de l'entreprise. L'adresse saisie n'est pas vérifiée : quelqu'un peut faire envoyer ce message à un tiers, et chaque confirmation compte dans le quota d'envoi.",
+  'leads.recipients': "Adresses qui reçoivent les demandes (10 au plus). Elles ne sont jamais envoyées au navigateur du visiteur.",
+  'leads.sender':
+    "Expéditeur validé dans le service d'envoi (LEAD_FROM) : « adresse@domaine » ou « Nom <adresse@domaine> ». Brevo réécrit l'adresse tant que le domaine n'est pas authentifié (leads.senderDomainAuthenticated).",
+  'estimator.host':
+    "Nom d'hôte exact qui servira l'estimateur : le sous-domaine dédié (par exemple estimation.entreprise.fr), ajouté au projet Pages et déclaré dans le widget Turnstile. Ni le site principal de l'entreprise, ni l'adresse en .pages.dev.",
+  'estimator.embedOrigins': "Origines exactes des pages qui intègrent l'estimateur en iframe (https://www.entreprise.fr, et la variante sans www si elle existe).",
+  'estimator.dnsProvider': "Hébergeur du DNS du domaine (OVH, Gandi, Cloudflare…). Seul un DNS chez Cloudflare permet une règle de limitation de débit sur la zone.",
+  turnstileSiteKey: "Clé de site du widget Turnstile créé dans le compte Cloudflare de l'entreprise, avec estimator.host comme nom d'hôte. Les clés de test publiées par Cloudflare sont refusées.",
+  'prices.items': "Prix HT de l'entreprise, poste par poste. Un poste laissé à null garde le prix de marché du template (non calibré) ; « onQuote: true » l'affiche « sur devis ».",
+  'quotes.items': "Trois devis réels récents, anonymisés : seulement les réponses du parcours et le total TTC, aucun nom, adresse, email ni téléphone.",
+  retentionMonths: "Durée de conservation des demandes décidée par l'entreprise, responsable de traitement (36 mois par défaut).",
+};
+
 /** Skeleton to send to the client or to fill during the call: every key, the template values as hints. */
 export function blankQuestionnaire(template: TradeTemplate, clientId: string, today: string): Record<string, unknown> {
   const items: Record<string, PriceAnswer> = {};
@@ -507,11 +533,12 @@ export function blankQuestionnaire(template: TradeTemplate, clientId: string, to
     booking: null,
     leads: {
       recipients: [], channel: null, sender: null, senderDomainAuthenticated: null, resendAccountEmail: null,
-      confirmationToProspect: null, webhook: null, sheet: null,
+      confirmationToProspect: false, webhook: null, sheet: null,
     },
     estimator: { host: null, embedOrigins: [], cms: null, dnsProvider: null },
     turnstileSiteKey: null,
     analytics: null,
     quotes: { synthetic: false, items: [] },
+    aide: QUESTION_HELP,
   };
 }

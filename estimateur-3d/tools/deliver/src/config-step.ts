@@ -20,7 +20,7 @@ import { PRODUCT_DEFAULTS, TURNSTILE_TEST_SITE_KEYS } from './defaults';
 import { readJsonFile, sha256, sha256File, toJson, writeJson, writeText } from './files';
 import { appendJournal } from './journal';
 import type { ClientPaths } from './paths';
-import { clientPaths, CLIENT_ID } from './paths';
+import { clientFolder } from './guard';
 import { blankQuestionnaire, readQuestionnaire } from './questionnaire';
 import type { Cms, Questionnaire } from './questionnaire';
 import { amountHT, frenchDate, markdownTable, masked, parisDate, typographyMarkdown } from './text';
@@ -363,7 +363,17 @@ export function questionnaireToConfig(q: Questionnaire, template: TradeTemplate,
   line('Destinataires des demandes', `${recipients.length} adresse(s)`, 'réponse', 'jamais envoyées au navigateur');
   line('Canal d’envoi', channel, q.leads.channel ? 'réponse' : 'défaut du produit');
   line('Expéditeur (LEAD_FROM)', q.leads.sender.trim(), 'réponse', 'à valider dans le service d’envoi');
-  line('Confirmation au visiteur', leads.confirmationToProspect ? 'oui' : 'non', flagOrigin(q.leads.confirmationToProspect));
+  line(
+    'Confirmation au visiteur',
+    leads.confirmationToProspect ? 'oui' : 'non',
+    flagOrigin(q.leads.confirmationToProspect),
+    leads.confirmationToProspect
+      ? "email à l'adresse saisie (non vérifiée) : référence, résumé du projet, fourchette, lien, nom et téléphone de l'entreprise"
+      : 'aucun email au visiteur',
+  );
+  if (leads.confirmationToProspect) {
+    warnings.push("Confirmation au visiteur activée : chaque demande envoie un email à l'adresse saisie, qui n'est pas vérifiée (un tiers peut la recevoir) et compte dans le quota d'envoi. À garder seulement si l'entreprise le demande explicitement.");
+  }
   line('Webhook', webhookUrl ? masked(webhookUrl) : '', webhookUrl ? 'réponse' : 'absent');
   line('Google Sheet', sheetUrl ? masked(sheetUrl) : '', sheetUrl ? 'réponse' : 'absent', sheetUrl ? 'adresse traitée comme un secret (SHEET_URL)' : undefined);
   const authenticated = q.leads.senderDomainAuthenticated ?? null;
@@ -391,6 +401,13 @@ export function questionnaireToConfig(q: Questionnaire, template: TradeTemplate,
   const host = q.estimator.host.trim().toLowerCase();
   if (host.split('.').length < 3) {
     stops.push(`Domaine « ${host} » : un domaine apex exige la zone DNS chez Cloudflare. Utilisez un sous-domaine (estimation.${host}).`);
+  }
+  const websiteHost = clean(q.company.website) ? new URL(clean(q.company.website) as string).host : null;
+  if (websiteHost && (host === websiteHost || host === websiteHost.replace(/^www\./, ''))) {
+    stops.push(`estimator.host « ${host} » est l'adresse du site de l'entreprise : l'estimateur est servi sur son propre sous-domaine (estimation.${websiteHost.replace(/^www\./, '')}), déclaré dans Pages et dans le widget Turnstile.`);
+  }
+  if (host.endsWith('.pages.dev')) {
+    warnings.push(`estimator.host en .pages.dev : l'estimateur resterait sur l'adresse de Cloudflare. Le nom d'hôte doit être celui qui sert réellement l'estimateur, et le même que dans le widget Turnstile.`);
   }
   let embedOrigins = (q.estimator.embedOrigins ?? []).map((origin) => origin.trim().toLowerCase().replace(/\/$/, ''));
   let embedOrigin: Origin = embedOrigins.length > 0 ? 'réponse' : 'absent';
@@ -563,8 +580,7 @@ export interface ConfigOptions {
 /** `pnpm deliver config --client <id>` */
 export async function runConfig(ctx: Context, options: ConfigOptions): Promise<number> {
   const { clientId } = options;
-  if (!CLIENT_ID.test(clientId)) throw new DeliverError(`Identifiant de client invalide : « ${clientId} » (minuscules, chiffres et tirets).`);
-  const paths = clientPaths(ctx.clientsDir, clientId);
+  const paths = clientFolder(ctx, clientId);
   const questionnairePath = options.questionnaire ? resolve(ctx.cwd, options.questionnaire) : paths.questionnaire;
   const raw = readJsonFile(questionnairePath, 'Questionnaire');
   const trade = typeof raw === 'object' && raw !== null ? (raw as { trade?: unknown }).trade : undefined;
@@ -630,8 +646,7 @@ export interface QuestionnaireOptions {
 /** `pnpm deliver questionnaire --client <id> --metier <métier>`: a blank questionnaire to fill. */
 export async function runQuestionnaire(ctx: Context, options: QuestionnaireOptions): Promise<number> {
   const { clientId } = options;
-  if (!CLIENT_ID.test(clientId)) throw new DeliverError(`Identifiant de client invalide : « ${clientId} » (minuscules, chiffres et tirets).`);
-  const paths = clientPaths(ctx.clientsDir, clientId);
+  const paths = clientFolder(ctx, clientId);
   const { template } = loadRepoTemplate(ctx.repoRoot, options.trade);
   if (existsSync(paths.questionnaire) && !options.force) {
     throw new DeliverError(`Un questionnaire existe déjà : ${paths.questionnaire}. Rien n'est écrasé ; ajoutez --force pour repartir d'un questionnaire vierge.`);

@@ -5,6 +5,7 @@ import { runAcceptanceStep } from './acceptance-step';
 import { runBuild } from './build-step';
 import { runConfig, runQuestionnaire } from './config-step';
 import { runControl } from './control-step';
+import { runRecette } from './recette-step';
 import { DeliverError } from './context';
 import type { CliValues, Command } from './options';
 import { commandLine } from './options';
@@ -36,4 +37,12 @@ export const COMMANDS: Record<string, Command> = {
     }),
   build: (ctx, values) => runBuild(ctx, { clientId: client(values), command: commandLine('build', values) }),
   controle: (ctx, values) => runControl(ctx, { clientId: client(values), command: commandLine('controle', values) }),
+  recette: (ctx, values) =>
+    runRecette(ctx, {
+      clientId: client(values),
+      local: values.local === true,
+      ...(values.url !== undefined ? { url: values.url } : {}),
+      sendTest: values['envoi-test'] === true,
+      command: commandLine('recette', values),
+    }),
 };
