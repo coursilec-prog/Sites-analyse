@@ -18,6 +18,37 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15))
 
+  apps/estimator:
+    dependencies:
+      '@e3d/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@e3d/embed':
+        specifier: workspace:*
+        version: link:../../packages/embed
+      '@e3d/lead':
+        specifier: workspace:*
+        version: link:../../packages/lead
+      '@e3d/legal':
+        specifier: workspace:*
+        version: link:../../packages/legal
+      '@e3d/scene3d':
+        specifier: workspace:*
+        version: link:../../packages/scene3d
+      '@e3d/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      preact:
+        specifier: ^11.3.0
+        version: 11.3.0
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      playwright:
+        specifier: 1.63.0
+        version: 1.63.0
+
   packages/core:
     dependencies:
       '@valibot/to-json-schema':
@@ -71,7 +102,24 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  packages/ui: {}
+  packages/ui:
+    dependencies:
+      '@e3d/core':
+        specifier: workspace:*
+        version: link:../core
+      '@e3d/legal':
+        specifier: workspace:*
+        version: link:../legal
+      '@e3d/scene3d':
+        specifier: workspace:*
+        version: link:../scene3d
+      preact:
+        specifier: ^11.3.0
+        version: 11.3.0
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
 
   tools/lint: {}
 
@@ -713,6 +761,14 @@ packages:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
 
+  preact@11.3.0:
+    resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
+    peerDependencies:
+      preact-render-to-string: '>=6.7.0'
+    peerDependenciesMeta:
+      preact-render-to-string:
+        optional: true
+
   rolldown@1.4.0:
     resolution: {integrity: sha512-Ta8smLdthVphb6Zmlyv4YisqDiIYDEbBq1YredOKKeZ2BiA20iQNdXH2Ox6k8y0g+sqH3JOu46rvnaU2MmO8nQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1278,6 +1334,8 @@ snapshots:
       nanoid: 3.3.20
       picocolors: 1.1.1
       source-map-js: 1.3.0
+
+  preact@11.3.0: {}
 
   rolldown@1.4.0:
     dependencies:

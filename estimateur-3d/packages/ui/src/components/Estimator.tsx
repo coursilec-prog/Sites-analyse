@@ -1,0 +1,288 @@
+/**
+ * Root of the estimator: header, live 3D view, steps, result, contact form, footer.
+ * Everything displayed comes from the trade template and the client configuration.
+ */
+import { buildLeadSummary, buildShareHash, formatQuantity } from '@e3d/core';
+import type { ClientConfig, TradeTemplate } from '@e3d/core';
+import { renderFallbackSvg } from '@e3d/scene3d';
+import type { SceneHandle } from '@e3d/scene3d';
+import type { JSX } from 'preact';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEstimator } from '../state';
+import type { LeadSource } from '../state';
+import { ui } from '../strings';
+import { Footer, Header, ShareButton } from './Chrome';
+import { cx, MentionText } from './common';
+import { ContactForm, Success } from './Contact';
+import { Icon } from './icons';
+import { PrintSheet } from './PrintSheet';
+import { ResultPanel } from './ResultPanel';
+import { ScenePanel } from './ScenePanel';
+import { StepForm, StepIndicator } from './Steps';
+
+export interface EstimatorAppProps {
+  template: TradeTemplate;
+  client: ClientConfig;
+  /** Public site key of the anti-robot widget. */
+  turnstileSiteKey: string;
+  /** `location.hash` at load. */
+  initialHash?: string;
+  source: LeadSource;
+  /** Displayed inside an iframe: no outer margin, no viewport units. */
+  embedded?: boolean;
+  /** Start in presentation mode. */
+  presentation?: boolean;
+  endpoint?: string;
+  /** Builds the address of a share link from its hash. Defaults to the current page, without its query. */
+  shareUrl?: (hash: string) => string;
+  onStep?: (detail: { step: string; index: number }) => void;
+  onLeadSent?: (detail: { trade: string }) => void;
+}
+
+const MAX_CHIPS = 3;
+
+export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
+  const { template, client, embedded = false } = props;
+  const startedAt = useMemo(() => performance.now(), []);
+  const estimator = useEstimator({
+    template,
+    client,
+    initialHash: props.initialHash,
+    source: props.source,
+    endpoint: props.endpoint,
+    startedAt,
+    onStep: props.onStep,
+    onLeadSent: props.onLeadSent,
+  });
+  const { journey, step, stepIndex, steps, atResult, resultVisible, estimate, submission } = estimator;
+  const sent = submission.status === 'sent';
+  const [presentation, setPresentation] = useState(props.presentation === true && !embedded);
+  const [printImage, setPrintImage] = useState<string | null>(null);
+  const scene = useRef<SceneHandle | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  // A new step: the focus goes to its title, which is brought back under the 3D view.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    title.current?.focus({ preventScroll: true });
+    title.current?.scrollIntoView({ block: 'start' });
+  }, [journey.stepId]);
+
+  useEffect(() => {
+    if (!presentation) return undefined;
+    const onChange = (): void => {
+      if (!document.fullscreenElement) setPresentation(false);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, [presentation]);
+
+  useEffect(
+    () => () => {
+      if (printImage?.startsWith('blob:')) URL.revokeObjectURL(printImage);
+    },
+    [printImage],
+  );
+
+  const togglePresentation = useCallback(() => {
+    setPresentation((current) => {
+      const next = !current;
+      try {
+        if (next) void document.documentElement.requestFullscreen?.().catch(() => undefined);
+        else if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined);
+      } catch {
+        // Full screen refused: the layout alone changes.
+      }
+      return next;
+    });
+  }, []);
+
+  const getShareLink = useCallback((): string => {
+    const hash = buildShareHash(template, journey.input, client);
+    return props.shareUrl ? props.shareUrl(hash) : `${window.location.origin}${window.location.pathname}${hash}`;
+  }, [template, client, journey.input, props.shareUrl]);
+
+  const print = useCallback(async (): Promise<void> => {
+    let image: string | null = null;
+    try {
+      const blob = await scene.current?.snapshot();
+      if (blob) image = URL.createObjectURL(blob);
+    } catch {
+      image = null;
+    }
+    setPrintImage(image);
+    // Wait for the picture to be in the page and decoded before opening the print dialog.
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    const picture = document.querySelector<HTMLImageElement>('.print-sheet__image');
+    await picture?.decode().catch(() => undefined);
+    window.print();
+  }, []);
+
+  const chips = useMemo(
+    () =>
+      Object.values(estimate?.derived ?? {})
+        .filter((quantity) => Number.isFinite(quantity.value))
+        .slice(0, MAX_CHIPS),
+    [estimate],
+  );
+
+  const summary = useMemo(
+    () => (atResult && resultVisible ? buildLeadSummary(template, client, journey.input) : []),
+    [atResult, resultVisible, template, client, journey.input],
+  );
+  const fallbackImage = useMemo(
+    () =>
+      atResult && resultVisible && estimator.preset && estimator.sceneParams
+        ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderFallbackSvg(estimator.preset, estimator.sceneParams))}`
+        : null,
+    [atResult, resultVisible, estimator.preset, estimator.sceneParams],
+  );
+
+  if (!step) return <div class="app" />;
+
+  const heading = atResult ? (client.flags.hidePrice ? ui.result.hiddenPrice : ui.steps.result) : step.title;
+
+  return (
+    <div
+      class={cx('app', embedded && 'app--embed', presentation && 'app--presentation', atResult && resultVisible && estimate !== null && 'app--printable')}
+      data-view={atResult ? (sent ? 'sent' : 'result') : 'config'}
+      data-step={step.id}
+    >
+      {estimator.mentions.top.length > 0 ? (
+        <div class="banner">
+          {estimator.mentions.top.map((mention) => (
+            <p key={mention.id}>
+              <MentionText mention={mention} />
+            </p>
+          ))}
+        </div>
+      ) : null}
+      <Header client={client} template={template} getShareLink={getShareLink} presentation={presentation} onTogglePresentation={embedded ? undefined : togglePresentation} />
+      <main class="layout">
+        <div class="stage">
+          {estimator.preset && estimator.sceneParams ? (
+            <ScenePanel
+              preset={estimator.preset}
+              params={estimator.sceneParams}
+              onHandle={(handle) => {
+                scene.current = handle;
+              }}
+            >
+              {chips.length > 0 ? (
+                <ul class="chips">
+                  {chips.map((quantity) => (
+                    <li key={quantity.id} class="chip">
+                      <span class="chip__label">{quantity.label}</span>
+                      <span class="chip__value">{formatQuantity(quantity.value, quantity.unit).trim()}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </ScenePanel>
+          ) : null}
+        </div>
+
+        <div class="panel">
+          <StepIndicator steps={steps} index={stepIndex} completed={journey.completedSteps} locked={sent || submission.status === 'sending'} onGoTo={estimator.goTo} />
+
+          {sent ? (
+            <Success client={client} reference={submission.reference}>
+              {resultVisible && estimate ? (
+                <button class="button button--secondary" type="button" onClick={() => void print()}>
+                  <Icon name="printer" size={18} />
+                  <span>{ui.success.print}</span>
+                </button>
+              ) : null}
+              <ShareButton getLink={getShareLink} label={ui.success.share} variant="secondary" />
+            </Success>
+          ) : null}
+
+          <h2 class="panel__title" tabIndex={-1} ref={title}>
+            {heading}
+          </h2>
+
+          {atResult ? (
+            <>
+              <ResultPanel
+                client={client}
+                estimate={estimate}
+                sections={estimator.sections}
+                offers={estimator.offers}
+                mentions={{ underPrice: estimator.mentions.underPrice, result: estimator.mentions.result }}
+                visible={resultVisible}
+                locked={sent || submission.status === 'sending'}
+                onChooseOffer={estimator.chooseOffer}
+                onContact={
+                  sent
+                    ? undefined
+                    : () => {
+                        const first = document.getElementById('e3d-contact-firstName');
+                        first?.focus({ preventScroll: true });
+                        document.getElementById('e3d-contact-title')?.scrollIntoView({ block: 'start' });
+                      }
+                }
+              />
+              {sent ? null : (
+                <>
+                  <div class="panel__tools">
+                    <button class="button button--ghost button--small" type="button" onClick={estimator.back} disabled={submission.status === 'sending'}>
+                      <Icon name="arrow-left" size={18} />
+                      <span>{ui.result.edit}</span>
+                    </button>
+                    {resultVisible && estimate ? (
+                      <button class="button button--ghost button--small" type="button" onClick={() => void print()}>
+                        <Icon name="printer" size={18} />
+                        <span>{ui.print.button}</span>
+                      </button>
+                    ) : null}
+                  </div>
+                  <ContactForm
+                    step={step}
+                    client={client}
+                    consents={estimator.consents}
+                    mentions={estimator.mentions.form}
+                    submission={submission}
+                    turnstileSiteKey={props.turnstileSiteKey}
+                    onSubmit={estimator.submit}
+                  />
+                </>
+              )}
+            </>
+          ) : (
+            <StepForm
+              key={step.id}
+              step={step}
+              fields={estimator.fields}
+              client={client}
+              values={journey.input}
+              errors={estimator.errors}
+              errorTick={estimator.errorTick}
+              canGoBack={stepIndex > 0}
+              onChange={estimator.setValue}
+              onNext={estimator.next}
+              onBack={estimator.back}
+            />
+          )}
+        </div>
+      </main>
+      <Footer client={client} />
+      {atResult && resultVisible && estimate ? (
+        <PrintSheet
+          template={template}
+          client={client}
+          estimate={estimate}
+          sections={estimator.sections}
+          summary={summary}
+          mentions={estimator.mentions.print}
+          image={printImage ?? fallbackImage}
+          reference={submission.status === 'sent' ? submission.reference : null}
+          date={new Date()}
+        />
+      ) : null}
+    </div>
+  );
+}

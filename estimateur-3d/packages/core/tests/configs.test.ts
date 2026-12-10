@@ -64,6 +64,8 @@ describe('toutes les configs du dépôt', () => {
     for (const url of raw.match(/https?:\/\/[^"\s]+/g) ?? []) expect(new URL(url).hostname.endsWith('.example')).toBe(true);
     for (const email of raw.match(/[\w.-]+@[\w.-]+/g) ?? []) expect(email.endsWith('.example')).toBe(true);
     expect(raw).not.toMatch(/api[_-]?key|secret|token|password/i);
+    // Clé de site Turnstile de test : publique, documentée par Cloudflare, jamais une vraie clé dans une démo.
+    expect(config.turnstile?.siteKey).toBe('1x00000000000000000000AA');
   });
 
   it('les fichiers générés sont à jour (pnpm configs:generate, pnpm schema:export)', () => {
@@ -101,6 +103,19 @@ describe('contrôles de validation', () => {
     const expiredClient = { ...config(), aids: [aid('2026-06-30')] };
     expect(errorsOf(validateClientConfig(expiredClient, today)).join('\n')).toMatch(/expiré/);
     expect(errorsOf(validateClientConfig({ ...config(), aids: [{ ...aid('2027-06-30'), validFrom: '2028-01-01' }] }, today)).join('\n')).toMatch(/incohérentes/);
+  });
+
+  it('accepte une clé de site Turnstile bien formée et refuse le reste', () => {
+    const withKey = (siteKey: unknown): unknown => ({ ...config(), turnstile: { siteKey } });
+    expect(validateClientConfig(withKey('0x4AAAAAAAxxxxxxxxxxxxxx'), today).ok).toBe(true);
+    const { turnstile: _turnstile, ...withoutTurnstile } = config();
+    expect(validateClientConfig(withoutTurnstile, today).ok).toBe(true);
+    expect(errorsOf(validateClientConfig(withKey(''), today)).join('\n')).toMatch(/turnstile\.siteKey/);
+    expect(errorsOf(validateClientConfig(withKey('clé avec espace'), today)).join('\n')).toMatch(/turnstile\.siteKey/);
+    expect(errorsOf(validateClientConfig(withKey('"><script>alert(1)</script>'), today)).join('\n')).toMatch(/turnstile\.siteKey/);
+    // Objet strict : une clé secrète glissée par erreur dans la config est refusée.
+    const withSecret = { ...config(), turnstile: { siteKey: '0x4AAAAAAAxxxxxxxxxxxxxx', secretKey: 'x' } };
+    expect(validateClientConfig(withSecret, today).ok).toBe(false);
   });
 
   it('refuse un template incohérent', () => {

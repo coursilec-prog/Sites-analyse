@@ -235,6 +235,15 @@ export const ClientConfigSchema = v.strictObject({
     confirmationToProspect: v.boolean(),
   }),
   domain: v.strictObject({ host: nonEmpty, embedOrigins: v.array(httpsUrl) }),
+  turnstile: v.optional(
+    v.strictObject({
+      siteKey: v.pipe(
+        v.string(),
+        v.regex(/^[0-9A-Za-z_-]{16,64}$/, 'Clé de site Turnstile attendue (16 à 64 caractères : lettres, chiffres, _ ou -).'),
+        v.description('Clé de site Turnstile (publique). La clé secrète ne va jamais dans la config.'),
+      ),
+    }),
+  ),
   analytics: v.picklist(['none', 'cf-web-analytics']),
   dates: v.strictObject({ gridValidFrom: isoDate, reviewedAt: isoDate }),
 });

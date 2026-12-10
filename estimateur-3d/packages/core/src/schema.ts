@@ -178,6 +178,11 @@ export interface ClientConfig {
     confirmationToProspect: boolean;
   };
   domain: { host: string; embedOrigins: string[] };
+  /**
+   * Widget anti-robot du formulaire de contact. `siteKey` est la clé de site Turnstile (publique) ;
+   * la clé secrète reste dans les secrets du projet Pages, jamais dans une config.
+   */
+  turnstile?: { siteKey: string };
   analytics: 'none' | 'cf-web-analytics';
   dates: { gridValidFrom: ISODate; reviewedAt: ISODate };
 }

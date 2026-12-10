@@ -1,0 +1,356 @@
+/**
+ * Result panel: the blocks listed by the template, in its order. The amount is always a range,
+ * and every figure comes from the engine: nothing is computed here.
+ */
+import { formatEuro, formatPercent, formatQuantity } from '@e3d/core';
+import type { ClientConfig, EstimateLine, Notice, PublicEstimate, SeparateItem, Source } from '@e3d/core';
+import type { Mention } from '@e3d/legal';
+import type { ComponentChildren, JSX } from 'preact';
+import type { ResultSection } from '../model';
+import type { OfferView } from '../state';
+import { ui } from '../strings';
+import { cx, ExternalLink, MentionText, safeHref } from './common';
+import { Icon } from './icons';
+
+export interface ResultPanelProps {
+  client: ClientConfig;
+  estimate: PublicEstimate | null;
+  sections: ResultSection[];
+  offers: OfferView[];
+  mentions: { underPrice: Mention[]; result: Mention[] };
+  /** False while the client asks for the contact details before showing the result. */
+  visible: boolean;
+  /** Offers cannot be changed once the request is sent. */
+  locked: boolean;
+  /** Brings the visitor to the contact form; absent once the request is sent. */
+  onContact?: (() => void) | undefined;
+  onChooseOffer: (offer: OfferView) => void;
+}
+
+function Mentions({ items, class: className }: { items: Mention[]; class?: string }): JSX.Element | null {
+  if (items.length === 0) return null;
+  return (
+    <div class={cx('mentions', className)}>
+      {items.map((mention) => (
+        <p key={mention.id} class="mentions__item">
+          <MentionText mention={mention} />
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function SourceLine({ source }: { source: Source | undefined }): JSX.Element | null {
+  if (!source) return null;
+  return (
+    <p class="source">
+      {ui.result.source}
+      {' : '}
+      {safeHref(source.url) ? <ExternalLink href={source.url}>{source.label}</ExternalLink> : source.label}
+    </p>
+  );
+}
+
+function Block({ title, icon, tone, children }: { title: string; icon?: JSX.Element; tone?: string; children: ComponentChildren }): JSX.Element {
+  return (
+    <section class={cx('block', tone && `block--${tone}`)}>
+      <h3 class="block__title">
+        {icon}
+        <span>{title}</span>
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function PriceRange({ estimate, mentions, onContact }: { estimate: PublicEstimate; mentions: Mention[]; onContact?: (() => void) | undefined }): JSX.Element {
+  const quoteOnly = estimate.status === 'quote-only';
+  const low = formatEuro(estimate.range.lowTTC);
+  const high = formatEuro(estimate.range.highTTC);
+  return (
+    <section class="price" aria-labelledby="e3d-price-label">
+      <p class="price__label" id="e3d-price-label">
+        {ui.result.priceLabel}
+      </p>
+      {/* The visible figures are hidden from screen readers: the live region below says them in a sentence. */}
+      <p class="price__range" aria-hidden="true" data-testid="price-range">
+        {quoteOnly ? (
+          ui.result.quoteOnly
+        ) : (
+          <>
+            <span class="price__amount">{low}</span>
+            <span class="price__to"> à </span>
+            <span class="price__amount">{high}</span>
+          </>
+        )}
+      </p>
+      <p class="sr-only" aria-live="polite" aria-atomic="true">
+        {quoteOnly ? ui.result.quoteOnlySpoken : ui.result.rangeSpoken(low, high)}
+      </p>
+      {quoteOnly ? null : <p class="price__basis">{ui.result.rangeBasis(estimate.range.lowPct, estimate.range.highPct)}</p>}
+      {onContact ? (
+        <button class="button button--inverse price__cta" type="button" onClick={onContact}>
+          <span>{ui.result.toContact}</span>
+          <Icon name="arrow-right" size={18} />
+        </button>
+      ) : null}
+      <Mentions items={mentions} class="mentions--price" />
+    </section>
+  );
+}
+
+function LineRow({ line }: { line: EstimateLine }): JSX.Element {
+  return (
+    <li class="lines__row">
+      <div class="lines__main">
+        <span class="lines__label">{line.label}</span>
+        {line.unpriced ? (
+          <span class="lines__amount lines__amount--quote">{ui.result.unpriced}</span>
+        ) : (
+          <span class="lines__amount">
+            {formatEuro(line.totalTTC, { decimals: 2 })} <abbr title="toutes taxes comprises">{ui.result.ttc}</abbr>
+          </span>
+        )}
+      </div>
+      <p class="lines__detail">
+        <span>{formatQuantity(line.quantity, line.unit === 'u' ? '' : line.unit).trim()}</span>
+        {line.detail ? <span class="lines__wrap">{line.detail}</span> : null}
+      </p>
+      {line.unpriced ? null : (
+        <p class="lines__detail">
+          <span>
+            <abbr title="hors taxes">{ui.result.ht}</abbr> {formatEuro(line.totalHT, { decimals: 2 })}
+          </span>
+          <span>
+            {ui.result.vat} {formatPercent(line.vatRate)} : {formatEuro(line.totalVAT, { decimals: 2 })}
+          </span>
+        </p>
+      )}
+    </li>
+  );
+}
+
+function Breakdown({ estimate, vatNotices }: { estimate: PublicEstimate; vatNotices: Notice[] }): JSX.Element {
+  const { totals } = estimate;
+  return (
+    <Block title={ui.result.breakdown}>
+      <ul class="lines">
+        {estimate.lines.map((line) => (
+          <LineRow key={line.id} line={line} />
+        ))}
+      </ul>
+      <dl class="totals">
+        <div class="totals__row">
+          <dt>
+            {ui.result.total} <abbr title="hors taxes">{ui.result.ht}</abbr>
+          </dt>
+          <dd>{formatEuro(totals.ht, { decimals: 2 })}</dd>
+        </div>
+        {totals.byVatRate.map((entry) => (
+          <div key={entry.rate} class="totals__row">
+            <dt>
+              {ui.result.vat} {formatPercent(entry.rate)}
+            </dt>
+            <dd>{formatEuro(entry.vat, { decimals: 2 })}</dd>
+          </div>
+        ))}
+        <div class="totals__row totals__row--strong">
+          <dt>
+            {ui.result.total} <abbr title="toutes taxes comprises">{ui.result.ttc}</abbr>
+          </dt>
+          <dd>{formatEuro(totals.ttc, { decimals: 2 })}</dd>
+        </div>
+      </dl>
+      <p class="block__note">{ui.result.totalNote}</p>
+      {vatNotices.map((notice) => (
+        <p key={notice.code} class="block__note">
+          {notice.text}
+        </p>
+      ))}
+    </Block>
+  );
+}
+
+function Offers({ offers, locked, onChoose }: { offers: OfferView[]; locked: boolean; onChoose: (offer: OfferView) => void }): JSX.Element {
+  return (
+    <fieldset class="block offers" disabled={locked}>
+      <legend class="block__title">{ui.result.offers}</legend>
+      <p class="block__hint">{ui.result.offersHint}</p>
+      <div class="offers__grid">
+        {offers.map((offer) => (
+          <label key={offer.tier} class={cx('offer', offer.selected && 'is-selected')}>
+            <input
+              class="offer__input"
+              type="radio"
+              name="e3d-offer"
+              value={offer.tier}
+              checked={offer.selected}
+              onChange={() => onChoose(offer)}
+            />
+            <span class="offer__name">{offer.label}</span>
+            {offer.optionLabel !== offer.label ? <span class="offer__option">{offer.optionLabel}</span> : null}
+            {offer.status === 'quote-only' ? (
+              <span class="offer__price">{ui.result.offerQuoteOnly}</span>
+            ) : (
+              <span class="offer__price">
+                <span>{formatEuro(offer.range.lowTTC)}</span>
+                <span class="offer__to"> à {formatEuro(offer.range.highTTC)}</span>
+              </span>
+            )}
+            <span class="offer__state" aria-hidden={offer.selected ? undefined : 'true'}>
+              {offer.selected ? (
+                <>
+                  <Icon name="check" size={14} />
+                  {ui.result.offerSelected}
+                </>
+              ) : (
+                ui.result.offerPick
+              )}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function NoticeItem({ notice }: { notice: Notice }): JSX.Element {
+  return (
+    <div class={cx('notice-item', `notice-item--${notice.severity}`)}>
+      {notice.title ? <p class="notice-item__title">{notice.title}</p> : null}
+      <p class="notice-item__text">{notice.text}</p>
+      <SourceLine source={notice.source} />
+    </div>
+  );
+}
+
+function Separate({ items, mentions }: { items: SeparateItem[]; mentions: Mention[] }): JSX.Element {
+  return (
+    <Block title={ui.result.separate} icon={<Icon name="plus" size={18} />}>
+      {items.map((item) => (
+        <div key={item.id} class="separate">
+          <div class="separate__main">
+            <span class="separate__label">{item.label}</span>
+            <span class="separate__amount">{item.amount === null ? ui.result.separateUnknown : formatEuro(item.amount)}</span>
+          </div>
+          {item.assumptions.length > 0 ? (
+            <details class="disclosure">
+              <summary>{ui.result.assumptions}</summary>
+              <ul class="disclosure__list">
+                {item.assumptions.map((assumption) => (
+                  <li key={assumption}>{assumption}</li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+          <SourceLine source={item.source} />
+        </div>
+      ))}
+      <Mentions items={mentions} />
+    </Block>
+  );
+}
+
+function Section(props: ResultPanelProps & { section: ResultSection; estimate: PublicEstimate; flagged: (flag: string) => Mention[] }): JSX.Element | null {
+  const { section, estimate, client } = props;
+  switch (section.kind) {
+    case 'price-range':
+      return <PriceRange estimate={estimate} mentions={props.mentions.underPrice} onContact={props.onContact} />;
+    case 'breakdown':
+      return <Breakdown estimate={estimate} vatNotices={section.vatNotices} />;
+    case 'offers':
+      return props.offers.length > 0 ? <Offers offers={props.offers} locked={props.locked} onChoose={props.onChooseOffer} /> : null;
+    case 'urbanism':
+      return (
+        <Block title={ui.result.urbanism} icon={<Icon name="file" size={18} />} tone="warning">
+          {section.notices.map((notice) => (
+            <NoticeItem key={notice.code} notice={notice} />
+          ))}
+          <Mentions items={props.flagged('urbanisme')} />
+        </Block>
+      );
+    case 'separate':
+      return <Separate items={section.items} mentions={section.items.some((item) => item.kind === 'taxe-amenagement') ? props.flagged('taxe-amenagement') : []} />;
+    case 'notices':
+      return (
+        <Block title={ui.result.notices} icon={<Icon name="info" size={18} />}>
+          {section.notices.map((notice) => (
+            <NoticeItem key={notice.code} notice={notice} />
+          ))}
+        </Block>
+      );
+    case 'lead-time':
+      return (
+        <Block title={ui.result.leadTime} icon={<Icon name="clock" size={18} />}>
+          <p class="block__text">{section.text}</p>
+        </Block>
+      );
+    case 'booking': {
+      const href = safeHref(section.url);
+      if (!href) return null;
+      return (
+        <Block title={ui.result.booking} icon={<Icon name="calendar" size={18} />}>
+          <p class="block__text">{ui.result.bookingText(client.brand.name)}</p>
+          <a class="button button--secondary" href={href} target="_blank" rel="noopener noreferrer">
+            <span>{ui.result.booking}</span>
+            <span class="sr-only"> {ui.result.newTab}</span>
+          </a>
+        </Block>
+      );
+    }
+  }
+}
+
+export function ResultPanel(props: ResultPanelProps): JSX.Element {
+  const { client, estimate, sections, visible, mentions } = props;
+  if (!visible) {
+    return (
+      <div class="result result--gated">
+        <p class="result__lead">{ui.result.gated}</p>
+        <p class="block__text">{ui.result.gatedText}</p>
+      </div>
+    );
+  }
+  if (!estimate) {
+    return (
+      <div class="result">
+        <p class="notice notice--danger" role="alert">
+          <Icon name="alert" size={18} />
+          <span>{ui.result.unavailable}</span>
+        </p>
+      </div>
+    );
+  }
+
+  // A mention tied to a block (urbanism, taxe d'aménagement) is shown inside it; the others, and
+  // those whose block is absent, are listed at the end: no mandatory mention is ever dropped.
+  const placed = new Set<string>();
+  const kinds = new Set(sections.map((section) => section.kind));
+  const hasTax = sections.some((section) => section.kind === 'separate' && section.items.some((item) => item.kind === 'taxe-amenagement'));
+  const flagged = (flag: string): Mention[] => {
+    const found = mentions.result.filter((mention) => mention.flag === flag);
+    for (const mention of found) placed.add(mention.id);
+    return found;
+  };
+  if (kinds.has('urbanism')) flagged('urbanisme');
+  if (hasTax) flagged('taxe-amenagement');
+  const remaining = mentions.result.filter((mention) => !placed.has(mention.id));
+  const hidePrice = client.flags.hidePrice;
+
+  return (
+    <div class="result">
+      {hidePrice ? (
+        <section class="price price--hidden">
+          <p class="result__lead">{ui.result.hiddenPrice}</p>
+          <p class="block__text">{ui.result.hiddenPriceText(client.brand.name)}</p>
+        </section>
+      ) : null}
+      {sections.map((section, index) => (
+        <Section key={`${section.kind}-${index}`} {...props} section={section} estimate={estimate} flagged={flagged} />
+      ))}
+      {/* With hidden prices the under-price mention has no price block: it is still displayed. */}
+      {hidePrice || !kinds.has('price-range') ? <Mentions items={mentions.underPrice} /> : null}
+      <Mentions items={remaining} />
+    </div>
+  );
+}

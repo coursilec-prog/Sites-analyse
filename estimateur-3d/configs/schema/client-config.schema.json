@@ -666,6 +666,20 @@
       ],
       "additionalProperties": false
     },
+    "turnstile": {
+      "type": "object",
+      "properties": {
+        "siteKey": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_-]{16,64}$",
+          "description": "Clé de site Turnstile (publique). La clé secrète ne va jamais dans la config."
+        }
+      },
+      "required": [
+        "siteKey"
+      ],
+      "additionalProperties": false
+    },
     "analytics": {
       "enum": [
         "none",

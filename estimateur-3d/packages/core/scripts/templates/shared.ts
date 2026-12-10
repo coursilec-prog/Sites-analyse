@@ -263,6 +263,8 @@ export function demoClient(trade: TradeId): ClientConfig {
       confirmationToProspect: true,
     },
     domain: { host, embedOrigins: ['https://www.entreprise-demo.example'] },
+    // Clé de site de test documentée par Cloudflare (réussit toujours, widget visible) : jamais en production.
+    turnstile: { siteKey: '1x00000000000000000000AA' },
     analytics: 'none',
     dates: { gridValidFrom: BRIEF_DATE, reviewedAt: BRIEF_DATE },
   };

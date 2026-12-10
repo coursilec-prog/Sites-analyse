@@ -1,0 +1,229 @@
+/**
+ * French strings of the interface. Written with plain spaces, then passed through the
+ * typography helper of `@e3d/core` (non-breaking spaces before ; : ! ? and around units).
+ * The engine strings (validation messages, notices, line labels) live in `@e3d/core`,
+ * the legal texts in `@e3d/legal`: nothing is duplicated here.
+ */
+import { formatNumber, formatPercent, typo } from '@e3d/core';
+
+const raw = {
+  app: {
+    tagline: 'Estimation en ligne',
+    title: (trade: string) => `${trade} : estimation en ligne`,
+    documentTitle: (trade: string, brand: string) => `${trade} : estimation en ligne | ${brand}`,
+    description: (trade: string, brand: string) => `${trade} : configurez votre projet en 3D et obtenez une estimation indicative avec ${brand}.`,
+    loading: 'Chargement de l\'estimateur…',
+    noScript: (brand: string) => `Cet estimateur a besoin de JavaScript pour fonctionner. Vous pouvez contacter ${brand} directement.`,
+  },
+
+  header: {
+    share: 'Copier le lien',
+    shareDone: 'Lien copié',
+    shareHint: 'Copier un lien vers cette configuration (sans vos coordonnées)',
+    shareManual: 'Copie automatique impossible. Sélectionnez puis copiez ce lien :',
+    shareField: 'Lien vers cette configuration',
+    shareClose: 'Fermer',
+    presentation: 'Mode présentation',
+    presentationExit: 'Quitter la présentation',
+    call: (phone: string) => `Appeler le ${phone}`,
+  },
+
+  steps: {
+    navLabel: 'Étapes du parcours',
+    position: (index: number, total: number) => `Étape ${index} sur ${total}`,
+    back: 'Retour',
+    goTo: (index: number, title: string) => `Revenir à l'étape ${index} : ${title}`,
+    current: (index: number, title: string) => `Étape ${index} en cours : ${title}`,
+    upcoming: (index: number, title: string) => `Étape ${index} à venir : ${title}`,
+    errorSummary: (count: number) =>
+      count > 1 ? `${count} réponses sont à compléter ou à corriger.` : 'Une réponse est à compléter ou à corriger.',
+    result: 'Votre estimation',
+  },
+
+  fields: {
+    yes: 'Oui',
+    no: 'Non',
+    optional: 'facultatif',
+    multiHint: 'Plusieurs choix possibles.',
+    decrease: 'Diminuer',
+    increase: 'Augmenter',
+    exactValue: (label: string) => `${label} : saisir une valeur exacte`,
+    bounds: (min: number, max: number, unit: string) => `De ${formatNumber(min)} à ${formatNumber(max)} ${unit}`.trim(),
+    selectPlaceholder: 'Choisir…',
+    postcodeExample: 'Par exemple 69003',
+    addLine: 'Ajouter une ligne',
+    addRoom: 'Ajouter une pièce',
+    remove: (label: string) => `Supprimer : ${label}`,
+    lineLabel: 'Désignation',
+    lineQuantity: 'Quantité',
+    roomName: 'Nom de la pièce',
+    roomArea: 'Surface (m²)',
+    lineNumber: (index: number) => `Ligne ${index}`,
+    roomNumber: (index: number) => `Pièce ${index}`,
+    listEmpty: 'Aucun élément pour le moment.',
+  },
+
+  scene: {
+    label: 'Aperçu de votre projet',
+    loading: 'Chargement de la vue 3D…',
+    hint: 'Faites glisser pour tourner autour du projet.',
+    fallback: 'Vue 3D indisponible sur cet appareil : voici un schéma de votre projet.',
+    lost: 'La vue 3D a été interrompue par votre appareil.',
+    restart: 'Relancer la vue 3D',
+    description: 'Description de la vue',
+    indicative: 'Illustration indicative : dimensions et couleurs à confirmer lors de la visite.',
+    viewsLabel: 'Angle de vue',
+    views: { default: "Vue d'ensemble", top: 'Vue de dessus', front: 'Vue de face' },
+    viewsShort: { default: 'Ensemble', top: 'Dessus', front: 'Face' },
+  },
+
+  result: {
+    heading: 'Votre estimation',
+    priceLabel: 'Estimation de votre projet, TTC',
+    range: (low: string, high: string) => `${low} à ${high}`,
+    rangeSpoken: (low: string, high: string) => `Estimation de votre projet : de ${low} à ${high} TTC.`,
+    rangeBasis: (lowPct: number, highPct: number) =>
+      `Fourchette de ${formatPercent(lowPct).replace('-', '−')} à +${formatPercent(highPct)} autour du montant calculé, arrondie à la centaine d'euros.`,
+    quoteOnly: 'Sur devis',
+    quoteOnlySpoken: 'Ce projet sera chiffré sur devis.',
+    toContact: 'Recevoir cette estimation',
+    updated: 'Estimation mise à jour.',
+    hiddenPrice: 'Votre projet est prêt',
+    hiddenPriceText: (brand: string) =>
+      `${brand} ne publie pas de prix en ligne : votre configuration lui sera transmise pour préparer votre rendez-vous.`,
+    gated: 'Votre estimation est prête',
+    gatedText: 'Indiquez vos coordonnées pour afficher votre estimation et la recevoir.',
+    unavailable: "Votre estimation n'a pas pu être calculée avec ces réponses. Vérifiez les étapes précédentes ou contactez directement l'entreprise.",
+
+    breakdown: 'Détail de l\'estimation',
+    breakdownCaption: 'Détail de l\'estimation par poste, hors taxes, TVA et toutes taxes comprises',
+    item: 'Poste',
+    ht: 'HT',
+    vat: 'TVA',
+    ttc: 'TTC',
+    unpriced: 'sur devis',
+    total: 'Total',
+    totalNote: 'La fourchette affichée est établie autour de ce total calculé.',
+    vatTotal: (rate: number) => `dont TVA à ${formatPercent(rate)}`,
+    showBreakdown: 'Afficher le détail par poste',
+
+    offers: 'Comparer les gammes',
+    offersHint: 'Même projet, trois niveaux de gamme. Choisissez-en une pour mettre à jour votre configuration.',
+    offerSelected: 'Sélectionnée',
+    offerChoose: (label: string) => `Choisir la gamme ${label}`,
+    offerQuoteOnly: 'Sur devis',
+    offerPick: 'Choisir',
+
+    urbanism: "Formalités d'urbanisme",
+    source: 'Source',
+    leadTime: 'Délai',
+    separate: 'À prévoir en plus',
+    separateAmount: 'Montant estimé',
+    separateUnknown: 'Montant non chiffré',
+    assumptions: 'Hypothèses retenues',
+    notices: 'À savoir',
+    booking: 'Prendre rendez-vous',
+    bookingText: (brand: string) => `Vous préférez en parler directement ? Réservez un créneau avec ${brand}.`,
+    newTab: '(nouvel onglet)',
+    summary: 'Votre configuration',
+    edit: 'Modifier mon projet',
+  },
+
+  contact: {
+    firstName: 'Prénom',
+    lastName: 'Nom',
+    email: 'Email',
+    phone: 'Téléphone',
+    message: 'Message',
+    reachHint: 'Indiquez un email ou un numéro de téléphone : un seul suffit.',
+    messageHint: 'Précisions utiles : accès au chantier, contraintes, questions.',
+    consents: 'Vos choix',
+    requiredMark: 'obligatoire',
+    consentRequired: 'Cochez cette case pour envoyer votre demande.',
+    honeypot: 'Ne remplissez pas ce champ',
+    antiRobot: 'Vérification anti-robot',
+    antiRobotLoading: 'Vérification anti-robot en cours de chargement…',
+    antiRobotError: "La vérification anti-robot n'a pas pu se charger. Vérifiez votre connexion ou un éventuel bloqueur, puis réessayez.",
+    antiRobotRetry: 'Recharger la vérification',
+    sending: 'Envoi en cours…',
+    sendingLong: "L'envoi prend plus de temps que prévu, merci de patienter…",
+    errorSummary: 'Le formulaire contient des erreurs.',
+  },
+
+  failure: {
+    title: "Votre demande n'a pas pu être envoyée",
+    kept: 'Vos réponses sont conservées : vous pouvez réessayer sans rien ressaisir.',
+    retry: 'Réessayer',
+    direct: (brand: string) => `Vous pouvez aussi contacter directement ${brand} :`,
+    reasons: {
+      network: 'La connexion a été interrompue avant la fin de l\'envoi.',
+      timeout: "Le serveur n'a pas répondu à temps.",
+      'delivery-failed': "Le service d'envoi est momentanément indisponible.",
+      server: 'Le serveur a rencontré une erreur.',
+      'bad-response': "Le serveur a renvoyé une réponse inattendue : l'envoi n'est pas confirmé.",
+      invalid: "Certaines informations n'ont pas été acceptées. Vérifiez vos coordonnées, puis réessayez.",
+      forbidden: "La vérification anti-robot n'a pas abouti. Recommencez-la, puis réessayez.",
+      spam: "L'envoi a été refusé par la protection anti-robot. Patientez quelques secondes, puis réessayez.",
+      turnstile: "La vérification anti-robot n'a pas abouti. Recommencez-la, puis réessayez.",
+      build: "Votre demande n'a pas pu être préparée. Vérifiez vos coordonnées, puis réessayez.",
+    },
+  },
+
+  success: {
+    title: 'Votre demande est bien envoyée',
+    text: (brand: string) => `Votre demande et votre configuration ont été transmises à ${brand}.`,
+    reference: 'Référence de votre demande',
+    referenceHint: 'Conservez-la pour vos échanges avec l\'entreprise.',
+    print: 'Imprimer ou enregistrer le récapitulatif',
+    share: 'Copier le lien de ma configuration',
+  },
+
+  print: {
+    button: 'Imprimer le récapitulatif',
+    date: (date: string) => `Établie le ${date}`,
+    reference: (reference: string) => `Référence : ${reference}`,
+    configuration: 'Votre configuration',
+    view: 'Vue du projet',
+    viewAlt: 'Vue 3D du projet configuré',
+    estimate: 'Estimation',
+    preparing: 'Préparation du récapitulatif…',
+  },
+
+  presentation: {
+    title: 'Mode présentation',
+    price: 'Estimation',
+    steps: 'Réglages',
+  },
+
+  footer: {
+    legalNotice: 'Mentions légales',
+    privacy: 'Politique de confidentialité',
+    siret: (siret: string) => `SIRET ${siret}`,
+    insurance: (insurer: string) => `Assurance : ${insurer}`,
+    policy: (policy: string) => `contrat ${policy}`,
+    rge: (domains: string) => `Qualification RGE : ${domains}`,
+    rgeUntil: (date: string) => `valable jusqu'au ${date}`,
+    labels: 'Labels',
+    poweredBy: 'Réalisé avec Estimateur 3D',
+    nav: 'Informations légales',
+  },
+};
+
+/** Applies the French typography to every string, including those returned by functions. */
+function withTypography<T>(node: T): T {
+  if (typeof node === 'string') return typo(node) as T;
+  if (typeof node === 'function') {
+    const fn = node as unknown as (...args: unknown[]) => unknown;
+    return ((...args: unknown[]) => withTypography(fn(...args))) as unknown as T;
+  }
+  if (node !== null && typeof node === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(node)) out[key] = withTypography(value);
+    return out as T;
+  }
+  return node;
+}
+
+export const ui = withTypography(raw);
+
+export type UiStrings = typeof ui;
