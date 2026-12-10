@@ -64,7 +64,12 @@ describe('field types outside the four demonstrations', () => {
       const geocoding: string[] = [];
       await page.route('https://data.geopf.fr/**', async (route) => {
         geocoding.push(route.request().url());
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ type: 'FeatureCollection', features: [] }) });
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ type: 'FeatureCollection', features: [] }),
+        });
       });
       const suggested = page.waitForRequest((request) => request.url().startsWith('https://data.geopf.fr/'));
       await page.fill('#e3d-f-adresse-input', ADDRESS);

@@ -492,7 +492,7 @@ function AddressField({ field, value, error, onChange, onPostcode }: FieldProps)
         {field.label}
         <Optional field={field} />
       </label>
-      <Help id={id} field={field} />
+      <Help id={id} field={field} extra={ui.fields.addressService} />
       <div class="combobox">
         <input
           class="input"
@@ -509,7 +509,7 @@ function AddressField({ field, value, error, onChange, onPostcode }: FieldProps)
           aria-controls={listId}
           aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
           aria-invalid={error ? 'true' : undefined}
-          aria-describedby={describedBy(id, field, error)}
+          aria-describedby={error ? `${id}-help ${id}-error` : `${id}-help`}
           value={typeof value === 'string' ? value : ''}
           onInput={(event) => {
             const next = event.currentTarget.value;

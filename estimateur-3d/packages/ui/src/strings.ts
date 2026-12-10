@@ -62,6 +62,8 @@ const raw = {
     roomNumber: (index: number) => `Pièce ${index}`,
     listEmpty: 'Aucun élément pour le moment.',
     addressSuggestions: 'Adresses suggérées',
+    // Said where the address is typed, before anything is sent (also in the information on the data).
+    addressService: "Pour vous suggérer des adresses, les caractères tapés sont envoyés au service public de géocodage de l'IGN (Géoplateforme).",
     addressCount: (count: number) =>
       count === 0 ? 'Aucune adresse suggérée.' : count === 1 ? 'Une adresse suggérée.' : `${count} adresses suggérées.`,
   },

@@ -1,4 +1,5 @@
 import { buildShareHash, computeEstimate, createJourneyState, parseShareHash, toPublicEstimate } from '@e3d/core';
+import { ADDRESS_SERVICE_LABEL } from '@e3d/legal';
 import { describe, expect, it } from 'vitest';
 import {
   addressSearchUrl,
@@ -8,6 +9,7 @@ import {
   usesAddressSuggestions,
 } from '../src/geocoding';
 import { initialJourney, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
+import { ui } from '../src/strings';
 import { demos, loadDemo } from './fixtures';
 
 const { template, client } = loadDemo('demo-immobilier');
@@ -70,6 +72,10 @@ describe('immobilier : adresse et suggestions', () => {
   it('seul le template qui pose une adresse déclenche le service', () => {
     expect(usesAddressSuggestions(template)).toBe(true);
     for (const demo of demos) expect(usesAddressSuggestions(demo.template), demo.id).toBe(false);
+  });
+
+  it('le champ nomme le service dans les mêmes termes que l’information sur les données', () => {
+    expect(ui.fields.addressService).toContain(ADDRESS_SERVICE_LABEL);
   });
 
   it("l'adresse ne va jamais dans le lien de partage", () => {

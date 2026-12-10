@@ -65,7 +65,7 @@ export const immobilierTemplate: TradeTemplate = {
       id: 'adresse',
       type: 'address',
       label: 'Adresse du bien',
-      help: "Facultative. Les suggestions viennent du service d'adresses public de l'IGN. L'adresse n'apparaît jamais dans un lien de partage.",
+      help: "Elle n'apparaît jamais dans un lien de partage.",
       required: false,
       affects: [],
     },

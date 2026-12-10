@@ -5,7 +5,7 @@
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeServer, DEMOS, distOf, launch, OK_REFERENCE, open, originOf, reachResult, sceneSettled, serveDist, TEST_CONTACT } from './helpers';
+import { answerStep, closeServer, DEMOS, distOf, launch, OK_REFERENCE, open, originOf, reachResult, sceneSettled, serveDist, TEST_CONTACT } from './helpers';
 
 const pergola = DEMOS[0]!;
 const cloture = DEMOS[3]!;
@@ -290,6 +290,8 @@ describe('controls', () => {
           expect(report.unnamed, `${demo.id} ${where}: controls without a name`).toEqual([]);
         };
         await audit('first step');
+        // A first step may ask for something without a default (the postcode of the property).
+        await answerStep(page);
         await page.locator('.step__nav button[type="submit"]').click();
         await page.waitForFunction(() => document.activeElement?.classList.contains('panel__title'));
         await audit('second step');
