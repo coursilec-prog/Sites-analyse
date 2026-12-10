@@ -2,7 +2,9 @@
  * Command names of the command line and the step that runs each one.
  */
 import { runAcceptanceStep } from './acceptance-step';
+import { runBuild } from './build-step';
 import { runConfig, runQuestionnaire } from './config-step';
+import { runControl } from './control-step';
 import { DeliverError } from './context';
 import type { CliValues, Command } from './options';
 import { commandLine } from './options';
@@ -32,4 +34,6 @@ export const COMMANDS: Record<string, Command> = {
       ...(values.par !== undefined ? { by: values.par } : {}),
       command: commandLine('acceptation', values),
     }),
+  build: (ctx, values) => runBuild(ctx, { clientId: client(values), command: commandLine('build', values) }),
+  controle: (ctx, values) => runControl(ctx, { clientId: client(values), command: commandLine('controle', values) }),
 };
