@@ -1,0 +1,125 @@
+/**
+ * Generators for the deployment tool: the `_headers` file of the Pages project
+ * and the variables of the Function derived from a client config.
+ * Note: `_headers` does not apply to the responses of Pages Functions; `handleLead` sets its own.
+ */
+import type { ClientConfig } from '@e3d/core';
+import type { Env } from './env';
+
+export type CspDirective =
+  | 'default-src' | 'script-src' | 'style-src' | 'img-src' | 'font-src' | 'connect-src'
+  | 'frame-src' | 'worker-src' | 'base-uri' | 'form-action' | 'object-src';
+
+export interface HeadersFileOptions {
+  /** Value of `X-Robots-Tag` (`'noindex'` for a demo). Omitted when absent or false. */
+  robots?: string | false;
+  /** Paths of the content-hashed assets, cached as immutable. Default: `['/assets/*']` (Vite). */
+  hashedAssetPaths?: string[];
+  /** `max-age` of `/embed.js`, in seconds: stable URL, short cache. Default 300. */
+  embedMaxAge?: number;
+  /** Extra sources per directive, added to the defaults (for example a geocoding API in `connect-src`). */
+  extraCsp?: Partial<Record<CspDirective, string[]>>;
+}
+
+type HeadersFileConfig = Pick<ClientConfig, 'domain'> & Partial<Pick<ClientConfig, 'analytics'>>;
+
+const TURNSTILE = 'https://challenges.cloudflare.com';
+
+/** `https://www.client.fr`, or a CSP host wildcard such as `https://*.filesusr.com` (Wix HTML element). */
+const FRAME_ANCESTOR = /^https?:\/\/(?:\*\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::\d{1,5})?$/;
+const CSP_SOURCE = /^[A-Za-z0-9'*:/._-]+$/;
+const HEADER_VALUE = /^[\x20-\x7e]+$/;
+const ASSET_PATH = /^\/[A-Za-z0-9/._*:-]*$/;
+
+function assertValid(pattern: RegExp, value: string, what: string): string {
+  if (!pattern.test(value)) throw new Error(`buildHeadersFile: invalid ${what}: ${JSON.stringify(value)}`);
+  return value;
+}
+
+function unique(values: string[]): string[] {
+  return [...new Set(values)];
+}
+
+/** The policy as a single header value. `frame-ancestors` is `'self'` plus `domain.embedOrigins`, nothing else. */
+export function buildContentSecurityPolicy(config: HeadersFileConfig, options: HeadersFileOptions = {}): string {
+  const directives: Record<CspDirective, string[]> = {
+    'default-src': ["'self'"],
+    'script-src': ["'self'", TURNSTILE],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': ["'self'", 'data:', 'blob:'],
+    'font-src': ["'self'"],
+    'connect-src': ["'self'"],
+    'frame-src': [TURNSTILE],
+    'worker-src': ["'self'", 'blob:'],
+    'base-uri': ["'self'"],
+    'form-action': ["'self'"],
+    'object-src': ["'none'"],
+  };
+  if (config.analytics === 'cf-web-analytics') {
+    directives['script-src'].push('https://static.cloudflareinsights.com');
+    directives['connect-src'].push('https://cloudflareinsights.com');
+  }
+  for (const [directive, sources] of Object.entries(options.extraCsp ?? {})) {
+    const target = directives[directive as CspDirective];
+    if (!target) throw new Error(`buildHeadersFile: unknown CSP directive: ${JSON.stringify(directive)}`);
+    for (const source of sources ?? []) target.push(assertValid(CSP_SOURCE, source, 'CSP source'));
+  }
+  const ancestors = config.domain.embedOrigins.map((origin) =>
+    assertValid(FRAME_ANCESTOR, origin.trim().toLowerCase().replace(/\/$/, ''), 'embed origin'),
+  );
+  const parts = Object.entries(directives).map(([directive, sources]) => `${directive} ${unique(sources).join(' ')}`);
+  parts.push(`frame-ancestors ${unique(["'self'", ...ancestors]).join(' ')}`);
+  return parts.join('; ');
+}
+
+/**
+ * Content of the Pages `_headers` file: CSP with `frame-ancestors` limited to `domain.embedOrigins`,
+ * `nosniff`, `Referrer-Policy`, immutable cache on hashed assets, short cache on `/embed.js`,
+ * and an optional `X-Robots-Tag`. Throws on a value that could break or inject a header.
+ */
+export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFileOptions = {}): string {
+  const global = [
+    `Content-Security-Policy: ${buildContentSecurityPolicy(config, options)}`,
+    'X-Content-Type-Options: nosniff',
+    'Referrer-Policy: strict-origin-when-cross-origin',
+  ];
+  if (options.robots) global.push(`X-Robots-Tag: ${assertValid(HEADER_VALUE, options.robots, 'X-Robots-Tag')}`);
+
+  const blocks: [string, string[]][] = [['/*', global]];
+  for (const path of options.hashedAssetPaths ?? ['/assets/*']) {
+    blocks.push([assertValid(ASSET_PATH, path, 'asset path'), ['Cache-Control: public, max-age=31536000, immutable']]);
+  }
+  const embedMaxAge = options.embedMaxAge ?? 300;
+  if (!Number.isInteger(embedMaxAge) || embedMaxAge < 0) throw new Error('buildHeadersFile: invalid embedMaxAge');
+  blocks.push(['/embed.js', [`Cache-Control: public, max-age=${embedMaxAge}`]]);
+
+  return `${blocks.map(([path, lines]) => `${path}\n${lines.map((line) => `  ${line}`).join('\n')}`).join('\n\n')}\n`;
+}
+
+export interface PagesVariables {
+  /** Plain variables (`wrangler.toml` `[vars]` or dashboard). */
+  vars: Partial<Record<keyof Env, string>>;
+  /** Names of the secrets to set by hand with `wrangler pages secret put`. Never stored in the repository. */
+  secrets: (keyof Env)[];
+}
+
+/** Maps a client config to the environment of the Function. Secrets are only named, never valued. */
+export function buildPagesVariables(config: ClientConfig): PagesVariables {
+  const vars: PagesVariables['vars'] = {
+    LEAD_CHANNEL: config.leads.channel,
+    LEAD_RECIPIENTS: config.leads.recipients.join(','),
+    COMPANY_NAME: config.brand.name,
+    ALLOWED_ORIGINS: `https://${config.domain.host}`,
+    CONFIRMATION_TO_PROSPECT: String(config.leads.confirmationToProspect),
+  };
+  if (config.contact.phone) vars.COMPANY_PHONE = config.contact.phone;
+  if (config.leads.webhook) vars.WEBHOOK_URL = config.leads.webhook.url;
+
+  const secrets: (keyof Env)[] = ['TURNSTILE_SECRET_KEY', 'IP_SALT'];
+  if (config.leads.channel === 'brevo') secrets.push('BREVO_API_KEY');
+  if (config.leads.channel === 'resend') secrets.push('RESEND_API_KEY');
+  if (config.leads.webhook) secrets.push('WEBHOOK_SECRET');
+  // The Apps Script URL is a capability: whoever knows it can append rows.
+  if (config.leads.sheet) secrets.push('SHEET_URL');
+  return { vars, secrets };
+}
