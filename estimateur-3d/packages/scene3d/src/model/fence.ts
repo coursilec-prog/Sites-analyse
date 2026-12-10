@@ -8,7 +8,7 @@ import type { MaterialSpec, Part, SceneModel } from './parts';
 import { box, boxFrom, placeParts } from './parts';
 
 /** Length of fence framed by the default view, in metres. */
-const FOCUS_SPAN = 14;
+const FOCUS_SPAN = 9;
 /** Bottom gap under panels and leaves. */
 const CLEARANCE = 0.05;
 
@@ -220,6 +220,6 @@ export function buildFence(p: ResolvedFence): SceneModel {
     bounds: { min: [layout.xMin - ghosts - 0.3, 0, -5.6], max: [layout.xMax + ghosts + 0.3, top + 0.1, 4.7] },
     ground: { color: SITE_COLORS.lawn, y: 0 },
     timeOfDay: p.timeOfDay,
-    view: { azimuth: 26, polar: 74 },
+    view: { azimuth: 32, polar: 80 },
   };
 }

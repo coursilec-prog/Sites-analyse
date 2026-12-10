@@ -179,7 +179,11 @@ describe('without WebGL', () => {
       const image = page.locator('img.scene__fallback');
       expect((await image.getAttribute('src'))?.startsWith('data:image/svg+xml')).toBe(true);
       expect(((await image.getAttribute('alt')) ?? '').length).toBeGreaterThan(20);
-      expect(await image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+      // Decoding the data URL is asynchronous: wait for it instead of reading the state at once.
+      await page.waitForFunction(() => {
+        const element = document.querySelector<HTMLImageElement>('img.scene__fallback');
+        return element !== null && element.complete && element.naturalWidth > 0;
+      });
       // The drawing is an image: its markup is not part of the page.
       expect(await page.locator('.scene__view svg').count()).toBe(0);
       expect(await page.textContent('.scene__caption')).toContain('Vue 3D indisponible');

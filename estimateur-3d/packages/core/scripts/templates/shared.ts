@@ -229,7 +229,7 @@ export function demoClient(trade: TradeId): ClientConfig {
     templateVersion: TEMPLATE_VERSION,
     brand: {
       name: 'Entreprise Démo',
-      legalName: 'Entreprise Démo (société fictive de démonstration)',
+      legalName: 'Entreprise Démo SARL, société fictive',
       colors: { primary: '#1F3A5F', accent: '#C2571A', bg: '#FFFFFF', ink: '#1A1F29' },
       poweredBy: true,
     },
