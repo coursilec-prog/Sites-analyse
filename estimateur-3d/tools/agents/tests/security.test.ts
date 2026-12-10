@@ -9,7 +9,7 @@ import { SiteFetcher } from '../src/web/fetcher';
 import { FixtureTransport } from '../src/web/http';
 import { makeEnv } from './helpers';
 
-/** Every module a source file reaches through relative imports (type-only imports included). */
+/** Every module a source file loads at run time through relative imports (`import type` is erased). */
 function importGraph(entry: string): Set<string> {
   const seen = new Set<string>();
   const queue = [resolve(AGENTS_ROOT, entry)];
@@ -18,7 +18,8 @@ function importGraph(entry: string): Set<string> {
     if (seen.has(file)) continue;
     seen.add(file);
     const source = readFileSync(file, 'utf8');
-    for (const match of source.matchAll(/(?:from|import)\s*\(?\s*'(\.{1,2}\/[^']+)'/g)) {
+    const runtime = source.replace(/^import type [^;]+;$/gm, '').replace(/^export type [^;]+;$/gm, '');
+    for (const match of runtime.matchAll(/(?:from|import)\s*\(?\s*'(\.{1,2}\/[^']+)'/g)) {
       const base = resolve(dirname(file), match[1] as string);
       const target = [`${base}.ts`, join(base, 'index.ts')].find((candidate) => existsSync(candidate));
       if (target) queue.push(target);
@@ -41,7 +42,7 @@ describe('isolation of the jobs that read web pages', () => {
     expect(job?.secrets).toEqual([]);
     expect(job?.adapters.every((adapter) => adapter === 'web' || adapter === 'pagespeed')).toBe(true);
     const graph = [...importGraph(`src/jobs/${name}.ts`)];
-    expect(graph).toContain('src/web/fetcher.ts');
+    expect(graph).toContain('src/context.ts');
     expect(graph.filter((file) => SENDING_OR_LLM.test(file))).toEqual([]);
   });
 });
