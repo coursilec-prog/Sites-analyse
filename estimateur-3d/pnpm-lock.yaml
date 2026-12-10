@@ -52,7 +52,11 @@ importers:
         specifier: workspace:*
         version: link:../core
 
-  packages/legal: {}
+  packages/legal:
+    dependencies:
+      '@e3d/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/scene3d:
     dependencies:
