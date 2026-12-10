@@ -21,6 +21,9 @@ import type {
   OutdoorPlacement,
   PergolaParams,
   PergolaSide,
+  RoofFacing,
+  RoofParams,
+  RoofShape,
   SceneParams,
   ScenePreset,
   SideClosure,
@@ -330,6 +333,35 @@ function floorplan(values: Values): FloorplanParams {
   });
 }
 
+/* ---------------------------------------------------------- Photovoltaïque */
+
+const PV_SHAPE: Record<string, RoofShape> = {
+  'deux-pans': 'gable',
+  'quatre-pans': 'hip',
+  plat: 'flat',
+  appentis: 'shed',
+};
+/** « Sud-est ou sud-ouest » is drawn south-east, « est ou ouest » east (the scene says so). */
+const PV_FACING: Record<string, RoofFacing> = {
+  sud: 'south',
+  'sud-est-ouest': 'south-east',
+  'est-ouest': 'east-west',
+};
+
+function roof(values: Values): RoofParams {
+  // Same face, pitch and margins as the estimate (`pvLayout`), so the drawn modules are the priced ones.
+  const battery = text(values, 'batterie');
+  return compact<RoofParams>({
+    family: 'energy',
+    preset: 'roof',
+    roofShape: pick(PV_SHAPE, text(values, 'formeToit')),
+    panArea: number(values, 'surfacePan'),
+    pitch: number(values, 'inclinaison'),
+    facing: pick(PV_FACING, text(values, 'orientation')),
+    battery: battery === undefined ? undefined : battery === 'oui',
+  });
+}
+
 /* ----------------------------------------------------------------- public */
 
 const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) => SceneParams }> = {
@@ -339,6 +371,7 @@ const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) =>
   'fence/cloture': { preset: { family: 'fence', preset: 'cloture' }, build: fence },
   'energy/house-energy': { preset: { family: 'energy', preset: 'house-energy' }, build: houseEnergy },
   'energy/floorplan': { preset: { family: 'energy', preset: 'floorplan' }, build: floorplan },
+  'energy/roof': { preset: { family: 'energy', preset: 'roof' }, build: roof },
 };
 
 function adapterOf(template: Pick<TradeTemplate, 'scene'>): (typeof ADAPTERS)[string] | undefined {

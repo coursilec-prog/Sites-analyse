@@ -145,7 +145,7 @@ export const photovoltaiqueTemplate: TradeTemplate = {
       source: PV_SOURCES.tva,
     },
   ],
-  outputs: ['price-range', 'breakdown', 'sizing', 'savings', 'aids', 'notices', 'booking'],
+  outputs: ['price-range', 'breakdown', 'sizing', 'savings', 'aids', 'urbanism', 'notices', 'booking'],
   scene: { family: 'energy', preset: 'roof' },
   legalFlags: ['estimation-indicative', 'france-renov', 'demarchage-interdit', 'aides-datees', 'opt-in-telephone'],
   defaultGrid: {

@@ -5,9 +5,11 @@
 import { buildShareHash, computeEstimate, createJourneyState, frEnergie, parseShareHash, RFR_BRACKETS, RFR_UNKNOWN, toPublicEstimate } from '@e3d/core';
 import type { AidTable, ClientConfig, EnergyOutcome, Estimate, EstimatorInput } from '@e3d/core';
 import { findForbiddenWording, requiredMentions } from '@e3d/legal';
+import { describeScene } from '@e3d/scene3d';
 import { describe, expect, it } from 'vitest';
 import { chartHorizon, chartStep } from '../src/components/EnergyBlocks';
 import { initialJourney, resultSections } from '../src/model';
+import { scenePresetOf, toSceneParams } from '../src/scene-adapter';
 import { COMPLETE_ANSWERS, loadDemo } from './fixtures';
 
 const pac = loadDemo('demo-pac');
@@ -205,5 +207,89 @@ describe('air conditioning in the interface', () => {
     expect(kinds).toEqual(expect.arrayContaining(['price-range', 'breakdown', 'sizing', 'aids', 'notices', 'lead-time']));
     expect(kinds).not.toContain('savings');
     expect(kinds.indexOf('sizing')).toBeLessThan(kinds.indexOf('aids'));
+  });
+});
+
+describe('photovoltaics in the interface', () => {
+  const pv = loadDemo('demo-photovoltaique');
+  const pvBase: EstimatorInput = { ...createJourneyState(pv.template, pv.client).input, ...COMPLETE_ANSWERS, presenceJournee: 'parfois' };
+  const run = (patch: EstimatorInput = {}): Estimate => computeEstimate(pv.template, pv.client, { ...pvBase, ...patch }, { today: TODAY });
+
+  it('draws exactly the modules that the estimate prices, on every roof', () => {
+    const preset = scenePresetOf(pv.template)!;
+    let checked = 0;
+    for (const formeToit of ['deux-pans', 'quatre-pans', 'plat', 'appentis']) {
+      for (let surfacePan = 10; surfacePan <= 80; surfacePan += 1) {
+        for (let inclinaison = 0; inclinaison <= 45; inclinaison += 5) {
+          const input: EstimatorInput = { ...pvBase, formeToit, surfacePan, inclinaison };
+          const priced = computeEstimate(pv.template, pv.client, input, { today: TODAY }).derived['panneaux']?.value ?? 0;
+          const text = describeScene(preset, toSceneParams(pv.template, input)!).replace(/\u00a0/g, ' ');
+          const drawn = Number(/(\d+) panneaux? de 425 Wc/.exec(text)?.[1] ?? 0);
+          expect(drawn, `${formeToit} ${surfacePan} m² ${inclinaison}°`).toBe(priced);
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBe(4 * 71 * 10);
+  });
+
+  function pvSituations(): EstimatorInput[] {
+    const list: EstimatorInput[] = [];
+    for (const formeToit of ['deux-pans', 'quatre-pans', 'plat', 'appentis']) {
+      for (const surfacePan of [10, 30, 80]) {
+        for (const batterie of ['oui', 'non', 'ne-sait-pas']) {
+          for (const gamme of ['standard', 'premium']) list.push({ formeToit, surfacePan, batterie, gamme });
+        }
+      }
+    }
+    for (const orientation of ['sud', 'sud-est-ouest', 'est-ouest']) {
+      for (const cp of ['69003', '13001', '59000', '20000', '97400', '04000']) {
+        for (const facture of [30, 120, 400]) list.push({ orientation, cp, facture, inclinaison: 0 });
+      }
+    }
+    for (const presenceJournee of ['souvent', 'parfois', 'rarement']) list.push({ presenceJournee, pilotables: ['vehicule', 'piscine'] });
+    return list;
+  }
+
+  it('never promises an aid, a zero cost nor a payback without its assumptions', () => {
+    let checked = 0;
+    for (const patch of pvSituations()) {
+      const result = run(patch);
+      const energy = result.energy!;
+      const texts = [...visibleTexts(energy), ...result.notices.map((notice) => notice.text), ...result.lines.map((line) => line.label)];
+      for (const text of texts) {
+        expect(findForbiddenWording(text), `${JSON.stringify(patch)} → ${text}`).toEqual([]);
+        checked += 1;
+      }
+      // No aid is computed for a photovoltaic installation: the buy-back premium is gone.
+      expect(energy.aids).toEqual([]);
+      expect(energy.aidsTotal).toBeNull();
+      expect(energy.netCost).toBeNull();
+      if (energy.payback) {
+        expect(energy.savings!.assumptions.length).toBeGreaterThan(3);
+        expect(energy.payback.low).toBeGreaterThan(0);
+      }
+      // The rate stays the normal one, whatever the range: the reduced rate is for the company to establish.
+      for (const line of result.lines) expect(line.vatRate, line.id).toBe(0.2);
+    }
+    expect(checked).toBeGreaterThan(1000);
+  });
+
+  it('lists the production, the savings and the aid notes, in the order of the template', () => {
+    const result = toPublicEstimate(run());
+    const kinds = resultSections(pv.template, pv.client, result).map((section) => section.kind);
+    expect(kinds).toEqual(expect.arrayContaining(['price-range', 'breakdown', 'sizing', 'savings', 'aids', 'notices']));
+    expect(kinds.indexOf('sizing')).toBeLessThan(kinds.indexOf('savings'));
+    expect(kinds.indexOf('savings')).toBeLessThan(kinds.indexOf('aids'));
+  });
+
+  it('leaves the bill and the household habits out of the share link', () => {
+    const input: EstimatorInput = { ...pvBase, facture: 260, presenceJournee: 'rarement', pilotables: ['vehicule'], surfacePan: 50 };
+    const start = initialJourney(pv.template, pv.client, buildShareHash(pv.template, input, pv.client));
+    expect(start.shared).toBe(true);
+    expect(start.journey.input['surfacePan']).toBe(50);
+    expect(start.journey.input['facture']).not.toBe(260);
+    expect(start.journey.input['presenceJournee']).toBeUndefined();
+    expect(start.journey.input['pilotables']).toEqual([]);
   });
 });

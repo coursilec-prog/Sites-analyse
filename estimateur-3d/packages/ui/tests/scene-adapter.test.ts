@@ -37,6 +37,10 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     outdoor: ['ground', 'wall', 'balcony', 'roof'],
     housing: ['house', 'apartment'],
   },
+  roof: {
+    roofShape: ['gable', 'hip', 'flat', 'shed'],
+    facing: ['south', 'south-east', 'east-west'],
+  },
 };
 const SIDE_CLOSURES = ['none', 'zip-screen', 'glass', 'slats'];
 const GATE_KINDS = ['swing', 'sliding'];

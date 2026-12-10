@@ -14,7 +14,7 @@ import { box, DEG, placeParts, wedge } from './parts';
 export const ROOF_MATERIALS: Record<string, MaterialSpec> = {
   tiles: { kind: 'solid', color: '#a65b40', roughness: 0.85, castShadow: true, receiveShadow: true },
   'flat-roof': { kind: 'solid', color: '#8e9297', roughness: 0.95, receiveShadow: true },
-  'pv-module': { kind: 'solid', color: '#1c2c4c', roughness: 0.3, metalness: 0.25, castShadow: true, receiveShadow: true },
+  'pv-module': { kind: 'solid', color: '#16233b', roughness: 0.6, castShadow: true, receiveShadow: true },
   'pv-rail': { kind: 'solid', color: '#c3c8cd', roughness: 0.4, metalness: 0.6, castShadow: true },
   opening: { kind: 'solid', color: '#56616b', roughness: 0.5, receiveShadow: true },
   battery: { kind: 'solid', color: '#eceeef', roughness: 0.4, castShadow: true, receiveShadow: true },
@@ -57,17 +57,19 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
     if (L.shape === 'gable') {
       const back = along(pan.length / 2, -t / 2);
       house.push(box('tiles', [0, back[1], -back[2]], [W, t, pan.length], [-pitch, 0, 0]));
-      // Gable ends: two right triangles back to back on each side.
+      // Gable ends: two right triangles back to back on each side, sunk by the slab thickness so
+      // that their slope stays inside the slabs (no flicker between coplanar faces).
       if (rise > 0.01) {
         for (const x of [-W / 2 + 0.1, W / 2 - 0.1]) {
-          house.push(wedge('wall', [x, H + rise / 2, run / 2], [run, rise, 0.2], [0, -90 * DEG, 0]));
-          house.push(wedge('wall', [x, H + rise / 2, -run / 2], [run, rise, 0.2], [0, 90 * DEG, 0]));
+          house.push(wedge('wall', [x, H - t + rise / 2, run / 2], [run, rise, 0.2], [0, -90 * DEG, 0]));
+          house.push(wedge('wall', [x, H - t + rise / 2, -run / 2], [run, rise, 0.2], [0, 90 * DEG, 0]));
         }
       }
     } else if (rise > 0.01) {
-      // Single face rising towards the back: side fillers and a taller back wall.
-      for (const x of [-W / 2 + 0.1, W / 2 - 0.1]) house.push(wedge('wall', [x, H + rise / 2, 0], [run, rise, 0.2], [0, -90 * DEG, 0]));
-      house.push(box('wall', [0, H + rise / 2, -D / 2 + 0.1], [W - 0.4, rise, 0.2]));
+      // Single face rising towards the back: side fillers and a taller back wall, kept under the slab.
+      for (const x of [-W / 2 + 0.1, W / 2 - 0.1]) house.push(wedge('wall', [x, H - t + rise / 2, 0], [run, rise, 0.2], [0, -90 * DEG, 0]));
+      const back = Math.max(0.01, rise - 0.2 * Math.tan(pitch) - 0.02);
+      house.push(box('wall', [0, H + back / 2, -D / 2 + 0.1], [W - 0.4, back, 0.2]));
     }
   } else if (L.shape === 'hip') {
     const hipKey = key('hip');
@@ -89,7 +91,8 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
     polys.push({ key: `${hipKey}-end`, mat: 'tiles', outline: triangle, thickness: t, p: [-W / 2, H, 0], r: [tilt, -Math.PI / 2, 0] });
   } else {
     // Flat roof: slab and parapet.
-    house.push(box('flat-roof', [0, H + 0.05, 0], [W, 0.1, D]));
+    // Inset by a centimetre: its edges stay inside the parapet instead of flickering on the facade.
+    house.push(box('flat-roof', [0, H + 0.05, 0], [W - 0.02, 0.1, D - 0.02]));
     const q = ROOF.parapet;
     house.push(box('wall', [0, H + q / 2, D / 2 - 0.08], [W, q, 0.16]));
     house.push(box('wall', [0, H + q / 2, -D / 2 + 0.08], [W, q, 0.16]));
@@ -125,12 +128,14 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
   /* Battery against the right side wall, near the front. */
   if (p.battery) house.push(box('battery', [W / 2 + 0.14, 0.6, D / 2 - 0.9], [0.24, 1.2, 0.7]));
 
-  /* House turned to its facing; the arrow stays in the world, pointing south (+Z). */
+  /* House turned to its facing. The arrow sits at the front right of the house, as the camera
+     sees it whatever the facing, but always points south (+Z). */
   const yaw = L.yaw * DEG;
   const parts = placeParts(house, [0, 0, 0], yaw);
   const reach = Math.hypot(W, D) / 2;
-  const arrowX = reach + 1.2;
-  const arrowZ = reach * 0.4;
+  const [hx, hz] = [reach + 1.2, reach * 0.4];
+  const arrowX = hx * Math.cos(yaw) + hz * Math.sin(yaw);
+  const arrowZ = -hx * Math.sin(yaw) + hz * Math.cos(yaw);
   // Shaft, then the head as two right triangles laid flat, apex towards the south.
   parts.push(box('arrow', [arrowX, 0.02, arrowZ], [0.16, 0.04, 1.3]));
   parts.push(wedge('arrow', [arrowX + 0.175, 0.02, arrowZ + 0.9], [0.35, 0.5, 0.04], [90 * DEG, 0, 0]));
@@ -142,7 +147,10 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
     polys: placePolys(polys, yaw),
     materials: { ...pick(['wall']), ...ROOF_MATERIALS },
     focus: { min: [-reach, 0, -reach], max: [reach, top, reach] },
-    bounds: { min: [-reach - 0.8, -GROUND_DROP, -reach - 0.8], max: [arrowX + 0.8, top + 0.2, Math.max(reach, arrowZ + 1.4) + 0.8] },
+    bounds: {
+      min: [Math.min(-reach, arrowX - 0.6) - 0.8, -GROUND_DROP, Math.min(-reach, arrowZ - 0.8) - 0.8],
+      max: [Math.max(reach, arrowX + 0.6) + 0.8, top + 0.2, Math.max(reach, arrowZ + 1.4) + 0.8],
+    },
     ground: { color: SITE_COLORS.lawn, y: -GROUND_DROP },
     timeOfDay: p.timeOfDay,
     view: { azimuth: L.yaw + 28, polar: 58 },
