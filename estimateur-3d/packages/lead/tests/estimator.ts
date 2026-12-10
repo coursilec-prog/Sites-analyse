@@ -39,6 +39,11 @@ export function loadDemo(): Demo {
   return { template, client };
 }
 
+/** The same demonstration, with the confirmation to the prospect announced by the page. */
+export function withConfirmation(demo: Demo): Demo {
+  return { ...demo, client: { ...demo.client, leads: { ...demo.client.leads, confirmationToProspect: true } } };
+}
+
 /** Content of `e3d-estimator.json`, as the build writes it. */
 export function estimatorFile(demo: Demo): unknown {
   return { format: ESTIMATOR_DATA_FORMAT, template: demo.template, client: demo.client };

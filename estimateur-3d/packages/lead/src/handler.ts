@@ -23,7 +23,7 @@ import { hashIp, IP_HASH_METHOD } from './crypto';
 import { type Env, type LeadConfig, resolveConfig } from './env';
 import { NBSP } from './format';
 import { isJsonContentType, jsonResponse, preflightResponse, readBodyLimited } from './http';
-import { checkLead, loadEstimatorData } from './recompute';
+import { checkLead, loadEstimatorData, type ProspectContent } from './recompute';
 import { createReference } from './reference';
 import {
   buildLeadJson,
@@ -122,17 +122,6 @@ function toOutgoing(
   if (replyTo) email.replyTo = replyTo;
   if (attachments.length > 0) email.attachments = attachments;
   return email;
-}
-
-/** The « revoir mon estimation » link is kept only when it points to the estimator itself. */
-function allowedPageUrl(page: string | undefined, allowedOrigins: string[]): string | null {
-  if (!page) return null;
-  try {
-    const url = new URL(page);
-    return allowedOrigins.includes(url.origin) ? url.href : null;
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -272,6 +261,20 @@ async function processLead(
   }
   serverNotes.push(...checked.notes);
 
+  // Confirmation to the prospect: only with what the Function recomputed, and only if the page announced it.
+  let prospect: ProspectContent | null = null;
+  if (config.confirmationToProspect && lead.contact.email) {
+    if (!checked.prospect) {
+      serverNotes.push(`Confirmation au prospect non envoyée${NBSP}: estimation non recalculée par le serveur.`);
+    } else if (data?.client.leads?.confirmationToProspect !== true) {
+      serverNotes.push(
+        `Confirmation au prospect non envoyée${NBSP}: CONFIRMATION_TO_PROSPECT est activé, mais la page publiée ne l’annonce pas (leads.confirmationToProspect).`,
+      );
+    } else {
+      prospect = checked.prospect;
+    }
+  }
+
   // Optional channels first, so that a failure can be written in the email to the business.
   const optional: { label: string; adapter: LeadAdapter }[] = [];
   if (config.webhook) {
@@ -340,14 +343,10 @@ async function processLead(
   }
 
   // Confirmation to the prospect: only after a real delivery, and never able to change the answer.
-  if (config.confirmationToProspect && lead.contact.email) {
+  if (prospect && lead.contact.email) {
     const confirmation = toOutgoing(
       config,
-      renderProspectEmail({
-        lead,
-        company,
-        estimatorUrl: allowedPageUrl(lead.source.page, config.allowedOrigins),
-      }),
+      renderProspectEmail({ reference, trade: lead.trade, company, content: prospect }),
       [lead.contact.email],
       undefined,
       [],

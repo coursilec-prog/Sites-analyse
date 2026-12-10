@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { NBSP } from '../src/format';
 import {
   buildSubject,
-  defang,
   type DeliveredLead,
   escapeHtml,
   formatDateTime,
@@ -148,40 +147,47 @@ describe('email to the business', () => {
 });
 
 describe('confirmation to the prospect', () => {
-  const lead = delivered();
-  const email = renderProspectEmail({ lead, company, estimatorUrl: `${ORIGIN}/#s=abc123` });
+  const estimate = makeLead().estimate;
+  const content = {
+    summary: [
+      { label: 'Type de pergola', value: 'Bioclimatique à lames orientables' },
+      { label: 'Largeur', value: `4${NBSP}m` },
+    ],
+    estimate,
+    estimatorUrl: `${ORIGIN}/#e=abc123`,
+  };
+  const email = renderProspectEmail({ reference: 'EST-261210-K7QX4M', trade: 'pergola', company, content });
 
   it('summarises the request with the indicative mention and no promise', () => {
     expect(email.subject).toBe('Votre demande d’estimation · Pergolas Fictives & Fils');
-    expect(email.text).toContain('Bonjour Camille,');
-    expect(email.text).toContain('a bien été transmise à Pergolas Fictives & Fils');
+    expect(email.text).toContain('Bonjour,');
+    expect(email.text).toContain('Votre demande d’estimation (pergola) a bien été transmise à Pergolas Fictives & Fils');
     expect(email.text).toContain(`Référence${NBSP}: EST-261210-K7QX4M`);
-    expect(email.text).toContain(`Dimensions${NBSP}: 4 m × 3,5 m`);
-    expect(email.text).toContain(`Fourchette affichée${NBSP}: 12${NBSP}350${NBSP}€ à 14${NBSP}950${NBSP}€ TTC`);
-    expect(email.text).toContain('Cette estimation est indicative et non contractuelle.');
+    expect(email.text).toContain(`Largeur${NBSP}: 4${NBSP}m`);
+    expect(email.text).toContain(`Fourchette${NBSP}: 12${NBSP}350${NBSP}€ à 14${NBSP}950${NBSP}€ TTC`);
+    expect(email.text).toContain('Une déclaration préalable de travaux peut être nécessaire.');
     expect(email.text).toContain(INDICATIVE_MENTION);
     expect(email.html).toContain('indicative et non contractuelle');
-    expect(email.html).toContain(`href="${ORIGIN}/#s=abc123"`);
+    expect(email.html).toContain(`href="${ORIGIN}/#e=abc123"`);
     for (const promise of [/rappel/i, /sous \d+/i, /24\s?h/i, /garanti/i, /devis gratuit/i, /nous vous (re)?contact/i]) {
       expect(email.text).not.toMatch(promise);
     }
   });
 
-  it('keeps internal data out: score, warnings, message, consents, IP hash', () => {
-    for (const internal of ['score', 'Score', 'Grille de prix', PERSON.message, lead.receipt.ipHash ?? '', 'Téléphone renseigné', PERSON.phone]) {
-      expect(email.text).not.toContain(internal);
-      expect(email.html).not.toContain(internal);
-    }
+  it('takes no first name: it greets without any text typed by the visitor', () => {
+    expect(email.text).not.toContain(PERSON.firstName);
+    expect(email.text).not.toMatch(/Bonjour \S/);
   });
 
-  it('keeps the indicative mention even when no price was shown, and removes links typed by the visitor', () => {
-    const hidden = delivered({ estimate: null, identity: { firstName: 'Camille https://phishing.example/x' } });
-    hidden.project.summary = [{ label: 'Note', value: 'voir www.phishing.example maintenant' }];
-    const result = renderProspectEmail({ lead: hidden, company, estimatorUrl: null });
+  it('keeps the indicative mention even when no price is given, and has no link without an address', () => {
+    const result = renderProspectEmail({
+      reference: 'EST-261210-K7QX4M',
+      trade: 'pergola',
+      company,
+      content: { ...content, estimate: null, estimatorUrl: null },
+    });
     expect(result.text).toContain('indicative et non contractuelle');
-    expect(result.text).not.toContain('phishing.example');
-    expect(result.text).toContain('Bonjour Camille [lien retiré],');
+    expect(result.text).not.toContain('Fourchette');
     expect(result.html).not.toContain('<a ');
-    expect(defang('texte sans lien')).toBe('texte sans lien');
   });
 });

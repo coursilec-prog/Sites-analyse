@@ -18,6 +18,12 @@ import {
   SHEET_URL,
   WEBHOOK_URL,
 } from './fixtures';
+import { assetsServing, estimatorFile, loadDemo, pageLead, withConfirmation } from './estimator';
+
+/** Option on, data of a page that announces the confirmation, answers of that page: the confirmation can go. */
+const announcing = withConfirmation(loadDemo());
+const confirmationEnv = () => ({ CONFIRMATION_TO_PROSPECT: 'true', ASSETS: assetsServing(estimatorFile(announcing)) });
+const pageSubmission = (lead = pageLead(announcing)) => makeSubmission({ lead });
 
 const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug', 'trace'] as const;
 
@@ -381,8 +387,8 @@ describe('primary channel down', () => {
   });
 
   it('sends no confirmation to the prospect when the delivery failed', async () => {
-    const { response, net } = await post(makeSubmission(), {
-      env: { CONFIRMATION_TO_PROSPECT: 'true' },
+    const { response, net } = await post(pageSubmission(), {
+      env: confirmationEnv(),
       net: { brevo: () => json(500, {}) },
     });
 
@@ -496,10 +502,10 @@ describe('optional channels', () => {
   });
 
   it('sends the confirmation to the prospect only after the delivery, when the option is on', async () => {
-    const off = await post(makeSubmission());
+    const off = await post(pageSubmission(), { env: { ASSETS: assetsServing(estimatorFile(announcing)) } });
     expect(off.net.to('brevo')).toHaveLength(1);
 
-    const { response, net } = await post(makeSubmission(), { env: { CONFIRMATION_TO_PROSPECT: 'true' } });
+    const { response, net } = await post(pageSubmission(), { env: confirmationEnv() });
     expect(response.status).toBe(200);
     expect(net.to('brevo')).toHaveLength(2);
     const business = brevoBody(net.to('brevo')[0]);
@@ -510,15 +516,16 @@ describe('optional channels', () => {
     expect(confirmation.subject).toBe('Votre demande d’estimation · Pergolas Fictives & Fils');
     expect(confirmation.textContent).toContain('indicative et non contractuelle');
     expect(confirmation.textContent).not.toContain(PERSON.message);
+    expect(confirmation.textContent).not.toContain(PERSON.firstName);
     expect(confirmation.textContent).not.toContain('Score');
-    expect(confirmation.htmlContent).toContain(`href="${ORIGIN}/#s=abc123"`);
+    expect(confirmation.htmlContent).toContain(`href="${ORIGIN}/#e=`);
   });
 
   it('keeps the 200 when the confirmation fails, and hands it to waitUntil when available', async () => {
     let call = 0;
     const pending: Promise<unknown>[] = [];
-    const { response, net } = await post(makeSubmission(), {
-      env: { CONFIRMATION_TO_PROSPECT: 'true' },
+    const { response, net } = await post(pageSubmission(), {
+      env: confirmationEnv(),
       net: { brevo: () => (++call === 1 ? json(201, {}) : json(500, {})) },
       context: { waitUntil: (promise) => void pending.push(promise) },
     });
@@ -530,8 +537,8 @@ describe('optional channels', () => {
   });
 
   it('sends no confirmation when the prospect left no email', async () => {
-    const { net } = await post(makeSubmission({ lead: makeLead({ contact: { phone: PERSON.phone } }) }), {
-      env: { CONFIRMATION_TO_PROSPECT: 'true' },
+    const { net } = await post(pageSubmission({ ...pageLead(announcing), contact: { phone: PERSON.phone } }), {
+      env: confirmationEnv(),
     });
     expect(net.to('brevo')).toHaveLength(1);
   });
@@ -637,9 +644,8 @@ describe('HTML injection', () => {
 
     const html = brevoBody(net.to('brevo')[0]).htmlContent;
     expect(html).toContain('href="tel:+33639980123"');
-    // The page typed by the visitor is foreign: the confirmation carries no link at all.
-    expect(net.to('brevo')).toHaveLength(2);
-    expect(brevoBody(net.to('brevo')[1]).htmlContent).not.toContain('href=');
+    // Nothing recomputed (no data of the estimator): no confirmation goes to the typed address.
+    expect(net.to('brevo')).toHaveLength(1);
     expect(html).toContain('&lt;script&gt;alert(&quot;prenom&quot;)&lt;/script&gt;');
     expect(html).toContain('&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; au revoir');
     expect(html).toContain('&quot;&gt;&lt;script&gt;alert(&quot;recap&quot;)&lt;/script&gt;');
@@ -664,8 +670,9 @@ describe('HTML injection', () => {
 
 describe('logs', () => {
   it('never writes personal data to the console, whatever the outcome', async () => {
-    const env = { WEBHOOK_URL, WEBHOOK_SECRET: 'whsec-for-tests', SHEET_URL, CONFIRMATION_TO_PROSPECT: 'true' };
+    const env = { WEBHOOK_URL, WEBHOOK_SECRET: 'whsec-for-tests', SHEET_URL, ...confirmationEnv() };
     const scenarios: Promise<unknown>[] = [
+      post(pageSubmission(), { env }),
       post(makeSubmission(), { env }),
       post(makeSubmission(), { env, net: { brevo: () => json(500, { message: `bad recipient ${PERSON.email}` }) } }),
       post(makeSubmission(), { env, net: { brevo: () => Promise.reject(new Error(`cannot reach ${PERSON.email}`)) } }),

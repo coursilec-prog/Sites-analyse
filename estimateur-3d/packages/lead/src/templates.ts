@@ -2,7 +2,7 @@
  * Email templates. They only assemble an `EmailDocument`; escaping lives in `email-document.ts`.
  * All visible text is French, with no-break spaces before « : » and in amounts.
  */
-import type { ConsentProof } from '@e3d/core';
+import type { ConsentProof, TradeId } from '@e3d/core';
 import type { DeliveredLead, DeliveryResult } from './adapters/types';
 import { type EmailDocument, type EmailLink, type EmailRow, type EmailSection, renderHtml, renderText } from './email-document';
 import {
@@ -18,6 +18,7 @@ import {
   TRADE_LABELS,
   whatsappHref,
 } from './format';
+import type { ProspectContent } from './recompute';
 
 export interface RenderedEmail {
   subject: string;
@@ -46,11 +47,15 @@ export interface BusinessEmailInput {
   attachmentIncluded: boolean;
 }
 
+/**
+ * The confirmation goes to an address typed by a visitor: it is built from server data only
+ * (configuration, template, values recomputed by the Function), never from a text the visitor typed.
+ */
 export interface ProspectEmailInput {
-  lead: DeliveredLead;
+  reference: string;
+  trade: TradeId;
   company: CompanyInfo;
-  /** « Revoir mon estimation »: only a URL whose origin is one of the allowed origins. */
-  estimatorUrl: string | null;
+  content: ProspectContent;
 }
 
 export const LEAD_ATTACHMENT_NAME = 'lead.json';
@@ -218,51 +223,27 @@ export function renderBusinessEmail(input: BusinessEmailInput): RenderedEmail {
   return { subject, text: renderText(document), html: renderHtml(document, subject) };
 }
 
-/** A word a mail client may turn into a link: a scheme, `www.`, a domain or an address (a dot then letters), an IPv4 address. */
-const LINK_LIKE = /:\/\/|www\.|[.。]\p{L}{2}|\d+(?:[.。]\d+){3}/iu;
-
-/**
- * The confirmation goes to an address typed by a visitor: anything that looks like a link is removed
- * from the visitor's own text, so the form cannot be used to send someone a clickable link.
- * Mail clients also link bare domains and addresses, so the whole word goes. Invisible format
- * characters are dropped first and look-alike dots are folded (NFKC), so neither can hide a domain.
- */
-export function defang(value: string): string {
-  return value
-    .replace(/\p{Cf}/gu, '')
-    .replace(/\S+/gu, (word) => (LINK_LIKE.test(word.normalize('NFKC')) ? '[lien retiré]' : word));
-}
-
 export function buildProspectDocument(input: ProspectEmailInput): EmailDocument {
-  const { lead, company } = input;
-  const sections: EmailSection[] = [
-    {
-      title: 'Votre projet',
-      rows: lead.project.summary.map((item) => ({ label: defang(item.label), value: defang(item.value) })),
-    },
-  ];
-  // The mention is part of the message itself, not small print, and stays even when no price was shown.
+  const { company, content } = input;
+  const sections: EmailSection[] = [{ title: 'Votre projet', rows: content.summary.map(({ label, value }) => ({ label, value })) }];
+  // The mention is part of the message itself, not small print, and stays even when no price is given.
   sections.push({
     title: 'Estimation indicative',
-    rows: lead.estimate
-      ? [
-          {
-            label: 'Fourchette affichée',
-            value: `${formatEuro(lead.estimate.lowTTC)} à ${formatEuro(lead.estimate.highTTC)} TTC`,
-          },
-        ]
+    rows: content.estimate
+      ? [{ label: 'Fourchette', value: `${formatEuro(content.estimate.lowTTC)} à ${formatEuro(content.estimate.highTTC)} TTC` }]
       : [],
     paragraphs: [INDICATIVE_MENTION],
   });
-  if (lead.estimate) sections.push({ title: 'À savoir', bullets: lead.estimate.notices.map(defang) });
+  if (content.estimate) sections.push({ title: 'À savoir', bullets: content.estimate.notices });
   return {
     headline: 'Votre demande a bien été transmise',
+    // No first name: it is a text typed by the visitor, and this message goes to an address typed by the visitor.
     intro: [
-      `Bonjour ${defang(lead.identity.firstName)},`,
-      `Votre demande d’estimation (${TRADE_LABELS[lead.trade]}) a bien été transmise à ${company.name}.`,
-      `Référence${NBSP}: ${lead.receipt.reference}`,
+      'Bonjour,',
+      `Votre demande d’estimation (${TRADE_LABELS[input.trade]}) a bien été transmise à ${company.name}.`,
+      `Référence${NBSP}: ${input.reference}`,
     ],
-    actions: input.estimatorUrl ? [{ href: input.estimatorUrl, label: 'Revoir mon estimation' }] : [],
+    actions: content.estimatorUrl ? [{ href: content.estimatorUrl, label: 'Revoir mon estimation' }] : [],
     sections,
     footer: [
       company.phone ? `${company.name} · ${company.phone}` : company.name,

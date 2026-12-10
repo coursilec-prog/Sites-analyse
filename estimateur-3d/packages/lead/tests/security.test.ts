@@ -3,8 +3,10 @@
  * before its fix. All data is fictitious (`.example` domains).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildLeadSummary, type Lead, parseShareHash, SHAREABLE_FIELD_TYPES, shareableFieldIds } from '@e3d/core';
 import { buildResendBody } from '../src/adapters/resend';
-import { buildHeadersFile, defang, handleLead, validateLead } from '../src/index';
+import { formatEuro, NBSP } from '../src/format';
+import { buildHeadersFile, handleLead, validateLead } from '../src/index';
 import {
   brevoBody,
   createFetchMock,
@@ -16,6 +18,7 @@ import {
   makeSubmission,
   WEBHOOK_URL,
 } from './fixtures';
+import { assetsServing, estimatorFile, loadDemo, pageLead, withConfirmation } from './estimator';
 
 const VICTIM = 'victime@ailleurs.example';
 
@@ -29,55 +32,76 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('confirmation au prospect : aucun lien venu du visiteur', () => {
-  it('retire les domaines nus, les adresses et les points pleine chasse avant d’écrire à l’adresse saisie', async () => {
-    const base = makeLead();
-    const lead = makeLead({
+describe('confirmation au prospect : rien de ce que tape le visiteur', () => {
+  const demo = withConfirmation(loadDemo());
+  const env = () => makeEnv({ CONFIRMATION_TO_PROSPECT: 'true', ASSETS: assetsServing(estimatorFile(demo)) });
+
+  it('n’écrit à l’adresse saisie qu’avec les données recalculées par le serveur', async () => {
+    const genuine = pageLead(demo);
+    const lead: Lead = {
+      ...genuine,
       identity: { firstName: 'Camille impots-gouv.example', lastName: 'Personnefictive' },
-      contact: { email: VICTIM },
+      contact: { email: VICTIM, message: 'Connectez-vous sur secure-login.example' },
       project: {
-        ...base.project,
+        ...genuine.project,
         summary: [
           { label: 'Remboursement', value: 'Connectez-vous sur secure-login.example/fr' },
-          { label: 'Contact', value: 'Écrivez à support@phishing.example' },
-          { label: 'Lien court', value: 'bit.ly/abc' },
-          { label: 'Autre schéma', value: 'ftp://phishing.example' },
-          { label: 'Point idéographique', value: 'phishing。example' },
           { label: 'Point pleine chasse', value: 'phishing．example' },
-          { label: 'Espace invisible', value: 'phishing\u200b.example' },
-          { label: 'Dimensions', value: '4 m × 3,5 m' },
         ],
       },
-      estimate: {
-        ...base.estimate!,
-        notices: ['Voir aides-renov.example pour vos aides.', 'Une déclaration préalable de travaux peut être nécessaire.'],
-      },
-    });
+      estimate: { ...genuine.estimate!, lowTTC: 1, highTTC: 2, notices: ['Voir aides-renov.example pour vos aides.'] },
+      source: { ...genuine.source, page: 'https://phishing.example/#e=abc' },
+    };
     const net = createFetchMock();
-    const response = await handleLead(
-      makeRequest(makeSubmission({ lead })),
-      makeEnv({ CONFIRMATION_TO_PROSPECT: 'true' }),
-      makeContext(net.fetch),
-    );
+    const response = await handleLead(makeRequest(makeSubmission({ lead })), env(), makeContext(net.fetch));
     expect(response.status).toBe(200);
     const confirmation = net
       .to('brevo')
       .map(brevoBody)
       .find((body) => body.to[0]?.email === VICTIM);
     expect(confirmation).toBeDefined();
-    for (const content of [confirmation!.textContent, confirmation!.htmlContent]) {
-      for (const link of ['impots-gouv', 'secure-login', 'phishing', 'bit.ly', 'aides-renov']) {
-        expect(content).not.toContain(link);
+    const { textContent: text, htmlContent: html } = confirmation!;
+    for (const content of [text, html]) {
+      for (const typed of ['Camille', 'impots-gouv', 'secure-login', 'phishing', 'aides-renov', 'Remboursement']) {
+        expect(content).not.toContain(typed);
       }
-      expect(content).toContain('Bonjour Camille [lien retiré],');
-      expect(content).toContain('4 m × 3,5 m');
-      expect(content).toContain('Une déclaration préalable de travaux peut être nécessaire.');
+      expect(content).toContain('Bonjour,');
     }
+    // Récapitulatif et fourchette du serveur : libellés du template, valeurs fermées.
+    const summary = buildLeadSummary(demo.template, demo.client, genuine.project.inputs, { types: SHAREABLE_FIELD_TYPES });
+    expect(summary.length).toBeGreaterThan(0);
+    for (const row of summary) expect(text).toContain(`${row.label}${NBSP}: ${row.value}`);
+    expect(text).toContain(`${formatEuro(genuine.estimate!.lowTTC)} à ${formatEuro(genuine.estimate!.highTTC)} TTC`);
+    // Lien : hôte configuré, racine, hash ré-encodé par le serveur.
+    const links = [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? '');
+    expect(links).toHaveLength(1);
+    const link = new URL(links[0]!.replace(/&amp;/g, '&'));
+    expect(`${link.origin}${link.pathname}`).toBe(`https://${demo.client.domain.host}/`);
+    const inputs = genuine.project.inputs;
+    const shareable = shareableFieldIds(demo.template).filter((id) => inputs[id] !== undefined);
+    expect(parseShareHash(demo.template, link.hash, demo.client)).toEqual({
+      ok: true,
+      input: Object.fromEntries(shareable.map((id) => [id, inputs[id]])),
+    });
   });
 
-  it('laisse intact le texte ordinaire', () => {
-    for (const text of ['4,5 m × 3 m', 'Prix 12 500 € TTC.', 'M. Dupont, S.A.R.L. Fictive', 'TVA à 10 % (art. 279-0 bis).', 'etc.']) {
-      expect(defang(text)).toBe(text);
+  it('n’envoie rien sans recalcul, ni si la page publiée ne l’annonce pas, et le dit à l’entreprise', async () => {
+    const cases: [string, ReturnType<typeof makeEnv>, string][] = [
+      ['sans données', makeEnv({ CONFIRMATION_TO_PROSPECT: 'true' }), 'estimation non recalculée par le serveur'],
+      [
+        'page qui ne l’annonce pas',
+        makeEnv({ CONFIRMATION_TO_PROSPECT: 'true', ASSETS: assetsServing(estimatorFile(loadDemo())) }),
+        'la page publiée ne l’annonce pas',
+      ],
+    ];
+    for (const [name, environment, note] of cases) {
+      const net = createFetchMock();
+      const response = await handleLead(makeRequest(makeSubmission({ lead: pageLead(demo) })), environment, makeContext(net.fetch));
+      expect(response.status, name).toBe(200);
+      expect(net.to('brevo'), name).toHaveLength(1);
+      const notes = brevoBody(net.to('brevo')[0]).textContent.split('\n\n').find((block) => block.startsWith('NOTES DU SERVEUR'));
+      expect(notes, name).toContain(`Confirmation au prospect non envoyée${NBSP}:`);
+      expect(notes, name).toContain(note);
     }
   });
 });

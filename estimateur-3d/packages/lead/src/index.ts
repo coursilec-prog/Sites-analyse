@@ -28,7 +28,6 @@ export {
   renderProspectEmail,
   buildSubject,
   buildLeadJson,
-  defang,
   LEAD_ATTACHMENT_NAME,
   INDICATIVE_MENTION,
 } from './templates';
