@@ -16,7 +16,7 @@ import {
   scoreLead,
   shareableFieldIds,
 } from '../src/index';
-import type { ConsentProof } from '../src/index';
+import type { ConsentProof, TradeTemplate } from '../src/index';
 import { TODAY, fixture, plain } from './helpers';
 
 const { template, client } = fixture('pergola');
@@ -237,7 +237,7 @@ describe('construction du lead', () => {
   });
 
   it('limite le récapitulatif aux types de champs demandés, sans texte libre', () => {
-    const withAddress = {
+    const withAddress: TradeTemplate = {
       ...template,
       fields: { ...template.fields, adresse: { id: 'adresse', type: 'address' as const, label: 'Adresse du chantier', required: false, affects: [] } },
       steps: template.steps.map((step, index) => (index === 0 ? { ...step, fields: [...step.fields, 'adresse'] } : step)),
