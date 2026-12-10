@@ -79,6 +79,7 @@ describe('answers the product cannot honour', () => {
     ['apex domain', (q) => (q.estimator.host = 'atelier-fictif.example'), /domaine apex/],
     ['estimator on the website host', (q) => (q.estimator.host = 'www.atelier-fictif.example'), /adresse du site de l'entreprise/],
     ['Turnstile test key', (q) => (q.turnstileSiteKey = '1x00000000000000000000AA'), /clé de test/],
+    ['local embed origin', (q) => (q.estimator.embedOrigins = ['http://localhost:5360']), /origine https:\/\/ attendue/],
     ['cf-email without Cloudflare DNS', (q) => (q.leads.channel = 'cf-email'), /DNS du domaine soit chez Cloudflare/],
     ['Resend without a verified domain', (q) => Object.assign(q.leads, { channel: 'resend', senderDomainAuthenticated: false, resendAccountEmail: 'compte@atelier-fictif.example' }), /Resend sans domaine vérifié/],
     ['every option of a required field removed', (q) => Object.assign(q.options, { 'gamme.essentiel': { offered: false }, 'gamme.confort': { offered: false }, 'gamme.premium': { offered: false } }), /toutes ses options seraient retirées/],
