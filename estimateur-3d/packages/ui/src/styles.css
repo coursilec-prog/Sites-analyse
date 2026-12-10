@@ -2375,17 +2375,17 @@ button.steps__dot:focus-visible {
 
 .split__bar {
   display: flex;
-  overflow: hidden;
-  height: 12px;
-  border-radius: 6px;
-  background: var(--e3d-surface);
+  gap: 2px;
+  height: 8px;
 }
 
 .split__aids {
+  border-radius: 4px 0 0 4px;
   background: var(--e3d-accent);
 }
 
 .split__net {
+  border-radius: 0 4px 4px 0;
   background: var(--e3d-primary);
 }
 
@@ -2422,4 +2422,165 @@ button.steps__dot:focus-visible {
   background: var(--e3d-page);
   color: var(--e3d-ink);
   font-weight: 500;
+}
+
+/* Cumulative savings chart: thin marks, hairline grid, washes for the ranges. */
+.savings-chart {
+  margin-top: 14px;
+}
+
+.savings-chart__title {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.savings-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 4px;
+  color: var(--e3d-ink-2);
+  font-size: 0.8125rem;
+}
+
+.savings-chart__key::before {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+  content: '';
+}
+
+.savings-chart__key--savings::before {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--e3d-accent);
+}
+
+.savings-chart__key--basis::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--e3d-primary) 22%, var(--e3d-surface));
+}
+
+.savings-chart__plot {
+  position: relative;
+  margin-top: 6px;
+  border-radius: 8px;
+  touch-action: pan-y;
+}
+
+.savings-chart__plot:focus-visible {
+  outline: 2px solid var(--e3d-focus);
+  outline-offset: 2px;
+}
+
+.savings-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.savings-chart__grid {
+  stroke: var(--e3d-line);
+  stroke-width: 1;
+}
+
+.savings-chart__tick {
+  fill: var(--e3d-ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.savings-chart__basis {
+  fill: var(--e3d-primary);
+  fill-opacity: 0.16;
+}
+
+.savings-chart__wedge {
+  fill: var(--e3d-accent);
+  fill-opacity: 0.14;
+}
+
+.savings-chart__line {
+  fill: none;
+  stroke: var(--e3d-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.savings-chart__cross {
+  stroke: var(--e3d-ink-3);
+  stroke-width: 1;
+}
+
+.savings-chart__dot {
+  fill: var(--e3d-accent);
+  stroke: var(--e3d-surface);
+  stroke-width: 2;
+}
+
+.savings-chart__tip {
+  position: absolute;
+  top: 0;
+  display: grid;
+  padding: 6px 9px;
+  border: 1px solid var(--e3d-line);
+  border-radius: 8px;
+  background: var(--e3d-surface);
+  box-shadow: var(--e3d-shadow);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.savings-chart__tip strong {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.savings-chart__tip span {
+  color: var(--e3d-ink-2);
+}
+
+.savings-chart__caveat {
+  margin-top: 4px;
+  color: var(--e3d-ink-2);
+  font-size: 0.75rem;
+}
+
+.savings-chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.savings-chart__table caption {
+  padding-bottom: 6px;
+  color: var(--e3d-ink-2);
+  text-align: left;
+}
+
+.savings-chart__table th,
+.savings-chart__table td {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--e3d-line);
+  text-align: left;
+}
+
+@media (forced-colors: active) {
+  .savings-chart__line,
+  .savings-chart__grid,
+  .savings-chart__cross {
+    stroke: CanvasText;
+  }
+  .savings-chart__tick {
+    fill: CanvasText;
+  }
 }

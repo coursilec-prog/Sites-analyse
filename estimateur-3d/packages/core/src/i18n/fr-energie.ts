@@ -144,6 +144,20 @@ const strings = {
     splitAids: 'Aides estimées',
     splitNet: 'À votre charge',
     perYear: 'par an',
+    chartTitle: (years: number) => `Économies cumulées sur ${formatNumber(years)} ans`,
+    chartSavings: 'Économies cumulées estimées',
+    chartBasis: (basis: 'net-cost' | 'price') => (basis === 'net-cost' ? 'Reste à charge estimé' : 'Estimation des travaux'),
+    chartCaveat: 'Prix de l’énergie supposés constants ; entretien et abonnements non compris.',
+    chartSummary: (years: number, low: number, high: number, basis: 'net-cost' | 'price', basisLow: number, basisHigh: number) =>
+      `Sur ${formatNumber(years)} ans, économies cumulées estimées de ${formatEuro(low)} à ${formatEuro(high)}, pour ${
+        basis === 'net-cost' ? 'un reste à charge estimé' : 'une estimation des travaux'
+      } de ${formatEuro(basisLow)} à ${formatEuro(basisHigh)}.`,
+    chartKeys: 'Flèches gauche et droite : valeurs année par année.',
+    chartYear: (year: number) => `Après ${formatNumber(year)} an${year > 1 ? 's' : ''}`,
+    chartYears: (years: number) => `${formatNumber(years)} ans`,
+    chartTable: 'Valeurs année par année',
+    chartYearColumn: 'Année',
+    compactEuro: (amount: number) => `${formatNumber(amount / 1000, 1)} k€`,
   },
 
   lead: {
