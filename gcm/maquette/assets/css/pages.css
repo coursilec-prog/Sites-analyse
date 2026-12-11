@@ -225,8 +225,7 @@ html:has(.sommaire[data-sommaire]) { scroll-padding-top: calc(var(--entete) + 4.
 .real-mur__piste { position: absolute; inset: -12% -6%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.5rem, 1vw, .9rem); transform: rotate(-5deg); }
 .real-mur__colonne { display: flex; flex-direction: column; gap: clamp(.5rem, 1vw, .9rem); padding-bottom: clamp(.5rem, 1vw, .9rem); animation: real-defile 70s linear infinite; will-change: transform; }
 .real-mur__colonne:nth-child(even) { animation-direction: reverse; animation-duration: 84s; }
-.real-mur img, .ouverture__media.real-mur img { flex: none; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
-.real-mur__colonne:nth-child(2) img:nth-child(odd), .real-mur__colonne:nth-child(4) img:nth-child(even) { aspect-ratio: 4 / 5; }
+.real-mur img, .ouverture__media.real-mur img { flex: none; width: 100%; height: auto; border-radius: 3px; }
 @keyframes real-defile { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -50%, 0); } }
 .real-ouverture__voile { background: linear-gradient(90deg, rgba(14, 17, 19, .92) 0%, rgba(14, 17, 19, .74) 42%, rgba(14, 17, 19, .38) 100%), linear-gradient(0deg, rgba(14, 17, 19, .8) 0%, rgba(14, 17, 19, 0) 55%); }
 
@@ -721,4 +720,22 @@ p.contact-champ-lien { padding-bottom: 0; }
   .js .groupe-frise__rail[data-revele] { transform: none; }
   .real-visionneuse, .real-visionneuse.est-sortante, .contact-bloc, .erreur-piste, .recru-retour .encart, .contact-retour .encart { animation: none; }
   .erreur-piece, .real-carte__media img, .groupe-societe__image img, .groupe-suite__image { transition: none; }
+}
+
+/* Téléphone et tablette : photos entières, sans recadrage */
+@media (max-width: 900px) {
+  .groupe-suite__media { aspect-ratio: auto !important; }
+  .groupe-suite__image { height: auto; }
+  .groupe-suite__voile { background: linear-gradient(0deg, rgba(14, 17, 19, .55) 0%, rgba(14, 17, 19, 0) 22%); }
+  .groupe-suite__grille { margin-top: 0; padding-top: clamp(2rem, 6vw, 3rem); }
+}
+@media (max-width: 999px) {
+  .real-carte__media { aspect-ratio: auto !important; height: auto !important; }
+  .real-carte__media img { height: auto; }
+  .recru-galerie { grid-auto-rows: auto !important; align-items: start; }
+  .recru-galerie .recru-galerie__grande { grid-row: auto !important; }
+  .recru-galerie .galerie__item img { height: auto !important; }
+  .contact-carte { display: block; }
+  .contact-carte__image { aspect-ratio: auto !important; height: auto !important; min-height: 0 !important; }
+  .contact-carte__image img { height: auto; }
 }

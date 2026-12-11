@@ -740,3 +740,15 @@ a.metier-boucle__carte:hover .metier-boucle__suite .icone { transform: translate
 .resultat.est-vide .resultat__valeur, .resultat.est-vide .resultat__detail { opacity: .45; }
 .materiau__echantillon::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 95% at 28% 18%, rgba(255, 255, 255, .2), transparent 58%), linear-gradient(0deg, rgba(0, 0, 0, .2), transparent 55%); pointer-events: none; }
 .demarche__raison:empty { display: none; }
+
+/* Téléphone et tablette : photos entières, sans recadrage */
+@media (max-width: 999px) {
+  .metier-citation { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+  .metier-citation__image { position: relative; inset: auto; z-index: auto; height: auto; }
+  .metier-citation__voile { display: none; }
+  .metier-citation__contenu { padding-block: clamp(2rem, 6vw, 3.5rem) clamp(3rem, 8vw, 4.5rem); }
+}
+@media (max-width: 900px) {
+  .metier-split__media { aspect-ratio: auto; }
+  .metier-split__media img { position: relative; inset: auto; height: auto; }
+}

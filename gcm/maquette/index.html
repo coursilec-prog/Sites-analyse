@@ -16,11 +16,11 @@
 <link rel="apple-touch-icon" href="assets/img/icone-180.png">
 <link rel="preload" href="assets/fonts/dosis-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/raleway-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=9cb5e7b2">
+<link rel="stylesheet" href="assets/css/style.css?v=3bf7482b">
 <script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
 <!-- /tete -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"GeneralContractor","name":"Groupe GCM","legalName":"SAS GCM","url":"https://gcm-tp.fr","telephone":"+33 3 88 70 71 64","faxNumber":"+33 3 88 70 77 71","email":"gcmtp@gcmtp.fr","foundingDate":"1994","founder":{"@type":"Person","name":"Georges Metzger"},"numberOfEmployees":{"@type":"QuantitativeValue","value":180},"vatID":"FR88398322248","address":{"@type":"PostalAddress","streetAddress":"Route d'Obermodern","postalCode":"67330","addressLocality":"Bouxwiller","addressRegion":"Grand Est","addressCountry":"FR"},"geo":{"@type":"GeoCoordinates","latitude":48.832214,"longitude":7.496753},"areaServed":["Bas Rhin","Haut Rhin","Moselle"],"knowsAbout":["Terrassement","Voirie et réseaux divers","Assainissement","Désamiantage","Démolition","Dépollution des sols","Concassage","Matériaux recyclés","Location d'engins"],"subOrganization":[{"@type":"Organization","name":"GCM TP"},{"@type":"Organization","name":"GCM Démolition"},{"@type":"Organization","name":"GCM Environnement"}]}</script>
-<link rel="preload" as="image" href="assets/img/schiltigheim-affiche.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/photos/releve-topographique.webp" imagesrcset="assets/img/photos/releve-topographique-960.webp 960w, assets/img/photos/releve-topographique.webp 1600w, assets/img/photos/releve-topographique-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">
 </head>
 <body data-entete="sur-image" data-intro>
 <!-- entete -->
@@ -103,18 +103,16 @@
 <main id="contenu">
 
   <section class="heros" aria-labelledby="heros-titre">
-    <div class="heros__media" aria-hidden="true">
-      <video class="heros__video" data-ambiance muted loop playsinline autoplay preload="auto" poster="assets/img/schiltigheim-affiche.webp">
-        <source src="assets/video/schiltigheim-boucle.mp4" type="video/mp4">
-      </video>
+    <div class="heros__media">
+      <img class="heros__image" src="assets/img/photos/releve-topographique.webp" srcset="assets/img/photos/releve-topographique-960.webp 960w, assets/img/photos/releve-topographique.webp 1600w, assets/img/photos/releve-topographique-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Géomètre en gilet GCM contrôlant les niveaux à la lunette de chantier dans une rue en travaux" fetchpriority="high" decoding="async">
     </div>
     <div class="heros__voile" aria-hidden="true"></div>
     <div class="conteneur conteneur--large heros__contenu">
       <p class="heros__surtitre liste-points"><span>Travaux publics</span><span>Démolition</span><span>Environnement</span></p>
       <h1 class="heros__titre" id="heros-titre">
-        <span class="heros__ligne"><span class="heros__mot">Terrasser</span><span class="heros__societe" aria-hidden="true">GCM TP</span></span>
-        <span class="heros__ligne"><span class="heros__mot">Démolir</span><span class="heros__societe" aria-hidden="true">GCM Démolition</span></span>
-        <span class="heros__ligne"><span class="heros__mot">Recycler</span><span class="heros__societe" aria-hidden="true">GCM Environnement</span></span>
+        <span class="heros__ligne"><span class="heros__mot">Terrasser</span></span>
+        <span class="heros__ligne"><span class="heros__mot">Démolir</span></span>
+        <span class="heros__ligne"><span class="heros__mot">Recycler</span></span>
       </h1>
       <div class="heros__pied">
         <p class="heros__chapo">Trois sociétés et un bureau d’études intégré mènent vos chantiers de la conception à la réalisation, depuis Bouxwiller et depuis 1994</p>
@@ -125,11 +123,8 @@
       </div>
     </div>
     <div class="conteneur conteneur--large heros__bas">
-      <p class="heros__legende"><span class="pastille pastille--clair"><span class="pastille__point"></span>Sur la vidéo</span><span>Démolition de l’ancien Simply Market à Schiltigheim</span></p>
-      <div class="heros__controles">
-        <button class="heros__bouton" type="button" data-video-pause aria-pressed="false" aria-label="Mettre la vidéo en pause"><svg class="icone" aria-hidden="true"><use href="#i-pause"/></svg></button>
-        <a class="lien-fleche lien-fleche--clair" href="realisations.html#schiltigheim">Voir le film<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-      </div>
+      <p class="heros__legende"><span class="pastille pastille--clair"><span class="pastille__point"></span>Sur la photo</span><span>Contrôle des niveaux à la lunette de chantier</span></p>
+      <a class="heros__film" href="realisations.html#schiltigheim"><span class="heros__bouton" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-lecture"/></svg></span><span>Le film<span class="heros__film-suite"> de Schiltigheim</span></span></a>
     </div>
   </section>
 
@@ -206,69 +201,76 @@
     </div>
   </section>
 
-  <section class="section section--vert boucle" id="boucle" aria-labelledby="boucle-titre" data-boucle>
+  <section class="section section--vert boucle" id="boucle" aria-labelledby="boucle-titre" data-defileur-bloc>
     <div class="conteneur conteneur--large">
-      <div class="entete-section entete-section--large">
+      <div class="entete-section entete-section--large boucle__tete">
         <p class="surtitre">Économie circulaire</p>
         <h2 class="titre-section" id="boucle-titre" data-revele>La boucle <em>des matériaux</em></h2>
         <p class="chapo" data-revele style="--d:.1s">Sur un même chantier, nos trois sociétés se passent le relais : ce que GCM Démolition déconstruit, GCM Environnement le transforme et GCM TP le remet en œuvre</p>
       </div>
-      <div class="boucle__grille">
-        <div class="boucle__schema" aria-hidden="true">
-          <div class="boucle__cadre">
-            <svg class="boucle__svg" viewBox="0 0 400 400">
-              <circle class="boucle__piste" cx="200" cy="200" r="150"/>
-              <circle class="boucle__progres" cx="200" cy="200" r="150" pathLength="100" data-boucle-progres/>
-              <g class="boucle__noeud est-actif" transform="translate(200 50)" data-boucle-noeud><circle r="17"/><text y="5">1</text></g>
-              <g class="boucle__noeud" transform="translate(342.7 153.6)" data-boucle-noeud><circle r="17"/><text y="5">2</text></g>
-              <g class="boucle__noeud" transform="translate(288.2 321.4)" data-boucle-noeud><circle r="17"/><text y="5">3</text></g>
-              <g class="boucle__noeud" transform="translate(111.8 321.4)" data-boucle-noeud><circle r="17"/><text y="5">4</text></g>
-              <g class="boucle__noeud" transform="translate(57.3 153.6)" data-boucle-noeud><circle r="17"/><text y="5">5</text></g>
-            </svg>
-            <span class="boucle__etiquette boucle__etiquette--1">Diagnostiquer</span>
-            <span class="boucle__etiquette boucle__etiquette--2">Déconstruire</span>
-            <span class="boucle__etiquette boucle__etiquette--3">Trier</span>
-            <span class="boucle__etiquette boucle__etiquette--4">Concasser</span>
-            <span class="boucle__etiquette boucle__etiquette--5">Réemployer</span>
-            <div class="boucle__centre">
-              <span class="boucle__societe" data-boucle-societe>GCM Démolition</span>
-              <span class="boucle__numero" data-boucle-numero>1</span>
-              <span class="boucle__sur">sur 5</span>
+      <ol class="fiches" data-fiches data-defileur aria-label="Les cinq étapes de la boucle des matériaux">
+        <li class="fiches__item" style="--i:0">
+          <a class="fiche" href="demolition.html#desamiantage">
+            <span class="fiche__image"><img src="assets/img/photos/zone-confinee-640.webp" srcset="assets/img/photos/zone-confinee-640.webp 640w, assets/img/photos/zone-confinee.webp 821w" sizes="(max-width: 639px) 92vw, (max-width: 999px) 46vw, (max-width: 1359px) 31vw, 20vw" width="821" height="695" alt="Zone confinée préparée pour un désamiantage, cloisons et balisage" loading="lazy" decoding="async" draggable="false"></span>
+            <div class="fiche__corps">
+              <div class="fiche__haut"><span class="fiche__rang" aria-hidden="true"><span>1</span></span><span class="fiche__societe">GCM Démolition</span></div>
+              <h3 class="fiche__titre">Diagnostiquer</h3>
+              <p class="fiche__texte">Repérage amiante et diagnostic des matériaux : chaque élément est identifié avant le premier coup de pelle</p>
             </div>
-          </div>
+            <span class="fiche__suite" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></span>
+          </a>
+        </li>
+        <li class="fiches__item" style="--i:1">
+          <a class="fiche" href="demolition.html#demolition">
+            <span class="fiche__image"><img src="assets/img/photos/immeuble-grignote-640.webp" srcset="assets/img/photos/immeuble-grignote-640.webp 640w, assets/img/photos/immeuble-grignote.webp 821w" sizes="(max-width: 639px) 92vw, (max-width: 999px) 46vw, (max-width: 1359px) 31vw, 20vw" width="821" height="695" alt="Démolition d'un immeuble à la pelle à grande hauteur" loading="lazy" decoding="async" draggable="false"></span>
+            <div class="fiche__corps">
+              <div class="fiche__haut"><span class="fiche__rang" aria-hidden="true"><span>2</span></span><span class="fiche__societe">GCM Démolition</span></div>
+              <h3 class="fiche__titre">Déconstruire</h3>
+              <p class="fiche__texte">Curage, désamiantage puis démolition sélective : les matériaux sortent du bâtiment déjà séparés</p>
+            </div>
+            <span class="fiche__suite" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></span>
+          </a>
+        </li>
+        <li class="fiches__item" style="--i:2">
+          <a class="fiche" href="demolition.html#deconstruction">
+            <span class="fiche__image"><img src="assets/img/photos/tri-gravats-640.webp" srcset="assets/img/photos/tri-gravats-640.webp 640w, assets/img/photos/tri-gravats.webp 821w" sizes="(max-width: 639px) 92vw, (max-width: 999px) 46vw, (max-width: 1359px) 31vw, 20vw" width="821" height="695" alt="Tri des gravats de démolition à la pelle" loading="lazy" decoding="async" draggable="false"></span>
+            <div class="fiche__corps">
+              <div class="fiche__haut"><span class="fiche__rang" aria-hidden="true"><span>3</span></span><span class="fiche__societe">GCM Démolition</span></div>
+              <h3 class="fiche__titre">Trier</h3>
+              <p class="fiche__texte">Bois, métaux, plâtre et gravats partent chacun dans leur filière, les bétons rejoignent le concassage</p>
+            </div>
+            <span class="fiche__suite" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></span>
+          </a>
+        </li>
+        <li class="fiches__item" style="--i:3">
+          <a class="fiche" href="environnement.html#concassage">
+            <span class="fiche__image"><img src="assets/img/photos/concasseur-mobile-640.webp" srcset="assets/img/photos/concasseur-mobile-640.webp 640w, assets/img/photos/concasseur-mobile.webp 821w" sizes="(max-width: 639px) 92vw, (max-width: 999px) 46vw, (max-width: 1359px) 31vw, 20vw" width="821" height="695" alt="Concasseur mobile alimenté par une pelle sur un stock de gravats" loading="lazy" decoding="async" draggable="false"></span>
+            <div class="fiche__corps">
+              <div class="fiche__haut"><span class="fiche__rang" aria-hidden="true"><span>4</span></span><span class="fiche__societe">GCM Environnement</span></div>
+              <h3 class="fiche__titre">Concasser</h3>
+              <p class="fiche__texte">Concasseurs et cribles mobiles transforment bétons et enrobés en granulats calibrés, sur plateforme ou sur chantier</p>
+            </div>
+            <span class="fiche__suite" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></span>
+          </a>
+        </li>
+        <li class="fiches__item" style="--i:4">
+          <a class="fiche" href="environnement.html#materiaux">
+            <span class="fiche__image"><img src="assets/img/photos/pose-bordures-640.webp" srcset="assets/img/photos/pose-bordures-640.webp 640w, assets/img/photos/pose-bordures.webp 821w" sizes="(max-width: 639px) 92vw, (max-width: 999px) 46vw, (max-width: 1359px) 31vw, 20vw" width="821" height="695" alt="Compagnon posant des bordures de voirie en béton" loading="lazy" decoding="async" draggable="false"></span>
+            <div class="fiche__corps">
+              <div class="fiche__haut"><span class="fiche__rang" aria-hidden="true"><span>5</span></span><span class="fiche__societe">GCM TP</span></div>
+              <h3 class="fiche__titre">Réemployer</h3>
+              <p class="fiche__texte">Les granulats recyclés repartent en remblai et en couche de forme sur nos chantiers, et la boucle recommence</p>
+            </div>
+            <span class="fiche__suite" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></span>
+          </a>
+        </li>
+      </ol>
+      <div class="fiches__barre">
+        <div class="fiches__segments" aria-hidden="true" data-fiches-segments><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="fiches__fleches">
+          <button class="rond rond--clair" type="button" data-defileur-prec aria-label="Étape précédente"><svg class="icone" aria-hidden="true"><use href="#i-fleche-gauche"/></svg></button>
+          <button class="rond rond--clair" type="button" data-defileur-suiv aria-label="Étape suivante"><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></button>
         </div>
-        <ol class="boucle__etapes">
-          <li class="boucle__etape est-active" data-boucle-etape data-societe="GCM Démolition">
-            <figure class="image image--3-2 boucle__image" data-image-revele><img src="assets/img/photos/zone-confinee.webp" srcset="assets/img/photos/zone-confinee-640.webp 640w, assets/img/photos/zone-confinee.webp 821w" sizes="(max-width: 900px) 100vw, 40vw" width="821" height="695" alt="Zone confinée préparée pour un désamiantage, cloisons et balisage" loading="lazy" decoding="async"></figure>
-            <p class="boucle__qui"><span class="boucle__rang">1</span>GCM Démolition</p>
-            <h3 class="titre-l">Diagnostiquer</h3>
-            <p>Repérage amiante avant travaux, diagnostic des produits, équipements, matériaux et déchets, plan de retrait : chaque matériau est identifié avant le premier coup de pelle</p>
-          </li>
-          <li class="boucle__etape" data-boucle-etape data-societe="GCM Démolition">
-            <figure class="image image--3-2 boucle__image" data-image-revele><img src="assets/img/photos/immeuble-grignote.webp" srcset="assets/img/photos/immeuble-grignote-640.webp 640w, assets/img/photos/immeuble-grignote.webp 821w" sizes="(max-width: 900px) 100vw, 40vw" width="821" height="695" alt="Démolition d'un immeuble à la pelle à grande hauteur" loading="lazy" decoding="async"></figure>
-            <p class="boucle__qui"><span class="boucle__rang">2</span>GCM Démolition</p>
-            <h3 class="titre-l">Déconstruire</h3>
-            <p>Curage, désamiantage puis démolition sélective à la pelle à grande hauteur ou à la cisaille : les matériaux sortent du bâtiment déjà séparés</p>
-          </li>
-          <li class="boucle__etape" data-boucle-etape data-societe="GCM Démolition">
-            <figure class="image image--3-2 boucle__image" data-image-revele><img src="assets/img/photos/tri-gravats.webp" srcset="assets/img/photos/tri-gravats-640.webp 640w, assets/img/photos/tri-gravats.webp 821w" sizes="(max-width: 900px) 100vw, 40vw" width="821" height="695" alt="Tri des gravats de démolition à la pelle" loading="lazy" decoding="async"></figure>
-            <p class="boucle__qui"><span class="boucle__rang">3</span>GCM Démolition</p>
-            <h3 class="titre-l">Trier</h3>
-            <p>Bois, métaux, plâtre et gravats inertes partent chacun dans leur filière, la ferraille est valorisée et les bétons rejoignent la plateforme de concassage</p>
-          </li>
-          <li class="boucle__etape" data-boucle-etape data-societe="GCM Environnement">
-            <figure class="image image--3-2 boucle__image" data-image-revele><img src="assets/img/photos/concasseur-mobile.webp" srcset="assets/img/photos/concasseur-mobile-640.webp 640w, assets/img/photos/concasseur-mobile.webp 821w" sizes="(max-width: 900px) 100vw, 40vw" width="821" height="695" alt="Concasseur mobile alimenté par une pelle sur un stock de gravats" loading="lazy" decoding="async"></figure>
-            <p class="boucle__qui"><span class="boucle__rang">4</span>GCM Environnement</p>
-            <h3 class="titre-l">Concasser</h3>
-            <p>Concasseurs et cribles mobiles transforment bétons et enrobés en granulats calibrés, sur notre plateforme ou directement sur le chantier pour éviter les rotations de camions</p>
-          </li>
-          <li class="boucle__etape" data-boucle-etape data-societe="GCM TP">
-            <figure class="image image--3-2 boucle__image" data-image-revele><img src="assets/img/photos/pose-bordures.webp" srcset="assets/img/photos/pose-bordures-640.webp 640w, assets/img/photos/pose-bordures.webp 821w" sizes="(max-width: 900px) 100vw, 40vw" width="821" height="695" alt="Compagnon posant des bordures de voirie en béton" loading="lazy" decoding="async"></figure>
-            <p class="boucle__qui"><span class="boucle__rang">5</span>GCM TP</p>
-            <h3 class="titre-l">Réemployer</h3>
-            <p>Les granulats recyclés repartent en remblai, en couche de forme ou en fondation de voirie sur nos chantiers de travaux publics, et la boucle recommence</p>
-          </li>
-        </ol>
       </div>
     </div>
   </section>
@@ -330,7 +332,7 @@
     <ul class="defileur" data-defileur>
       <li class="projet">
         <a class="projet__lien" href="realisations.html#schiltigheim">
-          <span class="projet__image"><img src="assets/img/schiltigheim-affiche-640.webp" srcset="assets/img/schiltigheim-affiche-640.webp 640w, assets/img/schiltigheim-affiche.webp 1280w" sizes="(max-width: 700px) 82vw, 30vw" width="640" height="360" alt="Vue aérienne de la démolition de l'ancien Simply Market à Schiltigheim" loading="lazy" decoding="async"><span class="projet__film"><svg class="icone" aria-hidden="true"><use href="#i-lecture"/></svg>Film</span></span>
+          <span class="projet__image"><img src="assets/img/schiltigheim-carte-640.webp" srcset="assets/img/schiltigheim-carte-640.webp 640w, assets/img/schiltigheim-carte.webp 821w" sizes="(max-width: 700px) 92vw, 30vw" width="821" height="695" alt="Vue aérienne de la démolition de l'ancien Simply Market à Schiltigheim" loading="lazy" decoding="async"><span class="projet__film"><svg class="icone" aria-hidden="true"><use href="#i-lecture"/></svg>Film</span></span>
           <span class="projet__societe">GCM Démolition</span>
           <h3 class="projet__titre">Démolition de l’ancien Simply Market</h3>
           <span class="projet__lieu">Schiltigheim, Bas Rhin</span>
@@ -338,7 +340,7 @@
       </li>
       <li class="projet">
         <a class="projet__lien" href="realisations.html#reseaux">
-          <span class="projet__image"><img src="assets/img/photos/descente-tuyau-640.webp" srcset="assets/img/photos/descente-tuyau-640.webp 640w, assets/img/photos/descente-tuyau.webp 821w" sizes="(max-width: 700px) 82vw, 30vw" width="640" height="542" alt="Descente d'une canalisation dans une tranchée blindée" loading="lazy" decoding="async"></span>
+          <span class="projet__image"><img src="assets/img/photos/descente-tuyau-640.webp" srcset="assets/img/photos/descente-tuyau-640.webp 640w, assets/img/photos/descente-tuyau.webp 821w" sizes="(max-width: 700px) 92vw, 30vw" width="640" height="542" alt="Descente d'une canalisation dans une tranchée blindée" loading="lazy" decoding="async"></span>
           <span class="projet__societe">GCM TP</span>
           <h3 class="projet__titre">Canalisations en tranchée blindée</h3>
           <span class="projet__lieu">Réseaux et assainissement</span>
@@ -346,7 +348,7 @@
       </li>
       <li class="projet">
         <a class="projet__lien" href="realisations.html#grande-hauteur">
-          <span class="projet__image"><img src="assets/img/photos/demolition-grande-hauteur-640.webp" srcset="assets/img/photos/demolition-grande-hauteur-640.webp 640w, assets/img/photos/demolition-grande-hauteur.webp 821w" sizes="(max-width: 700px) 82vw, 30vw" width="640" height="542" alt="Pelle à grande hauteur démolissant un immeuble de logements" loading="lazy" decoding="async"></span>
+          <span class="projet__image"><img src="assets/img/photos/demolition-grande-hauteur-640.webp" srcset="assets/img/photos/demolition-grande-hauteur-640.webp 640w, assets/img/photos/demolition-grande-hauteur.webp 821w" sizes="(max-width: 700px) 92vw, 30vw" width="640" height="542" alt="Pelle à grande hauteur démolissant un immeuble de logements" loading="lazy" decoding="async"></span>
           <span class="projet__societe">GCM Démolition</span>
           <h3 class="projet__titre">Immeuble démoli à la grande hauteur</h3>
           <span class="projet__lieu">Démolition</span>
@@ -354,7 +356,7 @@
       </li>
       <li class="projet">
         <a class="projet__lien" href="realisations.html#concassage">
-          <span class="projet__image"><img src="assets/img/photos/criblage-ciel-640.webp" srcset="assets/img/photos/criblage-ciel-640.webp 640w, assets/img/photos/criblage-ciel.webp 900w" sizes="(max-width: 700px) 82vw, 30vw" width="640" height="441" alt="Crible mobile et stocks de granulats recyclés" loading="lazy" decoding="async"></span>
+          <span class="projet__image"><img src="assets/img/photos/criblage-ciel-640.webp" srcset="assets/img/photos/criblage-ciel-640.webp 640w, assets/img/photos/criblage-ciel.webp 900w" sizes="(max-width: 700px) 92vw, 30vw" width="640" height="441" alt="Crible mobile et stocks de granulats recyclés" loading="lazy" decoding="async"></span>
           <span class="projet__societe">GCM Environnement</span>
           <h3 class="projet__titre">Concassage et criblage des bétons</h3>
           <span class="projet__lieu">Recyclage des inertes</span>
@@ -362,7 +364,7 @@
       </li>
       <li class="projet">
         <a class="projet__lien" href="realisations.html#voirie">
-          <span class="projet__image"><img src="assets/img/photos/voirie-centre-ancien-640.webp" srcset="assets/img/photos/voirie-centre-ancien-640.webp 640w, assets/img/photos/voirie-centre-ancien.webp 821w" sizes="(max-width: 700px) 82vw, 30vw" width="640" height="542" alt="Rue de centre ancien en cours de réfection, bordures posées" loading="lazy" decoding="async"></span>
+          <span class="projet__image"><img src="assets/img/photos/voirie-centre-ancien-640.webp" srcset="assets/img/photos/voirie-centre-ancien-640.webp 640w, assets/img/photos/voirie-centre-ancien.webp 821w" sizes="(max-width: 700px) 92vw, 30vw" width="640" height="542" alt="Rue de centre ancien en cours de réfection, bordures posées" loading="lazy" decoding="async"></span>
           <span class="projet__societe">GCM TP</span>
           <h3 class="projet__titre">Voirie refaite en centre ancien</h3>
           <span class="projet__lieu">Voirie et réseaux divers</span>
@@ -370,7 +372,7 @@
       </li>
       <li class="projet">
         <a class="projet__lien" href="realisations.html#desamiantage">
-          <span class="projet__image"><img src="assets/img/photos/operateur-desamiantage-640.webp" srcset="assets/img/photos/operateur-desamiantage-640.webp 640w, assets/img/photos/operateur-desamiantage.webp 821w" sizes="(max-width: 700px) 82vw, 30vw" width="640" height="542" alt="Opérateur en combinaison et masque retirant un matériau amianté" loading="lazy" decoding="async"></span>
+          <span class="projet__image"><img src="assets/img/photos/operateur-desamiantage-640.webp" srcset="assets/img/photos/operateur-desamiantage-640.webp 640w, assets/img/photos/operateur-desamiantage.webp 821w" sizes="(max-width: 700px) 92vw, 30vw" width="640" height="542" alt="Opérateur en combinaison et masque retirant un matériau amianté" loading="lazy" decoding="async"></span>
           <span class="projet__societe">GCM Démolition</span>
           <h3 class="projet__titre">Retrait d’amiante en zone confinée</h3>
           <span class="projet__lieu">Désamiantage</span>
@@ -378,7 +380,7 @@
       </li>
       <li class="projet">
         <a class="projet__lien" href="realisations.html#terrassement">
-          <span class="projet__image"><img src="assets/img/photos/pelle-terrassement-640.webp" srcset="assets/img/photos/pelle-terrassement-640.webp 640w, assets/img/photos/pelle-terrassement.webp 960w" sizes="(max-width: 700px) 82vw, 30vw" width="640" height="481" alt="Pelle de terrassement en action au bord d'une tranchée" loading="lazy" decoding="async"></span>
+          <span class="projet__image"><img src="assets/img/photos/pelle-terrassement-640.webp" srcset="assets/img/photos/pelle-terrassement-640.webp 640w, assets/img/photos/pelle-terrassement.webp 960w" sizes="(max-width: 700px) 92vw, 30vw" width="640" height="481" alt="Pelle de terrassement en action au bord d'une tranchée" loading="lazy" decoding="async"></span>
           <span class="projet__societe">GCM TP</span>
           <h3 class="projet__titre">Terrassement guidé par GPS</h3>
           <span class="projet__lieu">Terrassement</span>
@@ -462,9 +464,8 @@
   </section>
 
   <section class="carrieres" aria-labelledby="carrieres-titre">
-    <img class="carrieres__image" src="assets/img/photos/cabine-pelle.webp" srcset="assets/img/photos/cabine-pelle-640.webp 640w, assets/img/photos/cabine-pelle.webp 821w" sizes="100vw" width="821" height="695" alt="Conducteur d'engins dans la cabine de sa pelle" loading="lazy" decoding="async">
-    <div class="carrieres__voile" aria-hidden="true"></div>
     <div class="conteneur conteneur--large carrieres__grille">
+      <figure class="carrieres__photo" data-revele="zoom"><img src="assets/img/photos/cabine-pelle.webp" srcset="assets/img/photos/cabine-pelle-640.webp 640w, assets/img/photos/cabine-pelle.webp 821w" sizes="(max-width: 999px) 92vw, 46vw" width="821" height="695" alt="Conducteur d'engins dans la cabine de sa pelle, au dessus d'une tranchée" loading="lazy" decoding="async"></figure>
       <div class="carrieres__texte">
         <p class="surtitre">Carrières</p>
         <h2 class="titre-section" id="carrieres-titre" data-revele>Rejoindre <em>180 collaborateurs</em></h2>
@@ -611,7 +612,7 @@
 </svg>
 <script src="assets/js/main.js?v=27320833" defer></script>
 <!-- /pied -->
-<script src="assets/js/accueil.js?v=f52b5b32" defer></script>
+<script src="assets/js/accueil.js?v=694210b0" defer></script>
 <script src="assets/js/zone.js?v=e46c427f" defer></script>
 </body>
 </html>

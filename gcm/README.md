@@ -11,7 +11,7 @@ Visuel de présentation (site actuel et proposition, ordinateur et téléphone) 
 
 | Page | Contenu |
 |---|---|
-| `index.html` | Accueil : film du chantier de Schiltigheim, trois sociétés, boucle des matériaux, simulation express, réalisations, zone d'intervention avec temps de route, engagements, carrières |
+| `index.html` | Accueil : ouverture en photographie de chantier, trois sociétés, boucle des matériaux en cinq fiches en relief, simulation express, réalisations, zone d'intervention avec temps de route, engagements, carrières |
 | `estimer.html` | Estimateur de chantier sur la carte : parcelle, bâtiment, surfaces dessinées, postes de travaux, fourchette, planning, démarches |
 | `travaux-publics.html` | GCM TP : terrassement, VRD, assainissement, transport |
 | `demolition.html` | GCM Démolition : désamiantage, démolition, déconstruction, dépollution |
@@ -29,6 +29,7 @@ Visuel de présentation (site actuel et proposition, ordinateur et téléphone) 
 - menu des métiers en panneau, menu mobile plein écran
 - fenêtre « Maquette de démonstration » à la première visite et pastille « Maquette » pour la rouvrir
 - `?capture=1` fige la page (sans fenêtre, sans animation, images chargées) pour les captures d'écran
+- aucune photo recadrée sur téléphone et tablette : ouvertures en photo entière puis texte, figures et galeries au format réel de leurs photos, rails à une fiche entière par écran
 - données publiques sans clé : Géoplateforme de l'IGN (adresses, itinéraires, parcelles, bâtiments, photos aériennes), fonds OpenFreeMap
 
 ## Travailler sur la maquette

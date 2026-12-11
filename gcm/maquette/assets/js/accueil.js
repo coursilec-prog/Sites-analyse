@@ -1,6 +1,7 @@
 /* Groupe GCM, accueil
 
-   1. Boucle des matériaux : le schéma circulaire suit les étapes au défilement
+   1. Boucle des matériaux : cinq fiches qui se redressent à l'arrivée, en relief sous la souris,
+      et qui pivotent légèrement quand on fait glisser le rail sur téléphone et tablette
    2. Simulation express : fourchette, durée, tonnage et engins selon la surface
 
    Les prix sont une grille de démonstration, la même logique que l'estimateur complet (estimer.html)
@@ -13,53 +14,81 @@
 
     /* 1. Boucle des matériaux */
 
-    var boucle = document.querySelector('[data-boucle]');
-    if (boucle) {
-      var etapes = [].slice.call(boucle.querySelectorAll('[data-boucle-etape]'));
-      var noeuds = [].slice.call(boucle.querySelectorAll('[data-boucle-noeud]'));
-      var etiquettes = [].slice.call(boucle.querySelectorAll('.boucle__etiquette'));
-      var progres = boucle.querySelector('[data-boucle-progres]');
-      var numero = boucle.querySelector('[data-boucle-numero]');
-      var societe = boucle.querySelector('[data-boucle-societe]');
-      var actif = -1;
-      var demande = false;
+    var fiches = document.querySelector('[data-fiches]');
+    if (fiches) {
+      var items = [].slice.call(fiches.children);
+      var segments = [].slice.call(document.querySelectorAll('[data-fiches-segments] span'));
+      var calme = !G || G.capture || G.reduit;
+      var demandeRail = 0;
 
-      function poser(i, part) {
-        if (progres) progres.style.strokeDashoffset = String(Math.max(0, 100 - part * 100));
-        if (i === actif) return;
-        actif = i;
-        etapes.forEach(function (e, k) { e.classList.toggle('est-active', k === i); });
-        noeuds.forEach(function (n, k) {
-          n.classList.toggle('est-actif', k === i);
-          n.classList.toggle('est-passe', k < i);
+      /* Part cachée de chaque fiche dans le rail : 0 entière à l'écran, 1 hors de l'écran */
+      function mesurerRail() {
+        demandeRail = 0;
+        var cadre = fiches.getBoundingClientRect();
+        var centre = cadre.left + cadre.width / 2;
+        items.forEach(function (item, k) {
+          var r = item.getBoundingClientRect();
+          var cache = (Math.max(0, cadre.left - r.left) + Math.max(0, r.right - cadre.right)) / Math.max(1, r.width);
+          cache = cache < .02 ? 0 : Math.min(1, cache);
+          if (segments[k]) segments[k].classList.toggle('est-vue', cache < .5);
+          if (calme) return;
+          item.style.setProperty('--cache', cache.toFixed(3));
+          item.style.setProperty('--cote', r.left + r.width / 2 < centre ? '-1' : '1');
         });
-        etiquettes.forEach(function (e, k) { e.classList.toggle('est-active', k === i); });
-        if (numero) numero.textContent = String(i + 1);
-        if (societe) societe.textContent = etapes[i].getAttribute('data-societe');
+      }
+      function surRail() { if (!demandeRail) demandeRail = requestAnimationFrame(mesurerRail); }
+
+      /* Entrée */
+      if (calme || !('IntersectionObserver' in window)) {
+        fiches.classList.add('est-entree', 'est-posee');
+      } else {
+        var obsFiches = new IntersectionObserver(function (entrees) {
+          if (!entrees[0].isIntersecting) return;
+          obsFiches.disconnect();
+          fiches.classList.add('est-entree');
+          setTimeout(function () { fiches.classList.add('est-posee'); mesurerRail(); }, 1900);
+        }, { threshold: .15 });
+        obsFiches.observe(fiches);
       }
 
-      function mesurer() {
-        demande = false;
-        var milieu = window.innerHeight * .55;
-        var i = 0;
-        etapes.forEach(function (e, k) { if (e.getBoundingClientRect().top < milieu) i = k; });
-        var premier = etapes[0].getBoundingClientRect();
-        var dernier = etapes[etapes.length - 1].getBoundingClientRect();
-        var part = (milieu - premier.top) / Math.max(1, dernier.top + dernier.height * .5 - premier.top);
-        part = Math.min(1, Math.max(.06, part));
-        poser(i, Math.max(part, (i + .5) / etapes.length * .98));
-      }
-      function surDefilement() {
-        if (demande) return;
-        demande = true;
-        requestAnimationFrame(mesurer);
-      }
-      if (G && G.capture) {
-        poser(0, .2);
-      } else {
-        window.addEventListener('scroll', surDefilement, { passive: true });
-        window.addEventListener('resize', surDefilement);
-        mesurer();
+      fiches.addEventListener('scroll', surRail, { passive: true });
+      window.addEventListener('resize', surRail);
+      mesurerRail();
+
+      /* Relief sous la souris : la fiche s'incline vers le pointeur, un reflet suit le geste */
+      var souris = window.matchMedia('(hover: hover) and (pointer: fine)');
+      if (!calme) {
+        items.forEach(function (item) {
+          var fiche = item.querySelector('.fiche');
+          var dedans = false, demande = 0, px = 0, py = 0;
+          function incliner() {
+            demande = 0;
+            if (!dedans) return;
+            var r = item.getBoundingClientRect();
+            var x = Math.min(1, Math.max(0, (px - r.left) / r.width));
+            var y = Math.min(1, Math.max(0, (py - r.top) / r.height));
+            fiche.style.setProperty('--rx', ((.5 - y) * 9).toFixed(2) + 'deg');
+            fiche.style.setProperty('--ry', ((x - .5) * 11).toFixed(2) + 'deg');
+            fiche.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+            fiche.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+          }
+          fiche.addEventListener('pointerenter', function (e) {
+            if (e.pointerType !== 'mouse' || !souris.matches) return;
+            dedans = true;
+            fiche.classList.add('est-survolee');
+          });
+          fiche.addEventListener('pointermove', function (e) {
+            if (!dedans) return;
+            px = e.clientX; py = e.clientY;
+            if (!demande) demande = requestAnimationFrame(incliner);
+          });
+          fiche.addEventListener('pointerleave', function () {
+            dedans = false;
+            fiche.classList.remove('est-survolee');
+            fiche.style.removeProperty('--rx');
+            fiche.style.removeProperty('--ry');
+          });
+        });
       }
     }
 
