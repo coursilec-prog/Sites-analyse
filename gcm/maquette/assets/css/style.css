@@ -793,55 +793,62 @@ body[data-sans-appel] .appel { display: none; }
 
 /* 13. Accueil */
 
-/* Ouverture : une photographie de chantier en plein cadre sur ordinateur,
-   et sur téléphone ou tablette la photographie entière au dessus du texte, sans aucun recadrage */
-.heros { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; color: var(--blanc); background: var(--nuit); overflow: hidden; isolation: isolate; }
-.heros__media { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: var(--nuit-2); }
-.heros__image { width: 100%; height: 100%; object-fit: cover; object-position: 100% 34%; transform-origin: 74% 42%; animation: heros-pose 2.8s var(--courbe) both; }
-@keyframes heros-pose { from { opacity: .35; transform: scale(1.07); } to { opacity: 1; transform: none; } }
+/* Ouverture plein écran sur tous les écrans : une seule photographie, cadrée en paysage pour l'ordinateur
+   et en portrait pour le téléphone. Le texte se pose en bas, la machine reste entière au dessus */
+.heros { --cadre: 35% 50%; --cadre-portrait: 50% 50%; position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; color: var(--blanc); background: var(--nuit); overflow: hidden; isolation: isolate; }
+.heros__media { position: absolute; inset: 0; z-index: -2; display: block; overflow: hidden; background: var(--nuit-2); will-change: transform; }
+.heros__image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--cadre); transform-origin: 50% 35%; animation: heros-pose 2.6s var(--courbe) both; }
+@keyframes heros-pose { from { opacity: .3; transform: scale(1.08); } to { opacity: 1; transform: none; } }
 .heros__voile {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(14, 17, 19, .9) 0%, rgba(14, 17, 19, .72) 28%, rgba(14, 17, 19, .26) 50%, rgba(14, 17, 19, 0) 64%),
-    linear-gradient(0deg, rgba(14, 17, 19, .74) 0%, rgba(14, 17, 19, 0) 30%),
-    linear-gradient(180deg, rgba(14, 17, 19, .5) 0%, rgba(14, 17, 19, 0) 22%);
+    linear-gradient(0deg, rgba(14, 17, 19, .9) 0%, rgba(14, 17, 19, .66) 22%, rgba(14, 17, 19, .2) 44%, rgba(14, 17, 19, 0) 58%),
+    linear-gradient(90deg, rgba(14, 17, 19, .38) 0%, rgba(14, 17, 19, 0) 48%);
 }
-.heros__contenu { align-self: end; justify-items: start; padding-top: calc(var(--entete) + 3rem); padding-bottom: clamp(2rem, 3.6vw, 3rem); display: grid; gap: clamp(1.3rem, 2.4vw, 1.9rem); }
+.heros__contenu { display: grid; gap: clamp(.9rem, 2vh, 1.4rem); padding-top: calc(var(--entete) + 2rem); padding-bottom: clamp(1.8rem, 5.5vh, 3.6rem); }
 .heros__surtitre { font-family: var(--police-titre); font-size: .82rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--vert-lumiere); }
-.heros__titre { font-family: var(--police-titre); font-size: clamp(3.4rem, min(7.8vw, 12vh), 8.2rem); font-weight: 700; line-height: .82; letter-spacing: .01em; text-transform: uppercase; display: grid; text-shadow: 0 2px 40px rgba(14, 17, 19, .28); }
-.heros__ligne { display: block; overflow: hidden; padding-block: .22em .02em; }
+/* Ordinateur : les trois verbes sur une seule ligne, à la largeur de la page */
+.heros__titre { display: flex; flex-wrap: wrap; column-gap: .3em; font-family: var(--police-titre); font-size: clamp(2.6rem, min(6.2vw, 13vh), 6.5rem); font-weight: 700; line-height: .84; letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 2px 40px rgba(14, 17, 19, .3); }
+.heros__ligne { display: block; overflow: hidden; padding-block: .2em .03em; }
 .heros__mot { display: block; }
 .heros__ligne:nth-child(3) .heros__mot { color: var(--vert-lumiere); }
-.heros__pied { display: grid; gap: 1.6rem; max-width: 35rem; }
-.heros__chapo { font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.6; color: rgba(255, 255, 255, .88); }
-.heros__bas { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.1rem 1.4rem; border-top: 1px solid rgba(255, 255, 255, .16); }
-.heros__legende { display: flex; align-items: center; gap: .9rem; font-size: .9rem; line-height: 1.45; color: rgba(255, 255, 255, .8); min-width: 0; }
-.heros__film { display: inline-flex; align-items: center; gap: .85rem; flex: none; font-family: var(--police-titre); font-size: .8rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--blanc); text-decoration: none; }
-.heros__bouton { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .45); border-radius: 50%; background: rgba(255, 255, 255, .06); color: var(--blanc); transition: background-color .2s, border-color .2s, transform .3s var(--courbe); }
-.heros__film:hover .heros__bouton, .heros__film:focus-visible .heros__bouton { background: rgba(255, 255, 255, .16); border-color: var(--blanc); transform: scale(1.06); }
-.heros__bouton .icone { width: 1rem; height: 1rem; }
-/* Téléphone, tablette et fenêtre peu large : la photo entière en 16/9, sa légende, puis le texte */
-@media (max-aspect-ratio: 31/20), (max-height: 560px) {
-  .heros { display: flex; flex-direction: column; min-height: 0; padding-top: var(--entete); }
-  .heros__media { position: relative; inset: auto; z-index: auto; order: -2; aspect-ratio: 16 / 9; }
-  .heros__image { object-position: 50% 50%; transform-origin: 50% 50%; }
-  .heros__voile { display: none; }
-  .heros__bas { order: -1; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); padding-block: .9rem; }
-  .heros__contenu { padding-top: clamp(2rem, 6vw, 3.5rem); padding-bottom: clamp(3rem, 9vw, 5rem); }
-  .heros__titre { font-size: clamp(3.4rem, 13.2vw, 9.4rem); text-shadow: none; }
+.heros__pied { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem 3rem; margin-top: .2rem; padding-top: clamp(1.1rem, 2.6vh, 1.75rem); border-top: 1px solid rgba(255, 255, 255, .22); }
+.heros__chapo { max-width: 37rem; font-size: clamp(1.02rem, 1.2vw, 1.18rem); line-height: 1.6; color: rgba(255, 255, 255, .88); }
+.heros__boutons { flex: none; }
+/* Téléphone et tablette en portrait : la photo cadrée en hauteur, les verbes empilés, les boutons en bas */
+@media (max-aspect-ratio: 4/5) {
+  .heros__image { object-position: var(--cadre-portrait); transform-origin: 50% 30%; }
+  .heros__voile { background: linear-gradient(0deg, rgba(14, 17, 19, .95) 0%, rgba(14, 17, 19, .84) 26%, rgba(14, 17, 19, .42) 46%, rgba(14, 17, 19, 0) 62%); }
+  .heros__titre { display: grid; font-size: clamp(3rem, 12.6vw, 7.4rem); line-height: .82; }
+  .heros__pied { flex-direction: column; align-items: flex-start; gap: 1.4rem; margin-top: 0; padding-top: 0; border-top: 0; }
+  .heros__contenu { padding-bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1.25rem)); }
 }
 @media (max-width: 560px) {
-  .heros__surtitre { font-size: .7rem; letter-spacing: .2em; }
-  .heros__pied { gap: 1.4rem; }
-  .heros__pied .boutons { flex-direction: column; align-items: stretch; }
-  .heros__legende { font-size: .8rem; }
-  .heros__legende .pastille { display: none; }
-  .heros__film-suite { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .heros__surtitre { font-size: min(.7rem, 2.8vw); letter-spacing: .2em; }
+  .heros__contenu { gap: 1.05rem; }
+  .heros__chapo { font-size: 1rem; line-height: 1.55; }
+  .heros__pied { align-items: stretch; gap: 1.25rem; }
+  .heros__boutons { flex-direction: column; align-items: stretch; gap: .6rem; }
+  .heros__boutons .bouton--grand { min-height: 3.4rem; padding-block: .85rem; }
+}
+/* Petit téléphone : le texte se resserre pour laisser voir la machine */
+@media (max-aspect-ratio: 4/5) and (max-height: 720px) {
+  .heros__titre { font-size: min(12.6vw, 6.4vh); }
+  .heros__contenu { gap: .8rem; padding-bottom: max(1.4rem, calc(env(safe-area-inset-bottom) + 1rem)); }
+  .heros__pied { gap: 1rem; }
+  .heros__boutons .bouton--grand { min-height: 3.1rem; padding-block: .7rem; }
+}
+/* Téléphone couché : les verbes sur une ligne, la phrase puis les boutons */
+@media (min-aspect-ratio: 4/5) and (max-height: 560px) {
+  .heros__contenu { gap: .7rem; padding-top: calc(var(--entete) + 1rem); padding-bottom: 1.25rem; }
+  .heros__pied { flex-wrap: wrap; gap: .9rem 1rem; padding-top: .9rem; }
+  .heros__chapo { flex: 1 1 100%; max-width: none; font-size: .95rem; line-height: 1.5; }
+  .heros__boutons .bouton--grand { min-height: 3rem; padding: .7rem 1.4rem; font-size: .85rem; }
 }
 .intro .heros__mot { animation: monte 1.15s var(--courbe) both; }
 .intro .heros__ligne:nth-child(2) .heros__mot { animation-delay: .1s; }
 .intro .heros__ligne:nth-child(3) .heros__mot { animation-delay: .2s; }
-.intro .heros__surtitre, .intro .heros__pied, .intro .heros__bas { animation: apparait 1.1s var(--courbe) .45s both; }
+.intro .heros__surtitre, .intro .heros__pied { animation: apparait 1.1s var(--courbe) .45s both; }
 @keyframes monte { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes apparait { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 

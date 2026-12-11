@@ -1,5 +1,6 @@
 /* Groupe GCM, accueil
 
+   0. Ouverture plein écran : léger décalage de la photo au défilement
    1. Boucle des matériaux : cinq fiches qui se redressent à l'arrivée, en relief sous la souris,
       et qui pivotent légèrement quand on fait glisser le rail sur téléphone et tablette
    2. Simulation express : fourchette, durée, tonnage et engins selon la surface
@@ -11,6 +12,23 @@
 
   function demarrer() {
     var G = window.GCM;
+
+    /* 0. Ouverture : la photo défile un peu moins vite que la page, ce qui lui donne de la profondeur */
+
+    var heros = document.querySelector('[data-heros]');
+    var herosMedia = heros && heros.querySelector('[data-heros-media]');
+    if (herosMedia && G && !G.capture && !G.reduit) {
+      var demandeHeros = 0;
+      function deplacerHeros() {
+        demandeHeros = 0;
+        var y = window.scrollY || window.pageYOffset || 0;
+        var h = heros.offsetHeight;
+        if (y > h) return;
+        herosMedia.style.transform = 'translate3d(0,' + (y * .28).toFixed(1) + 'px,0)';
+      }
+      window.addEventListener('scroll', function () { if (!demandeHeros) demandeHeros = requestAnimationFrame(deplacerHeros); }, { passive: true });
+      deplacerHeros();
+    }
 
     /* 1. Boucle des matériaux */
 

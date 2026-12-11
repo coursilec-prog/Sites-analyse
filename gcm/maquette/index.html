@@ -16,11 +16,12 @@
 <link rel="apple-touch-icon" href="assets/img/icone-180.png">
 <link rel="preload" href="assets/fonts/dosis-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/raleway-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=92090eb4">
+<link rel="stylesheet" href="assets/css/style.css?v=b4aef1f4">
 <script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
 <!-- /tete -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"GeneralContractor","name":"Groupe GCM","legalName":"SAS GCM","url":"https://gcm-tp.fr","telephone":"+33 3 88 70 71 64","faxNumber":"+33 3 88 70 77 71","email":"gcmtp@gcmtp.fr","foundingDate":"1994","founder":{"@type":"Person","name":"Georges Metzger"},"numberOfEmployees":{"@type":"QuantitativeValue","value":180},"vatID":"FR88398322248","address":{"@type":"PostalAddress","streetAddress":"Route d'Obermodern","postalCode":"67330","addressLocality":"Bouxwiller","addressRegion":"Grand Est","addressCountry":"FR"},"geo":{"@type":"GeoCoordinates","latitude":48.832214,"longitude":7.496753},"areaServed":["Bas Rhin","Haut Rhin","Moselle"],"knowsAbout":["Terrassement","Voirie et réseaux divers","Assainissement","Désamiantage","Démolition","Dépollution des sols","Concassage","Matériaux recyclés","Location d'engins"],"subOrganization":[{"@type":"Organization","name":"GCM TP"},{"@type":"Organization","name":"GCM Démolition"},{"@type":"Organization","name":"GCM Environnement"}]}</script>
-<link rel="preload" as="image" href="assets/img/photos/releve-topographique.webp" imagesrcset="assets/img/photos/releve-topographique-960.webp 960w, assets/img/photos/releve-topographique.webp 1600w, assets/img/photos/releve-topographique-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/heros/ouverture-portrait-972.webp" imagesrcset="assets/img/heros/ouverture-portrait-648.webp 648w, assets/img/heros/ouverture-portrait-972.webp 972w" imagesizes="100vw" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/heros/ouverture-1920.webp" imagesrcset="assets/img/heros/ouverture-960.webp 960w, assets/img/heros/ouverture-1440.webp 1440w, assets/img/heros/ouverture-1920.webp 1920w" imagesizes="100vw" media="not all and (max-aspect-ratio: 4/5)" fetchpriority="high">
 </head>
 <body data-entete="sur-image" data-intro>
 <!-- entete -->
@@ -102,12 +103,13 @@
 <!-- /entete -->
 <main id="contenu">
 
-  <section class="heros" aria-labelledby="heros-titre">
-    <div class="heros__media">
-      <img class="heros__image" src="assets/img/photos/releve-topographique.webp" srcset="assets/img/photos/releve-topographique-960.webp 960w, assets/img/photos/releve-topographique.webp 1600w, assets/img/photos/releve-topographique-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Géomètre en gilet GCM contrôlant les niveaux à la lunette de chantier dans une rue en travaux" fetchpriority="high" decoding="async">
-    </div>
+  <section class="heros" aria-labelledby="heros-titre" data-heros>
+    <picture class="heros__media" data-heros-media>
+      <source media="(max-aspect-ratio: 4/5)" srcset="assets/img/heros/ouverture-portrait-648.webp 648w, assets/img/heros/ouverture-portrait-972.webp 972w" sizes="100vw" width="972" height="1620">
+      <img class="heros__image" src="assets/img/heros/ouverture-1920.webp" srcset="assets/img/heros/ouverture-960.webp 960w, assets/img/heros/ouverture-1440.webp 1440w, assets/img/heros/ouverture-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Godet d’une pelle de démolition déversant des gravats sur un chantier de déconstruction" fetchpriority="high" decoding="async">
+    </picture>
     <div class="heros__voile" aria-hidden="true"></div>
-    <div class="conteneur conteneur--large heros__contenu">
+    <div class="conteneur conteneur--large heros__contenu" data-heros-contenu>
       <p class="heros__surtitre liste-points"><span>Travaux publics</span><span>Démolition</span><span>Environnement</span></p>
       <h1 class="heros__titre" id="heros-titre">
         <span class="heros__ligne"><span class="heros__mot">Terrasser</span></span>
@@ -116,15 +118,11 @@
       </h1>
       <div class="heros__pied">
         <p class="heros__chapo">Trois sociétés et un bureau d’études intégré mènent vos chantiers de la conception à la réalisation, depuis Bouxwiller et depuis 1994</p>
-        <div class="boutons">
+        <div class="boutons heros__boutons">
           <a class="bouton bouton--grand" href="estimer.html">Estimer mon chantier<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
           <a class="bouton bouton--grand bouton--fantome" href="realisations.html">Nos réalisations</a>
         </div>
       </div>
-    </div>
-    <div class="conteneur conteneur--large heros__bas">
-      <p class="heros__legende"><span class="pastille pastille--clair"><span class="pastille__point"></span>Sur la photo</span><span>Contrôle des niveaux à la lunette de chantier</span></p>
-      <a class="heros__film" href="realisations.html#schiltigheim"><span class="heros__bouton" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-lecture"/></svg></span><span>Le film<span class="heros__film-suite"> de Schiltigheim</span></span></a>
     </div>
   </section>
 
@@ -612,7 +610,7 @@
 </svg>
 <script src="assets/js/main.js?v=27320833" defer></script>
 <!-- /pied -->
-<script src="assets/js/accueil.js?v=d22fa258" defer></script>
+<script src="assets/js/accueil.js?v=fde46552" defer></script>
 <script src="assets/js/zone.js?v=e46c427f" defer></script>
 </body>
 </html>
