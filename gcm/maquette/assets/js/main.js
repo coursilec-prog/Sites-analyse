@@ -196,7 +196,7 @@
   var maquette = fenetre('maquette', 'Maquette de démonstration',
     '<div class="fenetre__texte">' +
       '<p>Ce site est une proposition de refonte conçue pour le Groupe GCM, avec son logo, ses couleurs et ses polices</p>' +
-      '<p>Les textes, les photos et le film viennent du site actuel, les prix de l’estimateur forment une grille de démonstration à valider et les formulaires n’envoient aucune donnée</p>' +
+      '<p>Les photos et le film viennent du site actuel, les textes reprennent les informations publiques du groupe et restent à relire, les prix de l’estimateur forment une grille de démonstration et les formulaires n’envoient aucune donnée</p>' +
     '</div>' +
     '<div class="boutons"><button type="button" class="bouton" data-fermer data-focus>Découvrir la maquette' + icone('fleche', 'icone--fleche') + '</button></div>' +
     '<p class="fenetre__signature">Maquette conçue par <strong>Levan Olhesashvili</strong></p>');
