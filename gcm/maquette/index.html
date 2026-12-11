@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="assets/img/icone-180.png">
 <link rel="preload" href="assets/fonts/dosis-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/raleway-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=b4aef1f4">
+<link rel="stylesheet" href="assets/css/style.css?v=e0f5b414">
 <script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
 <!-- /tete -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"GeneralContractor","name":"Groupe GCM","legalName":"SAS GCM","url":"https://gcm-tp.fr","telephone":"+33 3 88 70 71 64","faxNumber":"+33 3 88 70 77 71","email":"gcmtp@gcmtp.fr","foundingDate":"1994","founder":{"@type":"Person","name":"Georges Metzger"},"numberOfEmployees":{"@type":"QuantitativeValue","value":180},"vatID":"FR88398322248","address":{"@type":"PostalAddress","streetAddress":"Route d'Obermodern","postalCode":"67330","addressLocality":"Bouxwiller","addressRegion":"Grand Est","addressCountry":"FR"},"geo":{"@type":"GeoCoordinates","latitude":48.832214,"longitude":7.496753},"areaServed":["Bas Rhin","Haut Rhin","Moselle"],"knowsAbout":["Terrassement","Voirie et réseaux divers","Assainissement","Désamiantage","Démolition","Dépollution des sols","Concassage","Matériaux recyclés","Location d'engins"],"subOrganization":[{"@type":"Organization","name":"GCM TP"},{"@type":"Organization","name":"GCM Démolition"},{"@type":"Organization","name":"GCM Environnement"}]}</script>
@@ -395,9 +395,9 @@
       <div class="zone__panneau" data-revele="gauche">
         <p class="surtitre">Zone d’intervention</p>
         <h2 class="titre-l" id="zone-titre">Au départ de Bouxwiller</h2>
-        <p class="zone__texte">Le siège du groupe est installé Route d’Obermodern : nos équipes rejoignent Saverne en 25 minutes, Haguenau en 41 et Strasbourg en 45</p>
+        <p class="zone__texte">Touchez la carte, une ville repère ou cherchez une commune : l’IGN calcule le trajet par la route depuis notre siège, avec sa distance et sa durée</p>
         <form class="zone__recherche" data-zone-recherche role="search" autocomplete="off">
-          <label class="champ__label" for="zone-commune">Temps de route jusqu’à votre chantier</label>
+          <label class="champ__label" for="zone-commune">Trajet jusqu’à votre chantier</label>
           <div class="zone__saisie">
             <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
             <input class="saisie" id="zone-commune" type="search" placeholder="Commune ou adresse" aria-describedby="zone-resultat" data-zone-saisie>
@@ -406,17 +406,21 @@
           <ul class="zone__suggestions" data-zone-suggestions role="listbox" aria-label="Suggestions" hidden></ul>
           <p class="zone__resultat" id="zone-resultat" data-zone-resultat aria-live="polite"></p>
         </form>
-        <ul class="zone__villes" data-zone-villes>
-          <li><span>Saverne</span><span class="nombre">25 min</span></li>
-          <li><span>Haguenau</span><span class="nombre">41 min</span></li>
-          <li><span>Sarrebourg</span><span class="nombre">44 min</span></li>
-          <li><span>Strasbourg</span><span class="nombre">45 min</span></li>
-          <li><span>Molsheim</span><span class="nombre">53 min</span></li>
-          <li><span>Sélestat</span><span class="nombre">1 h 07</span></li>
-          <li><span>Wissembourg</span><span class="nombre">1 h 09</span></li>
-          <li><span>Colmar</span><span class="nombre">1 h 24</span></li>
+        <ul class="zone__villes" data-zone-villes aria-label="Villes repères et temps de route depuis Bouxwiller">
+          <li><button type="button" class="zone__ville" data-zone-ville="Saverne"><span>Saverne</span><span class="nombre">25 min</span></button></li>
+          <li><button type="button" class="zone__ville" data-zone-ville="Haguenau"><span>Haguenau</span><span class="nombre">41 min</span></button></li>
+          <li><button type="button" class="zone__ville" data-zone-ville="Sarrebourg"><span>Sarrebourg</span><span class="nombre">44 min</span></button></li>
+          <li><button type="button" class="zone__ville" data-zone-ville="Strasbourg"><span>Strasbourg</span><span class="nombre">45 min</span></button></li>
+          <li><button type="button" class="zone__ville" data-zone-ville="Molsheim"><span>Molsheim</span><span class="nombre">53 min</span></button></li>
+          <li><button type="button" class="zone__ville" data-zone-ville="Sélestat"><span>Sélestat</span><span class="nombre">1 h 07</span></button></li>
+          <li><button type="button" class="zone__ville" data-zone-ville="Wissembourg"><span>Wissembourg</span><span class="nombre">1 h 09</span></button></li>
+          <li><button type="button" class="zone__ville" data-zone-ville="Colmar"><span>Colmar</span><span class="nombre">1 h 24</span></button></li>
         </ul>
-        <p class="zone__legende"><span><i class="zone__cle zone__cle--30"></i>30 min</span><span><i class="zone__cle zone__cle--60"></i>1 h</span><span><i class="zone__cle zone__cle--90"></i>1 h 30</span></p>
+        <div class="zone__legende" role="group" aria-label="Zones de temps de route affichées sur la carte">
+          <button type="button" class="zone__bande" data-zone-bande="30" aria-pressed="true"><i class="zone__cle zone__cle--30"></i>30 min</button>
+          <button type="button" class="zone__bande" data-zone-bande="60" aria-pressed="true"><i class="zone__cle zone__cle--60"></i>1 h</button>
+          <button type="button" class="zone__bande" data-zone-bande="90" aria-pressed="true"><i class="zone__cle zone__cle--90"></i>1 h 30</button>
+        </div>
       </div>
     </div>
   </section>
@@ -611,6 +615,6 @@
 <script src="assets/js/main.js?v=27320833" defer></script>
 <!-- /pied -->
 <script src="assets/js/accueil.js?v=fde46552" defer></script>
-<script src="assets/js/zone.js?v=e46c427f" defer></script>
+<script src="assets/js/zone.js?v=6d8fb888" defer></script>
 </body>
 </html>
