@@ -10,7 +10,7 @@ Tout ce qui suit est une hypothèse de maquette, signalée comme indicative sur 
 | Ancre | Contenu |
 | --- | --- |
 | `travaux-publics.html#terrassement` `#vrd` `#assainissement` `#transport` | Prestations GCM TP |
-| `travaux-publics.html#calculateur` | Calculateur de terrassement et de voirie (volumes, tonnes, rotations, coupe de chaussée) |
+| `travaux-publics.html#calculateur` | Calculateur de volumes : structure de voirie ou terrassement en déblai (volumes, tonnes, rotations de camions, coupe de chaussée dessinée) |
 | `travaux-publics.html#questions` | Questions fréquentes GCM TP |
 | `demolition.html#desamiantage` `#demolition` `#deconstruction` `#depollution` | Prestations GCM Démolition |
 | `demolition.html#verificateur` | Vérificateur « Mon bâtiment et l'amiante » : diagnostics, démarches, calendrier type |
@@ -23,7 +23,7 @@ Tout ce qui suit est une hypothèse de maquette, signalée comme indicative sur 
 | `environnement.html#location` | Catalogue de location d'engins, fiche et demande de réservation |
 | `environnement.html#questions` | Questions fréquentes GCM Environnement |
 
-Liens sortants posés vers des pages d'autres agents : `estimer.html?travaux=terrassement|voirie|demolition` (avec `&surface=` en m² quand un outil la connaît), `realisations.html#terrassement` `#reseaux` `#voirie` `#schiltigheim` `#grande-hauteur` `#desamiantage` `#concassage`, `recrutement.html#conducteur-engins` `#operateur-desamiantage` `#mecanicien`, `contact.html`. Ces ancres sont à créer ou à aligner sur les pages correspondantes.
+Liens sortants posés vers des pages d'autres agents : `estimer.html?travaux=terrassement|voirie|demolition` (avec `&surface=` en m² quand un outil la connaît, paramètres lus par l'estimateur), `realisations.html#terrassement` `#reseaux` `#voirie` `#schiltigheim` `#grande-hauteur` `#desamiantage` `#concassage`, `recrutement.html#conducteur-engins` `#operateur-desamiantage` `#mecanicien`, `contact.html?objet=tp|demolition|materiaux|location` (le formulaire de contact présélectionne l'objet). Toutes ces ancres existent à la date de la maquette.
 
 ## GCM TP
 
@@ -36,7 +36,7 @@ Liens sortants posés vers des pages d'autres agents : `estimer.html?travaux=ter
   - charges utiles : porteur 4 essieux 18 t, semi remorque 28 t (rotations comptées au poids, couche par couche) ;
   - structures types (enrobé / fondation / forme en cm) : allée 5 / 20 / 0, parking 6 / 25 / 30, desserte 8 / 30 / 40, poids lourds 12 / 35 / 50 ;
   - granulats de la coupe : fondation en grave 0/31,5, couche de forme en grave 0/80.
-- Photos utilisées : regards-assainissement (ouverture), implantation-gps, voirie-centre-ancien, pose-canalisation, tranchee-blindee, tranchee-buse, camion-granulats.
+- Photos utilisées : regards-assainissement (ouverture), implantation-gps, voirie-centre-ancien, pose-canalisation, tranchee-blindee, tranchee-buse, camion-benne-gcm (bandeau transport). Aucune photo n'est reprise d'une page métier à l'autre.
 
 ## GCM Démolition
 
@@ -62,7 +62,7 @@ Liens sortants posés vers des pages d'autres agents : `estimer.html?travaux=ter
   - concassé recyclé 20/40 et 40/80 (1,5 t/m³) ;
   - agrégats d'enrobés 0/20 (1,8 t/m³).
   Les échantillons visuels sont dessinés par le script (grains à l'échelle des coupures), ce ne sont pas des photos des produits.
-- Calculateur de quantités : épaisseurs proposées par matériau (10 à 50 cm), semi remorque de 28 t, 5 kg de CO2 évités par tonne recyclée et 0,2 kg de CO2 par kilomètre en voiture : ordres de grandeur à remplacer par les chiffres de GCM s'ils existent.
+- Calculateur de quantités : épaisseurs proposées par matériau (10 à 50 cm), semi remorque de 28 t, 5 kg de CO2 évités par tonne recyclée et 0,2 kg de CO2 par kilomètre en voiture : ordres de grandeur à remplacer par les chiffres de GCM s'ils existent. Les semi remorques, le CO2 et l'équivalent voiture sont calculés sur le tonnage arrondi affiché, pour que les chiffres restent cohérents entre eux.
 - Revalorisation : liste des déchets acceptés et refusés sur la plateforme, traitement des enrobés, contrôle à l'entrée : à confirmer avec le règlement de la plateforme.
 - Concassage sur chantier avec concasseur mobile : à confirmer.
 - Location d'engins, catalogue indicatif à valider en entier (engins réellement proposés à la location, classes, équipements, conduite) :
@@ -73,5 +73,7 @@ Liens sortants posés vers des pages d'autres agents : `estimer.html?travaux=ter
   - tombereau articulé ;
   - concasseur mobile et crible mobile (avec opérateur).
   Catégories CACES R482 indiquées pour la conduite sans conducteur : A, B1, C1, D, E selon l'engin, à vérifier. Entretien par « notre atelier » : à confirmer.
+  Une carte « Un engin qui n'est pas listé ? » ferme la grille (lien `contact.html?objet=location` et téléphone) ; elle s'élargit pour compléter la dernière rangée quel que soit le filtre.
 - Demande de réservation : ouvre la messagerie vers gcmtp@gcmtp.fr avec un message prérempli ; adresse de réception à confirmer.
-- Photos utilisées : plateforme-concassage (ouverture), concasseur-ciel, crible-granulats, bras-pelle-gcm. Dessins d'engins au trait réalisés pour la maquette.
+- Photos utilisées : plateforme-concassage (ouverture), concasseur-ciel, crible-granulats, bras-pelle-gcm. Dessins d'engins au trait réalisés pour la maquette (silhouettes génériques, aucune marque ni modèle).
+- Chiffres de l'ouverture : ISO 14001, 180 collaborateurs, démarche certifiée par JM Certification, repris des informations publiques du groupe ; à reconfirmer au moment de la mise en ligne.

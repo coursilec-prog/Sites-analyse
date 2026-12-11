@@ -483,7 +483,7 @@
       if (carte.keyboard && carte.keyboard.disableRotation) carte.keyboard.disableRotation();
       carte.addControl(new ml.AttributionControl({ customAttribution: ATTRIBUTION }), 'bottom-right');
       carte.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right');
-      carte.addControl(new ml.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
+      carte.addControl(new ml.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-right');
 
       carte.on('load', function () {
         ajouterCalques();
@@ -814,10 +814,12 @@
         lieu.parcelle = p;
         lieu.etat.parcelle = p ? 'ok' : 'aucun';
         dessinerParcelle(p && p.geometrie);
+        majFiche();
         emettre('onLieu', lieu, 'parcelle');
       }, function () {
         if (n !== jeton) return;
         lieu.etat.parcelle = 'erreur';
+        majFiche();
         emettre('onLieu', lieu, 'parcelle');
       });
       var pBatiment = services.batiment(point).then(function (b) {
@@ -920,7 +922,13 @@
         fiche.__html = h;
         if (actif) { var b2 = fiche.querySelector('[data-fiche-action="' + actif + '"]'); if (b2) b2.focus(); }
       }
-      fiche.hidden = false;
+      if (fiche.hidden) {
+        fiche.hidden = false;
+        if (!capture && !calme()) {
+          fiche.classList.add('est-neuve');
+          setTimeout(function () { fiche.classList.remove('est-neuve'); }, 450);
+        }
+      }
     }
 
     /* Cadrage */

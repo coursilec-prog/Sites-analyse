@@ -947,7 +947,7 @@
         var surface = mode === 'dimensions' ? L * l : R.surface.valeur();
         var e = R.epaisseur.valeur();
         var V = surface * e / 100;
-        var T = V * m.densite;
+        var T = arrondiTonnes(V * m.densite);
         var n = Math.max(1, Math.ceil(T / 28 - 1e-9));
         var dernier = T - (n - 1) * 28;
         var partiel = dernier < 27.5;
@@ -1027,6 +1027,23 @@
       statut.setAttribute('aria-live', 'polite');
       if (barre) barre.appendChild(statut);
 
+      /* La carte sur mesure comble toujours la dernière rangée, quel que soit le filtre */
+      function ajusteSurMesure() {
+        if (!surMesure) return;
+        var colonnes = getComputedStyle(grille).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+        var visibles = engins.filter(function (e) { return !e.hidden; }).length;
+        var reste = visibles % colonnes;
+        var largeur = reste ? colonnes - reste : colonnes;
+        surMesure.style.gridColumn = 'span ' + largeur;
+        surMesure.setAttribute('data-largeur', largeur === 1 ? 'etroite' : largeur === colonnes && colonnes > 2 ? 'pleine' : 'double');
+      }
+      ajusteSurMesure();
+      var attente = 0;
+      window.addEventListener('resize', function () {
+        clearTimeout(attente);
+        attente = setTimeout(ajusteSurMesure, 120);
+      });
+
       segments(doc.querySelector('[data-location-filtres]'), 'data-famille', function (f, avant) {
         if (f === avant) return;
         var k = 0;
@@ -1039,6 +1056,7 @@
           }
           if (garde) k++;
         });
+        ajusteSurMesure();
         if (surMesure && !calme) {
           surMesure.style.setProperty('--d', (k * 0.045) + 's');
           rejoue(surMesure, 'est-entrant');
@@ -1096,7 +1114,7 @@
               '<div class="champ"><label class="champ__label" for="resa-societe">Société<span>facultatif</span></label><input id="resa-societe" type="text" autocomplete="organization"></div>' +
             '</div>' +
             '<div class="champ"><label class="champ__label" for="resa-message">Précisions<span>facultatif</span></label><textarea id="resa-message" rows="3"></textarea></div>' +
-            '<p class="fiche__erreur" data-resa-erreur role="alert" hidden></p>' +
+            '<p class="fiche__erreur" id="resa-erreur" data-resa-erreur role="alert" hidden></p>' +
             '<div class="fiche__ok" data-resa-ok hidden>' + G.icone('coche') + '<p>Votre demande est prête dans votre messagerie : il ne reste qu’à l’envoyer, nous vous rappelons pour confirmer la disponibilité et le prix</p></div>' +
             '<div class="boutons"><button class="bouton" type="submit">Préparer ma demande' + G.icone('fleche', 'icone--fleche') + '</button></div>' +
             '<p class="fiche__note">Votre messagerie s’ouvre avec la demande prête, il ne reste qu’à l’envoyer</p>' +
@@ -1135,12 +1153,26 @@
           var d = dates();
           var champ = function (id) { return form.querySelector('#' + id).value.trim(); };
           var message = '';
-          if (!d) message = 'Indiquez le premier et le dernier jour, dans l’ordre';
-          else if (!champ('resa-commune')) message = 'Indiquez la commune du chantier';
-          else if (!champ('resa-nom') || !champ('resa-telephone')) message = 'Indiquez votre nom et un téléphone pour être rappelé';
+          var cible = '';
+          if (!d) { message = 'Indiquez le premier et le dernier jour, dans l’ordre'; cible = 'resa-debut'; }
+          else if (!champ('resa-commune')) { message = 'Indiquez la commune du chantier'; cible = 'resa-commune'; }
+          else if (!champ('resa-nom') || !champ('resa-telephone')) {
+            message = 'Indiquez votre nom et un téléphone pour être rappelé';
+            cible = champ('resa-nom') ? 'resa-telephone' : 'resa-nom';
+          }
+          tableau(form.querySelectorAll('[aria-invalid]')).forEach(function (c) { c.removeAttribute('aria-invalid'); });
           erreur.textContent = message;
           erreur.hidden = !message;
-          if (message) { ok.hidden = true; return; }
+          if (message) {
+            ok.hidden = true;
+            var champFaux = form.querySelector('#' + cible);
+            if (champFaux) {
+              champFaux.setAttribute('aria-invalid', 'true');
+              champFaux.setAttribute('aria-describedby', 'resa-erreur');
+              champFaux.focus();
+            }
+            return;
+          }
           var sans = form.querySelector('input[name="resa-conducteur"]:checked').value === 'sans';
           var lignes = [
             'Bonjour,',

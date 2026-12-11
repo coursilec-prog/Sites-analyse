@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/css/style.css?v=9cb5e7b2">
 <script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/estimateur.css?v=613cf48b">
+<link rel="stylesheet" href="assets/css/estimateur.css?v=faf45e02">
 <link rel="modulepreload" href="assets/vendor/maplibre/maplibre-gl.mjs">
 <link rel="preload" href="assets/data/grille-estimation.json" as="fetch" crossorigin>
 </head>
@@ -148,6 +148,16 @@
             <button type="button" class="estim-carte__agrandir" data-carte-agrandir aria-pressed="false" aria-label="Agrandir la carte" hidden><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg></button>
           </div>
 
+          <div class="estim-carte__fonds" data-carte-fonds hidden>
+            <div class="segments" role="group" aria-label="Fond de carte">
+              <button type="button" data-fond="photo" aria-pressed="true">Photo</button>
+              <button type="button" data-fond="plan" aria-pressed="false">Plan</button>
+            </div>
+            <div class="segments">
+              <button type="button" data-calque="cadastre" aria-pressed="false"><svg class="icone" aria-hidden="true"><use href="#i-grille"/></svg>Cadastre</button>
+            </div>
+          </div>
+
           <div class="estim-carte__dessin" data-carte-dessin hidden>
             <p class="estim-carte__consigne"><svg class="icone" aria-hidden="true"><use href="#i-info"/></svg><span data-carte-consigne aria-live="polite"></span></p>
             <div class="estim-carte__dessin-actions">
@@ -160,16 +170,6 @@
           <aside class="estim-carte-fiche" data-carte-fiche aria-label="Fiche du lieu choisi" hidden></aside>
         </div>
 
-        <div class="estim-carte__fonds" data-carte-fonds hidden>
-          <div class="segments" role="group" aria-label="Fond de carte">
-            <button type="button" data-fond="photo" aria-pressed="true">Photo</button>
-            <button type="button" data-fond="plan" aria-pressed="false">Plan</button>
-          </div>
-          <div class="segments">
-            <button type="button" data-calque="cadastre" aria-pressed="false"><svg class="icone" aria-hidden="true"><use href="#i-grille"/></svg>Cadastre</button>
-          </div>
-        </div>
-
         <p class="estim-carte__message" data-carte-message role="status"></p>
       </div>
     </div>
@@ -178,8 +178,8 @@
 
       <div class="estim-total est-vide" data-total>
         <div class="estim-total__tete">
-          <p class="estim-total__titre">Estimation indicative</p>
-          <span class="estim-total__ht">Hors taxes</span>
+          <p class="estim-total__titre">Estimation hors taxes</p>
+          <a class="estim-total__lien" href="#resultat">Voir le détail<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
         </div>
         <p class="estim-total__prix" data-total-prix hidden><span data-total-min></span><span class="estim-total__a">à</span><span data-total-max></span></p>
         <p class="estim-total__vide" data-total-vide>Cochez au moins un poste de travaux</p>
@@ -188,7 +188,6 @@
           <div><dt>Recyclage</dt><dd data-total-tonnes></dd></div>
           <div><dt>Engins lourds</dt><dd data-total-engins></dd></div>
         </dl>
-        <a class="estim-total__lien" href="#resultat">Voir le détail<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
         <p class="sr" aria-live="polite" data-total-annonce></p>
       </div>
 
@@ -471,7 +470,7 @@
             <div class="estim-travail__reglages" data-reglages inert>
               <div><div class="estim-travail__interieur">
                 <div class="estim-grille">
-                  <fieldset class="estim-options estim-plein">
+                  <fieldset class="estim-options estim-plein" style="--colonnes-etroit:2">
                     <legend class="estim-champ__tete"><span class="champ__label">Engin</span></legend>
                     <div class="estim-options__liste">
                       <label class="choix"><input type="radio" name="location-engin" value="pelle_8" data-champ="location.engin"><span class="choix__boite">Pelle 8 t<small data-prix="location.prix_jour.pelle_8" data-unite="€/jour"></small></span></label>
@@ -503,7 +502,10 @@
         </div>
       </section>
 
-      <section class="estim-etape" id="resultat" aria-labelledby="resultat-titre">
+    </div>
+
+    <div class="estimateur__resultat">
+      <section class="estim-etape estim-etape--resultat" id="resultat" aria-labelledby="resultat-titre">
         <h2 class="estim-etape__titre" id="resultat-titre"><span class="estim-etape__num" aria-hidden="true">3</span>Le résultat</h2>
 
         <div class="estim-vide" data-resultat-vide>
@@ -513,34 +515,37 @@
         </div>
 
         <div class="estim-resultat" data-resultat hidden>
-          <div class="estim-bloc">
-            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-euro"/></svg>Répartition par société</h3>
-            <div class="estim-repartition" data-repartition></div>
-          </div>
-          <div class="estim-bloc">
-            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-grille"/></svg>Détail par poste</h3>
-            <div data-detail></div>
-          </div>
-          <div class="estim-bloc">
-            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-calendrier"/></svg>Planning</h3>
-            <div class="estim-planning" data-planning></div>
-          </div>
-          <div class="estim-bloc">
-            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-pelle"/></svg>Engins mobilisés</h3>
-            <ul class="estim-engins" data-engins></ul>
-          </div>
-          <div class="estim-bloc">
-            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-recyclage"/></svg>Recyclage</h3>
-            <div class="estim-recyclage" data-recyclage></div>
-          </div>
-          <div class="estim-bloc">
-            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-bouclier"/></svg>Démarches à prévoir</h3>
-            <ul class="estim-demarches" data-demarches></ul>
+          <div class="estim-resultat__grille">
+            <div class="estim-bloc">
+              <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-euro"/></svg>Répartition par société</h3>
+              <div class="estim-repartition" data-repartition></div>
+            </div>
+            <div class="estim-bloc">
+              <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-grille"/></svg>Détail par poste</h3>
+              <div data-detail></div>
+            </div>
+            <div class="estim-bloc">
+              <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-calendrier"/></svg>Planning</h3>
+              <div class="estim-planning" data-planning></div>
+            </div>
+            <div class="estim-bloc">
+              <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-pelle"/></svg>Engins mobilisés</h3>
+              <ul class="estim-engins" data-engins></ul>
+            </div>
+            <div class="estim-bloc">
+              <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-recyclage"/></svg>Recyclage</h3>
+              <div class="estim-recyclage" data-recyclage></div>
+            </div>
+            <div class="estim-bloc">
+              <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-bouclier"/></svg>Démarches à prévoir</h3>
+              <ul class="estim-demarches" data-demarches></ul>
+            </div>
           </div>
           <div class="estim-actions">
-            <button type="button" class="bouton bouton--bloc" data-devis-ouvrir><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>Demander un devis</button>
+            <p class="estim-actions__texte"><strong>Passer au devis</strong>Un chargé d’affaires confirme le prix après une visite du chantier</p>
+            <button type="button" class="bouton" data-devis-ouvrir><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>Demander un devis</button>
             <div class="estim-actions__secondaires">
-              <button type="button" class="bouton bouton--contour" data-copier><svg class="icone" aria-hidden="true"><use href="#i-lien"/></svg>Copier le lien</button>
+              <button type="button" class="bouton bouton--contour" data-copier><svg class="icone" aria-hidden="true"><use href="#i-partager"/></svg>Partager</button>
               <button type="button" class="bouton bouton--contour" data-imprimer><svg class="icone" aria-hidden="true"><use href="#i-imprimer"/></svg>Imprimer</button>
             </div>
             <p class="sr" aria-live="polite" data-actions-annonce></p>
@@ -553,7 +558,6 @@
           <p>Estimation indicative hors taxes, calculée à partir des données publiques de l’IGN : un chargé d’affaires confirme le prix après une visite du chantier</p>
         </div>
       </section>
-
     </div>
   </section>
 
@@ -725,7 +729,7 @@
 </svg>
 <script src="assets/js/main.js?v=0eba2b03" defer></script>
 <!-- /pied -->
-<script src="assets/js/carte-chantier.js?v=c886152c" defer></script>
-<script src="assets/js/estimateur.js?v=6f176c00" defer></script>
+<script src="assets/js/carte-chantier.js?v=c6419e8e" defer></script>
+<script src="assets/js/estimateur.js?v=62c12943" defer></script>
 </body>
 </html>

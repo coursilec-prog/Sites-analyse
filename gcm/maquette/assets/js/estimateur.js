@@ -266,7 +266,7 @@
       r.metaux = s * gd.metaux_t_m2[st];
       var grand = s >= gd.engins_lourds.seuil_m2;
       r.lourds += (grand ? gd.engins_lourds.grand : gd.engins_lourds.petit) + (haut ? gd.engins_lourds.grande_hauteur : 0);
-      engins([grand ? 'Pelles de démolition 30 et 45 t' : 'Pelle de démolition 30 t', 'Cisaille et pince de tri', haut ? 'Pelle grande hauteur' : '']);
+      engins([grand ? 'Pelles de démolition' : 'Pelle de démolition', 'Pince et cisaille de tri', haut ? 'Pelle à grande hauteur' : '']);
     }
 
     if (T.desamiantage.actif) {
@@ -292,7 +292,7 @@
       if (de === 'reemployes') r.reemploi = v * gt.densite_t_m3;
       var gros = v >= gt.engins_lourds.seuil_m3;
       r.lourds += gros ? gt.engins_lourds.grand : gt.engins_lourds.petit;
-      engins(gros ? ['Pelles 25 t', 'Tombereaux', 'Bouteur', 'Compacteur'] : ['Pelle 20 t', 'Camions', 'Compacteur']);
+      engins(gros ? ['Pelles hydrauliques', 'Tombereaux', 'Bouteur', 'Compacteur'] : ['Pelle hydraulique', 'Camions bennes', 'Compacteur']);
     }
 
     if (T.voirie.actif) {
@@ -322,7 +322,7 @@
       var wr = Math.max(1, Math.ceil(jr / semaine));
       r.taches.reseaux = [wr * semaine, (wr + 1) * semaine];
       r.lourds += gr.engins_lourds;
-      engins(['Pelle 14 t', 'Compacteur', p > 1.3 ? 'Blindages de tranchée' : '']);
+      engins(['Pelle hydraulique', 'Compacteur', p > 1.3 ? 'Blindages de tranchée' : '']);
     }
 
     if (T.concassage.actif) {
@@ -472,9 +472,9 @@
       liste.push({ id: 'retrait', icone: 'bouclier', alerte: true, titre: 'Plan de retrait',
         texte: 'Transmis un mois avant le début des travaux à l’inspection du travail, à la CARSAT et à l’OPPBTP' });
     }
-    if (T.terrassement.actif || T.reseaux.actif || T.voirie.actif) {
+    if (T.demolition.actif || T.terrassement.actif || T.reseaux.actif || T.voirie.actif) {
       liste.push({ id: 'dict', icone: 'tuyau', titre: 'DT et DICT',
-        texte: 'Déclarations auprès des exploitants de réseaux avant tout terrassement ou travail sur les réseaux' });
+        texte: 'Déclarations aux exploitants des réseaux enterrés et aériens avant de démolir, de terrasser ou d’intervenir sur les réseaux' });
     }
     if (T.demolition.actif) {
       liste.push({ id: 'permis', icone: 'batiment', titre: 'Permis de démolir',
@@ -590,7 +590,7 @@
     if (champ && concassage.auto && etat.travaux.demolition.actif && doc.activeElement !== champ) {
       var v = Math.round(positif(etat.travaux.demolition.surface) * grille.demolition.inertes_t_m2[etat.travaux.demolition.structure]);
       concassage.tonnage = v;
-      champ.value = String(v);
+      champ.value = formatChamp(v);
     }
     var volume = q('[data-terrassement-volume]');
     if (volume) volume.textContent = nb(Math.round(positif(etat.travaux.terrassement.surface) * positif(etat.travaux.terrassement.profondeur))) + NBSP + 'm³';
@@ -630,11 +630,12 @@
     var champDistance = q('[data-champ="lieu.distance"]');
     var aideDistance = q('[data-distance-aide]');
     var dist = r.distance;
-    if (champDistance && doc.activeElement !== champDistance) champDistance.value = dist ? String(Math.round(dist.km)) : '';
+    if (champDistance && doc.activeElement !== champDistance) champDistance.value = dist ? formatChamp(dist.km >= 100 ? Math.round(dist.km) : Math.round(dist.km * 10) / 10) : '';
     if (aideDistance) {
       aideDistance.textContent = !dist ? 'Calculée par l’itinéraire de l’IGN dès que le lieu est choisi' :
         dist.source === 'saisie' ? 'Distance saisie à la main, temps de route estimé à ' + duree(dist.min) :
         dist.source === 'estime' ? 'Itinéraire indisponible, estimation à vol d’oiseau majorée' :
+        dist.km < 0.95 ? 'Itinéraire IGN de moins de 1' + NBSP + 'km, modifiable' :
         'Itinéraire IGN de ' + decimal(dist.km, 1) + NBSP + 'km et ' + duree(dist.min) + ', modifiable';
     }
     if (aucun) return;
@@ -647,8 +648,10 @@
         '<button type="button" class="estim-fiche__effacer" data-lieu-effacer aria-label="Effacer le lieu">' + icone('croix') + '</button></div>';
       if (l.trajet) {
         var z = zoneDe(l.trajet.min).index;
-        h += '<div class="estim-trajet">' + icone('route') + '<p><strong class="nombre">' + decimal(l.trajet.km, 1) + NBSP + 'km</strong> et <strong class="nombre">' + duree(l.trajet.min) + '</strong> ' +
-          (l.trajet.estime ? 'environ, estimés depuis Bouxwiller' : 'de route depuis Bouxwiller') + '</p><span class="estim-zone estim-zone--' + z + '">' + nomZone(z) + '</span></div>';
+        var proche = l.trajet.km < 0.95;
+        h += '<div class="estim-trajet">' + icone('route') + '<p>' + (proche ? '<strong>Moins de 1' + NBSP + 'km</strong> de route depuis le siège de Bouxwiller' :
+          '<strong class="nombre">' + decimal(l.trajet.km, 1) + NBSP + 'km</strong> et <strong class="nombre">' + duree(l.trajet.min) + '</strong> ' +
+          (l.trajet.estime ? 'environ, estimés depuis Bouxwiller' : 'de route depuis Bouxwiller')) + '</p><span class="estim-zone estim-zone--' + z + '">' + nomZone(z) + '</span></div>';
       } else if (e.trajet === 'attente') {
         h += '<div class="estim-trajet estim-trajet--attente">' + icone('route') + '<p>Calcul de l’itinéraire depuis Bouxwiller</p></div>';
       }
@@ -848,7 +851,7 @@
   function formatChamp(v) {
     if (v == null || v === '') return '';
     var r = Math.round(Number(v) * 100) / 100;
-    return String(r).replace('.', ',');
+    return nb(r, r % 1 ? (Math.round(r * 10) === r * 10 ? 1 : 2) : 0);
   }
   function lireNombre(input) {
     var t = String(input.value).replace(/\s| /g, '').replace(',', '.');
@@ -1249,7 +1252,13 @@
     if (b.hasAttribute('data-devis-ouvrir')) return ouvrirDevis();
     if (b.hasAttribute('data-imprimer')) { preparerImpression(); window.print(); return; }
     if (b.hasAttribute('data-copier')) {
-      copier(lienPartage()).then(function () { confirmer(b, 'Lien copié'); }, function () { confirmer(b, 'Copie impossible'); });
+      var lien = lienPartage();
+      var tactile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (tactile && navigator.share) {
+        navigator.share({ title: 'Estimation de chantier, Groupe GCM', url: lien }).catch(function () {});
+        return;
+      }
+      copier(lien).then(function () { confirmer(b, 'Lien copié'); }, function () { confirmer(b, 'Copie impossible'); });
     }
   });
 

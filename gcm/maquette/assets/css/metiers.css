@@ -300,6 +300,7 @@ main .titre-section { line-height: 1.14; }
 .calcul__astuce .icone { flex: none; width: 1.05rem; height: 1.05rem; margin-top: .15rem; color: var(--vert-lumiere); }
 .calcul__groupe .segments { display: flex; width: 100%; }
 .calcul__groupe .segments button { flex: 1 1 auto; padding-inline: .7rem; }
+.calcul__groupe .calcul__sols { display: grid; grid-template-columns: 1fr 1fr; }
 .calcul__groupe > .champ__label { margin-bottom: -.35rem; }
 .calcul__camions button { display: grid; justify-items: center; gap: .1rem; line-height: 1.15; padding-block: .5rem; }
 .calcul__camions small { font-size: .7rem; letter-spacing: .06em; font-weight: 600; opacity: .7; text-transform: none; }
@@ -386,6 +387,8 @@ main .titre-section { line-height: 1.14; }
 @media (max-width: 520px) {
   .amiante__reglages .segments { grid-template-columns: 1fr 1fr; }
   .amiante__reglages .segments button:last-child { grid-column: 1 / -1; min-height: 2.75rem; }
+  .amiante__verdict { grid-template-columns: 1fr; gap: .55rem; padding: 1.1rem 1.15rem; }
+  .amiante__verdict > .icone { width: 1.7rem; height: 1.7rem; }
   .demarche { grid-template-columns: 1fr; gap: .45rem; }
   .amiante__compte > div { padding: .8rem; }
   .amiante__compte dd { font-size: 1.9rem; }
@@ -623,7 +626,13 @@ body:has(.entete.est-cache) .location__barre { top: calc(4rem + 1px); }
 .engin--sur-mesure .boutons { margin-top: .7rem; gap: .6rem; }
 .engin__filigrane { position: absolute; z-index: -1; top: 1.2rem; right: -1.2rem; width: min(58%, 21rem); stroke: rgba(143, 211, 176, .3); stroke-width: 1.15; }
 .engin--sur-mesure:hover .engin__dessin { transform: translateX(-6px); stroke: rgba(143, 211, 176, .42); }
-@media (max-width: 1179px) { .location__grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } .engin.engin--sur-mesure { grid-column: auto; } .engin__filigrane { width: 86%; right: -1.6rem; } }
+@media (max-width: 1179px) { .location__grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } .engin.engin--sur-mesure { grid-column: auto; } .engin__filigrane { top: .9rem; right: .6rem; width: 46%; } }
+.engin--sur-mesure[data-largeur='etroite'] .engin__filigrane { top: .9rem; right: .6rem; width: 46%; }
+.engin--sur-mesure[data-largeur='etroite'] .engin__nom { font-size: clamp(1.35rem, 1.7vw, 1.6rem); }
+.engin--sur-mesure[data-largeur='double'] .engin__filigrane { width: min(58%, 21rem); right: -1.2rem; }
+.engin--sur-mesure[data-largeur='pleine'] { min-height: 15rem; }
+.engin--sur-mesure[data-largeur='pleine'] .engin__filigrane { top: 50%; right: 4%; width: min(34%, 24rem); transform: translateY(-50%); }
+.engin--sur-mesure[data-largeur='pleine']:hover .engin__dessin { transform: translateY(-50%) translateX(-6px); }
 @media (max-width: 1000px) {
   .location__intro { grid-template-columns: 1fr 1fr; }
   .location__photo { grid-row: span 2; }
@@ -640,7 +649,7 @@ body:has(.entete.est-cache) .location__barre { top: calc(4rem + 1px); }
   .engin { padding-inline: .7rem; }
   .engin.engin--sur-mesure { grid-column: 1 / -1; padding: 1.3rem 1.1rem; }
   .engin__bouton-suite { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .engin__filigrane { top: .8rem; right: -.4rem; width: 40%; }
+  .engin--sur-mesure .engin__filigrane, .engin--sur-mesure[data-largeur] .engin__filigrane { top: .8rem; right: -.4rem; width: 40%; transform: none; }
   .engin__nom { font-size: 1.02rem; }
   .engin__usages { display: none; }
 }
@@ -666,6 +675,7 @@ body:has(.entete.est-cache) .location__barre { top: calc(4rem + 1px); }
 .fiche__duree { padding: .85rem 1rem; border: 1px solid rgba(23, 116, 77, .25); border-radius: var(--rayon); background: var(--vert-pale); font-size: .93rem; color: var(--texte); }
 .fiche__duree strong { font-family: var(--police-titre); font-size: 1.15rem; letter-spacing: .03em; color: var(--vert-fonce); }
 .fiche__erreur { padding: .7rem .9rem; border-radius: var(--rayon); background: #fbf1ee; font-size: .9rem; font-weight: 600; color: var(--alerte); }
+.location-fenetre [aria-invalid='true'] { border-color: var(--alerte); box-shadow: 0 0 0 3px rgba(180, 70, 47, .12); }
 .fiche__note { font-size: .82rem; color: var(--texte-doux); }
 .fiche__ok { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: center; padding: .9rem 1rem; border-radius: var(--rayon); background: var(--vert-pale); border: 1px solid rgba(23, 116, 77, .25); font-size: .93rem; }
 .fiche__ok .icone { width: 1.6rem; height: 1.6rem; padding: .3rem; border-radius: 50%; background: var(--vert); color: var(--blanc); stroke-width: 2.2; }
