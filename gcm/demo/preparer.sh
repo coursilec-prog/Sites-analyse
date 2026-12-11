@@ -9,7 +9,7 @@
 set -eu
 
 DEPOT="coursilec-prog/sites-analyse"
-VERSION="${VERSION:-7e7c908959824779451836a678754efb1c9815af}"
+VERSION="${VERSION:-eca7123c1b693d0ae1cb0a1f8baa8a4743b576e1}"
 DOMAINE="${VERCEL_PROJECT_PRODUCTION_URL:-gcm-maquette.vercel.app}"
 
 rm -rf public
