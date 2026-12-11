@@ -899,7 +899,7 @@
             mesureFiche('Hauteur', b.hauteur ? nombre(b.hauteur, b.hauteur % 1 ? 1 : 0) + NBSP + 'm' : 'Inconnue') +
             mesureFiche('Niveaux', niveaux ? String(niveaux) + (b.etages ? '' : '<small>estimé</small>') : 'Inconnu') +
           '</dl>' +
-          (!b.annee || b.annee < 1997 ? '<p class="estim-carte-fiche__alerte">' + icone('alerte') + (b.annee ? 'Antérieur à 1997, amiante à rechercher' : 'Année inconnue, amiante à rechercher') + '</p>' : '') +
+          (!b.annee || b.annee <= 1997 ? '<p class="estim-carte-fiche__alerte">' + icone('alerte') + (!b.annee ? 'Année inconnue, amiante à rechercher' : b.annee < 1997 ? 'Antérieur à 1997, amiante à rechercher' : 'Construit en 1997, amiante possible') + '</p>' : '') +
           '<div class="estim-carte-fiche__actions">' +
             '<button type="button" class="bouton bouton--petit' + (actions.demolir ? '' : ' bouton--contour') + ' estim-carte-fiche__action" data-fiche-action="demolir" aria-pressed="' + actions.demolir + '">' + icone(actions.demolir ? 'coche' : 'plus') + 'Démolir ce bâtiment</button>' +
             '<button type="button" class="bouton bouton--petit' + (actions.desamianter ? '' : ' bouton--contour') + ' estim-carte-fiche__action" data-fiche-action="desamianter" aria-pressed="' + actions.desamianter + '">' + icone(actions.desamianter ? 'coche' : 'plus') + 'Désamianter</button>' +
@@ -936,7 +936,7 @@
       var large = bloc.clientWidth >= 760;
       var gauche = 40;
       if (large && fiche && !fiche.hidden) gauche = Math.min(fiche.getBoundingClientRect().width + 40, bloc.clientWidth * .45);
-      return large ? { top: 90, bottom: 60, left: gauche, right: 50 } : { top: 130, bottom: 70, left: 30, right: 30 };
+      return large ? { top: 90, bottom: 60, left: gauche, right: 50 } : { top: 130, bottom: 105, left: 30, right: 30 };
     }
     function cadrer(zoomPoint) {
       quand(function () {

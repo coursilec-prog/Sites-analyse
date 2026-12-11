@@ -255,7 +255,7 @@
   .estim-carte__agrandir { width: 3.05rem; height: 3.05rem; }
   .estim-carte__dessin { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; width: auto; }
   .estim-carte-fiche { display: none !important; }
-  .estim-carte__fonds { position: absolute; left: .65rem; bottom: 2.75rem; }
+  .estim-carte__fonds { grid-area: auto; position: absolute; left: .65rem; bottom: 2.75rem; }
   .estim-carte__fonds .segments button { padding-inline: .7rem; }
   .estim-carte .maplibregl-ctrl-scale { display: none; }
   .estim-carte__message { top: 7.4rem; bottom: auto; border-radius: var(--rayon); }
@@ -268,6 +268,10 @@
   background: var(--nuit); color: var(--blanc); transition: top .45s var(--courbe);
 }
 body:has(.entete.est-cache:not(.mega-ouvert)) .estim-total { top: 0; }
+/* Un champ qui reçoit le focus ne passe pas sous le total collant */
+@media (min-width: 1024px) {
+  html:has(> body.page-estimer) { scroll-padding-top: calc(var(--entete) + 11rem); }
+}
 .estim-total::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(../img/courbes.svg) right center / cover no-repeat; opacity: .09; }
 .estim-total__tete { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .estim-total__titre { font-family: var(--police-titre); font-size: .74rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--vert-lumiere); }
@@ -328,6 +332,7 @@ body:has(.entete.est-cache:not(.mega-ouvert)) .estim-total { top: 0; }
   min-height: 2.9rem; padding: .5rem 3.2rem .5rem .85rem;
   font-family: var(--police-titre); font-size: 1.12rem; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: var(--anthracite);
 }
+.estim-saisie .saisie::placeholder { font-family: var(--police-texte); font-size: .9rem; font-weight: 400; letter-spacing: 0; color: var(--texte-doux); opacity: 1; }
 .estim-saisie .saisie[aria-invalid='true'], .estim-pas[aria-invalid='true'] { border-color: var(--alerte); box-shadow: 0 0 0 3px rgba(180, 70, 47, .14); }
 .estim-saisie__unite { position: absolute; right: .85rem; top: 50%; transform: translateY(-50%); font-family: var(--police-titre); font-size: .88rem; font-weight: 600; color: var(--texte-doux); pointer-events: none; }
 .estim-pas { display: grid; grid-template-columns: 2.9rem minmax(0, 1fr) 2.9rem; border: 1px solid var(--ligne-forte); border-radius: var(--rayon); background: var(--blanc); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
@@ -353,7 +358,7 @@ body:has(.entete.est-cache:not(.mega-ouvert)) .estim-total { top: 0; }
 .estim-options .choix__boite small { font-family: var(--police-titre); font-size: .76rem; font-weight: 500; letter-spacing: .02em; color: var(--texte-doux); }
 .estim-options .choix input:checked + .choix__boite { color: var(--vert-fonce); }
 .estim-bascule { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .75rem; min-height: 2.75rem; cursor: pointer; }
-.estim-bascule input { position: absolute; left: 0; top: 0; width: 2.75rem; height: 1.6rem; margin: 0; opacity: 0; cursor: pointer; }
+.estim-bascule input { position: absolute; left: 0; top: 0; z-index: 1; width: 2.75rem; height: 1.6rem; margin: 0; opacity: 0; cursor: pointer; }
 .estim-bascule__piste { position: relative; width: 2.75rem; height: 1.6rem; border-radius: 99px; background: var(--ligne-forte); transition: background-color .25s var(--courbe); }
 .estim-bascule__piste::after {
   content: ''; position: absolute; top: 3px; left: 3px; width: calc(1.6rem - 6px); height: calc(1.6rem - 6px); border-radius: 50%;
@@ -419,6 +424,7 @@ body:has(.entete.est-cache:not(.mega-ouvert)) .estim-total { top: 0; }
   .estim-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9rem .65rem; }
   .estim-options__liste { grid-template-columns: repeat(var(--colonnes-etroit, var(--colonnes, 3)), minmax(0, 1fr)); }
   .estim-options .choix__boite { padding-inline: .6rem; }
+  .estim-grille > .estim-bascule { grid-column: 1 / -1; }
 }
 
 /* 6. Le lieu */

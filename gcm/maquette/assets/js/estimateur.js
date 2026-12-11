@@ -687,9 +687,11 @@
         h += '</div></div>';
         if (l.batiment) {
           var b2 = l.batiment;
-          if (!b2.annee || b2.annee < 1997) {
+          if (!b2.annee || b2.annee <= 1997) {
             h += '<div class="encart encart--alerte estim-amiante">' + icone('alerte') + '<div><p class="encart__titre">Amiante possible</p><p>' +
-              (b2.annee ? 'Bâtiment construit en ' + b2.annee + ', avant 1997 : un repérage amiante avant travaux est à prévoir' : 'Année de construction inconnue : un repérage amiante avant travaux est à prévoir') + '</p></div></div>';
+              (!b2.annee ? 'Année de construction inconnue : un repérage amiante avant travaux est à prévoir' :
+                b2.annee < 1997 ? 'Bâtiment construit en ' + b2.annee + ', avant 1997 : un repérage amiante avant travaux est à prévoir' :
+                'Bâtiment construit en 1997 : un repérage amiante est à prévoir si le permis de construire date d’avant le 1er juillet 1997') + '</p></div></div>';
           }
           h += '<div class="estim-fiche__actions">' +
             '<button type="button" class="bouton bouton--petit' + (etat.travaux.demolition.actif ? '' : ' bouton--contour') + '" data-lieu-action="demolir" aria-pressed="' + etat.travaux.demolition.actif + '">' + icone(etat.travaux.demolition.actif ? 'coche' : 'plus') + 'Démolir ce bâtiment</button>' +
@@ -744,7 +746,7 @@
     });
     if (r.installation) {
       h += '<tr class="estim-detail__frais"><th scope="row"><span class="estim-detail__nom"><i style="--couleur:var(--c-frais)" aria-hidden="true"></i>Installation de chantier</span><span class="estim-detail__quantite">' +
-        (r.installation.nombre > 1 ? 'Mutualisée entre les ' + r.installation.nombre + ' postes' : 'Clôtures, base vie, signalisation') + '</span></th><td class="nombre">' + fourchette(r.installation.min, r.installation.max, true) + '</td></tr>';
+        (r.installation.nombre > 1 ? 'Commune à ' + r.installation.nombre + ' postes : clôtures, base vie, signalisation' : 'Clôtures, base vie, signalisation') + '</span></th><td class="nombre">' + fourchette(r.installation.min, r.installation.max, true) + '</td></tr>';
     }
     var t = r.transport;
     var detailTransport, montantTransport;
