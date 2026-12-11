@@ -85,7 +85,7 @@ Grand format : largeur indiquée ; version -640 : 640 px de large.
 
 | fichier | grand | sujet |
 |---|---|---|
-| implantation-gps | 1600x900 | technicien GCM, canne GPS, terrassement en plaine |
+| implantation-gps | 1600x900 | technicien GCM, station totale robotisée sur trépied, terrassement en plaine |
 | releve-topographique | 1600x900 | noir et blanc, géomètre en gilet GCM, rue de village |
 | godet-demolition | 1600x900 | noir et blanc, godet de pelle déversant des gravats |
 | plateforme-concassage | 1600x900 | chargeuse, concasseur et stocks au bord d'un plan d'eau |

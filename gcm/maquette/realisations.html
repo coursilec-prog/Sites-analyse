@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/css/style.css?v=9cb5e7b2">
 <script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=e5ff0ff9">
+<link rel="stylesheet" href="assets/css/pages.css?v=44e18f9e">
 </head>
 <body data-entete="sur-image">
 <!-- entete -->
@@ -149,7 +149,7 @@
     <div class="conteneur conteneur--large ouverture__contenu">
       <nav class="fil" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span aria-current="page">Réalisations</span></nav>
       <p class="surtitre">Réalisations</p>
-      <h1 class="titre-xl" id="titre-page">Nos chantiers <em>en images</em></h1>
+      <h1 class="titre-xl real-ouverture__titre" id="titre-page">Nos chantiers <em>en images</em></h1>
       <p class="chapo">Démolition, désamiantage, terrassement, réseaux, voirie et recyclage : des photos prises sur nos chantiers, et le film de la démolition de l’ancien Simply Market à Schiltigheim</p>
       <div class="boutons">
         <a class="bouton" href="#schiltigheim"><svg class="icone" aria-hidden="true"><use href="#i-lecture"/></svg>Voir le film</a>
@@ -209,35 +209,24 @@
       </div>
       <p class="real-etat" aria-live="polite" data-filtres-etat>15 réalisations affichées</p>
       <ul class="real-grille" data-galerie>
-        <li class="real-carte real-carte--film" data-societe="demolition">
-          <a class="real-carte__media" href="#schiltigheim" aria-label="Voir le film de la démolition de l'ancien Simply Market">
-            <img src="assets/img/schiltigheim-affiche-640.webp" srcset="assets/img/schiltigheim-affiche-640.webp 640w, assets/img/schiltigheim-affiche.webp 1280w" sizes="(max-width: 700px) 100vw, 66vw" width="1280" height="720" alt="Vue aérienne de la démolition de l'ancien Simply Market à Schiltigheim" loading="lazy" decoding="async">
-            <span class="real-carte__compte real-carte__compte--film"><svg class="icone" aria-hidden="true"><use href="#i-lecture"/></svg>Film, 50 s</span>
-          </a>
-          <div class="real-carte__corps">
-            <p class="real-carte__societe">GCM Démolition</p>
-            <h3 class="real-carte__titre">Démolition de l’ancien Simply Market</h3>
-            <p class="real-carte__texte">Schiltigheim, Bas Rhin : le chantier filmé par drone, de la pelle à grande hauteur au tri des matériaux</p>
-          </div>
-        </li>
-        <li class="real-carte" id="reseaux" data-societe="tp">
-          <a class="real-carte__media" href="assets/img/photos/descente-tuyau.webp" data-visionneuse aria-label="Agrandir les photos : canalisations en tranchée blindée">
-            <img src="assets/img/photos/descente-tuyau-640.webp" srcset="assets/img/photos/descente-tuyau-640.webp 640w, assets/img/photos/descente-tuyau.webp 821w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="821" height="695" alt="Compagnon en gilet GCM guidant une canalisation descendue dans une tranchée blindée" loading="lazy" decoding="async">
+        <li class="real-carte" id="terrassement" data-societe="tp">
+          <a class="real-carte__media" href="assets/img/photos/pelle-terrassement.webp" data-visionneuse aria-label="Agrandir les photos : terrassement guidé par GPS">
+            <img src="assets/img/photos/pelle-terrassement-640.webp" srcset="assets/img/photos/pelle-terrassement-640.webp 640w, assets/img/photos/pelle-terrassement.webp 960w" sizes="(max-width: 1100px) 100vw, 60vw" width="960" height="721" alt="Pelle Liebherr en terrassement, conducteur en cabine" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>3 photos</span>
           </a>
           <div class="real-carte__corps">
             <p class="real-carte__societe">GCM TP</p>
-            <h3 class="real-carte__titre">Canalisations en tranchée blindée</h3>
-            <p class="real-carte__texte">Canalisations et buses en béton descendues à la pelle, guidées à la main jusqu’au fond de tranchées blindées</p>
+            <h3 class="real-carte__titre">Terrassement guidé par GPS</h3>
+            <p class="real-carte__texte">Pelles Liebherr en terrassement et implantation à la station totale sur un chantier en plaine</p>
           </div>
           <template data-serie>
-            <img src="assets/img/photos/tranchee-buse.webp" srcset="assets/img/photos/tranchee-buse-640.webp 640w, assets/img/photos/tranchee-buse.webp 821w" width="821" height="695" alt="Buse en béton posée dans une tranchée blindée, compagnons au bord de la fouille">
-            <img src="assets/img/photos/tranchee-blindee.webp" srcset="assets/img/photos/tranchee-blindee-640.webp 640w, assets/img/photos/tranchee-blindee.webp 821w" width="821" height="695" alt="Blindage de tranchée vu depuis le fond de fouille, pelle Liebherr en surplomb">
+            <img src="assets/img/photos/implantation-gps.webp" srcset="assets/img/photos/implantation-gps-640.webp 640w, assets/img/photos/implantation-gps.webp 1600w" width="1600" height="900" alt="Technicien GCM implantant un terrassement à la station totale sur trépied">
+            <img src="assets/img/photos/cabine-pelle.webp" srcset="assets/img/photos/cabine-pelle-640.webp 640w, assets/img/photos/cabine-pelle.webp 821w" width="821" height="695" alt="Conducteur d'engins dans la cabine de sa pelle Liebherr">
           </template>
         </li>
         <li class="real-carte" id="grande-hauteur" data-societe="demolition">
           <a class="real-carte__media" href="assets/img/photos/demolition-grande-hauteur.webp" data-visionneuse aria-label="Agrandir les photos : immeuble démoli à la grande hauteur">
-            <img src="assets/img/photos/demolition-grande-hauteur-640.webp" srcset="assets/img/photos/demolition-grande-hauteur-640.webp 640w, assets/img/photos/demolition-grande-hauteur.webp 821w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="821" height="695" alt="Pelle à grande hauteur rouge grignotant les derniers étages d'un immeuble" loading="lazy" decoding="async">
+            <img src="assets/img/photos/demolition-grande-hauteur-640.webp" srcset="assets/img/photos/demolition-grande-hauteur-640.webp 640w, assets/img/photos/demolition-grande-hauteur.webp 821w" sizes="(max-width: 1100px) 100vw, 60vw" width="821" height="695" alt="Pelle à grande hauteur rouge grignotant les derniers étages d'un immeuble" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>Agrandir</span>
           </a>
           <div class="real-carte__corps">
@@ -248,7 +237,7 @@
         </li>
         <li class="real-carte" id="concassage" data-societe="environnement">
           <a class="real-carte__media" href="assets/img/photos/criblage-ciel.webp" data-visionneuse aria-label="Agrandir les photos : concassage et criblage des bétons">
-            <img src="assets/img/photos/criblage-ciel-640.webp" srcset="assets/img/photos/criblage-ciel-640.webp 640w, assets/img/photos/criblage-ciel.webp 900w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="900" height="620" alt="Crible mobile et stocks de granulats recyclés sous un ciel bleu" loading="lazy" decoding="async">
+            <img src="assets/img/photos/criblage-ciel-640.webp" srcset="assets/img/photos/criblage-ciel-640.webp 640w, assets/img/photos/criblage-ciel.webp 900w" sizes="(max-width: 1100px) 100vw, 60vw" width="900" height="620" alt="Crible mobile et stocks de granulats recyclés sous un ciel bleu" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>3 photos</span>
           </a>
           <div class="real-carte__corps">
@@ -261,9 +250,24 @@
             <img src="assets/img/photos/concasseur-ciel.webp" srcset="assets/img/photos/concasseur-ciel-640.webp 640w, assets/img/photos/concasseur-ciel.webp 960w" width="960" height="721" alt="Concasseur posé sur un tas de granulats concassés">
           </template>
         </li>
+        <li class="real-carte" id="reseaux" data-societe="tp">
+          <a class="real-carte__media" href="assets/img/photos/descente-tuyau.webp" data-visionneuse aria-label="Agrandir les photos : canalisations en tranchée blindée">
+            <img src="assets/img/photos/descente-tuyau-640.webp" srcset="assets/img/photos/descente-tuyau-640.webp 640w, assets/img/photos/descente-tuyau.webp 821w" sizes="(max-width: 1100px) 100vw, 60vw" width="821" height="695" alt="Compagnon en gilet GCM guidant une canalisation descendue dans une tranchée blindée" loading="lazy" decoding="async">
+            <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>3 photos</span>
+          </a>
+          <div class="real-carte__corps">
+            <p class="real-carte__societe">GCM TP</p>
+            <h3 class="real-carte__titre">Canalisations en tranchée blindée</h3>
+            <p class="real-carte__texte">Canalisations et buses en béton descendues à la pelle, guidées à la main jusqu’au fond de tranchées blindées</p>
+          </div>
+          <template data-serie>
+            <img src="assets/img/photos/tranchee-buse.webp" srcset="assets/img/photos/tranchee-buse-640.webp 640w, assets/img/photos/tranchee-buse.webp 821w" width="821" height="695" alt="Buse en béton posée dans une tranchée blindée, compagnons au bord de la fouille">
+            <img src="assets/img/photos/tranchee-blindee.webp" srcset="assets/img/photos/tranchee-blindee-640.webp 640w, assets/img/photos/tranchee-blindee.webp 821w" width="821" height="695" alt="Blindage de tranchée vu depuis le fond de fouille, pelle Liebherr en surplomb">
+          </template>
+        </li>
         <li class="real-carte" id="desamiantage" data-societe="demolition">
           <a class="real-carte__media" href="assets/img/photos/operateur-desamiantage.webp" data-visionneuse aria-label="Agrandir les photos : retrait d'amiante en zone confinée">
-            <img src="assets/img/photos/operateur-desamiantage-640.webp" srcset="assets/img/photos/operateur-desamiantage-640.webp 640w, assets/img/photos/operateur-desamiantage.webp 821w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="821" height="695" alt="Opérateur en combinaison et masque retirant un matériau amianté" loading="lazy" decoding="async">
+            <img src="assets/img/photos/operateur-desamiantage-640.webp" srcset="assets/img/photos/operateur-desamiantage-640.webp 640w, assets/img/photos/operateur-desamiantage.webp 821w" sizes="(max-width: 1100px) 100vw, 60vw" width="821" height="695" alt="Opérateur en combinaison et masque retirant un matériau amianté" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>2 photos</span>
           </a>
           <div class="real-carte__corps">
@@ -277,7 +281,7 @@
         </li>
         <li class="real-carte" id="voirie" data-societe="tp">
           <a class="real-carte__media" href="assets/img/photos/voirie-centre-ancien.webp" data-visionneuse aria-label="Agrandir les photos : voirie refaite en centre ancien">
-            <img src="assets/img/photos/voirie-centre-ancien-640.webp" srcset="assets/img/photos/voirie-centre-ancien-640.webp 640w, assets/img/photos/voirie-centre-ancien.webp 821w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="821" height="695" alt="Rue de centre ancien en travaux, chaussée décaissée et bordures posées" loading="lazy" decoding="async">
+            <img src="assets/img/photos/voirie-centre-ancien-640.webp" srcset="assets/img/photos/voirie-centre-ancien-640.webp 640w, assets/img/photos/voirie-centre-ancien.webp 821w" sizes="(max-width: 1100px) 100vw, 60vw" width="821" height="695" alt="Rue de centre ancien en travaux, chaussée décaissée et bordures posées" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>2 photos</span>
           </a>
           <div class="real-carte__corps">
@@ -289,24 +293,34 @@
             <img src="assets/img/photos/pose-bordures.webp" srcset="assets/img/photos/pose-bordures-640.webp 640w, assets/img/photos/pose-bordures.webp 821w" width="821" height="695" alt="Mains gantées posant une bordure de trottoir en béton">
           </template>
         </li>
-        <li class="real-carte" id="terrassement" data-societe="tp">
-          <a class="real-carte__media" href="assets/img/photos/pelle-terrassement.webp" data-visionneuse aria-label="Agrandir les photos : terrassement guidé par GPS">
-            <img src="assets/img/photos/pelle-terrassement-640.webp" srcset="assets/img/photos/pelle-terrassement-640.webp 640w, assets/img/photos/pelle-terrassement.webp 960w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="960" height="721" alt="Pelle Liebherr en terrassement, conducteur en cabine" loading="lazy" decoding="async">
-            <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>3 photos</span>
+        <li class="real-carte real-carte--film" data-societe="demolition">
+          <a class="real-carte__media" href="#schiltigheim" aria-label="Voir le film de la démolition de l'ancien Simply Market">
+            <img src="assets/img/schiltigheim-affiche-640.webp" srcset="assets/img/schiltigheim-affiche-640.webp 640w, assets/img/schiltigheim-affiche.webp 1280w" sizes="(max-width: 1100px) 100vw, 60vw" width="1280" height="720" alt="Vue aérienne de la démolition de l'ancien Simply Market à Schiltigheim" loading="lazy" decoding="async">
+            <span class="real-carte__compte real-carte__compte--film"><svg class="icone" aria-hidden="true"><use href="#i-lecture"/></svg>Film, 50 s</span>
           </a>
           <div class="real-carte__corps">
-            <p class="real-carte__societe">GCM TP</p>
-            <h3 class="real-carte__titre">Terrassement guidé par GPS</h3>
-            <p class="real-carte__texte">Pelles Liebherr en terrassement et implantation à la canne GPS sur un chantier en plaine</p>
+            <p class="real-carte__societe">GCM Démolition</p>
+            <h3 class="real-carte__titre">Démolition de l’ancien Simply Market</h3>
+            <p class="real-carte__texte">Schiltigheim, Bas Rhin : le chantier filmé par drone, de la pelle à grande hauteur au tri des matériaux</p>
+          </div>
+        </li>
+        <li class="real-carte" id="granulats" data-societe="environnement">
+          <a class="real-carte__media" href="assets/img/photos/crible-granulats.webp" data-visionneuse aria-label="Agrandir les photos : granulats recyclés">
+            <img src="assets/img/photos/crible-granulats-640.webp" srcset="assets/img/photos/crible-granulats-640.webp 640w, assets/img/photos/crible-granulats.webp 1600w" sizes="(max-width: 1100px) 100vw, 60vw" width="1600" height="900" alt="Crible mobile sur un tas de granulats recyclés sous un ciel sombre" loading="lazy" decoding="async">
+            <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>2 photos</span>
+          </a>
+          <div class="real-carte__corps">
+            <p class="real-carte__societe">GCM Environnement</p>
+            <h3 class="real-carte__titre">Granulats recyclés</h3>
+            <p class="real-carte__texte">Stocks criblés et calibrés, chargés en camion benne pour repartir vers les chantiers</p>
           </div>
           <template data-serie>
-            <img src="assets/img/photos/implantation-gps.webp" srcset="assets/img/photos/implantation-gps-640.webp 640w, assets/img/photos/implantation-gps.webp 1600w" width="1600" height="900" alt="Technicien GCM implantant un terrassement avec une canne GPS">
-            <img src="assets/img/photos/cabine-pelle.webp" srcset="assets/img/photos/cabine-pelle-640.webp 640w, assets/img/photos/cabine-pelle.webp 821w" width="821" height="695" alt="Conducteur d'engins dans la cabine de sa pelle Liebherr">
+            <img src="assets/img/photos/camion-granulats.webp" srcset="assets/img/photos/camion-granulats-640.webp 640w, assets/img/photos/camion-granulats.webp 1600w" width="1600" height="900" alt="Camion benne GCM entre des stocks de granulats">
           </template>
         </li>
         <li class="real-carte" id="tri" data-societe="demolition">
           <a class="real-carte__media" href="assets/img/photos/tri-gravats.webp" data-visionneuse aria-label="Agrandir les photos : tri des matériaux sur site">
-            <img src="assets/img/photos/tri-gravats-640.webp" srcset="assets/img/photos/tri-gravats-640.webp 640w, assets/img/photos/tri-gravats.webp 821w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="821" height="695" alt="Pelle jaune triant des gravats de démolition" loading="lazy" decoding="async">
+            <img src="assets/img/photos/tri-gravats-640.webp" srcset="assets/img/photos/tri-gravats-640.webp 640w, assets/img/photos/tri-gravats.webp 821w" sizes="(max-width: 1100px) 100vw, 60vw" width="821" height="695" alt="Pelle jaune triant des gravats de démolition" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>3 photos</span>
           </a>
           <div class="real-carte__corps">
@@ -319,9 +333,23 @@
             <img src="assets/img/photos/cisaille-ferrailles.webp" srcset="assets/img/photos/cisaille-ferrailles-640.webp 640w, assets/img/photos/cisaille-ferrailles.webp 821w" width="821" height="695" alt="Cisaille de démolition séparant les ferrailles du béton">
           </template>
         </li>
+        <li class="real-carte" id="transport" data-societe="tp">
+          <a class="real-carte__media" href="assets/img/photos/camion-benne-gcm.webp" data-visionneuse aria-label="Agrandir les photos : transport de matériaux">
+            <img src="assets/img/photos/camion-benne-gcm-640.webp" srcset="assets/img/photos/camion-benne-gcm-640.webp 640w, assets/img/photos/camion-benne-gcm.webp 821w" sizes="(max-width: 1100px) 100vw, 60vw" width="821" height="695" alt="Camion benne blanc et bleu aux couleurs de GCM" loading="lazy" decoding="async">
+            <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>2 photos</span>
+          </a>
+          <div class="real-carte__corps">
+            <p class="real-carte__societe">GCM TP</p>
+            <h3 class="real-carte__titre">Transport de matériaux</h3>
+            <p class="real-carte__texte">Camions bennes aux couleurs du groupe, chargés à la pelle sur les chantiers</p>
+          </div>
+          <template data-serie>
+            <img src="assets/img/photos/chargement-semi.webp" srcset="assets/img/photos/chargement-semi-640.webp 640w, assets/img/photos/chargement-semi.webp 821w" width="821" height="695" alt="Pelle Liebherr chargeant un camion benne bleu sur un chantier">
+          </template>
+        </li>
         <li class="real-carte" id="plateforme" data-societe="environnement">
           <a class="real-carte__media" href="assets/img/photos/plateforme-concassage.webp" data-visionneuse aria-label="Agrandir les photos : plateforme de concassage">
-            <img src="assets/img/photos/plateforme-concassage-640.webp" srcset="assets/img/photos/plateforme-concassage-640.webp 640w, assets/img/photos/plateforme-concassage.webp 1600w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="1600" height="900" alt="Chargeuse sur une plateforme de concassage, concasseur et stocks au bord d'un plan d'eau" loading="lazy" decoding="async">
+            <img src="assets/img/photos/plateforme-concassage-640.webp" srcset="assets/img/photos/plateforme-concassage-640.webp 640w, assets/img/photos/plateforme-concassage.webp 1600w" sizes="(max-width: 1100px) 100vw, 60vw" width="1600" height="900" alt="Chargeuse sur une plateforme de concassage, concasseur et stocks au bord d'un plan d'eau" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>Agrandir</span>
           </a>
           <div class="real-carte__corps">
@@ -332,7 +360,7 @@
         </li>
         <li class="real-carte" id="beton" data-societe="demolition">
           <a class="real-carte__media" href="assets/img/photos/pince-beton.webp" data-visionneuse aria-label="Agrandir les photos : structures en béton à la pince">
-            <img src="assets/img/photos/pince-beton-640.webp" srcset="assets/img/photos/pince-beton-640.webp 640w, assets/img/photos/pince-beton.webp 900w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="900" height="620" alt="Pelle CAT équipée d'une pince de démolition sur un voile en béton" loading="lazy" decoding="async">
+            <img src="assets/img/photos/pince-beton-640.webp" srcset="assets/img/photos/pince-beton-640.webp 640w, assets/img/photos/pince-beton.webp 900w" sizes="(max-width: 1100px) 100vw, 60vw" width="900" height="620" alt="Pelle CAT équipée d'une pince de démolition sur un voile en béton" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>3 photos</span>
           </a>
           <div class="real-carte__corps">
@@ -345,9 +373,20 @@
             <img src="assets/img/photos/demolition-pelle-rouge.webp" srcset="assets/img/photos/demolition-pelle-rouge-640.webp 640w, assets/img/photos/demolition-pelle-rouge.webp 821w" width="821" height="695" alt="Pelle rouge de démolition et compagnon en orange dans les gravats">
           </template>
         </li>
+        <li class="real-carte" id="releve" data-societe="tp">
+          <a class="real-carte__media" href="assets/img/photos/releve-topographique.webp" data-visionneuse aria-label="Agrandir les photos : nivellement en rue">
+            <img src="assets/img/photos/releve-topographique-640.webp" srcset="assets/img/photos/releve-topographique-640.webp 640w, assets/img/photos/releve-topographique.webp 1600w" sizes="(max-width: 1100px) 100vw, 60vw" width="1600" height="900" alt="Géomètre en gilet GCM contrôlant les niveaux à la lunette de chantier dans une rue en travaux" loading="lazy" decoding="async">
+            <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>Agrandir</span>
+          </a>
+          <div class="real-carte__corps">
+            <p class="real-carte__societe">GCM TP</p>
+            <h3 class="real-carte__titre">Nivellement en rue</h3>
+            <p class="real-carte__texte">Un géomètre en gilet GCM contrôle les niveaux à la lunette de chantier, chargeuse au travail dans la même rue</p>
+          </div>
+        </li>
         <li class="real-carte" id="assainissement" data-societe="tp">
           <a class="real-carte__media" href="assets/img/photos/terrassement-regards.webp" data-visionneuse aria-label="Agrandir les photos : regards et réseaux en plaine">
-            <img src="assets/img/photos/terrassement-regards-640.webp" srcset="assets/img/photos/terrassement-regards-640.webp 640w, assets/img/photos/terrassement-regards.webp 821w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="821" height="695" alt="Pelle en tranchée et regards en béton posés dans un champ, compagnons au travail" loading="lazy" decoding="async">
+            <img src="assets/img/photos/terrassement-regards-640.webp" srcset="assets/img/photos/terrassement-regards-640.webp 640w, assets/img/photos/terrassement-regards.webp 821w" sizes="(max-width: 1100px) 100vw, 60vw" width="821" height="695" alt="Pelle en tranchée et regards en béton posés dans un champ, compagnons au travail" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>2 photos</span>
           </a>
           <div class="real-carte__corps">
@@ -361,52 +400,13 @@
         </li>
         <li class="real-carte" id="hangar" data-societe="demolition">
           <a class="real-carte__media" href="assets/img/photos/demolition-hangar.webp" data-visionneuse aria-label="Agrandir les photos : hangar à charpente métallique">
-            <img src="assets/img/photos/demolition-hangar-640.webp" srcset="assets/img/photos/demolition-hangar-640.webp 640w, assets/img/photos/demolition-hangar.webp 821w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="821" height="695" alt="Pelle CAT démolissant un hangar à charpente métallique, godets au premier plan" loading="lazy" decoding="async">
+            <img src="assets/img/photos/demolition-hangar-640.webp" srcset="assets/img/photos/demolition-hangar-640.webp 640w, assets/img/photos/demolition-hangar.webp 821w" sizes="(max-width: 1100px) 100vw, 60vw" width="821" height="695" alt="Pelle CAT démolissant un hangar à charpente métallique, godets au premier plan" loading="lazy" decoding="async">
             <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>Agrandir</span>
           </a>
           <div class="real-carte__corps">
             <p class="real-carte__societe">GCM Démolition</p>
             <h3 class="real-carte__titre">Hangar à charpente métallique</h3>
             <p class="real-carte__texte">Une pelle CAT démolit un hangar à charpente métallique, godets de rechange posés au premier plan</p>
-          </div>
-        </li>
-        <li class="real-carte" id="granulats" data-societe="environnement">
-          <a class="real-carte__media" href="assets/img/photos/crible-granulats.webp" data-visionneuse aria-label="Agrandir les photos : granulats recyclés">
-            <img src="assets/img/photos/crible-granulats-640.webp" srcset="assets/img/photos/crible-granulats-640.webp 640w, assets/img/photos/crible-granulats.webp 1600w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="1600" height="900" alt="Crible mobile sur un tas de granulats recyclés sous un ciel sombre" loading="lazy" decoding="async">
-            <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>2 photos</span>
-          </a>
-          <div class="real-carte__corps">
-            <p class="real-carte__societe">GCM Environnement</p>
-            <h3 class="real-carte__titre">Granulats recyclés</h3>
-            <p class="real-carte__texte">Stocks criblés et calibrés, chargés en camion benne pour repartir vers les chantiers</p>
-          </div>
-          <template data-serie>
-            <img src="assets/img/photos/camion-granulats.webp" srcset="assets/img/photos/camion-granulats-640.webp 640w, assets/img/photos/camion-granulats.webp 1600w" width="1600" height="900" alt="Camion benne GCM entre des stocks de granulats">
-          </template>
-        </li>
-        <li class="real-carte" id="transport" data-societe="tp">
-          <a class="real-carte__media" href="assets/img/photos/camion-benne-gcm.webp" data-visionneuse aria-label="Agrandir les photos : transport de matériaux">
-            <img src="assets/img/photos/camion-benne-gcm-640.webp" srcset="assets/img/photos/camion-benne-gcm-640.webp 640w, assets/img/photos/camion-benne-gcm.webp 821w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="821" height="695" alt="Camion benne blanc et bleu aux couleurs de GCM" loading="lazy" decoding="async">
-            <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>2 photos</span>
-          </a>
-          <div class="real-carte__corps">
-            <p class="real-carte__societe">GCM TP</p>
-            <h3 class="real-carte__titre">Transport de matériaux</h3>
-            <p class="real-carte__texte">Camions bennes aux couleurs du groupe, chargés à la pelle sur les chantiers</p>
-          </div>
-          <template data-serie>
-            <img src="assets/img/photos/chargement-semi.webp" srcset="assets/img/photos/chargement-semi-640.webp 640w, assets/img/photos/chargement-semi.webp 821w" width="821" height="695" alt="Pelle Liebherr chargeant un camion benne bleu sur un chantier">
-          </template>
-        </li>
-        <li class="real-carte" id="releve" data-societe="tp">
-          <a class="real-carte__media" href="assets/img/photos/releve-topographique.webp" data-visionneuse aria-label="Agrandir les photos : nivellement en rue">
-            <img src="assets/img/photos/releve-topographique-640.webp" srcset="assets/img/photos/releve-topographique-640.webp 640w, assets/img/photos/releve-topographique.webp 1600w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 34vw" width="1600" height="900" alt="Géomètre en gilet GCM contrôlant les niveaux à la lunette de chantier dans une rue en travaux" loading="lazy" decoding="async">
-            <span class="real-carte__compte"><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg>Agrandir</span>
-          </a>
-          <div class="real-carte__corps">
-            <p class="real-carte__societe">GCM TP</p>
-            <h3 class="real-carte__titre">Nivellement en rue</h3>
-            <p class="real-carte__texte">Un géomètre en gilet GCM contrôle les niveaux à la lunette de chantier, chargeuse au travail dans la même rue</p>
           </div>
         </li>
       </ul>
@@ -558,6 +558,6 @@
 </svg>
 <script src="assets/js/main.js?v=0eba2b03" defer></script>
 <!-- /pied -->
-<script src="assets/js/pages.js?v=ed07f816" defer></script>
+<script src="assets/js/pages.js?v=2fd31810" defer></script>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/css/style.css?v=9cb5e7b2">
 <script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=e5ff0ff9">
+<link rel="stylesheet" href="assets/css/pages.css?v=44e18f9e">
 </head>
 <body data-entete="sur-image">
 <!-- entete -->
@@ -105,7 +105,7 @@
     <div class="ouverture__voile" aria-hidden="true"></div>
     <div class="conteneur conteneur--large ouverture__contenu">
       <nav class="fil" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span aria-current="page">Le groupe</span></nav>
-      <span class="lockup groupe-ouverture__lockup" aria-hidden="true"><svg class="lockup__logo" viewBox="0 0 253.65 100"><use href="#logo-gcm"/></svg><span class="lockup__nom">Groupe</span></span>
+      <p class="surtitre">Le groupe</p>
       <h1 class="titre-xl" id="titre-page">Un groupe <em>alsacien</em></h1>
       <p class="chapo">Fondé en 1994 par Georges Metzger et installé à Bouxwiller, le Groupe GCM réunit trois sociétés, 180 collaborateurs et un bureau d’études intégré pour mener vos projets de la conception à la réalisation</p>
       <div class="ouverture__chiffres">
@@ -302,10 +302,12 @@
           <circle class="groupe-sceau__anneau" cx="100" cy="100" r="86"/>
           <path id="groupe-sceau-haut" d="M 32 100 A 68 68 0 0 1 168 100" fill="none"/>
           <path id="groupe-sceau-bas" d="M 26 100 A 74 74 0 0 0 174 100" fill="none"/>
-          <text class="groupe-sceau__texte"><textPath href="#groupe-sceau-haut" startOffset="50%" text-anchor="middle">Made in Alsace</textPath></text>
-          <text class="groupe-sceau__texte groupe-sceau__texte--bas"><textPath href="#groupe-sceau-bas" startOffset="50%" text-anchor="middle">Bouxwiller</textPath></text>
-          <rect class="groupe-sceau__point" x="11" y="96" width="8" height="8" transform="rotate(45 15 100)"/>
-          <rect class="groupe-sceau__point" x="181" y="96" width="8" height="8" transform="rotate(45 185 100)"/>
+          <g class="groupe-sceau__tournant">
+            <text class="groupe-sceau__texte"><textPath href="#groupe-sceau-haut" startOffset="50%" text-anchor="middle">Made in Alsace</textPath></text>
+            <text class="groupe-sceau__texte groupe-sceau__texte--bas"><textPath href="#groupe-sceau-bas" startOffset="50%" text-anchor="middle">Bouxwiller</textPath></text>
+            <rect class="groupe-sceau__point" x="11" y="96" width="8" height="8" transform="rotate(45 15 100)"/>
+            <rect class="groupe-sceau__point" x="181" y="96" width="8" height="8" transform="rotate(45 185 100)"/>
+          </g>
           <use href="#logo-gcm" x="58" y="84" width="84" height="33" class="groupe-sceau__logo"/>
         </svg>
       </figure>
@@ -329,26 +331,24 @@
   </section>
 
   <section class="groupe-suite" id="rejoindre" aria-labelledby="rejoindre-titre">
-    <div class="groupe-suite__grille">
-      <div class="groupe-suite__carrieres">
-        <img class="groupe-suite__image" src="assets/img/photos/tri-manuel.webp" srcset="assets/img/photos/tri-manuel-640.webp 640w, assets/img/photos/tri-manuel.webp 821w" sizes="(max-width: 900px) 100vw, 60vw" width="821" height="695" alt="Compagnon en gilet orange triant les matériaux à la main sur un chantier de démolition" loading="lazy" decoding="async">
-        <div class="groupe-suite__voile" aria-hidden="true"></div>
-        <div class="groupe-suite__contenu">
-          <p class="surtitre">Carrières</p>
-          <h2 class="titre-section" id="rejoindre-titre" data-revele>Rejoindre <em>nos équipes</em></h2>
-          <p class="groupe-suite__chapo" data-revele style="--d:.1s">Conducteur d’engins, mécanicien, opérateur de désamiantage : trois postes en CDI à temps plein sont ouverts dans le Bas Rhin</p>
-          <div class="boutons">
-            <a class="bouton" href="recrutement.html">Voir les offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
-            <a class="bouton bouton--fantome" href="recrutement.html#candidature">Candidature spontanée</a>
-          </div>
+    <div class="groupe-suite__media">
+      <img class="groupe-suite__image" src="assets/img/photos/implantation-gps.webp" srcset="assets/img/photos/implantation-gps-640.webp 640w, assets/img/photos/implantation-gps.webp 1600w" sizes="100vw" width="1600" height="900" alt="Opérateur en gilet GCM devant un appareil de mesure sur trépied, au milieu d'un vaste terrassement" loading="lazy" decoding="async">
+      <div class="groupe-suite__voile" aria-hidden="true"></div>
+    </div>
+    <div class="conteneur conteneur--large groupe-suite__grille">
+      <div class="groupe-suite__contenu">
+        <p class="surtitre">Carrières</p>
+        <h2 class="titre-section" id="rejoindre-titre" data-revele>Rejoindre <em>nos équipes</em></h2>
+        <p class="groupe-suite__chapo" data-revele style="--d:.1s">Trois postes en CDI à temps plein sont ouverts dans le Bas Rhin, et la candidature spontanée reste ouverte à tous nos métiers</p>
+        <ul class="groupe-suite__postes" data-revele style="--d:.18s">
+          <li><a href="recrutement.html#conducteur-engins"><span class="groupe-suite__poste">Conducteur d’engins guidage GPS</span><span class="groupe-suite__detail">CDI</span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a></li>
+          <li><a href="recrutement.html#mecanicien"><span class="groupe-suite__poste">Mécanicien engins de travaux publics</span><span class="groupe-suite__detail">CDI</span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a></li>
+          <li><a href="recrutement.html#operateur-desamiantage"><span class="groupe-suite__poste">Opérateur de désamiantage</span><span class="pastille pastille--alerte groupe-suite__urgent"><span class="pastille__point" aria-hidden="true"></span>Urgent</span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a></li>
+        </ul>
+        <div class="boutons">
+          <a class="bouton" href="recrutement.html">Voir les offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+          <a class="bouton bouton--fantome" href="recrutement.html#candidature">Candidature spontanée</a>
         </div>
-      </div>
-      <div class="groupe-suite__contact">
-        <p class="surtitre">Contact</p>
-        <h2 class="titre-l">Une question <em>sur le groupe</em> ?</h2>
-        <p class="groupe-suite__texte">Partenariat, consultation, demande de certificats ou de références : le siège vous répond</p>
-        <a class="groupe-suite__tel" href="tel:+33388707164"><svg class="icone" aria-hidden="true"><use href="#i-telephone"/></svg>03 88 70 71 64</a>
-        <a class="lien-fleche" href="contact.html">Nous écrire<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
       </div>
     </div>
   </section>
@@ -482,6 +482,6 @@
 </svg>
 <script src="assets/js/main.js?v=0eba2b03" defer></script>
 <!-- /pied -->
-<script src="assets/js/pages.js?v=ed07f816" defer></script>
+<script src="assets/js/pages.js?v=2fd31810" defer></script>
 </body>
 </html>

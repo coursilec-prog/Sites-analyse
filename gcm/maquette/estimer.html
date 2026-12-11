@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estimer mon chantier | Groupe GCM</title>
+<meta name="description" content="Estimez en ligne votre chantier de démolition, désamiantage, terrassement, voirie ou réseaux dans le Bas Rhin : photo aérienne et cadastre de l'IGN, fourchette de prix hors taxes, planning, recyclage et démarches">
+<meta property="og:title" content="Estimer mon chantier | Groupe GCM">
+<meta property="og:description" content="Situez le chantier sur la photo aérienne, cochez les travaux : prix, durée, recyclage et démarches se calculent aussitôt">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="assets/img/partage.jpg">
+<!-- tete -->
+<meta name="theme-color" content="#17744d">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icone-180.png">
+<link rel="preload" href="assets/fonts/dosis-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/raleway-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=9cb5e7b2">
+<script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
+<!-- /tete -->
+<link rel="stylesheet" href="assets/css/estimateur.css?v=613cf48b">
+<link rel="modulepreload" href="assets/vendor/maplibre/maplibre-gl.mjs">
+<link rel="preload" href="assets/data/grille-estimation.json" as="fetch" crossorigin>
+</head>
+<body class="page-estimer" data-sans-appel>
+<!-- entete -->
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete" data-entete>
+  <div class="entete__barre">
+    <a class="entete__logo" href="index.html" aria-label="Groupe GCM, retour à l'accueil">
+      <span class="entete__groupe" aria-hidden="true">Groupe</span>
+      <svg class="logo" viewBox="0 0 253.65 100" aria-hidden="true" focusable="false"><path class="logo__piece" style="--i:0" d="M48.8 0L46.3 0.1 43.9 0.4 41.4 0.7 39.3 1.1 36.9 1.7 34.6 2.4 32.3 3.2 30.3 4 28.3 4.9 26.1 6 24 7.3 21.9 8.6 20 10 18 11.5 16.2 13.2 14.6 14.6 13.1 16.2 11.5 18 10 20 8.6 22 7.3 24 6 26.2 5 28.1 4 30.3 3.1 32.6 2.4 34.6 1.7 37 1.1 39.3 0.7 41.8 0.4 43.9 0.1 46.3 0 48.6 27 48.6 27.3 45.9 28 43.2 29 40.7 30.3 38.2 31.8 35.8 33.6 33.8 35.7 32 37.9 30.4 39.6 29.5 41.4 28.6 43.3 28 45.1 27.5 46.7 27.2 48.6 27 53.7 27 55.4 27.1 57.1 27.4 58.9 27.8 60.5 28.3 62.1 28.9 63.6 29.6 65.1 30.5 66.6 31.5 85.8 12.3 83.6 10.6 81.7 9.1 79.6 7.8 77.5 6.5 75.3 5.3 73.1 4.3 70.9 3.4 68.6 2.5 66.2 1.8 63.8 1.2 61.4 0.7 59.3 0.4 56.9 0.2 54.7 0Z"/><path class="logo__piece" style="--i:1" d="M0 51.4L0.2 54.6 0.5 57 0.9 59.5 1.4 61.9 2 64.2 2.8 66.6 3.7 68.9 4.7 71.1 5.7 73.3 6.9 75.4 8.2 77.5 9.6 79.5 11.1 81.5 12.9 83.6 14.6 85.4 16.4 87 18.3 88.7 20.2 90.2 22.2 91.6 24.3 92.9 26.4 94.1 28.6 95.2 30.8 96.2 33.1 97.1 35.5 97.8 37.8 98.5 40.2 99 42.6 99.5 45.1 99.8 47.2 99.9 49.4 100 53 100 53 73 49.4 73 47.6 72.9 45.4 72.5 43.3 72 41 71.2 39 70.2 37.1 69 35.3 67.7 33.6 66.2 32 64.4 30.6 62.4 29.4 60.3 28.5 58.3 27.8 56 27.3 53.7 27 51.4Z"/><path class="logo__piece" style="--i:2" d="M55 100L57.8 99.8 59.9 99.5 62.3 99.1 64.7 98.6 66.8 98 69.1 97.3 71.4 96.4 73.4 95.6 75.6 94.5 77.5 93.5 79.6 92.2 81.7 90.9 83.6 89.4 85.3 88.1 86.9 86.6 88.7 84.9 90.1 83.3 91.7 81.5 93 79.8 94.4 77.8 95.8 75.7 97 73.6 98.1 71.4 98.9 69.4 99.7 67.4 100.5 65.1 101.2 62.7 101.7 60.7 102.2 58.2 102.5 56.1 102.7 53.7 102.8 51.4 55 51.4Z"/><path class="logo__piece" style="--i:3" d="M124.2 0L122 0.1 119.6 0.4 117.2 0.7 114.8 1.2 112.4 1.8 110 2.5 107.7 3.4 105.7 4.2 103.5 5.2 101.3 6.3 99.5 7.4 97.4 8.8 95.4 10.2 93.8 11.5 91.9 13.2 90.4 14.6 88.7 16.4 87.1 18.3 85.7 20 84.3 22 83 24 81.9 25.9 80.8 28.1 79.8 30.3 78.8 32.6 78.1 34.6 77.4 37 76.9 39.3 76.5 41.5 76.1 43.9 75.8 46.3 75.7 48.6 102.4 48.6 102.8 45.9 103.4 43.2 104.3 40.7 105.6 38.3 107.2 35.9 108.9 33.8 110.9 32 113.1 30.4 114.8 29.4 116.7 28.5 118.5 27.8 120.3 27.3 122.2 27 124 26.7 128.8 26.7 130.4 26.7 132.1 26.9 133.8 27.2 135.4 27.7 137 28.2 138.5 28.9 140 29.6 141.4 30.5 160.4 11.4 158.7 10 156.7 8.6 154.6 7.3 152.5 6 150.6 5.1 148.3 4 146.1 3.1 143.7 2.3 141.7 1.7 139.3 1.1 136.9 0.7 134.5 0.3 132.3 0.1 130.2 0Z"/><path class="logo__piece" style="--i:4" d="M90.7 85.7L92.4 87.3 94 88.7 95.9 90.2 97.7 91.4 99.5 92.6 101.6 93.8 103.5 94.8 105.7 95.8 107.7 96.6 110 97.5 112.1 98.1 114.5 98.7 116.6 99.2 119 99.5 121.4 99.8 123.6 100 129.9 100 132 99.9 134.2 99.7 136.6 99.4 139 98.9 141.4 98.3 143.5 97.8 145.8 97 148.1 96.1 150.3 95.1 152.5 94 154.6 92.7 156.7 91.4 158.7 90 160.4 88.6 141.4 69.5 139.1 70.8 136.8 71.9 134.3 72.6 131.6 73.1 129.1 73.3 124.3 73.3 121.7 73 119.2 72.4 116.8 71.5 114.3 70.4 112.2 69 110.2 67.4 108.2 65.4 106.6 63.4 105.3 61.2 104.1 58.8 103.4 62.3 102.4 66 101 69.6 99.5 73.1 97.8 76.2 95.8 79.4 93.3 82.8Z"/><path class="logo__piece" style="--i:5" d="M150.6 100L177.8 100 177.8 43.4 202.1 71.1 226.5 43.4 226.5 100 253.6 100 253.6 0 226.5 0 202.1 30.2 177.8 0 150.6 0 150.6 2.9 154 4.6 157.3 6.6 160.1 8.6 163.4 11.3 150.6 24.1 150.6 75.9 163.4 88.7 160.1 91.4 157.3 93.4 154 95.4 150.6 97.1Z"/></svg>
+    </a>
+    <nav class="entete__nav" aria-label="Navigation principale">
+      <ul class="menu">
+        <li><button class="menu__lien" type="button" data-mega aria-expanded="false" aria-controls="mega">Métiers<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button></li>
+        <li><a class="menu__lien" href="realisations.html">Réalisations</a></li>
+        <li><a class="menu__lien" href="groupe.html">Le groupe</a></li>
+        <li><a class="menu__lien" href="recrutement.html">Carrières</a></li>
+        <li><a class="menu__lien" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="entete__actions">
+      <button class="entete__recherche" type="button" data-recherche aria-label="Rechercher sur le site" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K"><svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg></button>
+      <a class="entete__tel" href="tel:+33388707164" aria-label="Appeler le 03 88 70 71 64"><svg class="icone" aria-hidden="true"><use href="#i-telephone"/></svg><span>03 88 70 71 64</span></a>
+      <a class="bouton bouton--petit entete__cta" href="estimer.html" aria-current="page">Estimer mon chantier</a>
+      <button class="entete__burger" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Ouvrir le menu" data-burger><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mega" id="mega" data-mega-panneau hidden>
+    <div class="mega__grille">
+      <a class="mega__societe" href="travaux-publics.html">
+        <span class="mega__image"><img src="assets/img/photos/implantation-gps-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
+        <span class="mega__nom">GCM TP<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></span>
+        <span class="mega__metier">Travaux publics et transports</span>
+        <span class="mega__liste">Terrassement, voirie et réseaux divers, assainissement, transport de matériaux</span>
+      </a>
+      <a class="mega__societe" href="demolition.html">
+        <span class="mega__image"><img src="assets/img/photos/demolition-grande-hauteur-640.webp" width="640" height="542" alt="" loading="lazy" decoding="async"></span>
+        <span class="mega__nom">GCM Démolition<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></span>
+        <span class="mega__metier">Désamiantage et démolition</span>
+        <span class="mega__liste">Désamiantage, démolition, déconstruction, dépollution des sols</span>
+      </a>
+      <a class="mega__societe" href="environnement.html">
+        <span class="mega__image"><img src="assets/img/photos/concasseur-ciel-640.webp" width="640" height="481" alt="" loading="lazy" decoding="async"></span>
+        <span class="mega__nom">GCM Environnement<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></span>
+        <span class="mega__metier">Recyclage et location d’engins</span>
+        <span class="mega__liste">Concassage, revalorisation des inertes, matériaux recyclés, location d’engins</span>
+      </a>
+      <div class="mega__aside">
+        <p class="surtitre">Outils en ligne</p>
+        <a href="estimer.html" aria-current="page">Estimer mon chantier<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+        <a href="environnement.html#materiaux">Calculer mes matériaux<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+        <a href="environnement.html#location">Louer un engin<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+        <a href="realisations.html">Voir nos chantiers<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="menu-mobile" id="menu-mobile" data-menu-mobile hidden>
+  <nav aria-label="Menu mobile">
+    <div class="menu-mobile__societes">
+      <a class="menu-mobile__societe" href="travaux-publics.html"><img src="assets/img/photos/implantation-gps-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span><strong>GCM TP</strong><span>Travaux publics et transports</span></span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+      <a class="menu-mobile__societe" href="demolition.html"><img src="assets/img/photos/demolition-grande-hauteur-640.webp" width="640" height="542" alt="" loading="lazy" decoding="async"><span><strong>GCM Démolition</strong><span>Désamiantage et démolition</span></span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+      <a class="menu-mobile__societe" href="environnement.html"><img src="assets/img/photos/concasseur-ciel-640.webp" width="640" height="481" alt="" loading="lazy" decoding="async"><span><strong>GCM Environnement</strong><span>Recyclage et location d’engins</span></span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+    </div>
+    <div class="menu-mobile__liens">
+      <a href="estimer.html" aria-current="page">Estimer mon chantier<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+      <a href="realisations.html">Réalisations<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+      <a href="groupe.html">Le groupe<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+      <a href="recrutement.html">Carrières<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+      <a href="contact.html">Contact<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+    </div>
+  </nav>
+  <div class="menu-mobile__contact">
+    <a href="tel:+33388707164"><svg class="icone" aria-hidden="true"><use href="#i-telephone"/></svg>03 88 70 71 64</a>
+    <a href="mailto:gcmtp@gcmtp.fr"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>gcmtp@gcmtp.fr</a>
+    <a class="bouton bouton--bloc" href="estimer.html" aria-current="page">Estimer mon chantier<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+  </div>
+</div>
+<!-- /entete -->
+<main id="contenu">
+
+  <section class="ouverture ouverture--simple estim-ouverture" aria-labelledby="titre-page">
+    <div class="conteneur conteneur--large ouverture__contenu estim-ouverture__contenu">
+      <div class="estim-ouverture__texte">
+        <nav class="fil" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span aria-current="page">Estimer mon chantier</span></nav>
+        <p class="surtitre">Estimateur en ligne</p>
+        <h1 class="titre-xl" id="titre-page">Estimer <em>mon chantier</em></h1>
+        <p class="chapo">Situez le chantier sur la photo aérienne, cochez les travaux : prix, durée, recyclage et démarches se calculent à chaque réglage, à partir des données publiques de l’IGN</p>
+      </div>
+      <ol class="estim-etapes">
+        <li><a href="#lieu"><span class="estim-etapes__num" aria-hidden="true">1</span><span><strong>Le lieu</strong>Adresse, parcelle, bâtiment et trajet depuis Bouxwiller</span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a></li>
+        <li><a href="#travaux"><span class="estim-etapes__num" aria-hidden="true">2</span><span><strong>Les travaux</strong>Huit postes à combiner, du désamiantage aux enrobés</span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a></li>
+        <li><a href="#resultat"><span class="estim-etapes__num" aria-hidden="true">3</span><span><strong>Le résultat</strong>Fourchette, planning, recyclage et démarches</span><svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="estimateur" id="outil" data-estimateur aria-label="Estimateur de chantier">
+
+    <div class="estimateur__carte">
+      <div class="estim-carte" data-carte>
+        <div class="estim-carte__fond" data-carte-fond></div>
+
+        <div class="estim-carte__secours" data-carte-secours hidden>
+          <svg class="icone" aria-hidden="true"><use href="#i-calque"/></svg>
+          <p class="estim-carte__secours-titre">Carte indisponible</p>
+          <p>Ce navigateur n’affiche pas la carte : cherchez l’adresse pour calculer le trajet, puis saisissez les quantités dans le panneau</p>
+        </div>
+
+        <div class="estim-carte__calque">
+          <form class="estim-carte__recherche" data-carte-recherche role="search" aria-label="Adresse du chantier">
+            <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
+            <label class="sr" for="carte-adresse">Adresse ou commune du chantier</label>
+            <input class="estim-carte__saisie" id="carte-adresse" type="search" data-carte-saisie role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="carte-propositions" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Adresse ou commune du chantier">
+            <button type="button" class="estim-carte__position" data-carte-position aria-label="Utiliser ma position" title="Ma position" hidden><svg class="icone" aria-hidden="true"><use href="#i-cible"/></svg></button>
+            <ul class="estim-carte__propositions" id="carte-propositions" data-carte-propositions role="listbox" aria-label="Adresses proposées" hidden></ul>
+          </form>
+
+          <div class="estim-carte__outils">
+            <div class="segments" role="group" aria-label="Outil de la carte" data-carte-outils hidden>
+              <button type="button" data-outil="identifier" aria-pressed="true" aria-label="Identifier un bâtiment"><svg class="icone" aria-hidden="true"><use href="#i-batiment"/></svg><span>Identifier</span></button>
+              <button type="button" data-outil="surface" aria-pressed="false" aria-label="Tracer une surface"><svg class="icone" aria-hidden="true"><use href="#i-polygone"/></svg><span>Surface</span></button>
+              <button type="button" data-outil="longueur" aria-pressed="false" aria-label="Mesurer une longueur"><svg class="icone" aria-hidden="true"><use href="#i-regle"/></svg><span>Longueur</span></button>
+            </div>
+            <button type="button" class="estim-carte__agrandir" data-carte-agrandir aria-pressed="false" aria-label="Agrandir la carte" hidden><svg class="icone" aria-hidden="true"><use href="#i-plein-ecran"/></svg></button>
+          </div>
+
+          <div class="estim-carte__dessin" data-carte-dessin hidden>
+            <p class="estim-carte__consigne"><svg class="icone" aria-hidden="true"><use href="#i-info"/></svg><span data-carte-consigne aria-live="polite"></span></p>
+            <div class="estim-carte__dessin-actions">
+              <button type="button" data-dessin="annuler"><svg class="icone" aria-hidden="true"><use href="#i-fleche-gauche"/></svg>Annuler le point</button>
+              <button type="button" data-dessin="terminer"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>Terminer</button>
+              <button type="button" data-dessin="effacer"><svg class="icone" aria-hidden="true"><use href="#i-croix"/></svg>Effacer</button>
+            </div>
+          </div>
+
+          <aside class="estim-carte-fiche" data-carte-fiche aria-label="Fiche du lieu choisi" hidden></aside>
+        </div>
+
+        <div class="estim-carte__fonds" data-carte-fonds hidden>
+          <div class="segments" role="group" aria-label="Fond de carte">
+            <button type="button" data-fond="photo" aria-pressed="true">Photo</button>
+            <button type="button" data-fond="plan" aria-pressed="false">Plan</button>
+          </div>
+          <div class="segments">
+            <button type="button" data-calque="cadastre" aria-pressed="false"><svg class="icone" aria-hidden="true"><use href="#i-grille"/></svg>Cadastre</button>
+          </div>
+        </div>
+
+        <p class="estim-carte__message" data-carte-message role="status"></p>
+      </div>
+    </div>
+
+    <div class="estimateur__panneau">
+
+      <div class="estim-total est-vide" data-total>
+        <div class="estim-total__tete">
+          <p class="estim-total__titre">Estimation indicative</p>
+          <span class="estim-total__ht">Hors taxes</span>
+        </div>
+        <p class="estim-total__prix" data-total-prix hidden><span data-total-min></span><span class="estim-total__a">à</span><span data-total-max></span></p>
+        <p class="estim-total__vide" data-total-vide>Cochez au moins un poste de travaux</p>
+        <dl class="estim-total__chiffres" data-total-chiffres hidden>
+          <div><dt>Durée</dt><dd data-total-duree></dd></div>
+          <div><dt>Recyclage</dt><dd data-total-tonnes></dd></div>
+          <div><dt>Engins lourds</dt><dd data-total-engins></dd></div>
+        </dl>
+        <a class="estim-total__lien" href="#resultat">Voir le détail<svg class="icone" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+        <p class="sr" aria-live="polite" data-total-annonce></p>
+      </div>
+
+      <section class="estim-etape" id="lieu" aria-labelledby="lieu-titre">
+        <h2 class="estim-etape__titre" id="lieu-titre"><span class="estim-etape__num" aria-hidden="true">1</span>Le lieu</h2>
+        <p class="estim-etape__aide">La parcelle vient du cadastre, le bâtiment de la BD TOPO de l’IGN : emprise, hauteur, année et matériaux préremplissent les quantités</p>
+
+        <div class="estim-vide" data-lieu-vide>
+          <svg class="icone" aria-hidden="true"><use href="#i-lieu"/></svg>
+          <p>Cherchez l’adresse du chantier ou cliquez sur un bâtiment de la carte, vous pouvez aussi tracer la surface des travaux</p>
+          <div class="boutons">
+            <button type="button" class="bouton bouton--petit" data-aller-recherche><svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>Chercher une adresse</button>
+            <button type="button" class="bouton bouton--petit bouton--contour" data-tracer="surface"><svg class="icone" aria-hidden="true"><use href="#i-polygone"/></svg>Tracer une surface</button>
+          </div>
+        </div>
+        <div class="estim-fiche" data-lieu-fiche hidden></div>
+
+        <div class="estim-lieu__reglages">
+          <div class="estim-champ">
+            <label class="champ__label" for="lieu-distance">Distance depuis Bouxwiller<span class="sr"> en kilomètres</span></label>
+            <div class="estim-saisie"><input class="saisie" id="lieu-distance" type="text" inputmode="decimal" autocomplete="off" data-champ="lieu.distance" aria-describedby="lieu-distance-aide" placeholder="Selon le lieu"><span class="estim-saisie__unite" aria-hidden="true">km</span></div>
+            <p class="champ__aide" id="lieu-distance-aide" data-distance-aide>Calculée par l’itinéraire de l’IGN dès que le lieu est choisi</p>
+          </div>
+          <label class="estim-bascule">
+            <input type="checkbox" role="switch" data-champ="lieu.public">
+            <span class="estim-bascule__piste" aria-hidden="true"></span>
+            <span class="estim-bascule__texte">Travaux sur le domaine public<small>Chaussée, trottoir ou stationnement à occuper</small></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="estim-etape" id="travaux" aria-labelledby="travaux-titre">
+        <h2 class="estim-etape__titre" id="travaux-titre"><span class="estim-etape__num" aria-hidden="true">2</span>Les travaux</h2>
+        <p class="estim-etape__aide">Cochez un ou plusieurs postes, chaque réglage met l’estimation à jour</p>
+
+        <div class="estim-travaux">
+
+          <div class="estim-travail" data-travail="demolition">
+            <input class="estim-travail__case" type="checkbox" id="travail-demolition" data-actif="demolition" aria-labelledby="nom-demolition" aria-describedby="desc-demolition montant-demolition">
+            <label class="estim-travail__label" for="travail-demolition">
+              <span class="estim-travail__icone"><svg class="icone" aria-hidden="true"><use href="#i-batiment"/></svg></span>
+              <span><span class="estim-travail__nom" id="nom-demolition">Démolition</span><span class="estim-travail__desc" id="desc-demolition">Bâtiments et ouvrages, tri des matériaux sur place</span></span>
+              <span class="estim-travail__montant" id="montant-demolition" data-montant></span>
+              <span class="estim-travail__coche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg></span>
+            </label>
+            <div class="estim-travail__reglages" data-reglages inert>
+              <div><div class="estim-travail__interieur">
+                <div class="estim-grille">
+                  <div class="estim-champ">
+                    <div class="estim-champ__tete"><label class="champ__label" for="demolition-surface">Surface de plancher<span class="sr"> en m²</span></label><span class="estim-source" data-source="demolition.surface" hidden></span></div>
+                    <div class="estim-saisie"><input class="saisie" id="demolition-surface" type="text" inputmode="decimal" autocomplete="off" data-champ="demolition.surface" data-pas-clavier="10"><span class="estim-saisie__unite" aria-hidden="true">m²</span></div>
+                  </div>
+                  <div class="estim-champ">
+                    <div class="estim-champ__tete"><label class="champ__label" for="demolition-niveaux">Niveaux</label><span class="estim-source" data-source="demolition.niveaux" hidden></span></div>
+                    <div class="estim-pas">
+                      <button type="button" class="estim-pas__bouton" data-pas="-1" aria-controls="demolition-niveaux" aria-label="Un niveau de moins"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                      <input id="demolition-niveaux" type="text" inputmode="numeric" autocomplete="off" data-champ="demolition.niveaux" data-entier>
+                      <button type="button" class="estim-pas__bouton" data-pas="1" aria-controls="demolition-niveaux" aria-label="Un niveau de plus"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                    </div>
+                  </div>
+                  <fieldset class="estim-options estim-plein">
+                    <legend class="estim-champ__tete"><span class="champ__label">Structure</span><span class="estim-source" data-source="demolition.structure" hidden></span></legend>
+                    <div class="estim-options__liste">
+                      <label class="choix"><input type="radio" name="demolition-structure" value="metallique" data-champ="demolition.structure"><span class="choix__boite">Métallique<small data-prix="demolition.prix_m2.metallique" data-unite="€/m²"></small></span></label>
+                      <label class="choix"><input type="radio" name="demolition-structure" value="maconnerie" data-champ="demolition.structure"><span class="choix__boite">Maçonnerie<small data-prix="demolition.prix_m2.maconnerie" data-unite="€/m²"></small></span></label>
+                      <label class="choix"><input type="radio" name="demolition-structure" value="beton" data-champ="demolition.structure"><span class="choix__boite">Béton armé<small data-prix="demolition.prix_m2.beton" data-unite="€/m²"></small></span></label>
+                    </div>
+                  </fieldset>
+                  <label class="estim-bascule estim-plein">
+                    <input type="checkbox" role="switch" data-champ="demolition.mitoyen">
+                    <span class="estim-bascule__piste" aria-hidden="true"></span>
+                    <span class="estim-bascule__texte">Bâtiment mitoyen<small>Démolition soignée en limite de propriété, <span data-taux="demolition.majoration_mitoyennete"></span> de plus</small></span>
+                  </label>
+                </div>
+                <p class="estim-travail__note">Au delà de <span data-valeur="demolition.niveaux_sans_majoration"></span> niveaux, la grande hauteur ajoute <span data-taux="demolition.majoration_hauteur"></span>, installation de chantier comptée à part</p>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="estim-travail" data-travail="desamiantage">
+            <input class="estim-travail__case" type="checkbox" id="travail-desamiantage" data-actif="desamiantage" aria-labelledby="nom-desamiantage" aria-describedby="desc-desamiantage montant-desamiantage">
+            <label class="estim-travail__label" for="travail-desamiantage">
+              <span class="estim-travail__icone"><svg class="icone" aria-hidden="true"><use href="#i-bouclier"/></svg></span>
+              <span><span class="estim-travail__nom" id="nom-desamiantage">Désamiantage</span><span class="estim-travail__desc" id="desc-desamiantage">Retrait des matériaux amiantés avant démolition ou rénovation</span></span>
+              <span class="estim-travail__montant" id="montant-desamiantage" data-montant></span>
+              <span class="estim-travail__coche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg></span>
+            </label>
+            <div class="estim-travail__reglages" data-reglages inert>
+              <div><div class="estim-travail__interieur">
+                <div class="estim-grille">
+                  <div class="estim-champ estim-plein">
+                    <div class="estim-champ__tete"><label class="champ__label" for="desamiantage-surface">Surface à traiter<span class="sr"> en m²</span></label><span class="estim-source" data-source="desamiantage.surface" hidden></span></div>
+                    <div class="estim-saisie"><input class="saisie" id="desamiantage-surface" type="text" inputmode="decimal" autocomplete="off" data-champ="desamiantage.surface" data-pas-clavier="10"><span class="estim-saisie__unite" aria-hidden="true">m²</span></div>
+                  </div>
+                  <fieldset class="estim-options estim-plein" style="--colonnes:2">
+                    <legend class="estim-champ__tete"><span class="champ__label">Matériau</span></legend>
+                    <div class="estim-options__liste">
+                      <label class="choix"><input type="radio" name="desamiantage-materiau" value="dalles" data-champ="desamiantage.materiau"><span class="choix__boite">Dalles et colles<small data-prix="desamiantage.prix_m2.dalles" data-unite="€/m²"></small></span></label>
+                      <label class="choix"><input type="radio" name="desamiantage-materiau" value="toiture" data-champ="desamiantage.materiau"><span class="choix__boite">Toiture en fibres ciment<small data-prix="desamiantage.prix_m2.toiture" data-unite="€/m²"></small></span></label>
+                      <label class="choix"><input type="radio" name="desamiantage-materiau" value="flocage" data-champ="desamiantage.materiau"><span class="choix__boite">Flocage ou calorifugeage<small data-prix="desamiantage.prix_m2.flocage" data-unite="€/m²"></small></span></label>
+                      <label class="choix"><input type="radio" name="desamiantage-materiau" value="enduits" data-champ="desamiantage.materiau"><span class="choix__boite">Enduits<small data-prix="desamiantage.prix_m2.enduits" data-unite="€/m²"></small></span></label>
+                    </div>
+                  </fieldset>
+                  <label class="estim-bascule estim-plein">
+                    <input type="checkbox" role="switch" data-champ="desamiantage.occupe">
+                    <span class="estim-bascule__piste" aria-hidden="true"></span>
+                    <span class="estim-bascule__texte">Site occupé pendant les travaux<small>Confinement et protections renforcés, <span data-taux="desamiantage.majoration_site_occupe"></span> de plus</small></span>
+                  </label>
+                </div>
+                <p class="estim-travail__note">Préparation, confinement et mesures d’empoussièrement : <span data-prix="desamiantage.preparation" data-unite="€"></span> par chantier</p>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="estim-travail" data-travail="terrassement">
+            <input class="estim-travail__case" type="checkbox" id="travail-terrassement" data-actif="terrassement" aria-labelledby="nom-terrassement" aria-describedby="desc-terrassement montant-terrassement">
+            <label class="estim-travail__label" for="travail-terrassement">
+              <span class="estim-travail__icone"><svg class="icone" aria-hidden="true"><use href="#i-pelle"/></svg></span>
+              <span><span class="estim-travail__nom" id="nom-terrassement">Terrassement</span><span class="estim-travail__desc" id="desc-terrassement">Décapage, fouilles en masse et plateformes</span></span>
+              <span class="estim-travail__montant" id="montant-terrassement" data-montant></span>
+              <span class="estim-travail__coche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg></span>
+            </label>
+            <div class="estim-travail__reglages" data-reglages inert>
+              <div><div class="estim-travail__interieur">
+                <div class="estim-grille">
+                  <div class="estim-champ">
+                    <div class="estim-champ__tete"><label class="champ__label" for="terrassement-surface">Surface<span class="sr"> en m²</span></label><span class="estim-source" data-source="terrassement.surface" hidden></span></div>
+                    <div class="estim-saisie"><input class="saisie" id="terrassement-surface" type="text" inputmode="decimal" autocomplete="off" data-champ="terrassement.surface" data-pas-clavier="10"><span class="estim-saisie__unite" aria-hidden="true">m²</span></div>
+                  </div>
+                  <div class="estim-champ">
+                    <div class="estim-champ__tete"><label class="champ__label" for="terrassement-profondeur">Profondeur<span class="sr"> en mètres</span></label></div>
+                    <div class="estim-saisie"><input class="saisie" id="terrassement-profondeur" type="text" inputmode="decimal" autocomplete="off" data-champ="terrassement.profondeur" data-pas-clavier="0.1"><span class="estim-saisie__unite" aria-hidden="true">m</span></div>
+                  </div>
+                  <p class="estim-repere estim-plein"><span>Volume en place</span><strong class="nombre" data-terrassement-volume></strong></p>
+                  <fieldset class="estim-options estim-plein" style="--colonnes:2">
+                    <legend class="estim-champ__tete"><span class="champ__label">Déblais</span></legend>
+                    <div class="estim-options__liste">
+                      <label class="choix"><input type="radio" name="terrassement-deblais" value="evacues" data-champ="terrassement.deblais"><span class="choix__boite">Évacués<small data-prix="terrassement.prix_m3.evacues" data-unite="€/m³"></small></span></label>
+                      <label class="choix"><input type="radio" name="terrassement-deblais" value="reemployes" data-champ="terrassement.deblais"><span class="choix__boite">Réemployés sur place<small data-prix="terrassement.prix_m3.reemployes" data-unite="€/m³"></small></span></label>
+                    </div>
+                  </fieldset>
+                </div>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="estim-travail" data-travail="voirie">
+            <input class="estim-travail__case" type="checkbox" id="travail-voirie" data-actif="voirie" aria-labelledby="nom-voirie" aria-describedby="desc-voirie montant-voirie">
+            <label class="estim-travail__label" for="travail-voirie">
+              <span class="estim-travail__icone"><svg class="icone" aria-hidden="true"><use href="#i-route"/></svg></span>
+              <span><span class="estim-travail__nom" id="nom-voirie">Voirie</span><span class="estim-travail__desc" id="desc-voirie">Trottoirs, parkings et chaussées en enrobés</span></span>
+              <span class="estim-travail__montant" id="montant-voirie" data-montant></span>
+              <span class="estim-travail__coche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg></span>
+            </label>
+            <div class="estim-travail__reglages" data-reglages inert>
+              <div><div class="estim-travail__interieur">
+                <div class="estim-grille">
+                  <div class="estim-champ estim-plein">
+                    <div class="estim-champ__tete"><label class="champ__label" for="voirie-surface">Surface<span class="sr"> en m²</span></label><span class="estim-source" data-source="voirie.surface" hidden></span></div>
+                    <div class="estim-saisie"><input class="saisie" id="voirie-surface" type="text" inputmode="decimal" autocomplete="off" data-champ="voirie.surface" data-pas-clavier="10"><span class="estim-saisie__unite" aria-hidden="true">m²</span></div>
+                  </div>
+                  <fieldset class="estim-options estim-plein">
+                    <legend class="estim-champ__tete"><span class="champ__label">Usage</span></legend>
+                    <div class="estim-options__liste">
+                      <label class="choix"><input type="radio" name="voirie-usage" value="trottoir" data-champ="voirie.usage"><span class="choix__boite">Trottoir<small data-prix="voirie.prix_m2.trottoir" data-unite="€/m²"></small></span></label>
+                      <label class="choix"><input type="radio" name="voirie-usage" value="parking" data-champ="voirie.usage"><span class="choix__boite">Parking<small data-prix="voirie.prix_m2.parking" data-unite="€/m²"></small></span></label>
+                      <label class="choix"><input type="radio" name="voirie-usage" value="lourde" data-champ="voirie.usage"><span class="choix__boite">Voirie lourde<small data-prix="voirie.prix_m2.lourde" data-unite="€/m²"></small></span></label>
+                    </div>
+                  </fieldset>
+                </div>
+                <p class="estim-travail__note">Structure de chaussée, bordures et couche de roulement en enrobés</p>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="estim-travail" data-travail="reseaux">
+            <input class="estim-travail__case" type="checkbox" id="travail-reseaux" data-actif="reseaux" aria-labelledby="nom-reseaux" aria-describedby="desc-reseaux montant-reseaux">
+            <label class="estim-travail__label" for="travail-reseaux">
+              <span class="estim-travail__icone"><svg class="icone" aria-hidden="true"><use href="#i-tuyau"/></svg></span>
+              <span><span class="estim-travail__nom" id="nom-reseaux">Réseaux</span><span class="estim-travail__desc" id="desc-reseaux">Tranchées, canalisations et regards d’assainissement</span></span>
+              <span class="estim-travail__montant" id="montant-reseaux" data-montant></span>
+              <span class="estim-travail__coche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg></span>
+            </label>
+            <div class="estim-travail__reglages" data-reglages inert>
+              <div><div class="estim-travail__interieur">
+                <div class="estim-grille">
+                  <div class="estim-champ">
+                    <div class="estim-champ__tete"><label class="champ__label" for="reseaux-longueur">Longueur<span class="sr"> en mètres</span></label><span class="estim-source" data-source="reseaux.longueur" hidden></span></div>
+                    <div class="estim-saisie"><input class="saisie" id="reseaux-longueur" type="text" inputmode="decimal" autocomplete="off" data-champ="reseaux.longueur" data-pas-clavier="5"><span class="estim-saisie__unite" aria-hidden="true">m</span></div>
+                  </div>
+                  <div class="estim-champ">
+                    <div class="estim-champ__tete"><label class="champ__label" for="reseaux-profondeur">Profondeur<span class="sr"> en mètres</span></label></div>
+                    <div class="estim-saisie"><input class="saisie" id="reseaux-profondeur" type="text" inputmode="decimal" autocomplete="off" data-champ="reseaux.profondeur" data-pas-clavier="0.1"><span class="estim-saisie__unite" aria-hidden="true">m</span></div>
+                  </div>
+                  <div class="champ estim-plein">
+                    <label class="champ__label" for="reseaux-diametre">Diamètre</label>
+                    <select id="reseaux-diametre" data-champ="reseaux.diametre">
+                      <option value="200">DN 200 et moins</option>
+                      <option value="300">DN 300</option>
+                      <option value="400">DN 400</option>
+                      <option value="600">DN 600 et plus</option>
+                    </select>
+                  </div>
+                  <p class="estim-repere estim-plein"><span>Regards de visite, un tous les <span data-valeur="reseaux.regard.tous_les_m"></span> m</span><strong class="nombre" data-reseaux-regards></strong></p>
+                </div>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="estim-travail" data-travail="concassage">
+            <input class="estim-travail__case" type="checkbox" id="travail-concassage" data-actif="concassage" aria-labelledby="nom-concassage" aria-describedby="desc-concassage montant-concassage">
+            <label class="estim-travail__label" for="travail-concassage">
+              <span class="estim-travail__icone"><svg class="icone" aria-hidden="true"><use href="#i-recyclage"/></svg></span>
+              <span><span class="estim-travail__nom" id="nom-concassage">Concassage</span><span class="estim-travail__desc" id="desc-concassage">Gravats transformés en granulats sur le chantier</span></span>
+              <span class="estim-travail__montant" id="montant-concassage" data-montant></span>
+              <span class="estim-travail__coche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg></span>
+            </label>
+            <div class="estim-travail__reglages" data-reglages inert>
+              <div><div class="estim-travail__interieur">
+                <div class="estim-grille">
+                  <div class="estim-champ estim-plein">
+                    <div class="estim-champ__tete"><label class="champ__label" for="concassage-tonnage">Gravats à concasser<span class="sr"> en tonnes</span></label></div>
+                    <div class="estim-saisie"><input class="saisie" id="concassage-tonnage" type="text" inputmode="decimal" autocomplete="off" data-champ="concassage.tonnage" data-pas-clavier="10" aria-describedby="concassage-aide"><span class="estim-saisie__unite" aria-hidden="true">t</span></div>
+                    <p class="champ__aide" id="concassage-aide" data-concassage-aide></p>
+                  </div>
+                  <label class="estim-bascule estim-plein">
+                    <input type="checkbox" role="switch" data-champ="concassage.auto">
+                    <span class="estim-bascule__piste" aria-hidden="true"></span>
+                    <span class="estim-bascule__texte">Reprendre le tonnage de la démolition<small>Calculé selon la surface et la structure</small></span>
+                  </label>
+                </div>
+                <p class="estim-travail__note">Concasseur mobile <span data-prix="concassage.prix_t" data-unite="€/t"></span>, amenée et repli <span data-prix="concassage.amenee_repli" data-unite="€"></span></p>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="estim-travail" data-travail="materiaux">
+            <input class="estim-travail__case" type="checkbox" id="travail-materiaux" data-actif="materiaux" aria-labelledby="nom-materiaux" aria-describedby="desc-materiaux montant-materiaux">
+            <label class="estim-travail__label" for="travail-materiaux">
+              <span class="estim-travail__icone"><svg class="icone" aria-hidden="true"><use href="#i-camion"/></svg></span>
+              <span><span class="estim-travail__nom" id="nom-materiaux">Matériaux recyclés</span><span class="estim-travail__desc" id="desc-materiaux">Graves, sable et concassé livrés sur le chantier</span></span>
+              <span class="estim-travail__montant" id="montant-materiaux" data-montant></span>
+              <span class="estim-travail__coche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg></span>
+            </label>
+            <div class="estim-travail__reglages" data-reglages inert>
+              <div><div class="estim-travail__interieur">
+                <div class="estim-grille">
+                  <fieldset class="estim-options estim-plein" style="--colonnes:2">
+                    <legend class="estim-champ__tete"><span class="champ__label">Produit</span></legend>
+                    <div class="estim-options__liste">
+                      <label class="choix"><input type="radio" name="materiaux-produit" value="grave_0_31" data-champ="materiaux.produit"><span class="choix__boite">Grave 0/31,5<small data-prix="materiaux.prix_t.grave_0_31" data-unite="€/t"></small></span></label>
+                      <label class="choix"><input type="radio" name="materiaux-produit" value="grave_0_80" data-champ="materiaux.produit"><span class="choix__boite">Grave 0/80<small data-prix="materiaux.prix_t.grave_0_80" data-unite="€/t"></small></span></label>
+                      <label class="choix"><input type="radio" name="materiaux-produit" value="sable" data-champ="materiaux.produit"><span class="choix__boite">Sable recyclé<small data-prix="materiaux.prix_t.sable" data-unite="€/t"></small></span></label>
+                      <label class="choix"><input type="radio" name="materiaux-produit" value="concasse_20_40" data-champ="materiaux.produit"><span class="choix__boite">Concassé 20/40<small data-prix="materiaux.prix_t.concasse_20_40" data-unite="€/t"></small></span></label>
+                    </div>
+                  </fieldset>
+                  <div class="estim-champ estim-plein">
+                    <div class="estim-champ__tete"><label class="champ__label" for="materiaux-tonnage">Tonnage<span class="sr"> en tonnes</span></label></div>
+                    <div class="estim-saisie"><input class="saisie" id="materiaux-tonnage" type="text" inputmode="decimal" autocomplete="off" data-champ="materiaux.tonnage" data-pas-clavier="10"><span class="estim-saisie__unite" aria-hidden="true">t</span></div>
+                  </div>
+                  <label class="estim-bascule estim-plein">
+                    <input type="checkbox" role="switch" data-champ="materiaux.livraison">
+                    <span class="estim-bascule__piste" aria-hidden="true"></span>
+                    <span class="estim-bascule__texte">Livraison sur le chantier<small>En semi de <span data-valeur="materiaux.rotation_t"></span> t, selon la distance</small></span>
+                  </label>
+                  <p class="estim-repere estim-plein"><span>Transport</span><strong data-materiaux-rotations></strong></p>
+                </div>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="estim-travail" data-travail="location">
+            <input class="estim-travail__case" type="checkbox" id="travail-location" data-actif="location" aria-labelledby="nom-location" aria-describedby="desc-location montant-location">
+            <label class="estim-travail__label" for="travail-location">
+              <span class="estim-travail__icone"><svg class="icone" aria-hidden="true"><use href="#i-cle"/></svg></span>
+              <span><span class="estim-travail__nom" id="nom-location">Location d’engins</span><span class="estim-travail__desc" id="desc-location">Pelles, chargeuse, compacteur et tombereau</span></span>
+              <span class="estim-travail__montant" id="montant-location" data-montant></span>
+              <span class="estim-travail__coche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg></span>
+            </label>
+            <div class="estim-travail__reglages" data-reglages inert>
+              <div><div class="estim-travail__interieur">
+                <div class="estim-grille">
+                  <fieldset class="estim-options estim-plein">
+                    <legend class="estim-champ__tete"><span class="champ__label">Engin</span></legend>
+                    <div class="estim-options__liste">
+                      <label class="choix"><input type="radio" name="location-engin" value="pelle_8" data-champ="location.engin"><span class="choix__boite">Pelle 8 t<small data-prix="location.prix_jour.pelle_8" data-unite="€/jour"></small></span></label>
+                      <label class="choix"><input type="radio" name="location-engin" value="pelle_14" data-champ="location.engin"><span class="choix__boite">Pelle 14 t<small data-prix="location.prix_jour.pelle_14" data-unite="€/jour"></small></span></label>
+                      <label class="choix"><input type="radio" name="location-engin" value="pelle_25" data-champ="location.engin"><span class="choix__boite">Pelle 25 t<small data-prix="location.prix_jour.pelle_25" data-unite="€/jour"></small></span></label>
+                      <label class="choix"><input type="radio" name="location-engin" value="chargeuse" data-champ="location.engin"><span class="choix__boite">Chargeuse<small data-prix="location.prix_jour.chargeuse" data-unite="€/jour"></small></span></label>
+                      <label class="choix"><input type="radio" name="location-engin" value="compacteur" data-champ="location.engin"><span class="choix__boite">Compacteur<small data-prix="location.prix_jour.compacteur" data-unite="€/jour"></small></span></label>
+                      <label class="choix"><input type="radio" name="location-engin" value="tombereau" data-champ="location.engin"><span class="choix__boite">Tombereau<small data-prix="location.prix_jour.tombereau" data-unite="€/jour"></small></span></label>
+                    </div>
+                  </fieldset>
+                  <div class="estim-champ">
+                    <div class="estim-champ__tete"><label class="champ__label" for="location-jours">Jours</label></div>
+                    <div class="estim-pas">
+                      <button type="button" class="estim-pas__bouton" data-pas="-1" aria-controls="location-jours" aria-label="Un jour de moins"><svg class="icone" aria-hidden="true"><use href="#i-moins"/></svg></button>
+                      <input id="location-jours" type="text" inputmode="numeric" autocomplete="off" data-champ="location.jours" data-entier>
+                      <button type="button" class="estim-pas__bouton" data-pas="1" aria-controls="location-jours" aria-label="Un jour de plus"><svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                    </div>
+                  </div>
+                  <label class="estim-bascule">
+                    <input type="checkbox" role="switch" data-champ="location.conducteur">
+                    <span class="estim-bascule__piste" aria-hidden="true"></span>
+                    <span class="estim-bascule__texte">Avec conducteur<small><span data-prix="location.conducteur_jour" data-unite="€"></span> par jour</small></span>
+                  </label>
+                </div>
+              </div></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="estim-etape" id="resultat" aria-labelledby="resultat-titre">
+        <h2 class="estim-etape__titre" id="resultat-titre"><span class="estim-etape__num" aria-hidden="true">3</span>Le résultat</h2>
+
+        <div class="estim-vide" data-resultat-vide>
+          <svg class="icone" aria-hidden="true"><use href="#i-euro"/></svg>
+          <p>Cochez au moins un poste : le détail des prix, le planning, le recyclage et les démarches à prévoir s’affichent ici</p>
+          <div class="boutons"><a class="bouton bouton--petit bouton--contour" href="#travaux">Choisir les travaux</a></div>
+        </div>
+
+        <div class="estim-resultat" data-resultat hidden>
+          <div class="estim-bloc">
+            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-euro"/></svg>Répartition par société</h3>
+            <div class="estim-repartition" data-repartition></div>
+          </div>
+          <div class="estim-bloc">
+            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-grille"/></svg>Détail par poste</h3>
+            <div data-detail></div>
+          </div>
+          <div class="estim-bloc">
+            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-calendrier"/></svg>Planning</h3>
+            <div class="estim-planning" data-planning></div>
+          </div>
+          <div class="estim-bloc">
+            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-pelle"/></svg>Engins mobilisés</h3>
+            <ul class="estim-engins" data-engins></ul>
+          </div>
+          <div class="estim-bloc">
+            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-recyclage"/></svg>Recyclage</h3>
+            <div class="estim-recyclage" data-recyclage></div>
+          </div>
+          <div class="estim-bloc">
+            <h3 class="estim-bloc__titre"><svg class="icone" aria-hidden="true"><use href="#i-bouclier"/></svg>Démarches à prévoir</h3>
+            <ul class="estim-demarches" data-demarches></ul>
+          </div>
+          <div class="estim-actions">
+            <button type="button" class="bouton bouton--bloc" data-devis-ouvrir><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>Demander un devis</button>
+            <div class="estim-actions__secondaires">
+              <button type="button" class="bouton bouton--contour" data-copier><svg class="icone" aria-hidden="true"><use href="#i-lien"/></svg>Copier le lien</button>
+              <button type="button" class="bouton bouton--contour" data-imprimer><svg class="icone" aria-hidden="true"><use href="#i-imprimer"/></svg>Imprimer</button>
+            </div>
+            <p class="sr" aria-live="polite" data-actions-annonce></p>
+          </div>
+        </div>
+
+        <div class="estim-mention">
+          <svg class="icone" aria-hidden="true"><use href="#i-info"/></svg>
+          <strong>Grille de démonstration à valider par GCM</strong>
+          <p>Estimation indicative hors taxes, calculée à partir des données publiques de l’IGN : un chargé d’affaires confirme le prix après une visite du chantier</p>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+  <div class="estim-barre" data-barre>
+    <p class="estim-barre__prix"><span class="estim-barre__libelle">Estimation HT</span><strong data-barre-prix>Choisissez vos travaux</strong></p>
+    <a class="bouton bouton--petit" href="#resultat">Détail<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+  </div>
+
+  <div class="estim-impression" data-impression></div>
+
+</main>
+
+<div class="fenetre estim-devis" id="devis" role="dialog" aria-modal="true" aria-labelledby="devis-titre">
+  <div class="fenetre__boite">
+    <button type="button" class="fenetre__fermer" data-fermer aria-label="Fermer la fenêtre"></button>
+    <h2 class="titre-l" id="devis-titre">Demander un devis</h2>
+    <p class="estim-devis__intro">Votre messagerie s’ouvre avec un courriel prérempli pour gcmtp@gcmtp.fr : rien n’est envoyé par cette page</p>
+    <p class="estim-devis__resume" data-devis-resume></p>
+    <form class="formulaire" data-devis novalidate>
+      <div class="formulaire__ligne">
+        <div class="champ"><label class="champ__label" for="devis-nom">Nom</label><input id="devis-nom" name="nom" type="text" autocomplete="name" data-focus></div>
+        <div class="champ"><label class="champ__label" for="devis-societe">Société<small>facultatif</small></label><input id="devis-societe" name="societe" type="text" autocomplete="organization"></div>
+      </div>
+      <div class="formulaire__ligne">
+        <div class="champ"><label class="champ__label" for="devis-telephone">Téléphone</label><input id="devis-telephone" name="telephone" type="tel" autocomplete="tel"></div>
+        <div class="champ"><label class="champ__label" for="devis-courriel">Courriel</label><input id="devis-courriel" name="courriel" type="email" autocomplete="email"></div>
+      </div>
+      <div class="champ">
+        <label class="champ__label" for="devis-echeance">Échéance des travaux</label>
+        <select id="devis-echeance" name="echeance">
+          <option>Dès que possible</option>
+          <option>Dans les trois mois</option>
+          <option>Dans trois à six mois</option>
+          <option>Au delà de six mois</option>
+          <option>Pas encore définie</option>
+        </select>
+      </div>
+      <div class="champ"><label class="champ__label" for="devis-message">Message<small>facultatif</small></label><textarea id="devis-message" name="message" rows="4" placeholder="Accès, contraintes du site, dates souhaitées"></textarea></div>
+      <p class="estim-devis__erreur" data-devis-erreur role="alert" hidden></p>
+      <div class="boutons"><button type="submit" class="bouton"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>Préparer le courriel</button></div>
+    </form>
+  </div>
+</div>
+<!-- pied -->
+<section class="appel" aria-labelledby="appel-titre">
+  <div class="conteneur appel__grille">
+    <div>
+      <p class="surtitre">Un projet, une consultation, une urgence</p>
+      <h2 class="appel__titre" id="appel-titre">Parlons de votre chantier</h2>
+      <p class="appel__texte">Le bureau d’études vous répond et réunit les bonnes équipes, du terrassement au recyclage des gravats</p>
+    </div>
+    <div class="appel__actions">
+      <a class="appel__tel" href="tel:+33388707164"><svg class="icone" aria-hidden="true"><use href="#i-telephone"/></svg>03 88 70 71 64</a>
+      <div class="boutons">
+        <a class="bouton bouton--clair" href="estimer.html" aria-current="page">Estimer mon chantier<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-fleche"/></svg></a>
+        <a class="bouton bouton--fantome" href="contact.html">Nous écrire</a>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="pied">
+  <div class="conteneur pied__haut">
+    <div class="pied__marque">
+      <img src="assets/img/logo-gcm-blanc.svg" width="152" height="60" alt="Groupe GCM" loading="lazy">
+      <p>Travaux publics, démolition et environnement en Alsace depuis 1994</p>
+      <p class="pied__alsace">Made in Alsace</p>
+    </div>
+    <nav class="pied__colonnes" aria-label="Plan du site">
+      <div>
+        <h2 class="pied__titre">GCM TP</h2>
+        <ul>
+          <li><a href="travaux-publics.html#terrassement">Terrassement</a></li>
+          <li><a href="travaux-publics.html#vrd">Voirie et réseaux divers</a></li>
+          <li><a href="travaux-publics.html#assainissement">Assainissement</a></li>
+          <li><a href="travaux-publics.html#transport">Transport</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="pied__titre">GCM Démolition</h2>
+        <ul>
+          <li><a href="demolition.html#desamiantage">Désamiantage</a></li>
+          <li><a href="demolition.html#demolition">Démolition</a></li>
+          <li><a href="demolition.html#deconstruction">Déconstruction</a></li>
+          <li><a href="demolition.html#depollution">Dépollution des sols</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="pied__titre">GCM Environnement</h2>
+        <ul>
+          <li><a href="environnement.html#concassage">Concassage</a></li>
+          <li><a href="environnement.html#revalorisation">Revalorisation</a></li>
+          <li><a href="environnement.html#materiaux">Matériaux recyclés</a></li>
+          <li><a href="environnement.html#location">Location d’engins</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="pied__titre">Le groupe</h2>
+        <ul>
+          <li><a href="groupe.html">Histoire et valeurs</a></li>
+          <li><a href="groupe.html#engagements">Engagements</a></li>
+          <li><a href="realisations.html">Réalisations</a></li>
+          <li><a href="recrutement.html">Carrières</a></li>
+          <li><a href="estimer.html" aria-current="page">Estimer mon chantier</a></li>
+        </ul>
+      </div>
+    </nav>
+    <address class="pied__contact">
+      <p><svg class="icone" aria-hidden="true"><use href="#i-lieu"/></svg><span>Route d’Obermodern<br>67330 Bouxwiller</span></p>
+      <a href="tel:+33388707164"><svg class="icone" aria-hidden="true"><use href="#i-telephone"/></svg>03 88 70 71 64</a>
+      <p><svg class="icone" aria-hidden="true"><use href="#i-imprimer"/></svg>Fax 03 88 70 77 71</p>
+      <a href="mailto:gcmtp@gcmtp.fr"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>gcmtp@gcmtp.fr</a>
+      <a href="mailto:recrutement@gcmtp.fr"><svg class="icone" aria-hidden="true"><use href="#i-utilisateur"/></svg>recrutement@gcmtp.fr</a>
+    </address>
+  </div>
+  <div class="conteneur pied__certifs" aria-label="Certifications et qualifications">
+    <span>ISO 9001</span><span>ISO 14001</span><span>ISO 45001</span><span>ISO 26000</span><span>MASE</span><span>Qualibat 1112</span><span>Qualibat 1552</span>
+  </div>
+  <div class="conteneur pied__bas">
+    <p>© 2026 SAS GCM, Bouxwiller</p>
+    <nav aria-label="Informations légales"><a href="mentions-legales.html">Mentions légales</a><a href="contact.html">Contact</a><a href="recrutement.html">Recrutement</a></nav>
+    <p class="signature">Maquette conçue par <span class="signature__nom">Levan Olhesashvili</span></p>
+  </div>
+</footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="logo-gcm" viewBox="0 0 253.65 100"><path d="M48.8 0L46.3 0.1 43.9 0.4 41.4 0.7 39.3 1.1 36.9 1.7 34.6 2.4 32.3 3.2 30.3 4 28.3 4.9 26.1 6 24 7.3 21.9 8.6 20 10 18 11.5 16.2 13.2 14.6 14.6 13.1 16.2 11.5 18 10 20 8.6 22 7.3 24 6 26.2 5 28.1 4 30.3 3.1 32.6 2.4 34.6 1.7 37 1.1 39.3 0.7 41.8 0.4 43.9 0.1 46.3 0 48.6 27 48.6 27.3 45.9 28 43.2 29 40.7 30.3 38.2 31.8 35.8 33.6 33.8 35.7 32 37.9 30.4 39.6 29.5 41.4 28.6 43.3 28 45.1 27.5 46.7 27.2 48.6 27 53.7 27 55.4 27.1 57.1 27.4 58.9 27.8 60.5 28.3 62.1 28.9 63.6 29.6 65.1 30.5 66.6 31.5 85.8 12.3 83.6 10.6 81.7 9.1 79.6 7.8 77.5 6.5 75.3 5.3 73.1 4.3 70.9 3.4 68.6 2.5 66.2 1.8 63.8 1.2 61.4 0.7 59.3 0.4 56.9 0.2 54.7 0ZM0 51.4L0.2 54.6 0.5 57 0.9 59.5 1.4 61.9 2 64.2 2.8 66.6 3.7 68.9 4.7 71.1 5.7 73.3 6.9 75.4 8.2 77.5 9.6 79.5 11.1 81.5 12.9 83.6 14.6 85.4 16.4 87 18.3 88.7 20.2 90.2 22.2 91.6 24.3 92.9 26.4 94.1 28.6 95.2 30.8 96.2 33.1 97.1 35.5 97.8 37.8 98.5 40.2 99 42.6 99.5 45.1 99.8 47.2 99.9 49.4 100 53 100 53 73 49.4 73 47.6 72.9 45.4 72.5 43.3 72 41 71.2 39 70.2 37.1 69 35.3 67.7 33.6 66.2 32 64.4 30.6 62.4 29.4 60.3 28.5 58.3 27.8 56 27.3 53.7 27 51.4ZM55 100L57.8 99.8 59.9 99.5 62.3 99.1 64.7 98.6 66.8 98 69.1 97.3 71.4 96.4 73.4 95.6 75.6 94.5 77.5 93.5 79.6 92.2 81.7 90.9 83.6 89.4 85.3 88.1 86.9 86.6 88.7 84.9 90.1 83.3 91.7 81.5 93 79.8 94.4 77.8 95.8 75.7 97 73.6 98.1 71.4 98.9 69.4 99.7 67.4 100.5 65.1 101.2 62.7 101.7 60.7 102.2 58.2 102.5 56.1 102.7 53.7 102.8 51.4 55 51.4ZM124.2 0L122 0.1 119.6 0.4 117.2 0.7 114.8 1.2 112.4 1.8 110 2.5 107.7 3.4 105.7 4.2 103.5 5.2 101.3 6.3 99.5 7.4 97.4 8.8 95.4 10.2 93.8 11.5 91.9 13.2 90.4 14.6 88.7 16.4 87.1 18.3 85.7 20 84.3 22 83 24 81.9 25.9 80.8 28.1 79.8 30.3 78.8 32.6 78.1 34.6 77.4 37 76.9 39.3 76.5 41.5 76.1 43.9 75.8 46.3 75.7 48.6 102.4 48.6 102.8 45.9 103.4 43.2 104.3 40.7 105.6 38.3 107.2 35.9 108.9 33.8 110.9 32 113.1 30.4 114.8 29.4 116.7 28.5 118.5 27.8 120.3 27.3 122.2 27 124 26.7 128.8 26.7 130.4 26.7 132.1 26.9 133.8 27.2 135.4 27.7 137 28.2 138.5 28.9 140 29.6 141.4 30.5 160.4 11.4 158.7 10 156.7 8.6 154.6 7.3 152.5 6 150.6 5.1 148.3 4 146.1 3.1 143.7 2.3 141.7 1.7 139.3 1.1 136.9 0.7 134.5 0.3 132.3 0.1 130.2 0ZM90.7 85.7L92.4 87.3 94 88.7 95.9 90.2 97.7 91.4 99.5 92.6 101.6 93.8 103.5 94.8 105.7 95.8 107.7 96.6 110 97.5 112.1 98.1 114.5 98.7 116.6 99.2 119 99.5 121.4 99.8 123.6 100 129.9 100 132 99.9 134.2 99.7 136.6 99.4 139 98.9 141.4 98.3 143.5 97.8 145.8 97 148.1 96.1 150.3 95.1 152.5 94 154.6 92.7 156.7 91.4 158.7 90 160.4 88.6 141.4 69.5 139.1 70.8 136.8 71.9 134.3 72.6 131.6 73.1 129.1 73.3 124.3 73.3 121.7 73 119.2 72.4 116.8 71.5 114.3 70.4 112.2 69 110.2 67.4 108.2 65.4 106.6 63.4 105.3 61.2 104.1 58.8 103.4 62.3 102.4 66 101 69.6 99.5 73.1 97.8 76.2 95.8 79.4 93.3 82.8ZM150.6 100L177.8 100 177.8 43.4 202.1 71.1 226.5 43.4 226.5 100 253.6 100 253.6 0 226.5 0 202.1 30.2 177.8 0 150.6 0 150.6 2.9 154 4.6 157.3 6.6 160.1 8.6 163.4 11.3 150.6 24.1 150.6 75.9 163.4 88.7 160.1 91.4 157.3 93.4 154 95.4 150.6 97.1Z"/></symbol>
+  <symbol id="i-fleche" viewBox="0 0 24 24"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-fleche-gauche" viewBox="0 0 24 24"><path d="M20 12H5M10.5 6.5L5 12l5.5 5.5"/></symbol>
+  <symbol id="i-externe" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></symbol>
+  <symbol id="i-telephone" viewBox="0 0 24 24"><path d="M7.2 3.5h2.6l1.5 4.1-2 1.5a11.5 11.5 0 0 0 5.6 5.6l1.5-2 4.1 1.5v2.6a2 2 0 0 1-2.1 2A16.5 16.5 0 0 1 5.2 5.6a2 2 0 0 1 2-2.1z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 6.5l8 6 8-6"/></symbol>
+  <symbol id="i-lieu" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-moins" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.2"/></symbol>
+  <symbol id="i-lecture" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5h2.8v13H8zM13.2 5.5H16v13h-2.8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-imprimer" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5M7 17H4.5V9.5h15V17H17"/><path d="M7 14h10v6.5H7z"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></symbol>
+  <symbol id="i-utilisateur" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.3-3.8 4.2-5.6 7.5-5.6s6.2 1.8 7.5 5.6"/></symbol>
+  <symbol id="i-calendrier" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-camion" viewBox="0 0 24 24"><path d="M2.5 6.5h11v10h-11zM13.5 10h4.2l3.3 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-pelle" viewBox="0 0 24 24"><path d="M3 20.5h10.5a1.8 1.8 0 0 0 0-3.6H3a1.8 1.8 0 0 0 0 3.6z"/><path d="M4 16.9V12h5l2.5 2.5v2.4M9 12l4.5-6.5 5.5 3.5"/><path d="M19 9l1.8 4.5h-3.3z"/></symbol>
+  <symbol id="i-recyclage" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1"/><path d="M17.8 3.5v3.6h-3.6M6.2 20.5v-3.6h3.6"/></symbol>
+  <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 3.5l7 2.8v5c0 4.4-2.9 8-7 9.7-4.1-1.7-7-5.3-7-9.7v-5z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></symbol>
+  <symbol id="i-calque" viewBox="0 0 24 24"><path d="M12 4l8.5 4.6L12 13.2 3.5 8.6z"/><path d="M3.5 12.6L12 17.2l8.5-4.6M3.5 16.4L12 21l8.5-4.6"/></symbol>
+  <symbol id="i-cible" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+  <symbol id="i-polygone" viewBox="0 0 24 24"><path d="M5.5 17.5L8 5.5l10.5 3.2 1 8.8z"/><circle cx="5.5" cy="17.5" r="1.6" fill="currentColor"/><circle cx="8" cy="5.5" r="1.6" fill="currentColor"/><circle cx="18.5" cy="8.7" r="1.6" fill="currentColor"/><circle cx="19.5" cy="17.5" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-regle" viewBox="0 0 24 24"><path d="M3.5 16.5L16.5 3.5l4 4-13 13z"/><path d="M7.5 12.5l1.8 1.8M10.5 9.5l1.8 1.8M13.5 6.5l1.8 1.8"/></symbol>
+  <symbol id="i-batiment" viewBox="0 0 24 24"><path d="M4 20.5V8.5l8-5 8 5v12"/><path d="M9 20.5v-6h6v6M3 20.5h18"/></symbol>
+  <symbol id="i-feuille" viewBox="0 0 24 24"><path d="M5 19.5c0-8.5 5.6-14 15-14 0 9.4-5.5 15-14 15"/><path d="M5 19.5c3-4 6-7 10-9"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M17 6.8A6.8 6.8 0 1 0 17 17.2M4 10.2h9M4 13.8h9"/></symbol>
+  <symbol id="i-poids" viewBox="0 0 24 24"><path d="M6.5 8.5h11l2.3 12H4.2z"/><path d="M9.3 8.5a2.7 2.7 0 0 1 5.4 0"/></symbol>
+  <symbol id="i-nuage" viewBox="0 0 24 24"><path d="M7 18.5a4 4 0 0 1-.4-8A5.8 5.8 0 0 1 17.8 9a4.8 4.8 0 0 1-.3 9.5z"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><path d="M8.5 3.5L5 20.5M15.5 3.5l3.5 17M12 4.5v2.5M12 10.5V13M12 16.5V19"/></symbol>
+  <symbol id="i-grille" viewBox="0 0 24 24"><path d="M3.5 3.5h17v17h-17zM3.5 9.5h17M9.5 3.5v17M15 9.5v11"/></symbol>
+  <symbol id="i-plein-ecran" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-recherche" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></symbol>
+  <symbol id="i-cle" viewBox="0 0 24 24"><path d="M14.5 4.5a5 5 0 0 0-4.6 7l-6.4 6.4v2.6h2.6l.9-.9v-1.7h1.7l1.5-1.5v-1.7h1.7l1-1a5 5 0 1 0 1.6-9.2z"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-casque" viewBox="0 0 24 24"><path d="M3.5 17.5h17M5 17.5v-3.5a7 7 0 0 1 14 0v3.5"/><path d="M10 7.5V5h4v2.5"/></symbol>
+  <symbol id="i-goutte" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0c0-4.2 6-10.6 6-10.6z"/></symbol>
+  <symbol id="i-tuyau" viewBox="0 0 24 24"><path d="M3.5 8.5h9a4 4 0 0 1 4 4v8M3.5 13.5h6.5a1.5 1.5 0 0 1 1.5 1.5v5.5"/><path d="M3.5 7v8M14.5 20.5h4"/></symbol>
+  <symbol id="i-partager" viewBox="0 0 24 24"><circle cx="17.5" cy="5.5" r="2.3"/><circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="18.5" r="2.3"/><path d="M8.5 10.8l7-4M8.5 13.2l7 4"/></symbol>
+</svg>
+<script src="assets/js/main.js?v=0eba2b03" defer></script>
+<!-- /pied -->
+<script src="assets/js/carte-chantier.js?v=c886152c" defer></script>
+<script src="assets/js/estimateur.js?v=6f176c00" defer></script>
+</body>
+</html>

@@ -86,7 +86,11 @@
     var h = Math.floor(min / 60), m = min % 60;
     return h + NBSP + 'h' + (m ? NBSP + (m < 10 ? '0' + m : m) : '');
   }
-  function kilometres(v) { return v < 100 ? nombre(Math.round(v * 10) / 10, v % 1 ? 1 : 0) : nombre(Math.round(v)); }
+  function kilometres(v) {
+    if (v >= 100) return nombre(Math.round(v));
+    var r = Math.round(v * 10) / 10;
+    return nombre(r, r % 1 ? 1 : 0);
+  }
   function numeroParcelle(n) { var v = parseInt(n, 10); return isNaN(v) ? String(n || '') : String(v); }
 
   /* Lecture d'un service avec délai de garde */
@@ -406,7 +410,7 @@
       if (!bandeau) return;
       clearTimeout(minuterieMessage);
       if (!texte) { bandeau.classList.remove('est-visible'); return; }
-      bandeau.innerHTML = (genre === 'attente' ? '<span class="carte-chantier__roue" aria-hidden="true"></span>' : genre === 'erreur' ? icone('alerte') : icone('info')) + '<span>' + esc(texte) + '</span>';
+      bandeau.innerHTML = (genre === 'attente' ? '<span class="estim-carte__roue" aria-hidden="true"></span>' : genre === 'erreur' ? icone('alerte') : icone('info')) + '<span>' + esc(texte) + '</span>';
       bandeau.setAttribute('data-genre', genre || 'info');
       bandeau.classList.add('est-visible');
       if (genre !== 'attente') minuterieMessage = setTimeout(function () { bandeau.classList.remove('est-visible'); }, duree || 4200);
@@ -643,7 +647,7 @@
         var html = (titre ? '<small>' + esc(titre) + '</small>' : '') + '<span>' + esc(valeur) + '</span>';
         if (!e) {
           var div = doc.createElement('div');
-          div.className = 'carte-mesure carte-mesure--' + cle;
+          div.className = 'estim-mesure estim-mesure--' + cle;
           div.setAttribute('aria-hidden', 'true');
           e = reperes.etiquettes[cle] = { marqueur: new ml.Marker({ element: div, anchor: 'center' }).setLngLat(point).addTo(carte), el: div };
         }
@@ -880,37 +884,42 @@
       if (!fiche) return;
       var b = lieu.batiment, p = lieu.parcelle, e = lieu.etat || {};
       if (!lieu.point || lieu.precision === 'commune' || lieu.precision === 'voie' || lieu.precision === 'lieu') { fiche.hidden = true; return; }
-      var h = '<button type="button" class="carte-fiche__fermer" data-fiche-fermer aria-label="Fermer la fiche">' + icone('croix') + '</button>';
+      var h = '<button type="button" class="estim-carte-fiche__fermer" data-fiche-fermer aria-label="Fermer la fiche">' + icone('croix') + '</button>';
       if (e.batiment === 'attente') {
-        h += '<p class="carte-fiche__surtitre">Identification en cours</p><div class="carte-fiche__attente" aria-hidden="true"><span></span><span></span><span></span></div>';
+        h += '<p class="estim-carte-fiche__surtitre">Identification en cours</p><div class="estim-carte-fiche__attente" aria-hidden="true"><span></span><span></span><span></span></div>';
       } else if (b) {
         var titre = [b.usage || 'Bâtiment', b.annee ? 'construit en ' + b.annee : ''].filter(Boolean).join(', ');
         var niveaux = b.etages || (b.hauteur ? Math.max(1, Math.round(b.hauteur / 3)) : null);
-        h += '<p class="carte-fiche__surtitre">Bâtiment identifié</p>' +
-          '<p class="carte-fiche__titre">' + esc(titre) + '</p>' +
-          '<dl class="carte-fiche__mesures">' +
+        h += '<p class="estim-carte-fiche__surtitre">Bâtiment identifié</p>' +
+          '<p class="estim-carte-fiche__titre">' + esc(titre) + '</p>' +
+          '<dl class="estim-carte-fiche__mesures">' +
             mesureFiche('Emprise', nombre(b.emprise) + NBSP + 'm²') +
             mesureFiche('Hauteur', b.hauteur ? nombre(b.hauteur, b.hauteur % 1 ? 1 : 0) + NBSP + 'm' : 'Inconnue') +
             mesureFiche('Niveaux', niveaux ? String(niveaux) + (b.etages ? '' : '<small>estimé</small>') : 'Inconnu') +
           '</dl>' +
-          (!b.annee || b.annee < 1997 ? '<p class="carte-fiche__alerte">' + icone('alerte') + (b.annee ? 'Antérieur à 1997, amiante à rechercher' : 'Année inconnue, amiante à rechercher') + '</p>' : '') +
-          '<div class="carte-fiche__actions">' +
-            '<button type="button" class="bouton bouton--petit carte-fiche__action" data-fiche-action="demolir" aria-pressed="' + actions.demolir + '">' + icone(actions.demolir ? 'coche' : 'plus') + 'Démolir ce bâtiment</button>' +
-            '<button type="button" class="bouton bouton--petit bouton--contour carte-fiche__action" data-fiche-action="desamianter" aria-pressed="' + actions.desamianter + '">' + icone(actions.desamianter ? 'coche' : 'plus') + 'Désamianter</button>' +
+          (!b.annee || b.annee < 1997 ? '<p class="estim-carte-fiche__alerte">' + icone('alerte') + (b.annee ? 'Antérieur à 1997, amiante à rechercher' : 'Année inconnue, amiante à rechercher') + '</p>' : '') +
+          '<div class="estim-carte-fiche__actions">' +
+            '<button type="button" class="bouton bouton--petit estim-carte-fiche__action" data-fiche-action="demolir" aria-pressed="' + actions.demolir + '">' + icone(actions.demolir ? 'coche' : 'plus') + 'Démolir ce bâtiment</button>' +
+            '<button type="button" class="bouton bouton--petit bouton--contour estim-carte-fiche__action" data-fiche-action="desamianter" aria-pressed="' + actions.desamianter + '">' + icone(actions.desamianter ? 'coche' : 'plus') + 'Désamianter</button>' +
           '</div>';
       } else if (p) {
-        h += '<p class="carte-fiche__surtitre">Parcelle identifiée</p>' +
-          '<p class="carte-fiche__titre">Section ' + esc(p.section) + ', n°' + NBSP + esc(numeroParcelle(p.numero)) + '</p>' +
-          '<dl class="carte-fiche__mesures">' + mesureFiche('Contenance', p.contenance ? nombre(p.contenance) + NBSP + 'm²' : 'Inconnue') + (p.commune ? mesureFiche('Commune', esc(p.commune)) : '') + '</dl>' +
-          '<div class="carte-fiche__actions"><button type="button" class="bouton bouton--petit bouton--contour carte-fiche__action" data-fiche-action="surface">' + icone('polygone') + 'Tracer l’emprise des travaux</button></div>';
+        h += '<p class="estim-carte-fiche__surtitre">Parcelle identifiée</p>' +
+          '<p class="estim-carte-fiche__titre">Section ' + esc(p.section) + ', n°' + NBSP + esc(numeroParcelle(p.numero)) + '</p>' +
+          '<dl class="estim-carte-fiche__mesures">' + mesureFiche('Contenance', p.contenance ? nombre(p.contenance) + NBSP + 'm²' : 'Inconnue') + (p.commune ? mesureFiche('Commune', esc(p.commune)) : '') + '</dl>' +
+          '<div class="estim-carte-fiche__actions"><button type="button" class="bouton bouton--petit bouton--contour estim-carte-fiche__action" data-fiche-action="surface">' + icone('polygone') + 'Tracer l’emprise des travaux</button></div>';
       } else if (e.batiment === 'erreur' && e.parcelle === 'erreur') {
-        h += '<p class="carte-fiche__surtitre">Services indisponibles</p><p class="carte-fiche__texte">Les données de l’IGN ne répondent pas, les quantités se saisissent à la main</p>';
+        h += '<p class="estim-carte-fiche__surtitre">Services indisponibles</p><p class="estim-carte-fiche__texte">Les données de l’IGN ne répondent pas, les quantités se saisissent à la main</p>';
       } else if (e.parcelle !== 'attente') {
-        h += '<p class="carte-fiche__surtitre">Aucune donnée</p><p class="carte-fiche__texte">Pas de bâtiment ni de parcelle sous ce point, tracez la surface des travaux</p>';
+        h += '<p class="estim-carte-fiche__surtitre">Aucune donnée</p><p class="estim-carte-fiche__texte">Pas de bâtiment ni de parcelle sous ce point, tracez la surface des travaux</p>';
       } else {
-        h += '<p class="carte-fiche__surtitre">Identification en cours</p><div class="carte-fiche__attente" aria-hidden="true"><span></span><span></span><span></span></div>';
+        h += '<p class="estim-carte-fiche__surtitre">Identification en cours</p><div class="estim-carte-fiche__attente" aria-hidden="true"><span></span><span></span><span></span></div>';
       }
-      fiche.innerHTML = h;
+      if (fiche.__html !== h) {
+        var actif = doc.activeElement && fiche.contains(doc.activeElement) ? doc.activeElement.getAttribute('data-fiche-action') : null;
+        fiche.innerHTML = h;
+        fiche.__html = h;
+        if (actif) { var b2 = fiche.querySelector('[data-fiche-action="' + actif + '"]'); if (b2) b2.focus(); }
+      }
       fiche.hidden = false;
     }
 
@@ -1187,7 +1196,11 @@
       effacerDessin: effacerDessin,
       tracer: function (type) { choisirMode(type); if (agrandir && bloc.getBoundingClientRect().top < -40) bloc.scrollIntoView({ behavior: calme() ? 'auto' : 'smooth' }); },
       chercher: function () { if (saisie) { saisie.focus(); saisie.select(); } },
-      actions: function (a) { actions = a; if (lieu.batiment) majFiche(); },
+      actions: function (a) {
+        if (a.demolir === actions.demolir && a.desamianter === actions.desamianter) return;
+        actions = a;
+        if (lieu.batiment) majFiche();
+      },
       instantane: instantane,
       disponible: function () { return pret; },
       sortieParcelle: function () {

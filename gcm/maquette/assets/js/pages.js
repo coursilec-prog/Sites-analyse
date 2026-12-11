@@ -236,9 +236,14 @@
           var metier = valeurChamp(form, 'metier');
           var permis = cases(form, 'permis');
           var caces = cases(form, 'caces');
-          prepareCourriel(form, prefixe, 'recrutement@gcmtp.fr', 'Candidature spontanée' + ESP + ': ' + metier.toLowerCase(), nettoie([
+          var bas = metier.toLowerCase();
+          var poste = /^autre/.test(bas) ? '' :
+            bas === 'administratif' ? ' pour un poste administratif' :
+            /^bureau/.test(bas) ? ' pour un poste au ' + bas :
+            ' pour un poste ' + (/^[aeiouyéèêh]/.test(bas) ? 'd’' : 'de ') + bas;
+          prepareCourriel(form, prefixe, 'recrutement@gcmtp.fr', 'Candidature spontanée' + ESP + ': ' + bas, nettoie([
             'Bonjour,', '',
-            'Je vous adresse ma candidature spontanée pour un poste de ' + metier.toLowerCase(), '',
+            'Je vous adresse ma candidature spontanée' + poste, '',
             ligne('Nom et prénom', nom),
             ligne('Téléphone', tel),
             ligne('Courriel', courriel),
@@ -391,19 +396,37 @@
       var filtreActif = 'toutes';
 
       var visibles = function () { return cartes.filter(function (c) { return !c.hidden; }); };
+      /* Rangées alternées (large et haute, puis trois cartes), une rangée finale incomplète
+         est fondue avec la précédente pour ne jamais laisser une carte seule étirée */
       var dispose = function () {
         var liste = visibles();
-        cartes.forEach(function (c) { c.classList.remove('real-carte--large', 'real-carte--haute', 'real-carte--moitie', 'real-carte--pleine'); });
+        cartes.forEach(function (c) { c.classList.remove('real-carte--large', 'real-carte--haute', 'real-carte--moitie', 'real-carte--pleine', 'real-carte--tete'); });
+        var rangees = [];
         var i = 0, rang = 0;
         while (i < liste.length) {
           var motif = MOTIF[rang % MOTIF.length];
-          var reste = liste.length - i;
-          var classes = motif;
-          if (reste < motif.length) classes = reste === 1 ? ['pleine'] : (motif.length === 2 ? motif : ['moitie', 'moitie']);
-          classes.forEach(function (k, j) { if (k) liste[i + j].classList.add('real-carte--' + k); });
-          i += classes.length;
+          var n = Math.min(motif.length, liste.length - i);
+          rangees.push(n === motif.length ? motif : n);
+          i += n;
           rang++;
         }
+        var derniere = rangees[rangees.length - 1];
+        if (typeof derniere === 'number') {
+          rangees.pop();
+          if (derniere === 2) rangees.push(['moitie', 'moitie']);
+          else {
+            var precedente = rangees.pop();
+            if (!precedente) rangees.push(['pleine']);
+            else if (precedente.length === 3) rangees.push(['moitie', 'moitie'], ['moitie', 'moitie']);
+            else rangees.push(['', '', '']);
+          }
+        }
+        i = 0;
+        rangees.forEach(function (r) {
+          r.forEach(function (k) { if (k) liste[i].classList.add('real-carte--' + k); i++; });
+        });
+        /* Sur deux colonnes, un nombre impair de cartes ouvre sur une carte pleine largeur */
+        if (liste.length % 2) liste[0].classList.add('real-carte--tete');
       };
       var annonce = function () {
         var n = visibles().length;
@@ -653,7 +676,14 @@
       var vueInitiale = function () {
         var t = taille();
         var villes = t.w < 480 ? REPERES.slice(0, 4) : REPERES;
-        return cadre([[0, 0]].concat(villes.map(function (v) { return km(v[1], v[2]); })), 0.32, 40);
+        /* Le point à 12 km au nord garde la place du nom du siège et de l'anneau des 10 km */
+        return cadre([[0, 0], [0, -12]].concat(villes.map(function (v) { return km(v[1], v[2]); })), 0.32, 40);
+      };
+      /* Cadre d'un trajet, avec un peu de marge au nord du siège pour son nom */
+      var vueTrajet = function (points) {
+        var ys = points.map(function (p) { return p[1]; });
+        var haut = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+        return cadre([[0, 0], [0, -Math.max(3, haut * 0.14)]].concat(points), 0.28, 14);
       };
       var dessine = function (v) {
         var t = taille();
@@ -676,9 +706,12 @@
           svg += '<text class="recru-plan__anneau-texte" x="' + f(centre[0] + 6) + '" y="' + f(centre[1] - rp - 6) + '">' + r + ESP + 'km</text>';
         });
         var villes = W < 480 ? REPERES.slice(0, 4) : REPERES;
+        var depart = trajet ? px(trajet.points[0]) : null;
         villes.forEach(function (ville) {
           var p = px(km(ville[1], ville[2]));
-          if (p[0] < -40 || p[0] > W + 40 || p[1] < -20 || p[1] > H + 20) return;
+          /* Seuls les repères entiers dans le cadre, et pas sous le point de départ */
+          if (p[0] < 10 || p[0] > W - 10 || p[1] < 16 || p[1] > H - 22) return;
+          if (depart && Math.abs(p[0] - depart[0]) < 70 && Math.abs(p[1] - depart[1]) < 34) return;
           var aDroite = p[0] < W - 110;
           var tx = aDroite ? p[0] + 9 : p[0] - 9;
           svg += '<line class="recru-plan__lien" x1="' + f(centre[0]) + '" y1="' + f(centre[1]) + '" x2="' + f(p[0]) + '" y2="' + f(p[1]) + '"/>';
@@ -697,7 +730,7 @@
         }
         svg += '<circle class="recru-plan__siege-halo" cx="' + f(centre[0]) + '" cy="' + f(centre[1]) + '" r="20"/>' +
           '<rect class="recru-plan__siege-fond" x="' + f(centre[0] - 8) + '" y="' + f(centre[1] - 8) + '" width="16" height="16" transform="rotate(45 ' + f(centre[0]) + ' ' + f(centre[1]) + ')"/>' +
-          '<text class="recru-plan__siege-nom" x="' + f(centre[0] + 17) + '" y="' + f(centre[1] + 5) + '">Bouxwiller</text>';
+          '<text class="recru-plan__siege-nom" x="' + f(Math.min(Math.max(centre[0], 54), W - 54)) + '" y="' + f(centre[1] - 27) + '" text-anchor="middle">Bouxwiller</text>';
         plan.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
         plan.innerHTML = svg;
       };
@@ -731,7 +764,7 @@
       dessine(vue);
       window.addEventListener('resize', parTrame(function () {
         if (animation) return;
-        vue = trajet ? cadre([[0, 0]].concat(trajet.points), 0.28, 14) : vueInitiale();
+        vue = trajet ? vueTrajet(trajet.points) : vueInitiale();
         dessine(vue);
       }));
 
@@ -813,7 +846,7 @@
               '<p class="recru-trajet__chiffre"><span class="recru-trajet__valeur recru-trajet__valeur--petit nombre">' + distance(d.distance) + '</span><span class="recru-trajet__libelle">par la route</span></p>' +
               '<p class="recru-trajet__chiffre"><span class="recru-trajet__valeur recru-trajet__valeur--petit nombre">' + duree(d.duration * 2) + '</span><span class="recru-trajet__libelle">aller et retour</span></p>' +
             '</div>';
-          anime(cadre([[0, 0]].concat(points), 0.28, 14), traceRoute);
+          anime(vueTrajet(points), traceRoute);
         }).catch(function () {
           occupe(false);
           erreur('Calcul indisponible pour le moment, appelez nous au <a href="tel:+33388707164">03' + ESP + '88' + ESP + '70' + ESP + '71' + ESP + '64</a>');

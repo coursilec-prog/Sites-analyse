@@ -15,6 +15,7 @@ Seuls les faits connus sont écrits comme des faits (fiche société, coordonné
 - JM Certification : confirmer l'intitulé exact de la démarche environnementale certifiée de GCM Environnement.
 - Badge Made in Alsace : confirmer l'usage du nom et du sceau dessiné pour la page (cercle vert « Made in Alsace, Bouxwiller »), ou fournir le visuel officiel.
 - Temps de route depuis le siège (25 min Saverne, 41 Haguenau, 45 Strasbourg) : calculés avec l'IGN, en voiture et hors circulation.
+- Bandeau « Rejoindre nos équipes » : il reprend les trois offres (CDI) et la pastille « Urgent » de l'opérateur de désamiantage, à tenir à jour avec la page Carrières.
 
 ## Réalisations (realisations.html)
 
@@ -36,6 +37,8 @@ Seuls les faits connus sont écrits comme des faits (fiche société, coordonné
   - Transport de matériaux (GCM TP)
   - Nivellement en rue (GCM TP, ou bureau d'études)
 - Photos en double dans la banque d'images : demolition-grande-hauteur et immeuble-grignote sont la même image, descente-tuyau et pose-canalisation montrent la même scène, de même que regards-assainissement et terrassement-regards. Fournir d'autres photos pour varier.
+- Légende « implantation à la canne GPS » (photo implantation-gps, aussi sur l'accueil et la page Carrières) : l'appareil est monté sur trépied, confirmer le matériel (récepteur GPS ou station totale).
+- La plupart des photos des séries font 821 px de large : fournir les originaux en haute définition pour les grands formats de la galerie et la visionneuse plein écran.
 - Liens vers l'estimateur avec des surfaces d'exemple (démolition 1 200 m², terrassement 3 000 m², voirie 1 500 m²) : valeurs indicatives choisies pour la démonstration.
 
 ## Carrières (recrutement.html)
