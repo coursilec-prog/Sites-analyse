@@ -914,8 +914,9 @@ body[data-sans-appel] .appel { display: none; }
   position: relative; display: flex; flex-direction: column; height: 100%;
   padding: .55rem; border-radius: 16px; background: var(--blanc); color: var(--texte); text-decoration: none;
   box-shadow: 0 1px 1px rgba(3, 18, 11, .14), 0 12px 26px -8px rgba(3, 18, 11, .5), 0 30px 60px -26px rgba(3, 18, 11, .6);
+  /* Rendu à plat : la fiche s'incline en perspective et son texte reste parfaitement net */
   transform: perspective(1100px) translateY(var(--levee)) rotateX(var(--rx)) rotateY(var(--ry));
-  transform-style: preserve-3d; transition: transform .7s var(--courbe), box-shadow .7s var(--courbe);
+  transition: transform .7s var(--courbe), box-shadow .7s var(--courbe);
   -webkit-user-drag: none; user-select: none;
 }
 .fiche__image { position: relative; display: block; aspect-ratio: 821 / 695; border-radius: 11px; overflow: hidden; background: var(--vert-clair); transition: transform .7s var(--courbe); }
@@ -937,13 +938,13 @@ body[data-sans-appel] .appel { display: none; }
   transition: background-color .3s var(--courbe), border-color .3s var(--courbe), color .3s var(--courbe);
 }
 .fiche__suite .icone { width: 1.05rem; height: 1.05rem; transition: transform .35s var(--courbe); }
-/* Survol et focus : la fiche se soulève, l'image et le chiffre avancent */
+/* Survol et focus : la fiche se soulève et s'incline, la photo glisse à l'opposé du pointeur
+   et le chiffre le suit, ce décalage donne la profondeur */
 .fiche.est-survolee, .fiche:focus-visible { --levee: -8px; box-shadow: 0 2px 3px rgba(3, 18, 11, .16), 0 26px 44px -12px rgba(3, 18, 11, .58), 0 56px 90px -30px rgba(3, 18, 11, .7); }
 .fiche.est-survolee { transition: transform .2s ease-out, box-shadow .7s var(--courbe); }
-.fiche.est-survolee .fiche__image { transform: translateZ(14px); }
 .fiche.est-survolee .fiche__image::after { opacity: 1; }
-.fiche.est-survolee .fiche__image img { transform: scale(1.04); }
-.fiche.est-survolee .fiche__rang { transform: translateZ(30px); }
+.fiche.est-survolee .fiche__image img { transform: scale(1.06) translate(calc(var(--mx, 0) * -9px), calc(var(--my, 0) * -7px)); transition-duration: .6s; }
+.fiche.est-survolee .fiche__rang { transform: translate(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 6px)); transition-duration: .45s; }
 .fiche:hover .fiche__suite, .fiche:focus-visible .fiche__suite { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
 .fiche:hover .fiche__suite .icone, .fiche:focus-visible .fiche__suite .icone { transform: translateX(3px); }
 .fiche:focus-visible { outline: 2px solid var(--vert-lumiere); outline-offset: 4px; }

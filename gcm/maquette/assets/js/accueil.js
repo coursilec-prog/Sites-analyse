@@ -71,6 +71,8 @@
             fiche.style.setProperty('--ry', ((x - .5) * 11).toFixed(2) + 'deg');
             fiche.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
             fiche.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+            fiche.style.setProperty('--mx', (x - .5).toFixed(3));
+            fiche.style.setProperty('--my', (y - .5).toFixed(3));
           }
           fiche.addEventListener('pointerenter', function (e) {
             if (e.pointerType !== 'mouse' || !souris.matches) return;
@@ -85,8 +87,7 @@
           fiche.addEventListener('pointerleave', function () {
             dedans = false;
             fiche.classList.remove('est-survolee');
-            fiche.style.removeProperty('--rx');
-            fiche.style.removeProperty('--ry');
+            ['--rx', '--ry', '--mx', '--my'].forEach(function (v) { fiche.style.removeProperty(v); });
           });
         });
       }
