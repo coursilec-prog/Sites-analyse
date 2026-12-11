@@ -49,4 +49,16 @@ Les règles de rédaction, la charte, les composants et les photos sont décrits
 
 ## Points à faire valider par GCM
 
-À compléter
+Le détail page par page est dans `notes/estimateur.md`, `notes/metiers.md` et `notes/pages.md`. Seuls les faits publics du groupe sont écrits comme des faits : fiche société, coordonnées, 1994, Georges Metzger, 180 collaborateurs, trois sociétés, certifications affichées sur le site actuel, chantier de Schiltigheim, trois offres d'emploi. Tout le reste est à relire.
+
+- **Prix et rendements** : la grille de l'estimateur et de la simulation de l'accueil (`maquette/assets/data/grille-estimation.json`) est une grille de démonstration, cohérente avec les ordres de grandeur du marché, mais aucun chiffre ne vient de GCM. Les deux pages lisent la même grille
+- **Hypothèses des calculateurs** : densités et foisonnements, charges utiles des camions (18 t et 28 t), structures de chaussée types, CO2 évité par tonne recyclée, calendrier type de démolition en semaines
+- **Catalogues** : matériaux recyclés réellement produits (coupures, densités, disponibilité), engins proposés à la location, catégories CACES, conduite avec ou sans conducteur. Les échantillons de granulats et les engins sont dessinés pour la maquette
+- **Repères réglementaires** : amiante avant le 1er juillet 1997, plan de retrait un mois avant, PEMD au delà de 1 000 m², DT et DICT, permis de démolir, blindage au delà de 1,30 m. À relire par les responsables sécurité et réglementaire
+- **Certifications** : société qui porte chaque certificat (ISO 9001, 14001, 45001, 26000, MASE, Qualibat 1112 et 1552), formulation pour ISO 26000 (norme sans certification au sens strict), intitulé exact de la démarche JM Certification, usage du badge Made in Alsace
+- **Histoire** : années de création de GCM Démolition et de GCM Environnement pour dater la frise du groupe
+- **Réalisations et photos** : fiche du chantier de Schiltigheim (année, surfaces, tonnages, maître d'ouvrage si sa citation est autorisée), société et légende de chaque série, photos originales en haute définition, droit à l'image des salariés, matériel de la photo d'implantation (station totale ou GPS)
+- **Carrières** : missions et profils rédigés d'après l'intitulé des postes, pastille « Urgent », avantages, société de rattachement de chaque offre
+- **Mentions légales** : nom du directeur de la publication, SIREN et RCS, hébergeur du nouveau site, crédits photos et film, retrait de la mention propre à la fenêtre de maquette
+- **Formulaires** : ils préparent un courriel dans la messagerie du visiteur (gcmtp@gcmtp.fr, recrutement@gcmtp.fr) et n'envoient rien eux mêmes. Indiquer les adresses dédiées éventuelles et prévoir un envoi par serveur à la mise en ligne
+- **Données publiques** : la BD TOPO de l'IGN donne l'emprise et la hauteur des bâtiments mais souvent pas les étages ni les sous sols, son année n'est pas celle du permis, et les temps de route sont calculés en voiture hors circulation

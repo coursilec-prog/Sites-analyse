@@ -37,7 +37,7 @@ Seuls les faits connus sont écrits comme des faits (fiche société, coordonné
   - Transport de matériaux (GCM TP)
   - Nivellement en rue (GCM TP, ou bureau d'études)
 - Photos en double dans la banque d'images : demolition-grande-hauteur et immeuble-grignote sont la même image, descente-tuyau et pose-canalisation montrent la même scène, de même que regards-assainissement et terrassement-regards. Fournir d'autres photos pour varier.
-- Légende « implantation à la canne GPS » (photo implantation-gps, aussi sur l'accueil et la page Carrières) : l'appareil est monté sur trépied, confirmer le matériel (récepteur GPS ou station totale).
+- Photo implantation-gps (accueil, travaux publics, réalisations, carrières) : l'appareil est monté sur trépied, les légendes disent désormais « station totale ». Confirmer le matériel (station totale ou récepteur GPS).
 - La plupart des photos des séries font 821 px de large : fournir les originaux en haute définition pour les grands formats de la galerie et la visionneuse plein écran.
 - Liens vers l'estimateur avec des surfaces d'exemple (démolition 1 200 m², terrassement 3 000 m², voirie 1 500 m²) : valeurs indicatives choisies pour la démonstration.
 

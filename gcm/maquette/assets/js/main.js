@@ -57,7 +57,8 @@
 
   /* 2. En tête */
 
-  var entete = doc.querySelector('[data-entete]');
+  /* Le body porte aussi data-entete (sur-image) : on vise bien la balise header */
+  var entete = doc.querySelector('header[data-entete]');
   var boutonMega = doc.querySelector('[data-mega]');
   var panneauMega = doc.querySelector('[data-mega-panneau]');
   var burger = doc.querySelector('[data-burger]');
