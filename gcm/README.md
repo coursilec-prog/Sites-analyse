@@ -5,6 +5,8 @@ Le logo, les couleurs (#17744d, #373c42, #f9f9f7) et les polices (Dosis, Raleway
 
 Lien de démonstration : https://gcm-maquette.vercel.app (non référencé par les moteurs de recherche)
 
+Visuel de présentation (site actuel et proposition, ordinateur et téléphone) : `avant-apres.jpg`
+
 ## Pages
 
 | Page | Contenu |
