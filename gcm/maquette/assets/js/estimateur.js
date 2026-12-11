@@ -53,6 +53,7 @@
     return r || Math.ceil(t);
   }
   function decimal(v, d) { var r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d); return nb(r, r % 1 ? d : 0); }
+  function km(v) { return v < 0.95 ? 'moins de 1' + NBSP + 'km' : decimal(v, 1) + NBSP + 'km'; }
   function icone(nom, classe) { return '<svg class="icone' + (classe ? ' ' + classe : '') + '" aria-hidden="true"><use href="#i-' + nom + '"/></svg>'; }
   function esc(t) {
     return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -748,7 +749,7 @@
     var t = r.transport;
     var detailTransport, montantTransport;
     if (t.connu) {
-      detailTransport = (t.lourds ? t.lourds + NBSP + pluriel(t.lourds, 'engin lourd', 'engins lourds') + ' sur ' : 'Distance de ') + decimal(t.km, 1) + NBSP + 'km, ' + (t.zone != null ? 'secteur ' + nomZone(t.zone).toLowerCase() : '');
+      detailTransport = (t.lourds ? t.lourds + NBSP + pluriel(t.lourds, 'engin lourd', 'engins lourds') + ' sur ' : 'Distance de ') + km(t.km) + ', ' + (t.zone != null ? 'secteur ' + nomZone(t.zone).toLowerCase() : '');
       montantTransport = t.max > 0 ? fourchette(t.min, t.max, true) : 'Compris';
     } else {
       detailTransport = 'Choisissez le lieu du chantier pour chiffrer le transport';
@@ -1072,7 +1073,7 @@
       if (l.batiment) lignes.push('Bâtiment : ' + sans(nb(l.batiment.emprise)) + ' m² d’emprise' + (l.batiment.hauteur ? ', ' + sans(decimal(l.batiment.hauteur, 1)) + ' m de haut' : '') + (l.batiment.annee ? ', construit en ' + l.batiment.annee : ''));
       lignes.push('Coordonnées : ' + l.point[1].toFixed(6) + ' N, ' + l.point[0].toFixed(6) + ' E');
     }
-    if (r.distance) lignes.push('Distance depuis Bouxwiller : ' + sans(decimal(r.distance.km, 1)) + ' km');
+    if (r.distance) lignes.push('Distance depuis Bouxwiller : ' + sans(km(r.distance.km)));
     lignes.push('');
     r.postes.forEach(function (p) { lignes.push(p.nom + ' : ' + sans(fourchette(p.min, p.max))); lignes.push('   ' + sans(p.quantite)); });
     if (r.installation) lignes.push('Installation de chantier : ' + sans(fourchette(r.installation.min, r.installation.max)));
@@ -1107,7 +1108,7 @@
       if (l.parcelle) h += ligne('Parcelle', 'Section ' + esc(l.parcelle.section) + ', n°' + NBSP + esc(GC ? GC.numeroParcelle(l.parcelle.numero) : l.parcelle.numero) + (l.parcelle.contenance ? ', ' + nb(l.parcelle.contenance) + NBSP + 'm²' : ''));
       if (l.batiment) h += ligne('Bâtiment', nb(l.batiment.emprise) + NBSP + 'm² d’emprise' + (l.batiment.hauteur ? ', ' + decimal(l.batiment.hauteur, 1) + NBSP + 'm de haut' : '') + (l.batiment.annee ? ', ' + l.batiment.annee : ''));
     } else h += ligne('Lieu', 'Non précisé');
-    if (r.distance) h += ligne('Distance', decimal(r.distance.km, 1) + NBSP + 'km depuis Bouxwiller' + (r.transport.zone != null ? ', secteur ' + nomZone(r.transport.zone).toLowerCase() : ''));
+    if (r.distance) h += ligne('Distance', km(r.distance.km).replace(/^m/, 'M') + ' depuis Bouxwiller' + (r.transport.zone != null ? ', secteur ' + nomZone(r.transport.zone).toLowerCase() : ''));
     h += '</dl></div>';
     if (!r.vide) {
       h += '<h3>Détail par poste</h3>' + rendreDetail(r);

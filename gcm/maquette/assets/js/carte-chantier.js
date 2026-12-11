@@ -901,8 +901,8 @@
           '</dl>' +
           (!b.annee || b.annee < 1997 ? '<p class="estim-carte-fiche__alerte">' + icone('alerte') + (b.annee ? 'Antérieur à 1997, amiante à rechercher' : 'Année inconnue, amiante à rechercher') + '</p>' : '') +
           '<div class="estim-carte-fiche__actions">' +
-            '<button type="button" class="bouton bouton--petit estim-carte-fiche__action" data-fiche-action="demolir" aria-pressed="' + actions.demolir + '">' + icone(actions.demolir ? 'coche' : 'plus') + 'Démolir ce bâtiment</button>' +
-            '<button type="button" class="bouton bouton--petit bouton--contour estim-carte-fiche__action" data-fiche-action="desamianter" aria-pressed="' + actions.desamianter + '">' + icone(actions.desamianter ? 'coche' : 'plus') + 'Désamianter</button>' +
+            '<button type="button" class="bouton bouton--petit' + (actions.demolir ? '' : ' bouton--contour') + ' estim-carte-fiche__action" data-fiche-action="demolir" aria-pressed="' + actions.demolir + '">' + icone(actions.demolir ? 'coche' : 'plus') + 'Démolir ce bâtiment</button>' +
+            '<button type="button" class="bouton bouton--petit' + (actions.desamianter ? '' : ' bouton--contour') + ' estim-carte-fiche__action" data-fiche-action="desamianter" aria-pressed="' + actions.desamianter + '">' + icone(actions.desamianter ? 'coche' : 'plus') + 'Désamianter</button>' +
           '</div>';
       } else if (p) {
         h += '<p class="estim-carte-fiche__surtitre">Parcelle identifiée</p>' +

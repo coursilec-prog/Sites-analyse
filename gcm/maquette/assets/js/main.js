@@ -348,7 +348,9 @@
 
   var INDEX = [
     { r: 'Outils', t: 'Estimer mon chantier', d: 'Fourchette de prix, durée, engins et démarches à partir de la carte du lieu', l: 'estimer.html', i: 'euro', m: 'estimateur estimation devis prix tarif cout chiffrage carte cadastre parcelle simulateur' },
-    { r: 'Outils', t: 'Calculer mes matériaux recyclés', d: 'Volume, tonnage et nombre de camions pour votre grave ou votre sable recyclé', l: 'environnement.html#materiaux', i: 'poids', m: 'calculateur quantite tonnes volume grave sable concasse granulats' },
+    { r: 'Outils', t: 'Calculer mes matériaux recyclés', d: 'Volume, tonnage, semi remorques et CO2 évité pour votre grave ou votre sable recyclé', l: 'environnement.html#quantites', i: 'poids', m: 'calculateur quantite tonnes volume grave sable concasse granulats co2 semi' },
+    { r: 'Outils', t: 'Calculer un terrassement ou une voirie', d: 'Volumes, tonnages, rotations de camions et coupe de chaussée dessinée', l: 'travaux-publics.html#calculateur', i: 'regle', m: 'calculateur volume deblai structure chaussee couche de forme grave enrobe epaisseur tonnes camions coupe' },
+    { r: 'Outils', t: 'Mon bâtiment et l’amiante', d: 'Diagnostics et démarches obligatoires avant de démolir, avec un calendrier type', l: 'demolition.html#verificateur', i: 'alerte', m: 'amiante verificateur diagnostic reperage 1997 permis de demolir pemd dt dict plan de retrait calendrier obligations' },
     { r: 'Outils', t: 'Louer un engin', d: 'Pelles, chargeuses, compacteurs et tombereaux, avec ou sans conducteur', l: 'environnement.html#location', i: 'cle', m: 'location reservation pelle mecanique minipelle chargeuse compacteur tombereau engin materiel' },
     { r: 'Outils', t: 'Temps de route depuis Bouxwiller', d: 'Calculez le trajet de nos équipes jusqu’à votre chantier', l: 'index.html#zone', i: 'route', m: 'zone intervention secteur carte trajet distance alsace bas rhin moselle' },
     { r: 'Métiers', t: 'Terrassement', d: 'GCM TP, terrassements généraux, plateformes et fouilles guidés par GPS', l: 'travaux-publics.html#terrassement', i: 'pelle', m: 'terrassement deblai remblai plateforme fouille nivellement gps tp' },
@@ -360,6 +362,8 @@
     { r: 'Métiers', t: 'Déconstruction et curage', d: 'GCM Démolition, tri des matériaux à la source avant démolition', l: 'demolition.html#deconstruction', i: 'calque', m: 'deconstruction curage tri selectif dechets pemd' },
     { r: 'Métiers', t: 'Dépollution des sols', d: 'GCM Démolition, terres polluées et remise en état des terrains', l: 'demolition.html#depollution', i: 'goutte', m: 'depollution sols pollues terres friche remise en etat' },
     { r: 'Métiers', t: 'Concassage et criblage', d: 'GCM Environnement, concasseurs mobiles sur la plateforme ou sur votre chantier', l: 'environnement.html#concassage', i: 'recyclage', m: 'concassage concasseur criblage crible mobile beton enrobe' },
+    { r: 'Métiers', t: 'Catalogue des matériaux recyclés', d: 'GCM Environnement, graves, sables et concassés recyclés avec leurs usages', l: 'environnement.html#materiaux', i: 'calque', m: 'materiaux recycles catalogue grave 0/31,5 0/80 sable concasse 20/40 densite usages' },
+    { r: 'Métiers', t: 'Les étapes d’une démolition', d: 'GCM Démolition, du diagnostic à la remise en état du terrain', l: 'demolition.html#etapes', i: 'calendrier', m: 'etapes deroulement diagnostic curage desamiantage demolition tri evacuation remise en etat' },
     { r: 'Métiers', t: 'Revalorisation des inertes', d: 'GCM Environnement, bétons, enrobés et gravats transformés en granulats', l: 'environnement.html#revalorisation', i: 'feuille', m: 'recyclage revalorisation inertes gravats beton economie circulaire dechets' },
     { r: 'Le groupe', t: 'Histoire et valeurs', d: 'Depuis 1994 à Bouxwiller, trois sociétés et un bureau d’études', l: 'groupe.html#histoire', i: 'horloge', m: 'histoire groupe georges metzger valeurs bouxwiller entreprise' },
     { r: 'Le groupe', t: 'Engagements et certifications', d: 'ISO 9001, 14001, 45001, 26000, MASE, Qualibat 1112 et 1552', l: 'groupe.html#engagements', i: 'coche', m: 'qse qualite securite environnement certification iso mase qualibat rse' },
@@ -373,7 +377,7 @@
     { r: 'Contact', t: 'Appeler le 03 88 70 71 64', d: 'Siège du groupe, Route d’Obermodern à Bouxwiller', l: 'tel:+33388707164', i: 'telephone', m: 'telephone appeler numero standard' },
     { r: 'Contact', t: 'Mentions légales', d: 'Éditeur, hébergement, crédits et données personnelles', l: 'mentions-legales.html', i: 'info', m: 'mentions legales rgpd donnees cookies credits' }
   ];
-  var ACCES_RAPIDE = [0, 1, 2, 18, 22];
+  var ACCES_RAPIDE = ['Estimer mon chantier', 'Mon bâtiment et l’amiante', 'Calculer mes matériaux recyclés', 'Louer un engin', 'Conducteur d’engins guidage GPS', 'Nous écrire'].map(function (t) { for (var k = 0; k < INDEX.length; k++) if (INDEX[k].t === t) return k; return 0; });
 
   function sansAccent(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function echappe(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
