@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeServer, DEMOS, distOf, fillContact, launch, open, originOf, reachResult, sceneSettled, serveDist, shotsRoot } from './helpers';
 
 const VIEWPORTS = {
-  desktop: { width: 1280, height: 800 },
+  desktop: { width: 1440, height: 900 },
   mobile: { width: 390, height: 844 },
 } as const;
 
