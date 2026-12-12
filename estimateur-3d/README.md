@@ -57,6 +57,21 @@ Une config hors dépôt se désigne avec `E3D_CONFIG_ROOT=<dossier contenant con
 
 Les JSON de `configs/` sont générés : `pnpm --filter @e3d/core configs:generate` après toute modification de `packages/core/scripts/templates/`.
 
+## Ajouter un métier
+
+Le manifeste `TRADES` de `apps/estimator/build/trades.ts` relie chaque métier à sa scène. Un métier, ce sont ses fichiers, nommés d'après lui, et une ligne dans ce manifeste :
+
+| Fichier | Exporte |
+| --- | --- |
+| `packages/core/src/trades/<métier>.ts` | `<métier>Module` : parcours et prix en fonction pure ; ses textes sont dans `src/i18n/fr-<métier>.ts`. |
+| `packages/ui/src/trades/<métier>.ts` | `trade` : réponses vers paramètres de scène, blocs de résultat propres au métier. |
+| `packages/scene3d/src/presets/<scène>.ts` | `preset` : paramètres par défaut, description, avertissements, schéma SVG de repli. |
+| `packages/scene3d/src/model/presets/<scène>.ts` | `model` : modèle 3D et parties animées. |
+
+Ensuite, `pnpm trades` réécrit les quatre `registry.ts` à partir du manifeste. Ils ne s'éditent pas à la main : `apps/estimator/tests/trades.test.ts` échoue s'ils ne le suivent pas. Le template et la démo s'ajoutent comme les autres (`configs:generate`).
+
+En développement et dans les tests, ces registres contiennent tous les métiers. Au build d'un client, le plugin `tradeRegistries` du même fichier les remplace par une version réduite au métier du template (`pricingModule`) et à sa scène (`scene.preset`) : le JS initial, le morceau 3D et la Function `api/lead` ne contiennent aucun autre métier, ce que `apps/estimator/tests/build.test.ts` vérifie sur chaque démo. Le code commun à une famille (Énergie : `packages/core/src/energy.ts`, `packages/ui/src/components/EnergyBlocks.tsx`) n'est atteint qu'à travers les modules de ses métiers (champs `energy` et `blocks`).
+
 ## Règles du produit
 
 - Une estimation n'est jamais un devis : fourchette, mention indicative, aucun engagement de prix.
