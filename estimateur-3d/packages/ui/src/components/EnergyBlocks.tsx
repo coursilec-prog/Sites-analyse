@@ -8,6 +8,7 @@ import type { AidEstimate, EnergyOutcome, Source } from '@e3d/core';
 import type { Mention } from '@e3d/legal';
 import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import type { ResultBlocks } from '../trades/types';
 import { cx, ExternalLink, MentionText, safeHref } from './common';
 import { Icon } from './icons';
 
@@ -323,3 +324,6 @@ export function SavingsBlock({ energy }: { energy: EnergyOutcome }): JSX.Element
     </EnergyBlock>
   );
 }
+
+/** The blocks of the energy family, as the trades of that family declare them (`ui/src/trades`). */
+export const ENERGY_BLOCKS: ResultBlocks = { sizing: SizingBlock, aids: AidsBlock, savings: SavingsBlock };
