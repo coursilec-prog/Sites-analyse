@@ -63,7 +63,8 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
   });
   const { journey, step, stepIndex, steps, atResult, resultVisible, estimate, submission } = estimator;
   const sent = submission.status === 'sent';
-  const [presentation, setPresentation] = useState(props.presentation === true && !embedded);
+  // Neither presentation mode nor share link in a prospect demonstration: the buttons are not there.
+  const [presentation, setPresentation] = useState(props.presentation === true && !embedded && !demo);
   const [printImage, setPrintImage] = useState<string | null>(null);
   const scene = useRef<SceneHandle | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -172,7 +173,13 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
           ))}
         </div>
       ) : null}
-      <Header client={client} template={template} getShareLink={getShareLink} presentation={presentation} onTogglePresentation={embedded ? undefined : togglePresentation} />
+      <Header
+        client={client}
+        template={template}
+        getShareLink={demo ? undefined : getShareLink}
+        presentation={presentation}
+        onTogglePresentation={embedded || demo ? undefined : togglePresentation}
+      />
       <main class="layout">
         <div class="stage">
           {estimator.preset && estimator.sceneParams ? (

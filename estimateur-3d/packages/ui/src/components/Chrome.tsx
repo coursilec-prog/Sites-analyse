@@ -76,8 +76,10 @@ export function ShareButton({ getLink, label = ui.header.share, variant = 'ghost
 export interface HeaderProps {
   client: ClientConfig;
   template: TradeTemplate;
-  getShareLink: () => string;
+  /** Absent: no share button (prospect demonstration). */
+  getShareLink?: (() => string) | undefined;
   presentation: boolean;
+  /** Absent: no presentation button (embedded page, prospect demonstration). */
   onTogglePresentation?: (() => void) | undefined;
 }
 
@@ -102,7 +104,7 @@ export function Header({ client, template, getShareLink, presentation, onToggleP
             <span>{phone}</span>
           </a>
         ) : null}
-        <ShareButton getLink={getShareLink} />
+        {getShareLink ? <ShareButton getLink={getShareLink} /> : null}
         {onTogglePresentation ? (
           <button class="button button--ghost button--small header__presentation" type="button" onClick={onTogglePresentation} aria-pressed={presentation}>
             <Icon name={presentation ? 'close' : 'expand'} size={18} />

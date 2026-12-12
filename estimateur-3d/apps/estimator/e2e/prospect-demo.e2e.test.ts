@@ -154,8 +154,11 @@ describe('prospect demonstration in the browser', () => {
   it('labels the prices as examples and speaks for the company nowhere else than its name', async () => {
     const { context, page } = await openDemo();
     try {
-      await page.goto(PAGE);
+      await page.goto(`${PAGE}?presentation=1`);
       await page.waitForSelector('.app');
+      // Neither share link nor presentation mode, even asked for in the address: absent from the page, not hidden.
+      expect(await page.locator('[data-testid="share"], .header__presentation, .header button').count()).toBe(0);
+      expect(await page.locator('.app--presentation').count()).toBe(0);
       await reachResult(page);
       const tags = page.getByTestId('price-tag');
       expect(await tags.count()).toBeGreaterThanOrEqual(1);

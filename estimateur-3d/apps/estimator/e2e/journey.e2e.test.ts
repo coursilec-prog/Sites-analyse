@@ -77,6 +77,9 @@ describe('full journey of each demonstration', () => {
         expect(await sceneSettled(page)).toBe('ready');
         expect(await page.title()).toContain('Entreprise Démo');
         expect(await page.getAttribute('.app', 'data-view')).toBe('config');
+        // A client build offers the share link and the presentation mode (a prospect demonstration does not).
+        expect(await page.locator('.header [data-testid="share"]').count()).toBe(1);
+        expect(await page.locator('.header__presentation').count()).toBe(1);
         // The price is not shown while configuring.
         expect(await page.locator('[data-testid="price-range"]').count()).toBe(0);
 
