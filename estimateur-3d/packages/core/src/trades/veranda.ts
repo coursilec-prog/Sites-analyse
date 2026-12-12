@@ -6,6 +6,9 @@
  */
 import type { DerivedQuantity, Notice, SeparateItem } from '../estimate';
 import { fr } from '../i18n/fr';
+import { frVeranda } from '../i18n/fr-veranda';
+import { frUrbanism } from '../i18n/fr-urbanism';
+import { frTaxeAmenagement } from '../i18n/fr-taxe-amenagement';
 import { isIleDeFrance } from '../regions';
 import { TAXE_AMENAGEMENT_2026, computeTaxeAmenagement, taxeAmenagementItem } from '../taxe-amenagement';
 import { assessUrbanism, urbanismNotice } from '../urbanism';
@@ -100,7 +103,7 @@ function compute(ctx: TradeContext): TradeComputation {
     const key = VERANDA_GRID.roofRenovation(roof);
     lines.push({
       id: 'renovation-toit',
-      label: fr.veranda.roofRenovation(ctx.label('toit', roof)),
+      label: frVeranda.roofRenovation(ctx.label('toit', roof)),
       category: 'supply',
       quantity: surface,
       unit: fr.units.squareMeter,
@@ -121,18 +124,18 @@ function compute(ctx: TradeContext): TradeComputation {
       const pct = grid.percent(key);
       unit *= 1 + pct;
       keys.push(key);
-      if (pct !== 0) details.push(fr.veranda.roofCoefficient(ctx.label('toit', roof), pct));
+      if (pct !== 0) details.push(frVeranda.roofCoefficient(ctx.label('toit', roof), pct));
     }
     if (glazing !== 'standard') {
       const key = VERANDA_GRID.glazingCoefficient(glazing);
       const pct = grid.percent(key);
       unit *= 1 + pct;
       keys.push(key);
-      if (pct !== 0) details.push(fr.veranda.glazingCoefficient(ctx.label('vitrage', glazing), pct));
+      if (pct !== 0) details.push(frVeranda.glazingCoefficient(ctx.label('vitrage', glazing), pct));
     }
     lines.push({
       id: 'structure',
-      label: fr.veranda.structure(ctx.label('structure', structure), ctx.label('gamme', gamme)),
+      label: frVeranda.structure(ctx.label('structure', structure), ctx.label('gamme', gamme)),
       category: 'supply',
       quantity: surface,
       unit: fr.units.squareMeter,
@@ -140,7 +143,7 @@ function compute(ctx: TradeContext): TradeComputation {
       gridKeys: keys,
       vatRuleId,
       main: true,
-      ...(details.length > 0 ? { detail: fr.veranda.structureDetail(details) } : {}),
+      ...(details.length > 0 ? { detail: frVeranda.structureDetail(details) } : {}),
     });
 
     // (J) Le prix au m² comprend des ouvrants standard : la ligne n'apparaît que si la grille fixe un supplément.
@@ -149,7 +152,7 @@ function compute(ctx: TradeContext): TradeComputation {
     if (openingPrice > 0) {
       lines.push({
         id: 'ouvrants',
-        label: fr.veranda.openings(leaves, ctx.label('ouvertures', opening)),
+        label: frVeranda.openings(leaves, ctx.label('ouvertures', opening)),
         category: 'supply',
         quantity: leaves,
         unit: fr.units.unit,
@@ -167,7 +170,7 @@ function compute(ctx: TradeContext): TradeComputation {
       const quantity = blinds ? verandaOpeningCount(leaves) : leaves;
       lines.push({
         id: `confort-${item}`,
-        label: blinds ? fr.veranda.blinds(quantity) : fr.veranda.shutters(quantity),
+        label: blinds ? frVeranda.blinds(quantity) : frVeranda.shutters(quantity),
         category: 'option',
         quantity,
         unit: fr.units.unit,
@@ -194,7 +197,7 @@ function compute(ctx: TradeContext): TradeComputation {
     if (ground === 'dalle-a-creer') {
       lines.push({
         id: 'sol',
-        label: fr.veranda.slab,
+        label: frVeranda.slab,
         category: 'civil',
         quantity: surface,
         unit: fr.units.squareMeter,
@@ -206,7 +209,7 @@ function compute(ctx: TradeContext): TradeComputation {
     if (project === 'remplacement') {
       lines.push({
         id: 'depose',
-        label: fr.veranda.removal,
+        label: frVeranda.removal,
         category: 'civil',
         quantity: 1,
         unit: fr.units.flatFee,
@@ -249,7 +252,7 @@ function compute(ctx: TradeContext): TradeComputation {
         kind: 'vat',
         code: smallExtension ? 'veranda-vat-small-extension' : 'veranda-vat-new-surface',
         severity: 'info',
-        text: smallExtension ? fr.veranda.vatSmallExtension(surface, increase) : fr.veranda.vatLargeExtension(surface, increase),
+        text: smallExtension ? frVeranda.vatSmallExtension(surface, increase) : frVeranda.vatLargeExtension(surface, increase),
       });
       derived.push({ id: 'floorAreaIncrease', label: fr.derived.floorAreaIncrease, value: Math.round(increase * 1000) / 10, unit: '%' });
     }
@@ -275,10 +278,10 @@ function compute(ctx: TradeContext): TradeComputation {
     });
     separate.push(taxeAmenagementItem(tax));
     if (Number(ctx.today.slice(0, 4)) > TAXE_AMENAGEMENT_2026.year) {
-      internalWarnings.push(fr.taxeAmenagement.outdated(TAXE_AMENAGEMENT_2026.year));
+      internalWarnings.push(frTaxeAmenagement.outdated(TAXE_AMENAGEMENT_2026.year));
     }
   } else {
-    notices.push({ kind: 'urbanism', code: 'urbanism-existing-building', severity: 'info', text: fr.urbanism.existingBuilding });
+    notices.push({ kind: 'urbanism', code: 'urbanism-existing-building', severity: 'info', text: frUrbanism.existingBuilding });
   }
 
   return {
@@ -286,7 +289,7 @@ function compute(ctx: TradeContext): TradeComputation {
     derived,
     notices,
     separate,
-    leadTime: roofOnly ? null : leadTime(null, [3, 6], fr.veranda.leadTime),
+    leadTime: roofOnly ? null : leadTime(null, [3, 6], frVeranda.leadTime),
     internalWarnings,
     minimumBilling: { gridKey: VERANDA_GRID.minimum, vatRuleId },
   };

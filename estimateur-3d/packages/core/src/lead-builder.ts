@@ -2,8 +2,6 @@
  * Construction d'un `Lead` conforme au contrat de `lead.ts`, côté navigateur.
  * Les coordonnées ne viennent que du champ `contact` ; elles ne passent jamais par l'état partagé.
  */
-import type { EnergyOutcome } from './energy';
-import { frEnergie } from './i18n/fr-energie';
 import { computeEstimate } from './engine';
 import type { Estimate } from './estimate';
 import { fr } from './i18n/fr';
@@ -11,6 +9,7 @@ import { formatQuantity } from './i18n/format';
 import type { ConsentProof, Lead, LeadEstimateSummary } from './lead';
 import type { ClientConfig, EstimatorInput, FieldDef, FieldType, TradeTemplate } from './schema';
 import { contactFromInput, scoreLead } from './scoring';
+import { getTradeModule } from './trades/index';
 import { normalizeInput, optionLabel, validateContact, visibleFields, visibleSteps } from './steps';
 import type { ContactValue } from './steps';
 
@@ -72,19 +71,6 @@ export function buildLeadSummary(
 }
 
 /** Résumé d'estimation transmis dans le lead : ce que le visiteur a vu, sans le bloc interne. */
-/** Puissance, aides, reste à charge et économies, en tête des avis du lead (métiers de l'énergie). */
-function energySummary(energy: EnergyOutcome): string[] {
-  const out: string[] = [];
-  const { sizing } = energy;
-  if (sizing) out.push(frEnergie.lead.sizing(sizing.label, sizing.value, sizing.low, sizing.high, sizing.unit));
-  if (energy.aids.length > 0) {
-    out.push(frEnergie.lead.aids(energy.aidsScheduleDate, energy.aids.map((aid) => frEnergie.lead.aidPart(aid.label, aid.amount, aid.status))));
-  }
-  if (energy.netCost) out.push(frEnergie.lead.netCost(energy.netCost.low, energy.netCost.high));
-  if (energy.savings) out.push(frEnergie.lead.savings(energy.savings.low, energy.savings.high));
-  return out;
-}
-
 export function summarizeEstimate(estimate: Estimate): LeadEstimateSummary {
   const notices = estimate.notices.map((notice) =>
     notice.title ? fr.lead.noticeWithTitle(notice.title, notice.text) : notice.text,
@@ -92,7 +78,8 @@ export function summarizeEstimate(estimate: Estimate): LeadEstimateSummary {
   for (const item of estimate.separate) {
     if (item.amount !== null) notices.push(fr.lead.separateItem(item.label, item.amount));
   }
-  if (estimate.energy) notices.unshift(...energySummary(estimate.energy));
+  // Puissance, aides, reste à charge et économies en tête des avis : résumés par le module (famille Énergie).
+  if (estimate.energy) notices.unshift(...(getTradeModule(estimate.trade)?.energy?.leadSummary(estimate.energy) ?? []));
   const valuation = estimate.valuation;
   return {
     currency: 'EUR',

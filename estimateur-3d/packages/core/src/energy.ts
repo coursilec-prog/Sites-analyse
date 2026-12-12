@@ -9,6 +9,36 @@ import type { EstimateRange, EstimateStatus } from './estimate';
 import { frEnergie } from './i18n/fr-energie';
 import type { ISODate, Source } from './schema';
 
+/**
+ * Hypothèses d'économies de la famille : prix des énergies sourcés et datés (PAC ; le photovoltaïque
+ * reprend le prix de l'électricité et sa source).
+ */
+export const PAC_SAVINGS = {
+  scop: 2.9,
+  electricityPrice: 0.2001,
+  gasPrice: 0.169,
+  gasBoilerEfficiency: 0.92,
+  margin: 0.15,
+} as const;
+
+export const SAVINGS_SOURCES: Source[] = [
+  {
+    label: 'Selectra, prix d’une pompe à chaleur : hypothèse de SCOP de 2,9 et rendement de chaudière gaz de 92 % (ADEME)',
+    url: 'https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix',
+    date: '2026-12-09',
+  },
+  {
+    label: 'Selectra, tarif réglementé (Tarif Bleu) option Base 6 kVA au 1er août 2026, délibération de la CRE du 15/07/2026 : 0,2001 € le kWh',
+    url: 'https://selectra.info/energie/actualites/marche/nouveaux-prix-electricite-tarif-bleu-1er-aout-2026',
+    date: '2026-07-17',
+  },
+  {
+    label: 'Selectra, prix repère de vente du gaz de la CRE pour décembre 2026 (chauffage) : 0,169 € le kWh',
+    url: 'https://selectra.info/energie/guides/tarifs/gaz/evolution',
+    date: '2026-11-19',
+  },
+];
+
 export interface EnergySizing {
   label: string;
   unit: string;
@@ -106,3 +136,24 @@ export function finalizeEnergy(draft: EnergyDraft, range: EstimateRange, status:
     aidsScheduleDate,
   };
 }
+
+/** Puissance, aides, reste à charge et économies, en tête des avis du lead (métiers de l'énergie). */
+export function energyLeadSummary(energy: EnergyOutcome): string[] {
+  const out: string[] = [];
+  const { sizing } = energy;
+  if (sizing) out.push(frEnergie.lead.sizing(sizing.label, sizing.value, sizing.low, sizing.high, sizing.unit));
+  if (energy.aids.length > 0) {
+    out.push(frEnergie.lead.aids(energy.aidsScheduleDate, energy.aids.map((aid) => frEnergie.lead.aidPart(aid.label, aid.amount, aid.status))));
+  }
+  if (energy.netCost) out.push(frEnergie.lead.netCost(energy.netCost.low, energy.netCost.high));
+  if (energy.savings) out.push(frEnergie.lead.savings(energy.savings.low, energy.savings.high));
+  return out;
+}
+
+/** Ce que le moteur et le lead demandent à un module de la famille Énergie (`TradeModule.energy`). */
+export interface EnergyFamily {
+  finalize(draft: EnergyDraft, range: EstimateRange, status: EstimateStatus): EnergyOutcome;
+  leadSummary(energy: EnergyOutcome): string[];
+}
+
+export const energyFamily: EnergyFamily = { finalize: finalizeEnergy, leadSummary: energyLeadSummary };

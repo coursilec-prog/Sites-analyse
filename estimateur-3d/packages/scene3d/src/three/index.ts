@@ -3,7 +3,7 @@
  * behind this module; the light entry (src/index.ts) only reaches it through
  * a dynamic import().
  */
-import { buildModel } from '../model/index';
+import { buildModel, modelKit } from '../model/index';
 import type { ResolvedParams } from '../params';
 import { assertPresetMatches, resolveParams } from '../params';
 import type { SceneHandle, SceneOptions, SceneParams, ScenePreset, SceneView } from '../types';
@@ -14,45 +14,11 @@ const TWEEN_MS = 550;
 
 /** Values that are animated instead of applied at once, per preset. */
 function animated(p: ResolvedParams): number[] {
-  switch (p.preset) {
-    case 'pergola':
-      return [p.louverAngle, p.canvasDeployed];
-    case 'veranda':
-      return [p.openAmount];
-    case 'cloture':
-      return [p.gate ? p.gate.open : 0];
-    case 'carport':
-    case 'house-energy':
-    case 'floorplan':
-    case 'roof':
-    case 'immobilier':
-      return [];
-    case 'terrasse':
-      return [];
-    case 'piscine':
-      return [];
-  }
+  return modelKit(p.preset).animated?.(p) ?? [];
 }
 
 function withAnimated(p: ResolvedParams, v: readonly number[]): ResolvedParams {
-  switch (p.preset) {
-    case 'pergola':
-      return { ...p, louverAngle: v[0] ?? p.louverAngle, canvasDeployed: v[1] ?? p.canvasDeployed };
-    case 'veranda':
-      return { ...p, openAmount: v[0] ?? p.openAmount };
-    case 'cloture':
-      return p.gate ? { ...p, gate: { ...p.gate, open: v[0] ?? p.gate.open } } : p;
-    case 'carport':
-    case 'house-energy':
-    case 'floorplan':
-    case 'roof':
-    case 'immobilier':
-      return p;
-    case 'terrasse':
-      return p;
-    case 'piscine':
-      return p;
-  }
+  return modelKit(p.preset).withAnimated?.(p, v) ?? p;
 }
 
 const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);

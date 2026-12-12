@@ -81,6 +81,12 @@ describe('delivery chain of a fictitious client', () => {
     for (const file of ['dist/index.html', 'dist/_headers', 'dist/embed.js', 'dist/logo.svg', 'functions/api/lead.js', 'MANIFEST.json']) {
       expect(existsSync(join(paths.livrable, file)), file).toBe(true);
     }
+    // The Function recomputes with the pergola module only (apps/estimator/build/trades.ts).
+    const fn = readFileSync(join(paths.livrable, 'functions/api/lead.js'), 'utf8');
+    expect(fn).toContain('pour un modèle en kit, puis 1 à 3 jours de pose');
+    for (const other of ['Désembouage du circuit de chauffage', 'Batterie de stockage', 'Piscine en kit de blocs', 'Toit en panneaux solaires', 'Stationnement ou cave']) {
+      expect(fn, other).not.toContain(other);
+    }
     const manifest = JSON.parse(readFileSync(paths.manifest, 'utf8')) as { livrableSha256: string; acceptance: { outcome: string } };
     expect(manifest.acceptance.outcome).toBe('ok');
 

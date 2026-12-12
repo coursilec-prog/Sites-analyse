@@ -1,3 +1,5 @@
+import { PRESETS } from './presets/registry';
+import type { PresetKit } from './presets/types';
 import type {
   CarportParams,
   FenceParams,
@@ -350,62 +352,24 @@ export function resolvePool(p: PoolParams): ResolvedPool {
   };
 }
 
+/**
+ * Kit of a preset (`./presets/<preset>.ts`): resolution, default values, text, 2D drawing.
+ * The registry lists every preset; the build of a client keeps only the preset of its trade.
+ */
+export function presetKit(preset: string): PresetKit {
+  const kit = Object.prototype.hasOwnProperty.call(PRESETS, preset) ? PRESETS[preset] : undefined;
+  if (!kit) throw new Error(`scene3d: no preset ${preset} in this build`);
+  return kit;
+}
+
 /** Clamps every value to its documented range and fills the defaults. Pure. */
 export function resolveParams(params: SceneParams): ResolvedParams {
-  switch (params.preset) {
-    case 'pergola':
-      return resolvePergola(params);
-    case 'carport':
-      return resolveCarport(params);
-    case 'veranda':
-      return resolveVeranda(params);
-    case 'cloture':
-      return resolveFence(params);
-    case 'house-energy':
-      return resolveHouseEnergy(params);
-    case 'floorplan':
-      return resolveFloorplan(params);
-    case 'roof':
-      return resolveRoof(params);
-    case 'immobilier':
-      return resolveProperty(params);
-    case 'terrasse':
-      return resolveTerrace(params);
-    case 'piscine':
-      return resolvePool(params);
-  }
+  return presetKit(params.preset).resolve(params);
 }
 
 /** A sensible starting configuration for each preset. */
 export function defaultSceneParams(preset: ScenePreset): SceneParams {
-  switch (preset.preset) {
-    case 'pergola':
-      return { family: 'frame', preset: 'pergola', width: 4, depth: 3, height: 2.5 };
-    case 'carport':
-      return { family: 'frame', preset: 'carport', width: 6, depth: 5, height: 2.3, vehicles: 2 };
-    case 'veranda':
-      return { family: 'glazed', preset: 'veranda', width: 5, depth: 3.5 };
-    case 'cloture':
-      return {
-        family: 'fence',
-        preset: 'cloture',
-        length: 20,
-        height: 1.5,
-        gate: { kind: 'swing', width: 3.5 },
-      };
-    case 'house-energy':
-      return { family: 'energy', preset: 'house-energy', floorArea: 100, powerKw: 8, oldHeating: 'boiler' };
-    case 'floorplan':
-      return { family: 'energy', preset: 'floorplan', rooms: [{ area: 28, kw: 3.5 }, { area: 12, kw: 2 }] };
-    case 'roof':
-      return { family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south' };
-    case 'immobilier':
-      return { family: 'building', preset: 'immobilier', kind: 'house', area: 110, rooms: 5, plot: 500, garden: true };
-    case 'terrasse':
-      return { family: 'ground', preset: 'terrasse', length: 5, width: 4 };
-    case 'piscine':
-      return { family: 'pool', preset: 'piscine', length: 8, width: 4, deck: 20 };
-  }
+  return presetKit(preset.preset).defaults();
 }
 
 export function assertPresetMatches(preset: ScenePreset, params: SceneParams): void {

@@ -4,7 +4,6 @@
  * ce fichier applique ce qui est commun : grille fusionnée, coefficient régional, TVA par ligne,
  * minimum de facturation, totaux, arrondi à la centaine en TTC, fourchette, notices.
  */
-import { finalizeEnergy } from './energy';
 import type {
   Amounts,
   DerivedQuantity,
@@ -21,6 +20,7 @@ import type {
 } from './estimate';
 import { LINE_CATEGORIES } from './estimate';
 import { createGridReader, mergeGrid } from './grid';
+import type { EnergyDraft, EnergyOutcome } from './energy';
 import type { GridReader } from './grid';
 import { fr } from './i18n/fr';
 import { resolveToday } from './i18n/format';
@@ -211,6 +211,12 @@ export function valuationRange(valuation: PropertyValuation): EstimateRange {
 }
 
 const NOTICE_ORDER: Record<NoticeKind, number> = { urbanism: 0, vat: 1, legal: 2, info: 3 };
+
+/** Bloc énergie de l'estimation : le module de la famille Énergie le complète (voir `TradeModule.energy`). */
+function finalizeEnergyOf(module: TradeModule, draft: EnergyDraft, range: EstimateRange, status: EstimateStatus): EnergyOutcome {
+  if (!module.energy) throw new Error(`Module « ${module.id} » : bloc énergie sans \`energy\` pour le compléter.`);
+  return module.energy.finalize(draft, range, status);
+}
 
 export function computeEstimate(
   template: TradeTemplate,
@@ -417,7 +423,7 @@ export function computeEstimate(
       hourlyRate: usedHourlyRate.value,
     },
     legalFlags: [...legalFlags],
-    ...(result.energy ? { energy: finalizeEnergy(result.energy, range, status) } : {}),
+    ...(result.energy ? { energy: finalizeEnergyOf(module, result.energy, range, status) } : {}),
     ...(valuation ? { valuation } : {}),
     internal: {
       usedGridKeys: grid.usedKeys(),

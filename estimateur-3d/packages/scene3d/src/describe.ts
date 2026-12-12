@@ -12,10 +12,10 @@ import { verandaLayout } from './layout/glazed';
 import { deckTop, lawnLayout, lightSpots, planterLayout, railingLayout, stairsLayout, terraceArea } from './layout/ground';
 import { POOL, basinLayout, enclosureModules, poolArea, spaSide, straightSteps } from './layout/pool';
 import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedProperty, ResolvedRoof, ResolvedVeranda } from './params';
-import { MAX_DRAWN_FENCE_LENGTH, MAX_DRAWN_PLOT, MAX_FLOORPLAN_ROOMS, assertPresetMatches, resolveParams } from './params';
+import { MAX_DRAWN_FENCE_LENGTH, MAX_DRAWN_PLOT, MAX_FLOORPLAN_ROOMS, assertPresetMatches, presetKit, resolveParams } from './params';
 import type { ResolvedPool, ResolvedTerrace } from './params';
 import { MAX_DRAWN_LAWN_AREA, MAX_DRAWN_PATH_LENGTH } from './params';
-import type { BuildingStyle, SceneParams, ScenePreset, SideClosure } from './types';
+import type { BuildingStyle, FloorplanParams, SceneParams, ScenePreset, SideClosure } from './types';
 import type { PathMaterial, TerraceMaterial } from './types';
 import type { PoolDeckMaterial, PoolFinish, PoolSafety, PoolShape } from './types';
 
@@ -58,7 +58,7 @@ const CLOSURE_TEXT: Record<Exclude<SideClosure, 'none'>, string> = {
   slats: 'un claustra',
 };
 
-function describePergola(p: ResolvedPergola): string {
+export function describePergola(p: ResolvedPergola): string {
   const frame = pergolaFrame(p);
   const kind = { louvers: 'bioclimatique', fixed: 'à toit fixe', canvas: 'à toile rétractable', wood: 'en bois' }[p.roof];
   const mount = p.mount === 'wall' ? 'adossée à la façade' : 'autoportée';
@@ -87,7 +87,7 @@ function describePergola(p: ResolvedPergola): string {
   return sentences.join(' ');
 }
 
-function describeCarport(p: ResolvedCarport): string {
+export function describeCarport(p: ResolvedCarport): string {
   const frame = carportFrame(p);
   const material = { aluminium: 'en aluminium', wood: 'en bois', steel: 'en acier' }[p.material];
   const mount = { freestanding: 'autoporté', wall: 'adossé à un mur', 'between-walls': 'entre deux murs' }[p.mount];
@@ -116,7 +116,7 @@ function describeCarport(p: ResolvedCarport): string {
   return sentences.join(' ');
 }
 
-function describeVeranda(p: ResolvedVeranda): string {
+export function describeVeranda(p: ResolvedVeranda): string {
   const layout = verandaLayout(p);
   const shape = { rectangle: 'rectangulaire adossée', 'l-shape': 'en L, en retour sur le pignon', 'cut-corner': 'à pans coupés' }[p.shape];
   const structure = { aluminium: 'aluminium', pvc: 'PVC', wood: 'bois', steel: 'acier' }[p.structure];
@@ -133,7 +133,7 @@ function describeVeranda(p: ResolvedVeranda): string {
   ].join(' ');
 }
 
-function describeFence(p: ResolvedFence): string {
+export function describeFence(p: ResolvedFence): string {
   const layout = fenceLayout(p);
   const type = {
     'mesh-panel': 'en grillage rigide',
@@ -161,12 +161,12 @@ function describeFence(p: ResolvedFence): string {
   return sentences.join(' ');
 }
 
-function fenceNotice(p: ResolvedFence): string | null {
+export function fenceNotice(p: ResolvedFence): string | null {
   if (!p.truncated) return null;
   return `Clôture de ${metres(p.length)}${NBSP}: seuls ${metres(MAX_DRAWN_FENCE_LENGTH)} sont représentés, le reste se prolonge à l'identique.`;
 }
 
-const AREA_FORMAT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const AREA_FORMAT = /* @__PURE__ */ new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 /** 1500 → "1 500 m²" (narrow no-break space between thousands, as `Intl` writes it). */
 export const squareMetres = (value: number): string => `${AREA_FORMAT.format(value)}${NBSP}m²`;
 
@@ -190,7 +190,7 @@ const BUILDING_STYLE: Record<BuildingStyle, string> = {
   contemporary: 'contemporain à toit plat',
 };
 
-function describeProperty(p: ResolvedProperty): string {
+export function describeProperty(p: ResolvedProperty): string {
   const sentences: string[] = [];
   if (p.kind === 'house') {
     const layout = houseLayout(p);
@@ -234,7 +234,7 @@ function describeProperty(p: ResolvedProperty): string {
   return sentences.join(' ');
 }
 
-function propertyNotice(p: ResolvedProperty): string | null {
+export function propertyNotice(p: ResolvedProperty): string | null {
   if (p.kind !== 'house' || !p.plotTruncated) return null;
   return `Terrain de ${squareMetres(p.plot)}${NBSP}: seuls ${squareMetres(MAX_DRAWN_PLOT)} autour de la maison sont représentés.`;
 }
@@ -268,7 +268,7 @@ const PATH_TEXT: Record<PathMaterial, string> = {
 const grouped = (value: number): string => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
 const surfaceText = (value: number): string => `${value >= 1000 ? grouped(value) : formatNumber(value, 1)}${NBSP}m²`;
 
-function describeTerrace(p: ResolvedTerrace): string {
+export function describeTerrace(p: ResolvedTerrace): string {
   const sentences: string[] = [];
   if (p.terrace) {
     const shape = p.shape === 'l-shape' ? 'en L' : 'rectangulaire';
@@ -300,7 +300,7 @@ function describeTerrace(p: ResolvedTerrace): string {
   return sentences.join(' ');
 }
 
-function terraceNotice(p: ResolvedTerrace): string | null {
+export function terraceNotice(p: ResolvedTerrace): string | null {
   const notes: string[] = [];
   if (p.lawn > MAX_DRAWN_LAWN_AREA) {
     notes.push(`Gazon de ${surfaceText(p.lawn)}${NBSP}: seuls ${surfaceText(MAX_DRAWN_LAWN_AREA)} sont représentés.`);
@@ -350,7 +350,7 @@ const POOL_SAFETY: Record<Exclude<PoolSafety, 'none' | 'enclosure'>, string> = {
   'bar-cover': 'Couverture à barres, représentée en partie déroulée.',
 };
 
-function describePool(p: ResolvedPool): string {
+export function describePool(p: ResolvedPool): string {
   if (p.spa) {
     const seats = plural(p.spa.seats, 'place');
     const side = metres(spaSide(p.spa.seats));
@@ -397,7 +397,7 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function describeHouseEnergy(p: ResolvedHouseEnergy): string {
+export function describeHouseEnergy(p: ResolvedHouseEnergy): string {
   const layout = houseEnergyLayout(p);
   const apartment = p.housing === 'apartment';
   const parts = [
@@ -426,7 +426,7 @@ const OUTDOOR_PLACES: Record<ResolvedFloorplan['outdoor'], string> = {
   roof: 'sur le toit',
 };
 
-function describeFloorplan(p: ResolvedFloorplan): string {
+export function describeFloorplan(p: ResolvedFloorplan): string {
   const layout = floorplanLayout(p);
   const count = p.rooms.length;
   const total = p.rooms.reduce((sum, room) => sum + room.area, 0);
@@ -453,7 +453,7 @@ const ROOF_SHAPES: Record<ResolvedRoof['roofShape'], string> = {
 };
 const FACINGS: Record<ResolvedRoof['facing'], string> = { south: 'au sud', 'south-east': 'au sud-est', 'east-west': "à l'est" };
 
-function describeRoof(p: ResolvedRoof): string {
+export function describeRoof(p: ResolvedRoof): string {
   const layout = roofLayout(p);
   const { panels } = layout;
   const area = `${formatNumber(p.panArea, 0)}${NBSP}m²`;
@@ -478,32 +478,28 @@ function describeRoof(p: ResolvedRoof): string {
   return `${parts.join(`${NBSP}; `)}.`;
 }
 
+export function carportNotice(p: ResolvedCarport): string | null {
+  const capacity = vehicleCapacity(p.width, p.vehicleKind);
+  if (p.vehicles <= capacity) return null;
+  return `${plural(p.vehicles, 'véhicule')} demandés${NBSP}: ${capacity} seulement ${capacity > 1 ? 'tiennent' : 'tient'} dans ${metres(p.width)} de large.`;
+}
+
+export function floorplanNotice(_p: ResolvedFloorplan, params: FloorplanParams): string | null {
+  if (!Array.isArray(params.rooms) || params.rooms.length <= MAX_FLOORPLAN_ROOMS) return null;
+  return `${plural(params.rooms.length, 'pièce')} demandées${NBSP}: seules les ${MAX_FLOORPLAN_ROOMS} premières sont représentées.`;
+}
+
+export function roofNotice(p: ResolvedRoof): string | null {
+  if (p.facing === 'south') return null;
+  return p.facing === 'south-east'
+    ? `Pan orienté au sud-est ou au sud-ouest${NBSP}: il est représenté au sud-est.`
+    : `Pan orienté à l'est ou à l'ouest${NBSP}: il est représenté à l'est.`;
+}
+
 /** French text alternative of the scene (accessibility). */
 export function describeScene(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
-  const p = resolveParams(params);
-  switch (p.preset) {
-    case 'pergola':
-      return describePergola(p);
-    case 'carport':
-      return describeCarport(p);
-    case 'veranda':
-      return describeVeranda(p);
-    case 'cloture':
-      return describeFence(p);
-    case 'house-energy':
-      return describeHouseEnergy(p);
-    case 'floorplan':
-      return describeFloorplan(p);
-    case 'roof':
-      return describeRoof(p);
-    case 'immobilier':
-      return describeProperty(p);
-    case 'terrasse':
-      return describeTerrace(p);
-    case 'piscine':
-      return describePool(p);
-  }
+  return presetKit(params.preset).describe(resolveParams(params));
 }
 
 /**
@@ -512,23 +508,5 @@ export function describeScene(preset: ScenePreset, params: SceneParams): string 
  */
 export function sceneNotice(preset: ScenePreset, params: SceneParams): string | null {
   assertPresetMatches(preset, params);
-  const p = resolveParams(params);
-  if (p.preset === 'cloture') return fenceNotice(p);
-  if (params.preset === 'floorplan' && Array.isArray(params.rooms) && params.rooms.length > MAX_FLOORPLAN_ROOMS) {
-    return `${plural(params.rooms.length, 'pièce')} demandées${NBSP}: seules les ${MAX_FLOORPLAN_ROOMS} premières sont représentées.`;
-  }
-  if (p.preset === 'roof' && p.facing !== 'south') {
-    return p.facing === 'south-east'
-      ? `Pan orienté au sud-est ou au sud-ouest${NBSP}: il est représenté au sud-est.`
-      : `Pan orienté à l'est ou à l'ouest${NBSP}: il est représenté à l'est.`;
-  }
-  if (p.preset === 'immobilier') return propertyNotice(p);
-  if (p.preset === 'terrasse') return terraceNotice(p);
-  if (p.preset === 'carport') {
-    const capacity = vehicleCapacity(p.width, p.vehicleKind);
-    if (p.vehicles > capacity) {
-      return `${plural(p.vehicles, 'véhicule')} demandés${NBSP}: ${capacity} seulement ${capacity > 1 ? 'tiennent' : 'tient'} dans ${metres(p.width)} de large.`;
-    }
-  }
-  return null;
+  return presetKit(params.preset).notice(resolveParams(params), params);
 }

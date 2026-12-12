@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as viteBuild, defineConfig, runnerImport } from 'vite';
 import type { Plugin } from 'vite';
+import { tradeRegistries } from './build/trades';
 
 const appRoot = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(appRoot, '../..');
@@ -47,7 +48,7 @@ function sendJson(response: ServerResponse, status: number, body: unknown): void
  * One build per client: `E3D_CLIENT=<id>` picks `configs/clients/<id>/config.json`.
  * The config and its trade template are validated here; an invalid one fails the build.
  */
-function e3dClient(): Plugin {
+function e3dClient(): Plugin[] {
   const clientId = process.env.E3D_CLIENT?.trim() || 'demo-pergola';
   // Client configurations may live outside this repository: `E3D_CONFIG_ROOT` is the folder that holds `configs/`.
   const configRoot = process.env.E3D_CONFIG_ROOT?.trim() ? resolve(process.env.E3D_CONFIG_ROOT.trim()) : repoRoot;
@@ -55,7 +56,7 @@ function e3dClient(): Plugin {
   let loaded: ReturnType<BuildSupport['loadClientBuild']>;
   let isBuild = false;
 
-  return {
+  const client: Plugin = {
     name: 'e3d-client',
     config(_config, env) {
       isBuild = env.command === 'build';
@@ -140,6 +141,8 @@ function e3dClient(): Plugin {
       });
     },
   };
+  // Production build: each trade registry keeps only the trade of this client (build/trades.ts).
+  return [client, tradeRegistries(() => loaded.template)];
 }
 
 /** Shifts the dev and preview ports, so that several checkouts can run side by side. */
