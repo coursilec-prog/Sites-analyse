@@ -12,12 +12,16 @@ import {
   sceneNotice,
 } from '../src/index';
 import type {
+  BathroomParams,
   CarportParams,
   FenceParams,
   FloorplanParams,
   FloorplanRoom,
   HexColor,
   HouseEnergyParams,
+  JoineryItem,
+  JoineryParams,
+  KitchenParams,
   PergolaParams,
   PoolParams,
   PresetName,
@@ -333,6 +337,81 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       spaKind: 'freestanding', timeOfDay: 15,
     },
   },
+  joinery: {
+    preset: { family: 'interior', preset: 'joinery' },
+    label: 'Menuiseries',
+    fields: [
+      select('kind', 'Produit', [['window', 'Fenêtre'], ['french-window', 'Porte-fenêtre'], ['bay', 'Baie vitrée'], ['entrance-door', "Porte d'entrée"], ['shutter', 'Volet seul']]),
+      range('count', 'Nombre', 1, 20, 1),
+      range('width', 'Largeur (m)', 0.4, 4, 0.05),
+      range('height', 'Hauteur (m)', 0.4, 2.6, 0.05),
+      select('opening', 'Ouverture', [['casement', 'Battant'], ['tilt-turn', 'Oscillo-battant'], ['sliding', 'Coulissant'], ['fixed', 'Fixe'], ['pocket', 'Galandage']]),
+      checkbox('door', "Porte d'entrée en plus"),
+      select('material', 'Matériau', [['pvc', 'PVC'], ['aluminium', 'Aluminium'], ['wood', 'Bois'], ['mixed', 'Mixte']]),
+      color('color', 'Couleur extérieure'),
+      color('innerColor', 'Couleur intérieure'),
+      select('glazing', 'Vitrage', [['double', 'Double'], ['triple', 'Triple'], ['acoustic', 'Phonique'], ['security', 'Retardateur']]),
+      select('shutter', 'Volets', [['none', 'Aucun'], ['manual', 'Manuels'], ['electric', 'Électriques'], ['solar', 'Solaires']]),
+      select('shutterOnlyDrive', 'Volets seuls', [['manual', 'Manuels'], ['electric', 'Électriques'], ['solar', 'Solaires']]),
+      range('openAmount', 'Ouverture des vantaux', 0, 1, 0.05),
+      range('shutterClosure', 'Tablier baissé', 0, 1, 0.05),
+      HOUR,
+    ],
+    defaults: {
+      kind: 'window', count: 4, width: 1.35, height: 1.2, opening: 'tilt-turn', door: true, material: 'pvc', color: '#f1f0ea',
+      innerColor: '#f1f0ea', glazing: 'double', shutter: 'electric', shutterOnlyDrive: 'electric', openAmount: 0.5,
+      shutterClosure: 0.3, timeOfDay: 11,
+    },
+  },
+  kitchen: {
+    preset: { family: 'interior', preset: 'kitchen' },
+    label: 'Cuisine',
+    fields: [
+      select('layout', 'Implantation', [['straight', 'En I'], ['l-shape', 'En L'], ['u-shape', 'En U'], ['galley', 'Parallèle'], ['island', 'Îlot'], ['peninsula', 'Péninsule']]),
+      range('wallA', 'Mur A (m)', 1.8, 6, 0.1),
+      range('wallB', 'Mur B (m)', 1.8, 6, 0.1),
+      range('wallC', 'Mur C (m)', 1.8, 6, 0.1),
+      select('wallUnits', 'Meubles hauts', [['none', 'Aucun'], ['partial', 'Partiels'], ['full', 'Pleine longueur']]),
+      range('columns', 'Colonnes', 0, 4, 1),
+      select('island', 'Îlot', [['plain', 'Simple'], ['sink', 'Évier'], ['hob', 'Plaque']]),
+      select('fronts', 'Façades', [['melamine', 'Mélaminé'], ['laminate', 'Stratifié'], ['lacquer', 'Laqué'], ['solid-wood', 'Bois massif']]),
+      color('frontColor', 'Couleur des façades'),
+      select('worktop', 'Plan de travail', [['laminate', 'Stratifié'], ['wood', 'Bois'], ['quartz', 'Quartz'], ['granite', 'Granit'], ['ceramic', 'Céramique']]),
+      select('appliances', 'Électroménager', [['none', 'Aucun'], ['essential', 'Essentiel'], ['comfort', 'Confort'], ['premium', 'Premium']]),
+      checkbox('splashback', 'Crédence'),
+      checkbox('newFloor', 'Nouveau sol'),
+      HOUR,
+    ],
+    defaults: {
+      layout: 'l-shape', wallA: 3.6, wallB: 2.4, wallC: 2.4, wallUnits: 'partial', columns: 1, island: 'plain', fronts: 'melamine',
+      frontColor: '#f1ece1', worktop: 'laminate', appliances: 'comfort', splashback: false, newFloor: false, timeOfDay: 15,
+    },
+  },
+  bathroom: {
+    preset: { family: 'interior', preset: 'bathroom' },
+    label: 'Salle de bain',
+    fields: [
+      range('area', 'Surface (m²)', 2, 15, 0.5),
+      select('shape', 'Forme', [['rectangle', 'Rectangle'], ['l-shape', 'En L'], ['attic', 'Sous pente']]),
+      select('bathing', 'Bain ou douche', [['walk-in', 'Italienne'], ['low-tray', 'Extra-plat'], ['safe-shower', 'Sécurisée'], ['bathtub', 'Baignoire'], ['both', 'Les deux']]),
+      checkbox('replacedBathtub', 'Remplace une baignoire'),
+      checkbox('doubleBasin', 'Double vasque'),
+      select('wc', 'WC', [['wall-hung', 'Suspendu'], ['floor', 'Au sol'], ['none', 'Aucun']]),
+      select('walls', 'Murs', [['tiles', 'Carrelage'], ['panels', 'Panneaux'], ['paint', 'Peinture']]),
+      select('floor', 'Sol', [['tiles', 'Carrelage'], ['vinyl', 'Vinyle']]),
+      select('range', 'Gamme', [['essential', 'Essentiel'], ['comfort', 'Confort'], ['premium', 'Premium']]),
+      checkbox('seat', 'Siège'),
+      checkbox('grabBars', "Barres d'appui"),
+      checkbox('pivotDoor', 'Porte pivotante'),
+      checkbox('thermostatic', 'Thermostatique'),
+      checkbox('nonSlip', 'Antidérapant'),
+      HOUR,
+    ],
+    defaults: {
+      area: 6, shape: 'rectangle', bathing: 'low-tray', replacedBathtub: false, doubleBasin: false, wc: 'floor', walls: 'tiles',
+      floor: 'tiles', range: 'comfort', seat: false, grabBars: false, pivotDoor: false, thermostatic: false, nonSlip: false, timeOfDay: 11,
+    },
+  },
 };
 
 /** Areas of the rooms after the first one, in the bench (the URL may give `rooms` instead). */
@@ -427,6 +506,39 @@ function toParams(name: PresetName, s: State): SceneParams {
         spa: b('spa') ? { seats: n('spaSeats'), kind: str('spaKind') } : null,
         timeOfDay: n('timeOfDay'),
       } satisfies PoolParams;
+    case 'joinery': {
+      const given = (s as Record<string, unknown>).items;
+      const items: JoineryItem[] = Array.isArray(given)
+        ? (given as JoineryItem[])
+        : [
+            { kind: str('kind'), count: n('count'), width: n('width'), height: n('height'), opening: str('opening') },
+            ...(b('door') && str('kind') !== 'entrance-door' ? [{ kind: 'entrance-door' as const, count: 1 }] : []),
+          ];
+      return {
+        family: 'interior', preset: 'joinery',
+        items, material: str('material'), color: str<HexColor>('color'), innerColor: str<HexColor>('innerColor'),
+        glazing: str('glazing'), shutter: str('shutter'), shutterOnlyDrive: str('shutterOnlyDrive'),
+        openAmount: n('openAmount'), shutterClosure: n('shutterClosure'), timeOfDay: n('timeOfDay'),
+      } satisfies JoineryParams;
+    }
+    case 'kitchen':
+      return {
+        family: 'interior', preset: 'kitchen',
+        layout: str('layout'), wallA: n('wallA'), wallB: n('wallB'), wallC: n('wallC'), wallUnits: str('wallUnits'),
+        columns: n('columns'), island: str('island'), fronts: str('fronts'), frontColor: str<HexColor>('frontColor'),
+        worktop: str('worktop'), appliances: str('appliances'), splashback: b('splashback'), newFloor: b('newFloor'),
+        timeOfDay: n('timeOfDay'),
+      } satisfies KitchenParams;
+    case 'bathroom':
+      return {
+        family: 'interior', preset: 'bathroom',
+        area: n('area'), shape: str('shape'), bathing: str('bathing'), replacedBathtub: b('replacedBathtub'),
+        doubleBasin: b('doubleBasin'), wc: str('wc'), walls: str('walls'), floor: str('floor'), range: str('range'),
+        safety: ([['seat', 'seat'], ['grabBars', 'grab-bars'], ['pivotDoor', 'pivot-door'], ['thermostatic', 'thermostatic'], ['nonSlip', 'non-slip']] as const)
+          .filter(([key]) => b(key))
+          .map(([, item]) => item),
+        timeOfDay: n('timeOfDay'),
+      } satisfies BathroomParams;
   }
 }
 

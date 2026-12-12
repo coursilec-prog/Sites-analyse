@@ -19,13 +19,14 @@
  * - îlot : longueur tirée du mur principal (60 %, entre 1,2 et 2,4 m), profondeur 0,9 m.
  */
 import type { DerivedQuantity, Notice } from '../estimate';
-import { frInterieur } from '../i18n/fr-interieur';
+import { fr } from '../i18n/fr';
+import { frCuisine } from '../i18n/fr-cuisine';
 import { roundCents } from '../money';
 import type { EstimatorInput } from '../schema';
 import { leadTime } from './shared';
 import type { DraftLine, TradeComputation, TradeContext, TradeModule } from './types';
 
-const t = frInterieur.cuisine;
+const t = frCuisine;
 
 export const KITCHEN_PROJECTS = ['renovation', 'neuf'] as const;
 export const KITCHEN_LAYOUTS = ['i', 'l', 'u', 'parallele', 'ilot', 'peninsule'] as const;
@@ -194,7 +195,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
     label: t.base(baseCabinets.length, plan.baseLength),
     category: 'supply',
     quantity: baseCabinets.length,
-    unit: frInterieur.units.unit,
+    unit: fr.units.unit,
     unitPriceHT: cabinetPrice,
     gridKeys: [KITCHEN_GRID.cabinet],
     vatRuleId: works,
@@ -207,7 +208,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
       label: t.wall(wallCabinets.length, plan.wallUnitLength),
       category: 'supply',
       quantity: wallCabinets.length,
-      unit: frInterieur.units.unit,
+      unit: fr.units.unit,
       unitPriceHT: cabinetPrice,
       gridKeys: [KITCHEN_GRID.cabinet],
       vatRuleId: works,
@@ -220,7 +221,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
       label: t.columns(plan.columns),
       category: 'supply',
       quantity: plan.columns,
-      unit: frInterieur.units.unit,
+      unit: fr.units.unit,
       unitPriceHT: cabinetPrice,
       gridKeys: [KITCHEN_GRID.cabinet],
       vatRuleId: works,
@@ -236,7 +237,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
       label: t.fronts(ctx.label('facades', fronts)),
       category: 'supply',
       quantity: 1,
-      unit: frInterieur.units.flatFee,
+      unit: fr.units.flatFee,
       unitPriceHT: frontsHT,
       gridKeys: [KITCHEN_GRID.front(fronts), KITCHEN_GRID.cabinet],
       vatRuleId: works,
@@ -248,7 +249,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
     label: t.worktop(ctx.label('plan', worktop), plan.worktopLength),
     category: 'supply',
     quantity: plan.worktopLength,
-    unit: frInterieur.units.linearMeter,
+    unit: fr.units.linearMeter,
     unitPriceHT: grid.price(KITCHEN_GRID.worktop(worktop)),
     gridKeys: [KITCHEN_GRID.worktop(worktop)],
     vatRuleId: works,
@@ -262,7 +263,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
       label: t.splashback(plan.splashbackLength),
       category: 'supply',
       quantity: plan.splashbackLength,
-      unit: frInterieur.units.linearMeter,
+      unit: fr.units.linearMeter,
       unitPriceHT: price,
       gridKeys: [KITCHEN_GRID.splashback],
       vatRuleId: works,
@@ -276,7 +277,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
       label: t.island,
       category: 'supply',
       quantity: 1,
-      unit: frInterieur.units.flatFee,
+      unit: fr.units.flatFee,
       unitPriceHT: islandHT,
       gridKeys: [KITCHEN_GRID.island],
       vatRuleId: works,
@@ -288,7 +289,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
         label: t.islandSink,
         category: 'civil',
         quantity: 1,
-        unit: frInterieur.units.flatFee,
+        unit: fr.units.flatFee,
         unitPriceHT: grid.price(KITCHEN_GRID.sinkMove),
         gridKeys: [KITCHEN_GRID.sinkMove],
         vatRuleId: works,
@@ -299,7 +300,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
         label: t.islandHob,
         category: 'civil',
         quantity: 1,
-        unit: frInterieur.units.flatFee,
+        unit: fr.units.flatFee,
         unitPriceHT: grid.price(KITCHEN_GRID.circuit),
         gridKeys: [KITCHEN_GRID.circuit],
         vatRuleId: works,
@@ -312,7 +313,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
       label: t.appliances(ctx.label('electromenager', appliances)),
       category: 'supply',
       quantity: 1,
-      unit: frInterieur.units.flatFee,
+      unit: fr.units.flatFee,
       unitPriceHT: round2(grid.priceAt(KITCHEN_GRID.appliances, APPLIANCE_POSITION[appliances] ?? 0.5)),
       gridKeys: [KITCHEN_GRID.appliances],
       vatRuleId: KITCHEN_VAT.appliances,
@@ -324,7 +325,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
     label: t.install,
     category: 'labor',
     quantity: 1,
-    unit: frInterieur.units.flatFee,
+    unit: fr.units.flatFee,
     unitPriceHT: round2((cabinetsHT + frontsHT + splashbackHT + islandHT) * installPct),
     gridKeys: [KITCHEN_GRID.install],
     vatRuleId: works,
@@ -337,7 +338,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
     label,
     category: 'civil',
     quantity,
-    unit: quantity > 1 ? frInterieur.units.circuit : frInterieur.units.flatFee,
+    unit: quantity > 1 ? t.units.circuit : fr.units.flatFee,
     unitPriceHT: grid.price(key),
     gridKeys: [key],
     vatRuleId: works,

@@ -14,5 +14,8 @@ import { trade as photovoltaique } from './photovoltaique';
 import { trade as immobilier } from './immobilier';
 import { trade as terrasse } from './terrasse';
 import { trade as piscine } from './piscine';
+import { trade as menuiseries } from './menuiseries';
+import { trade as cuisine } from './cuisine';
+import { trade as salleDeBain } from './salle-de-bain';
 
-export const UI_TRADES: Readonly<Record<string, UiTrade>> = { pergola, carport, veranda, cloture, pac, climatisation, photovoltaique, immobilier, terrasse, piscine };
+export const UI_TRADES: Readonly<Record<string, UiTrade>> = { pergola, carport, veranda, cloture, pac, climatisation, photovoltaique, immobilier, terrasse, piscine, menuiseries, cuisine, 'salle-de-bain': salleDeBain };

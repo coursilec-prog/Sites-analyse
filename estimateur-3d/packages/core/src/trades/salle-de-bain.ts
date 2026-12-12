@@ -22,18 +22,19 @@
  *   demande de rappel explicite (à faire valider par un juriste).
  */
 import type { AidEstimate } from '../aids';
-import { aidExpenseHT, bracketCategory, CATEGORY_LABELS, findAidTable, tableState } from '../aids';
+import { aidExpenseHT, bracketCategory, CATEGORY_LABELS, findAidTable, RFR_BRACKETS, RFR_UNKNOWN, tableState } from '../aids';
 import type { EnergyDraft } from '../energy';
+import { energyFamily } from '../energy';
 import type { DerivedQuantity, LeadTime, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
-import { frInterieur } from '../i18n/fr-interieur';
+import { fr } from '../i18n/fr';
+import { frSalleDeBain } from '../i18n/fr-salle-de-bain';
 import { roundCents } from '../money';
 import { isIleDeFrance } from '../regions';
-import { RFR_BRACKETS, RFR_UNKNOWN } from './pac';
 import { GAMME_OFFERS, GAMME_TIERS, leadTime } from './shared';
 import type { DraftLine, TradeComputation, TradeContext, TradeModule } from './types';
 
-const t = frInterieur.sdb;
+const t = frSalleDeBain;
 
 export const BATHROOM_PROJECTS = ['renovation-complete', 'equipements', 'baignoire-douche', 'creation'] as const;
 export const BATHROOM_FOR = ['moi', 'parent-age', 'handicap'] as const;
@@ -177,7 +178,7 @@ function computeSalleDeBain(ctx: TradeContext): TradeComputation {
     label,
     category: 'supply',
     quantity: 1,
-    unit: frInterieur.units.flatFee,
+    unit: fr.units.flatFee,
     unitPriceHT: price,
     gridKeys: keys,
     vatRuleId: works,
@@ -206,7 +207,7 @@ function computeSalleDeBain(ctx: TradeContext): TradeComputation {
       label: t.creationNetworks,
       category: 'civil',
       quantity: 1,
-      unit: frInterieur.units.flatFee,
+      unit: fr.units.flatFee,
       unitPriceHT: grid.price(BATHROOM_GRID.drains),
       gridKeys: [BATHROOM_GRID.drains],
       vatRuleId: works,
@@ -216,7 +217,7 @@ function computeSalleDeBain(ctx: TradeContext): TradeComputation {
       label: t.creationRoom,
       category: 'civil',
       quantity: 1,
-      unit: frInterieur.units.flatFee,
+      unit: fr.units.flatFee,
       unitPriceHT: grid.price(BATHROOM_GRID.creationRoom),
       gridKeys: [BATHROOM_GRID.creationRoom],
       vatRuleId: works,
@@ -239,7 +240,7 @@ function computeSalleDeBain(ctx: TradeContext): TradeComputation {
       label: t.safety[item] ?? item,
       category: 'option',
       quantity: 1,
-      unit: frInterieur.units.unit,
+      unit: fr.units.unit,
       unitPriceHT: round2(grid.priceAt(key, position)),
       gridKeys: [key],
       vatRuleId: BATHROOM_VAT.adapted,
@@ -254,7 +255,7 @@ function computeSalleDeBain(ctx: TradeContext): TradeComputation {
         label: t.doubleBasin,
         category: 'option',
         quantity: 1,
-        unit: frInterieur.units.flatFee,
+        unit: fr.units.flatFee,
         unitPriceHT: grid.price(BATHROOM_GRID.doubleBasin),
         gridKeys: [BATHROOM_GRID.doubleBasin],
         vatRuleId: works,
@@ -266,7 +267,7 @@ function computeSalleDeBain(ctx: TradeContext): TradeComputation {
         label: t.wallHungWc,
         category: 'option',
         quantity: 1,
-        unit: frInterieur.units.flatFee,
+        unit: fr.units.flatFee,
         unitPriceHT: round2(grid.priceAt(BATHROOM_GRID.wallHungWc, position)),
         gridKeys: [BATHROOM_GRID.wallHungWc],
         vatRuleId: works,
@@ -281,7 +282,7 @@ function computeSalleDeBain(ctx: TradeContext): TradeComputation {
     label,
     category: 'civil',
     quantity: 1,
-    unit: frInterieur.units.flatFee,
+    unit: fr.units.flatFee,
     unitPriceHT: key === BATHROOM_GRID.drains ? round2(grid.priceAt(key, position)) : grid.price(key),
     gridKeys: [key],
     vatRuleId: works,
@@ -367,4 +368,5 @@ export const salleDeBainModule: TradeModule = {
   },
   offers: GAMME_OFFERS,
   compute: computeSalleDeBain,
+  energy: energyFamily,
 };

@@ -14,5 +14,8 @@ import { preset as roof } from './roof';
 import { preset as immobilier } from './immobilier';
 import { preset as terrasse } from './terrasse';
 import { preset as piscine } from './piscine';
+import { preset as joinery } from './joinery';
+import { preset as kitchen } from './kitchen';
+import { preset as bathroom } from './bathroom';
 
-export const PRESETS: Readonly<Record<string, PresetKit>> = { pergola, carport, veranda, cloture, 'house-energy': houseEnergy, floorplan, roof, immobilier, terrasse, piscine };
+export const PRESETS: Readonly<Record<string, PresetKit>> = { pergola, carport, veranda, cloture, 'house-energy': houseEnergy, floorplan, roof, immobilier, terrasse, piscine, joinery, kitchen, bathroom };

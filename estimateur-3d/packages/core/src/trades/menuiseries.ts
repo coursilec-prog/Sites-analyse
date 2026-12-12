@@ -24,18 +24,19 @@
  *   éco-PTZ affiché sans être déduit ; pas de MaPrimeAdapt' (pas de question d'âge ici).
  */
 import type { AidEstimate } from '../aids';
-import { bracketCategory, CATEGORY_LABELS, findAidTable, tableState } from '../aids';
+import { bracketCategory, CATEGORY_LABELS, findAidTable, RFR_BRACKETS, RFR_UNKNOWN, tableState } from '../aids';
 import type { EnergyDraft } from '../energy';
+import { energyFamily } from '../energy';
 import type { DerivedQuantity, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
-import { frInterieur, lowerLabel } from '../i18n/fr-interieur';
+import { fr } from '../i18n/fr';
+import { frMenuiseries, lowerLabel } from '../i18n/fr-menuiseries';
 import { roundCents } from '../money';
 import { isIleDeFrance } from '../regions';
 import type { EstimatorInput, Source } from '../schema';
-import { RFR_BRACKETS, RFR_UNKNOWN } from './pac';
 import type { DraftLine, TradeComputation, TradeContext, TradeModule } from './types';
 
-const t = frInterieur.menuiseries;
+const t = frMenuiseries;
 
 export const JOINERY_PRODUCTS = ['fenetre', 'porte-fenetre', 'baie-coulissante', 'porte-entree', 'volet-roulant'] as const;
 export type JoineryProduct = (typeof JOINERY_PRODUCTS)[number];
@@ -324,7 +325,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
         ),
         category: 'supply',
         quantity: item.quantity,
-        unit: frInterieur.units.unit,
+        unit: fr.units.unit,
         unitPriceHT: round2(unit),
         gridKeys: keys,
         vatRuleId,
@@ -337,7 +338,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
           label: t.pocket(name),
           category: 'option',
           quantity: item.quantity,
-          unit: frInterieur.units.unit,
+          unit: fr.units.unit,
           unitPriceHT: grid.price(JOINERY_GRID.pocket),
           gridKeys: [JOINERY_GRID.pocket],
           vatRuleId,
@@ -349,7 +350,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
           label: t.shutterFor(item.quantity, shutter, name),
           category: 'option',
           quantity: item.quantity,
-          unit: frInterieur.units.unit,
+          unit: fr.units.unit,
           unitPriceHT: grid.price(JOINERY_GRID.shutter(shutter)),
           gridKeys: [JOINERY_GRID.shutter(shutter)],
           vatRuleId,
@@ -362,7 +363,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
         label: t.doorLine(name, lowerLabel(ctx.label('materiau', material))),
         category: 'supply',
         quantity: item.quantity,
-        unit: frInterieur.units.unit,
+        unit: fr.units.unit,
         unitPriceHT: grid.price(JOINERY_GRID.doorSupply(material)),
         gridKeys: [JOINERY_GRID.doorSupply(material)],
         vatRuleId,
@@ -375,7 +376,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
         label: t.doorInstall(t.doorInstallLabel[install] ?? install),
         category: 'labor',
         quantity: item.quantity,
-        unit: frInterieur.units.unit,
+        unit: fr.units.unit,
         unitPriceHT: grid.price(installKey),
         gridKeys: [installKey],
         vatRuleId,
@@ -388,7 +389,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
         label: t.shutterOnly(item.quantity, drive, item.width, item.height),
         category: 'supply',
         quantity: item.quantity,
-        unit: frInterieur.units.unit,
+        unit: fr.units.unit,
         unitPriceHT: grid.price(JOINERY_GRID.shutter(drive)),
         gridKeys: [JOINERY_GRID.shutter(drive)],
         vatRuleId,
@@ -405,7 +406,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
       label: t.color(ctx.label('couleur', color)),
       category: 'option',
       quantity: framed,
-      unit: frInterieur.units.unit,
+      unit: fr.units.unit,
       unitPriceHT: grid.price(JOINERY_GRID.color),
       gridKeys: [JOINERY_GRID.color],
       vatRuleId,
@@ -418,7 +419,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
       label: t.burglary,
       category: 'option',
       quantity: glassUnits,
-      unit: frInterieur.units.unit,
+      unit: fr.units.unit,
       unitPriceHT: grid.price(JOINERY_GRID.burglary),
       gridKeys: [JOINERY_GRID.burglary],
       vatRuleId,
@@ -430,7 +431,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
       label: t.fullRemoval(glassUnits),
       category: 'labor',
       quantity: glassUnits,
-      unit: frInterieur.units.unit,
+      unit: fr.units.unit,
       unitPriceHT: grid.price(JOINERY_GRID.fullRemoval),
       gridKeys: [JOINERY_GRID.fullRemoval],
       vatRuleId,
@@ -442,7 +443,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
       label: t.evacuation,
       category: 'labor',
       quantity: 1,
-      unit: frInterieur.units.flatFee,
+      unit: fr.units.flatFee,
       unitPriceHT: grid.price(JOINERY_GRID.evacuation),
       gridKeys: [JOINERY_GRID.evacuation],
       vatRuleId,
@@ -454,7 +455,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
       label: t.floor,
       category: 'labor',
       quantity: 1,
-      unit: frInterieur.units.flatFee,
+      unit: fr.units.flatFee,
       unitPriceHT: grid.price(JOINERY_GRID.floor),
       gridKeys: [JOINERY_GRID.floor],
       vatRuleId,
@@ -577,4 +578,5 @@ export const menuiseriesModule: TradeModule = {
   },
   offers: null,
   compute: computeMenuiseries,
+  energy: energyFamily,
 };

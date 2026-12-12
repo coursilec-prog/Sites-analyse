@@ -27,4 +27,3 @@ export * from './climate';
 export * from './aids';
 export * from './energy';
 export * from './i18n/fr-energie';
-export * from './i18n/fr-interieur';

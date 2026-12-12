@@ -36,6 +36,24 @@ const HEAVY = {
     length: 12, width: 6, shape: 'roman', bottom: 'slope', finish: 'tiles', safety: 'fence', stairs: true, lights: true,
     heatPump: true, robot: true, deck: 50, deckMaterial: 'stone',
   },
+  joinery: {
+    items: [
+      { kind: 'window', count: 20, width: 1.35, height: 1.2, opening: 'tilt-turn' },
+      { kind: 'french-window', count: 4, opening: 'casement' },
+      { kind: 'bay', count: 4, width: 4, height: 2.6, opening: 'sliding' },
+      { kind: 'entrance-door', count: 2 },
+      { kind: 'shutter', count: 20 },
+    ],
+    material: 'mixed', glazing: 'triple', shutter: 'solar', shutterClosure: 1,
+  },
+  kitchen: {
+    layout: 'u-shape', wallA: 6, wallB: 6, wallC: 6, wallUnits: 'full', columns: 4, fronts: 'solid-wood', worktop: 'quartz',
+    appliances: 'premium', splashback: true, newFloor: true,
+  },
+  bathroom: {
+    area: 15, shape: 'l-shape', bathing: 'both', doubleBasin: true, wc: 'wall-hung', walls: 'tiles', floor: 'tiles', range: 'premium',
+    seat: true, grabBars: true, pivotDoor: true, thermostatic: true, nonSlip: true,
+  },
 };
 
 /** Parameter sweeps used to look for leaks: every update changes the geometry. */
@@ -90,6 +108,22 @@ const SWEEPS = {
     safety: ['none', 'alarm', 'fence', 'slatted-cover', 'bar-cover', 'enclosure'][i % 6], stairs: i % 3 === 0, lights: i % 2 === 0,
     heatPump: i % 4 === 1, robot: i % 5 === 2, deck: (i * 7) % 51, deckMaterial: ['concrete', 'composite', 'stone'][i % 3],
     spa: i % 9 === 8, spaSeats: 2 + (i % 7), spaKind: i % 2 ? 'inground' : 'freestanding',
+  }),
+  joinery: (i) => ({
+    kind: ['window', 'french-window', 'bay', 'entrance-door', 'shutter'][i % 5], count: 1 + (i % 20), width: 0.4 + (i % 8) * 0.45,
+    height: 0.4 + (i % 9) * 0.25, opening: ['casement', 'tilt-turn', 'sliding', 'fixed', 'pocket'][i % 5], door: i % 2 === 0,
+    material: ['pvc', 'aluminium', 'wood', 'mixed'][i % 4], shutter: ['none', 'manual', 'electric', 'solar'][i % 4], openAmount: (i % 5) / 4,
+  }),
+  kitchen: (i) => ({
+    layout: ['straight', 'l-shape', 'u-shape', 'galley', 'island', 'peninsula'][i % 6], wallA: 1.8 + (i % 22) * 0.2,
+    wallB: 1.8 + ((i * 3) % 22) * 0.2, wallC: 1.8 + ((i * 7) % 22) * 0.2, wallUnits: ['none', 'partial', 'full'][i % 3], columns: i % 5,
+    island: ['plain', 'sink', 'hob'][i % 3], fronts: ['melamine', 'laminate', 'lacquer', 'solid-wood'][i % 4],
+    appliances: ['none', 'essential', 'comfort', 'premium'][i % 4], splashback: i % 2 === 0, newFloor: i % 3 === 0,
+  }),
+  bathroom: (i) => ({
+    area: 2 + (i % 27) * 0.5, shape: ['rectangle', 'l-shape', 'attic'][i % 3], bathing: ['walk-in', 'low-tray', 'safe-shower', 'bathtub', 'both'][i % 5],
+    replacedBathtub: i % 2 === 0, doubleBasin: i % 3 === 0, wc: ['wall-hung', 'floor', 'none'][i % 3], walls: ['tiles', 'panels', 'paint'][i % 3],
+    floor: i % 2 ? 'vinyl' : 'tiles', range: ['essential', 'comfort', 'premium'][i % 3], seat: i % 2 === 1, grabBars: i % 4 === 0,
   }),
 };
 
@@ -295,7 +329,7 @@ try {
 {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
-    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'terrasse', 'piscine']) {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'terrasse', 'piscine', 'joinery', 'kitchen', 'bathroom']) {
       const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
       const info = await page.evaluate(() => ({
         mode: window.__bench.mode(),

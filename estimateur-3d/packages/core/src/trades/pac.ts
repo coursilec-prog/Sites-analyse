@@ -8,7 +8,7 @@
  * fournit le barème, offre intégrée signalée sans montant ; cumul et reste à charge par le moteur.
  */
 import type { AidEstimate, IncomeCategory } from '../aids';
-import { aidAmount, aidExpenseHT, bracketCategory, CATEGORY_LABELS, findAidTable, tableState } from '../aids';
+import { aidAmount, aidExpenseHT, bracketCategory, CATEGORY_LABELS, findAidTable, RFR_BRACKETS, RFR_UNKNOWN, tableState } from '../aids';
 import type { ClimateResolution } from '../climate';
 import { baseTemperature, BASE_TEMPERATURE_SOURCE, CLIMATE_ZONE_SOURCE, climateOf } from '../climate';
 import type { AltitudeClass } from '../climate';
@@ -29,20 +29,6 @@ export const PAC_EMITTERS = ['radiateurs-fonte-acier', 'radiateurs-alu', 'planch
 export const PAC_INSULATION = ['bonne', 'moyenne', 'faible'] as const;
 export const PAC_TYPES = ['a-definir', 'monobloc', 'bi-bloc'] as const;
 export const PAC_ALTITUDES = ['moins-400', '400-800', 'plus-800'] as const;
-
-/** Tranches de revenu fiscal de référence [min, max[ (max null : sans limite). */
-export const RFR_BRACKETS: Record<string, { min: number; max: number | null }> = {
-  'rfr-moins-15000': { min: 0, max: 15000 },
-  'rfr-15000-20000': { min: 15000, max: 20000 },
-  'rfr-20000-25000': { min: 20000, max: 25000 },
-  'rfr-25000-30000': { min: 25000, max: 30000 },
-  'rfr-30000-40000': { min: 30000, max: 40000 },
-  'rfr-40000-50000': { min: 40000, max: 50000 },
-  'rfr-50000-65000': { min: 50000, max: 65000 },
-  'rfr-65000-85000': { min: 65000, max: 85000 },
-  'rfr-plus-85000': { min: 85000, max: null },
-};
-export const RFR_UNKNOWN = 'non-communique';
 
 export const PAC_VAT = 'pac-renovation-energetique';
 

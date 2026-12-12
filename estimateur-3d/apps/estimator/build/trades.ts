@@ -41,6 +41,9 @@ export const TRADES: readonly TradeEntry[] = [
   { id: 'immobilier', scene: 'immobilier' },
   { id: 'terrasse', scene: 'terrasse' },
   { id: 'piscine', scene: 'piscine' },
+  { id: 'menuiseries', scene: 'joinery' },
+  { id: 'cuisine', scene: 'kitchen' },
+  { id: 'salle-de-bain', scene: 'bathroom' },
 ];
 
 export type RegistryKind = 'core' | 'ui' | 'scene' | 'model';
