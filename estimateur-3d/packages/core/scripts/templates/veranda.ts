@@ -42,7 +42,7 @@ function steelTiers() {
   return Object.fromEntries(
     tiers.map((tier, index) => [
       `base.acier.${tier}`,
-      fromTTC(bounds[index] ?? [0, 0], 0.2, '€/m²', C, 'acier 1 000–2 800 €/m² TTC hors dalle, fourchette découpée en trois tiers (J)'),
+      fromTTC(bounds[index] ?? [0, 0], 0.2, '€/m²', C, 'acier 1 000–2 800 €/m² TTC hors dalle, fourchette découpée en trois tiers'),
     ]),
   );
 }
@@ -224,13 +224,13 @@ export const verandaTemplate: TradeTemplate = {
       rate: 0.1,
       when: logementPlus2Ans,
       otherwise: 0.2,
-      source: { ...SOURCES.bofipTauxReduit, label: 'BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, extension (J) du cas « serre accolée aménagée en véranda »' },
+      source: { ...SOURCES.bofipTauxReduit, label: 'BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, extension du cas « serre accolée aménagée en véranda »' },
     },
     {
       id: 'veranda-dossier-urbanisme',
       label: "constitution du dossier d'urbanisme : 20 %",
       rate: 0.2,
-      source: { ...SOURCES.brief, label: 'Brief Estimateurs 3D du 10/12/2026, règle (J) : prestation de dossier au taux normal' },
+      source: { ...SOURCES.brief, label: 'Hypothèse par défaut de l’outil (10/12/2026) : prestation de dossier au taux normal' },
     },
   ],
   outputs: ['price-range', 'breakdown', 'offers', 'urbanism', 'taxe-amenagement', 'lead-time', 'booking'],
@@ -255,7 +255,7 @@ export const verandaTemplate: TradeTemplate = {
     'confort.store': fromTTC([300, 800], 0.2, '€/u', C, 'store intérieur manuel 300–800 € TTC par ouverture'),
     'confort.volet': fromTTC([400, 900], 0.2, '€/u', C, 'volet 400–900 € TTC par vantail'),
     'sol.dalle': fromTTC([5000, 10000], 0.2, '€/m²', C, 'dalle isolée de 20 m² 5 000–10 000 € TTC', 20),
-    'pose.taux-horaire': direct(45, '€/h', SOURCES.infoFrMethode, '≈ 45 €/h en moyenne nationale (40 €/h dans le Cantal, 56 €/h à Paris), pris hors taxes (J)'),
+    'pose.taux-horaire': direct(45, '€/h', SOURCES.infoFrMethode, '≈ 45 €/h en moyenne nationale (40 €/h dans le Cantal, 56 €/h à Paris), pris hors taxes'),
     'urbanisme.dossier-dp': fromTTC([300, 800], 0.2, '€', C, 'dossier DP fait par un professionnel 300–800 € TTC'),
     'urbanisme.dossier-pc': uncosted('€', 'le dossier de permis de construire'),
     'depose.forfait': uncosted('€', "la dépose de l'ancienne véranda"),

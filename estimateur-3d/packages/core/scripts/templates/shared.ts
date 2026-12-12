@@ -48,7 +48,7 @@ export const SOURCES = {
     url: 'https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909',
     date: '2026-09-09',
   },
-  brief: { label: 'Brief Estimateurs 3D du 10/12/2026', date: BRIEF_DATE },
+  brief: { label: 'Hypothèse par défaut de l’outil (10/12/2026)', date: BRIEF_DATE },
 } as const satisfies Record<string, Source>;
 
 function round2(value: number): number {

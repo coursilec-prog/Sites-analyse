@@ -30,6 +30,23 @@ describe('toutes les configs du dépôt', () => {
     expect(listTradeModules().map((module) => module.id)).toEqual(expect.arrayContaining(['pergola', 'carport', 'veranda', 'cloture']));
   });
 
+  it('ne laisse passer aucune note de travail dans les textes (sources affichées aux visiteurs)', () => {
+    // Marqueur « (J) » des décisions de développement, renvoi au cahier des charges : réservés au code.
+    const leaks: string[] = [];
+    const walk = (value: unknown, path: string): void => {
+      if (typeof value === 'string') {
+        if (/\(J\)|\bbrief\b/i.test(value)) leaks.push(`${path} : ${value}`);
+      } else if (Array.isArray(value)) {
+        value.forEach((item, index) => walk(item, `${path}[${index}]`));
+      } else if (value !== null && typeof value === 'object') {
+        for (const [key, item] of Object.entries(value)) walk(item, `${path}.${key}`);
+      }
+    };
+    for (const id of listTemplateIds()) walk(loadTemplate(id), `templates/${id}`);
+    for (const slug of listClientSlugs()) walk(loadClient(slug), `clients/${slug}`);
+    expect(leaks).toEqual([]);
+  });
+
   it.each(listTemplateIds())('template %s valide au schéma et aux contrôles croisés', (id) => {
     const result = validateTemplate(loadTemplate(id), today);
     expect(errorsOf(result)).toEqual([]);

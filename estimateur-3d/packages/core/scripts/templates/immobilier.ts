@@ -244,7 +244,7 @@ export const immobilierTemplate: TradeTemplate = {
       9,
       '%',
       IMMO_SOURCES.casavo,
-      'bien rénové +9 % (5 969 contre 5 475 €/m² en France), appliqué à « refait à neuf » contre « correct » (J)',
+      'bien rénové +9 % (5 969 contre 5 475 €/m² en France), appliqué à « refait à neuf » contre « correct »',
     ),
     'dpe.maison.a': dpe([17, 18], 'maisons, classe A +17 à +18 % par rapport à D, France 2024'),
     'dpe.maison.b': dpe([12, 13], 'maisons, classe B +12 à +13 % par rapport à D, France 2024'),

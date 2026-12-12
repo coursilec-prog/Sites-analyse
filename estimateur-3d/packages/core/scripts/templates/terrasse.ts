@@ -34,9 +34,9 @@ const tiers = ['essentiel', 'confort', 'premium'] as const;
 function coveringTiers(material: string, label: string, [low, high]: [number, number]): Record<string, PriceEntry> {
   const detail = `${label} ${low}–${high} €/m² posé TTC`;
   return {
-    [`revetement.${material}.${tiers[0]}`]: fromTTC(low, 0.2, '€/m²', SAINT_GOBAIN, `${detail}, bas de fourchette pour l'essentiel (J)`),
-    [`revetement.${material}.${tiers[1]}`]: fromTTC([low, high], 0.2, '€/m²', SAINT_GOBAIN, `${detail}, milieu de fourchette pour le confort (J)`),
-    [`revetement.${material}.${tiers[2]}`]: fromTTC(high, 0.2, '€/m²', SAINT_GOBAIN, `${detail}, haut de fourchette pour le premium (J)`),
+    [`revetement.${material}.${tiers[0]}`]: fromTTC(low, 0.2, '€/m²', SAINT_GOBAIN, `${detail}, bas de fourchette pour l'essentiel`),
+    [`revetement.${material}.${tiers[1]}`]: fromTTC([low, high], 0.2, '€/m²', SAINT_GOBAIN, `${detail}, milieu de fourchette pour le confort`),
+    [`revetement.${material}.${tiers[2]}`]: fromTTC(high, 0.2, '€/m²', SAINT_GOBAIN, `${detail}, haut de fourchette pour le premium`),
   };
 }
 
@@ -279,7 +279,7 @@ export const terrasseTemplate: TradeTemplate = {
       rate: 0.2,
       when: { field: 'logementPlus2Ans', op: 'eq', value: true },
       otherwise: 0.2,
-      source: { ...SOURCES.brief, label: 'Brief Estimateurs 3D du 10/12/2026, règle (J) : taux réduit non tranché pour la terrasse et l\'allée, 20 % par défaut' },
+      source: { ...SOURCES.brief, label: 'Hypothèse par défaut de l’outil (10/12/2026) : taux réduit non tranché pour la terrasse et l\'allée, 20 % par défaut' },
     },
     {
       id: 'espaces-verts',
@@ -299,24 +299,24 @@ export const terrasseTemplate: TradeTemplate = {
     ...coveringTiers('pierre', 'pierre', [180, 260]),
     ...coveringTiers('beton-desactive', 'béton désactivé', [160, 210]),
     'preparation.terrassement': fromTTC([20, 80], 0.2, '€/m²', SAINT_GOBAIN, 'terrassement 20–80 €/m² TTC'),
-    'preparation.drainage': fromTTC([10, 30], 0.2, '€/m²', SAINT_GOBAIN, 'drainage 10–30 €/m² TTC, sous les revêtements étanches posés sur terre (J)'),
+    'preparation.drainage': fromTTC([10, 30], 0.2, '€/m²', SAINT_GOBAIN, 'drainage 10–30 €/m² TTC, sous les revêtements étanches posés sur terre'),
     'depose.ancienne-terrasse': uncosted('€/m²', "la dépose d'une ancienne terrasse"),
-    'structure.plots': fromTTC([20, 50], 0.2, '€/m²', SAINT_GOBAIN, 'plots 20–50 €/m² TTC, sous les lames sur terre ou sur dalle (J)'),
-    'structure.dalle-beton': fromTTC([50, 150], 0.2, '€/m²', SAINT_GOBAIN, 'dalle béton 50–150 €/m² TTC, sous le carrelage et la pierre posés sur terre (J)'),
+    'structure.plots': fromTTC([20, 50], 0.2, '€/m²', SAINT_GOBAIN, 'plots 20–50 €/m² TTC, sous les lames sur terre ou sur dalle'),
+    'structure.dalle-beton': fromTTC([50, 150], 0.2, '€/m²', SAINT_GOBAIN, 'dalle béton 50–150 €/m² TTC, sous le carrelage et la pierre posés sur terre'),
     // (J) L'ossature est l'écart entre la terrasse surélevée et la terrasse en résineux de plain-pied, borne à borne.
     'structure.surelevee': fromTTC(
       [20, 290],
       0.2,
       '€/m²',
       SAINT_GOBAIN,
-      'terrasse surélevée 150–450 €/m² posé TTC, moins le résineux posé de plain-pied 130–160 €/m² : 20–290 €/m² pour l\'ossature (J)',
+      'terrasse surélevée 150–450 €/m² posé TTC, moins le résineux posé de plain-pied 130–160 €/m² : 20–290 €/m² pour l\'ossature',
     ),
     'option.garde-corps': uncosted('€/ml', 'les garde-corps'),
     'option.marche': uncosted('€/u', 'les marches'),
     'option.point-eclairage': uncosted('€/u', "les points d'éclairage"),
     'option.jardiniere': uncosted('€/u', 'les jardinières'),
-    'gazon.seme': fromTTC([1, 3], 0.2, '€/m²', ABC_GAZON, 'gazon semé 1–3 €/m² TTC, lu comme un prix posé (J)'),
-    'gazon.rouleau': fromTTC([4, 12], 0.2, '€/m²', ABC_GAZON, 'gazon en rouleau 4–12 €/m² TTC, lu comme un prix posé (J)'),
+    'gazon.seme': fromTTC([1, 3], 0.2, '€/m²', ABC_GAZON, 'gazon semé 1–3 €/m² TTC, lu comme un prix posé'),
+    'gazon.rouleau': fromTTC([4, 12], 0.2, '€/m²', ABC_GAZON, 'gazon en rouleau 4–12 €/m² TTC, lu comme un prix posé'),
     'gazon.preparation': fromTTC([2, 8], 0.2, '€/m²', ABC_GAZON, 'préparation du sol 2–8 €/m² TTC'),
     'gazon.arrosage': fromTTC([5, 15], 0.2, '€/m²', OOTRAVAUX, 'arrosage automatique 5–15 €/m² TTC'),
     'allee.gravier': uncosted('€/m²', 'les allées en gravier'),
@@ -327,7 +327,7 @@ export const terrasseTemplate: TradeTemplate = {
       0.2,
       '€/m²',
       SAINT_GOBAIN,
-      'béton désactivé 160–210 €/m² posé TTC, prix de terrasse repris pour une allée (J)',
+      'béton désactivé 160–210 €/m² posé TTC, prix de terrasse repris pour une allée',
     ),
     'allee.pose.taux-horaire': fromTTC([40, 70], 0.2, '€/h', OOTRAVAUX, 'paysagiste 40–70 €/h TTC'),
     'minimum-facturation': direct(0, '€', SOURCES.brief, 'aucun minimum de facturation par défaut, à fixer avec le client'),
