@@ -148,4 +148,39 @@ describe('energy demonstrations', () => {
       await context.close();
     }
   });
+
+  const pv = ENERGY_DEMOS.find((demo) => demo.trade === 'photovoltaique');
+  it.runIf(pv)('demo-photovoltaique: the priced modules drawn, production and payback with their assumptions, no aid', async () => {
+    const { context, page, watch } = await open(browser, originOf(pv!));
+    try {
+      // The scene fills the default face (30 m², 30°, south) exactly as the estimate does.
+      expect(flat(await page.textContent('#e3d-scene-description'))).toContain('8 panneaux de 425 Wc (3,4 kWc) en 2 rangées');
+      await reachResult(page);
+      const main = flat(await page.innerText('main'));
+      expect(main).toContain('Installation photovoltaïque de 3,4 kWc : 8 modules de 425 Wc');
+      expect(main).toContain('TVA : 20 %. Depuis le 01/12/2026, le taux de 5,5 % s’applique seulement à une installation de 9 kWc au plus');
+      expect(flat(await page.innerText('[data-testid="energy-sizing"]'))).toMatch(/^Environ \d[\d ]* kWh par an$/u);
+      expect(flat(await page.innerText('[data-testid="energy-savings"]'))).toMatch(/^De \d[\d ]* € à \d[\d ]* € par an$/u);
+
+      // The payback comes with its basis, the items left to the company and the assumptions.
+      const savings = page.locator('.block--energy', { has: page.locator('[data-testid="energy-savings"]') });
+      expect(flat(await savings.innerText())).toMatch(
+        /Retour sur investissement : de \d+ à \d+ ans environ \(estimation des travaux, sans aide chiffrée ÷ économies annuelles, hors postes chiffrés par l’entreprise\)\./u,
+      );
+      await savings.locator('summary', { hasText: 'Hypothèses du calcul' }).click();
+      const assumptions = flat(await savings.innerText());
+      expect(assumptions).toContain('Part autoconsommée : 65 % de la production');
+      expect(assumptions).toContain('Surplus vendu 1,1 c€ le kWh');
+
+      // No public aid is estimated: the notes say why; no total, no net cost.
+      expect(main).toContain('Prime à l’autoconsommation supprimée pour les demandes de raccordement déposées depuis le 05/06/2026');
+      expect(main).toContain('MaPrimeRénov’ ne finance pas les panneaux photovoltaïques.');
+      expect(await page.locator('[data-testid="energy-aids"]').count()).toBe(0);
+      expect(await page.locator('[data-testid="energy-net-cost"]').count()).toBe(0);
+      expect(main).not.toContain('Total des aides');
+      expect(watch.errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 });
