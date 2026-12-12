@@ -9,6 +9,36 @@ import type { EstimateRange, EstimateStatus } from './estimate';
 import { frEnergie } from './i18n/fr-energie';
 import type { ISODate, Source } from './schema';
 
+/**
+ * Hypothèses d'économies de la famille : prix des énergies sourcés et datés (PAC ; le photovoltaïque
+ * reprend le prix de l'électricité et sa source).
+ */
+export const PAC_SAVINGS = {
+  scop: 2.9,
+  electricityPrice: 0.2001,
+  gasPrice: 0.169,
+  gasBoilerEfficiency: 0.92,
+  margin: 0.15,
+} as const;
+
+export const SAVINGS_SOURCES: Source[] = [
+  {
+    label: 'Selectra, prix d’une pompe à chaleur : hypothèse de SCOP de 2,9 et rendement de chaudière gaz de 92 % (ADEME)',
+    url: 'https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix',
+    date: '2026-12-09',
+  },
+  {
+    label: 'Selectra, tarif réglementé (Tarif Bleu) option Base 6 kVA au 1er août 2026, délibération de la CRE du 15/07/2026 : 0,2001 € le kWh',
+    url: 'https://selectra.info/energie/actualites/marche/nouveaux-prix-electricite-tarif-bleu-1er-aout-2026',
+    date: '2026-07-17',
+  },
+  {
+    label: 'Selectra, prix repère de vente du gaz de la CRE pour décembre 2026 (chauffage) : 0,169 € le kWh',
+    url: 'https://selectra.info/energie/guides/tarifs/gaz/evolution',
+    date: '2026-11-19',
+  },
+];
+
 export interface EnergySizing {
   label: string;
   unit: string;

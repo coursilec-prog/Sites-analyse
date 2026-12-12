@@ -13,7 +13,7 @@ import type { ClimateResolution } from '../climate';
 import { baseTemperature, BASE_TEMPERATURE_SOURCE, CLIMATE_ZONE_SOURCE, climateOf } from '../climate';
 import type { AltitudeClass } from '../climate';
 import type { EnergyDraft, EnergySavings, EnergySizing } from '../energy';
-import { energyFamily } from '../energy';
+import { energyFamily, PAC_SAVINGS, SAVINGS_SOURCES } from '../energy';
 import type { DerivedQuantity, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
 import { frPac } from '../i18n/fr-pac';
@@ -85,33 +85,6 @@ export const G_SOURCE: Source = {
   url: 'https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/air-eau-dimensionnement',
   date: '2026-06-11',
 };
-
-/** Hypothèses d'économies : énergies dont le prix est sourcé et daté. */
-export const PAC_SAVINGS = {
-  scop: 2.9,
-  electricityPrice: 0.2001,
-  gasPrice: 0.169,
-  gasBoilerEfficiency: 0.92,
-  margin: 0.15,
-} as const;
-
-export const SAVINGS_SOURCES: Source[] = [
-  {
-    label: 'Selectra, prix d’une pompe à chaleur : hypothèse de SCOP de 2,9 et rendement de chaudière gaz de 92 % (ADEME)',
-    url: 'https://selectra.info/energie/renovation-energetique/pompe-a-chaleur/prix',
-    date: '2026-12-09',
-  },
-  {
-    label: 'Selectra, tarif réglementé (Tarif Bleu) option Base 6 kVA au 1er août 2026, délibération de la CRE du 15/07/2026 : 0,2001 € le kWh',
-    url: 'https://selectra.info/energie/actualites/marche/nouveaux-prix-electricite-tarif-bleu-1er-aout-2026',
-    date: '2026-07-17',
-  },
-  {
-    label: 'Selectra, prix repère de vente du gaz de la CRE pour décembre 2026 (chauffage) : 0,169 € le kWh',
-    url: 'https://selectra.info/energie/guides/tarifs/gaz/evolution',
-    date: '2026-11-19',
-  },
-];
 
 const OFFRE_INTEGREE_SOURCE: Source = {
   label: 'JeChange, offre intégrée pour les pompes à chaleur (arrêté du 06/11/2026, travaux démarrés depuis le 17/11/2026)',
