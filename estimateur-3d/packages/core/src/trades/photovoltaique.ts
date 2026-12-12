@@ -14,11 +14,12 @@ import type { EnergyDraft, EnergySavings, EnergySizing } from '../energy';
 import { energyFamily } from '../energy';
 import type { DerivedQuantity, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
+import { frPv } from '../i18n/fr-photovoltaique';
 import type { Source } from '../schema';
 import type { DraftLine, TradeComputation, TradeContext, TradeModule } from './types';
 import { PAC_SAVINGS, SAVINGS_SOURCES } from './pac';
 
-const t = frEnergie;
+const t = { ...frEnergie, pv: frPv };
 
 export const PV_SHAPES = ['deux-pans', 'quatre-pans', 'plat', 'appentis'] as const;
 export const PV_ORIENTATIONS = ['sud', 'sud-est-ouest', 'est-ouest'] as const;

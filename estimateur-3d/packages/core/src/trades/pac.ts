@@ -16,11 +16,12 @@ import type { EnergyDraft, EnergySavings, EnergySizing } from '../energy';
 import { energyFamily } from '../energy';
 import type { DerivedQuantity, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
+import { frPac } from '../i18n/fr-pac';
 import { isIleDeFrance } from '../regions';
 import type { AidTable, EstimatorInput, Source } from '../schema';
 import type { DraftLine, ScoreRule, TradeComputation, TradeContext, TradeModule } from './types';
 
-const t = frEnergie;
+const t = { ...frEnergie, pac: frPac };
 
 export const PAC_HEATING = ['fioul', 'gaz', 'electrique', 'bois', 'charbon'] as const;
 export const PAC_HOUSING = ['maison', 'appartement'] as const;

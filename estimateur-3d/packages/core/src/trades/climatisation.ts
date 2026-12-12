@@ -18,10 +18,11 @@ import type { EnergyDraft, EnergySizing } from '../energy';
 import { energyFamily } from '../energy';
 import type { DerivedQuantity, LeadTime, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
+import { frClim } from '../i18n/fr-climatisation';
 import type { Source } from '../schema';
 import type { DraftLine, TradeComputation, TradeContext, TradeModule } from './types';
 
-const t = frEnergie;
+const t = { ...frEnergie, clim: frClim };
 
 export const CLIM_NEEDS = ['reversible', 'rafraichir'] as const;
 export const CLIM_HOUSING = ['maison', 'appartement'] as const;

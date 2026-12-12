@@ -9,6 +9,8 @@
  */
 import type { DerivedQuantity, Notice } from '../estimate';
 import { fr } from '../i18n/fr';
+import { frTerrasse } from '../i18n/fr-terrasse';
+import { frUrbanism } from '../i18n/fr-urbanism';
 import { roundCents } from '../money';
 import { assessUrbanism, urbanismNotice } from '../urbanism';
 import { CREW_HOURS_PER_DAY, GAMME_OFFERS, GAMME_TIERS, readZoneU, rectangleArea } from './shared';
@@ -129,40 +131,40 @@ function compute(ctx: TradeContext): TradeComputation {
     const coveringKey = TERRASSE_GRID.covering(material, gamme);
 
     lines.push({
-      ...perSquareMeter('revetement', fr.terrasse.covering(ctx.label('revetement', material), ctx.label('gamme', gamme)), 'supply', coveringKey, surface),
+      ...perSquareMeter('revetement', frTerrasse.covering(ctx.label('revetement', material), ctx.label('gamme', gamme)), 'supply', coveringKey, surface),
       main: true,
-      ...(shape === 'en-l' ? { detail: fr.terrasse.lShapeDetail(length, width, surface) } : {}),
+      ...(shape === 'en-l' ? { detail: frTerrasse.lShapeDetail(length, width, surface) } : {}),
     });
     if (ctx.option('terrasse') === 'refaire') {
-      lines.push(perSquareMeter('depose', fr.terrasse.removal, 'civil', TERRASSE_GRID.removal, surface));
+      lines.push(perSquareMeter('depose', frTerrasse.removal, 'civil', TERRASSE_GRID.removal, surface));
     }
     if (support === 'terre') {
-      lines.push(perSquareMeter('terrassement', fr.terrasse.earthworks, 'civil', TERRASSE_GRID.earthworks, surface));
+      lines.push(perSquareMeter('terrassement', frTerrasse.earthworks, 'civil', TERRASSE_GRID.earthworks, surface));
       // (J) Drainage sous les revêtements étanches posés de plain-pied sur terre.
       if (!raised && !DECKING_MATERIALS.includes(material)) {
-        lines.push(perSquareMeter('drainage', fr.terrasse.drainage, 'civil', TERRASSE_GRID.drainage, surface));
+        lines.push(perSquareMeter('drainage', frTerrasse.drainage, 'civil', TERRASSE_GRID.drainage, surface));
       }
     }
     const structureKey = terraceStructureKey(material, support, raised);
     if (structureKey) {
       const label =
         structureKey === TERRASSE_GRID.raised
-          ? fr.terrasse.structureRaised
+          ? frTerrasse.structureRaised
           : structureKey === TERRASSE_GRID.slab
-            ? fr.terrasse.structureSlab
-            : fr.terrasse.structurePlots;
+            ? frTerrasse.structureSlab
+            : frTerrasse.structurePlots;
       lines.push(perSquareMeter('structure', label, 'civil', structureKey, surface));
     }
 
     const railing = ctx.numberOr('gardeCorps', 0);
-    if (railing > 0) lines.push(counted('garde-corps', fr.terrasse.railing, TERRASSE_GRID.railing, railing, fr.units.linearMeter));
+    if (railing > 0) lines.push(counted('garde-corps', frTerrasse.railing, TERRASSE_GRID.railing, railing, fr.units.linearMeter));
     const steps = ctx.numberOr('marches', 0);
-    if (steps > 0) lines.push(counted('marches', fr.terrasse.steps, TERRASSE_GRID.step, steps, fr.units.unit));
+    if (steps > 0) lines.push(counted('marches', frTerrasse.steps, TERRASSE_GRID.step, steps, fr.units.unit));
     const lights = ctx.numberOr('eclairage', 0);
-    if (lights > 0) lines.push(counted('eclairage', fr.terrasse.lights, TERRASSE_GRID.light, lights, fr.units.unit));
-    if (ctx.flag('jardiniere') === true) lines.push(counted('jardiniere', fr.terrasse.planter, TERRASSE_GRID.planter, 1, fr.units.unit));
+    if (lights > 0) lines.push(counted('eclairage', frTerrasse.lights, TERRASSE_GRID.light, lights, fr.units.unit));
+    if (ctx.flag('jardiniere') === true) lines.push(counted('jardiniere', frTerrasse.planter, TERRASSE_GRID.planter, 1, fr.units.unit));
 
-    derived.push({ id: 'surface', label: fr.terrasse.derived.surface, value: surface, unit: fr.units.squareMeter });
+    derived.push({ id: 'surface', label: frTerrasse.derived.surface, value: surface, unit: fr.units.squareMeter });
     notices.push(
       raised
         ? // (J) Une terrasse surélevée est traitée comme accolée à la maison : seule une extension profite du seuil de 40 m² en zone U.
@@ -172,11 +174,11 @@ function compute(ctx: TradeContext): TradeComputation {
             code: 'urbanism-aucune-formalite',
             severity: 'info',
             badge: 'aucune-formalite',
-            title: fr.urbanism.title(fr.urbanism.badges['aucune-formalite']),
-            text: fr.terrasse.urbanismGroundLevel,
+            title: frUrbanism.title(frUrbanism.badges['aucune-formalite']),
+            text: frTerrasse.urbanismGroundLevel,
           },
     );
-    notices.push({ kind: 'info', code: `entretien-${material}`, severity: 'info', text: fr.terrasse.maintenance(material) });
+    notices.push({ kind: 'info', code: `entretien-${material}`, severity: 'info', text: frTerrasse.maintenance(material) });
   }
 
   if (projects.has('gazon')) {
@@ -184,14 +186,14 @@ function compute(ctx: TradeContext): TradeComputation {
     if (area > 0) {
       const type = ctx.option('gazonType');
       const green = TERRASSE_VAT.green;
-      lines.push(perSquareMeter('gazon', fr.terrasse.lawn(ctx.label('gazonType', type)), 'supply', TERRASSE_GRID.lawn(type), area, green));
+      lines.push(perSquareMeter('gazon', frTerrasse.lawn(ctx.label('gazonType', type)), 'supply', TERRASSE_GRID.lawn(type), area, green));
       if (ctx.flag('gazonPreparation') === true) {
-        lines.push(perSquareMeter('gazon-preparation', fr.terrasse.lawnPreparation, 'civil', TERRASSE_GRID.lawnPreparation, area, green));
+        lines.push(perSquareMeter('gazon-preparation', frTerrasse.lawnPreparation, 'civil', TERRASSE_GRID.lawnPreparation, area, green));
       }
       if (ctx.flag('arrosage') === true) {
-        lines.push(perSquareMeter('arrosage', fr.terrasse.irrigation, 'option', TERRASSE_GRID.irrigation, area, green));
+        lines.push(perSquareMeter('arrosage', frTerrasse.irrigation, 'option', TERRASSE_GRID.irrigation, area, green));
       }
-      derived.push({ id: 'lawnSurface', label: fr.terrasse.derived.lawn, value: area, unit: fr.units.squareMeter });
+      derived.push({ id: 'lawnSurface', label: frTerrasse.derived.lawn, value: area, unit: fr.units.squareMeter });
     }
   }
 
@@ -201,14 +203,14 @@ function compute(ctx: TradeContext): TradeComputation {
     const key = TERRASSE_GRID.path(material);
     const supplyOnly = PATH_SUPPLY_ONLY.includes(material);
     const label = ctx.label('alleeMateriau', material);
-    lines.push(perSquareMeter('allee', supplyOnly ? fr.terrasse.pathSupply(label) : fr.terrasse.pathInstalled(label), 'supply', key, area));
+    lines.push(perSquareMeter('allee', supplyOnly ? frTerrasse.pathSupply(label) : frTerrasse.pathInstalled(label), 'supply', key, area));
     // La pose n'est chiffrée qu'avec un prix de fourniture : sans lui, l'allée entière reste à préciser.
     if (supplyOnly && grid.price(key) > 0) {
       const days = pathInstallDays(area);
       const hours = days * CREW_HOURS_PER_DAY;
       lines.push({
         id: 'allee-pose',
-        label: fr.terrasse.pathLabor,
+        label: frTerrasse.pathLabor,
         category: 'labor',
         quantity: hours,
         unit: fr.units.hour,
@@ -218,11 +220,11 @@ function compute(ctx: TradeContext): TradeComputation {
         detail: fr.lines.laborDetail(days, hours),
       });
     }
-    derived.push({ id: 'pathSurface', label: fr.terrasse.derived.path, value: area, unit: fr.units.squareMeter });
+    derived.push({ id: 'pathSurface', label: frTerrasse.derived.path, value: area, unit: fr.units.squareMeter });
   }
 
   if (projects.has('cloture')) {
-    notices.push({ kind: 'info', code: 'terrasse-cloture', severity: 'info', text: fr.terrasse.fenceElsewhere });
+    notices.push({ kind: 'info', code: 'terrasse-cloture', severity: 'info', text: frTerrasse.fenceElsewhere });
   }
 
   // Rien de chiffrable (allée en gravier seule, par exemple) : l'estimation passe « sur devis » plutôt que d'afficher 0 €.
@@ -233,7 +235,7 @@ function compute(ctx: TradeContext): TradeComputation {
   if (lines.length === 0) {
     lines.push({
       id: 'a-preciser',
-      label: fr.terrasse.toDefine,
+      label: frTerrasse.toDefine,
       category: 'supply',
       quantity: 1,
       unit: fr.units.flatFee,

@@ -8,6 +8,7 @@
  */
 import type { DerivedQuantity, Notice } from '../estimate';
 import { fr } from '../i18n/fr';
+import { frPergola } from '../i18n/fr-pergola';
 import { roundCents } from '../money';
 import { assessUrbanism, urbanismNotice } from '../urbanism';
 import { GAMME_OFFERS, GAMME_TIERS, laborLines, leadTime, readZoneU, rectangleArea } from './shared';
@@ -84,7 +85,7 @@ function compute(ctx: TradeContext): TradeComputation {
   }
   lines.push({
     id: 'structure',
-    label: fr.pergola.structure(ctx.label('type', type), ctx.label('gamme', gamme)),
+    label: frPergola.structure(ctx.label('type', type), ctx.label('gamme', gamme)),
     category: 'supply',
     quantity: surface,
     unit: fr.units.squareMeter,
@@ -117,14 +118,14 @@ function compute(ctx: TradeContext): TradeComputation {
     const key = PERGOLA_GRID.closure(closure);
     lines.push({
       id: 'fermetures',
-      label: fr.pergola.closure(lengths.length, ctx.label('fermeture', closure)),
+      label: frPergola.closure(lengths.length, ctx.label('fermeture', closure)),
       category: 'option',
       quantity: closureArea,
       unit: fr.units.squareMeter,
       unitPriceHT: grid.price(key),
       gridKeys: [key],
       vatRuleId,
-      detail: fr.pergola.closureDetail(lengths, height, closureArea),
+      detail: frPergola.closureDetail(lengths, height, closureArea),
     });
   }
 
@@ -170,7 +171,7 @@ function compute(ctx: TradeContext): TradeComputation {
     urbanismNotice(assessUrbanism({ footprint: surface, zoneU: readZoneU(ctx), attached })),
   ];
   if (enclosed) {
-    notices.push({ kind: 'vat', code: 'pergola-enclosed', severity: 'warning', text: fr.pergola.enclosedWarning });
+    notices.push({ kind: 'vat', code: 'pergola-enclosed', severity: 'warning', text: frPergola.enclosedWarning });
   }
 
   const derived: DerivedQuantity[] = [
@@ -188,8 +189,8 @@ function compute(ctx: TradeContext): TradeComputation {
     derived,
     notices,
     leadTime: kit
-      ? leadTime([2, 4], [1, 3], fr.pergola.leadTimeKit)
-      : leadTime([6, 10], [1, 3], fr.pergola.leadTimeCustom),
+      ? leadTime([2, 4], [1, 3], frPergola.leadTimeKit)
+      : leadTime([6, 10], [1, 3], frPergola.leadTimeCustom),
     minimumBilling: { gridKey: PERGOLA_GRID.minimum, vatRuleId },
   };
 }
