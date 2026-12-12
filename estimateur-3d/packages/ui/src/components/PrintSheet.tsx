@@ -7,7 +7,7 @@ import type { ClientConfig, PublicEstimate, TradeTemplate } from '@e3d/core';
 import { PDF_TITLE } from '@e3d/legal';
 import type { Mention } from '@e3d/legal';
 import type { JSX } from 'preact';
-import type { ResultSection } from '../model';
+import { formatDetailEuro, type ResultSection } from '../model';
 import { ui } from '../strings';
 import { MentionText } from './common';
 import { formatEffect } from './ResultPanel';
@@ -129,11 +129,11 @@ export function PrintSheet(props: PrintSheetProps): JSX.Element {
                     <td colSpan={3}>{ui.result.unpriced}</td>
                   ) : (
                     <>
-                      <td>{formatEuro(line.totalHT, { decimals: 2 })}</td>
+                      <td>{formatDetailEuro(line.totalHT)}</td>
                       <td>
-                        {formatEuro(line.totalVAT, { decimals: 2 })} ({formatPercent(line.vatRate)})
+                        {formatDetailEuro(line.totalVAT)} ({formatPercent(line.vatRate)})
                       </td>
-                      <td>{formatEuro(line.totalTTC, { decimals: 2 })}</td>
+                      <td>{formatDetailEuro(line.totalTTC)}</td>
                     </>
                   )}
                 </tr>
@@ -142,9 +142,9 @@ export function PrintSheet(props: PrintSheetProps): JSX.Element {
             <tfoot>
               <tr>
                 <th scope="row">{ui.result.total}</th>
-                <td>{formatEuro(estimate.totals.ht, { decimals: 2 })}</td>
-                <td>{formatEuro(estimate.totals.vat, { decimals: 2 })}</td>
-                <td>{formatEuro(estimate.totals.ttc, { decimals: 2 })}</td>
+                <td>{formatDetailEuro(estimate.totals.ht)}</td>
+                <td>{formatDetailEuro(estimate.totals.vat)}</td>
+                <td>{formatDetailEuro(estimate.totals.ttc)}</td>
               </tr>
             </tfoot>
           </table>

@@ -112,7 +112,7 @@ const raw = {
     ttc: 'TTC',
     unpriced: 'sur devis',
     total: 'Total',
-    totalNote: 'La fourchette affichée est établie autour de ce total calculé.',
+    totalNote: 'Montants arrondis à l\'euro. La fourchette affichée est établie autour de ce total calculé.',
     vatTotal: (rate: number) => `dont TVA à ${formatPercent(rate)}`,
     showBreakdown: 'Afficher le détail par poste',
 

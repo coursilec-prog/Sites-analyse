@@ -1,7 +1,7 @@
 import { buildShareHash, computeEstimate, createJourneyState, isHouseholdOnlyField, toPublicEstimate, visibleSteps } from '@e3d/core';
 import type { PublicEstimate } from '@e3d/core';
 import { describe, expect, it } from 'vitest';
-import { contactFieldOf, contactTexts, firstInvalidStepIndex, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
+import { contactFieldOf, contactTexts, firstInvalidStepIndex, formatDetailEuro, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
 import { completeAnswers, demos } from './fixtures';
 
 describe('journey start', () => {
@@ -139,5 +139,30 @@ describe('texts around the contact form', () => {
       // The demonstrations send no confirmation.
       expect(contactTexts(client), id).toEqual(off);
     }
+  });
+});
+
+describe('amounts of the detail', () => {
+  const shown = (amount: number): string => formatDetailEuro(amount).replace(/\s/gu, ' ');
+
+  it('are shown to the euro, like the range: no cents, no « -0 € »', () => {
+    expect(shown(22968.91)).toBe('22 969 €');
+    expect(shown(1234.5)).toBe('1 235 €');
+    expect(shown(1.005)).toBe('1 €');
+    expect(shown(0.5)).toBe('1 €');
+    expect(shown(-0.4)).toBe('0 €');
+    expect(shown(0)).toBe('0 €');
+  });
+
+  it('leave the computed amounts as they are: the engine keeps its cents', () => {
+    for (const { template, client } of demos) {
+      const estimate = toPublicEstimate(computeEstimate(template, client, createJourneyState(template, client).input));
+      for (const line of estimate.lines) {
+        expect(Math.round(line.totalTTC * 100) / 100, line.id).toBe(line.totalTTC);
+        expect(formatDetailEuro(line.totalTTC)).not.toMatch(/,/);
+      }
+    }
+    const cents = demos.flatMap(({ template, client }) => toPublicEstimate(computeEstimate(template, client, createJourneyState(template, client).input)).lines);
+    expect(cents.some((line) => !Number.isInteger(line.totalTTC))).toBe(true);
   });
 });

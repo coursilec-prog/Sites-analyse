@@ -94,6 +94,8 @@ describe('full journey of each demonstration', () => {
         expect(await page.textContent('.price__label')).toMatch(/^Estimation/);
         expect(await page.locator('.price .mentions__item').first().textContent()).toContain('Estimation indicative');
         expect(await page.locator(valuation ? '[data-testid="valuation-adjustments"] li' : '.lines__row').count()).toBeGreaterThan(0);
+        // The detail is to the euro, like the range: no cents.
+        expect((await page.locator('.lines, .totals').allTextContents()).join(' ')).not.toMatch(/\d,\d{2}\s?€/u);
         expect(await page.locator('[data-testid="lead-success"]').count()).toBe(0);
 
         // Consent boxes are never ticked in advance.

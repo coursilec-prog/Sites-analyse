@@ -6,7 +6,7 @@ import { formatArea, formatDateFr, formatEuro, formatNumber, formatPercent, form
 import type { ClientConfig, EstimateLine, Notice, PropertyValuation, PublicEstimate, SeparateItem, Source } from '@e3d/core';
 import type { Mention } from '@e3d/legal';
 import type { ComponentChildren, JSX } from 'preact';
-import { contactTexts, type ResultSection } from '../model';
+import { contactTexts, formatDetailEuro, type ResultSection } from '../model';
 import { resultBlocksOf } from '../scene-adapter';
 import type { OfferView } from '../state';
 import { ui } from '../strings';
@@ -297,7 +297,7 @@ function LineRow({ line }: { line: EstimateLine }): JSX.Element {
           <span class="lines__amount lines__amount--quote">{ui.result.unpriced}</span>
         ) : (
           <span class="lines__amount">
-            {formatEuro(line.totalTTC, { decimals: 2 })} <abbr title="toutes taxes comprises">{ui.result.ttc}</abbr>
+            {formatDetailEuro(line.totalTTC)} <abbr title="toutes taxes comprises">{ui.result.ttc}</abbr>
           </span>
         )}
       </div>
@@ -308,10 +308,10 @@ function LineRow({ line }: { line: EstimateLine }): JSX.Element {
       {line.unpriced ? null : (
         <p class="lines__detail">
           <span>
-            <abbr title="hors taxes">{ui.result.ht}</abbr> {formatEuro(line.totalHT, { decimals: 2 })}
+            <abbr title="hors taxes">{ui.result.ht}</abbr> {formatDetailEuro(line.totalHT)}
           </span>
           <span>
-            {ui.result.vat} {formatPercent(line.vatRate)} : {formatEuro(line.totalVAT, { decimals: 2 })}
+            {ui.result.vat} {formatPercent(line.vatRate)} : {formatDetailEuro(line.totalVAT)}
           </span>
         </p>
       )}
@@ -333,21 +333,21 @@ function Breakdown({ estimate, vatNotices, priceLabel }: { estimate: PublicEstim
           <dt>
             {ui.result.total} <abbr title="hors taxes">{ui.result.ht}</abbr>
           </dt>
-          <dd>{formatEuro(totals.ht, { decimals: 2 })}</dd>
+          <dd>{formatDetailEuro(totals.ht)}</dd>
         </div>
         {totals.byVatRate.map((entry) => (
           <div key={entry.rate} class="totals__row">
             <dt>
               {ui.result.vat} {formatPercent(entry.rate)}
             </dt>
-            <dd>{formatEuro(entry.vat, { decimals: 2 })}</dd>
+            <dd>{formatDetailEuro(entry.vat)}</dd>
           </div>
         ))}
         <div class="totals__row totals__row--strong">
           <dt>
             {ui.result.total} <abbr title="toutes taxes comprises">{ui.result.ttc}</abbr>
           </dt>
-          <dd>{formatEuro(totals.ttc, { decimals: 2 })}</dd>
+          <dd>{formatDetailEuro(totals.ttc)}</dd>
         </div>
       </dl>
       <p class="block__note">{ui.result.totalNote}</p>

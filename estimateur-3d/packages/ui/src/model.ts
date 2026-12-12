@@ -4,7 +4,9 @@
  */
 import {
   createJourneyState,
+  formatEuro,
   parseShareHash,
+  roundEuro,
   validateStep,
   visibleSteps,
 } from '@e3d/core';
@@ -21,6 +23,15 @@ import type {
   TradeTemplate,
 } from '@e3d/core';
 import { ui } from './strings';
+
+/**
+ * Amount of the detail of an estimate (lines and totals), to the euro: an estimate is a range, the
+ * cents of the engine would be a false precision. Display only: the computed amounts keep their cents.
+ */
+export function formatDetailEuro(amount: number): string {
+  // `|| 0`: no « -0 € » for a small negative amount.
+  return formatEuro(roundEuro(amount) || 0);
+}
 
 /** First field of type `contact` in a step, or null. */
 export function contactFieldOf(template: TradeTemplate, step: StepDef | undefined): FieldDef | null {
