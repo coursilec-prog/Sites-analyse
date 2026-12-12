@@ -1,5 +1,5 @@
 /**
- * Template « cuisine sur mesure » (métier 10), vitrine 3D du portfolio.
+ * Template « cuisine sur mesure » (métier 10).
  * Prix : meuble, crédence et pose (Habitatpresto, 27/05/2025) ; plan de travail posé, îlot,
  * électroménager, plus-values de façade et travaux annexes (info.fr, 21/10/2026).
  * (J) Taux de TVA des sources sans mention : 10 % (meubles et travaux en rénovation),
