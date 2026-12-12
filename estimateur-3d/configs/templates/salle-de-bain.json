@@ -1,0 +1,1075 @@
+{
+  "id": "salle-de-bain",
+  "version": "2.0.0",
+  "family": "interieur",
+  "label": "Salle de bain et douche senior",
+  "steps": [
+    {
+      "id": "projet",
+      "title": "Votre projet",
+      "cta": "Décrire la pièce",
+      "fields": [
+        "projet",
+        "pourQui",
+        "age",
+        "girConnu"
+      ]
+    },
+    {
+      "id": "piece",
+      "title": "La pièce",
+      "cta": "Choisir les finitions",
+      "fields": [
+        "surface",
+        "forme",
+        "nouvelleDouche",
+        "douche",
+        "vasque",
+        "wc"
+      ]
+    },
+    {
+      "id": "finitions",
+      "title": "Finitions et sécurité",
+      "cta": "Valider les finitions",
+      "fields": [
+        "murs",
+        "sol",
+        "gamme",
+        "securite"
+      ]
+    },
+    {
+      "id": "aides",
+      "title": "Aide à l’adaptation",
+      "cta": "Décrire le chantier",
+      "fields": [
+        "residencePrincipale",
+        "foyer",
+        "trancheRevenus"
+      ]
+    },
+    {
+      "id": "chantier",
+      "title": "Le chantier",
+      "cta": "Voir mon prix",
+      "fields": [
+        "contraintes",
+        "cp",
+        "logementPlus2Ans",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "projet": {
+      "id": "projet",
+      "type": "cards",
+      "label": "Quel est votre projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "renovation-complete",
+          "label": "Rénover toute la salle de bain"
+        },
+        {
+          "id": "equipements",
+          "label": "Changer les équipements"
+        },
+        {
+          "id": "baignoire-douche",
+          "label": "Remplacer la baignoire par une douche"
+        },
+        {
+          "id": "creation",
+          "label": "Créer une salle de bain"
+        }
+      ],
+      "default": "renovation-complete",
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "pourQui": {
+      "id": "pourQui",
+      "type": "cards",
+      "label": "Pour qui sont ces travaux\u00a0?",
+      "help": "Une aide publique existe pour adapter le logement d’une personne âgée ou en situation de handicap.",
+      "required": true,
+      "options": [
+        {
+          "id": "moi",
+          "label": "Pour moi"
+        },
+        {
+          "id": "parent-age",
+          "label": "Pour un parent âgé"
+        },
+        {
+          "id": "handicap",
+          "label": "Pour une personne en situation de handicap"
+        }
+      ],
+      "default": "moi",
+      "affects": [
+        "aids",
+        "scene"
+      ]
+    },
+    "age": {
+      "id": "age",
+      "type": "cards",
+      "label": "Quel âge a la personne qui occupe le logement\u00a0?",
+      "help": "Il sert seulement à estimer l’aide à l’adaptation du logement.",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-60",
+          "label": "Moins de 60\u00a0ans"
+        },
+        {
+          "id": "60-69",
+          "label": "De 60 à 69\u00a0ans"
+        },
+        {
+          "id": "70-plus",
+          "label": "70\u00a0ans ou plus"
+        }
+      ],
+      "visibleIf": {
+        "field": "pourQui",
+        "op": "in",
+        "value": [
+          "moi",
+          "parent-age"
+        ]
+      },
+      "affects": [
+        "aids"
+      ]
+    },
+    "girConnu": {
+      "id": "girConnu",
+      "type": "toggle",
+      "label": "A-t-elle été classée dans un groupe iso-ressources (GIR)\u00a0?",
+      "help": "Le classement GIR mesure la perte d’autonomie\u00a0: il est établi lors d’une évaluation, par exemple pour l’allocation personnalisée d’autonomie.",
+      "required": true,
+      "default": false,
+      "visibleIf": {
+        "field": "age",
+        "op": "eq",
+        "value": "60-69"
+      },
+      "affects": [
+        "aids"
+      ]
+    },
+    "surface": {
+      "id": "surface",
+      "type": "slider",
+      "label": "Surface de la salle de bain",
+      "help": "Repères\u00a0: 3,5\u00a0m² pour une petite salle d’eau, 6\u00a0m² en moyenne, 10\u00a0m² pour une grande pièce.",
+      "required": true,
+      "min": 2,
+      "max": 15,
+      "step": 0.5,
+      "unit": "m²",
+      "default": 6,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "forme": {
+      "id": "forme",
+      "type": "cards",
+      "label": "Quelle forme de pièce\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "id": "en-l",
+          "label": "En L"
+        },
+        {
+          "id": "sous-pente",
+          "label": "Sous une pente de toit"
+        }
+      ],
+      "default": "rectangle",
+      "affects": [
+        "scene"
+      ]
+    },
+    "nouvelleDouche": {
+      "id": "nouvelleDouche",
+      "type": "cards",
+      "label": "Quelle douche à la place de la baignoire\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "extra-plat",
+          "label": "Receveur extra-plat"
+        },
+        {
+          "id": "securisee",
+          "label": "Douche sécurisée (seuil réduit, siège, barres)"
+        },
+        {
+          "id": "italienne",
+          "label": "Douche italienne de plain-pied, sur mesure"
+        }
+      ],
+      "default": "extra-plat",
+      "visibleIf": {
+        "field": "projet",
+        "op": "eq",
+        "value": "baignoire-douche"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "douche": {
+      "id": "douche",
+      "type": "cards",
+      "label": "Douche ou baignoire\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "italienne",
+          "label": "Douche italienne de plain-pied"
+        },
+        {
+          "id": "extra-plat",
+          "label": "Douche à receveur extra-plat"
+        },
+        {
+          "id": "baignoire",
+          "label": "Baignoire"
+        },
+        {
+          "id": "les-deux",
+          "label": "Les deux"
+        }
+      ],
+      "default": "extra-plat",
+      "visibleIf": {
+        "field": "projet",
+        "op": "neq",
+        "value": "baignoire-douche"
+      },
+      "affects": [
+        "scene"
+      ]
+    },
+    "vasque": {
+      "id": "vasque",
+      "type": "cards",
+      "label": "Simple ou double vasque\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "simple",
+          "label": "Simple vasque"
+        },
+        {
+          "id": "double",
+          "label": "Double vasque"
+        }
+      ],
+      "default": "simple",
+      "visibleIf": {
+        "field": "projet",
+        "op": "neq",
+        "value": "baignoire-douche"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "wc": {
+      "id": "wc",
+      "type": "cards",
+      "label": "Des WC dans la pièce\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "suspendu",
+          "label": "WC suspendu"
+        },
+        {
+          "id": "au-sol",
+          "label": "WC au sol"
+        },
+        {
+          "id": "absent",
+          "label": "Pas de WC dans la pièce"
+        }
+      ],
+      "default": "au-sol",
+      "visibleIf": {
+        "field": "projet",
+        "op": "neq",
+        "value": "baignoire-douche"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "murs": {
+      "id": "murs",
+      "type": "cards",
+      "label": "Quels murs\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "carrelage",
+          "label": "Carrelage"
+        },
+        {
+          "id": "panneaux",
+          "label": "Panneaux muraux"
+        },
+        {
+          "id": "peinture",
+          "label": "Peinture"
+        }
+      ],
+      "default": "carrelage",
+      "affects": [
+        "scene"
+      ]
+    },
+    "sol": {
+      "id": "sol",
+      "type": "cards",
+      "label": "Quel sol\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "carrelage",
+          "label": "Carrelage"
+        },
+        {
+          "id": "vinyle",
+          "label": "Sol vinyle"
+        }
+      ],
+      "default": "carrelage",
+      "affects": [
+        "scene"
+      ]
+    },
+    "gamme": {
+      "id": "gamme",
+      "type": "cards",
+      "label": "Quelle gamme d’équipements et de finitions\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "essentiel",
+          "label": "Essentiel"
+        },
+        {
+          "id": "confort",
+          "label": "Confort"
+        },
+        {
+          "id": "premium",
+          "label": "Premium"
+        }
+      ],
+      "default": "confort",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "securite": {
+      "id": "securite",
+      "type": "cards-multi",
+      "label": "Des équipements de sécurité\u00a0?",
+      "help": "Facultatif, plusieurs choix possibles.",
+      "required": false,
+      "options": [
+        {
+          "id": "siege",
+          "label": "Siège de douche rabattable"
+        },
+        {
+          "id": "barres",
+          "label": "Barres d’appui"
+        },
+        {
+          "id": "porte-pivotante",
+          "label": "Porte de douche pivotante"
+        },
+        {
+          "id": "mitigeur-thermostatique",
+          "label": "Mitigeur thermostatique"
+        },
+        {
+          "id": "antiderapant",
+          "label": "Sol antidérapant"
+        }
+      ],
+      "default": [],
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "residencePrincipale": {
+      "id": "residencePrincipale",
+      "type": "toggle",
+      "label": "S'agit-il de votre résidence principale\u00a0?",
+      "help": "L’aide à l’adaptation vise la résidence principale.",
+      "required": true,
+      "affects": [
+        "aids"
+      ],
+      "visibleIf": {
+        "any": [
+          {
+            "field": "pourQui",
+            "op": "eq",
+            "value": "handicap"
+          },
+          {
+            "field": "age",
+            "op": "in",
+            "value": [
+              "60-69",
+              "70-plus"
+            ]
+          }
+        ]
+      }
+    },
+    "foyer": {
+      "id": "foyer",
+      "type": "stepper",
+      "label": "Combien de personnes composent votre foyer\u00a0?",
+      "help": "Personnes inscrites sur l'avis d'impôt de la personne qui occupe le logement.",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 2,
+      "affects": [
+        "aids"
+      ],
+      "visibleIf": {
+        "any": [
+          {
+            "field": "pourQui",
+            "op": "eq",
+            "value": "handicap"
+          },
+          {
+            "field": "age",
+            "op": "in",
+            "value": [
+              "60-69",
+              "70-plus"
+            ]
+          }
+        ]
+      }
+    },
+    "trancheRevenus": {
+      "id": "trancheRevenus",
+      "type": "cards",
+      "label": "Quel est le revenu fiscal de référence de votre foyer\u00a0?",
+      "help": "Celui de la personne qui occupe le logement, sur son avis d'impôt. Une tranche suffit\u00a0: elle sert seulement à estimer l'aide, et n'est pas mise dans le lien de partage.",
+      "required": false,
+      "options": [
+        {
+          "id": "rfr-moins-15000",
+          "label": "Moins de 15 000\u00a0€"
+        },
+        {
+          "id": "rfr-15000-20000",
+          "label": "De 15 000 à 20 000\u00a0€"
+        },
+        {
+          "id": "rfr-20000-25000",
+          "label": "De 20 000 à 25 000\u00a0€"
+        },
+        {
+          "id": "rfr-25000-30000",
+          "label": "De 25 000 à 30 000\u00a0€"
+        },
+        {
+          "id": "rfr-30000-40000",
+          "label": "De 30 000 à 40 000\u00a0€"
+        },
+        {
+          "id": "rfr-40000-50000",
+          "label": "De 40 000 à 50 000\u00a0€"
+        },
+        {
+          "id": "rfr-50000-65000",
+          "label": "De 50 000 à 65 000\u00a0€"
+        },
+        {
+          "id": "rfr-65000-85000",
+          "label": "De 65 000 à 85 000\u00a0€"
+        },
+        {
+          "id": "rfr-plus-85000",
+          "label": "Plus de 85 000\u00a0€"
+        },
+        {
+          "id": "non-communique",
+          "label": "Je préfère ne pas répondre"
+        }
+      ],
+      "affects": [
+        "aids"
+      ],
+      "visibleIf": {
+        "any": [
+          {
+            "field": "pourQui",
+            "op": "eq",
+            "value": "handicap"
+          },
+          {
+            "field": "age",
+            "op": "in",
+            "value": [
+              "60-69",
+              "70-plus"
+            ]
+          }
+        ]
+      }
+    },
+    "contraintes": {
+      "id": "contraintes",
+      "type": "cards-multi",
+      "label": "Des contraintes particulières\u00a0?",
+      "help": "Facultatif, plusieurs choix possibles.",
+      "required": false,
+      "options": [
+        {
+          "id": "evacuations",
+          "label": "Déplacer les évacuations"
+        },
+        {
+          "id": "etage",
+          "label": "Salle de bain en étage, sans ascenseur"
+        },
+        {
+          "id": "acces-difficile",
+          "label": "Accès difficile"
+        }
+      ],
+      "default": [],
+      "affects": [
+        "price"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA.",
+      "required": true,
+      "affects": [
+        "vat"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "salle-de-bain",
+  "vatRules": [
+    {
+      "id": "sdb-renovation",
+      "label": "travaux de salle de bain fournis et posés\u00a0: 10\u00a0% dans un logement achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    },
+    {
+      "id": "sdb-equipements-adaptes",
+      "label": "équipements de sécurité\u00a0: 10\u00a0% dans un logement achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon\u00a0; 5,5\u00a0% pour les équipements de la liste réglementaire, à régler par l’entreprise selon les produits",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-10-50\u00a0: taux de 5,5\u00a0% des équipements spécialement conçus pour les personnes handicapées, inscrits sur la liste de l’article 30-0 B de l’annexe IV au CGI",
+        "url": "https://bofip.impots.gouv.fr/bofip/1724-PGP.html/identifiant=BOI-TVA-LIQ-30-10-50-20240619",
+        "date": "2024-06-19"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "offers",
+    "aids",
+    "lead-time",
+    "notices",
+    "booking"
+  ],
+  "scene": {
+    "family": "interior",
+    "preset": "bathroom"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "maprimeadapt",
+    "aides-datees",
+    "demarchage-interdit",
+    "opt-in-telephone",
+    "credit"
+  ],
+  "defaultGrid": {
+    "renovation.3-5.essentiel": {
+      "value": [
+        4363.64,
+        5545.45
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 3,5\u00a0m², gamme essentiel, 4800\u00a0€ à 6100\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "renovation.3-5.confort": {
+      "value": [
+        6454.55,
+        8272.73
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 3,5\u00a0m², gamme confort, 7100\u00a0€ à 9100\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "renovation.3-5.premium": {
+      "value": [
+        10363.64,
+        13181.82
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 3,5\u00a0m², gamme haut de gamme, 11400\u00a0€ à 14500\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "renovation.6.essentiel": {
+      "value": [
+        4818.18,
+        6090.91
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 6\u00a0m², gamme essentiel, 5300\u00a0€ à 6700\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "renovation.6.confort": {
+      "value": [
+        7000,
+        8909.09
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 6\u00a0m², gamme confort, 7700\u00a0€ à 9800\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "renovation.6.premium": {
+      "value": [
+        11090.91,
+        14090.91
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 6\u00a0m², gamme haut de gamme, 12200\u00a0€ à 15500\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "renovation.10.essentiel": {
+      "value": [
+        5454.55,
+        6909.09
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 10\u00a0m², gamme essentiel, 6000\u00a0€ à 7600\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "renovation.10.confort": {
+      "value": [
+        7818.18,
+        10000
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 10\u00a0m², gamme confort, 8600\u00a0€ à 11000\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "renovation.10.premium": {
+      "value": [
+        12181.82,
+        15545.45
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: rénovation complète d’une salle de bain de 10\u00a0m², gamme haut de gamme, 13400\u00a0€ à 17100\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "equipements": {
+      "value": [
+        2454.55,
+        6363.64
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: changement des équipements seuls, 2 700\u00a0€ à 7 000\u00a0€ TTC",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "douche.extra-plat": {
+      "value": [
+        3181.82,
+        4545.45
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, remplacer une baignoire par une douche senior (mise à jour du 13/11/2026, prix fournis et posés)\u00a0: douche extra-plate à la place d’une baignoire, 3 500\u00a0€ à 5 000\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://abctravaux.org/remplacement-baignoire-par-douche-senior-prix/",
+        "date": "2026-11-13"
+      },
+      "calibrated": false
+    },
+    "douche.securisee": {
+      "value": [
+        4545.45,
+        8181.82
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, remplacer une baignoire par une douche senior (mise à jour du 13/11/2026, prix fournis et posés)\u00a0: douche sécurisée senior, 5 000\u00a0€ à 9 000\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://abctravaux.org/remplacement-baignoire-par-douche-senior-prix/",
+        "date": "2026-11-13"
+      },
+      "calibrated": false
+    },
+    "douche.italienne": {
+      "value": [
+        6363.64,
+        10909.09
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, remplacer une baignoire par une douche senior (mise à jour du 13/11/2026, prix fournis et posés)\u00a0: douche italienne PMR sur mesure, 7 000\u00a0€ à 12 000\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://abctravaux.org/remplacement-baignoire-par-douche-senior-prix/",
+        "date": "2026-11-13"
+      },
+      "calibrated": false
+    },
+    "securite.siege": {
+      "value": [
+        136.36,
+        545.45
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "abctravaux, remplacer une baignoire par une douche senior (mise à jour du 13/11/2026, prix fournis et posés)\u00a0: siège de douche mural rabattable, 150\u00a0€ à 600\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://abctravaux.org/remplacement-baignoire-par-douche-senior-prix/",
+        "date": "2026-11-13"
+      },
+      "calibrated": false
+    },
+    "securite.barres": {
+      "value": [
+        72.73,
+        272.73
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "abctravaux, remplacer une baignoire par une douche senior (mise à jour du 13/11/2026, prix fournis et posés)\u00a0: barres d’appui (2 ou 3), 80\u00a0€ à 300\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://abctravaux.org/remplacement-baignoire-par-douche-senior-prix/",
+        "date": "2026-11-13"
+      },
+      "calibrated": false
+    },
+    "securite.porte-pivotante": {
+      "value": [
+        363.64,
+        1090.91
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "abctravaux, remplacer une baignoire par une douche senior (mise à jour du 13/11/2026, prix fournis et posés)\u00a0: porte vitrée pivotante, 400\u00a0€ à 1 200\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://abctravaux.org/remplacement-baignoire-par-douche-senior-prix/",
+        "date": "2026-11-13"
+      },
+      "calibrated": false
+    },
+    "securite.mitigeur-thermostatique": {
+      "value": [
+        136.36,
+        409.09
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "abctravaux, remplacer une baignoire par une douche senior (mise à jour du 13/11/2026, prix fournis et posés)\u00a0: robinetterie thermostatique anti-brûlure, 150\u00a0€ à 450\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://abctravaux.org/remplacement-baignoire-par-douche-senior-prix/",
+        "date": "2026-11-13"
+      },
+      "calibrated": false
+    },
+    "securite.antiderapant": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour un revêtement antidérapant (la source l’annonce «\u00a0inclus à 400\u00a0€\u00a0», sans fourchette exploitable)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "option.wc-suspendu": {
+      "value": [
+        390.91,
+        872.73
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: WC suspendu, 430\u00a0€ à 960\u00a0€ TTC de plus",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "option.double-vasque": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour une double vasque\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "contrainte.evacuations": {
+      "value": [
+        727.27,
+        2727.27
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une salle de bain (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: déplacement des évacuations, 800\u00a0€ à 3 000\u00a0€ TTC de plus",
+        "url": "https://info.fr/salle-de-bain/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "contrainte.etage": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour un chantier en étage sans ascenseur\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "contrainte.acces-difficile": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour un accès difficile\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "creation.piece": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour les cloisons, la ventilation et l’électricité d’une nouvelle pièce\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  },
+  "defaultAids": [
+    {
+      "id": "anah-plafonds-ressources-2026",
+      "label": "Plafonds de ressources de l'Anah 2026 (MaPrimeRénov')",
+      "authority": "Anah",
+      "amounts": {},
+      "ceilings": {
+        "hors-idf.bleu.1": 17363,
+        "hors-idf.bleu.2": 25393,
+        "hors-idf.bleu.3": 30540,
+        "hors-idf.bleu.4": 35676,
+        "hors-idf.bleu.5": 40835,
+        "hors-idf.bleu.supp": 5151,
+        "hors-idf.jaune.1": 22259,
+        "hors-idf.jaune.2": 32553,
+        "hors-idf.jaune.3": 39148,
+        "hors-idf.jaune.4": 45735,
+        "hors-idf.jaune.5": 52348,
+        "hors-idf.jaune.supp": 6598,
+        "hors-idf.violet.1": 31185,
+        "hors-idf.violet.2": 45842,
+        "hors-idf.violet.3": 55196,
+        "hors-idf.violet.4": 64550,
+        "hors-idf.violet.5": 73907,
+        "hors-idf.violet.supp": 9357,
+        "idf.bleu.1": 24031,
+        "idf.bleu.2": 35270,
+        "idf.bleu.3": 42357,
+        "idf.bleu.4": 49455,
+        "idf.bleu.5": 56580,
+        "idf.bleu.supp": 7116,
+        "idf.jaune.1": 29253,
+        "idf.jaune.2": 42933,
+        "idf.jaune.3": 51564,
+        "idf.jaune.4": 60208,
+        "idf.jaune.5": 68877,
+        "idf.jaune.supp": 8663,
+        "idf.violet.1": 40851,
+        "idf.violet.2": 60051,
+        "idf.violet.3": 71846,
+        "idf.violet.4": 84562,
+        "idf.violet.5": 96817,
+        "idf.violet.supp": 12257
+      },
+      "conditions": [
+        "Revenu fiscal de référence du foyer, plafonds différents en Île-de-France et hors Île-de-France."
+      ],
+      "validFrom": "2026-01-01",
+      "validUntil": "2026-12-31",
+      "source": {
+        "label": "Service-public.gouv.fr, fiche F35083 «\u00a0MaPrimeRénov'\u00a0» (vérifiée le 01/09/2026, consultée le 10/12/2026)\u00a0: plafonds de ressources",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35083",
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "maprimeadapt-2026",
+      "label": "MaPrimeAdapt'",
+      "authority": "Anah",
+      "amounts": {
+        "taux.bleu": 70,
+        "taux.jaune": 50
+      },
+      "ceilings": {
+        "depense": 22000
+      },
+      "conditions": [
+        "70 ans ou plus ; 60 à 69 ans avec un classement GIR ; ou handicap reconnu (taux d’incapacité d’au moins 50 %, PCH, AEEH ou AAH).",
+        "Revenus très modestes (70 %) ou modestes (50 %), plafond de 22 000 € HT de travaux.",
+        "Accompagnement par un assistant à maîtrise d’ouvrage ; travaux commencés après l’accord de l’Anah."
+      ],
+      "validFrom": "2026-01-01",
+      "validUntil": "2026-12-31",
+      "source": {
+        "label": "Service-public.gouv.fr, fiche F37501 «\u00a0MaPrimeAdapt'\u00a0» (vérifiée le 01/01/2026, consultée le 12/12/2026)\u00a0: 70\u00a0% ou 50\u00a0% des travaux selon les revenus, plafond de 22 000\u00a0€ HT",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F37501",
+        "date": "2026-12-12"
+      }
+    }
+  ]
+}

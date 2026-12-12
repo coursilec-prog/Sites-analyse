@@ -14,6 +14,9 @@ import { piscineModule } from './piscine';
 import { terrasseModule } from './terrasse';
 import type { TradeModule } from './types';
 import { verandaModule } from './veranda';
+import { menuiseriesModule } from './menuiseries';
+import { cuisineModule } from './cuisine';
+import { salleDeBainModule } from './salle-de-bain';
 
 const registry = new Map<TradeId, TradeModule>();
 
@@ -37,6 +40,9 @@ registerTrade(photovoltaiqueModule);
 registerTrade(immobilierModule);
 registerTrade(terrasseModule);
 registerTrade(piscineModule);
+registerTrade(menuiseriesModule);
+registerTrade(cuisineModule);
+registerTrade(salleDeBainModule);
 
 export * from './shared';
 export * from './pergola';
@@ -49,4 +55,7 @@ export * from './photovoltaique';
 export * from './immobilier';
 export * from './terrasse';
 export * from './piscine';
+export * from './menuiseries';
+export * from './cuisine';
+export * from './salle-de-bain';
 export * from './types';

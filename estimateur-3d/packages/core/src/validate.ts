@@ -51,7 +51,7 @@ export const TRADE_FAMILY: Readonly<Record<TradeId, Family>> = {
   piscine: 'bassin',
   extension: 'bati',
   toiture: 'bati',
-  menuiseries: 'bati',
+  menuiseries: 'interieur',
   cuisine: 'interieur',
   'salle-de-bain': 'interieur',
   pac: 'energie',
