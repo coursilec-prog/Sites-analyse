@@ -24,11 +24,6 @@ export interface HeadersFileOptions {
    * prospect demonstration) leaves its host out of `script-src` and `frame-src`.
    */
   antiRobot?: boolean;
-  /**
-   * Folder the page is served from, `/` by default. Every rule is written under it (`/d/<token>/*`), so
-   * that the rules of several pages can share the `_headers` file of one Pages project.
-   */
-  basePath?: string;
   /** The output ships `/embed.js` (default). `false` drops its rule. */
   embedScript?: boolean;
 }
@@ -57,8 +52,6 @@ function frameAncestor(origin: string): string {
   return value;
 }
 const CSP_SOURCE = /^[A-Za-z0-9'*:/._-]+$/;
-/** `/` or `/d/abc/`: segments of plain characters, never `.` or `..`. */
-const BASE_PATH = /^\/(?:(?!\.{1,2}\/)[A-Za-z0-9._-]+\/)*$/;
 const HEADER_VALUE = /^[\x20-\x7e]+$/;
 const ASSET_PATH = /^\/[A-Za-z0-9/._*:-]*$/;
 
@@ -105,7 +98,6 @@ export function buildContentSecurityPolicy(config: HeadersFileConfig, options: H
  * Content of the Pages `_headers` file: CSP with `frame-ancestors` limited to `domain.embedOrigins`,
  * `nosniff`, `Referrer-Policy`, HSTS, `Permissions-Policy`, immutable cache on hashed assets, short cache on `/embed.js`,
  * and an optional `X-Robots-Tag`. Throws on a value that could break or inject a header.
- * A page served from a sub-folder (`basePath`) gets its rules under that folder.
  */
 export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFileOptions = {}): string {
   const global = [
@@ -119,16 +111,14 @@ export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFile
   ];
   if (options.robots) global.push(`X-Robots-Tag: ${assertValid(HEADER_VALUE, options.robots, 'X-Robots-Tag')}`);
 
-  const base = assertValid(BASE_PATH, options.basePath ?? '/', 'base path');
-  const under = (path: string): string => `${base}${path.slice(1)}`;
-  const blocks: [string, string[]][] = [[under('/*'), global]];
+  const blocks: [string, string[]][] = [['/*', global]];
   for (const path of options.hashedAssetPaths ?? ['/assets/*']) {
-    blocks.push([under(assertValid(ASSET_PATH, path, 'asset path')), ['Cache-Control: public, max-age=31536000, immutable']]);
+    blocks.push([assertValid(ASSET_PATH, path, 'asset path'), ['Cache-Control: public, max-age=31536000, immutable']]);
   }
   if (options.embedScript !== false) {
     const embedMaxAge = options.embedMaxAge ?? 300;
     if (!Number.isInteger(embedMaxAge) || embedMaxAge < 0) throw new Error('buildHeadersFile: invalid embedMaxAge');
-    blocks.push([under('/embed.js'), [`Cache-Control: public, max-age=${embedMaxAge}`]]);
+    blocks.push(['/embed.js', [`Cache-Control: public, max-age=${embedMaxAge}`]]);
   }
 
   return `${blocks.map(([path, lines]) => `${path}\n${lines.map((line) => `  ${line}`).join('\n')}`).join('\n\n')}\n`;

@@ -65,14 +65,14 @@ describe('buildHeadersFile', () => {
     expect(() => buildHeadersFile({ domain }, { hashedAssetPaths: ['/assets/*\n  X-Evil: 1'] })).toThrow(/asset path/);
   });
 
-  it('writes the rules of a page served from a sub-folder, without the anti-robot host nor the loader', () => {
+  it('leaves out the anti-robot host and the loader of a page whose form sends nothing', () => {
     const file = buildHeadersFile(
       { domain: { host: 'demos.exemple.example', embedOrigins: [] } },
-      { robots: 'noindex, nofollow', antiRobot: false, basePath: '/d/abcdefghijkmnopqrstuvwxy/', embedScript: false },
+      { robots: 'noindex, nofollow', antiRobot: false, embedScript: false, hashedAssetPaths: ['/d/:token/assets/*'] },
     );
     expect(file).toBe(
       [
-        '/d/abcdefghijkmnopqrstuvwxy/*',
+        '/*',
         "  Content-Security-Policy: default-src 'self'; script-src 'self'; " +
           "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; " +
           "frame-src 'none'; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; " +
@@ -83,15 +83,12 @@ describe('buildHeadersFile', () => {
         '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
         '  X-Robots-Tag: noindex, nofollow',
         '',
-        '/d/abcdefghijkmnopqrstuvwxy/assets/*',
+        '/d/:token/assets/*',
         '  Cache-Control: public, max-age=31536000, immutable',
         '',
       ].join('\n'),
     );
     expect(file).not.toContain('challenges.cloudflare.com');
-    for (const basePath of ['d/abc/', '/d/abc', '/d/../', '/d/./', '/d/a b/', '/d/abc/\n/*']) {
-      expect(() => buildHeadersFile({ domain }, { basePath }), basePath).toThrow(/base path/);
-    }
   });
 
   it('stays far below the 100 rules allowed by Pages', () => {

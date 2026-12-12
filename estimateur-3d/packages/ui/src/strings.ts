@@ -246,6 +246,18 @@ const raw = {
     steps: 'Réglages',
   },
 
+  /** Prospect demonstration (`demo` of the app): a mock-up that sends nothing. */
+  demo: {
+    bannerLabel: 'Maquette de démonstration',
+    formNotice:
+      "Démonstration : ce formulaire n'envoie rien. Dans l'estimateur en service, la demande et la configuration choisie arrivent directement à l'entreprise.",
+    formDone: "Démonstration : rien n'a été envoyé. Dans l'estimateur en service, cette demande serait maintenant transmise à l'entreprise.",
+    footer: "Maquette de démonstration non contractuelle. Les informations saisies restent dans votre navigateur : rien n'est envoyé ni enregistré.",
+    editor: (editor: string) => `Maquette réalisée par ${editor}.`,
+    expiredTitle: 'Démonstration expirée',
+    expiredText: "Cette maquette n'est plus disponible.",
+  },
+
   footer: {
     legalNotice: 'Mentions légales',
     privacy: 'Politique de confidentialité',
