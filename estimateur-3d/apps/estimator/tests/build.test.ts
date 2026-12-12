@@ -14,6 +14,26 @@ import { appRoot, DEMOS, distOf } from '../e2e/helpers';
 const repoRoot = join(appRoot, '../..');
 const INITIAL_JS_BUDGET = 80 * 1024;
 const SCENE_JS_BUDGET = 250 * 1024;
+/** Kept under the budget by the per-trade builds, so that a trade can grow without reaching it. */
+const INITIAL_JS_TARGET = 72 * 1024;
+
+/**
+ * Strings that only the code of one trade holds: its texts (core), its scene description or 2D
+ * drawing and its scene adapter (initial chunk), its 3D model (3D chunk). A build holds the markers
+ * of its own trade and none of the others' (see build/trades.ts).
+ */
+const TRADE_MARKERS: Record<string, { initial: string[]; scene: string[] }> = {
+  pergola: { initial: ['pour un modèle en kit, puis 1 à 3 jours de pose', 'Toile déployée à ', 'toile-retractable'], scene: ['heater-glow'] },
+  carport: { initial: ['Toit en panneaux solaires', 'Vue de face schématique. Profondeur ', 'parois-laterales'], scene: ['pv-back'] },
+  veranda: { initial: ["Dépose de l'ancienne véranda", ' Retour en L non représenté sur ce schéma.', 'pan-coupe'], scene: ['roof-poly'] },
+  cloture: { initial: ['Motorisation du portail, posée', 'Piliers maçonnés.', 'grillage-rigide'], scene: ['masonry-cap'] },
+  pac: { initial: ['Désembouage du circuit de chauffage', 'Vue de face schématique : logement, coin technique et unité extérieure', 'radiateurs-fonte-acier'], scene: ['underfloor'] },
+  climatisation: { initial: ['Puissance de climatisation recommandée', 'Plan schématique vu de dessus : pièces', 'encastrees'], scene: ['trunking'] },
+  photovoltaique: { initial: ['Batterie de stockage', 'Pan de toiture déplié au-dessus de la façade, ', 'deux-pans'], scene: ['pv-rail'] },
+  immobilier: { initial: ['Stationnement ou cave', 'Maison sans terrain, en bord de rue.', 'apres-2012'], scene: ['garage-door'] },
+  terrasse: { initial: ['Drainage sous la terrasse', 'Dalles de longueurs variées posées en rangs.', 'pin-traite'], scene: ['deck-frame'] },
+  piscine: { initial: ['Piscine en kit de blocs', 'Alarme de piscine posée sur la margelle.', 'liner-black'], scene: ['coping-joint'] },
+};
 
 let sandbox = '';
 
@@ -303,7 +323,20 @@ describe('built output of each demonstration', () => {
         expect(scene).toHaveLength(1);
         expect(/import\(\s*["'`]\.\/three-/.test(entryCode), 'the entry asks for the 3D chunk with import()').toBe(true);
         expect(initialSize, `initial JS ${initialSize} B gzip`).toBeLessThanOrEqual(INITIAL_JS_BUDGET);
+        expect(initialSize, `initial JS ${initialSize} B gzip, margin kept under the budget`).toBeLessThanOrEqual(INITIAL_JS_TARGET);
         expect(gzip(scene[0] ?? ''), 'scene chunk gzip').toBeLessThanOrEqual(SCENE_JS_BUDGET);
+      });
+
+      it('holds the code of its own trade only', () => {
+        const scripts = assets().filter((name) => name.endsWith('.js'));
+        const initial = scripts.filter((name) => !/three/i.test(name)).map((name) => read(`assets/${name}`)).join('\n');
+        const scene = scripts.filter((name) => /three/i.test(name)).map((name) => read(`assets/${name}`)).join('\n');
+        expect(Object.keys(TRADE_MARKERS)).toContain(demo.trade);
+        for (const [trade, markers] of Object.entries(TRADE_MARKERS)) {
+          const own = trade === demo.trade;
+          for (const marker of markers.initial) expect(initial.includes(marker), `${trade}: ${marker}`).toBe(own);
+          for (const marker of markers.scene) expect(scene.includes(marker), `${trade} (3D): ${marker}`).toBe(own);
+        }
       });
     });
   }
