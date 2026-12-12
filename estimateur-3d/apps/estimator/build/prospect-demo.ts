@@ -227,8 +227,8 @@ export interface ProspectDemoBuild {
 export function parseEditor(value: string | undefined): string | null {
   const text = value?.trim();
   if (!text) return null;
-  const checked = plainText(text, 300);
-  if (!checked) throw new ProspectDemoError(`${PROSPECT_DEMO_EDITOR_ENV} : texte simple attendu, 300 caractères au plus.`);
+  const checked = plainText(text, 400);
+  if (!checked) throw new ProspectDemoError(`${PROSPECT_DEMO_EDITOR_ENV} : texte simple attendu, 400 caractères au plus.`);
   return checked;
 }
 
