@@ -7,11 +7,11 @@ import type { ClientConfig, EstimateLine, Notice, PropertyValuation, PublicEstim
 import type { Mention } from '@e3d/legal';
 import type { ComponentChildren, JSX } from 'preact';
 import { contactTexts, type ResultSection } from '../model';
+import { resultBlocksOf } from '../scene-adapter';
 import type { OfferView } from '../state';
 import { ui } from '../strings';
 import { cx, ExternalLink, MentionText, safeHref } from './common';
 import { Icon } from './icons';
-import { AidsBlock, SavingsBlock, SizingBlock } from './EnergyBlocks';
 
 export interface ResultPanelProps {
   client: ClientConfig;
@@ -482,12 +482,19 @@ function Section(props: ResultPanelProps & { section: ResultSection; estimate: P
           <p class="block__text">{section.text}</p>
         </Block>
       );
-    case 'sizing':
-      return <SizingBlock energy={section.energy} />;
-    case 'aids':
-      return <AidsBlock energy={section.energy} mentions={props.flagged('aides-datees')} />;
-    case 'savings':
-      return <SavingsBlock energy={section.energy} />;
+    // Blocks of the energy family: brought by the trade (ui/src/trades), absent from the other builds.
+    case 'sizing': {
+      const Sizing = resultBlocksOf(estimate.trade)?.sizing;
+      return Sizing ? <Sizing energy={section.energy} /> : null;
+    }
+    case 'aids': {
+      const Aids = resultBlocksOf(estimate.trade)?.aids;
+      return Aids ? <Aids energy={section.energy} mentions={props.flagged('aides-datees')} /> : null;
+    }
+    case 'savings': {
+      const Savings = resultBlocksOf(estimate.trade)?.savings;
+      return Savings ? <Savings energy={section.energy} /> : null;
+    }
     case 'valuation-market':
       return estimate.valuation ? <ValuationMarket valuation={estimate.valuation} mentions={props.flagged('dvf')} /> : null;
     case 'valuation-adjustments':

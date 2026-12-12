@@ -39,7 +39,7 @@ import {
   straightSteps,
   surround,
 } from './layout/pool';
-import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
+import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, presetKit, resolveParams } from './params';
 import type { SceneParams, ScenePreset } from './types';
 
 /** Pixels per metre. */
@@ -55,7 +55,7 @@ export function escapeXml(text: string): string {
 const n = (value: number): string => String(Math.round(value * 100) / 100);
 
 /** A drawing in metres: x to the right, y up from the ground line. */
-class Sketch {
+export class Sketch {
   private readonly shapes: string[] = [];
   private readonly labels: string[] = [];
   private xMin = Infinity;
@@ -149,7 +149,7 @@ class Sketch {
 
 const m = (value: number): string => `${formatNumber(value)} m`;
 
-function pergola(p: ResolvedPergola, s: Sketch): string {
+export function pergola(p: ResolvedPergola, s: Sketch): string {
   const frame = pergolaFrame(p);
   const t = frame.section;
   const W = p.width;
@@ -161,7 +161,7 @@ function pergola(p: ResolvedPergola, s: Sketch): string {
   return `Vue de face schématique. Avancée ${m(p.depth)}.`;
 }
 
-function carport(p: ResolvedCarport, s: Sketch): string {
+export function carport(p: ResolvedCarport, s: Sketch): string {
   const frame = carportFrame(p);
   const t = frame.section;
   const W = p.width;
@@ -183,7 +183,7 @@ function carport(p: ResolvedCarport, s: Sketch): string {
   return `Vue de face schématique. Profondeur ${m(p.depth)}.`;
 }
 
-function veranda(p: ResolvedVeranda, s: Sketch): string {
+export function veranda(p: ResolvedVeranda, s: Sketch): string {
   const layout = verandaLayout(p);
   const W = p.width;
   const t = layout.section;
@@ -207,7 +207,7 @@ function veranda(p: ResolvedVeranda, s: Sketch): string {
   return `Vue de face schématique. Avancée ${m(p.depth)}.${shape}`;
 }
 
-function fence(p: ResolvedFence, s: Sketch): string {
+export function fence(p: ResolvedFence, s: Sketch): string {
   const layout = fenceLayout(p);
   const H = p.height;
   for (const segment of layout.segments) {
@@ -236,7 +236,7 @@ function fence(p: ResolvedFence, s: Sketch): string {
   return 'Vue de face schématique, côté rue.';
 }
 
-function houseEnergy(p: ResolvedHouseEnergy, s: Sketch): string {
+export function houseEnergy(p: ResolvedHouseEnergy, s: Sketch): string {
   const layout = houseEnergyLayout(p);
   const W = layout.width;
   const H = HOUSE.wallHeight;
@@ -267,7 +267,7 @@ function houseEnergy(p: ResolvedHouseEnergy, s: Sketch): string {
 }
 
 /** Plan seen from above: the sketch's y axis runs from the front wall (y = 0) to the back. */
-function floorplan(p: ResolvedFloorplan, s: Sketch): string {
+export function floorplan(p: ResolvedFloorplan, s: Sketch): string {
   const layout = floorplanLayout(p);
   const t = FLOORPLAN.wall;
   const y = (z: number): number => layout.z1 - z;
@@ -306,7 +306,7 @@ function floorplan(p: ResolvedFloorplan, s: Sketch): string {
 }
 
 /** The equipped face drawn square above the front wall (a flat roof: seen from above, south at the bottom). */
-function roof(p: ResolvedRoof, s: Sketch): string {
+export function roof(p: ResolvedRoof, s: Sketch): string {
   const layout = roofLayout(p);
   const { pan, panels } = layout;
   const W = pan.width;
@@ -336,7 +336,7 @@ const PANE = '#93a4b2';
 const LIT = '#f3c56c';
 const ACCENT = '#e2742f';
 
-function property(p: ResolvedProperty, s: Sketch): string {
+export function property(p: ResolvedProperty, s: Sketch): string {
   const look = STYLE_LOOKS[p.style];
   if (p.kind === 'house') {
     const L = houseLayout(p);
@@ -408,7 +408,7 @@ const PLAN_COVERING: Record<ResolvedTerrace['material'], [string, string]> = {
 };
 
 /** Plan seen from above: the facade along the base line, the garden going up the drawing. */
-function terrace(p: ResolvedTerrace, s: Sketch): string {
+export function terrace(p: ResolvedTerrace, s: Sketch): string {
   const L = p.length;
   const W = p.width;
   const lawn = lawnLayout(p);
@@ -476,7 +476,7 @@ const PLAN_DECK: Record<ResolvedPool['deckMaterial'], string> = {
 };
 
 /** Plan seen from above, the house at the top of the drawing like in the 3D top view. */
-function pool(p: ResolvedPool, s: Sketch): string {
+export function pool(p: ResolvedPool, s: Sketch): string {
   const basin = basinLayout(p);
   const tub = freestandingSpa(p);
   const fenceBox = basin ? poolFence(p, basin) : null;
@@ -552,40 +552,7 @@ function pool(p: ResolvedPool, s: Sketch): string {
 /** Schematic 2D drawing of the configuration, as an SVG document string. */
 export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
-  const p = resolveParams(params);
   const sketch = new Sketch();
-  let caption: string;
-  switch (p.preset) {
-    case 'pergola':
-      caption = pergola(p, sketch);
-      break;
-    case 'carport':
-      caption = carport(p, sketch);
-      break;
-    case 'veranda':
-      caption = veranda(p, sketch);
-      break;
-    case 'cloture':
-      caption = fence(p, sketch);
-      break;
-    case 'house-energy':
-      caption = houseEnergy(p, sketch);
-      break;
-    case 'floorplan':
-      caption = floorplan(p, sketch);
-      break;
-    case 'roof':
-      caption = roof(p, sketch);
-      break;
-    case 'immobilier':
-      caption = property(p, sketch);
-      break;
-    case 'terrasse':
-      caption = terrace(p, sketch);
-      break;
-    case 'piscine':
-      caption = pool(p, sketch);
-      break;
-  }
+  const caption = presetKit(params.preset).sketch(resolveParams(params), sketch);
   return sketch.render(describeScene(preset, params), caption);
 }

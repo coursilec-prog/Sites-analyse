@@ -1,38 +1,19 @@
 import type { ResolvedParams } from '../params';
-import { buildProperty } from './building';
-import { buildCarport } from './carport';
-import { buildHouseEnergy } from './energy';
-import { buildFence } from './fence';
-import { buildFloorplan } from './floorplan';
-import { buildPergola } from './pergola';
-import { buildRoof } from './roof';
-import { buildPool } from './pool';
-import { buildTerrace } from './terrace';
-import { buildVeranda } from './veranda';
+import { MODELS } from './presets/registry';
+import type { ModelKit } from './presets/types';
 import type { SceneModel } from './parts';
+
+/**
+ * Model kit of a preset (`./presets/<preset>.ts`). The registry lists every preset; the build of
+ * a client keeps only the preset of its trade.
+ */
+export function modelKit(preset: string): ModelKit {
+  const kit = Object.prototype.hasOwnProperty.call(MODELS, preset) ? MODELS[preset] : undefined;
+  if (!kit) throw new Error(`scene3d: no 3D model for preset ${preset} in this build`);
+  return kit;
+}
 
 /** Pure: resolved params → renderer-agnostic scene description. */
 export function buildModel(params: ResolvedParams): SceneModel {
-  switch (params.preset) {
-    case 'pergola':
-      return buildPergola(params);
-    case 'carport':
-      return buildCarport(params);
-    case 'veranda':
-      return buildVeranda(params);
-    case 'cloture':
-      return buildFence(params);
-    case 'house-energy':
-      return buildHouseEnergy(params);
-    case 'floorplan':
-      return buildFloorplan(params);
-    case 'roof':
-      return buildRoof(params);
-    case 'immobilier':
-      return buildProperty(params);
-    case 'terrasse':
-      return buildTerrace(params);
-    case 'piscine':
-      return buildPool(params);
-  }
+  return modelKit(params.preset).build(params);
 }

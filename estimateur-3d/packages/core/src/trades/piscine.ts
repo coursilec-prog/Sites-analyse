@@ -13,6 +13,9 @@ import type { DerivedQuantity, Notice, SeparateItem } from '../estimate';
 import { entryBounds } from '../grid';
 import { formatEuro } from '../i18n/format';
 import { fr } from '../i18n/fr';
+import { frPiscine } from '../i18n/fr-piscine';
+import { frUrbanism } from '../i18n/fr-urbanism';
+import { frTaxeAmenagement } from '../i18n/fr-taxe-amenagement';
 import { roundCents } from '../money';
 import { isIleDeFrance } from '../regions';
 import type { EstimatorInput, Source } from '../schema';
@@ -108,20 +111,20 @@ export function poolUrbanismNotice(surface: number, enclosure: boolean): Notice 
       code: 'urbanism-aucune-formalite',
       severity: 'info',
       badge: 'aucune-formalite',
-      title: fr.urbanism.title(fr.urbanism.badges['aucune-formalite']),
-      text: [fr.piscine.urbanismSmall(surface), fr.piscine.urbanismClosing].join(' '),
+      title: frUrbanism.title(frUrbanism.badges['aucune-formalite']),
+      text: [frPiscine.urbanismSmall(surface), frPiscine.urbanismClosing].join(' '),
       source: PISCINE_SOURCES.urbanism,
     };
   }
-  const parts = [fr.piscine.urbanismDp(surface)];
-  if (enclosure) parts.push(fr.piscine.urbanismHighEnclosure);
-  parts.push(fr.piscine.urbanismClosing);
+  const parts = [frPiscine.urbanismDp(surface)];
+  if (enclosure) parts.push(frPiscine.urbanismHighEnclosure);
+  parts.push(frPiscine.urbanismClosing);
   return {
     kind: 'urbanism',
     code: 'urbanism-dp',
     severity: 'warning',
     badge: 'dp',
-    title: fr.urbanism.title(fr.urbanism.badges.dp),
+    title: frUrbanism.title(frUrbanism.badges.dp),
     text: parts.join(' '),
     source: PISCINE_SOURCES.urbanism,
   };
@@ -131,13 +134,13 @@ function annualCostNotice(ctx: TradeContext, surface: number): Notice {
   const bracket = surface < ANNUAL_COST_THRESHOLD ? ANNUAL_COST_BRACKETS[0] : ANNUAL_COST_BRACKETS[1];
   const entry = ctx.grid.entry(PISCINE_GRID.annualCost(bracket));
   const [low, high] = entryBounds(entry);
-  const range = fr.piscine.annualRange(formatEuro(low), formatEuro(high));
+  const range = frPiscine.annualRange(formatEuro(low), formatEuro(high));
   const text =
     surface < ANNUAL_COST_THRESHOLD
-      ? fr.piscine.annualCostSmall(range)
+      ? frPiscine.annualCostSmall(range)
       : surface <= ANNUAL_COST_SOURCE_MAX
-        ? fr.piscine.annualCostMedium(range)
-        : fr.piscine.annualCostLarge(range);
+        ? frPiscine.annualCostMedium(range)
+        : frPiscine.annualCostLarge(range);
   return { kind: 'info', code: 'piscine-cout-annuel', severity: 'info', text, source: entry.source };
 }
 
@@ -179,16 +182,16 @@ function computePool(ctx: TradeContext, renovation: boolean): TradeComputation {
   const finishLine = (): DraftLine => {
     const finish = ctx.option('revetement');
     const key = PISCINE_GRID.finish(finish);
-    const label = fr.piscine.finish(ctx.label('revetement', finish));
+    const label = frPiscine.finish(ctx.label('revetement', finish));
     if (finish === 'carrelage') {
       const area = tiledSurface(length, width);
-      return { ...perSquareMeter('revetement', label, 'supply', key, area), detail: fr.piscine.tiledDetail(area) };
+      return { ...perSquareMeter('revetement', label, 'supply', key, area), detail: frPiscine.tiledDetail(area) };
     }
     return perSquareMeter('revetement', label, 'supply', key, surface);
   };
   const safetyLine = (): DraftLine => {
     const safety = ctx.option('securite');
-    return flat('securite', fr.piscine.safety(ctx.label('securite', safety)), 'supply', PISCINE_GRID.safety(safety));
+    return flat('securite', frPiscine.safety(ctx.label('securite', safety)), 'supply', PISCINE_GRID.safety(safety));
   };
 
   let enclosure = false;
@@ -200,40 +203,40 @@ function computePool(ctx: TradeContext, renovation: boolean): TradeComputation {
     const surfaceKey = PISCINE_GRID.surface(type);
     lines.push({
       id: 'bassin',
-      label: fr.piscine.basin(type, ctx.label(shapeField, shape)),
+      label: frPiscine.basin(type, ctx.label(shapeField, shape)),
       category: 'supply',
       quantity: 1,
       unit: fr.units.flatFee,
       unitPriceHT: roundCents(grid.price(baseKey) + surface * grid.price(surfaceKey)),
       gridKeys: [baseKey, surfaceKey],
       vatRuleId,
-      detail: fr.piscine.basinDetail(length, width, surface),
+      detail: frPiscine.basinDetail(length, width, surface),
       main: true,
     });
     if (type === 'mini' && surface > SMALL_POOL_MAX_SURFACE) {
-      notices.push({ kind: 'info', code: 'piscine-mini-trop-grande', severity: 'warning', text: fr.piscine.miniTooLarge(surface) });
+      notices.push({ kind: 'info', code: 'piscine-mini-trop-grande', severity: 'warning', text: frPiscine.miniTooLarge(surface) });
     }
     // Une coque et une mini-piscine sont livrées avec leur finition : pas de revêtement à ajouter.
     if (type === 'beton' || type === 'blocs') lines.push(finishLine());
 
     const terrain = ctx.option('terrain');
     lines.push({
-      ...perSquareMeter('terrassement', fr.piscine.earthworks(ctx.label('terrain', terrain)), 'civil', PISCINE_GRID.earthworks(terrain), surface),
-      detail: fr.piscine.earthworksDetail(poolVolume(surface)),
+      ...perSquareMeter('terrassement', frPiscine.earthworks(ctx.label('terrain', terrain)), 'civil', PISCINE_GRID.earthworks(terrain), surface),
+      detail: frPiscine.earthworksDetail(poolVolume(surface)),
     });
     // (J) Étude de sol G1 retenue pour un terrain en pente ou rocheux.
-    if (terrain !== 'plat') lines.push(flat('etude-sol', fr.piscine.soilStudy, 'civil', PISCINE_GRID.soilStudy));
+    if (terrain !== 'plat') lines.push(flat('etude-sol', frPiscine.soilStudy, 'civil', PISCINE_GRID.soilStudy));
     // (J) Filtration et local technique : équipements de base de toute piscine neuve.
-    lines.push(flat('filtration', fr.piscine.filtration, 'supply', PISCINE_GRID.filtration));
-    lines.push(flat('local-technique', fr.piscine.plantRoom, 'supply', PISCINE_GRID.plantRoom));
+    lines.push(flat('filtration', frPiscine.filtration, 'supply', PISCINE_GRID.filtration));
+    lines.push(flat('local-technique', frPiscine.plantRoom, 'supply', PISCINE_GRID.plantRoom));
     lines.push(safetyLine());
     enclosure = ctx.option('securite') === 'abri';
   } else {
     const works = new Set(ctx.options('travaux'));
     if (works.has('revetement')) lines.push(finishLine());
     if (works.has('securite')) lines.push(safetyLine());
-    if (works.has('filtration')) lines.push(flat('filtration', fr.piscine.filtration, 'supply', PISCINE_GRID.filtration));
-    if (works.has('local-technique')) lines.push(flat('local-technique', fr.piscine.plantRoom, 'supply', PISCINE_GRID.plantRoom));
+    if (works.has('filtration')) lines.push(flat('filtration', frPiscine.filtration, 'supply', PISCINE_GRID.filtration));
+    if (works.has('local-technique')) lines.push(flat('local-technique', frPiscine.plantRoom, 'supply', PISCINE_GRID.plantRoom));
   }
 
   for (const id of ctx.options('confort')) {
@@ -242,7 +245,7 @@ function computePool(ctx: TradeContext, renovation: boolean): TradeComputation {
   const deck = ctx.numberOr('plageSurface', 0);
   if (deck > 0) {
     const material = ctx.option('plageMateriau');
-    lines.push(perSquareMeter('plage', fr.piscine.deck(ctx.label('plageMateriau', material)), 'civil', PISCINE_GRID.deck(material), deck));
+    lines.push(perSquareMeter('plage', frPiscine.deck(ctx.label('plageMateriau', material)), 'civil', PISCINE_GRID.deck(material), deck));
   }
 
   // Rénovation dont aucun poste n'est chiffré : l'estimation passe « sur devis » plutôt que d'afficher 0 €.
@@ -252,7 +255,7 @@ function computePool(ctx: TradeContext, renovation: boolean): TradeComputation {
   if (lines.length === 0) {
     lines.push({
       id: 'a-preciser',
-      label: fr.piscine.toDefine,
+      label: frPiscine.toDefine,
       category: 'supply',
       quantity: 1,
       unit: fr.units.flatFee,
@@ -264,18 +267,18 @@ function computePool(ctx: TradeContext, renovation: boolean): TradeComputation {
   }
 
   const derived: DerivedQuantity[] = [
-    { id: 'surface', label: fr.piscine.derived.surface, value: surface, unit: fr.units.squareMeter },
-    { id: 'volume', label: fr.piscine.derived.volume, value: poolVolume(surface), unit: fr.piscine.cubicMeter },
+    { id: 'surface', label: frPiscine.derived.surface, value: surface, unit: fr.units.squareMeter },
+    { id: 'volume', label: frPiscine.derived.volume, value: poolVolume(surface), unit: frPiscine.cubicMeter },
   ];
-  if (deck > 0) derived.push({ id: 'deckSurface', label: fr.piscine.derived.deck, value: deck, unit: fr.units.squareMeter });
+  if (deck > 0) derived.push({ id: 'deckSurface', label: frPiscine.derived.deck, value: deck, unit: fr.units.squareMeter });
 
   if (renovation) {
-    notices.push({ kind: 'urbanism', code: 'urbanism-piscine-existante', severity: 'info', text: fr.piscine.urbanismRenovation, source: PISCINE_SOURCES.urbanism });
+    notices.push({ kind: 'urbanism', code: 'urbanism-piscine-existante', severity: 'info', text: frPiscine.urbanismRenovation, source: PISCINE_SOURCES.urbanism });
   } else {
     notices.push(poolUrbanismNotice(surface, enclosure));
-    notices.push({ kind: 'info', code: 'piscine-calendrier', severity: 'info', text: fr.piscine.schedule(surface > SMALL_POOL_MAX_SURFACE) });
+    notices.push({ kind: 'info', code: 'piscine-calendrier', severity: 'info', text: frPiscine.schedule(surface > SMALL_POOL_MAX_SURFACE) });
   }
-  notices.push({ kind: 'legal', code: 'piscine-securite', severity: 'warning', text: fr.piscine.safetyReminder });
+  notices.push({ kind: 'legal', code: 'piscine-securite', severity: 'warning', text: frPiscine.safetyReminder });
   notices.push(annualCostNotice(ctx, surface));
 
   // Taxe d'aménagement d'un bassin neuf de plus de 10 m² : poste séparé, jamais additionné au total des travaux.
@@ -292,7 +295,7 @@ function computePool(ctx: TradeContext, renovation: boolean): TradeComputation {
     });
     separate.push(taxeAmenagementItem(tax));
     if (Number(ctx.today.slice(0, 4)) > TAXE_AMENAGEMENT_2026.year) {
-      internalWarnings.push(fr.taxeAmenagement.outdated(TAXE_AMENAGEMENT_2026.year));
+      internalWarnings.push(frTaxeAmenagement.outdated(TAXE_AMENAGEMENT_2026.year));
     }
   }
 
@@ -309,7 +312,7 @@ function computeSpa(ctx: TradeContext): TradeComputation {
   const lines: DraftLine[] = [
     {
       id: 'spa',
-      label: fr.piscine.spa(type, places),
+      label: frPiscine.spa(type, places),
       category: 'supply',
       quantity: 1,
       unit: fr.units.flatFee,
@@ -323,7 +326,7 @@ function computeSpa(ctx: TradeContext): TradeComputation {
   if (type === 'rigide' && ctx.flag('spaMiseEnPlace') === true) {
     lines.push({
       id: 'spa-mise-en-place',
-      label: fr.piscine.spaInstall,
+      label: frPiscine.spaInstall,
       category: 'labor',
       quantity: 1,
       unit: fr.units.flatFee,
@@ -338,8 +341,8 @@ function computeSpa(ctx: TradeContext): TradeComputation {
       code: 'urbanism-aucune-formalite',
       severity: 'info',
       badge: 'aucune-formalite',
-      title: fr.urbanism.title(fr.urbanism.badges['aucune-formalite']),
-      text: fr.piscine.urbanismSpa,
+      title: frUrbanism.title(frUrbanism.badges['aucune-formalite']),
+      text: frPiscine.urbanismSpa,
       source: PISCINE_SOURCES.urbanism,
     },
   ];
@@ -352,7 +355,7 @@ const SCHEDULE_POINTS: Record<string, number> = { 'cet-ete': 30, 'an-prochain': 
 function score(input: EstimatorInput): ScoreRule[] {
   const schedule = input['calendrier'];
   if (typeof schedule !== 'string' || !(schedule in SCHEDULE_POINTS)) return [];
-  return [{ label: fr.piscine.scoreSchedule(schedule), points: SCHEDULE_POINTS[schedule] ?? 0 }];
+  return [{ label: frPiscine.scoreSchedule(schedule), points: SCHEDULE_POINTS[schedule] ?? 0 }];
 }
 
 export const piscineModule: TradeModule = {

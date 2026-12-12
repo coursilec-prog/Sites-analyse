@@ -9,6 +9,7 @@
  */
 import type { DerivedQuantity, Notice } from '../estimate';
 import { fr } from '../i18n/fr';
+import { frValuation } from '../i18n/fr-valuation';
 import type { EstimatorInput, PropertyType } from '../schema';
 import type { AgencyReference, GridAdjustment } from '../valuation';
 import { findSector, valueProperty } from '../valuation';
@@ -67,25 +68,25 @@ function gridAdjustments(ctx: TradeContext, type: PropertyType, atouts: Readonly
   };
 
   const etat = ctx.option('etat');
-  if (etat !== 'correct') add('etat', `etat.${etat}`, fr.valuation.adjustments.etat(ctx.label('etat', etat)));
+  if (etat !== 'correct') add('etat', `etat.${etat}`, frValuation.adjustments.etat(ctx.label('etat', etat)));
 
   const dpe = ctx.option('dpe');
-  if (dpe !== 'd' && dpe !== 'inconnu') add('dpe', `dpe.${type}.${dpe}`, fr.valuation.adjustments.dpe(dpe.toUpperCase()));
+  if (dpe !== 'd' && dpe !== 'inconnu') add('dpe', `dpe.${type}.${dpe}`, frValuation.adjustments.dpe(dpe.toUpperCase()));
 
   if (type === 'appartement') {
     const floor = ctx.numberOr('etage', 1);
     const lift = ctx.flag('ascenseur') === true;
     const key = floorKey(floor, lift);
     if (key) {
-      add('etage', `etage.${key}`, key === 'rdc' ? fr.valuation.adjustments.floorGround : fr.valuation.adjustments.floor(floor, lift));
+      add('etage', `etage.${key}`, key === 'rdc' ? frValuation.adjustments.floorGround : frValuation.adjustments.floor(floor, lift));
     }
   }
 
   const outdoor = atouts.has('balcon') || atouts.has('terrasse') || atouts.has('jardin');
-  if (type === 'appartement' && outdoor) add('exterieur', 'exterieur.appartement', fr.valuation.adjustments.outdoorFlat);
-  if (type === 'maison' && !outdoor) add('exterieur', 'exterieur.maison-sans', fr.valuation.adjustments.noOutdoorHouse);
-  if (atouts.has('vue')) add('vue', 'vue', fr.valuation.adjustments.view);
-  add('remise-a-date', 'marche.remise-a-date', fr.valuation.adjustments.marketUpdate);
+  if (type === 'appartement' && outdoor) add('exterieur', 'exterieur.appartement', frValuation.adjustments.outdoorFlat);
+  if (type === 'maison' && !outdoor) add('exterieur', 'exterieur.maison-sans', frValuation.adjustments.noOutdoorHouse);
+  if (atouts.has('vue')) add('vue', 'vue', frValuation.adjustments.view);
+  add('remise-a-date', 'marche.remise-a-date', frValuation.adjustments.marketUpdate);
   return out;
 }
 
@@ -120,8 +121,8 @@ function compute(ctx: TradeContext): TradeComputation {
   if (valuation.outcome === 'visit-needed' && valuation.reason) {
     const text =
       valuation.reason === 'few-sales'
-        ? fr.valuation.visitNeeded['few-sales'](valuation.minSales)
-        : fr.valuation.visitNeeded[valuation.reason];
+        ? frValuation.visitNeeded['few-sales'](valuation.minSales)
+        : frValuation.visitNeeded[valuation.reason];
     notices.push({ kind: 'info', code: 'visit-needed', severity: 'warning', text });
     internalWarnings.push(fr.internal.visitNeeded(valuation.reason));
   } else {
@@ -132,15 +133,15 @@ function compute(ctx: TradeContext): TradeComputation {
         kind: 'info',
         code: 'unpriced-items',
         severity: 'info',
-        text: fr.valuation.unpriced(unpriced.map((adjustment) => adjustment.label)),
+        text: frValuation.unpriced(unpriced.map((adjustment) => adjustment.label)),
       });
       for (const adjustment of unpriced) internalWarnings.push(fr.internal.unpricedLine(adjustment.label, [adjustment.gridKey]));
     }
   }
 
-  const derived: DerivedQuantity[] = [{ id: 'surface', label: fr.valuation.derived.surface, value: surface, unit: 'm²' }];
+  const derived: DerivedQuantity[] = [{ id: 'surface', label: frValuation.derived.surface, value: surface, unit: 'm²' }];
   if (valuation.perSqm) {
-    derived.push({ id: 'prix-m2', label: fr.valuation.derived.perSqm, value: valuation.perSqm.central, unit: '€/m²' });
+    derived.push({ id: 'prix-m2', label: frValuation.derived.perSqm, value: valuation.perSqm.central, unit: '€/m²' });
   }
   return { lines: [], valuation, notices, derived, internalWarnings };
 }
@@ -149,7 +150,7 @@ function score(input: EstimatorInput): ScoreRule[] {
   const projet = input['projet'];
   if (typeof projet !== 'string' || !(projet in PROJET_POINTS)) return [];
   const id = projet as (typeof PROJET_OPTIONS)[number];
-  return [{ label: fr.valuation.projet[id], points: PROJET_POINTS[id] }];
+  return [{ label: frValuation.projet[id], points: PROJET_POINTS[id] }];
 }
 
 export const immobilierModule: TradeModule = {
