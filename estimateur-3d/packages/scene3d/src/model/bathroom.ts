@@ -271,21 +271,21 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
   }
 
   /* Walls. Attic: a knee wall at the back and a slope at 45° up to the full height. */
-  const run = attic ? Math.min(H - BATHROOM.kneeWall, Math.max(0.5, L.door.z0 - 0.1)) : 0;
+  const run = attic ? Math.min(H - BATHROOM.kneeWall, Math.max(0.5, (L.door?.z0 ?? D) - 0.1)) : 0;
   const backHeight = attic ? BATHROOM.kneeWall : H;
   const windowHole: Hole | null = L.window && L.window.wall === 'back' ? { x0: L.window.x - L.window.width / 2, x1: L.window.x + L.window.width / 2, y0: WINDOW_Y[0], y1: WINDOW_Y[1] } : null;
   parts.push(...wallWithHoles('bath-wall', -T, W + T, 0, backHeight, -T, T, windowHole ? [windowHole] : []));
   parts.push(boxFrom('wall-cut', [-T, backHeight, -T], [W + 2 * T, 0.01, T]));
-  const doorHole: Hole = { x0: L.door.z0, x1: L.door.z1, y0: 0, y1: DOOR_HEIGHT };
+  const doorHoles: Hole[] = L.door ? [{ x0: L.door.z0, x1: L.door.z1, y0: 0, y1: DOOR_HEIGHT }] : [];
   if (attic) {
     const rise = H - BATHROOM.kneeWall;
     parts.push(boxFrom('bath-wall', [-T, 0, 0], [T, BATHROOM.kneeWall, run]));
-    parts.push(...sideWall('bath-wall', 0, run, D, 0, H, [doorHole]));
+    parts.push(...sideWall('bath-wall', 0, run, D, 0, H, doorHoles));
     // Triangle above the knee wall, its right angle at the foot of the slope's top.
     parts.push(wedge('bath-wall', [-T / 2, BATHROOM.kneeWall + rise / 2, run / 2], [run, rise, T], [0, Math.PI / 2, 0]));
     parts.push(box('roof-slope', [W / 2, BATHROOM.kneeWall + rise / 2 + 0.03, run / 2], [W + 2 * T, 0.05, Math.hypot(run, rise)], [-Math.atan2(rise, run), 0, 0]));
   } else {
-    parts.push(...sideWall('bath-wall', 0, 0, D, 0, H, [doorHole]));
+    parts.push(...sideWall('bath-wall', 0, 0, D, 0, H, doorHoles));
   }
   parts.push(boxFrom('wall-cut', [-T, H, attic ? run : 0], [T, 0.01, attic ? D - run : D]));
   const rightEnd = notch ? notch.z0 : D;
@@ -306,12 +306,12 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
   const leftTop = attic ? BATHROOM.kneeWall : H;
   if (p.walls === 'tiles') {
     parts.push(...joints('wall-joint', 0, W, 0, backHeight, 0.3, 0.6, holesBack, onBack));
-    parts.push(...joints('wall-joint', attic ? run : 0, D, 0, H, 0.3, 0.6, [doorHole], onLeft));
+    parts.push(...joints('wall-joint', attic ? run : 0, D, 0, H, 0.3, 0.6, doorHoles, onLeft));
     if (attic) parts.push(...joints('wall-joint', 0, run, 0, leftTop, 0.3, 0.6, [], onLeft));
     parts.push(...joints('wall-joint', 0, rightEnd, 0, CUT, 0.3, 0.6, [], onRight));
   } else if (p.walls === 'panels') {
     parts.push(...joints('wall-joint', 0, W, 0, backHeight, 1.2, 0, holesBack, onBack));
-    parts.push(...joints('wall-joint', 0, D, 0, H, 1.2, 0, [doorHole], onLeft));
+    parts.push(...joints('wall-joint', 0, D, 0, H, 1.2, 0, doorHoles, onLeft));
     parts.push(...joints('wall-joint', 0, rightEnd, 0, CUT, 1.2, 0, [], onRight));
   } else {
     for (const zone of wet) {
@@ -338,12 +338,14 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
 
   /* Door, ajar outwards (advised when the bathroom is used by an elderly person: someone who
      falls behind it does not block it), hinged on its back jamb; then the window. */
-  const leafW = L.door.z1 - L.door.z0;
-  const a = 0.55;
-  const yaw = -Math.PI / 2 - a;
-  parts.push(box('door-leaf', [-T - Math.sin(a) * (leafW / 2) - 0.02, DOOR_HEIGHT / 2, L.door.z0 + Math.cos(a) * (leafW / 2)], [leafW - 0.02, DOOR_HEIGHT - 0.02, 0.04], [0, yaw, 0]));
-  parts.push(boxFrom('door-leaf', [0, DOOR_HEIGHT, L.door.z0 - 0.06], [0.015, 0.07, leafW + 0.12]));
-  for (const z of [L.door.z0 - 0.06, L.door.z1]) parts.push(boxFrom('door-leaf', [0, 0, z], [0.015, DOOR_HEIGHT, 0.06]));
+  if (L.door) {
+    const leafW = L.door.z1 - L.door.z0;
+    const a = 0.55;
+    const yaw = -Math.PI / 2 - a;
+    parts.push(box('door-leaf', [-T - Math.sin(a) * (leafW / 2) - 0.02, DOOR_HEIGHT / 2, L.door.z0 + Math.cos(a) * (leafW / 2)], [leafW - 0.02, DOOR_HEIGHT - 0.02, 0.04], [0, yaw, 0]));
+    parts.push(boxFrom('door-leaf', [0, DOOR_HEIGHT, L.door.z0 - 0.06], [0.015, 0.07, leafW + 0.12]));
+    for (const z of [L.door.z0 - 0.06, L.door.z1]) parts.push(boxFrom('door-leaf', [0, 0, z], [0.015, DOOR_HEIGHT, 0.06]));
+  }
   if (L.window && windowHole) {
     const f = 0.05;
     const { x0, x1, y0, y1 } = windowHole;

@@ -65,7 +65,7 @@ export const salleDeBainTemplate: TradeTemplate = {
       required: true,
       options: [option('moi', 'Pour moi'), option('parent-age', 'Pour un parent âgé'), option('handicap', 'Pour une personne en situation de handicap')],
       default: 'moi',
-      affects: ['aids', 'scene'],
+      affects: ['aids'],
     },
     {
       id: 'age',

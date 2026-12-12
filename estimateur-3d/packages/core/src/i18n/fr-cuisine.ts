@@ -7,15 +7,30 @@ import { plural, withTypography } from './helpers';
 
 const cm = (value: number): string => formatNumber(value, 0);
 
+/** Accord des façades et du plan selon l'option ; une option inconnue garde son libellé. */
+const FRONTS: Record<string, string> = {
+  melamine: 'Façades mélaminées :',
+  stratifie: 'Façades stratifiées :',
+  laque: 'Façades laquées :',
+  'bois-massif': 'Façades en bois massif :',
+};
+const WORKTOPS: Record<string, string> = {
+  stratifie: 'stratifié',
+  bois: 'en bois massif',
+  quartz: 'en quartz',
+  granit: 'en granit',
+  ceramique: 'en céramique',
+};
+
 export const frCuisine = withTypography({
   units: { cabinet: 'caisson', circuit: 'circuit' },
   base: (count: number, length: number) => `Meubles bas : ${plural(count, 'caisson', 'caissons')} sur ${formatLength(length)}`,
   wall: (count: number, length: number) => `Meubles hauts : ${plural(count, 'caisson', 'caissons')} sur ${formatLength(length)}`,
   columns: (count: number) => `${plural(count, 'colonne', 'colonnes')} de rangement ou d’encastrement`,
   cabinetDetail: (widths: number[]) => `largeurs ${widths.map((w) => cm(w)).join(', ')} cm`,
-  fronts: (label: string) => `Façades ${label.toLowerCase()} : plus-value sur les meubles`,
+  fronts: (id: string, label: string) => `${FRONTS[id] ?? `Façades : ${label.toLowerCase()},`} plus-value sur les meubles`,
   frontsDetail: (pct: number) => `${formatPercent(pct)} du prix des meubles`,
-  worktop: (label: string, length: number) => `Plan de travail ${label.toLowerCase()}, ${formatLength(length)}, posé`,
+  worktop: (id: string, label: string, length: number) => `Plan de travail ${WORKTOPS[id] ?? label.toLowerCase()}, ${formatLength(length)}, posé`,
   splashback: (length: number) => `Crédence, ${formatLength(length)}`,
   island: 'Îlot central',
   islandSink: 'Raccordement de l’évier de l’îlot (arrivée et évacuation)',

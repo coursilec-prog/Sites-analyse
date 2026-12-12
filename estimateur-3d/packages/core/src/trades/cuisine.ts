@@ -234,7 +234,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
     frontsHT = round2(cabinetsHT * pct);
     lines.push({
       id: 'facades',
-      label: t.fronts(ctx.label('facades', fronts)),
+      label: t.fronts(fronts, ctx.label('facades', fronts)),
       category: 'supply',
       quantity: 1,
       unit: fr.units.flatFee,
@@ -246,7 +246,7 @@ function computeCuisine(ctx: TradeContext): TradeComputation {
   }
   lines.push({
     id: 'plan-de-travail',
-    label: t.worktop(ctx.label('plan', worktop), plan.worktopLength),
+    label: t.worktop(worktop, ctx.label('plan', worktop), plan.worktopLength),
     category: 'supply',
     quantity: plan.worktopLength,
     unit: fr.units.linearMeter,

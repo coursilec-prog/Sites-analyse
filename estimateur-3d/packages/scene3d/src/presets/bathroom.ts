@@ -83,7 +83,7 @@ function list(items: string[]): string {
 export function describeBathroom(p: ResolvedBathroom): string {
   const layout = bathroomLayout(p);
   const parts = [
-    `Salle de bain ${SHAPE_TEXT[p.shape]} de ${formatNumber(p.area, 1)}${NBSP}m², ouverte à l’avant, avec porte et ${p.shape === 'attic' ? 'fenêtre de toit' : 'fenêtre'}`,
+    `Salle de bain ${SHAPE_TEXT[p.shape]} de ${formatNumber(p.area, 1)}${NBSP}m², ouverte à l’avant${layout.door ? ', avec porte et ' : ' (côté de la porte), avec '}${p.shape === 'attic' ? 'fenêtre de toit' : 'fenêtre'}`,
   ];
   const bathing = BATHING_TEXT[p.bathing];
   parts.push(p.replacedBathtub ? `${bathing} à la place de l’ancienne baignoire, dessinée en transparence` : bathing);
@@ -124,8 +124,12 @@ export function sketchBathroom(p: ResolvedBathroom, s: Sketch): string {
   rect({ x0: 0, x1: W, z0: 0, z1: D }, FLOOR);
   if (layout.notch) rect({ x0: layout.notch.x0, x1: W, z0: layout.notch.z0, z1: D }, '#ffffff', ' stroke-dasharray="6 4"');
   rect({ x0: -0.1, x1: W + 0.1, z0: -0.1, z1: 0 }, WALL);
-  rect({ x0: -0.1, x1: 0, z0: 0, z1: layout.door.z0 }, WALL);
-  rect({ x0: -0.1, x1: 0, z0: layout.door.z1, z1: D }, WALL);
+  if (layout.door) {
+    rect({ x0: -0.1, x1: 0, z0: 0, z1: layout.door.z0 }, WALL);
+    rect({ x0: -0.1, x1: 0, z0: layout.door.z1, z1: D }, WALL);
+  } else {
+    rect({ x0: -0.1, x1: 0, z0: 0, z1: D }, WALL);
+  }
   rect({ x0: W, x1: W + 0.1, z0: 0, z1: layout.notch ? layout.notch.z0 : D }, WALL);
   if (layout.ghost) rect(layout.ghost, 'none', ' stroke-dasharray="6 4"');
   if (layout.bathtub) {

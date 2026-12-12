@@ -20,7 +20,8 @@ const num = (value: unknown, fallback: number): number => (typeof value === 'num
 
 export function resolveJoinery(p: JoineryParams): ResolvedJoinery {
   const given = Array.isArray(p.items) ? p.items.filter((item) => item && KINDS.includes(item.kind)).slice(0, MAX_ITEMS) : [];
-  const items: Array<Required<JoineryItem>> = (given.length > 0 ? given : [{ kind: 'window', count: 1 } as JoineryItem]).map((item) => {
+  // No list: one window. An empty list (nothing chosen yet): the bare facade.
+  const items: Array<Required<JoineryItem>> = (Array.isArray(p.items) ? given : [{ kind: 'window', count: 1 } as JoineryItem]).map((item) => {
     const size = JOINERY_DEFAULT_SIZE[item.kind];
     return {
       kind: item.kind,
@@ -58,7 +59,7 @@ const KIND_NAMES: Record<JoineryKind, [string, string]> = {
   window: ['fenêtre', 'fenêtres'],
   'french-window': ['porte-fenêtre', 'portes-fenêtres'],
   bay: ['baie vitrée', 'baies vitrées'],
-  'entrance-door': ["porte d'entrée", "portes d'entrée"],
+  'entrance-door': ['porte d’entrée', 'portes d’entrée'],
   shutter: ['volet roulant sur une fenêtre existante', 'volets roulants sur des fenêtres existantes'],
 };
 const OPENING_TEXT: Record<JoineryOpening, string> = {
@@ -78,7 +79,7 @@ const GLAZING_TEXT: Record<JoineryGlazing, string> = {
   double: 'double vitrage',
   triple: 'triple vitrage',
   acoustic: 'vitrage phonique',
-  security: "vitrage retardateur d'effraction",
+  security: 'vitrage retardateur d’effraction',
 };
 const DRIVE_TEXT: Record<ShutterDrive, [string, string]> = {
   manual: ['manuel', 'manuels'],
@@ -102,6 +103,7 @@ function colorText(p: ResolvedJoinery): string {
 }
 
 export function describeJoinery(p: ResolvedJoinery): string {
+  if (p.items.length === 0) return 'Façade de maison sur deux niveaux en vue de face, sans menuiserie choisie pour l’instant.';
   const layout = joineryLayout(p);
   const parts = [
     `Façade de maison sur deux niveaux en vue de face : ${p.items

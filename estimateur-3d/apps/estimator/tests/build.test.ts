@@ -33,6 +33,9 @@ const TRADE_MARKERS: Record<string, { initial: string[]; scene: string[] }> = {
   immobilier: { initial: ['Stationnement ou cave', 'Maison sans terrain, en bord de rue.', 'apres-2012'], scene: ['garage-door'] },
   terrasse: { initial: ['Drainage sous la terrasse', 'Dalles de longueurs variées posées en rangs.', 'pin-traite'], scene: ['deck-frame'] },
   piscine: { initial: ['Piscine en kit de blocs', 'Alarme de piscine posée sur la margelle.', 'liner-black'], scene: ['coping-joint'] },
+  menuiseries: { initial: ['Évacuation des anciennes menuiseries', 'Façade de maison sur deux niveaux en vue de face', 'retardateur'], scene: ['shutter-slat'] },
+  cuisine: { initial: ['Dépose et évacuation de l’ancienne cuisine', 'Cuisine en deux rangées face à face', 'bois-massif'], scene: ['stool-seat'] },
+  'salle-de-bain': { initial: ['Revêtement antidérapant (classement PN18 ou PN24)', 'dessinée en transparence', 'baignoire-douche'], scene: ['tub-inner'] },
 };
 
 /** The JavaScript of a build holds the markers of its trade and none of the other trades'. */

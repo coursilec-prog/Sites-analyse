@@ -8,6 +8,7 @@ import { withTypography } from './helpers';
 export const frSalleDeBain = withTypography({
   renovation: (area: number, gamme: string) => `Rénovation complète de la salle de bain, ${formatArea(area)}, gamme ${gamme.toLowerCase()}`,
   renovationDetail: 'dépose, plomberie, revêtements, équipements et pose',
+  creationDetail: 'forfait de rénovation de même surface et gamme : plomberie, revêtements, équipements et pose',
   equipment: (gamme: string) => `Remplacement des équipements, gamme ${gamme.toLowerCase()}`,
   shower: {
     'extra-plat': 'Remplacement de la baignoire par une douche à receveur extra-plat',

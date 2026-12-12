@@ -201,7 +201,7 @@ function computeSalleDeBain(ctx: TradeContext): TradeComputation {
     duration = leadTime(null, days[kind] ?? [1, 5], t.leadTime[kind] ?? '');
     if (kind === 'italienne') notices.push({ kind: 'info', code: 'sdb-italienne', severity: 'info', text: t.notices.italian });
   } else {
-    lines.push(main('creation', t.creation(area, gammeLabel), flatRate(), renovationKeys, t.renovationDetail));
+    lines.push(main('creation', t.creation(area, gammeLabel), flatRate(), renovationKeys, t.creationDetail));
     lines.push({
       id: 'creation-reseaux',
       label: t.creationNetworks,
