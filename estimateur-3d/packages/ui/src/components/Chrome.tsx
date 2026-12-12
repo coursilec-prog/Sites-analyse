@@ -88,13 +88,8 @@ export function Header({ client, template, getShareLink, presentation, onToggleP
   return (
     <header class="header">
       <div class="header__brand">
-        {logo ? (
-          <img class="header__logo" src={logo} alt={client.brand.logo?.alt ?? client.brand.name} />
-        ) : (
-          <span class="header__mark" aria-hidden="true">
-            {client.brand.name.trim().charAt(0).toUpperCase()}
-          </span>
-        )}
+        {/* Without a logo, the name alone: no badge that would pass for a logo the company does not have. */}
+        {logo ? <img class="header__logo" src={logo} alt={client.brand.logo?.alt ?? client.brand.name} /> : null}
         <div class="header__text">
           <p class="header__name">{client.brand.name}</p>
           <h1 class="header__title">{ui.app.title(template.label)}</h1>

@@ -70,12 +70,12 @@ describe('flags.showPriceBeforeContact = false, phone and booking', () => {
       expect(await page.locator('.print-sheet').count()).toBe(0);
       // The phone of the company is offered in the header.
       expect(await page.getAttribute('.header__phone', 'href')).toBe('tel:0199005678');
-      // Its logo, shipped from the public folder of the client, replaces the initial.
+      // Its logo, shipped from the public folder of the client, comes before its name.
       const logo = page.locator('img.header__logo');
       expect(await logo.getAttribute('src')).toBe('/logo.svg');
       expect(await logo.getAttribute('alt')).toBe('Entreprise Démo');
       await page.waitForFunction(() => (document.querySelector('img.header__logo') as HTMLImageElement | null)?.naturalWidth);
-      expect(await page.locator('.header__mark').count()).toBe(0);
+      expect(await page.locator('.header__brand').evaluate((brand) => [...brand.children].map((child) => child.className))).toEqual(['header__logo', 'header__text']);
 
       await fillContact(page);
       await page.click('[data-testid="lead-submit"]');
