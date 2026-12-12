@@ -5,7 +5,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { validateClientConfig, validateTemplate } from '@e3d/core';
+import { configAidsScheduleDate, resolveToday, validateClientConfig, validateTemplate } from '@e3d/core';
 import type { ClientConfig, TradeTemplate } from '@e3d/core';
 import { consentRequests, requiredMentions } from '@e3d/legal';
 import { buildHeadersFile, createReference, ESTIMATOR_DATA_FORMAT, ESTIMATOR_DATA_PATH, validateSubmission } from '@e3d/lead';
@@ -120,7 +120,13 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
   // Legal texts and consents are computed once here: a config that cannot produce them must not ship.
   const addressSuggestions = usesAddressSuggestions(template);
   try {
-    requiredMentions(template, client, { dvfUpdatedAt: client.market?.source.updatedAt, addressSuggestions });
+    // A dated aid is shown with its schedule date: check the mention with the date of the schedules in force.
+    const aidsScheduleDate = configAidsScheduleDate(template, client, resolveToday());
+    requiredMentions(template, client, {
+      ...(aidsScheduleDate ? { aidsScheduleDate } : { aidsDisplayed: false }),
+      dvfUpdatedAt: client.market?.source.updatedAt,
+      addressSuggestions,
+    });
     consentRequests(template, client);
   } catch (error) {
     throw new ClientBuildError(`Mentions légales impossibles à établir pour « ${clientId} » : ${error instanceof Error ? error.message : String(error)}`);

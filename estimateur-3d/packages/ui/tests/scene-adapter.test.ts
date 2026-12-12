@@ -26,6 +26,21 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     opening: ['sliding', 'pocket', 'hinged'],
   },
   cloture: { type: ['mesh-panel', 'aluminium-slats', 'wood', 'composite', 'wall-railing'] },
+  'house-energy': {
+    housing: ['house', 'apartment'],
+    emitters: ['radiators', 'underfloor'],
+    unitType: ['split', 'monobloc'],
+    oldHeating: ['none', 'boiler', 'boiler-and-tank'],
+  },
+  floorplan: {
+    unitKind: ['wall', 'console', 'cassette', 'ducted'],
+    outdoor: ['ground', 'wall', 'balcony', 'roof'],
+    housing: ['house', 'apartment'],
+  },
+  roof: {
+    roofShape: ['gable', 'hip', 'flat', 'shed'],
+    facing: ['south', 'south-east', 'east-west'],
+  },
   immobilier: { kind: ['house', 'apartment'], style: ['traditional', 'postwar', 'suburban', 'contemporary'] },
 };
 const SIDE_CLOSURES = ['none', 'zip-screen', 'glass', 'slats'];

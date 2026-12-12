@@ -15,6 +15,7 @@ export type ScenePreset =
   | { family: 'frame'; preset: 'pergola' | 'carport' }
   | { family: 'glazed'; preset: 'veranda' }
   | { family: 'fence'; preset: 'cloture' }
+  | { family: 'energy'; preset: 'house-energy' | 'floorplan' | 'roof' }
   | { family: 'building'; preset: 'immobilier' };
 
 export type PresetName = ScenePreset['preset'];
@@ -173,6 +174,104 @@ export interface FenceParams {
 
 export type FenceSceneParams = FenceParams;
 
+/* ----------------------------------------------------------------- energy */
+
+export type HousingKind = 'house' | 'apartment';
+export type HeatEmitter = 'radiators' | 'underfloor';
+/** Heating replaced by the heat pump, drawn greyed out ("to remove"). */
+export type OldHeating = 'none' | 'boiler' | 'boiler-and-tank';
+
+/**
+ * Cutaway house with an air-to-water heat pump: outdoor unit on its pad, hot-water tank and
+ * indoor module, suggested emitters, and the distance from the outdoor unit to the property line.
+ */
+export interface HouseEnergyParams {
+  family: 'energy';
+  preset: 'house-energy';
+  /** Heated floor area, 40–300 m². Drives the footprint (two storeys beyond 130 m², ground floor drawn). */
+  floorArea: number;
+  /** Default `house`. An apartment gets a balcony carrying the outdoor unit, and no property line. */
+  housing?: HousingKind;
+  /** Default `radiators`. */
+  emitters?: HeatEmitter;
+  /** Domestic hot-water tank. Default true. */
+  hotWaterTank?: boolean;
+  /** `split`: outdoor unit and indoor module; `monobloc`: everything outdoors. Default `split`. */
+  unitType?: 'split' | 'monobloc';
+  /** Heating power, 2–30 kW: one fan up to 11 kW, two beyond. Default 8. */
+  powerKw?: number;
+  /** Default `none`. */
+  oldHeating?: OldHeating;
+  /** Outdoor unit to property line, 1–15 m (noise). Default 4. */
+  neighbourDistance?: number;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+/** Indoor units of an air-to-air heat pump or air conditioner. `ducted`: one hidden unit, an outlet per room. */
+export type IndoorUnitKind = 'wall' | 'console' | 'cassette' | 'ducted';
+export type OutdoorPlacement = 'ground' | 'wall' | 'balcony' | 'roof';
+
+export interface FloorplanRoom {
+  /** Floor area, 5–60 m². */
+  area: number;
+  /** Power of the room's indoor unit, 2–7 kW: drives the unit width. Default from the area (about 0,11 kW per m²). */
+  kw?: number;
+}
+
+/**
+ * Floor plan (rooms extruded to a cut height) with an air-to-air heat pump or air conditioner:
+ * an indoor unit per room on its back wall, an outdoor unit per group of four rooms on the right
+ * side, and the refrigerant lines between them.
+ */
+export interface FloorplanParams {
+  family: 'energy';
+  preset: 'floorplan';
+  /** 1–8 rooms with their exact areas: one row up to 4 rooms, two rows beyond (one outdoor unit per row). */
+  rooms: FloorplanRoom[];
+  /** Default `wall`. */
+  unitKind?: IndoorUnitKind;
+  /** Default `ground`. */
+  outdoor?: OutdoorPlacement;
+  /** Lines inside the walls (copper on the wall tops) instead of a white trunking. Default false. */
+  concealedLines?: boolean;
+  /** Line length, 1–30 m: moves an outdoor unit on the ground away from the wall (4 m at most drawn). Default 5. */
+  lineLength?: number;
+  /** Indoor units in anthracite (design range). Default false. */
+  darkUnits?: boolean;
+  /** Default `house`. An apartment stands on a paved floor instead of a lawn. */
+  housing?: HousingKind;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type RoofShape = 'gable' | 'hip' | 'flat' | 'shed';
+/** Direction the equipped roof face looks at. `south-east`: also stands for south-west. */
+export type RoofFacing = 'south' | 'south-east' | 'east-west';
+
+/**
+ * House with a parametric roof and photovoltaic modules laid out on its best face, with margins
+ * (`solarLayout` of the carport; a hip face is a trapezoid). A ground arrow points south.
+ */
+export interface RoofParams {
+  family: 'energy';
+  preset: 'roof';
+  /** Default `gable`. */
+  roofShape?: RoofShape;
+  /** Area of the equipped face, 10–80 m² (the whole roof when flat). Default 30. */
+  panArea?: number;
+  /** Roof pitch, 0–45°. Ignored when flat (modules on 10° frames facing south). Default 30. */
+  pitch?: number;
+  /** Default `south`. Ignored when flat. */
+  facing?: RoofFacing;
+  /** Storage battery against the side wall. Default false. */
+  battery?: boolean;
+  /** Solar hour, 6–20. Default 13. */
+  timeOfDay?: number;
+}
+
+export type EnergySceneParams = HouseEnergyParams | FloorplanParams | RoofParams;
+
 /* --------------------------------------------------------------- building */
 
 /** `house`: a detached house on its plot. `apartment`: one flat, highlighted in its building. */
@@ -222,7 +321,7 @@ export type BuildingSceneParams = PropertyParams;
 
 /* ------------------------------------------------------------------ union */
 
-export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams | BuildingSceneParams;
+export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams | EnergySceneParams | BuildingSceneParams;
 
 /** Params type matching a given preset. */
 export type ParamsFor<P extends ScenePreset> = Extract<SceneParams, { family: P['family']; preset: P['preset'] }>;

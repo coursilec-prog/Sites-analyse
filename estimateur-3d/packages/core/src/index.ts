@@ -23,3 +23,7 @@ export * from './ral';
 export * from './acceptance';
 export * from './config-schema';
 export * from './validate';
+export * from './climate';
+export * from './aids';
+export * from './energy';
+export * from './i18n/fr-energie';

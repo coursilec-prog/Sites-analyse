@@ -5,15 +5,25 @@
  * This is the only place that knows both vocabularies. It never throws on an
  * unknown option: the parameter is left out and the scene falls back to its default.
  */
-import { normalizeInput, ralHex } from '@e3d/core';
+import { climRooms, departmentFromPostcode, normalizeInput, pacHeatingPower, ralHex } from '@e3d/core';
 import type { EstimatorInput, TradeTemplate } from '@e3d/core';
 import type {
   CarportParams,
   FenceParams,
+  FloorplanParams,
   GateParams,
+  HeatEmitter,
   HexColor,
+  HouseEnergyParams,
+  HousingKind,
+  IndoorUnitKind,
+  OldHeating,
+  OutdoorPlacement,
   PergolaParams,
   PergolaSide,
+  RoofFacing,
+  RoofParams,
+  RoofShape,
   PropertyParams,
   SceneParams,
   ScenePreset,
@@ -234,6 +244,125 @@ function fence(values: Values): FenceParams {
   });
 }
 
+/* ------------------------------------------------------------ PAC air/eau */
+
+const PAC_HOUSING: Record<string, HousingKind> = {
+  maison: 'house',
+  appartement: 'apartment',
+};
+const PAC_EMITTERS: Record<string, HeatEmitter> = {
+  'radiateurs-fonte-acier': 'radiators',
+  'radiateurs-alu': 'radiators',
+  'plancher-chauffant': 'underfloor',
+};
+/** « À définir » keeps the scene default (bi-bloc, the more common layout). */
+const PAC_UNIT: Record<string, NonNullable<HouseEnergyParams['unitType']>> = {
+  monobloc: 'monobloc',
+  'bi-bloc': 'split',
+};
+/** The heating that the heat pump replaces, drawn greyed out. Electric heaters have no boiler. */
+const PAC_OLD_HEATING: Record<string, OldHeating> = {
+  fioul: 'boiler-and-tank',
+  gaz: 'boiler',
+  bois: 'boiler',
+  charbon: 'boiler',
+  electrique: 'none',
+};
+/** Range of the scene parameter: two fans are drawn beyond 11 kW whatever the power. */
+const SCENE_POWER = { min: 2, max: 30 } as const;
+
+function houseEnergy(values: Values): HouseEnergyParams {
+  const surface = number(values, 'surface') ?? 100;
+  // Same computation as the estimate, so that the outdoor unit follows the displayed power.
+  const power = pacHeatingPower({
+    surface,
+    insulation: text(values, 'isolation') ?? 'moyenne',
+    department: departmentFromPostcode(values['cp']),
+    altitude: text(values, 'altitude') ?? 'moins-400',
+  });
+  const housing = pick(PAC_HOUSING, text(values, 'logement'));
+  const hotWaterTank = values['ecs'];
+  return compact<HouseEnergyParams>({
+    family: 'energy',
+    preset: 'house-energy',
+    floorArea: surface,
+    housing,
+    emitters: pick(PAC_EMITTERS, text(values, 'emetteurs')),
+    hotWaterTank: typeof hotWaterTank === 'boolean' ? hotWaterTank : undefined,
+    unitType: pick(PAC_UNIT, text(values, 'typePac')),
+    powerKw: power ? Math.min(SCENE_POWER.max, Math.max(SCENE_POWER.min, power.kw)) : undefined,
+    oldHeating: pick(PAC_OLD_HEATING, text(values, 'chauffageActuel')),
+    neighbourDistance: housing === 'apartment' ? undefined : number(values, 'distanceVoisin'),
+  });
+}
+
+/* ---------------------------------------------------------- Climatisation */
+
+const CLIM_UNITS: Record<string, IndoorUnitKind> = {
+  mural: 'wall',
+  console: 'console',
+  cassette: 'cassette',
+  gainable: 'ducted',
+};
+const CLIM_OUTDOOR: Record<string, OutdoorPlacement> = {
+  sol: 'ground',
+  mur: 'wall',
+  balcon: 'balcony',
+  toit: 'roof',
+};
+
+/** Rooms drawn by the scene; the estimate stops at the same number (beyond, the price is to be established). */
+const MAX_FLOORPLAN_ROOMS = 8;
+
+function floorplan(values: Values): FloorplanParams {
+  // Same rooms and unit sizes as the estimate (surfaces bounded to 5–60 m²); names stay out of the scene.
+  const rooms = climRooms(values['pieces'])
+    .slice(0, MAX_FLOORPLAN_ROOMS)
+    .map((room) => ({ area: room.area, kw: room.unitKw }));
+  const finish = text(values, 'finition');
+  const range = text(values, 'gamme');
+  return compact<FloorplanParams>({
+    family: 'energy',
+    preset: 'floorplan',
+    rooms,
+    unitKind: pick(CLIM_UNITS, text(values, 'typeUnite')),
+    outdoor: pick(CLIM_OUTDOOR, text(values, 'emplacementExterieur')),
+    concealedLines: finish === undefined ? undefined : finish === 'encastrees',
+    lineLength: number(values, 'distanceLiaisons'),
+    darkUnits: range === undefined ? undefined : range === 'design',
+    housing: pick(PAC_HOUSING, text(values, 'logement')),
+  });
+}
+
+/* ---------------------------------------------------------- Photovoltaïque */
+
+const PV_SHAPE: Record<string, RoofShape> = {
+  'deux-pans': 'gable',
+  'quatre-pans': 'hip',
+  plat: 'flat',
+  appentis: 'shed',
+};
+/** « Sud-est ou sud-ouest » is drawn south-east, « est ou ouest » east (the scene says so). */
+const PV_FACING: Record<string, RoofFacing> = {
+  sud: 'south',
+  'sud-est-ouest': 'south-east',
+  'est-ouest': 'east-west',
+};
+
+function roof(values: Values): RoofParams {
+  // Same face, pitch and margins as the estimate (`pvLayout`), so the drawn modules are the priced ones.
+  const battery = text(values, 'batterie');
+  return compact<RoofParams>({
+    family: 'energy',
+    preset: 'roof',
+    roofShape: pick(PV_SHAPE, text(values, 'formeToit')),
+    panArea: number(values, 'surfacePan'),
+    pitch: number(values, 'inclinaison'),
+    facing: pick(PV_FACING, text(values, 'orientation')),
+    battery: battery === undefined ? undefined : battery === 'oui',
+  });
+}
+
 /* ------------------------------------------------------------- immobilier */
 
 const PROPERTY_KIND: Record<string, PropertyParams['kind']> = {
@@ -280,6 +409,9 @@ const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) =>
   'frame/carport': { preset: { family: 'frame', preset: 'carport' }, build: carport },
   'glazed/veranda': { preset: { family: 'glazed', preset: 'veranda' }, build: veranda },
   'fence/cloture': { preset: { family: 'fence', preset: 'cloture' }, build: fence },
+  'energy/house-energy': { preset: { family: 'energy', preset: 'house-energy' }, build: houseEnergy },
+  'energy/floorplan': { preset: { family: 'energy', preset: 'floorplan' }, build: floorplan },
+  'energy/roof': { preset: { family: 'energy', preset: 'roof' }, build: roof },
   'building/immobilier': { preset: { family: 'building', preset: 'immobilier' }, build: property },
 };
 

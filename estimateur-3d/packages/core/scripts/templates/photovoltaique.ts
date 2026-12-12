@@ -1,0 +1,160 @@
+/**
+ * Template « photovoltaïque » (brief, métier 14).
+ * Prix Selectra du 16/06/2026 (TTC, installation complète) convertis en HT à 20 %, le taux retenu
+ * par défaut : 3 kWc jusqu'à 6 000 € (2 €/Wc), 6 kWc environ 10 000 €, 9 kWc environ 15 000 €
+ * (estimation de la source). Batterie : matériel de 600 à 1 400 €, installation de 2 000 à 4 000 €.
+ * Supplément de la gamme premium et raccordement : aucun repère, « sur devis ».
+ */
+import { PV_GRID, PV_SOURCES, PV_VAT } from '../../src/trades/photovoltaique';
+import type { TradeTemplate } from '../../src/schema';
+import { contactField, delaiField, fieldMap, fromTTC, option, postcodeField, TEMPLATE_VERSION, uncosted } from './shared';
+
+const S = PV_SOURCES.prix;
+
+export const photovoltaiqueTemplate: TradeTemplate = {
+  id: 'photovoltaique',
+  version: TEMPLATE_VERSION,
+  family: 'energie',
+  label: 'Panneaux solaires photovoltaïques',
+  steps: [
+    { id: 'toiture', title: 'Votre toiture', cta: 'Votre consommation', fields: ['formeToit', 'orientation', 'inclinaison', 'surfacePan'] },
+    { id: 'consommation', title: 'Votre consommation', cta: 'Choisir l’équipement', fields: ['facture', 'presenceJournee', 'pilotables'] },
+    { id: 'equipement', title: 'Équipement', cta: 'Indiquer l’adresse', fields: ['batterie', 'gamme'] },
+    { id: 'adresse', title: 'Adresse et calendrier', cta: 'Voir mon prix', fields: ['cp', 'delai'] },
+    { id: 'coordonnees', title: 'Vos coordonnées', cta: 'Recevoir mon estimation détaillée', fields: ['contact'] },
+  ],
+  fields: fieldMap([
+    {
+      id: 'formeToit',
+      type: 'cards',
+      label: 'Quelle est la forme de votre toit ?',
+      required: true,
+      options: [
+        option('deux-pans', 'Deux pans'),
+        option('quatre-pans', 'Quatre pans'),
+        option('plat', 'Toit plat'),
+        option('appentis', 'Un seul pan (appentis)'),
+      ],
+      default: 'deux-pans',
+      affects: ['price', 'scene'],
+    },
+    {
+      id: 'orientation',
+      type: 'cards',
+      label: 'Vers où le pan le mieux exposé est-il tourné ?',
+      help: 'Plein sud, la production est la plus forte. Sur un toit plat, les panneaux sont orientés au sud sur leurs supports.',
+      required: true,
+      options: [option('sud', 'Sud'), option('sud-est-ouest', 'Sud-est ou sud-ouest'), option('est-ouest', 'Est ou ouest')],
+      default: 'sud',
+      visibleIf: { field: 'formeToit', op: 'neq', value: 'plat' },
+      affects: ['scene'],
+    },
+    {
+      id: 'inclinaison',
+      type: 'slider',
+      label: 'Inclinaison du toit',
+      help: 'Une pente de 30 à 35° donne la meilleure production. Une tuile mécanique courante est posée vers 30°.',
+      required: true,
+      min: 0,
+      max: 45,
+      step: 5,
+      unit: '°',
+      default: 30,
+      visibleIf: { field: 'formeToit', op: 'neq', value: 'plat' },
+      affects: ['price', 'scene'],
+    },
+    {
+      id: 'surfacePan',
+      type: 'slider',
+      label: 'Surface du pan à équiper',
+      help: 'La vue remplit ce pan de panneaux, en gardant une marge libre sur chaque bord ; la puissance en découle.',
+      required: true,
+      min: 10,
+      max: 80,
+      step: 1,
+      unit: 'm²',
+      default: 30,
+      affects: ['price', 'scene'],
+    },
+    {
+      id: 'facture',
+      type: 'slider',
+      label: 'Votre facture d’électricité',
+      help: 'Montant mensuel moyen, abonnement compris. Sert à estimer vos économies.',
+      required: true,
+      min: 30,
+      max: 400,
+      step: 10,
+      unit: '€/mois',
+      default: 120,
+      affects: ['aids'],
+    },
+    {
+      id: 'presenceJournee',
+      type: 'cards',
+      label: 'Êtes-vous souvent chez vous en journée ?',
+      help: 'La production a lieu en journée : plus vous consommez à ce moment, plus vous en profitez.',
+      required: true,
+      options: [option('souvent', 'Souvent'), option('parfois', 'Parfois'), option('rarement', 'Rarement')],
+      affects: ['aids'],
+    },
+    {
+      id: 'pilotables',
+      type: 'cards-multi',
+      label: 'Quels appareils pourraient fonctionner en journée ?',
+      required: false,
+      options: [
+        option('vehicule', 'Véhicule électrique'),
+        option('pac', 'Pompe à chaleur'),
+        option('ballon', 'Ballon d’eau chaude'),
+        option('piscine', 'Piscine'),
+      ],
+      default: [],
+      affects: ['aids'],
+    },
+    {
+      id: 'batterie',
+      type: 'cards',
+      label: 'Souhaitez-vous une batterie ?',
+      help: 'Elle garde une partie du surplus pour le soir.',
+      required: true,
+      options: [option('oui', 'Oui'), option('non', 'Non'), option('ne-sait-pas', 'Je ne sais pas')],
+      default: 'non',
+      affects: ['price', 'scene'],
+    },
+    {
+      id: 'gamme',
+      type: 'cards',
+      label: 'Quelle gamme de panneaux ?',
+      help: 'La gamme premium vise les critères du taux de TVA de 5,5 % ; l’entreprise confirme le taux selon le matériel.',
+      required: true,
+      options: [option('standard', 'Standard'), option('premium', 'Premium', 'Vise la TVA à 5,5 %')],
+      default: 'standard',
+      affects: ['price', 'vat'],
+    },
+    postcodeField('Sert à vérifier la zone d’intervention et à lire l’ensoleillement de votre département.'),
+    delaiField(),
+    contactField(),
+  ]),
+  pricingModule: 'photovoltaique',
+  vatRules: [
+    {
+      id: PV_VAT.installation,
+      label: 'installation photovoltaïque : 20 % ; 5,5 % seulement pour 9 kWc au plus si tous les critères de l’arrêté du 10/11/2026 sont remplis',
+      rate: 0.2,
+      source: PV_SOURCES.tva,
+    },
+  ],
+  outputs: ['price-range', 'breakdown', 'sizing', 'savings', 'aids', 'urbanism', 'notices', 'booking'],
+  scene: { family: 'energy', preset: 'roof' },
+  legalFlags: ['estimation-indicative', 'france-renov', 'demarchage-interdit', 'aides-datees', 'opt-in-telephone'],
+  defaultGrid: {
+    [PV_GRID.wc3]: fromTTC(6000, 0.2, '€/Wc', S, 'installation de 3 kWc jusqu’à 6 000 € TTC environ, soit 2 €/Wc (TVA 20 % retenue)', 3000),
+    [PV_GRID.wc6]: fromTTC(10000, 0.2, '€/Wc', S, 'installation de 6 kWc environ 10 000 € TTC (TVA 20 %)', 6000),
+    [PV_GRID.wc9]: fromTTC(15000, 0.2, '€/Wc', S, 'installation de 9 kWc environ 15 000 € TTC, estimation de la source (TVA 20 %)', 9000),
+    [PV_GRID.batteryMateriel]: fromTTC([600, 1400], 0.2, '€/u', S, 'batterie de 3 000 W de 600 à 900 €, de 6 000 W de 900 à 1 400 € TTC'),
+    [PV_GRID.batteryPose]: fromTTC([2000, 4000], 0.2, '€', S, 'installation professionnelle d’une batterie, surcoût de 2 000 à 4 000 € TTC selon la capacité'),
+    [PV_GRID.premium]: uncosted('€', 'la gamme premium visant les critères de la TVA à 5,5 %'),
+    [PV_GRID.raccordement]: uncosted('€', 'le raccordement au réseau public d’électricité'),
+  },
+};

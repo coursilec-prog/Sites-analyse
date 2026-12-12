@@ -666,14 +666,17 @@ function ListField({
           </li>
         ))}
       </ul>
-      <button
-        class="button button--secondary button--small"
-        type="button"
-        onClick={() => onChange([...rows, { [columns[0].key]: '', [columns[1].key]: columns[1].kind === 'number' ? 1 : '' }])}
-      >
-        <Icon name="plus" size={18} />
-        {addLabel}
-      </button>
+      {field.maxItems !== undefined && rows.length >= field.maxItems ? null : (
+        <button
+          class="button button--secondary button--small"
+          type="button"
+          // A new row starts at the smallest accepted value (a room of at least `min` m²).
+          onClick={() => onChange([...rows, { [columns[0].key]: '', [columns[1].key]: columns[1].kind === 'number' ? (field.min ?? 1) : '' }])}
+        >
+          <Icon name="plus" size={18} />
+          {addLabel}
+        </button>
+      )}
     </Group>
   );
 }

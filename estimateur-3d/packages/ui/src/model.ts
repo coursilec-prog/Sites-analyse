@@ -10,6 +10,7 @@ import {
 } from '@e3d/core';
 import type {
   ClientConfig,
+  EnergyOutcome,
   EstimatorInput,
   FieldDef,
   JourneyState,
@@ -87,6 +88,9 @@ export type ResultSection =
   | { kind: 'notices'; notices: Notice[] }
   | { kind: 'lead-time'; text: string }
   | { kind: 'booking'; url: string }
+  | { kind: 'sizing'; energy: EnergyOutcome }
+  | { kind: 'aids'; energy: EnergyOutcome }
+  | { kind: 'savings'; energy: EnergyOutcome }
   | { kind: 'valuation-market' }
   | { kind: 'valuation-adjustments' }
   | { kind: 'valuation-visit' };
@@ -156,6 +160,18 @@ export function resultSections(
       case 'booking':
         if (client.booking) sections.push({ kind: 'booking', url: client.booking.url });
         break;
+      case 'sizing':
+        if (estimate.energy && (estimate.energy.sizing || estimate.energy.sizingNote)) sections.push({ kind: 'sizing', energy: estimate.energy });
+        break;
+      case 'aids':
+        // Aid amounts and the net cost are amounts: never shown when the client hides its prices.
+        if (!hidePrice && estimate.energy && (estimate.energy.aids.length > 0 || estimate.energy.aidNotes.length > 0)) {
+          sections.push({ kind: 'aids', energy: estimate.energy });
+        }
+        break;
+      case 'savings':
+        if (!hidePrice && estimate.energy && (estimate.energy.savings || estimate.energy.savingsNote)) sections.push({ kind: 'savings', energy: estimate.energy });
+        break;
       // Immobilier: sales of the sector and step-by-step calculation (amounts), then the visit offer.
       case 'valuation-market':
         if (!hidePrice && estimate.valuation?.market) sections.push({ kind: 'valuation-market' });
@@ -188,6 +204,9 @@ export const KNOWN_RESULT_BLOCKS: readonly string[] = [
   'notices',
   'lead-time',
   'booking',
+  'sizing',
+  'aids',
+  'savings',
   'valuation-market',
   'valuation-adjustments',
   'valuation-visit',

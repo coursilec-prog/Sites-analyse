@@ -43,6 +43,8 @@ export interface FieldDef {
   max?: number;
   step?: number;
   unit?: string;
+  /** Listes (`rooms`, `lines`) : nombre maximal de lignes. */
+  maxItems?: number;
   default?: unknown;
   visibleIf?: Condition;
   affects: FieldEffect[];

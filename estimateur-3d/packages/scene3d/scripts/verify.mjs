@@ -19,6 +19,12 @@ const HEAVY = {
   carport: { width: 8, depth: 7.5, roof: 'solar', vehicles: 3, mount: 'wall', wallRight: true, wallBack: true },
   veranda: { width: 8, depth: 5, shape: 'cut-corner', roof: 'mixed', leaves: 8, openAmount: 0.5 },
   cloture: { length: 200, type: 'wall-railing', gateKind: 'sliding', gateOpen: 0.5, pedestrianGate: true },
+  'house-energy': { floorArea: 300, housing: 'house', emitters: 'radiators', hotWaterTank: true, unitType: 'split', powerKw: 16, oldHeating: 'boiler-and-tank' },
+  floorplan: {
+    rooms: [60, 50, 40, 30, 20, 10, 5, 60].map((area) => ({ area, kw: Math.min(7, Math.max(2, Math.round(area * 0.225) / 2)) })),
+    unitKind: 'cassette', outdoor: 'balcony', concealedLines: false, darkUnits: true, lineLength: 30,
+  },
+  roof: { roofShape: 'hip', panArea: 80, pitch: 45, facing: 'south-east', battery: true },
   immobilier: {
     kind: 'house', area: 500, rooms: 15, storeys: 3, plot: 10000, style: 'traditional', garden: true, terrace: true, balcony: true, parking: true,
   },
@@ -43,6 +49,20 @@ const SWEEPS = {
     length: (i * 13) % 120, height: 1 + (i % 6) * 0.2,
     type: ['mesh-panel', 'aluminium-slats', 'wood', 'composite', 'wall-railing'][i % 5],
     gate: i % 4 !== 3, gateKind: i % 2 ? 'swing' : 'sliding', pedestrianGate: i % 3 === 0, gateOpen: (i % 5) / 4,
+  }),
+  floorplan: (i) => ({
+    rooms: Array.from({ length: 1 + (i % 8) }, (_, k) => ({ area: 5 + ((i * 7 + k * 13) % 56) })),
+    unitKind: ['wall', 'console', 'cassette', 'ducted'][i % 4], outdoor: ['ground', 'wall', 'balcony', 'roof'][(i >> 1) % 4],
+    concealedLines: i % 3 === 0, darkUnits: i % 5 === 0, lineLength: 1 + (i % 30), housing: i % 2 ? 'house' : 'apartment',
+  }),
+  'house-energy': (i) => ({
+    floorArea: 40 + ((i * 23) % 261), housing: i % 3 === 2 ? 'apartment' : 'house', emitters: i % 4 === 1 ? 'underfloor' : 'radiators',
+    hotWaterTank: i % 2 === 0, unitType: i % 5 === 3 ? 'monobloc' : 'split', powerKw: 4 + (i % 13),
+    oldHeating: ['none', 'boiler', 'boiler-and-tank'][i % 3], neighbourDistance: 1 + (i % 10),
+  }),
+  roof: (i) => ({
+    roofShape: ['gable', 'hip', 'flat', 'shed'][i % 4], panArea: 10 + ((i * 7) % 71), pitch: (i * 5) % 50,
+    facing: ['south', 'south-east', 'east-west'][i % 3], battery: i % 2 === 0,
   }),
   immobilier: (i) => ({
     kind: i % 2 ? 'apartment' : 'house', area: 9 + ((i * 37) % 490), rooms: 1 + (i % 15), storeys: 1 + (i % 3),
@@ -93,14 +113,14 @@ try {
       await page.evaluate(() => window.__bench.mount());
       await settle(page);
     }
-    for (const preset of ['carport', 'veranda', 'cloture', 'immobilier', 'pergola']) {
+    for (const preset of ['carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'pergola']) {
       await page.evaluate((name) => window.__bench.select(name), preset);
       await settle(page);
     }
     const mode = await page.evaluate(() => window.__bench.mode());
     const shot = await page.evaluate(() => window.__bench.snapshotSize());
     await page.evaluate(() => window.__bench.unmount());
-    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `8 remontages, erreurs console : ${page.errors.length}`);
+    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `11 remontages, erreurs console : ${page.errors.length}`);
     if (page.errors.length) console.log(page.errors);
     await page.context().close();
   }
@@ -233,7 +253,7 @@ try {
 {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
-    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'immobilier']) {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier']) {
       const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
       const info = await page.evaluate(() => ({
         mode: window.__bench.mode(),

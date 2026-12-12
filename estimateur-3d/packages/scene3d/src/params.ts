@@ -3,6 +3,10 @@ import type {
   FenceParams,
   GateParams,
   HexColor,
+  FloorplanParams,
+  FloorplanRoom,
+  RoofParams,
+  HouseEnergyParams,
   BuildingStyle,
   PergolaParams,
   PergolaSide,
@@ -56,12 +60,83 @@ export type ResolvedFence = Omit<Resolved<FenceParams>, 'gate'> & {
   drawnLength: number;
   truncated: boolean;
 };
+export type ResolvedHouseEnergy = Resolved<HouseEnergyParams>;
+export type ResolvedFloorplan = Omit<Resolved<FloorplanParams>, 'rooms'> & { rooms: Array<Required<FloorplanRoom>> };
+export type ResolvedRoof = Resolved<RoofParams>;
 export type ResolvedProperty = Resolved<PropertyParams> & {
   /** Plot area actually drawn (≤ MAX_DRAWN_PLOT). */
   drawnPlot: number;
   plotTruncated: boolean;
 };
-export type ResolvedParams = ResolvedPergola | ResolvedCarport | ResolvedVeranda | ResolvedFence | ResolvedProperty;
+export type ResolvedParams =
+  | ResolvedPergola
+  | ResolvedCarport
+  | ResolvedVeranda
+  | ResolvedFence
+  | ResolvedHouseEnergy
+  | ResolvedFloorplan
+  | ResolvedRoof
+  | ResolvedProperty;
+
+export function resolveRoof(p: RoofParams): ResolvedRoof {
+  const roofShape = p.roofShape ?? 'gable';
+  const flat = roofShape === 'flat';
+  return {
+    family: 'energy',
+    preset: 'roof',
+    roofShape,
+    panArea: clamp(Number.isFinite(p.panArea) ? (p.panArea as number) : 30, 10, 80),
+    pitch: flat ? 0 : clamp(Number.isFinite(p.pitch) ? (p.pitch as number) : 30, 0, 45),
+    facing: flat ? 'south' : (p.facing ?? 'south'),
+    battery: p.battery ?? false,
+    timeOfDay: clamp(p.timeOfDay ?? 13, 6, 20),
+  };
+}
+
+/** Most rooms drawn on a floor plan. */
+export const MAX_FLOORPLAN_ROOMS = 8;
+
+/** Indoor unit power from the area when none is given: about 0,11 kW per m², 2 to 7 kW. */
+function defaultRoomKw(area: number): number {
+  return clamp(Math.round(area * 0.1125 * 2) / 2, 2, 7);
+}
+
+export function resolveFloorplan(p: FloorplanParams): ResolvedFloorplan {
+  const given = Array.isArray(p.rooms) ? p.rooms.slice(0, MAX_FLOORPLAN_ROOMS) : [];
+  const rooms = (given.length > 0 ? given : [{ area: 20 }]).map((room) => {
+    const area = clamp(Number.isFinite(room?.area) ? room.area : 20, 5, 60);
+    const kw = room?.kw !== undefined && Number.isFinite(room.kw) ? clamp(room.kw, 2, 7) : defaultRoomKw(area);
+    return { area, kw };
+  });
+  return {
+    family: 'energy',
+    preset: 'floorplan',
+    rooms,
+    unitKind: p.unitKind ?? 'wall',
+    outdoor: p.outdoor ?? 'ground',
+    concealedLines: p.concealedLines ?? false,
+    lineLength: clamp(p.lineLength ?? 5, 1, 30),
+    darkUnits: p.darkUnits ?? false,
+    housing: p.housing ?? 'house',
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+  };
+}
+
+export function resolveHouseEnergy(p: HouseEnergyParams): ResolvedHouseEnergy {
+  return {
+    family: 'energy',
+    preset: 'house-energy',
+    floorArea: clamp(p.floorArea, 40, 300),
+    housing: p.housing ?? 'house',
+    emitters: p.emitters ?? 'radiators',
+    hotWaterTank: p.hotWaterTank ?? true,
+    unitType: p.unitType ?? 'split',
+    powerKw: clamp(p.powerKw ?? 8, 2, 30),
+    oldHeating: p.oldHeating ?? 'none',
+    neighbourDistance: clamp(p.neighbourDistance ?? 4, 1, 15),
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+  };
+}
 
 export function resolvePergola(p: PergolaParams): ResolvedPergola {
   const roof = p.roof ?? 'louvers';
@@ -216,6 +291,12 @@ export function resolveParams(params: SceneParams): ResolvedParams {
       return resolveVeranda(params);
     case 'cloture':
       return resolveFence(params);
+    case 'house-energy':
+      return resolveHouseEnergy(params);
+    case 'floorplan':
+      return resolveFloorplan(params);
+    case 'roof':
+      return resolveRoof(params);
     case 'immobilier':
       return resolveProperty(params);
   }
@@ -238,6 +319,12 @@ export function defaultSceneParams(preset: ScenePreset): SceneParams {
         height: 1.5,
         gate: { kind: 'swing', width: 3.5 },
       };
+    case 'house-energy':
+      return { family: 'energy', preset: 'house-energy', floorArea: 100, powerKw: 8, oldHeating: 'boiler' };
+    case 'floorplan':
+      return { family: 'energy', preset: 'floorplan', rooms: [{ area: 28, kw: 3.5 }, { area: 12, kw: 2 }] };
+    case 'roof':
+      return { family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south' };
     case 'immobilier':
       return { family: 'building', preset: 'immobilier', kind: 'house', area: 110, rooms: 5, plot: 500, garden: true };
   }

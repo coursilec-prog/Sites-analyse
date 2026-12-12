@@ -4,6 +4,7 @@
  * ce fichier applique ce qui est commun : grille fusionnée, coefficient régional, TVA par ligne,
  * minimum de facturation, totaux, arrondi à la centaine en TTC, fourchette, notices.
  */
+import { finalizeEnergy } from './energy';
 import type {
   Amounts,
   DerivedQuantity,
@@ -416,6 +417,7 @@ export function computeEstimate(
       hourlyRate: usedHourlyRate.value,
     },
     legalFlags: [...legalFlags],
+    ...(result.energy ? { energy: finalizeEnergy(result.energy, range, status) } : {}),
     ...(valuation ? { valuation } : {}),
     internal: {
       usedGridKeys: grid.usedKeys(),

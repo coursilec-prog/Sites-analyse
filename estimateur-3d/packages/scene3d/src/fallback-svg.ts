@@ -4,10 +4,13 @@
  */
 import { describeScene, floorText, formatNumber, squareMetres } from './describe';
 import { HOUSE_STOREY, STYLE_LOOKS, buildingLayout, houseLayout } from './layout/building';
+import { HOUSE, houseEnergyLayout } from './layout/energy';
+import { FLOORPLAN, floorplanLayout } from './layout/floorplan';
 import { fenceLayout } from './layout/fence';
 import { VEHICLES, carportFrame, carportHeightAt, pergolaFrame } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
-import type { ResolvedCarport, ResolvedFence, ResolvedPergola, ResolvedProperty, ResolvedVeranda } from './params';
+import { ROOF, roofLayout } from './layout/roof';
+import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedProperty, ResolvedRoof, ResolvedVeranda } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset } from './types';
 
@@ -205,6 +208,102 @@ function fence(p: ResolvedFence, s: Sketch): string {
   return 'Vue de face schématique, côté rue.';
 }
 
+function houseEnergy(p: ResolvedHouseEnergy, s: Sketch): string {
+  const layout = houseEnergyLayout(p);
+  const W = layout.width;
+  const H = HOUSE.wallHeight;
+  s.rect(-W / 2, 0, W, H, WALL);
+  s.polygon([[-W / 2 - 0.3, H], [0, H + Math.min(2.2, W * 0.18)], [W / 2 + 0.3, H]], '#c9b9a6');
+  if (layout.tank) s.rect(layout.tank.x - 0.3, 0.05, 0.6, 1.7, '#f1f2f0');
+  if (layout.indoorModule) s.rect(layout.indoorModule.x - 0.25, 0.85, 0.5, 0.8, '#f1f2f0');
+  if (layout.oldBoiler) s.rect(layout.oldBoiler.x - 0.3, 0.05, 0.6, 1.2, '#c4c8cc', INK, ' stroke-dasharray="6 4"');
+  if (layout.oilTank) s.rect(layout.oilTank.x - 0.75, 0.1, 1.5, 1.0, '#c4c8cc', INK, ' stroke-dasharray="6 4"');
+  if (p.emitters === 'radiators') {
+    for (const x of layout.radiators.filter((r) => r.yaw === 0).map((r) => r.x)) s.rect(x - 0.45, 0.25, 0.9, 0.55, '#ffffff');
+  } else {
+    s.line(-W / 2 + 0.3, 0.08, W / 2 - 0.3, 0.08, ' stroke="#d9734e" stroke-width="4"');
+  }
+  const u = layout.unit;
+  const ux = layout.balcony ? u.x - u.width / 2 : W / 2 + 0.25;
+  const uw = layout.balcony ? u.width : u.depth;
+  s.rect(ux, u.y, uw, u.height, '#e9ebea');
+  s.note(ux + uw / 2, u.y + u.height + 0.35, 'Unité extérieure');
+  if (layout.propertyLine) {
+    const x = layout.propertyLine.x;
+    s.rect(x, 0, 0.6, 1.4, '#5b7a48');
+    s.width(ux + uw, x, `${m(layout.propertyLine.distance)} jusqu'à la limite`);
+  } else {
+    s.width(-W / 2, W / 2, `Façade ${m(W)}`);
+  }
+  return 'Vue de face schématique : logement, coin technique et unité extérieure.';
+}
+
+/** Plan seen from above: the sketch's y axis runs from the front wall (y = 0) to the back. */
+function floorplan(p: ResolvedFloorplan, s: Sketch): string {
+  const layout = floorplanLayout(p);
+  const t = FLOORPLAN.wall;
+  const y = (z: number): number => layout.z1 - z;
+  for (const room of layout.rooms) {
+    s.rect(room.x0, y(room.z1), room.x1 - room.x0, room.z1 - room.z0, room.index % 2 === 0 ? '#efe4d2' : '#e6d6bd');
+    s.note((room.x0 + room.x1) / 2, y((room.z0 + room.z1) / 2) - 0.1, `${formatNumber(room.area, 1)} m²`);
+  }
+  const unitFill = p.darkUnits ? '#3a3f44' : '#ffffff';
+  for (const u of layout.indoor) s.rect(u.x - u.width / 2, y(u.z + u.depth / 2), u.width, u.depth, unitFill);
+  if (layout.ducted) {
+    const d = layout.ducted;
+    for (const [a, b] of d.ducts) s.line(a[0], y(a[2]), b[0], y(b[2]), ' stroke="#9aa1a6" stroke-width="6"');
+    for (const o of d.outlets) s.rect(o.x - o.width / 2, y(o.z + 0.08), o.width, 0.16, '#6b737a');
+    s.rect(d.unit.x - d.unit.width / 2, y(d.unit.z + d.unit.depth / 2), d.unit.width, d.unit.depth, '#ffffff');
+  }
+  const stroke = p.concealedLines ? ' stroke="#b87333" stroke-width="3"' : ' stroke="#8a8f94" stroke-width="4"';
+  for (const run of layout.runs) {
+    for (const points of [run.inside, run.outside]) {
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        if (a && b && Math.abs(a[0] - b[0]) + Math.abs(a[2] - b[2]) > 1e-3) s.line(a[0], y(a[2]), b[0], y(b[2]), stroke);
+      }
+    }
+    for (const [a, b] of run.stubs) s.line(a[0], y(a[2]), b[0], y(b[2]), stroke);
+  }
+  for (const b of layout.balconies) s.rect(b.x0, y(b.z1), b.x1 - b.x0, b.z1 - b.z0, '#d6d2c9');
+  for (const r of layout.roofSlabs) s.rect(r.x - r.depth / 2, y(r.z + r.width / 2), r.depth, r.width, '#b3a79f');
+  layout.outdoor.forEach((u, index) => {
+    s.rect(u.x - u.depth / 2, y(u.z + u.width / 2), u.depth, u.width, '#e9ebea');
+    if (index === 0) s.note(u.x, y(u.z - u.width / 2) + 0.35, 'Unité extérieure');
+  });
+  const total = p.rooms.reduce((sum, room) => sum + room.area, 0);
+  s.width(layout.x0 - t / 2, layout.x1 + t / 2, `${formatNumber(total, 1)} m² au total`);
+  return 'Plan schématique vu de dessus : pièces, unités intérieures et extérieures, liaisons.';
+}
+
+/** The equipped face drawn square above the front wall (a flat roof: seen from above, south at the bottom). */
+function roof(p: ResolvedRoof, s: Sketch): string {
+  const layout = roofLayout(p);
+  const { pan, panels } = layout;
+  const W = pan.width;
+  const H = ROOF.wallHeight;
+  const flat = p.roofShape === 'flat';
+  s.rect(-W / 2, 0, W, H, WALL);
+  if (p.roofShape === 'hip') {
+    s.polygon([[-W / 2, H], [W / 2, H], [pan.topWidth / 2, H + pan.length], [-pan.topWidth / 2, H + pan.length]], '#b5654a');
+  } else {
+    s.rect(-W / 2, H, W, pan.length, flat ? '#cfcac0' : '#b5654a');
+  }
+  const depth = flat ? panels.moduleV * Math.cos((ROOF.flatTilt * Math.PI) / 180) : panels.moduleV;
+  for (const c of panels.centers) s.rect(c.u - panels.moduleU / 2, H + c.v - depth / 2, panels.moduleU, depth, '#16233b', '#8fa3b8');
+  s.note(
+    0,
+    H / 2,
+    panels.count > 0 ? `${panels.count} panneau${panels.count > 1 ? 'x' : ''} · ${formatNumber(layout.kWc, 2)} kWc` : 'Aucun panneau',
+  );
+  if (p.battery) s.rect(W / 2 + 0.15, 0, 0.6, 1, '#f1f2f0').note(W / 2 + 0.45, 1.3, 'Batterie');
+  s.width(-W / 2, W / 2, `${flat ? 'Toit' : 'Pan'} ${m(W)}`);
+  return flat
+    ? 'Toit plat vu de dessus au-dessus de la façade, sud en bas : rangées de panneaux sur supports.'
+    : `Pan de toiture déplié au-dessus de la façade, ${m(pan.length)} de rampant : panneaux et marges.`;
+}
+
 const PANE = '#93a4b2';
 const LIT = '#f3c56c';
 const ACCENT = '#e2742f';
@@ -289,6 +388,15 @@ export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): str
       break;
     case 'cloture':
       caption = fence(p, sketch);
+      break;
+    case 'house-energy':
+      caption = houseEnergy(p, sketch);
+      break;
+    case 'floorplan':
+      caption = floorplan(p, sketch);
+      break;
+    case 'roof':
+      caption = roof(p, sketch);
       break;
     case 'immobilier':
       caption = property(p, sketch);

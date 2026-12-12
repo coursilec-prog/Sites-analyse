@@ -189,8 +189,12 @@ export function useEstimator(options: EstimatorOptions): Estimator {
     }
   }, [sections, template, client, journey.input]);
 
+  // Dated aids: the mention carries the date of the schedule behind the amounts shown, and no aid
+  // mention is due when no amount is displayed.
+  const aidsScheduleDate = client.flags.hidePrice ? null : (estimate?.energy?.aidsScheduleDate ?? null);
   const mentions = useMemo(() => {
     const all = requiredMentions(template, client, {
+      ...(aidsScheduleDate ? { aidsScheduleDate } : { aidsDisplayed: false }),
       dvfUpdatedAt: client.market?.source.updatedAt,
       addressSuggestions: usesAddressSuggestions(template),
     });
@@ -201,7 +205,7 @@ export function useEstimator(options: EstimatorOptions): Estimator {
       form: mentionsAt(all, 'form'),
       print: mentionsAt(all, 'pdf-footer'),
     };
-  }, [template, client]);
+  }, [template, client, aidsScheduleDate]);
 
   const consents = useMemo(() => consentRequests(template, client), [template, client]);
   const preset = useMemo(() => scenePresetOf(template), [template]);

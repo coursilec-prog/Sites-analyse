@@ -37,6 +37,25 @@ const SHOTS = [
     length: 12, height: 1.6, type: 'wall-railing', color: '#0e0e10', gateStyle: 'open', pedestrianGate: true,
   }],
   ['cloture-wood-front', 'cloture', { length: 10, height: 1.8, type: 'wood', color: '#9a6b3f', gate: false }, { view: 'front' }],
+  ['house-energy-gas-radiators', 'house-energy', { floorArea: 100, powerKw: 6, oldHeating: 'boiler', neighbourDistance: 4 }],
+  ['house-energy-oil-large', 'house-energy', { floorArea: 150, powerKw: 15, oldHeating: 'boiler-and-tank', neighbourDistance: 2 }],
+  ['house-energy-apartment-floor', 'house-energy', {
+    floorArea: 70, housing: 'apartment', emitters: 'underfloor', unitType: 'monobloc', hotWaterTank: false, powerKw: 5,
+  }],
+  ['floorplan-trisplit-wall', 'floorplan', {
+    rooms: [{ area: 30, kw: 3.5 }, { area: 12, kw: 2 }, { area: 11, kw: 2 }], unitKind: 'wall', outdoor: 'ground', lineLength: 5,
+  }],
+  ['floorplan-five-rooms-balcony', 'floorplan', {
+    rooms: [{ area: 28, kw: 3.5 }, { area: 12, kw: 2 }, { area: 11, kw: 2 }, { area: 14, kw: 2 }, { area: 9, kw: 2 }],
+    unitKind: 'console', outdoor: 'balcony', concealedLines: true, darkUnits: true, housing: 'apartment',
+  }],
+  ['floorplan-ducted-roof', 'floorplan', {
+    rooms: [{ area: 45, kw: 5 }, { area: 25, kw: 3.5 }, { area: 15, kw: 2 }], unitKind: 'ducted', outdoor: 'roof',
+  }],
+  ['roof-gable-south', 'roof', { roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south' }],
+  ['roof-hip-southeast', 'roof', { roofShape: 'hip', panArea: 40, pitch: 35, facing: 'south-east', battery: true }],
+  ['roof-flat', 'roof', { roofShape: 'flat', panArea: 60 }],
+  ['roof-shed-east-large', 'roof', { roofShape: 'shed', panArea: 80, pitch: 15, facing: 'east-west' }],
   ['immobilier-maison-jardin', 'immobilier', { kind: 'house', area: 110, rooms: 5, storeys: 2, plot: 600, garden: true, terrace: true, parking: true }],
   ['immobilier-maison-ancienne', 'immobilier', {
     kind: 'house', area: 140, rooms: 6, storeys: 2, plot: 1200, style: 'traditional', garden: true, balcony: true,

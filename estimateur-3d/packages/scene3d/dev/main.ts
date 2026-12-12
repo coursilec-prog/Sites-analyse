@@ -14,9 +14,13 @@ import {
 import type {
   CarportParams,
   FenceParams,
+  FloorplanParams,
+  FloorplanRoom,
   HexColor,
+  HouseEnergyParams,
   PergolaParams,
   PresetName,
+  RoofParams,
   PropertyParams,
   SceneHandle,
   SceneParams,
@@ -172,6 +176,57 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       gateWidth: 3.5, gateStyle: 'semi-open', gateOpen: 0, pedestrianGate: false, pillars: true, timeOfDay: 15,
     },
   },
+  'house-energy': {
+    preset: { family: 'energy', preset: 'house-energy' },
+    label: 'PAC air/eau',
+    fields: [
+      range('floorArea', 'Surface (m²)', 40, 300, 5),
+      select('housing', 'Logement', [['house', 'Maison'], ['apartment', 'Appartement']]),
+      select('emitters', 'Émetteurs', [['radiators', 'Radiateurs'], ['underfloor', 'Plancher chauffant']]),
+      checkbox('hotWaterTank', 'Ballon d\'eau chaude'),
+      select('unitType', 'Type', [['split', 'Bi-bloc'], ['monobloc', 'Monobloc']]),
+      range('powerKw', 'Puissance (kW)', 2, 30, 0.5),
+      select('oldHeating', 'Ancien chauffage', [['none', 'Aucun'], ['boiler', 'Chaudière'], ['boiler-and-tank', 'Chaudière et cuve']]),
+      range('neighbourDistance', 'Distance au voisin (m)', 1, 15, 0.5),
+      HOUR,
+    ],
+    defaults: {
+      floorArea: 100, housing: 'house', emitters: 'radiators', hotWaterTank: true, unitType: 'split', powerKw: 8,
+      oldHeating: 'boiler', neighbourDistance: 4, timeOfDay: 15,
+    },
+  },
+  floorplan: {
+    preset: { family: 'energy', preset: 'floorplan' },
+    label: 'Climatisation',
+    fields: [
+      range('roomCount', 'Pièces', 1, 8, 1),
+      range('mainArea', 'Surface de la 1re pièce (m²)', 5, 60, 1),
+      select('unitKind', 'Unités intérieures', [['wall', 'Murales'], ['console', 'Consoles'], ['cassette', 'Cassettes'], ['ducted', 'Gainable']]),
+      select('outdoor', 'Unité extérieure', [['ground', 'Au sol'], ['wall', 'Au mur'], ['balcony', 'Balcon'], ['roof', 'Toit']]),
+      checkbox('concealedLines', 'Liaisons encastrées'),
+      range('lineLength', 'Liaisons (m)', 1, 30, 1),
+      checkbox('darkUnits', 'Unités anthracite'),
+      select('housing', 'Logement', [['house', 'Maison'], ['apartment', 'Appartement']]),
+      HOUR,
+    ],
+    defaults: {
+      roomCount: 3, mainArea: 28, unitKind: 'wall', outdoor: 'ground', concealedLines: false, lineLength: 5,
+      darkUnits: false, housing: 'house', timeOfDay: 15,
+    },
+  },
+  roof: {
+    preset: { family: 'energy', preset: 'roof' },
+    label: 'Photovoltaïque',
+    fields: [
+      select('roofShape', 'Toit', [['gable', 'Deux pans'], ['hip', 'Quatre pans'], ['flat', 'Plat'], ['shed', 'Un pan']]),
+      range('panArea', 'Pan équipé (m²)', 10, 80, 1),
+      range('pitch', 'Inclinaison (°)', 0, 45, 5),
+      select('facing', 'Orientation', [['south', 'Sud'], ['south-east', 'Sud-est / sud-ouest'], ['east-west', 'Est / ouest']]),
+      checkbox('battery', 'Batterie'),
+      HOUR,
+    ],
+    defaults: { roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south', battery: false, timeOfDay: 13 },
+  },
   immobilier: {
     preset: { family: 'building', preset: 'immobilier' },
     label: 'Bien immobilier',
@@ -200,6 +255,9 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
     },
   },
 };
+
+/** Areas of the rooms after the first one, in the bench (the URL may give `rooms` instead). */
+const OTHER_ROOMS = [12, 11, 14, 9, 16, 10, 13];
 
 function toParams(name: PresetName, s: State): SceneParams {
   const n = (key: string): number => Number(s[key]);
@@ -241,6 +299,30 @@ function toParams(name: PresetName, s: State): SceneParams {
           : null,
         pedestrianGate: b('pedestrianGate'), pillars: b('pillars'), timeOfDay: n('timeOfDay'),
       } satisfies FenceParams;
+    case 'house-energy':
+      return {
+        family: 'energy', preset: 'house-energy',
+        floorArea: n('floorArea'), housing: str('housing'), emitters: str('emitters'), hotWaterTank: b('hotWaterTank'),
+        unitType: str('unitType'), powerKw: n('powerKw'), oldHeating: str('oldHeating'),
+        neighbourDistance: n('neighbourDistance'), timeOfDay: n('timeOfDay'),
+      } satisfies HouseEnergyParams;
+    case 'floorplan': {
+      const given = (s as Record<string, unknown>).rooms;
+      const rooms: FloorplanRoom[] = Array.isArray(given)
+        ? (given as FloorplanRoom[])
+        : [n('mainArea'), ...OTHER_ROOMS].slice(0, n('roomCount')).map((area) => ({ area }));
+      return {
+        family: 'energy', preset: 'floorplan',
+        rooms, unitKind: str('unitKind'), outdoor: str('outdoor'), concealedLines: b('concealedLines'),
+        lineLength: n('lineLength'), darkUnits: b('darkUnits'), housing: str('housing'), timeOfDay: n('timeOfDay'),
+      } satisfies FloorplanParams;
+    }
+    case 'roof':
+      return {
+        family: 'energy', preset: 'roof',
+        roofShape: str('roofShape'), panArea: n('panArea'), pitch: n('pitch'), facing: str('facing'),
+        battery: b('battery'), timeOfDay: n('timeOfDay'),
+      } satisfies RoofParams;
     case 'immobilier':
       return {
         family: 'building', preset: 'immobilier',
