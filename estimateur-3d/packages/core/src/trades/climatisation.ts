@@ -15,6 +15,7 @@ import { aidAmount, aidExpenseHT, findAidTable, tableState } from '../aids';
 import type { ClimateResolution } from '../climate';
 import { climateOf } from '../climate';
 import type { EnergyDraft, EnergySizing } from '../energy';
+import { energyFamily } from '../energy';
 import type { DerivedQuantity, LeadTime, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
 import type { Source } from '../schema';
@@ -558,6 +559,7 @@ export const climatisationModule: TradeModule = {
     cp: null,
   },
   offers: null,
+  energy: energyFamily,
   compute: computeClim,
   score: () => [],
 };

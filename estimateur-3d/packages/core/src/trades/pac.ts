@@ -13,6 +13,7 @@ import type { ClimateResolution } from '../climate';
 import { baseTemperature, BASE_TEMPERATURE_SOURCE, CLIMATE_ZONE_SOURCE, climateOf } from '../climate';
 import type { AltitudeClass } from '../climate';
 import type { EnergyDraft, EnergySavings, EnergySizing } from '../energy';
+import { energyFamily } from '../energy';
 import type { DerivedQuantity, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
 import { isIleDeFrance } from '../regions';
@@ -524,6 +525,7 @@ export const pacModule: TradeModule = {
     factureChauffage: null,
   },
   offers: null,
+  energy: energyFamily,
   compute: computePac,
   score: scorePac,
 };

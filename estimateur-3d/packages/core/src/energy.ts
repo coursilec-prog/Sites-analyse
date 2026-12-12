@@ -106,3 +106,24 @@ export function finalizeEnergy(draft: EnergyDraft, range: EstimateRange, status:
     aidsScheduleDate,
   };
 }
+
+/** Puissance, aides, reste à charge et économies, en tête des avis du lead (métiers de l'énergie). */
+export function energyLeadSummary(energy: EnergyOutcome): string[] {
+  const out: string[] = [];
+  const { sizing } = energy;
+  if (sizing) out.push(frEnergie.lead.sizing(sizing.label, sizing.value, sizing.low, sizing.high, sizing.unit));
+  if (energy.aids.length > 0) {
+    out.push(frEnergie.lead.aids(energy.aidsScheduleDate, energy.aids.map((aid) => frEnergie.lead.aidPart(aid.label, aid.amount, aid.status))));
+  }
+  if (energy.netCost) out.push(frEnergie.lead.netCost(energy.netCost.low, energy.netCost.high));
+  if (energy.savings) out.push(frEnergie.lead.savings(energy.savings.low, energy.savings.high));
+  return out;
+}
+
+/** Ce que le moteur et le lead demandent à un module de la famille Énergie (`TradeModule.energy`). */
+export interface EnergyFamily {
+  finalize(draft: EnergyDraft, range: EstimateRange, status: EstimateStatus): EnergyOutcome;
+  leadSummary(energy: EnergyOutcome): string[];
+}
+
+export const energyFamily: EnergyFamily = { finalize: finalizeEnergy, leadSummary: energyLeadSummary };

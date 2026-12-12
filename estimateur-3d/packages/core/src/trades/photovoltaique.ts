@@ -11,6 +11,7 @@
  */
 import { climateOf } from '../climate';
 import type { EnergyDraft, EnergySavings, EnergySizing } from '../energy';
+import { energyFamily } from '../energy';
 import type { DerivedQuantity, Notice } from '../estimate';
 import { frEnergie } from '../i18n/fr-energie';
 import type { Source } from '../schema';
@@ -452,6 +453,7 @@ export const photovoltaiqueModule: TradeModule = {
     cp: null,
   },
   offers: null,
+  energy: energyFamily,
   compute: computePv,
   score: () => [],
 };
