@@ -34,7 +34,10 @@ describe('long notice', () => {
     expect(base).toContain('Brevo (acheminement des emails)');
     expect(base).toContain('12 mois au plus');
     expect(base).toContain("Aucun outil de mesure d'audience n'est installé.");
-    expect(base).not.toMatch(/Google|appeler|actualités/);
+    expect(base).not.toMatch(/Google|appeler|actualités|récapitulatif/);
+    expect(longNoticeText(makeClient({ leads: { confirmationToProspect: true } }))).toContain(
+      'vous envoyer par email un récapitulatif de votre estimation, si vous avez indiqué une adresse email',
+    );
 
     const full = longNoticeText(
       makeClient({

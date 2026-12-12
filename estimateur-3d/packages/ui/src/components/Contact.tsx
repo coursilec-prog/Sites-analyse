@@ -277,7 +277,7 @@ export function ContactForm(props: ContactFormProps): JSX.Element {
           <span class="field__optional"> ({ui.fields.optional})</span>
         </label>
         <p class="field__help" id="e3d-contact-message-help">
-          {ui.contact.messageHint}
+          {client.trade === 'immobilier' ? ui.contact.messageHintProperty : ui.contact.messageHint}
         </p>
         <textarea
           class="input input--area"

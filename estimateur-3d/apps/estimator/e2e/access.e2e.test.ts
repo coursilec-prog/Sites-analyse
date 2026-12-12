@@ -5,7 +5,7 @@
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeServer, DEMOS, distOf, launch, OK_REFERENCE, open, originOf, reachResult, sceneSettled, serveDist, TEST_CONTACT } from './helpers';
+import { answerStep, closeServer, DEMOS, distOf, launch, OK_REFERENCE, open, originOf, reachResult, sceneSettled, serveDist, TEST_CONTACT } from './helpers';
 
 const pergola = DEMOS[0]!;
 const cloture = DEMOS[3]!;
@@ -135,6 +135,8 @@ describe('keyboard only', () => {
       await sceneSettled(page);
       await page.locator('.step__nav button[type="submit"]').click();
       await page.waitForSelector('.slider');
+      // The new step takes the focus on its title: tabbing starts from there.
+      await page.waitForFunction(() => document.activeElement?.classList.contains('panel__title') === true);
       const seen = new Set<string>();
       for (let presses = 0; presses < 40; presses += 1) {
         await page.keyboard.press('Tab');
@@ -153,7 +155,11 @@ describe('keyboard only', () => {
       const before = await slider.inputValue();
       await page.keyboard.press('ArrowRight');
       expect(await slider.inputValue()).not.toBe(before);
-      expect(await page.evaluate(() => document.activeElement?.classList.contains('slider'))).toBe(true);
+      const focused = await page.evaluate(() => {
+        const element = document.activeElement;
+        return element ? `${element.tagName.toLowerCase()}.${element.className}#${element.id}` : 'none';
+      });
+      expect(focused, 'focus after the arrow key').toMatch(/\bslider\b/);
     } finally {
       await context.close();
     }
@@ -290,6 +296,8 @@ describe('controls', () => {
           expect(report.unnamed, `${demo.id} ${where}: controls without a name`).toEqual([]);
         };
         await audit('first step');
+        // A first step may ask for something without a default (the postcode of the property).
+        await answerStep(page);
         await page.locator('.step__nav button[type="submit"]').click();
         await page.waitForFunction(() => document.activeElement?.classList.contains('panel__title'));
         await audit('second step');

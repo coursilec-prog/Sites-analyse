@@ -85,10 +85,12 @@ describe('full journey of each demonstration', () => {
         expect(await priceRange(page)).toMatch(PRICE_RANGE);
         // A range, announced politely, never called a quote.
         const live = page.locator('.price [aria-live="polite"]');
-        expect(await live.textContent()).toMatch(/^Estimation de votre projet\s: de .+ à .+ TTC\.$/u);
+        // A property is valued, not priced: no VAT, and the step-by-step calculation replaces the lines.
+        const valuation = demo.trade === 'immobilier';
+        expect(await live.textContent()).toMatch(valuation ? /^Estimation de la valeur de votre bien\s: de .+ à .+\.$/u : /^Estimation de votre projet\s: de .+ à .+ TTC\.$/u);
         expect(await page.textContent('.price__label')).toMatch(/^Estimation/);
         expect(await page.locator('.price .mentions__item').first().textContent()).toContain('Estimation indicative');
-        expect(await page.locator('.lines__row').count()).toBeGreaterThan(0);
+        expect(await page.locator(valuation ? '[data-testid="valuation-adjustments"] li' : '.lines__row').count()).toBeGreaterThan(0);
         expect(await page.locator('[data-testid="lead-success"]').count()).toBe(0);
 
         // Consent boxes are never ticked in advance.

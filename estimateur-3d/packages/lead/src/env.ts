@@ -6,6 +6,11 @@ import type { CfSendEmailBinding } from './adapters/cf-email';
 
 export type LeadChannel = 'brevo' | 'resend' | 'cf-email';
 
+/** `ASSETS` binding of Pages Functions: the static files of the same deployment. */
+export interface AssetsBinding {
+  fetch(input: string): Promise<Response>;
+}
+
 /**
  * Variables and secrets of the Pages project (`wrangler pages secret put <NAME>`).
  * Everything is a string at runtime; `resolveConfig` validates the values.
@@ -41,6 +46,8 @@ export interface Env {
   SHEET_URL?: string;
   /** `true` to send a confirmation email to the prospect. */
   CONFIRMATION_TO_PROSPECT?: string;
+  /** Provided by Pages: the Function reads the data the page was built with (`e3d-estimator.json`). */
+  ASSETS?: AssetsBinding;
 }
 
 export interface MailAddress {
@@ -50,6 +57,8 @@ export interface MailAddress {
 
 export interface LeadConfig {
   turnstileSecret: string;
+  /** One of the secret keys Cloudflare publishes for tests: siteverify then always reports `example.com`. */
+  turnstileTestKey: boolean;
   channel: LeadChannel;
   /** API key of the channel; null for `cf-email`, which uses a binding. */
   channelKey: string | null;
@@ -75,6 +84,12 @@ export type ConfigResult =
 const CHANNELS: readonly LeadChannel[] = ['brevo', 'resend', 'cf-email'];
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
 const MAX_RECIPIENTS = 10;
+/**
+ * Secret keys Cloudflare publishes for tests (`1x…AA`, `2x…AA`, `3x…AA`): siteverify then answers
+ * without checking anyone. Recognised by their shape, so that the keys themselves never sit in the
+ * bundled Function (the delivery check refuses a deliverable that contains a test key).
+ */
+const TURNSTILE_TEST_SECRET = /^[123]x0{31}AA$/;
 
 function read(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -130,6 +145,9 @@ export function resolveConfig(env: Partial<Env>): ConfigResult {
 
   const turnstileSecret = read(env.TURNSTILE_SECRET_KEY);
   if (!turnstileSecret) invalid.push('TURNSTILE_SECRET_KEY');
+  // A test key lets anyone through: leads still reach the business, but nothing is sent to a typed address.
+  const turnstileTestKey = TURNSTILE_TEST_SECRET.test(turnstileSecret);
+  if (turnstileTestKey) warnings.push('TURNSTILE_SECRET_KEY');
 
   const channelValue = read(env.LEAD_CHANNEL);
   const channel = CHANNELS.find((candidate) => candidate === channelValue);
@@ -189,6 +207,7 @@ export function resolveConfig(env: Partial<Env>): ConfigResult {
     ok: true,
     config: {
       turnstileSecret,
+      turnstileTestKey,
       channel,
       channelKey,
       sendEmailBinding,
@@ -200,7 +219,7 @@ export function resolveConfig(env: Partial<Env>): ConfigResult {
       ipSalt,
       webhook,
       sheetUrl,
-      confirmationToProspect: /^(1|true|yes|oui|on)$/i.test(read(env.CONFIRMATION_TO_PROSPECT)),
+      confirmationToProspect: !turnstileTestKey && /^(1|true|yes|oui|on)$/i.test(read(env.CONFIRMATION_TO_PROSPECT)),
       warnings,
     },
   };

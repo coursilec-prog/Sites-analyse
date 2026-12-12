@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- e3d-token -->
+    <title>Prospection : tableau de bord</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Prospection</h1>
+      <p id="mode" class="mode"></p>
+      <p id="status" role="status" aria-live="polite"></p>
+    </header>
+    <main>
+      <section aria-labelledby="kpi-title">
+        <h2 id="kpi-title">Indicateurs</h2>
+        <dl id="kpis" class="kpis"></dl>
+      </section>
+      <section aria-labelledby="batches-title">
+        <h2 id="batches-title">Lots d’emails à approuver</h2>
+        <div id="batches"></div>
+      </section>
+      <section aria-labelledby="replies-title">
+        <h2 id="replies-title">Réponses à traiter</h2>
+        <div id="replies"></div>
+      </section>
+      <section aria-labelledby="runs-title">
+        <h2 id="runs-title">Derniers jobs</h2>
+        <table id="runs">
+          <thead>
+            <tr><th scope="col">Job</th><th scope="col">Mode</th><th scope="col">Statut</th><th scope="col">Début</th><th scope="col">Coût (USD)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

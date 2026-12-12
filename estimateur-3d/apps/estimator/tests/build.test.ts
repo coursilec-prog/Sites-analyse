@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseEstimatorData } from '@e3d/lead';
 import { ClientBuildError, devLeadAnswer, loadClientBuild, toPublicClient } from '../build/client';
 import { appRoot, DEMOS, distOf } from '../e2e/helpers';
 
@@ -62,6 +63,11 @@ describe('loading a client at build time', () => {
     expect(build.publicClient.leads.recipients).toEqual([]);
     expect(build.publicClient.contact.email).toBe('contact@entreprise-demo.example');
     expect(toPublicClient(build.publicClient)).toEqual(build.publicClient);
+    // The file the Function reads holds the same public data as the page, nothing more.
+    expect(build.estimatorData.fileName).toBe('e3d-estimator.json');
+    expect(build.estimatorData.source).not.toContain('boite-interne');
+    expect(build.estimatorData.source).not.toContain('jeton-a-ne-pas-publier');
+    expect(parseEstimatorData(JSON.parse(build.estimatorData.source))).toEqual({ template: build.template, client: build.publicClient });
   });
 
   it('stops on a configuration that does not validate', () => {
@@ -114,6 +120,38 @@ describe('loading a client at build time', () => {
     // A client file cannot replace what the build or Pages own.
     writeFileSync(join(sandbox, 'configs/clients', present, 'public/_headers'), '/*\n  X-Test: 1\n');
     expect(() => loadClientBuild(present, sandbox)).toThrow(/fichiers réservés/);
+    rmSync(join(sandbox, 'configs/clients', present, 'public/_headers'));
+    // Nor the data the Function recomputes leads with.
+    writeFileSync(join(sandbox, 'configs/clients', present, 'public/e3d-estimator.json'), '{}');
+    expect(() => loadClientBuild(present, sandbox)).toThrow(/fichiers réservés dans public\/ \(e3d-estimator\.json\)/);
+  });
+
+  it('takes option pictures only from the public folder of the client, like the logo', () => {
+    const root = mkdtempSync(join(tmpdir(), 'e3d-build-images-'));
+    try {
+      cpSync(join(repoRoot, 'configs/templates'), join(root, 'configs/templates'), { recursive: true });
+      cpSync(join(repoRoot, 'configs/clients/demo-pergola'), join(root, 'configs/clients/demo-pergola'), { recursive: true });
+      const templatePath = join(root, 'configs/templates/pergola.json');
+      const original = readFileSync(templatePath, 'utf8');
+      const withImage = (image: string): void => {
+        const template = JSON.parse(original) as { fields: Record<string, { options?: { image?: string }[] }> };
+        const field = Object.values(template.fields).find((candidate) => (candidate.options?.length ?? 0) > 0);
+        if (!field?.options?.[0]) throw new Error('no option in the pergola template');
+        field.options[0].image = image;
+        writeFileSync(templatePath, JSON.stringify(template));
+      };
+      for (const image of ['https://images.entreprise-demo.example/option.webp', 'data:image/svg+xml,<svg/>', '/../config.json', 'javascript:alert(1)']) {
+        withImage(image);
+        expect(() => loadClientBuild('demo-pergola', root), image).toThrow(/image de l'option/);
+      }
+      withImage('/options/bioclimatique.webp');
+      expect(() => loadClientBuild('demo-pergola', root)).toThrow(/image introuvable/);
+      mkdirSync(join(root, 'configs/clients/demo-pergola/public/options'), { recursive: true });
+      writeFileSync(join(root, 'configs/clients/demo-pergola/public/options/bioclimatique.webp'), 'RIFF');
+      expect(loadClientBuild('demo-pergola', root).template.id).toBe('pergola');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('escapes nothing by itself but never lets markup into the theme', () => {
@@ -202,12 +240,15 @@ describe('built output of each demonstration', () => {
       const read = (path: string): string => readFileSync(join(dist, path), 'utf8');
 
       it('holds the page, hashed assets, _headers and embed.js, and nothing unexpected', () => {
-        expect(readdirSync(dist).sort()).toEqual(['_headers', 'assets', 'embed.js', 'index.html']);
+        expect(readdirSync(dist).sort()).toEqual(['_headers', 'assets', 'e3d-estimator.json', 'embed.js', 'index.html', 'robots.txt']);
+        expect(read('robots.txt')).toBe('User-agent: *\nAllow: /\n');
+        expect(parseEstimatorData(JSON.parse(read('e3d-estimator.json')))?.client.clientId).toBe(demo.id);
         for (const name of assets()) expect(name).toMatch(/^[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/);
         expect(assets().some((name) => name.endsWith('.map'))).toBe(false);
         const headers = read('_headers');
         expect(headers).toMatch(/^\/\*\n {2}Content-Security-Policy: default-src 'self'; script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
-        expect(headers).toContain("connect-src 'self';");
+        // The address suggestions of the property form are the only other host the page may call.
+        expect(headers).toContain(demo.trade === 'immobilier' ? "connect-src 'self' https://data.geopf.fr;" : "connect-src 'self';");
         expect(headers).toContain('/assets/*\n  Cache-Control: public, max-age=31536000, immutable');
         const loader = read('embed.js');
         expect(loader.length).toBeGreaterThan(500);
@@ -243,6 +284,9 @@ describe('built output of each demonstration', () => {
         expect(hosts.has('challenges.cloudflare.com')).toBe(true);
         expect(/localStorage|sessionStorage|document\.cookie|indexedDB/.test(code), 'storage API in the bundle').toBe(false);
         expect(/dangerouslySetInnerHTML\s*:/.test(code), 'raw HTML injection in the bundle').toBe(false);
+        // Production JSX only: development JSX carries the source paths of the build machine.
+        expect(/lineNumber:\d+,columnNumber:\d+/.test(code), 'development JSX in the bundle').toBe(false);
+        expect(code.includes(repoRoot), 'path of the build machine in the bundle').toBe(false);
       });
 
       it('stays within the size budgets (gzip)', () => {

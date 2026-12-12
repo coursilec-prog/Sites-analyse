@@ -35,6 +35,8 @@ export function buildSheetRow(lead: DeliveredLead): Record<string, Cell> {
     consentPhone: lead.consents.phone?.granted ?? '',
     consentNewsletter: lead.consents.newsletter?.granted ?? '',
     ipHash: lead.receipt.ipHash ?? '',
+    // Added after the first deliveries: new columns always go at the end, existing sheets keep their layout.
+    recomputed: lead.receipt.recomputed,
   };
   for (const key of Object.keys(row)) {
     const value = row[key];

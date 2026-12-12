@@ -3,7 +3,7 @@
  * normalisées et la grille, et rend des lignes HT « brutes ». Le moteur (`engine.ts`) applique
  * ensuite le coefficient régional, la TVA par ligne, le minimum de facturation et les arrondis.
  */
-import type { DerivedQuantity, LeadTime, LineCategory, Notice, SeparateItem } from '../estimate';
+import type { DerivedQuantity, LeadTime, LineCategory, Notice, PropertyValuation, SeparateItem } from '../estimate';
 import type { GridReader } from '../grid';
 import type { RegionResolution } from '../regions';
 import type { ClientConfig, EstimatorInput, ISODate, LegalFlag, TradeId, TradeTemplate } from '../schema';
@@ -37,6 +37,11 @@ export interface TradeComputation {
   minimumBilling?: { gridKey: string; vatRuleId: string } | null;
   /** Drapeaux légaux ajoutés par le cas calculé (ex. carport solaire). */
   extraLegalFlags?: LegalFlag[];
+  /**
+   * Immobilier : valeur du bien à la place des lignes (alors vides). Le moteur en tire le statut,
+   * la fourchette et la mention indicative propre à une valeur ; il n'applique ni TVA ni coefficient.
+   */
+  valuation?: PropertyValuation;
 }
 
 export interface TradeContext {

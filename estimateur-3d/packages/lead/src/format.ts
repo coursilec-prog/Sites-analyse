@@ -29,6 +29,13 @@ export const PRIORITY_LABELS: Record<LeadPriority, string> = {
   faible: 'priorité faible',
 };
 
+/** Name of each consent box in the email to the business. */
+export const CONSENT_LABELS: Record<'recontact' | 'phone' | 'newsletter', string> = {
+  recontact: 'Être recontacté au sujet de la demande',
+  phone: 'Appel téléphonique',
+  newsletter: 'Lettre d’information',
+};
+
 const HTML_ENTITIES: Record<string, string> = {
   '&': '&amp;',
   '<': '&lt;',

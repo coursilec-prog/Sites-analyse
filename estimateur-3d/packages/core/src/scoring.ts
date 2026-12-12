@@ -137,7 +137,7 @@ export function scoreLead(args: ScoreLeadArgs): LeadScore {
   // Taille du projet.
   const central = estimate && estimate.status !== 'quote-only' ? estimate.range.centralTTC : 0;
   const tier = SCORE_WEIGHTS.size.find((candidate) => central >= candidate.min);
-  if (tier) add(tier.points, fr.scoring.size(central, tier.points));
+  if (tier) add(tier.points, (estimate?.valuation ? fr.scoring.propertyValue : fr.scoring.size)(central, tier.points));
   else add(0, fr.scoring.sizeUnknown);
 
   // Règles propres au métier.

@@ -167,7 +167,7 @@ export function ScenePanel({ preset, params, onHandle, children }: ScenePanelPro
         <details class="scene__details">
           <summary>{ui.scene.description}</summary>
           <p>{description}</p>
-          <p>{ui.scene.indicative}</p>
+          <p>{preset.family === 'building' ? ui.scene.indicativeProperty : ui.scene.indicative}</p>
         </details>
       </figcaption>
     </figure>

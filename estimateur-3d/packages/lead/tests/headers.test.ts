@@ -18,6 +18,8 @@ describe('buildHeadersFile', () => {
           "object-src 'none'; frame-ancestors 'self' https://www.artisan-fictif.example https://*.filesusr.com",
         '  X-Content-Type-Options: nosniff',
         '  Referrer-Policy: strict-origin-when-cross-origin',
+        '  Strict-Transport-Security: max-age=31536000',
+        '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
         '',
         '/assets/*',
         '  Cache-Control: public, max-age=31536000, immutable',
@@ -96,5 +98,11 @@ describe('buildPagesVariables', () => {
       },
       secrets: ['TURNSTILE_SECRET_KEY', 'IP_SALT', 'BREVO_API_KEY', 'WEBHOOK_SECRET', 'SHEET_URL'],
     });
+  });
+
+  it('adds LEAD_FROM, required by resolveConfig, when the sender is given', () => {
+    const { vars } = buildPagesVariables(config, { leadFrom: ' Pergolas Fictives <estimation@artisan-fictif.example> ' });
+    expect(vars.LEAD_FROM).toBe('Pergolas Fictives <estimation@artisan-fictif.example>');
+    expect(buildPagesVariables(config).vars).not.toHaveProperty('LEAD_FROM');
   });
 });

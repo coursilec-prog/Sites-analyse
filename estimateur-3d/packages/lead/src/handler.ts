@@ -23,6 +23,7 @@ import { hashIp, IP_HASH_METHOD } from './crypto';
 import { type Env, type LeadConfig, resolveConfig } from './env';
 import { NBSP } from './format';
 import { isJsonContentType, jsonResponse, preflightResponse, readBodyLimited } from './http';
+import { checkLead, loadEstimatorData, type ProspectContent } from './recompute';
 import { createReference } from './reference';
 import {
   buildLeadJson,
@@ -40,6 +41,8 @@ export const MIN_ELAPSED_MS = 3000;
 
 export interface LeadTimeouts {
   turnstileMs?: number;
+  /** Reading `e3d-estimator.json` through the `ASSETS` binding. */
+  estimatorDataMs?: number;
   emailMs?: number;
   webhookMs?: number;
   sheetMs?: number;
@@ -63,6 +66,7 @@ type LogDetails = Record<string, string | number | boolean | string[] | undefine
 const REQUEST_REFUSED = new Set(['http-400', 'http-413', 'http-415', 'http-422', 'E_VALIDATION_ERROR', 'E_CONTENT_TOO_LARGE']);
 
 const CONFIG_NOTES: Record<string, string> = {
+  TURNSTILE_SECRET_KEY: `TURNSTILE_SECRET_KEY est une clé de test publique${NBSP}: la vérification anti-robot laisse passer n’importe qui et aucune confirmation n’est envoyée au prospect.`,
   IP_SALT: `IP_SALT n’est pas défini${NBSP}: l’empreinte de l’adresse IP n’a pas pu être jointe à la preuve de consentement.`,
   WEBHOOK_URL: `WEBHOOK_URL n’est pas une URL https valide${NBSP}: le webhook est désactivé.`,
   WEBHOOK_SECRET: `WEBHOOK_SECRET n’est pas défini${NBSP}: le webhook est désactivé, car sa signature est obligatoire.`,
@@ -120,22 +124,11 @@ function toOutgoing(
   return email;
 }
 
-/** The « revoir mon estimation » link is kept only when it points to the estimator itself. */
-function allowedPageUrl(page: string | undefined, allowedOrigins: string[]): string | null {
-  if (!page) return null;
-  try {
-    const url = new URL(page);
-    return allowedOrigins.includes(url.origin) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Handles every method on `/api/lead`. Never throws: an unexpected error becomes a 500 `server`.
  *
  * Order of the checks: Origin, Content-Type, size, honeypot, typing delay, Turnstile, payload,
- * optional channels (webhook, Sheet), primary email channel, answer.
+ * recomputation with the data of the page, optional channels (webhook, Sheet), primary email channel, answer.
  */
 export async function handleLead(request: Request, env: Env, ctx: LeadContext = {}): Promise<Response> {
   const now = ctx.now ?? Date.now;
@@ -147,6 +140,11 @@ export async function handleLead(request: Request, env: Env, ctx: LeadContext = 
     log('error', 'exception', 500, startedAt, now, null, { error: error instanceof Error ? error.name : 'unknown' });
     return jsonResponse(500, { ok: false, error: 'server' }, null);
   }
+}
+
+/** Host names of the allowed origins (`https://estimation.client.fr` -> `estimation.client.fr`). */
+function allowedHostnames(origins: string[]): string[] {
+  return origins.map((origin) => new URL(origin).hostname);
 }
 
 async function processLead(
@@ -226,6 +224,11 @@ async function processLead(
       ? reject(403, 'forbidden', 'turnstile-rejected', { turnstile: turnstile.codes })
       : reject(503, 'server', 'turnstile-unavailable', { turnstile: turnstile.codes });
   }
+  // The challenge must have been solved on the estimator itself: ALLOWED_ORIGINS, built from `domain.host`.
+  // Test keys always report `example.com`, so there is nothing to compare with them.
+  if (!config.turnstileTestKey && !allowedHostnames(config.allowedOrigins).includes(turnstile.hostname ?? '')) {
+    return reject(403, 'forbidden', 'turnstile-rejected', { turnstile: ['hostname-mismatch'] });
+  }
 
   // 7. Payload.
   const validated = validateSubmission(submission);
@@ -239,18 +242,38 @@ async function processLead(
 
   const receivedAt = now();
   const reference = createReference(receivedAt);
+  // Estimate, score, summary and warnings are recomputed from the answers, with the data the page was built with.
+  const data = await loadEstimatorData(env.ASSETS, request.url, ctx.timeouts?.estimatorDataMs);
+  const checked = checkLead(validated.value.lead, data, new Date(receivedAt));
   const lead: DeliveredLead = {
-    ...validated.value.lead,
+    ...checked.lead,
     receipt: {
       reference,
       receivedAt: new Date(receivedAt).toISOString(),
       ipHash: ip && config.ipSalt ? await hashIp(ip, config.ipSalt) : null,
       ipHashMethod: IP_HASH_METHOD,
+      recomputed: checked.recomputed,
     },
   };
   const serverNotes = config.warnings.map((name) => CONFIG_NOTES[name] ?? `${name}${NBSP}: valeur invalide.`);
   if (config.ipSalt && !ip) {
     serverNotes.push(`Adresse IP du visiteur indisponible${NBSP}: empreinte non calculée.`);
+  }
+  serverNotes.push(...checked.notes);
+
+  // Confirmation to the prospect: only with what the Function recomputed, and only if the page announced it.
+  let prospect: ProspectContent | null = null;
+  if (config.confirmationToProspect && lead.contact.email) {
+    if (!checked.prospect) {
+      const reason = checked.recomputed ? 'contenu impossible à établir' : 'estimation non recalculée par le serveur';
+      serverNotes.push(`Confirmation au prospect non envoyée${NBSP}: ${reason}.`);
+    } else if (data?.client.leads?.confirmationToProspect !== true) {
+      serverNotes.push(
+        `Confirmation au prospect non envoyée${NBSP}: CONFIRMATION_TO_PROSPECT est activé, mais la page publiée ne l’annonce pas (leads.confirmationToProspect).`,
+      );
+    } else {
+      prospect = checked.prospect;
+    }
   }
 
   // Optional channels first, so that a failure can be written in the email to the business.
@@ -315,20 +338,17 @@ async function processLead(
     log('error', 'delivery-failed', 502, startedAt, now, reference, {
       channel: primary.name,
       primary: delivery.code,
+      recomputed: checked.recomputed,
       ...secondaryCodes,
     });
     return jsonResponse(502, { ok: false, error: 'delivery-failed' }, corsOrigin);
   }
 
   // Confirmation to the prospect: only after a real delivery, and never able to change the answer.
-  if (config.confirmationToProspect && lead.contact.email) {
+  if (prospect && lead.contact.email) {
     const confirmation = toOutgoing(
       config,
-      renderProspectEmail({
-        lead,
-        company,
-        estimatorUrl: allowedPageUrl(lead.source.page, config.allowedOrigins),
-      }),
+      renderProspectEmail({ reference, trade: lead.trade, company, content: prospect }),
       [lead.contact.email],
       undefined,
       [],
@@ -345,6 +365,7 @@ async function processLead(
   log('log', 'ok', 200, startedAt, now, reference, {
     channel: primary.name,
     attachment: attachmentSent,
+    recomputed: checked.recomputed,
     ...secondaryCodes,
   });
   return jsonResponse(200, { ok: true, reference }, corsOrigin);

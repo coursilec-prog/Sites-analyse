@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as entry from '../functions/api/lead';
 import { createPagesHandlers } from '../src/index';
+import { assetsServing, estimatorFile, loadDemo, pageLead, withConfirmation } from './estimator';
 import { createFetchMock, makeContext, makeEnv, makeRequest, makeSubmission } from './fixtures';
 
 describe('Pages Function entry', () => {
@@ -28,9 +29,10 @@ describe('Pages Function entry', () => {
     const pending: Promise<unknown>[] = [];
     const { fetch, now, timeouts } = makeContext(net.fetch);
     const handlers = createPagesHandlers({ fetch, now, timeouts });
+    const demo = withConfirmation(loadDemo());
     const response = await handlers.onRequestPost({
-      request: makeRequest(makeSubmission()),
-      env: makeEnv({ CONFIRMATION_TO_PROSPECT: 'true' }),
+      request: makeRequest(makeSubmission({ lead: pageLead(demo) })),
+      env: makeEnv({ CONFIRMATION_TO_PROSPECT: 'true', ASSETS: assetsServing(estimatorFile(demo)) }),
       waitUntil: (promise) => void pending.push(promise),
     });
     expect(response.status).toBe(200);
