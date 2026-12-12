@@ -43,7 +43,7 @@ describe('trade manifest', () => {
     expect(core).not.toContain("from './climatisation'");
     expect(renderRegistry('scene', kept)).toContain("import { preset as houseEnergy } from './house-energy';");
     expect(renderRegistry('model', kept)).not.toContain('floorplan');
-    expect(() => tradesOf({ pricingModule: 'cuisine', scene: null })).toThrow(/absent du manifeste/);
+    expect(() => tradesOf({ pricingModule: 'metier-absent', scene: null })).toThrow(/absent du manifeste/);
     expect(Object.keys(REGISTRY_FILES)).toEqual(['core', 'ui', 'scene', 'model']);
   });
 });
