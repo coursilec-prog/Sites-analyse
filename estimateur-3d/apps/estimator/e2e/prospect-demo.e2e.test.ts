@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeServer, launch, PORT_OFFSET, reachResult } from './helpers';
+import { answerStep, closeServer, launch, PORT_OFFSET, reachResult } from './helpers';
 import { buildProspectDemo, fictitiousManifest, PROSPECT_COMPANY, PROSPECT_TOKEN, serveSite } from './prospect-fixture';
 
 const PORT = 5355 + PORT_OFFSET;
@@ -148,6 +148,42 @@ describe('prospect demonstration in the browser', () => {
       expect(errors).toEqual([]);
     } finally {
       await context.close();
+    }
+  });
+
+  it('covers nothing with its banner: at each step, the header is whole below it or scrolled away', async () => {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const { context, page, errors } = await openDemo({ viewport });
+      try {
+        await page.goto(PAGE);
+        await page.waitForSelector('.app');
+        const cut = (): Promise<number> =>
+          page.evaluate(() => {
+            const banner = document.querySelector('.demo-banner')?.getBoundingClientRect();
+            const header = document.querySelector('.header')?.getBoundingClientRect();
+            if (!banner || !header) return -1;
+            // Height of the header hidden by the banner while some of it still shows below.
+            return header.top < banner.bottom - 1 && header.bottom > banner.bottom + 1 ? Math.round(banner.bottom - header.top) : 0;
+          });
+        expect(await cut()).toBe(0);
+        expect((await page.locator('.header').boundingBox())?.y).toBe((await page.getByTestId('demo-banner').boundingBox())?.height);
+        for (let guard = 0; guard < 12 && (await page.getAttribute('.app', 'data-view')) === 'config'; guard += 1) {
+          const step = await page.getAttribute('.app', 'data-step');
+          await answerStep(page);
+          await page.locator('.step__nav button[type="submit"]').click();
+          await page.waitForFunction((previous) => document.querySelector('.app')?.getAttribute('data-step') !== previous, step);
+          expect(await cut(), `${viewport.width} px, after « ${step} »`).toBe(0);
+          // The title of the new step is in view, below the banner.
+          const title = await page.locator('.panel__title').boundingBox();
+          const banner = await page.getByTestId('demo-banner').boundingBox();
+          expect(title?.y ?? 0).toBeGreaterThanOrEqual((banner?.height ?? 0) - 1);
+          expect((title?.y ?? 0) + (title?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
+        }
+        expect(await page.getAttribute('.app', 'data-view')).toBe('result');
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
     }
   });
 

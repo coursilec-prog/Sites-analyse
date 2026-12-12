@@ -48,6 +48,25 @@ export interface EstimatorAppProps {
 
 const MAX_CHIPS = 3;
 
+/**
+ * Once the page has moved to a step title, the header is shown whole or not at all: never cut by the
+ * top of the window, nor left half under the banner of a prospect demonstration. The smaller of the
+ * two moves the page allows is made; the title stays in view either way (it sits lower than the
+ * header is high).
+ */
+function settleHeader(app: HTMLElement | null): void {
+  const header = app?.querySelector('.header');
+  if (!app || !header) return;
+  const cover = app.querySelector('.demo-banner')?.getBoundingClientRect().bottom ?? 0;
+  const { top, bottom } = header.getBoundingClientRect();
+  if (top >= cover - 0.5 || bottom <= cover + 0.5) return;
+  const up = cover - top;
+  const down = bottom - cover;
+  // A short page may not scroll far enough to hide it: the header is then shown.
+  const room = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+  window.scrollBy(0, up <= down || down > room ? -up : down);
+}
+
 export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
   const { template, client, embedded = false, demo } = props;
   const startedAt = useMemo(() => performance.now(), []);
@@ -68,6 +87,7 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
   const [printImage, setPrintImage] = useState<string | null>(null);
   const scene = useRef<SceneHandle | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
 
   // A new step: the focus goes to its title, which is brought back under the 3D view. Done as soon as
@@ -79,6 +99,7 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
     }
     title.current?.focus({ preventScroll: true });
     title.current?.scrollIntoView({ block: 'start' });
+    settleHeader(root.current);
   }, [journey.stepId]);
 
   useEffect(() => {
@@ -159,6 +180,7 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
 
   return (
     <div
+      ref={root}
       class={cx('app', embedded && 'app--embed', presentation && 'app--presentation', printable && 'app--printable', demo && 'app--demo')}
       data-view={atResult ? (sent ? 'sent' : 'result') : 'config'}
       data-step={step.id}
