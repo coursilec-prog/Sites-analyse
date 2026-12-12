@@ -42,10 +42,24 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     facing: ['south', 'south-east', 'east-west'],
   },
   immobilier: { kind: ['house', 'apartment'], style: ['traditional', 'postwar', 'suburban', 'contemporary'] },
+  terrasse: {
+    shape: ['rectangle', 'l-shape'],
+    material: ['pine', 'exotic', 'composite', 'porcelain', 'stone', 'concrete'],
+    lawnKind: ['seeded', 'turf'],
+  },
+  piscine: {
+    shape: ['rectangle', 'rounded', 'roman', 'freeform'],
+    bottom: ['flat', 'slope'],
+    finish: ['white', 'liner-blue', 'liner-sand', 'liner-grey', 'liner-black', 'membrane', 'tiles'],
+    safety: ['none', 'alarm', 'fence', 'slatted-cover', 'bar-cover', 'enclosure'],
+    deckMaterial: ['concrete', 'composite', 'stone'],
+  },
 };
 const SIDE_CLOSURES = ['none', 'zip-screen', 'glass', 'slats'];
 const GATE_KINDS = ['swing', 'sliding'];
 const GATE_STYLES = ['solid', 'open', 'semi-open'];
+const PATH_MATERIALS = ['gravel', 'pavers', 'slabs', 'concrete'];
+const SPA_KINDS = ['freestanding', 'inground'];
 const OPTION_TYPES = new Set(['cards', 'cards-multi', 'select', 'color']);
 const NUMERIC_TYPES = new Set(['slider', 'stepper']);
 
@@ -117,6 +131,12 @@ function expectValid(params: SceneParams, context: string): void {
   if (params.preset === 'cloture' && params.gate) {
     expect(GATE_KINDS, `${context}: gate kind`).toContain(params.gate.kind);
     if (params.gate.style !== undefined) expect(GATE_STYLES, `${context}: gate style`).toContain(params.gate.style);
+  }
+  if (params.preset === 'terrasse' && params.path?.material !== undefined) {
+    expect(PATH_MATERIALS, `${context}: path material`).toContain(params.path.material);
+  }
+  if (params.preset === 'piscine' && params.spa?.kind !== undefined) {
+    expect(SPA_KINDS, `${context}: spa kind`).toContain(params.spa.kind);
   }
   const resolved = resolveParams(params);
   // The fence line may legitimately be absent (gate only): the scene then draws no fence.

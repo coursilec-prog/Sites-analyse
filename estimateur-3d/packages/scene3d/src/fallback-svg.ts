@@ -1,6 +1,6 @@
 /**
- * 2D fallback when WebGL is missing: a schematic front elevation per family,
- * returned as a standalone SVG string. Pure, part of the light entry.
+ * 2D fallback when WebGL is missing: a schematic front elevation per family
+ * (a plan for the ground family), returned as a standalone SVG string. Pure, part of the light entry.
  */
 import { describeScene, floorText, formatNumber, squareMetres } from './describe';
 import { HOUSE_STOREY, STYLE_LOOKS, buildingLayout, houseLayout } from './layout/building';
@@ -10,7 +10,35 @@ import { fenceLayout } from './layout/fence';
 import { VEHICLES, carportFrame, carportHeightAt, pergolaFrame } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
 import { ROOF, roofLayout } from './layout/roof';
+import {
+  concreteJoints,
+  isDecking,
+  lawnLayout,
+  lightSpots,
+  pathLayout,
+  planterLayout,
+  railingLayout,
+  stairsLayout,
+  terraceZones,
+} from './layout/ground';
 import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedProperty, ResolvedRoof, ResolvedVeranda } from './params';
+import type { ResolvedPool, ResolvedTerrace } from './params';
+import type { Pt } from './layout/pool';
+import {
+  POOL,
+  barCover,
+  basinLayout,
+  enclosureModules,
+  freestandingSpa,
+  halfRing,
+  plantRoom,
+  polygonBounds,
+  poolFence,
+  romanSteps,
+  slattedCover,
+  straightSteps,
+  surround,
+} from './layout/pool';
 import { MAX_DRAWN_FENCE_LENGTH, assertPresetMatches, resolveParams } from './params';
 import type { SceneParams, ScenePreset } from './types';
 
@@ -370,6 +398,157 @@ function property(p: ResolvedProperty, s: Sketch): string {
   return `Vue de face schématique, côté rue. Immeuble de ${formatNumber(L.storeys, 0)} niveaux.`;
 }
 
+const PLAN_COVERING: Record<ResolvedTerrace['material'], [string, string]> = {
+  pine: ['#c9a676', '#b8915d'],
+  exotic: ['#946146', '#7b4a30'],
+  composite: ['#837a71', '#6e655c'],
+  porcelain: ['#e2ddd3', '#cfc8bc'],
+  stone: ['#e6d9bf', '#d4c29f'],
+  concrete: ['#cdc3b2', '#8b8375'],
+};
+
+/** Plan seen from above: the facade along the base line, the garden going up the drawing. */
+function terrace(p: ResolvedTerrace, s: Sketch): string {
+  const L = p.length;
+  const W = p.width;
+  const lawn = lawnLayout(p);
+  if (lawn) s.rect(lawn.x0, lawn.z0, lawn.x1 - lawn.x0, lawn.z1 - lawn.z0, '#a9c886');
+  const path = pathLayout(p);
+  if (path) s.rect(path.x - path.width / 2, path.z0, path.width, path.z1 - path.z0, p.path?.material === 'gravel' ? '#d6cfc2' : '#b9ad9c');
+  const doorX = p.terrace && p.shape === 'l-shape' ? -L / 4 : 0;
+  const doorWidth = p.terrace ? Math.min(2.4, Math.max(0.9, (p.shape === 'l-shape' ? L / 2 : L) - 0.6)) : 1.8;
+  s.rect(doorX - doorWidth / 2, 0, doorWidth, 0.12, GLASS);
+  if (!p.terrace) {
+    if (lawn) s.width(lawn.x0, lawn.x1, `Gazon ${m(lawn.x1 - lawn.x0)} de large`);
+    else if (path) s.width(path.x - path.width / 2, path.x + path.width / 2, `Allée ${m(path.width)}`);
+    return 'Plan vu de dessus, façade en bas.';
+  }
+  const [light, dark] = PLAN_COVERING[p.material];
+  const outline: Array<[number, number]> =
+    p.shape === 'l-shape'
+      ? [[-L / 2, 0], [L / 2, 0], [L / 2, W / 2], [0, W / 2], [0, W], [-L / 2, W]]
+      : [[-L / 2, 0], [L / 2, 0], [L / 2, W], [-L / 2, W]];
+  s.polygon(outline, light);
+  for (const zone of terraceZones(p)) {
+    const w = zone.x1 - zone.x0;
+    if (p.material === 'concrete') continue;
+    // Bands across the depth show the laying direction: boards, tile rows or stone rows.
+    const band = isDecking(p.material) ? 0.3 : p.material === 'porcelain' ? 0.6 : 0.36;
+    for (let i = 0, z = zone.z0; z < zone.z1 - 0.02; i++, z += band) {
+      if (i % 2 === 1) s.rect(zone.x0, z, w, Math.min(band, zone.z1 - z), dark, 'none', ' fill-opacity="0.45"');
+    }
+    if (p.material === 'porcelain') {
+      for (let x = -L / 2 + 0.6; x < zone.x1 - 0.02; x += 0.6) if (x > zone.x0 + 0.02) s.line(x, zone.z0, x, zone.z1, ' stroke-opacity="0.3"');
+    }
+  }
+  if (p.material === 'concrete') for (const j of concreteJoints(p)) s.line(j.a[0], j.a[1], j.b[0], j.b[1], ' stroke-opacity="0.45"');
+  const stairs = stairsLayout(p);
+  if (stairs) {
+    for (let i = 0; i < stairs.count; i++) s.rect(stairs.x - stairs.width / 2, stairs.z + i * stairs.tread, stairs.width, stairs.tread, dark);
+  }
+  for (const run of railingLayout(p).runs) {
+    const x0 = Math.min(run.a[0], run.b[0]);
+    const z0 = Math.min(run.a[1], run.b[1]);
+    const alongX = Math.abs(run.b[1] - run.a[1]) < 1e-9;
+    s.rect(x0 - 0.04, z0 - 0.04, alongX ? Math.abs(run.b[0] - run.a[0]) + 0.08 : 0.08, alongX ? 0.08 : Math.abs(run.b[1] - run.a[1]) + 0.08, '#383e42');
+  }
+  for (const [x, z] of lightSpots(p)) s.rect(x - 0.06, z - 0.06, 0.12, 0.12, '#f2c94c');
+  const planter = planterLayout(p);
+  if (planter) s.rect(planter.x0, planter.z0, planter.x1 - planter.x0, planter.z1 - planter.z0, '#6f8f4e');
+  s.width(-L / 2, L / 2, `Longueur ${m(L)}`).height(-L / 2, W, m(W));
+  return `Plan vu de dessus, façade en bas. Avancée ${m(W)}.`;
+}
+
+const PLAN_WATER: Record<ResolvedPool['finish'], string> = {
+  white: '#9fdcea',
+  'liner-blue': '#7cc0e6',
+  'liner-sand': '#9fd8cf',
+  'liner-grey': '#9cc3cc',
+  'liner-black': '#6f8f99',
+  membrane: '#86c6e8',
+  tiles: '#74b6e0',
+};
+
+const PLAN_DECK: Record<ResolvedPool['deckMaterial'], string> = {
+  concrete: '#d8cdb9',
+  composite: '#8a8178',
+  stone: '#e3d6bb',
+};
+
+/** Plan seen from above, the house at the top of the drawing like in the 3D top view. */
+function pool(p: ResolvedPool, s: Sketch): string {
+  const basin = basinLayout(p);
+  const tub = freestandingSpa(p);
+  const fenceBox = basin ? poolFence(p, basin) : null;
+  const outer = basin ? polygonBounds(surround(basin)) : null;
+  const front = Math.max(fenceBox?.z1 ?? 0, outer?.z1 ?? 0, tub ? tub.cz + tub.slab / 2 + 0.4 : 0);
+  // Drawing y grows towards the house: y = front − z.
+  const at = (points: readonly Pt[]): Array<[number, number]> => points.map(([x, z]) => [x, front - z]);
+  const area = (x0: number, z0: number, x1: number, z1: number, fill: string, extra = ''): void => {
+    s.rect(x0, front - z1, x1 - x0, z1 - z0, fill, INK, extra);
+  };
+  const half = Math.min(7.5, Math.max(4.5, outer ? Math.max(-outer.x0, outer.x1) + 0.5 : 4.5));
+  area(-half, -0.8, half, 0, WALL);
+  area(-1.2, -0.12, 1.2, 0, GLASS);
+  area(-1.7, 0, 1.7, 1.1, '#cfc8bb');
+  if (tub && p.spa) {
+    area(tub.cx - tub.slab / 2, tub.cz - tub.slab / 2, tub.cx + tub.slab / 2, tub.cz + tub.slab / 2, '#d4cec4');
+    const r = tub.side / 2;
+    area(tub.cx - r, tub.cz - r, tub.cx + r, tub.cz + r, '#6d6157');
+    area(tub.cx - r + 0.22, tub.cz - r + 0.22, tub.cx + r - 0.22, tub.cz + r - 0.22, PLAN_WATER.white);
+    s.width(tub.cx - r, tub.cx + r, `Spa ${m(tub.side)}`).note(tub.cx, front - tub.cz - 0.1, `${p.spa.seats} places`);
+    return 'Plan vu de dessus, maison en haut. Spa rigide posé sur une dalle.';
+  }
+  if (!basin) return 'Plan vu de dessus, maison en haut.';
+  if (fenceBox) {
+    const { x0, x1, z0, z1, gate } = fenceBox;
+    const dash = ' stroke-dasharray="10 5" stroke-width="3"';
+    const y0 = front - z0;
+    const y1 = front - z1;
+    s.line(x0, y0, gate[0], y0, dash).line(gate[1], y0, x1, y0, dash).line(x1, y0, x1, y1, dash).line(x1, y1, x0, y1, dash).line(x0, y1, x0, y0, dash);
+  }
+  if (basin.deck) s.polygon(at(basin.deck), p.spa ? PLAN_DECK.composite : PLAN_DECK[p.deckMaterial]);
+  s.polygon(at(basin.coping), '#efe9dc');
+  s.polygon(at(basin.water), PLAN_WATER[p.spa ? 'white' : p.finish]);
+  for (const step of straightSteps(p, basin)) {
+    area(step.x0, step.z0, Math.min(step.x1, basin.cx + basin.hx), step.z1, '#ffffff', ' fill-opacity="0.45"');
+  }
+  for (const step of romanSteps(p, basin)) s.polygon(at(halfRing(step)), '#ffffff', ' fill-opacity="0.45"');
+  const cover = slattedCover(p, basin);
+  if (cover) {
+    for (const slat of cover.grating) area(slat.x - 0.02, slat.z0, slat.x + 0.02, slat.z1, '#c8b38e', ' stroke-width="0.5"');
+    const last = cover.slats[cover.slats.length - 1];
+    if (last) area(cover.bay.x1, basin.cz - basin.hz, last.x + 0.035, basin.cz + basin.hz, '#eef1f2', ' fill-opacity="0.85"');
+  }
+  const bars = barCover(p, basin);
+  if (bars) {
+    area(bars.x0, bars.z0, bars.x1, bars.z1, '#56715b', ' fill-opacity="0.75"');
+    for (const x of bars.bars) s.line(x, front - bars.z0 + 0.12, x, front - bars.z1 - 0.12);
+  }
+  const modules = enclosureModules(p, basin);
+  for (const module of modules) {
+    area(module.x0, basin.cz - module.half, module.x1, basin.cz + module.half, GLASS, ' fill-opacity="0.45"');
+  }
+  if (p.safety === 'alarm') area(basin.cx - basin.hx / 2 - 0.15, basin.cz - basin.hz - 0.23, basin.cx - basin.hx / 2 + 0.15, basin.cz - basin.hz - 0.07, '#ffffff');
+  const room = plantRoom(p, basin);
+  if (room) {
+    const [w, d] = POOL.plantRoom;
+    area(room.x - w / 2, room.z - d / 2, room.x + w / 2, room.z + d / 2, '#7d756b');
+    s.note(room.x, front - room.z - d / 2 - 0.35, 'Local technique');
+    if (room.pump) {
+      const [pw, pd] = POOL.heatPump;
+      area(room.pump.x - pw / 2, room.pump.z - pd / 2, room.pump.x + pw / 2, room.pump.z + pd / 2, '#dfe2e3');
+    }
+  }
+  if (p.spa) {
+    s.width(basin.cx - basin.hx, basin.cx + basin.hx, `Spa ${m(2 * basin.hx)}`).note(basin.cx, front - basin.cz - 0.1, `${p.spa.seats} places`);
+    return 'Plan vu de dessus, maison en haut. Spa encastrable dans une plage en lames composites.';
+  }
+  s.width(basin.cx - basin.hx, basin.cx + basin.hx, `Longueur ${m(p.length)}`).note(basin.cx, front - basin.cz - 0.1, `Largeur ${m(p.width)}`);
+  const depth = p.bottom === 'slope' ? `Fond en pente de ${m(POOL.shallow)} à ${m(POOL.deep)}` : `Fond plat à ${m(POOL.depth)}`;
+  return `Plan vu de dessus, maison en haut. ${depth} de profondeur.`;
+}
+
 /** Schematic 2D drawing of the configuration, as an SVG document string. */
 export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): string {
   assertPresetMatches(preset, params);
@@ -400,6 +579,12 @@ export function renderFallbackSvg(preset: ScenePreset, params: SceneParams): str
       break;
     case 'immobilier':
       caption = property(p, sketch);
+      break;
+    case 'terrasse':
+      caption = terrace(p, sketch);
+      break;
+    case 'piscine':
+      caption = pool(p, sketch);
       break;
   }
   return sketch.render(describeScene(preset, params), caption);

@@ -1,0 +1,1377 @@
+{
+  "id": "piscine",
+  "version": "2.0.0",
+  "family": "bassin",
+  "label": "Piscine et spa",
+  "steps": [
+    {
+      "id": "projet",
+      "title": "Votre projet",
+      "cta": "Décrire mon projet",
+      "fields": [
+        "projet"
+      ]
+    },
+    {
+      "id": "bassin",
+      "title": "Votre bassin",
+      "cta": "Préciser les finitions",
+      "fields": [
+        "type",
+        "travaux",
+        "forme",
+        "formeStandard",
+        "longueur",
+        "largeur",
+        "fond"
+      ]
+    },
+    {
+      "id": "finitions",
+      "title": "Revêtement et terrain",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "revetement",
+        "terrain"
+      ]
+    },
+    {
+      "id": "securite",
+      "title": "La sécurité du bassin",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "securite"
+      ]
+    },
+    {
+      "id": "equipements",
+      "title": "Équipements et plage",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "confort",
+        "plageSurface",
+        "plageMateriau"
+      ]
+    },
+    {
+      "id": "spa",
+      "title": "Votre spa",
+      "cta": "Préciser mon projet",
+      "fields": [
+        "spaPlaces",
+        "spaType",
+        "spaMiseEnPlace"
+      ]
+    },
+    {
+      "id": "chantier",
+      "title": "Votre chantier",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "calendrier"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "projet": {
+      "id": "projet",
+      "type": "cards",
+      "label": "Quel est votre projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "nouvelle",
+          "label": "Une nouvelle piscine"
+        },
+        {
+          "id": "renovation",
+          "label": "La rénovation de ma piscine"
+        },
+        {
+          "id": "spa",
+          "label": "Un spa seul"
+        }
+      ],
+      "default": "nouvelle",
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "type": {
+      "id": "type",
+      "type": "cards",
+      "label": "Quel type de bassin\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "coque",
+          "label": "Coque"
+        },
+        {
+          "id": "beton",
+          "label": "Béton"
+        },
+        {
+          "id": "blocs",
+          "label": "Kit en blocs, posé"
+        },
+        {
+          "id": "mini",
+          "label": "Mini-piscine",
+          "badge": "Moins de 10\u00a0m²"
+        }
+      ],
+      "default": "coque",
+      "visibleIf": {
+        "field": "projet",
+        "op": "eq",
+        "value": "nouvelle"
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "travaux": {
+      "id": "travaux",
+      "type": "cards-multi",
+      "label": "Que faut-il rénover\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "revetement",
+          "label": "Le revêtement"
+        },
+        {
+          "id": "securite",
+          "label": "La sécurité, à mettre aux normes"
+        },
+        {
+          "id": "filtration",
+          "label": "La filtration"
+        },
+        {
+          "id": "local-technique",
+          "label": "Le local technique"
+        }
+      ],
+      "default": [
+        "revetement"
+      ],
+      "visibleIf": {
+        "field": "projet",
+        "op": "eq",
+        "value": "renovation"
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "forme": {
+      "id": "forme",
+      "type": "cards",
+      "label": "Quelle forme\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "id": "arrondie",
+          "label": "Angles arrondis"
+        },
+        {
+          "id": "roman",
+          "label": "Escalier roman"
+        },
+        {
+          "id": "libre",
+          "label": "Forme libre"
+        }
+      ],
+      "default": "rectangle",
+      "visibleIf": {
+        "any": [
+          {
+            "field": "projet",
+            "op": "eq",
+            "value": "renovation"
+          },
+          {
+            "all": [
+              {
+                "field": "projet",
+                "op": "eq",
+                "value": "nouvelle"
+              },
+              {
+                "field": "type",
+                "op": "eq",
+                "value": "beton"
+              }
+            ]
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "formeStandard": {
+      "id": "formeStandard",
+      "type": "cards",
+      "label": "Quelle forme\u00a0?",
+      "help": "La forme libre se réalise en béton.",
+      "required": true,
+      "options": [
+        {
+          "id": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "id": "arrondie",
+          "label": "Angles arrondis"
+        },
+        {
+          "id": "roman",
+          "label": "Escalier roman"
+        }
+      ],
+      "default": "rectangle",
+      "visibleIf": {
+        "all": [
+          {
+            "field": "projet",
+            "op": "eq",
+            "value": "nouvelle"
+          },
+          {
+            "field": "type",
+            "op": "in",
+            "value": [
+              "coque",
+              "blocs",
+              "mini"
+            ]
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "longueur": {
+      "id": "longueur",
+      "type": "slider",
+      "label": "Longueur du bassin",
+      "required": true,
+      "min": 3,
+      "max": 12,
+      "step": 0.5,
+      "unit": "m",
+      "default": 8,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "nouvelle",
+          "renovation"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "largeur": {
+      "id": "largeur",
+      "type": "slider",
+      "label": "Largeur du bassin",
+      "required": true,
+      "min": 2,
+      "max": 6,
+      "step": 0.5,
+      "unit": "m",
+      "default": 4,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "nouvelle",
+          "renovation"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "fond": {
+      "id": "fond",
+      "type": "cards",
+      "label": "Quel fond\u00a0?",
+      "help": "Profondeur de 1,20 à 1,50\u00a0m.",
+      "required": true,
+      "options": [
+        {
+          "id": "plat",
+          "label": "Fond plat"
+        },
+        {
+          "id": "pente",
+          "label": "Fond en pente"
+        }
+      ],
+      "default": "plat",
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "nouvelle",
+          "renovation"
+        ]
+      },
+      "affects": [
+        "scene"
+      ]
+    },
+    "revetement": {
+      "id": "revetement",
+      "type": "cards",
+      "label": "Quel revêtement\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "liner-bleu",
+          "label": "Liner bleu"
+        },
+        {
+          "id": "liner-sable",
+          "label": "Liner sable"
+        },
+        {
+          "id": "liner-gris",
+          "label": "Liner gris"
+        },
+        {
+          "id": "liner-noir",
+          "label": "Liner noir"
+        },
+        {
+          "id": "membrane",
+          "label": "Membrane armée"
+        },
+        {
+          "id": "carrelage",
+          "label": "Carrelage"
+        }
+      ],
+      "default": "liner-bleu",
+      "visibleIf": {
+        "any": [
+          {
+            "all": [
+              {
+                "field": "projet",
+                "op": "eq",
+                "value": "nouvelle"
+              },
+              {
+                "field": "type",
+                "op": "in",
+                "value": [
+                  "beton",
+                  "blocs"
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "field": "projet",
+                "op": "eq",
+                "value": "renovation"
+              },
+              {
+                "field": "travaux",
+                "op": "in",
+                "value": [
+                  "revetement"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "terrain": {
+      "id": "terrain",
+      "type": "cards",
+      "label": "Votre terrain",
+      "required": true,
+      "options": [
+        {
+          "id": "plat",
+          "label": "Plat"
+        },
+        {
+          "id": "pente",
+          "label": "En pente"
+        },
+        {
+          "id": "roche",
+          "label": "Rocheux ou accès difficile"
+        }
+      ],
+      "default": "plat",
+      "visibleIf": {
+        "field": "projet",
+        "op": "eq",
+        "value": "nouvelle"
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "securite": {
+      "id": "securite",
+      "type": "cards",
+      "label": "Quel dispositif de sécurité\u00a0?",
+      "help": "Obligatoire\u00a0: toute piscine enterrée non close doit être équipée d'au moins un dispositif de sécurité normalisé.",
+      "required": true,
+      "options": [
+        {
+          "id": "alarme",
+          "label": "Alarme (NF P90-307)"
+        },
+        {
+          "id": "barriere",
+          "label": "Barrière (NF P90-306)"
+        },
+        {
+          "id": "volet",
+          "label": "Volet immergé (NF P90-308)"
+        },
+        {
+          "id": "couverture",
+          "label": "Couverture de sécurité (NF P90-308)"
+        },
+        {
+          "id": "abri",
+          "label": "Abri bas (NF P90-309)"
+        }
+      ],
+      "default": "alarme",
+      "visibleIf": {
+        "any": [
+          {
+            "field": "projet",
+            "op": "eq",
+            "value": "nouvelle"
+          },
+          {
+            "all": [
+              {
+                "field": "projet",
+                "op": "eq",
+                "value": "renovation"
+              },
+              {
+                "field": "travaux",
+                "op": "in",
+                "value": [
+                  "securite"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "confort": {
+      "id": "confort",
+      "type": "cards-multi",
+      "label": "Quels équipements\u00a0?",
+      "required": false,
+      "options": [
+        {
+          "id": "pac",
+          "label": "Pompe à chaleur"
+        },
+        {
+          "id": "electrolyseur",
+          "label": "Électrolyseur au sel"
+        },
+        {
+          "id": "led",
+          "label": "Éclairage LED"
+        },
+        {
+          "id": "robot",
+          "label": "Robot de nettoyage"
+        },
+        {
+          "id": "escalier",
+          "label": "Escalier intérieur"
+        }
+      ],
+      "default": [],
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "nouvelle",
+          "renovation"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "plageSurface": {
+      "id": "plageSurface",
+      "type": "slider",
+      "label": "Surface de plage autour du bassin",
+      "help": "La plage entoure les margelles. 0 si vous n'en souhaitez pas.",
+      "required": true,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "m²",
+      "default": 20,
+      "visibleIf": {
+        "field": "projet",
+        "op": "in",
+        "value": [
+          "nouvelle",
+          "renovation"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "plageMateriau": {
+      "id": "plageMateriau",
+      "type": "cards",
+      "label": "Quel matériau pour la plage\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "beton-desactive",
+          "label": "Béton désactivé"
+        },
+        {
+          "id": "composite",
+          "label": "Lames composites"
+        },
+        {
+          "id": "pierre",
+          "label": "Pierre naturelle"
+        }
+      ],
+      "default": "pierre",
+      "visibleIf": {
+        "all": [
+          {
+            "field": "projet",
+            "op": "in",
+            "value": [
+              "nouvelle",
+              "renovation"
+            ]
+          },
+          {
+            "field": "plageSurface",
+            "op": "gt",
+            "value": 0
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "spaPlaces": {
+      "id": "spaPlaces",
+      "type": "stepper",
+      "label": "Combien de places\u00a0?",
+      "required": true,
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "unit": "places",
+      "default": 4,
+      "visibleIf": {
+        "field": "projet",
+        "op": "eq",
+        "value": "spa"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "spaType": {
+      "id": "spaType",
+      "type": "cards",
+      "label": "Quel spa\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "rigide",
+          "label": "Spa rigide, posé"
+        },
+        {
+          "id": "encastrable",
+          "label": "Spa encastrable"
+        }
+      ],
+      "default": "rigide",
+      "visibleIf": {
+        "field": "projet",
+        "op": "eq",
+        "value": "spa"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "spaMiseEnPlace": {
+      "id": "spaMiseEnPlace",
+      "type": "toggle",
+      "label": "Livraison et mise en place par l'entreprise\u00a0?",
+      "required": false,
+      "default": true,
+      "visibleIf": {
+        "all": [
+          {
+            "field": "projet",
+            "op": "eq",
+            "value": "spa"
+          },
+          {
+            "field": "spaType",
+            "op": "eq",
+            "value": "rigide"
+          }
+        ]
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "calendrier": {
+      "id": "calendrier",
+      "type": "cards",
+      "label": "Quand aimeriez-vous en profiter\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "cet-ete",
+          "label": "Dès l'été prochain"
+        },
+        {
+          "id": "an-prochain",
+          "label": "Plus tard"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "piscine",
+  "vatRules": [
+    {
+      "id": "piscine",
+      "label": "taux normal, sans taux réduit pour une piscine ou un spa",
+      "rate": 0.2,
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: taux normal de 20\u00a0% pour tous les postes (bassin, rénovation, équipements, spa)",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "urbanism",
+    "taxe-amenagement",
+    "notices",
+    "booking"
+  ],
+  "scene": {
+    "family": "pool",
+    "preset": "piscine"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "securite-piscine",
+    "taxe-amenagement",
+    "urbanisme",
+    "credit"
+  ],
+  "defaultGrid": {
+    "base.coque.rectangle": {
+      "value": [
+        7812.5,
+        9635.42
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coque posée 6 × 3\u00a0m 15–20 k€, 8 × 4\u00a0m 18–30 k€, 10 × 5\u00a0m 25–35 k€ TTC\u00a0; part fixe de la droite passant par les repères 6 × 3 et 10 × 5\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.coque.arrondie": {
+      "value": [
+        7812.5,
+        9635.42
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coque posée 6 × 3\u00a0m 15–20 k€, 8 × 4\u00a0m 18–30 k€, 10 × 5\u00a0m 25–35 k€ TTC\u00a0; part fixe de la droite passant par les repères 6 × 3 et 10 × 5\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.coque.roman": {
+      "value": [
+        7812.5,
+        9635.42
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coque posée 6 × 3\u00a0m 15–20 k€, 8 × 4\u00a0m 18–30 k€, 10 × 5\u00a0m 25–35 k€ TTC\u00a0; part fixe de la droite passant par les repères 6 × 3 et 10 × 5\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.beton.rectangle": {
+      "value": [
+        8333.33,
+        16666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: béton coulé 8 × 4\u00a0m 20–35 k€ TTC\u00a0; part fixe ajustée sur ce repère avec le prix au m² de la coque (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.beton.arrondie": {
+      "value": [
+        8333.33,
+        16666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: béton coulé 8 × 4\u00a0m 20–35 k€ TTC\u00a0; part fixe ajustée sur ce repère avec le prix au m² de la coque (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.beton.roman": {
+      "value": [
+        8333.33,
+        16666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: béton coulé 8 × 4\u00a0m 20–35 k€ TTC\u00a0; part fixe ajustée sur ce repère avec le prix au m² de la coque (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.beton.libre": {
+      "value": [
+        25000,
+        37500
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: piscine sur mesure 40–60 k€ TTC et plus, lue pour 8 × 4\u00a0m (J)\u00a0; part fixe ajustée avec le prix au m² de la coque (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.blocs.rectangle": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour une piscine en kit de blocs posé\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "base.blocs.arrondie": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour une piscine en kit de blocs posé\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "base.blocs.roman": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour une piscine en kit de blocs posé\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "base.mini.rectangle": {
+      "value": [
+        7812.5,
+        9635.42
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coque posée 6 × 3\u00a0m 15–20 k€, 8 × 4\u00a0m 18–30 k€, 10 × 5\u00a0m 25–35 k€ TTC\u00a0; mini-piscine chiffrée comme une petite coque, même droite prolongée sous 6 × 3\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.mini.arrondie": {
+      "value": [
+        7812.5,
+        9635.42
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coque posée 6 × 3\u00a0m 15–20 k€, 8 × 4\u00a0m 18–30 k€, 10 × 5\u00a0m 25–35 k€ TTC\u00a0; mini-piscine chiffrée comme une petite coque, même droite prolongée sous 6 × 3\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "base.mini.roman": {
+      "value": [
+        7812.5,
+        9635.42
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coque posée 6 × 3\u00a0m 15–20 k€, 8 × 4\u00a0m 18–30 k€, 10 × 5\u00a0m 25–35 k€ TTC\u00a0; mini-piscine chiffrée comme une petite coque, même droite prolongée sous 6 × 3\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "surface.coque": {
+      "value": [
+        260.42,
+        390.63
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coque posée 6 × 3\u00a0m 15–20 k€, 8 × 4\u00a0m 18–30 k€, 10 × 5\u00a0m 25–35 k€ TTC\u00a0; prix au m² de la droite passant par les repères 6 × 3 et 10 × 5\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "surface.beton": {
+      "value": [
+        260.42,
+        390.63
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: prix au m² de la coque, faute de second repère de taille pour le béton (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "surface.blocs": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour une piscine en kit de blocs posé\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "surface.mini": {
+      "value": [
+        260.42,
+        390.63
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coque posée 6 × 3\u00a0m 15–20 k€, 8 × 4\u00a0m 18–30 k€, 10 × 5\u00a0m 25–35 k€ TTC\u00a0; prix au m² de la coque (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "revetement.liner": {
+      "value": [
+        78.13,
+        130.21
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: liner 3–5 k€ TTC, ramené au m² de bassin sur la base d'un 8 × 4\u00a0m (J)\u00a0; même prix pour les quatre teintes",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "revetement.membrane": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour la membrane armée\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "revetement.carrelage": {
+      "value": [
+        66.67,
+        125
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: carrelage 80–150\u00a0€/m² TTC, appliqué au fond et aux parois (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "terrassement.plat": {
+      "value": [
+        39.06,
+        78.13
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: terrassement 1,5–3 k€ TTC en sol meuble, ramené au m² de bassin sur la base d'un 8 × 4\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "terrassement.pente": {
+      "value": [
+        104.17,
+        260.42
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: terrassement 4–10 k€ TTC en pente, ramené au m² de bassin sur la base d'un 8 × 4\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "terrassement.roche": {
+      "value": [
+        78.13,
+        208.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: terrassement 3–8 k€ TTC en roche, retenu aussi pour un accès difficile (J), ramené au m² de bassin sur la base d'un 8 × 4\u00a0m (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "etude-sol": {
+      "value": [
+        416.67,
+        1250
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: étude de sol G1 500–1 500\u00a0€ TTC, retenue pour un terrain en pente ou rocheux (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "equipement.filtration": {
+      "value": [
+        333.33,
+        666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: filtration 400–800\u00a0€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "equipement.local-technique": {
+      "value": [
+        666.67,
+        1250
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: local technique 800–1 500\u00a0€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "securite.alarme": {
+      "value": [
+        125,
+        666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: alarme NF P90-307 150–800\u00a0€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "securite.barriere": {
+      "value": [
+        1250,
+        3333.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: barrière NF P90-306 1,5–4 k€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "securite.volet": {
+      "value": [
+        3333.33,
+        6666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: volet immergé NF P90-308 4–8 k€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "securite.couverture": {
+      "value": [
+        1666.67,
+        4166.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: couverture 2–5 k€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "securite.abri": {
+      "value": [
+        4166.67,
+        25000
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: abri NF P90-309 5–30 k€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "confort.pac": {
+      "value": [
+        5000,
+        10000
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: pompe à chaleur piscine 6–12 k€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "confort.electrolyseur": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour l'électrolyseur au sel\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "confort.led": {
+      "value": [
+        416.67,
+        2083.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: éclairage LED 500–2 500\u00a0€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "confort.robot": {
+      "value": [
+        500,
+        2500
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: robot 600–3 000\u00a0€ TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "confort.escalier": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun repère de prix pour l'escalier intérieur\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "plage.beton-desactive": {
+      "value": [
+        33.33,
+        50
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: plage en béton désactivé 40–60\u00a0€/m² TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "plage.composite": {
+      "value": [
+        66.67,
+        108.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: plage en composite 80–130\u00a0€/m² TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "plage.pierre": {
+      "value": [
+        83.33,
+        166.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: plage en pierre 100–200\u00a0€/m² TTC",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "spa.rigide-2-4": {
+      "value": [
+        2916.67,
+        4166.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "MyPiscine, budget d'un spa rigide (07/05/2026, TTC à 20\u00a0%)\u00a0: spa rigide 2 à 4 places 3 500–5 000\u00a0€ TTC",
+        "url": "https://www.mypiscine.com/blog/spa-rigide-prix-budget-a-prevoir/",
+        "date": "2026-05-07"
+      },
+      "calibrated": false
+    },
+    "spa.rigide-5-6": {
+      "value": [
+        5000,
+        6666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "MyPiscine, budget d'un spa rigide (07/05/2026, TTC à 20\u00a0%)\u00a0: spa rigide 4 à 6 places 6 000–8 000\u00a0€ TTC, retenu pour 5 et 6 places (J)",
+        "url": "https://www.mypiscine.com/blog/spa-rigide-prix-budget-a-prevoir/",
+        "date": "2026-05-07"
+      },
+      "calibrated": false
+    },
+    "spa.rigide-7-8": {
+      "value": [
+        7500,
+        10833.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "MyPiscine, budget d'un spa rigide (07/05/2026, TTC à 20\u00a0%)\u00a0: spa rigide 6 à 8 places et plus 9 000–13 000\u00a0€ TTC, retenu pour 7 et 8 places (J)",
+        "url": "https://www.mypiscine.com/blog/spa-rigide-prix-budget-a-prevoir/",
+        "date": "2026-05-07"
+      },
+      "calibrated": false
+    },
+    "spa.encastrable": {
+      "value": [
+        8333.33,
+        12500
+      ],
+      "unit": "€",
+      "source": {
+        "label": "MyPiscine, budget d'un spa rigide (07/05/2026, TTC à 20\u00a0%)\u00a0: spa encastrable 10–15 k€ TTC, intégration comprise (J)",
+        "url": "https://www.mypiscine.com/blog/spa-rigide-prix-budget-a-prevoir/",
+        "date": "2026-05-07"
+      },
+      "calibrated": false
+    },
+    "spa.mise-en-place": {
+      "value": [
+        416.67,
+        833.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "MyPiscine, budget d'un spa rigide (07/05/2026, TTC à 20\u00a0%)\u00a0: mise en place d'un spa rigide 500–1 000\u00a0€ TTC",
+        "url": "https://www.mypiscine.com/blog/spa-rigide-prix-budget-a-prevoir/",
+        "date": "2026-05-07"
+      },
+      "calibrated": false
+    },
+    "cout-annuel.moins-de-25": {
+      "value": [
+        400,
+        900
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coût annuel 400–900\u00a0€ pour moins de 25\u00a0m²\u00a0; montant payé par le ménage, affiché tel quel, hors total (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "cout-annuel.25-a-50": {
+      "value": [
+        1100,
+        2200
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d'une piscine 2026 (04/09/2026, TTC à 20\u00a0%)\u00a0: coût annuel 1 100–2 200\u00a0€ pour 25 à 50\u00a0m²\u00a0; montant payé par le ménage, affiché tel quel, hors total (J)",
+        "url": "https://www.construires.fr/piscine-prix-2026-hors-sol-enterree-coque/",
+        "date": "2026-09-04"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.valeur.piscine": {
+      "value": 251,
+      "unit": "€/m²",
+      "source": {
+        "label": "Que Choisir, taxe d'aménagement 2026\u00a0: valeur forfaitaire 2026\u00a0: 251\u00a0€ par m² de bassin",
+        "url": "https://www.quechoisir.org/actualite-piscine-abri-de-jardin-la-taxe-d-amenagement-baisse-en-2026-n174050/",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.taux-communal": {
+      "value": 5,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: taux communal par défaut «\u00a0à confirmer\u00a0»\u00a0; 5\u00a0% retenu comme hypothèse haute (J, à vérifier), à remplacer par le taux de la commune",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.taux-departemental": {
+      "value": 2.5,
+      "unit": "%",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: taux départemental par défaut «\u00a0à confirmer\u00a0»\u00a0; 2,5\u00a0% retenu comme hypothèse haute (J, à vérifier), à remplacer par le taux du département",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "minimum-facturation": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Brief Estimateurs 3D du 10/12/2026\u00a0: aucun minimum de facturation par défaut, à fixer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}

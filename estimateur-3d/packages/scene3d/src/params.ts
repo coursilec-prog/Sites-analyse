@@ -1,6 +1,7 @@
 import type {
   CarportParams,
   FenceParams,
+  GardenPath,
   GateParams,
   HexColor,
   FloorplanParams,
@@ -10,15 +11,21 @@ import type {
   BuildingStyle,
   PergolaParams,
   PergolaSide,
+  PoolParams,
   PropertyParams,
   ScenePreset,
   SceneParams,
   SideClosure,
+  SpaParams,
+  TerraceParams,
   VerandaParams,
 } from './types';
 
 /** Longest fence line actually drawn, in metres. Longer fences are truncated. */
 export const MAX_DRAWN_FENCE_LENGTH = 30;
+/** Largest new lawn drawn in front of a terrace, in m², and longest garden path drawn, in metres. */
+export const MAX_DRAWN_LAWN_AREA = 200;
+export const MAX_DRAWN_PATH_LENGTH = 15;
 
 /** Largest plot actually drawn around a house, in m². Larger plots are truncated. */
 export const MAX_DRAWN_PLOT = 1500;
@@ -68,6 +75,14 @@ export type ResolvedProperty = Resolved<PropertyParams> & {
   drawnPlot: number;
   plotTruncated: boolean;
 };
+export type ResolvedPath = Resolved<GardenPath> & {
+  /** Length actually drawn (≤ MAX_DRAWN_PATH_LENGTH). */
+  drawnLength: number;
+  truncated: boolean;
+};
+export type ResolvedTerrace = Omit<Resolved<TerraceParams>, 'path'> & { path: ResolvedPath | null };
+export type ResolvedSpa = Resolved<SpaParams>;
+export type ResolvedPool = Omit<Resolved<PoolParams>, 'spa'> & { spa: ResolvedSpa | null };
 export type ResolvedParams =
   | ResolvedPergola
   | ResolvedCarport
@@ -76,7 +91,9 @@ export type ResolvedParams =
   | ResolvedHouseEnergy
   | ResolvedFloorplan
   | ResolvedRoof
-  | ResolvedProperty;
+  | ResolvedProperty
+  | ResolvedTerrace
+  | ResolvedPool;
 
 export function resolveRoof(p: RoofParams): ResolvedRoof {
   const roofShape = p.roofShape ?? 'gable';
@@ -280,6 +297,59 @@ export function resolveProperty(p: PropertyParams): ResolvedProperty {
   };
 }
 
+export function resolveTerrace(p: TerraceParams): ResolvedTerrace {
+  let path: ResolvedPath | null = null;
+  if (p.path) {
+    const length = clamp(p.path.length, 1, 50);
+    path = {
+      length,
+      width: clamp(p.path.width, 0.6, 3),
+      material: p.path.material ?? 'pavers',
+      drawnLength: Math.min(length, MAX_DRAWN_PATH_LENGTH),
+      truncated: length > MAX_DRAWN_PATH_LENGTH,
+    };
+  }
+  return {
+    family: 'ground',
+    preset: 'terrasse',
+    terrace: p.terrace ?? true,
+    length: clamp(p.length, 1, 15),
+    width: clamp(p.width, 1, 10),
+    shape: p.shape ?? 'rectangle',
+    material: p.material ?? 'composite',
+    raised: p.raised ?? false,
+    railing: clamp(p.railing ?? 0, 0, 60),
+    steps: Math.round(clamp(p.steps ?? 0, 0, 10)),
+    lights: Math.round(clamp(p.lights ?? 0, 0, 20)),
+    planter: p.planter ?? false,
+    lawn: clamp(p.lawn ?? 0, 0, 2000),
+    lawnKind: p.lawnKind ?? 'seeded',
+    path,
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+  };
+}
+
+export function resolvePool(p: PoolParams): ResolvedPool {
+  return {
+    family: 'pool',
+    preset: 'piscine',
+    length: clamp(p.length, 3, 12),
+    width: clamp(p.width, 2, 6),
+    shape: p.shape ?? 'rectangle',
+    bottom: p.bottom ?? 'flat',
+    finish: p.finish ?? 'white',
+    safety: p.safety ?? 'none',
+    stairs: p.stairs ?? false,
+    lights: p.lights ?? false,
+    heatPump: p.heatPump ?? false,
+    robot: p.robot ?? false,
+    deck: clamp(p.deck ?? 0, 0, 50),
+    deckMaterial: p.deckMaterial ?? 'stone',
+    spa: p.spa ? { seats: Math.round(clamp(p.spa.seats, 2, 8)), kind: p.spa.kind ?? 'freestanding' } : null,
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+  };
+}
+
 /** Clamps every value to its documented range and fills the defaults. Pure. */
 export function resolveParams(params: SceneParams): ResolvedParams {
   switch (params.preset) {
@@ -299,6 +369,10 @@ export function resolveParams(params: SceneParams): ResolvedParams {
       return resolveRoof(params);
     case 'immobilier':
       return resolveProperty(params);
+    case 'terrasse':
+      return resolveTerrace(params);
+    case 'piscine':
+      return resolvePool(params);
   }
 }
 
@@ -327,6 +401,10 @@ export function defaultSceneParams(preset: ScenePreset): SceneParams {
       return { family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south' };
     case 'immobilier':
       return { family: 'building', preset: 'immobilier', kind: 'house', area: 110, rooms: 5, plot: 500, garden: true };
+    case 'terrasse':
+      return { family: 'ground', preset: 'terrasse', length: 5, width: 4 };
+    case 'piscine':
+      return { family: 'pool', preset: 'piscine', length: 8, width: 4, deck: 20 };
   }
 }
 

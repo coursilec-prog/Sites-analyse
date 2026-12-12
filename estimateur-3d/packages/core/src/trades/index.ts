@@ -10,6 +10,8 @@ import { pacModule } from './pac';
 import { immobilierModule } from './immobilier';
 import { pergolaModule } from './pergola';
 import { photovoltaiqueModule } from './photovoltaique';
+import { piscineModule } from './piscine';
+import { terrasseModule } from './terrasse';
 import type { TradeModule } from './types';
 import { verandaModule } from './veranda';
 
@@ -33,6 +35,8 @@ registerTrade(pacModule);
 registerTrade(climatisationModule);
 registerTrade(photovoltaiqueModule);
 registerTrade(immobilierModule);
+registerTrade(terrasseModule);
+registerTrade(piscineModule);
 
 export * from './shared';
 export * from './pergola';
@@ -43,4 +47,6 @@ export * from './climatisation';
 export * from './pac';
 export * from './photovoltaique';
 export * from './immobilier';
+export * from './terrasse';
+export * from './piscine';
 export * from './types';

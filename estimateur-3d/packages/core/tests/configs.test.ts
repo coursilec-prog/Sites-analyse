@@ -12,11 +12,14 @@ import {
   runAcceptance,
   validateClientConfig,
   validateTemplate,
+  TRADE_IDS,
 } from '../src/index';
 import type { AcceptanceFile, AidTable, ClientConfig, TradeTemplate } from '../src/index';
 import { CONFIGS_DIR, TODAY, listClientSlugs, listTemplateIds, loadClient, loadTemplate, readJson } from './helpers';
 
 const today = { today: TODAY };
+/** Un métier du schéma encore sans module de prix (il y en a tant que les quinze ne sont pas livrés). */
+const unregistered = TRADE_IDS.find((id) => getTradeModule(id) === undefined) ?? 'immobilier';
 const errorsOf = (result: ReturnType<typeof validateTemplate> | ReturnType<typeof validateClientConfig>): string[] =>
   result.ok ? [] : result.issues.filter((issue) => issue.severity === 'error').map((issue) => `${issue.path} | ${issue.message}`);
 
@@ -145,7 +148,7 @@ describe('contrôles de validation', () => {
       ['drapeau estimation-indicative absent', (t) => (t.legalFlags = ['urbanisme']), /estimation-indicative/],
       ['aucun bloc de résultat', (t) => (t.outputs = []), /outputs/],
       ['étapes en double', (t) => t.steps.push({ ...t.steps[0]!, fields: ['contact'] }), /modele/],
-      ['module de prix non enregistré', (t) => (t.pricingModule = 'piscine'), /piscine/],
+      ['module de prix non enregistré', (t) => (t.pricingModule = unregistered), new RegExp(unregistered)],
     ];
     for (const [name, mutate, pattern] of cases) {
       const broken = template();
@@ -169,7 +172,7 @@ describe('contrôles de validation', () => {
       expect(validateTemplate(broken, today).ok).toBe(false);
     }
     expect(validateTemplate(null, today).ok).toBe(false);
-    expect(getTradeModule('piscine')).toBeUndefined();
+    expect(getTradeModule(unregistered)).toBeUndefined();
   });
 
   it('refuse une config cliente incohérente', () => {

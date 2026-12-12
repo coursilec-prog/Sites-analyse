@@ -9,9 +9,15 @@ import { ROOF, roofLayout } from './layout/roof';
 import { fenceLayout } from './layout/fence';
 import { carportFrame, carportRoof, louverLayout, pergolaFrame, rafterPositions, solarLayout, vehicleCapacity } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
+import { deckTop, lawnLayout, lightSpots, planterLayout, railingLayout, stairsLayout, terraceArea } from './layout/ground';
+import { POOL, basinLayout, enclosureModules, poolArea, spaSide, straightSteps } from './layout/pool';
 import type { ResolvedCarport, ResolvedFence, ResolvedFloorplan, ResolvedHouseEnergy, ResolvedPergola, ResolvedProperty, ResolvedRoof, ResolvedVeranda } from './params';
 import { MAX_DRAWN_FENCE_LENGTH, MAX_DRAWN_PLOT, MAX_FLOORPLAN_ROOMS, assertPresetMatches, resolveParams } from './params';
+import type { ResolvedPool, ResolvedTerrace } from './params';
+import { MAX_DRAWN_LAWN_AREA, MAX_DRAWN_PATH_LENGTH } from './params';
 import type { BuildingStyle, SceneParams, ScenePreset, SideClosure } from './types';
+import type { PathMaterial, TerraceMaterial } from './types';
+import type { PoolDeckMaterial, PoolFinish, PoolSafety, PoolShape } from './types';
 
 const NBSP = ' ';
 
@@ -233,6 +239,160 @@ function propertyNotice(p: ResolvedProperty): string | null {
   return `Terrain de ${squareMetres(p.plot)}${NBSP}: seuls ${squareMetres(MAX_DRAWN_PLOT)} autour de la maison sont représentés.`;
 }
 
+const TERRACE_COVERING: Record<TerraceMaterial, string> = {
+  pine: 'en lames de pin traité',
+  exotic: 'en lames de bois exotique',
+  composite: 'en lames composites',
+  porcelain: 'en carrelage grès cérame',
+  stone: 'en dalles de pierre naturelle',
+  concrete: 'en béton désactivé',
+};
+
+const TERRACE_PATTERN: Record<TerraceMaterial, string> = {
+  pine: 'Lames posées parallèlement à la façade, joints décalés.',
+  exotic: 'Lames posées parallèlement à la façade, joints décalés.',
+  composite: 'Lames posées parallèlement à la façade, joints décalés.',
+  porcelain: `Carreaux de 60${NBSP}×${NBSP}60${NBSP}cm posés à joints alignés.`,
+  stone: 'Dalles de longueurs variées posées en rangs.',
+  concrete: `Joints de fractionnement tous les 2,5${NBSP}m environ.`,
+};
+
+const PATH_TEXT: Record<PathMaterial, string> = {
+  gravel: 'en gravier',
+  pavers: 'en pavés',
+  slabs: 'en dalles',
+  concrete: 'en béton désactivé',
+};
+
+/** 2000 → "2 000" (non-breaking space between thousands). */
+const grouped = (value: number): string => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+const surfaceText = (value: number): string => `${value >= 1000 ? grouped(value) : formatNumber(value, 1)}${NBSP}m²`;
+
+function describeTerrace(p: ResolvedTerrace): string {
+  const sentences: string[] = [];
+  if (p.terrace) {
+    const shape = p.shape === 'l-shape' ? 'en L' : 'rectangulaire';
+    const level = p.raised ? `surélevée à ${metres(deckTop(p))} du jardin` : 'de plain-pied';
+    sentences.push(
+      `Terrasse ${shape} ${TERRACE_COVERING[p.material]}, ${metres(p.length)} le long de la façade sur ` +
+        `${metres(p.width)} d'avancée (${surfaceText(terraceArea(p))}), ${level}.`,
+      TERRACE_PATTERN[p.material],
+    );
+    const stairs = stairsLayout(p);
+    const railing = railingLayout(p);
+    const spots = lightSpots(p).length;
+    const extras = [
+      stairs ? `escalier de ${plural(stairs.count, 'marche')}` : '',
+      railing.drawn > 0 ? `garde-corps sur ${metres(railing.drawn)}` : '',
+      spots > 0 ? plural(spots, 'spot encastré', 'spots encastrés') : '',
+      planterLayout(p) ? 'jardinière' : '',
+    ].filter(Boolean);
+    if (extras.length) sentences.push(`${capitalize(list(extras))}.`);
+  }
+  if (lawnLayout(p)) {
+    const where = p.terrace ? 'devant la terrasse' : 'devant la maison';
+    sentences.push(`Gazon ${p.lawnKind === 'turf' ? 'en rouleaux' : 'semé'} de ${surfaceText(p.lawn)} ${where}.`);
+  }
+  if (p.path) sentences.push(`Allée ${PATH_TEXT[p.path.material]} de ${metres(p.path.length)} sur ${metres(p.path.width)} de large.`);
+  if (!sentences.length) sentences.push('Façade de la maison et jardin, sans aménagement représenté.');
+  const notice = terraceNotice(p);
+  if (notice) sentences.push(notice);
+  return sentences.join(' ');
+}
+
+function terraceNotice(p: ResolvedTerrace): string | null {
+  const notes: string[] = [];
+  if (p.lawn > MAX_DRAWN_LAWN_AREA) {
+    notes.push(`Gazon de ${surfaceText(p.lawn)}${NBSP}: seuls ${surfaceText(MAX_DRAWN_LAWN_AREA)} sont représentés.`);
+  }
+  if (p.path?.truncated) {
+    notes.push(
+      `Allée de ${metres(p.path.length)}${NBSP}: seuls ${metres(MAX_DRAWN_PATH_LENGTH)} sont représentés, le reste se prolonge à l'identique.`,
+    );
+  }
+  if (p.terrace) {
+    const drawn = railingLayout(p).drawn;
+    if (p.railing - drawn > 0.05) {
+      notes.push(`Garde-corps de ${metres(p.railing)}${NBSP}: ${metres(drawn)} seulement tiennent sur les bords libres de la terrasse.`);
+    }
+    if (p.planter && !planterLayout(p)) notes.push('Jardinière non représentée, faute de place sur la terrasse.');
+  }
+  return notes.length ? notes.join(' ') : null;
+}
+
+const POOL_SHAPE: Record<PoolShape, string> = {
+  rectangle: 'rectangulaire',
+  rounded: 'aux angles arrondis',
+  roman: 'avec escalier roman',
+  freeform: 'de forme libre',
+};
+
+const POOL_FINISH: Record<PoolFinish, string> = {
+  white: 'Parois et fond blancs.',
+  'liner-blue': 'Revêtement intérieur en liner bleu.',
+  'liner-sand': 'Revêtement intérieur en liner sable.',
+  'liner-grey': 'Revêtement intérieur en liner gris.',
+  'liner-black': 'Revêtement intérieur en liner noir.',
+  membrane: 'Revêtement intérieur en membrane armée.',
+  tiles: 'Revêtement intérieur en carrelage.',
+};
+
+const POOL_DECK: Record<PoolDeckMaterial, string> = {
+  concrete: 'en béton désactivé',
+  composite: 'en lames composites',
+  stone: 'en dalles de pierre naturelle',
+};
+
+const POOL_SAFETY: Record<Exclude<PoolSafety, 'none' | 'enclosure'>, string> = {
+  alarm: 'Alarme de piscine posée sur la margelle.',
+  fence: 'Barrière vitrée autour de la plage, portillon côté maison.',
+  'slatted-cover': 'Volet immergé à lames, représenté à moitié déroulé, son caillebotis au bout du bassin.',
+  'bar-cover': 'Couverture à barres, représentée en partie déroulée.',
+};
+
+function describePool(p: ResolvedPool): string {
+  if (p.spa) {
+    const seats = plural(p.spa.seats, 'place');
+    const side = metres(spaSide(p.spa.seats));
+    return p.spa.kind === 'inground'
+      ? `Spa encastrable de ${seats}, ${side} de côté, intégré dans une plage en lames composites devant la maison.`
+      : `Spa rigide de ${seats}, ${side} de côté et ${metres(POOL.spaHeight)} de haut, posé sur une dalle devant la maison.`;
+  }
+  const area = poolArea(p);
+  const depth =
+    p.bottom === 'slope'
+      ? `fond en pente de ${metres(POOL.shallow)} à ${metres(POOL.deep)} de profondeur`
+      : `fond plat à ${metres(POOL.depth)} de profondeur`;
+  const sentences = [
+    `Piscine ${POOL_SHAPE[p.shape]} de ${metres(p.length)} sur ${metres(p.width)} (${surfaceText(area)}), ${depth}, ` +
+      `soit ${formatNumber(area * POOL.depth, 1)}${NBSP}m³ d'eau environ.`,
+    POOL_FINISH[p.finish],
+  ];
+  const basin = basinLayout(p);
+  sentences.push(
+    basin?.deck
+      ? `Margelles de 30${NBSP}cm et plage ${POOL_DECK[p.deckMaterial]} de ${surfaceText(p.deck)} tout autour du bassin.`
+      : `Margelles de 30${NBSP}cm, pelouse autour du bassin.`,
+  );
+  if (p.safety === 'enclosure' && basin) {
+    const modules = enclosureModules(p, basin);
+    const height = Math.max(...modules.map((m) => m.height));
+    sentences.push(`Abri bas télescopique en ${modules.length} modules, ${metres(Math.round(height * 10) / 10)} de haut environ.`);
+  } else if (p.safety !== 'none' && p.safety !== 'enclosure') {
+    sentences.push(POOL_SAFETY[p.safety]);
+  }
+  const steps = basin ? straightSteps(p, basin).length : 0;
+  const extras = [
+    steps ? `escalier intérieur de ${plural(steps, 'marche')}` : '',
+    p.lights ? 'éclairage immergé' : '',
+    p.heatPump ? 'pompe à chaleur' : '',
+    p.robot ? 'robot nettoyeur' : '',
+  ].filter(Boolean);
+  if (extras.length) sentences.push(`${capitalize(list(extras))}.`);
+  sentences.push('Local technique de filtration à côté du bassin.');
+  return sentences.join(' ');
+}
+
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -339,6 +499,10 @@ export function describeScene(preset: ScenePreset, params: SceneParams): string 
       return describeRoof(p);
     case 'immobilier':
       return describeProperty(p);
+    case 'terrasse':
+      return describeTerrace(p);
+    case 'piscine':
+      return describePool(p);
   }
 }
 
@@ -359,6 +523,7 @@ export function sceneNotice(preset: ScenePreset, params: SceneParams): string | 
       : `Pan orienté à l'est ou à l'ouest${NBSP}: il est représenté à l'est.`;
   }
   if (p.preset === 'immobilier') return propertyNotice(p);
+  if (p.preset === 'terrasse') return terraceNotice(p);
   if (p.preset === 'carport') {
     const capacity = vehicleCapacity(p.width, p.vehicleKind);
     if (p.vehicles > capacity) {

@@ -7,10 +7,14 @@ import { pacTemplate } from './pac';
 import { immobilierDemoClient, immobilierTemplate } from './immobilier';
 import { pergolaTemplate } from './pergola';
 import { photovoltaiqueTemplate } from './photovoltaique';
+import { piscineTemplate } from './piscine';
 import { demoClient, toConfigJson, withFrenchTypography } from './shared';
+import { terrasseTemplate } from './terrasse';
 import { verandaTemplate } from './veranda';
 
 export const exteriorTemplates: TradeTemplate[] = [pergolaTemplate, carportTemplate, verandaTemplate, clotureTemplate];
+exteriorTemplates.push(terrasseTemplate);
+exteriorTemplates.push(piscineTemplate);
 
 /** Famille Énergie : leurs démonstrations affichent le bandeau France Rénov'. */
 export const energyTemplates: TradeTemplate[] = [pacTemplate, climatisationTemplate, photovoltaiqueTemplate];

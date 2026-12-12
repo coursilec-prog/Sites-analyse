@@ -19,6 +19,7 @@ import type {
   HexColor,
   HouseEnergyParams,
   PergolaParams,
+  PoolParams,
   PresetName,
   RoofParams,
   PropertyParams,
@@ -27,6 +28,7 @@ import type {
   ScenePreset,
   SceneStats,
   SceneView,
+  TerraceParams,
   VerandaParams,
 } from '../src/index';
 
@@ -254,6 +256,83 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       balcony: false, terrace: false, garden: true, parking: false, timeOfDay: 15,
     },
   },
+  terrasse: {
+    preset: { family: 'ground', preset: 'terrasse' },
+    label: 'Terrasse',
+    fields: [
+      checkbox('terrace', 'Terrasse'),
+      range('length', 'Longueur (m)', 1, 15),
+      range('width', 'Avancée (m)', 1, 10),
+      select('shape', 'Forme', [['rectangle', 'Rectangulaire'], ['l-shape', 'En L']]),
+      select('material', 'Revêtement', [
+        ['pine', 'Pin traité'],
+        ['exotic', 'Bois exotique'],
+        ['composite', 'Composite'],
+        ['porcelain', 'Grès cérame'],
+        ['stone', 'Pierre naturelle'],
+        ['concrete', 'Béton désactivé'],
+      ]),
+      checkbox('raised', 'Surélevée'),
+      range('railing', 'Garde-corps (m)', 0, 60, 0.5),
+      range('steps', 'Marches', 0, 10, 1),
+      range('lights', 'Spots', 0, 20, 1),
+      checkbox('planter', 'Jardinière'),
+      range('lawn', 'Gazon (m²)', 0, 2000, 5),
+      select('lawnKind', 'Gazon', [['seeded', 'Semé'], ['turf', 'En rouleaux']]),
+      checkbox('path', 'Allée'),
+      range('pathLength', 'Longueur de l\'allée (m)', 1, 50, 0.5),
+      range('pathWidth', 'Largeur de l\'allée (m)', 0.6, 3),
+      select('pathMaterial', 'Allée', [['gravel', 'Gravier'], ['pavers', 'Pavés'], ['slabs', 'Dalles'], ['concrete', 'Béton désactivé']]),
+      HOUR,
+    ],
+    defaults: {
+      terrace: true, length: 5, width: 4, shape: 'rectangle', material: 'composite', raised: false, railing: 0,
+      steps: 0, lights: 0, planter: false, lawn: 0, lawnKind: 'seeded', path: false, pathLength: 8, pathWidth: 1.2,
+      pathMaterial: 'pavers', timeOfDay: 15,
+    },
+  },
+  piscine: {
+    preset: { family: 'pool', preset: 'piscine' },
+    label: 'Piscine et spa',
+    fields: [
+      range('length', 'Longueur (m)', 3, 12, 0.5),
+      range('width', 'Largeur (m)', 2, 6, 0.5),
+      select('shape', 'Forme', [['rectangle', 'Rectangle'], ['rounded', 'Angles arrondis'], ['roman', 'Escalier roman'], ['freeform', 'Libre']]),
+      select('bottom', 'Fond', [['flat', 'Plat'], ['slope', 'En pente']]),
+      select('finish', 'Revêtement', [
+        ['white', 'Coque blanche'],
+        ['liner-blue', 'Liner bleu'],
+        ['liner-sand', 'Liner sable'],
+        ['liner-grey', 'Liner gris'],
+        ['liner-black', 'Liner noir'],
+        ['membrane', 'Membrane armée'],
+        ['tiles', 'Carrelage'],
+      ]),
+      select('safety', 'Sécurité', [
+        ['none', 'Aucune'],
+        ['alarm', 'Alarme'],
+        ['fence', 'Barrière'],
+        ['slatted-cover', 'Volet immergé'],
+        ['bar-cover', 'Couverture à barres'],
+        ['enclosure', 'Abri bas'],
+      ]),
+      checkbox('stairs', 'Escalier'),
+      checkbox('lights', 'Éclairage'),
+      checkbox('heatPump', 'Pompe à chaleur'),
+      checkbox('robot', 'Robot'),
+      range('deck', 'Plage (m²)', 0, 50, 1),
+      select('deckMaterial', 'Plage', [['concrete', 'Béton désactivé'], ['composite', 'Composite'], ['stone', 'Pierre']]),
+      checkbox('spa', 'Spa seul'),
+      range('spaSeats', 'Places du spa', 2, 8, 1),
+      select('spaKind', 'Spa', [['freestanding', 'Rigide'], ['inground', 'Encastrable']]),
+      HOUR,
+    ],
+    defaults: {
+      length: 8, width: 4, shape: 'rectangle', bottom: 'flat', finish: 'white', safety: 'alarm', stairs: false,
+      lights: false, heatPump: false, robot: false, deck: 20, deckMaterial: 'stone', spa: false, spaSeats: 4,
+      spaKind: 'freestanding', timeOfDay: 15,
+    },
+  },
 };
 
 /** Areas of the rooms after the first one, in the bench (the URL may give `rooms` instead). */
@@ -330,6 +409,24 @@ function toParams(name: PresetName, s: State): SceneParams {
         floor: n('floor'), style: str('style'), balcony: b('balcony'), terrace: b('terrace'),
         garden: b('garden'), parking: b('parking'), timeOfDay: n('timeOfDay'),
       } satisfies PropertyParams;
+    case 'terrasse':
+      return {
+        family: 'ground', preset: 'terrasse',
+        terrace: b('terrace'), length: n('length'), width: n('width'), shape: str('shape'), material: str('material'),
+        raised: b('raised'), railing: n('railing'), steps: n('steps'), lights: n('lights'), planter: b('planter'),
+        lawn: n('lawn'), lawnKind: str('lawnKind'),
+        path: b('path') ? { length: n('pathLength'), width: n('pathWidth'), material: str('pathMaterial') } : null,
+        timeOfDay: n('timeOfDay'),
+      } satisfies TerraceParams;
+    case 'piscine':
+      return {
+        family: 'pool', preset: 'piscine',
+        length: n('length'), width: n('width'), shape: str('shape'), bottom: str('bottom'), finish: str('finish'),
+        safety: str('safety'), stairs: b('stairs'), lights: b('lights'), heatPump: b('heatPump'), robot: b('robot'),
+        deck: n('deck'), deckMaterial: str('deckMaterial'),
+        spa: b('spa') ? { seats: n('spaSeats'), kind: str('spaKind') } : null,
+        timeOfDay: n('timeOfDay'),
+      } satisfies PoolParams;
   }
 }
 

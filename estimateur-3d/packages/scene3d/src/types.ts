@@ -16,7 +16,9 @@ export type ScenePreset =
   | { family: 'glazed'; preset: 'veranda' }
   | { family: 'fence'; preset: 'cloture' }
   | { family: 'energy'; preset: 'house-energy' | 'floorplan' | 'roof' }
-  | { family: 'building'; preset: 'immobilier' };
+  | { family: 'building'; preset: 'immobilier' }
+  | { family: 'ground'; preset: 'terrasse' }
+  | { family: 'pool'; preset: 'piscine' };
 
 export type PresetName = ScenePreset['preset'];
 
@@ -319,9 +321,119 @@ export interface PropertyParams {
 
 export type BuildingSceneParams = PropertyParams;
 
+/* ----------------------------------------------------------------- ground */
+
+/** Decking boards (`pine`, `exotic`, `composite`), tiles (`porcelain`), flagstones (`stone`) or exposed-aggregate concrete. */
+export type TerraceMaterial = 'pine' | 'exotic' | 'composite' | 'porcelain' | 'stone' | 'concrete';
+/** `l-shape`: the front corner on the right of the rectangle is left out (a quarter of its area). */
+export type TerraceShape = 'rectangle' | 'l-shape';
+export type LawnKind = 'seeded' | 'turf';
+export type PathMaterial = 'gravel' | 'pavers' | 'slabs' | 'concrete';
+
+export interface GardenPath {
+  /** 1–50 m, from the terrace (or the house) into the garden. At most `MAX_DRAWN_PATH_LENGTH` metres are drawn. */
+  length: number;
+  /** 0.6–3 m. */
+  width: number;
+  /** Default `pavers`. */
+  material?: PathMaterial;
+}
+
+export interface TerraceParams {
+  family: 'ground';
+  preset: 'terrasse';
+  /** Terrace against the facade. Default true; false shows the lawn and the path only. */
+  terrace?: boolean;
+  /** Along the facade, 1–15 m. */
+  length: number;
+  /** Projection from the facade, 1–10 m. */
+  width: number;
+  /** Default `rectangle`. */
+  shape?: TerraceShape;
+  /** Default `composite`. */
+  material?: TerraceMaterial;
+  /** Raised deck, more than 60 cm above the garden, on posts or on a masonry base. */
+  raised?: boolean;
+  /** Railing length along the free edges, 0–60 m (capped to the edges available). */
+  railing?: number;
+  /** Steps down to the garden, 0–10. */
+  steps?: number;
+  /** Recessed light points along the edges, 0–20. */
+  lights?: number;
+  /** Planter box at a corner of the terrace. */
+  planter?: boolean;
+  /** New lawn in front of the terrace, 0–2 000 m². At most `MAX_DRAWN_LAWN_AREA` m² are drawn. */
+  lawn?: number;
+  /** Default `seeded`. Turf shows its rolls. */
+  lawnKind?: LawnKind;
+  /** Garden path, or none. */
+  path?: GardenPath | null;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type GroundSceneParams = TerraceParams;
+
+/* ------------------------------------------------------------------- pool */
+
+/** `roman`: a half-round bay with curved steps at one end. `freeform`: a kidney shape. */
+export type PoolShape = 'rectangle' | 'rounded' | 'roman' | 'freeform';
+/** `flat`: one depth everywhere. `slope`: shallow at the stairs end, deeper at the other end. */
+export type PoolBottom = 'flat' | 'slope';
+/** Inner finish, which also tints the water. `white`: gelcoat of a one-piece shell. */
+export type PoolFinish = 'white' | 'liner-blue' | 'liner-sand' | 'liner-grey' | 'liner-black' | 'membrane' | 'tiles';
+/** Safety device: immersion alarm, glass barrier, submerged slatted cover, bar cover or low enclosure. */
+export type PoolSafety = 'none' | 'alarm' | 'fence' | 'slatted-cover' | 'bar-cover' | 'enclosure';
+export type PoolDeckMaterial = 'concrete' | 'composite' | 'stone';
+export type SpaKind = 'freestanding' | 'inground';
+
+export interface SpaParams {
+  /** 2–8 seats; drives the size of the tub. */
+  seats: number;
+  /** Default `freestanding` (rigid tub on a slab). `inground`: sunk in a deck. */
+  kind?: SpaKind;
+}
+
+export interface PoolParams {
+  family: 'pool';
+  preset: 'piscine';
+  /** Along the facade, 3–12 m, the bay of a roman shape included. */
+  length: number;
+  /** 2–6 m. */
+  width: number;
+  /** Default `rectangle`. */
+  shape?: PoolShape;
+  /** Default `flat` (1.35 m deep). `slope`: 1.10 m to 1.60 m. */
+  bottom?: PoolBottom;
+  /** Default `white`. */
+  finish?: PoolFinish;
+  /** Default `none`. */
+  safety?: PoolSafety;
+  /** Straight steps inside the pool. A roman shape always has its curved steps. */
+  stairs?: boolean;
+  /** Underwater lights on the back wall. */
+  lights?: boolean;
+  /** Heat pump next to the plant room. */
+  heatPump?: boolean;
+  /** Cleaning robot on the floor. */
+  robot?: boolean;
+  /** Paved surround, 0–50 m², laid as an even band around the coping. */
+  deck?: number;
+  /** Default `stone`. */
+  deckMaterial?: PoolDeckMaterial;
+  /** A spa alone instead of the pool. `null` or missing: the pool. */
+  spa?: SpaParams | null;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type PoolSceneParams = PoolParams;
+
 /* ------------------------------------------------------------------ union */
 
-export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams | EnergySceneParams | BuildingSceneParams;
+export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams | EnergySceneParams | BuildingSceneParams
+  | GroundSceneParams
+  | PoolSceneParams;
 
 /** Params type matching a given preset. */
 export type ParamsFor<P extends ScenePreset> = Extract<SceneParams, { family: P['family']; preset: P['preset'] }>;

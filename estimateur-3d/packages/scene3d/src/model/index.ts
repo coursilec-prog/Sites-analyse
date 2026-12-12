@@ -6,6 +6,8 @@ import { buildFence } from './fence';
 import { buildFloorplan } from './floorplan';
 import { buildPergola } from './pergola';
 import { buildRoof } from './roof';
+import { buildPool } from './pool';
+import { buildTerrace } from './terrace';
 import { buildVeranda } from './veranda';
 import type { SceneModel } from './parts';
 
@@ -28,5 +30,9 @@ export function buildModel(params: ResolvedParams): SceneModel {
       return buildRoof(params);
     case 'immobilier':
       return buildProperty(params);
+    case 'terrasse':
+      return buildTerrace(params);
+    case 'piscine':
+      return buildPool(params);
   }
 }

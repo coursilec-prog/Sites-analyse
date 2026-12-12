@@ -11,6 +11,7 @@ import type {
   CarportParams,
   FenceParams,
   FloorplanParams,
+  GardenPath,
   GateParams,
   HeatEmitter,
   HexColor,
@@ -21,6 +22,7 @@ import type {
   OutdoorPlacement,
   PergolaParams,
   PergolaSide,
+  PoolParams,
   RoofFacing,
   RoofParams,
   RoofShape,
@@ -28,6 +30,8 @@ import type {
   SceneParams,
   ScenePreset,
   SideClosure,
+  SpaParams,
+  TerraceParams,
   VerandaParams,
 } from '@e3d/scene3d';
 
@@ -402,6 +406,129 @@ function property(values: Values): PropertyParams {
   });
 }
 
+/* --------------------------------------------------------------- terrasse */
+
+const TERRACE_SHAPE: Record<string, NonNullable<TerraceParams['shape']>> = {
+  rectangle: 'rectangle',
+  'en-l': 'l-shape',
+};
+const TERRACE_MATERIAL: Record<string, NonNullable<TerraceParams['material']>> = {
+  'pin-traite': 'pine',
+  exotique: 'exotic',
+  composite: 'composite',
+  'gres-cerame': 'porcelain',
+  pierre: 'stone',
+  'beton-desactive': 'concrete',
+};
+const LAWN_KIND: Record<string, NonNullable<TerraceParams['lawnKind']>> = {
+  seme: 'seeded',
+  rouleau: 'turf',
+};
+const PATH_MATERIAL: Record<string, NonNullable<GardenPath['material']>> = {
+  gravier: 'gravel',
+  paves: 'pavers',
+  dalles: 'slabs',
+  'beton-desactive': 'concrete',
+};
+
+function terrasse(values: Values): TerraceParams {
+  // A fence or gate asked for in the same project is not drawn: the clôture trade has its own scene.
+  const projects = list(values, 'projet');
+  const path: GardenPath | null = projects.includes('allee')
+    ? compact<GardenPath>({
+        length: number(values, 'alleeLongueur') ?? 8,
+        width: number(values, 'alleeLargeur') ?? 1.2,
+        material: pick(PATH_MATERIAL, text(values, 'alleeMateriau')),
+      })
+    : null;
+  return compact<TerraceParams>({
+    family: 'ground',
+    preset: 'terrasse',
+    terrace: projects.includes('terrasse'),
+    length: number(values, 'longueur') ?? 5,
+    width: number(values, 'largeur') ?? 4,
+    shape: pick(TERRACE_SHAPE, text(values, 'forme')),
+    material: pick(TERRACE_MATERIAL, text(values, 'revetement')),
+    raised: text(values, 'hauteur') === 'surelevee',
+    railing: number(values, 'gardeCorps'),
+    steps: number(values, 'marches'),
+    lights: number(values, 'eclairage'),
+    planter: values['jardiniere'] === true,
+    lawn: projects.includes('gazon') ? (number(values, 'gazonSurface') ?? 0) : 0,
+    lawnKind: pick(LAWN_KIND, text(values, 'gazonType')),
+    path,
+  });
+}
+
+/* ---------------------------------------------------------------- piscine */
+
+const POOL_SHAPE: Record<string, NonNullable<PoolParams['shape']>> = {
+  rectangle: 'rectangle',
+  arrondie: 'rounded',
+  roman: 'roman',
+  libre: 'freeform',
+};
+const POOL_FINISH: Record<string, NonNullable<PoolParams['finish']>> = {
+  'liner-bleu': 'liner-blue',
+  'liner-sable': 'liner-sand',
+  'liner-gris': 'liner-grey',
+  'liner-noir': 'liner-black',
+  membrane: 'membrane',
+  carrelage: 'tiles',
+};
+const POOL_SAFETY: Record<string, NonNullable<PoolParams['safety']>> = {
+  alarme: 'alarm',
+  barriere: 'fence',
+  volet: 'slatted-cover',
+  couverture: 'bar-cover',
+  abri: 'enclosure',
+};
+const POOL_BOTTOM: Record<string, NonNullable<PoolParams['bottom']>> = {
+  plat: 'flat',
+  pente: 'slope',
+};
+const POOL_DECK: Record<string, NonNullable<PoolParams['deckMaterial']>> = {
+  'beton-desactive': 'concrete',
+  composite: 'composite',
+  pierre: 'stone',
+};
+const SPA_KIND: Record<string, NonNullable<SpaParams['kind']>> = {
+  rigide: 'freestanding',
+  encastrable: 'inground',
+};
+
+function piscine(values: Values): PoolParams {
+  if (text(values, 'projet') === 'spa') {
+    return {
+      family: 'pool',
+      preset: 'piscine',
+      length: 8,
+      width: 4,
+      spa: compact<SpaParams>({ seats: number(values, 'spaPlaces') ?? 4, kind: pick(SPA_KIND, text(values, 'spaType')) }),
+    };
+  }
+  // Hidden answers are absent: a shell or a mini pool comes with its own (white) finish, and a
+  // renovation that keeps its lining or its safety device does not say which one it has.
+  const confort = list(values, 'confort');
+  return compact<PoolParams>({
+    family: 'pool',
+    preset: 'piscine',
+    length: number(values, 'longueur') ?? 8,
+    width: number(values, 'largeur') ?? 4,
+    shape: pick(POOL_SHAPE, text(values, 'forme') ?? text(values, 'formeStandard')),
+    bottom: pick(POOL_BOTTOM, text(values, 'fond')),
+    finish: pick(POOL_FINISH, text(values, 'revetement')),
+    safety: pick(POOL_SAFETY, text(values, 'securite')),
+    stairs: confort.includes('escalier'),
+    lights: confort.includes('led'),
+    heatPump: confort.includes('pac'),
+    robot: confort.includes('robot'),
+    deck: number(values, 'plageSurface') ?? 0,
+    deckMaterial: pick(POOL_DECK, text(values, 'plageMateriau')),
+    spa: null,
+  });
+}
+
 /* ----------------------------------------------------------------- public */
 
 const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) => SceneParams }> = {
@@ -413,6 +540,8 @@ const ADAPTERS: Record<string, { preset: ScenePreset; build: (values: Values) =>
   'energy/floorplan': { preset: { family: 'energy', preset: 'floorplan' }, build: floorplan },
   'energy/roof': { preset: { family: 'energy', preset: 'roof' }, build: roof },
   'building/immobilier': { preset: { family: 'building', preset: 'immobilier' }, build: property },
+  'ground/terrasse': { preset: { family: 'ground', preset: 'terrasse' }, build: terrasse },
+  'pool/piscine': { preset: { family: 'pool', preset: 'piscine' }, build: piscine },
 };
 
 function adapterOf(template: Pick<TradeTemplate, 'scene'>): (typeof ADAPTERS)[string] | undefined {

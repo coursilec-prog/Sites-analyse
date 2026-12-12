@@ -27,6 +27,10 @@ function animated(p: ResolvedParams): number[] {
     case 'roof':
     case 'immobilier':
       return [];
+    case 'terrasse':
+      return [];
+    case 'piscine':
+      return [];
   }
 }
 
@@ -43,6 +47,10 @@ function withAnimated(p: ResolvedParams, v: readonly number[]): ResolvedParams {
     case 'floorplan':
     case 'roof':
     case 'immobilier':
+      return p;
+    case 'terrasse':
+      return p;
+    case 'piscine':
       return p;
   }
 }

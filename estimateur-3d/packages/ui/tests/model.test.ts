@@ -2,7 +2,7 @@ import { buildShareHash, computeEstimate, createJourneyState, isHouseholdOnlyFie
 import type { PublicEstimate } from '@e3d/core';
 import { describe, expect, it } from 'vitest';
 import { contactFieldOf, contactTexts, firstInvalidStepIndex, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
-import { COMPLETE_ANSWERS, demos } from './fixtures';
+import { completeAnswers, demos } from './fixtures';
 
 describe('journey start', () => {
   for (const { id, template, client } of demos) {
@@ -20,13 +20,13 @@ describe('journey start', () => {
       // A link never carries the household answers of the energy aids (energy.test.ts).
       const householdAnswers = Object.values(template.fields).some((field) => field.required && isHouseholdOnlyField(field));
       it.skipIf(householdAnswers)('restores a complete shared configuration on the result step', () => {
-        const input = { ...defaults.input, ...COMPLETE_ANSWERS };
+        const input = { ...defaults.input, ...completeAnswers(template) };
         const start = initialJourney(template, client, buildShareHash(template, input, client));
         expect(start.shared).toBe(true);
         const steps = visibleSteps(template, start.journey.input);
         const landing = steps.find((step) => step.id === start.journey.stepId);
         expect(isContactStep(template, landing)).toBe(true);
-        expect(start.journey.input).toMatchObject(COMPLETE_ANSWERS);
+        expect(start.journey.input).toMatchObject(completeAnswers(template));
         expect(start.journey.completedSteps).toEqual(steps.slice(0, -1).map((step) => step.id));
       });
 
@@ -38,7 +38,7 @@ describe('journey start', () => {
       });
 
       it('ignores a tampered link as a whole', () => {
-        const good = buildShareHash(template, { ...defaults.input, ...COMPLETE_ANSWERS }, client);
+        const good = buildShareHash(template, { ...defaults.input, ...completeAnswers(template) }, client);
         const tampered = [
           `${good.slice(0, -4)}AAAA`,
           `${good}x`,
@@ -70,7 +70,7 @@ describe('journey start', () => {
 
 describe('result sections', () => {
   for (const { id, template, client } of demos) {
-    const estimate = toPublicEstimate(computeEstimate(template, client, { ...createJourneyState(template, client).input, ...COMPLETE_ANSWERS }));
+    const estimate = toPublicEstimate(computeEstimate(template, client, { ...createJourneyState(template, client).input, ...completeAnswers(template) }));
 
     it(`${id}: follows the order of the template and knows every block`, () => {
       for (const block of template.outputs) expect(KNOWN_RESULT_BLOCKS).toContain(block);
