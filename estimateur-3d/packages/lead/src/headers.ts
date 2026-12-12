@@ -19,6 +19,18 @@ export interface HeadersFileOptions {
   embedMaxAge?: number;
   /** Extra sources per directive, added to the defaults (for example a geocoding API in `connect-src`). */
   extraCsp?: Partial<Record<CspDirective, string[]>>;
+  /**
+   * The page loads the anti-robot widget (default). `false` (a page whose form sends nothing, such as a
+   * prospect demonstration) leaves its host out of `script-src` and `frame-src`.
+   */
+  antiRobot?: boolean;
+  /**
+   * Folder the page is served from, `/` by default. Every rule is written under it (`/d/<token>/*`), so
+   * that the rules of several pages can share the `_headers` file of one Pages project.
+   */
+  basePath?: string;
+  /** The output ships `/embed.js` (default). `false` drops its rule. */
+  embedScript?: boolean;
 }
 
 type HeadersFileConfig = Pick<ClientConfig, 'domain'> & Partial<Pick<ClientConfig, 'analytics'>>;
@@ -45,6 +57,8 @@ function frameAncestor(origin: string): string {
   return value;
 }
 const CSP_SOURCE = /^[A-Za-z0-9'*:/._-]+$/;
+/** `/` or `/d/abc/`: segments of plain characters, never `.` or `..`. */
+const BASE_PATH = /^\/(?:(?!\.{1,2}\/)[A-Za-z0-9._-]+\/)*$/;
 const HEADER_VALUE = /^[\x20-\x7e]+$/;
 const ASSET_PATH = /^\/[A-Za-z0-9/._*:-]*$/;
 
@@ -61,12 +75,12 @@ function unique(values: string[]): string[] {
 export function buildContentSecurityPolicy(config: HeadersFileConfig, options: HeadersFileOptions = {}): string {
   const directives: Record<CspDirective, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", TURNSTILE],
+    'script-src': options.antiRobot === false ? ["'self'"] : ["'self'", TURNSTILE],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'"],
     'connect-src': ["'self'"],
-    'frame-src': [TURNSTILE],
+    'frame-src': options.antiRobot === false ? ["'none'"] : [TURNSTILE],
     'worker-src': ["'self'", 'blob:'],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
@@ -91,6 +105,7 @@ export function buildContentSecurityPolicy(config: HeadersFileConfig, options: H
  * Content of the Pages `_headers` file: CSP with `frame-ancestors` limited to `domain.embedOrigins`,
  * `nosniff`, `Referrer-Policy`, HSTS, `Permissions-Policy`, immutable cache on hashed assets, short cache on `/embed.js`,
  * and an optional `X-Robots-Tag`. Throws on a value that could break or inject a header.
+ * A page served from a sub-folder (`basePath`) gets its rules under that folder.
  */
 export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFileOptions = {}): string {
   const global = [
@@ -104,13 +119,17 @@ export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFile
   ];
   if (options.robots) global.push(`X-Robots-Tag: ${assertValid(HEADER_VALUE, options.robots, 'X-Robots-Tag')}`);
 
-  const blocks: [string, string[]][] = [['/*', global]];
+  const base = assertValid(BASE_PATH, options.basePath ?? '/', 'base path');
+  const under = (path: string): string => `${base}${path.slice(1)}`;
+  const blocks: [string, string[]][] = [[under('/*'), global]];
   for (const path of options.hashedAssetPaths ?? ['/assets/*']) {
-    blocks.push([assertValid(ASSET_PATH, path, 'asset path'), ['Cache-Control: public, max-age=31536000, immutable']]);
+    blocks.push([under(assertValid(ASSET_PATH, path, 'asset path')), ['Cache-Control: public, max-age=31536000, immutable']]);
   }
-  const embedMaxAge = options.embedMaxAge ?? 300;
-  if (!Number.isInteger(embedMaxAge) || embedMaxAge < 0) throw new Error('buildHeadersFile: invalid embedMaxAge');
-  blocks.push(['/embed.js', [`Cache-Control: public, max-age=${embedMaxAge}`]]);
+  if (options.embedScript !== false) {
+    const embedMaxAge = options.embedMaxAge ?? 300;
+    if (!Number.isInteger(embedMaxAge) || embedMaxAge < 0) throw new Error('buildHeadersFile: invalid embedMaxAge');
+    blocks.push([under('/embed.js'), [`Cache-Control: public, max-age=${embedMaxAge}`]]);
+  }
 
   return `${blocks.map(([path, lines]) => `${path}\n${lines.map((line) => `  ${line}`).join('\n')}`).join('\n\n')}\n`;
 }
