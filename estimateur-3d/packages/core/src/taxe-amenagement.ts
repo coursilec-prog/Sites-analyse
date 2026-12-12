@@ -3,7 +3,7 @@
  * montant = surface taxable × valeur forfaitaire × (taux communal + taux départemental).
  */
 import type { SeparateItem } from './estimate';
-import { fr } from './i18n/fr';
+import { frTaxeAmenagement } from './i18n/fr-taxe-amenagement';
 import { roundEuro } from './money';
 import type { Source } from './schema';
 
@@ -69,29 +69,29 @@ export function computeTaxeAmenagement(input: TaxeAmenagementInput): TaxeAmenage
 
   if (input.kind === 'piscine') {
     unitValue = input.values?.pool ?? TAXE_AMENAGEMENT_2026.poolValue;
-    assumptions.push(fr.taxeAmenagement.poolBase(surface, unitValue));
+    assumptions.push(frTaxeAmenagement.poolBase(surface, unitValue));
   } else {
     unitValue = input.ileDeFrance
       ? (input.values?.idf ?? TAXE_AMENAGEMENT_2026.valueIdf)
       : (input.values?.outsideIdf ?? TAXE_AMENAGEMENT_2026.valueOutsideIdf);
     assumptions.push(
-      fr.taxeAmenagement.base(surface, unitValue),
-      input.ileDeFrance ? fr.taxeAmenagement.ileDeFrance : fr.taxeAmenagement.outsideIleDeFrance,
+      frTaxeAmenagement.base(surface, unitValue),
+      input.ileDeFrance ? frTaxeAmenagement.ileDeFrance : frTaxeAmenagement.outsideIleDeFrance,
     );
     if (input.primaryResidence) {
       const remaining = Math.max(0, TAXE_AMENAGEMENT_2026.abatementSurface - Math.max(0, input.existingSurface ?? 0));
       abatedSurface = Math.min(surface, remaining);
     }
     assumptions.push(
-      abatedSurface > 0 ? fr.taxeAmenagement.abatementApplied(abatedSurface) : fr.taxeAmenagement.abatementNotApplied,
+      abatedSurface > 0 ? frTaxeAmenagement.abatementApplied(abatedSurface) : frTaxeAmenagement.abatementNotApplied,
     );
   }
 
   const taxableBase = (surface - abatedSurface * TAXE_AMENAGEMENT_2026.abatementRate) * unitValue;
   const totalRate = Math.max(0, input.communalRate) + Math.max(0, input.departmentalRate);
-  assumptions.push(fr.taxeAmenagement.rates(input.communalRate, input.departmentalRate));
-  if (input.ratesAreDefaults) assumptions.push(fr.taxeAmenagement.defaultRates);
-  assumptions.push(fr.taxeAmenagement.notInTotal);
+  assumptions.push(frTaxeAmenagement.rates(input.communalRate, input.departmentalRate));
+  if (input.ratesAreDefaults) assumptions.push(frTaxeAmenagement.defaultRates);
+  assumptions.push(frTaxeAmenagement.notInTotal);
 
   return {
     amount: roundEuro(taxableBase * totalRate),
@@ -110,7 +110,7 @@ export function taxeAmenagementItem(result: TaxeAmenagementResult): SeparateItem
   return {
     id: 'taxe-amenagement',
     kind: 'taxe-amenagement',
-    label: fr.taxeAmenagement.label(result.year),
+    label: frTaxeAmenagement.label(result.year),
     amount: result.amount,
     assumptions: result.assumptions,
     source: result.source,

@@ -8,6 +8,7 @@
  */
 import type { DerivedQuantity, Notice } from '../estimate';
 import { fr } from '../i18n/fr';
+import { frCloture } from '../i18n/fr-cloture';
 import { GAMME_OFFERS, GAMME_TIERS } from './shared';
 import type { DraftLine, TradeComputation, TradeContext, TradeModule } from './types';
 
@@ -138,7 +139,7 @@ function compute(ctx: TradeContext): TradeComputation {
     pushInstalled(
       {
         id: 'portail',
-        label: fr.cloture.gateSupply(
+        label: frCloture.gateSupply(
           ctx.label('stylePortail', style),
           ctx.label('ouverture', opening),
           ctx.label('materiau', material),
@@ -147,27 +148,27 @@ function compute(ctx: TradeContext): TradeComputation {
         quantity: 1,
         unit: fr.units.unit,
         gridKeys: keys,
-        detail: fr.cloture.gateDetail(width),
+        detail: frCloture.gateDetail(width),
       },
-      { id: 'portail-pose', label: fr.cloture.gateLabor },
+      { id: 'portail-pose', label: frCloture.gateLabor },
       price,
     );
     derived.push({ id: 'gateWidth', label: fr.derived.gateWidth, value: width, unit: 'm' });
 
     if (ctx.flag('motorisation') === true) {
-      pushFlat('motorisation', fr.cloture.motorisation, 'option', CLOTURE_GRID.motorisation(gamme), 1, fr.units.unit, CLOTURE_VAT.motorisation);
+      pushFlat('motorisation', frCloture.motorisation, 'option', CLOTURE_GRID.motorisation(gamme), 1, fr.units.unit, CLOTURE_VAT.motorisation);
       const distance = ctx.numberOr('distanceElec', 0);
-      if (distance > 0) pushFlat('electricite', fr.cloture.electricity, 'civil', CLOTURE_GRID.electricity, distance, fr.units.linearMeter);
+      if (distance > 0) pushFlat('electricite', frCloture.electricity, 'civil', CLOTURE_GRID.electricity, distance, fr.units.linearMeter);
     }
     for (const accessory of ctx.options('accessoires')) {
-      pushFlat(`accessoire-${accessory}`, fr.cloture.accessory(ctx.label('accessoires', accessory)), 'option', CLOTURE_GRID.accessory(accessory));
+      pushFlat(`accessoire-${accessory}`, frCloture.accessory(ctx.label('accessoires', accessory)), 'option', CLOTURE_GRID.accessory(accessory));
     }
     if (ctx.optionOr('piliers', 'existants') === 'a-creer') {
-      pushFlat('piliers', fr.cloture.pillars, 'civil', CLOTURE_GRID.pillars, 2);
+      pushFlat('piliers', frCloture.pillars, 'civil', CLOTURE_GRID.pillars, 2);
     }
   }
 
-  if (ctx.flag('portillon') === true) pushFlat('portillon', fr.cloture.wicket, 'option', CLOTURE_GRID.wicket);
+  if (ctx.flag('portillon') === true) pushFlat('portillon', frCloture.wicket, 'option', CLOTURE_GRID.wicket);
 
   if (hasFence) {
     const type = ctx.option('typeCloture');
@@ -185,20 +186,20 @@ function compute(ctx: TradeContext): TradeComputation {
     pushInstalled(
       {
         id: 'cloture',
-        label: fr.cloture.fenceSupply(ctx.label('typeCloture', type)),
+        label: frCloture.fenceSupply(ctx.label('typeCloture', type)),
         quantity: length,
         unit: fr.units.linearMeter,
         gridKeys: keys,
-        detail: fr.cloture.fenceDetail(height),
+        detail: frCloture.fenceDetail(height),
       },
-      { id: 'cloture-pose', label: fr.cloture.fenceLabor },
+      { id: 'cloture-pose', label: frCloture.fenceLabor },
       perMeter,
     );
 
     // Les prix au mètre « posé » comprennent les fondations : la ligne n'apparaît que si la grille fixe un prix au poteau.
     const posts = fencePostCount(length);
     if (grid.price(CLOTURE_GRID.foundation) > 0) {
-      pushFlat('fondations', fr.cloture.foundations, 'civil', CLOTURE_GRID.foundation, posts);
+      pushFlat('fondations', frCloture.foundations, 'civil', CLOTURE_GRID.foundation, posts);
     }
     derived.push(
       { id: 'fenceLength', label: fr.derived.fenceLength, value: length, unit: 'm' },
@@ -207,7 +208,7 @@ function compute(ctx: TradeContext): TradeComputation {
   }
 
   const notices: Notice[] = [
-    { kind: 'urbanism', code: 'cloture-dp-possible', severity: 'warning', title: fr.cloture.urbanismTitle, text: fr.cloture.urbanismAlert },
+    { kind: 'urbanism', code: 'cloture-dp-possible', severity: 'warning', title: frCloture.urbanismTitle, text: frCloture.urbanismAlert },
   ];
 
   // Le brief ne donne aucun repère de délai pour ce métier : pas de délai indicatif par défaut.

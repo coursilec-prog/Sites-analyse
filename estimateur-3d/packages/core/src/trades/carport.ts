@@ -7,6 +7,7 @@
  */
 import type { DerivedQuantity, Notice } from '../estimate';
 import { fr } from '../i18n/fr';
+import { frCarport } from '../i18n/fr-carport';
 import type { LegalFlag } from '../schema';
 import { assessUrbanism, urbanismNotice } from '../urbanism';
 import { laborLines, leadTime, readZoneU, rectangleArea } from './shared';
@@ -92,9 +93,9 @@ function compute(ctx: TradeContext): TradeComputation {
   const snowWind = grid.percent(snowWindKey);
   const factor = 1 + snowWind;
   if (department && snowWindKey === CARPORT_GRID.snowWindDefault) {
-    internalWarnings.push(fr.carport.internalSnowWindDefault(department));
+    internalWarnings.push(frCarport.internalSnowWindDefault(department));
   }
-  const snowWindDetail = snowWind !== 0 ? fr.carport.snowWindDetail(snowWind) : undefined;
+  const snowWindDetail = snowWind !== 0 ? frCarport.snowWindDetail(snowWind) : undefined;
   const withDetail = <T extends DraftLine>(line: T): T => (snowWindDetail ? { ...line, detail: snowWindDetail } : line);
 
   const lines: DraftLine[] = [];
@@ -109,7 +110,7 @@ function compute(ctx: TradeContext): TradeComputation {
   lines.push(
     withDetail({
       id: 'structure',
-      label: fr.carport.structure(ctx.label('materiau', material)),
+      label: frCarport.structure(ctx.label('materiau', material)),
       category: 'supply',
       quantity: surface,
       unit: fr.units.squareMeter,
@@ -126,7 +127,7 @@ function compute(ctx: TradeContext): TradeComputation {
     lines.push(
       withDetail({
         id: 'toit',
-        label: solar ? fr.carport.solarRoof : fr.carport.roof(ctx.label('toit', roof)),
+        label: solar ? frCarport.solarRoof : frCarport.roof(ctx.label('toit', roof)),
         category: 'supply',
         quantity: surface,
         unit: fr.units.squareMeter,
@@ -179,16 +180,16 @@ function compute(ctx: TradeContext): TradeComputation {
 
   const notices: Notice[] = [
     urbanismNotice(assessUrbanism({ footprint: surface, zoneU: readZoneU(ctx), attached })),
-    { kind: 'legal', code: 'carport-parking-tax', severity: 'warning', text: fr.carport.parkingTax },
+    { kind: 'legal', code: 'carport-parking-tax', severity: 'warning', text: frCarport.parkingTax },
   ];
   const extraLegalFlags: LegalFlag[] = [];
   if (solar) {
     notices.push(
-      { kind: 'info', code: 'carport-solar-no-production', severity: 'warning', text: fr.carport.solarNotice },
-      { kind: 'vat', code: 'carport-solar-vat', severity: 'info', text: fr.carport.solarVat },
+      { kind: 'info', code: 'carport-solar-no-production', severity: 'warning', text: frCarport.solarNotice },
+      { kind: 'vat', code: 'carport-solar-vat', severity: 'info', text: frCarport.solarVat },
     );
     extraLegalFlags.push('france-renov', 'demarchage-interdit');
-    internalWarnings.push(fr.carport.internalNoSolarModule);
+    internalWarnings.push(frCarport.internalNoSolarModule);
   }
 
   const derived: DerivedQuantity[] = [
@@ -200,7 +201,7 @@ function compute(ctx: TradeContext): TradeComputation {
     lines,
     derived,
     notices,
-    leadTime: leadTime(null, [1, 2], fr.carport.leadTime),
+    leadTime: leadTime(null, [1, 2], frCarport.leadTime),
     internalWarnings,
     minimumBilling: { gridKey: CARPORT_GRID.minimum, vatRuleId },
     extraLegalFlags,

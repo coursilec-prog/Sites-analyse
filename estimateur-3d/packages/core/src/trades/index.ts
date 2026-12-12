@@ -1,19 +1,10 @@
 /**
  * Registre des modules de prix. Ouvert : chaque métier s'y ajoute avec `registerTrade`
- * (ou en complétant la liste ci-dessous quand son module vit dans ce paquet).
+ * (ou par le manifeste des métiers quand son module vit dans ce paquet, voir ./registry.ts).
  */
 import type { TradeId } from '../schema';
-import { carportModule } from './carport';
-import { clotureModule } from './cloture';
-import { climatisationModule } from './climatisation';
-import { pacModule } from './pac';
-import { immobilierModule } from './immobilier';
-import { pergolaModule } from './pergola';
-import { photovoltaiqueModule } from './photovoltaique';
-import { piscineModule } from './piscine';
-import { terrasseModule } from './terrasse';
+import { TRADE_MODULES } from './registry';
 import type { TradeModule } from './types';
-import { verandaModule } from './veranda';
 
 const registry = new Map<TradeId, TradeModule>();
 
@@ -30,23 +21,9 @@ export function listTradeModules(): TradeModule[] {
   return [...registry.values()];
 }
 
-for (const module of [pergolaModule, carportModule, verandaModule, clotureModule]) registerTrade(module);
-registerTrade(pacModule);
-registerTrade(climatisationModule);
-registerTrade(photovoltaiqueModule);
-registerTrade(immobilierModule);
-registerTrade(terrasseModule);
-registerTrade(piscineModule);
+// Les métiers du manifeste (apps/estimator/build/trades.ts) ; le build d'un client n'en garde qu'un.
+for (const module of TRADE_MODULES) registerTrade(module);
 
 export * from './shared';
-export * from './pergola';
-export * from './carport';
-export * from './veranda';
-export * from './cloture';
-export * from './climatisation';
-export * from './pac';
-export * from './photovoltaique';
-export * from './immobilier';
-export * from './terrasse';
-export * from './piscine';
+export * from './registry';
 export * from './types';

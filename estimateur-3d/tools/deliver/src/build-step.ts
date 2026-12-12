@@ -9,6 +9,8 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import type { TradeTemplate } from '@e3d/core';
+import { tradeRegistries } from '@e3d/estimator/build/trades';
 import { currentAcceptance } from './acceptance-step';
 import { loadClient, record } from './client';
 import type { LoadedClient } from './client';
@@ -110,13 +112,15 @@ function buildEstimator(ctx: Context, paths: ClientPaths): Promise<string> {
 }
 
 /** Bundles the Pages Function into a single file with no import, so that the deployment needs nothing of the monorepo. */
-async function bundleFunction(paths: ClientPaths): Promise<void> {
+async function bundleFunction(paths: ClientPaths, template: TradeTemplate): Promise<void> {
   const { build } = await import('vite');
   await build({
     configFile: false,
     root: ESTIMATOR_ROOT,
     logLevel: 'warn',
     publicDir: false,
+    // Like the page: the trade registries keep only the trade of this client.
+    plugins: [tradeRegistries(() => template)],
     ssr: { noExternal: true, target: 'webworker' },
     build: {
       ssr: 'functions/api/lead.ts',
@@ -167,7 +171,7 @@ export async function runBuild(ctx: Context, options: BuildOptions): Promise<num
   }
   rmSync(paths.livrable, { recursive: true, force: true });
   const output = await buildEstimator(ctx, paths);
-  await bundleFunction(paths);
+  await bundleFunction(paths, client.template);
 
   const warnings = output
     .replace(/\x1b\[[0-9;]*m/g, '')

@@ -13,7 +13,7 @@
  * 6. Indice de confiance selon le nombre de ventes et leur dispersion (écart interquartile / médiane).
  */
 import type { PropertyValuation, ValuationAdjustment, ValuationConfidence, ValuationVisitReason } from './estimate';
-import { fr } from './i18n/fr';
+import { frValuation } from './i18n/fr-valuation';
 import type { MarketData, MarketSector, MarketTypeStats, PropertyType, Source } from './schema';
 
 /** (J) Réglages du modèle, hypothèses non calibrées : à revoir avec les premières estimations en visite. */
@@ -120,7 +120,7 @@ export function valueProperty(market: MarketData | undefined, request: Valuation
 
   const model = market.models[request.type];
   const dvfSource: Source = {
-    label: fr.valuation.dvfSource(market.source.updatedAt),
+    label: frValuation.dvfSource(market.source.updatedAt),
     date: market.source.updatedAt,
   };
   const adjustments: ValuationAdjustment[] = [];
@@ -130,7 +130,7 @@ export function valueProperty(market: MarketData | undefined, request: Valuation
     const ref = request.agencyReference;
     adjustments.push({
       id: 'reference-agence',
-      label: fr.valuation.adjustments.agencyReference,
+      label: frValuation.adjustments.agencyReference,
       effect: round3(ref.perSqm / stats.adjustedPerSqm.p50 - 1),
       origin: 'grid',
       gridKey: ref.gridKey,
@@ -145,18 +145,18 @@ export function valueProperty(market: MarketData | undefined, request: Valuation
     const dataEffects: [string, string, number][] = [
       [
         'surface',
-        fr.valuation.adjustments.surface(request.surface, stats.reference.surface),
+        frValuation.adjustments.surface(request.surface, stats.reference.surface),
         clampLog(model.surface * Math.log(request.surface / stats.reference.surface)),
       ],
     ];
     if (request.type === 'maison' && model.land !== undefined && stats.reference.land !== undefined) {
       dataEffects.push([
         'terrain',
-        fr.valuation.adjustments.land(request.land, stats.reference.land),
+        frValuation.adjustments.land(request.land, stats.reference.land),
         clampLog(model.land * (Math.log1p(request.land) - Math.log1p(stats.reference.land))),
       ]);
     }
-    if (request.dependency) dataEffects.push(['dependance', fr.valuation.adjustments.dependency, clampLog(model.dependency)]);
+    if (request.dependency) dataEffects.push(['dependance', frValuation.adjustments.dependency, clampLog(model.dependency)]);
     for (const [id, label, log] of dataEffects) {
       logPrice += log;
       adjustments.push({ id, label, effect: round3(Math.exp(log) - 1), origin: 'dvf', source: dvfSource, calibrated: false });

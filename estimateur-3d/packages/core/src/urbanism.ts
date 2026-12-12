@@ -4,7 +4,7 @@
  * Le résultat est toujours « à confirmer auprès de votre mairie (PLU) ».
  */
 import type { Notice, UrbanismBadge } from './estimate';
-import { fr } from './i18n/fr';
+import { frUrbanism } from './i18n/fr-urbanism';
 import type { Source } from './schema';
 
 export const URBANISM_SOURCE: Source = {
@@ -61,32 +61,32 @@ export function assessUrbanism(input: UrbanismInput): UrbanismResult {
   if (footprint <= limits.noFormalityMax) {
     if (input.protectedSector) {
       formality = 'dp';
-      sentences.push(fr.urbanism.dpProtected(footprint));
+      sentences.push(frUrbanism.dpProtected(footprint));
     } else {
       formality = 'none';
-      sentences.push(fr.urbanism.none(footprint), fr.urbanism.noneProtected);
+      sentences.push(frUrbanism.none(footprint), frUrbanism.noneProtected);
     }
   } else if (footprint <= limits.declarationMax) {
     formality = 'dp';
-    sentences.push(fr.urbanism.dpSmall(footprint));
+    sentences.push(frUrbanism.dpSmall(footprint));
   } else if (footprint <= limits.zoneUDeclarationMax) {
     if (zoneU === true && attached && !overTotal) {
       formality = 'dp';
-      sentences.push(fr.urbanism.dpZoneU(footprint));
+      sentences.push(frUrbanism.dpZoneU(footprint));
     } else {
       formality = 'pc';
-      if (zoneU === true && attached && overTotal && total !== null) sentences.push(fr.urbanism.pcMidTotal(total));
-      else sentences.push(fr.urbanism.pcMid(footprint));
-      if (zoneU === null && attached && !overTotal) sentences.push(fr.urbanism.pcMidUnknownZone);
+      if (zoneU === true && attached && overTotal && total !== null) sentences.push(frUrbanism.pcMidTotal(total));
+      else sentences.push(frUrbanism.pcMid(footprint));
+      if (zoneU === null && attached && !overTotal) sentences.push(frUrbanism.pcMidUnknownZone);
     }
   } else {
     formality = 'pc';
-    sentences.push(fr.urbanism.pcLarge(footprint));
+    sentences.push(frUrbanism.pcLarge(footprint));
   }
 
   const architectRequired = formality === 'pc' && overTotal;
-  if (architectRequired && total !== null) sentences.push(fr.urbanism.architect(total));
-  sentences.push(fr.urbanism.setback, fr.urbanism.closing);
+  if (architectRequired && total !== null) sentences.push(frUrbanism.architect(total));
+  sentences.push(frUrbanism.setback, frUrbanism.closing);
 
   const badge: UrbanismBadge = architectRequired
     ? 'architecte'
@@ -98,7 +98,7 @@ export function assessUrbanism(input: UrbanismInput): UrbanismResult {
     formality,
     architectRequired,
     badge,
-    title: fr.urbanism.title(fr.urbanism.badges[badge]),
+    title: frUrbanism.title(frUrbanism.badges[badge]),
     text: sentences.join(' '),
     source: URBANISM_SOURCE,
   };

@@ -3,7 +3,7 @@
  * normalisées et la grille, et rend des lignes HT « brutes ». Le moteur (`engine.ts`) applique
  * ensuite le coefficient régional, la TVA par ligne, le minimum de facturation et les arrondis.
  */
-import type { EnergyDraft } from '../energy';
+import type { EnergyDraft, EnergyFamily } from '../energy';
 import type { DerivedQuantity, LeadTime, LineCategory, Notice, PropertyValuation, SeparateItem } from '../estimate';
 import type { GridReader } from '../grid';
 import type { RegionResolution } from '../regions';
@@ -98,6 +98,11 @@ export interface TradeModule {
   /** Champ qui porte la gamme pour les offres A/B/C, ou null si le métier n'en a pas. */
   offers: { field: string; tiers: readonly OfferTier[] } | null;
   compute(ctx: TradeContext): TradeComputation;
+  /**
+   * Famille Énergie : complète le brouillon `energy` de `compute` et le résume pour le lead
+   * (`energyFamily` de energy.ts). Passer par le module garde ce code hors des builds des autres métiers.
+   */
+  energy?: EnergyFamily;
   /**
    * Règles de scoring propres au métier (ex. PAC : chauffage au fioul +30). Points signés, ajoutés
    * aux critères génériques ; le total reste borné entre 0 et 100.
