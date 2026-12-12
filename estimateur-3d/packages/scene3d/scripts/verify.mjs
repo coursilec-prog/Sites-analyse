@@ -25,6 +25,9 @@ const HEAVY = {
     unitKind: 'cassette', outdoor: 'balcony', concealedLines: false, darkUnits: true, lineLength: 30,
   },
   roof: { roofShape: 'hip', panArea: 80, pitch: 45, facing: 'south-east', battery: true },
+  immobilier: {
+    kind: 'house', area: 500, rooms: 15, storeys: 3, plot: 10000, style: 'traditional', garden: true, terrace: true, balcony: true, parking: true,
+  },
 };
 
 /** Parameter sweeps used to look for leaks: every update changes the geometry. */
@@ -60,6 +63,11 @@ const SWEEPS = {
   roof: (i) => ({
     roofShape: ['gable', 'hip', 'flat', 'shed'][i % 4], panArea: 10 + ((i * 7) % 71), pitch: (i * 5) % 50,
     facing: ['south', 'south-east', 'east-west'][i % 3], battery: i % 2 === 0,
+  }),
+  immobilier: (i) => ({
+    kind: i % 2 ? 'apartment' : 'house', area: 9 + ((i * 37) % 490), rooms: 1 + (i % 15), storeys: 1 + (i % 3),
+    plot: (i * 413) % 10000, floor: (i * 7) % 41, style: ['traditional', 'postwar', 'suburban', 'contemporary'][i % 4],
+    balcony: i % 3 === 0, terrace: i % 4 === 1, garden: i % 2 === 0, parking: i % 5 < 2,
   }),
 };
 
@@ -105,14 +113,14 @@ try {
       await page.evaluate(() => window.__bench.mount());
       await settle(page);
     }
-    for (const preset of ['carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'pergola']) {
+    for (const preset of ['carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'pergola']) {
       await page.evaluate((name) => window.__bench.select(name), preset);
       await settle(page);
     }
     const mode = await page.evaluate(() => window.__bench.mode());
     const shot = await page.evaluate(() => window.__bench.snapshotSize());
     await page.evaluate(() => window.__bench.unmount());
-    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `10 remontages, erreurs console : ${page.errors.length}`);
+    check('dispose() puis remontage', mode === 'webgl' && shot.size > 20_000 && page.errors.length === 0, `11 remontages, erreurs console : ${page.errors.length}`);
     if (page.errors.length) console.log(page.errors);
     await page.context().close();
   }
@@ -245,7 +253,7 @@ try {
 {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
-    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof']) {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier']) {
       const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
       const info = await page.evaluate(() => ({
         mode: window.__bench.mode(),

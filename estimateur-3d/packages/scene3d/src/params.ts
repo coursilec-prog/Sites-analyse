@@ -7,8 +7,10 @@ import type {
   FloorplanRoom,
   RoofParams,
   HouseEnergyParams,
+  BuildingStyle,
   PergolaParams,
   PergolaSide,
+  PropertyParams,
   ScenePreset,
   SceneParams,
   SideClosure,
@@ -17,6 +19,9 @@ import type {
 
 /** Longest fence line actually drawn, in metres. Longer fences are truncated. */
 export const MAX_DRAWN_FENCE_LENGTH = 30;
+
+/** Largest plot actually drawn around a house, in m². Larger plots are truncated. */
+export const MAX_DRAWN_PLOT = 1500;
 
 export const DEFAULT_COLORS = {
   anthracite: '#383e42', // RAL 7016, indicative
@@ -58,6 +63,11 @@ export type ResolvedFence = Omit<Resolved<FenceParams>, 'gate'> & {
 export type ResolvedHouseEnergy = Resolved<HouseEnergyParams>;
 export type ResolvedFloorplan = Omit<Resolved<FloorplanParams>, 'rooms'> & { rooms: Array<Required<FloorplanRoom>> };
 export type ResolvedRoof = Resolved<RoofParams>;
+export type ResolvedProperty = Resolved<PropertyParams> & {
+  /** Plot area actually drawn (≤ MAX_DRAWN_PLOT). */
+  drawnPlot: number;
+  plotTruncated: boolean;
+};
 export type ResolvedParams =
   | ResolvedPergola
   | ResolvedCarport
@@ -65,7 +75,8 @@ export type ResolvedParams =
   | ResolvedFence
   | ResolvedHouseEnergy
   | ResolvedFloorplan
-  | ResolvedRoof;
+  | ResolvedRoof
+  | ResolvedProperty;
 
 export function resolveRoof(p: RoofParams): ResolvedRoof {
   const roofShape = p.roofShape ?? 'gable';
@@ -245,6 +256,30 @@ export function resolveFence(p: FenceParams): ResolvedFence {
   };
 }
 
+const BUILDING_STYLES: readonly BuildingStyle[] = ['traditional', 'postwar', 'suburban', 'contemporary'];
+
+export function resolveProperty(p: PropertyParams): ResolvedProperty {
+  const plot = clamp(p.plot ?? 400, 0, 10_000);
+  return {
+    family: 'building',
+    preset: 'immobilier',
+    kind: p.kind === 'house' ? 'house' : 'apartment',
+    area: clamp(p.area, 9, 500),
+    rooms: Math.round(clamp(p.rooms ?? 3, 1, 15)),
+    storeys: Math.round(clamp(p.storeys ?? 2, 1, 3)),
+    plot,
+    floor: Math.round(clamp(p.floor ?? 2, 0, 40)),
+    style: p.style !== undefined && BUILDING_STYLES.includes(p.style) ? p.style : 'suburban',
+    balcony: p.balcony ?? false,
+    terrace: p.terrace ?? false,
+    garden: p.garden ?? false,
+    parking: p.parking ?? false,
+    timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
+    drawnPlot: Math.min(plot, MAX_DRAWN_PLOT),
+    plotTruncated: plot > MAX_DRAWN_PLOT,
+  };
+}
+
 /** Clamps every value to its documented range and fills the defaults. Pure. */
 export function resolveParams(params: SceneParams): ResolvedParams {
   switch (params.preset) {
@@ -262,6 +297,8 @@ export function resolveParams(params: SceneParams): ResolvedParams {
       return resolveFloorplan(params);
     case 'roof':
       return resolveRoof(params);
+    case 'immobilier':
+      return resolveProperty(params);
   }
 }
 
@@ -288,6 +325,8 @@ export function defaultSceneParams(preset: ScenePreset): SceneParams {
       return { family: 'energy', preset: 'floorplan', rooms: [{ area: 28, kw: 3.5 }, { area: 12, kw: 2 }] };
     case 'roof':
       return { family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south' };
+    case 'immobilier':
+      return { family: 'building', preset: 'immobilier', kind: 'house', area: 110, rooms: 5, plot: 500, garden: true };
   }
 }
 

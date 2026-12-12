@@ -5,7 +5,17 @@
  * font échouer `tsc` si les deux divergent.
  */
 import * as v from 'valibot';
-import type { AidTable, ClientConfig, Condition, FieldDef, PriceEntry, Source, TradeTemplate, VatRule } from './schema';
+import type {
+  AidTable,
+  ClientConfig,
+  Condition,
+  FieldDef,
+  MarketData,
+  PriceEntry,
+  Source,
+  TradeTemplate,
+  VatRule,
+} from './schema';
 
 export const TRADE_IDS = [
   'pergola',
@@ -47,6 +57,17 @@ const nonEmpty = v.pipe(v.string(), v.minLength(1));
 const isoDate = v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/, 'Date attendue au format AAAA-MM-JJ.'));
 const hexColor = v.pipe(v.string(), v.regex(/^#[0-9A-Fa-f]{6}$/, 'Couleur attendue au format #RRGGBB.'));
 const httpsUrl = v.pipe(v.string(), v.regex(/^https:\/\/[^\s]+$/, 'URL https attendue.'));
+/**
+ * Origin allowed to frame the estimator: https, or a loopback origin (`http://localhost:5360`,
+ * `http://127.0.0.1:5364`) so that a real build can be framed by a page served on the same machine.
+ */
+const embedOrigin = v.pipe(
+  v.string(),
+  v.regex(
+    /^(?:https:\/\/[^\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?)$/,
+    'URL https attendue (ou origine locale http://localhost ou http://127.0.0.1).',
+  ),
+);
 const email = v.pipe(v.string(), v.email('Email invalide.'));
 const vatRate = v.picklist([0.055, 0.1, 0.2], 'Taux de TVA attendu : 0.055, 0.1 ou 0.2.');
 const tradeId = v.picklist(TRADE_IDS);
@@ -161,6 +182,55 @@ export const TradeTemplateSchema = v.strictObject({
   defaultAids: v.optional(v.array(AidTableSchema)),
 });
 
+const euroPerSqm = v.pipe(v.number(), v.minValue(0), v.maxValue(100_000));
+const PriceQuartilesSchema = v.strictObject({ p25: euroPerSqm, p50: euroPerSqm, p75: euroPerSqm });
+const salesCount = v.pipe(v.number(), v.integer(), v.minValue(1));
+const effect = v.pipe(v.number(), v.minValue(-1), v.maxValue(1));
+
+const MarketTypeStatsSchema = v.strictObject({
+  sales: salesCount,
+  perSqm: PriceQuartilesSchema,
+  adjustedPerSqm: PriceQuartilesSchema,
+  reference: v.strictObject({
+    surface: v.pipe(v.number(), v.minValue(1), v.maxValue(10_000)),
+    land: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1_000_000))),
+  }),
+  years: v.optional(
+    v.array(
+      v.strictObject({ year: v.pipe(v.number(), v.integer(), v.minValue(2000), v.maxValue(2100)), sales: salesCount, p50: euroPerSqm }),
+    ),
+  ),
+});
+
+const MarketModelSchema = v.strictObject({
+  surface: effect,
+  dependency: effect,
+  land: v.optional(effect),
+  sales: v.pipe(v.number(), v.integer(), v.minValue(0)),
+});
+
+export const MarketDataSchema = v.strictObject({
+  source: v.strictObject({ label: nonEmpty, license: nonEmpty, updatedAt: isoDate }),
+  period: v.strictObject({ from: isoDate, to: isoDate }),
+  generatedAt: isoDate,
+  minSales: v.pipe(
+    v.number(),
+    v.integer(),
+    v.minValue(10),
+    v.description('Seuil de ventes : en dessous, aucune valeur affichée. 10 au minimum, aucun agrégat plus petit.'),
+  ),
+  models: v.strictObject({ maison: v.optional(MarketModelSchema), appartement: v.optional(MarketModelSchema) }),
+  sectors: v.array(
+    v.strictObject({
+      id: v.pipe(v.string(), v.regex(/^(?:\d{5}|[a-z0-9]+(?:-[a-z0-9]+)*)$/, 'Secteur attendu : code postal ou identifiant kebab-case.')),
+      label: nonEmpty,
+      postcodes: v.pipe(v.array(v.pipe(v.string(), v.regex(/^\d{5}$/, 'Code postal à 5 chiffres attendu.'))), v.minLength(1)),
+      maison: v.optional(MarketTypeStatsSchema),
+      appartement: v.optional(MarketTypeStatsSchema),
+    }),
+  ),
+});
+
 export const ClientConfigSchema = v.strictObject({
   schemaVersion: v.literal(2),
   clientId: v.pipe(kebabId, v.description('Identifiant du client : le nom de son dossier dans configs/clients/.')),
@@ -235,7 +305,7 @@ export const ClientConfigSchema = v.strictObject({
     sheet: v.optional(v.strictObject({ url: httpsUrl })),
     confirmationToProspect: v.boolean(),
   }),
-  domain: v.strictObject({ host: nonEmpty, embedOrigins: v.array(httpsUrl) }),
+  domain: v.strictObject({ host: nonEmpty, embedOrigins: v.array(embedOrigin) }),
   turnstile: v.optional(
     v.strictObject({
       siteKey: v.pipe(
@@ -247,6 +317,9 @@ export const ClientConfigSchema = v.strictObject({
   ),
   analytics: v.picklist(['none', 'cf-web-analytics']),
   dates: v.strictObject({ gridValidFrom: isoDate, reviewedAt: isoDate }),
+  market: v.optional(
+    v.pipe(MarketDataSchema, v.description('Immobilier : ventes DVF agrégées de la zone du client, produites par tools/dvf.')),
+  ),
 });
 
 // Gardes de type : les schémas valibot et les types normatifs de `schema.ts` doivent rester identiques.
@@ -262,5 +335,6 @@ const typeChecks: [
   Same<v.InferOutput<typeof AidTableSchema>, AidTable>,
   Same<v.InferOutput<typeof TradeTemplateSchema>, TradeTemplate>,
   Same<v.InferOutput<typeof ClientConfigSchema>, ClientConfig>,
-] = [true, true, true, true, true, true, true];
+  Same<v.InferOutput<typeof MarketDataSchema>, MarketData>,
+] = [true, true, true, true, true, true, true, true];
 void typeChecks;

@@ -8,8 +8,8 @@ import { resolve } from 'node:path';
 import { configAidsScheduleDate, resolveToday, validateClientConfig, validateTemplate } from '@e3d/core';
 import type { ClientConfig, TradeTemplate } from '@e3d/core';
 import { consentRequests, requiredMentions } from '@e3d/legal';
-import { buildHeadersFile, createReference, validateSubmission } from '@e3d/lead';
-import { buildTheme, KNOWN_RESULT_BLOCKS, scenePresetOf, ui } from '@e3d/ui';
+import { buildHeadersFile, createReference, ESTIMATOR_DATA_FORMAT, ESTIMATOR_DATA_PATH, validateSubmission } from '@e3d/lead';
+import { buildTheme, GEOCODING_ORIGIN, KNOWN_RESULT_BLOCKS, scenePresetOf, ui, usesAddressSuggestions } from '@e3d/ui';
 
 /** Site keys published by Cloudflare for tests: accepted only for demonstration clients. */
 const TURNSTILE_TEST_KEYS = new Set([
@@ -22,11 +22,18 @@ const TURNSTILE_TEST_KEYS = new Set([
 
 const CLIENT_ID = /^[a-z0-9][a-z0-9-]{1,62}$/;
 
-/** A logo is a file of the client's `public/` folder, served by the page's own host. */
+/** A logo or an option picture is a file of the client's `public/` folder, served by the page's own host. */
 const LOGO_PATH = /^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:svg|png|webp|avif|jpe?g)$/;
 
 /** Names that the build or Pages own at the root of the output: a client file must not take them. */
-const RESERVED_PUBLIC_NAMES = new Set(['index.html', '_headers', '_redirects', '_routes.json', '_worker.js', 'embed.js', 'assets', 'api', 'functions']);
+const RESERVED_PUBLIC_NAMES = new Set(['index.html', '_headers', '_redirects', '_routes.json', '_worker.js', 'embed.js', 'assets', 'api', 'functions', 'robots.txt', ESTIMATOR_DATA_PATH.slice(1)]);
+
+/**
+ * `robots.txt` of every build: nothing is disallowed. Demonstrations stay out of search results through
+ * `X-Robots-Tag: noindex` (see `_headers`), which a robot can only read on a page it is allowed to fetch.
+ * Without this file, Pages would answer `/robots.txt` with the page of the estimator.
+ */
+export const ROBOTS_TXT = 'User-agent: *\nAllow: /\n';
 
 /** Folder of the files a client ships as they are (logo): `configs/clients/<id>/public`, or null. */
 export function clientPublicDir(clientId: string, repoRoot: string): string | null {
@@ -42,6 +49,13 @@ export interface ClientBuild {
   turnstileSiteKey: string;
   /** Content of the Pages `_headers` file. */
   headers: string;
+  /** Content of `robots.txt`. */
+  robots: string;
+  /**
+   * File the Function reads through `ASSETS` to recompute each lead: the public client and its template,
+   * the same data as the page. Nothing in it that the page does not already ship.
+   */
+  estimatorData: { fileName: string; source: string };
   /** Values for `index.html`, not yet escaped. */
   page: { title: string; description: string; noScript: string; themeColor: string; themeCss: string };
   warnings: string[];
@@ -104,10 +118,15 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
   }
 
   // Legal texts and consents are computed once here: a config that cannot produce them must not ship.
+  const addressSuggestions = usesAddressSuggestions(template);
   try {
     // A dated aid is shown with its schedule date: check the mention with the date of the schedules in force.
     const aidsScheduleDate = configAidsScheduleDate(template, client, resolveToday());
-    requiredMentions(template, client, aidsScheduleDate ? { aidsScheduleDate } : { aidsDisplayed: false });
+    requiredMentions(template, client, {
+      ...(aidsScheduleDate ? { aidsScheduleDate } : { aidsDisplayed: false }),
+      dvfUpdatedAt: client.market?.source.updatedAt,
+      addressSuggestions,
+    });
     consentRequests(template, client);
   } catch (error) {
     throw new ClientBuildError(`Mentions légales impossibles à établir pour « ${clientId} » : ${error instanceof Error ? error.message : String(error)}`);
@@ -133,6 +152,24 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
     }
   }
 
+  // Option pictures follow the rule of the logo: another host would be a third-party request, refused by the content policy.
+  for (const field of Object.values(template.fields)) {
+    for (const option of field.options ?? []) {
+      if (option.image === undefined) continue;
+      if (!LOGO_PATH.test(option.image)) {
+        throw new ClientBuildError(
+          `Template « ${trade} » : l'image de l'option « ${field.id}.${option.id} » doit être un chemin du dossier public/ du client (par exemple /options/${option.id}.webp).`,
+        );
+      }
+      const file = publicDir ? resolve(publicDir, `.${option.image}`) : null;
+      if (!file || !existsSync(file) || !statSync(file).isFile()) {
+        throw new ClientBuildError(
+          `Configuration « ${clientId} » : image introuvable pour l'option « ${field.id}.${option.id} », attendue dans configs/clients/${clientId}/public${option.image}.`,
+        );
+      }
+    }
+  }
+
   if (!scenePresetOf(template)) warnings.push('scene : aucune vue 3D pour ce métier (préréglage absent ou inconnu).');
   for (const block of template.outputs) {
     if (!KNOWN_RESULT_BLOCKS.includes(block)) warnings.push(`outputs : bloc « ${block} » non pris en charge par l'interface, ignoré.`);
@@ -148,13 +185,23 @@ export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild
     .join(';')}}`;
   if (/[<>{}]/.test(themeCss.slice(6, -1))) throw new ClientBuildError('Thème : valeur de couleur ou de police inattendue.');
 
+  const publicClient = toPublicClient(client);
   return {
     clientId,
     template,
-    publicClient: toPublicClient(client),
+    publicClient,
     turnstileSiteKey,
-    // Demonstrations must not be indexed by search engines.
-    headers: buildHeadersFile(client, clientId.startsWith('demo-') ? { robots: 'noindex, nofollow' } : {}),
+    // Demonstrations must not be indexed by search engines, nor any page built on sales data (DVF).
+    // The address suggestions are the only third-party calls of the page besides the anti-robot check.
+    headers: buildHeadersFile(client, {
+      ...(clientId.startsWith('demo-') || template.family === 'immobilier' ? { robots: 'noindex, nofollow' } : {}),
+      ...(addressSuggestions ? { extraCsp: { 'connect-src': [GEOCODING_ORIGIN] } } : {}),
+    }),
+    robots: ROBOTS_TXT,
+    estimatorData: {
+      fileName: ESTIMATOR_DATA_PATH.slice(1),
+      source: JSON.stringify({ format: ESTIMATOR_DATA_FORMAT, template, client: publicClient }),
+    },
     page: {
       title: ui.app.documentTitle(template.label, client.brand.name),
       description: ui.app.description(template.label, client.brand.name),

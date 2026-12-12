@@ -8,7 +8,7 @@ import { describeScene, renderFallbackSvg, resolveParams } from '@e3d/scene3d';
 import type { SceneParams } from '@e3d/scene3d';
 import { describe, expect, it } from 'vitest';
 import { scenePresetOf, toSceneParams } from '../src/scene-adapter';
-import { demos } from './fixtures';
+import { demos, loadDemo } from './fixtures';
 import type { DemoFixture } from './fixtures';
 
 const ENUMS: Record<string, Record<string, readonly string[]>> = {
@@ -41,6 +41,7 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     roofShape: ['gable', 'hip', 'flat', 'shed'],
     facing: ['south', 'south-east', 'east-west'],
   },
+  immobilier: { kind: ['house', 'apartment'], style: ['traditional', 'postwar', 'suburban', 'contemporary'] },
 };
 const SIDE_CLOSURES = ['none', 'zip-screen', 'glass', 'slats'];
 const GATE_KINDS = ['swing', 'sliding'];
@@ -126,7 +127,7 @@ function expectValid(params: SceneParams, context: string): void {
 }
 
 describe('scene adapter', () => {
-  for (const demo of demos) {
+  for (const demo of [...demos, loadDemo('demo-immobilier')]) {
     describe(demo.id, () => {
       const { template, client } = demo;
       const base = createJourneyState(template, client).input;

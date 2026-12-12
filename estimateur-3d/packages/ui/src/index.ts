@@ -10,4 +10,6 @@ export type { LeadFailureReason, LeadOutcome } from './lead-client';
 export { contactFieldOf, firstInvalidStepIndex, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from './model';
 export type { ResultSection } from './model';
 export { TURNSTILE_SCRIPT_URL } from './turnstile';
+export { GEOCODING_ORIGIN, addressSearchUrl, parseAddressSuggestions, searchAddresses, usesAddressSuggestions } from './geocoding';
+export type { AddressSuggestion } from './geocoding';
 export { ui } from './strings';

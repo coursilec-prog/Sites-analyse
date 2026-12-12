@@ -12,8 +12,9 @@ export type Vec3 = readonly [number, number, number];
  * - `cylinder`: radius 0.5, height 1, axis Y.
  * - `wedge`: right-triangle prism. Triangle in the XY plane with the right
  *   angle at (-0.5, -0.5), legs along +X and +Y, extruded over Z ∈ [-0.5, 0.5].
+ * - `sphere`: diameter 1 (an ellipsoid once scaled): tree crowns, shrubs.
  */
-export type PartShape = 'box' | 'cylinder' | 'wedge';
+export type PartShape = 'box' | 'cylinder' | 'wedge' | 'sphere';
 
 export interface Part {
   shape: PartShape;
@@ -97,6 +98,10 @@ export function cylinder(mat: string, p: Vec3, s: Vec3, r?: Vec3): Part {
 
 export function wedge(mat: string, p: Vec3, s: Vec3, r?: Vec3): Part {
   return r ? { shape: 'wedge', mat, p, s, r } : { shape: 'wedge', mat, p, s };
+}
+
+export function sphere(mat: string, p: Vec3, s: Vec3): Part {
+  return { shape: 'sphere', mat, p, s };
 }
 
 /**

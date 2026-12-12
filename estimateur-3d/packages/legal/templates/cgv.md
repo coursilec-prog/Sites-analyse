@@ -96,16 +96,16 @@ L'éditeur règle la grille de façon que l'estimation produite pour chacun des 
 
 ## 9. Livraison et remise
 
-1. Le client crée son compte Cloudflare et y invite l'éditeur.
+1. Le client crée son compte Cloudflare et donne à l'éditeur un accès temporaire : un jeton d'API limité à Cloudflare Pages, qu'il crée lui-même, ou à défaut une invitation sur son compte.
 2. L'éditeur installe l'outil, branche le sous-domaine et l'envoi des demandes.
 3. Trois demandes fictives sont testées de bout en bout avec le client.
-4. L'éditeur remet la fiche de remise, puis son accès au compte est retiré et ce retrait est confirmé par écrit. Si le rapport prévu sept jours après la livraison a besoin des statistiques du compte, l'accès est conservé jusqu'à ce rapport.
+4. L'éditeur remet la fiche de remise, puis son accès au compte est retiré (jeton révoqué ou invitation supprimée) et ce retrait est confirmé par écrit. Si le rapport prévu sept jours après la livraison a besoin des statistiques du compte, l'accès est conservé jusqu'à ce rapport.
 
 Délai : [À COMPLÉTER : délai de livraison, ou renvoi au bon de commande]. Acceptation : [À COMPLÉTER : modalités et délai d'acceptation de la livraison].
 
 ## 10. Après la livraison
 
-Toute intervention ultérieure (grille, barème d'aides, texte, correction demandée par le client) est une nouvelle prestation, facturée à part, avec une nouvelle invitation temporaire sur le compte du client. Les barèmes d'aides et les mentions affichés par l'outil sont datés : après la livraison, leur mise à jour relève du client.
+Toute intervention ultérieure (grille, barème d'aides, texte, correction demandée par le client) est une nouvelle prestation, facturée à part, avec un nouvel accès temporaire au compte du client. Les barèmes d'aides et les mentions affichés par l'outil sont datés : après la livraison, leur mise à jour relève du client.
 
 ## 11. Crédit sur une refonte de site
 

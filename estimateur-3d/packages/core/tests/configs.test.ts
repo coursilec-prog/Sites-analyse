@@ -49,8 +49,11 @@ describe('toutes les configs du dépôt', () => {
     expect(errorsOf(result)).toEqual([]);
     expect(result.ok && result.warnings).toEqual([]);
     expect(config.clientId).toBe(slug);
-    // Le parcours par défaut se chiffre sans erreur.
-    expect(computeEstimate(template, config, getDefaults(template, config), today).totals.ttc).toBeGreaterThan(0);
+    // Le parcours par défaut se chiffre sans erreur. Une estimation immobilière n'a ni lignes ni total :
+    // on lit la fourchette, pour le premier code postal couvert par les ventes de la config.
+    const sample = config.market?.sectors[0]?.postcodes[0];
+    const input = sample ? { ...getDefaults(template, config), cp: sample } : getDefaults(template, config);
+    expect(computeEstimate(template, config, input, today).range.centralTTC).toBeGreaterThan(0);
   });
 
   it.each(listClientSlugs().filter((slug) => slug.startsWith('demo-')))('démo %s : entreprise fictive, sans secret', (slug) => {

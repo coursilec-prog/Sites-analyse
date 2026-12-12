@@ -7,6 +7,7 @@ import { carportModule } from './carport';
 import { clotureModule } from './cloture';
 import { climatisationModule } from './climatisation';
 import { pacModule } from './pac';
+import { immobilierModule } from './immobilier';
 import { pergolaModule } from './pergola';
 import { photovoltaiqueModule } from './photovoltaique';
 import type { TradeModule } from './types';
@@ -31,6 +32,7 @@ for (const module of [pergolaModule, carportModule, verandaModule, clotureModule
 registerTrade(pacModule);
 registerTrade(climatisationModule);
 registerTrade(photovoltaiqueModule);
+registerTrade(immobilierModule);
 
 export * from './shared';
 export * from './pergola';
@@ -40,4 +42,5 @@ export * from './cloture';
 export * from './climatisation';
 export * from './pac';
 export * from './photovoltaique';
+export * from './immobilier';
 export * from './types';

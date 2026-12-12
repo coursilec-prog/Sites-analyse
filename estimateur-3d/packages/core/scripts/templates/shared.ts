@@ -260,7 +260,8 @@ export function demoClient(trade: TradeId): ClientConfig {
     leads: {
       recipients: ['demandes@entreprise-demo.example'],
       channel: 'resend',
-      confirmationToProspect: true,
+      // Off by default: the confirmation writes to an address typed by a visitor (opt-in per client).
+      confirmationToProspect: false,
     },
     domain: { host, embedOrigins: ['https://www.entreprise-demo.example'] },
     // Clé de site de test documentée par Cloudflare (réussit toujours, widget visible) : jamais en production.

@@ -20,6 +20,7 @@ import type {
   StepDef,
   TradeTemplate,
 } from '@e3d/core';
+import { ui } from './strings';
 
 /** First field of type `contact` in a step, or null. */
 export function contactFieldOf(template: TradeTemplate, step: StepDef | undefined): FieldDef | null {
@@ -89,7 +90,10 @@ export type ResultSection =
   | { kind: 'booking'; url: string }
   | { kind: 'sizing'; energy: EnergyOutcome }
   | { kind: 'aids'; energy: EnergyOutcome }
-  | { kind: 'savings'; energy: EnergyOutcome };
+  | { kind: 'savings'; energy: EnergyOutcome }
+  | { kind: 'valuation-market' }
+  | { kind: 'valuation-adjustments' }
+  | { kind: 'valuation-visit' };
 
 /** Notices about amounts: meaningless when the client hides its prices. */
 const PRICE_NOTICE_CODES = new Set(['unpriced-items', 'quote-only', 'minimum-billing']);
@@ -168,6 +172,16 @@ export function resultSections(
       case 'savings':
         if (!hidePrice && estimate.energy && (estimate.energy.savings || estimate.energy.savingsNote)) sections.push({ kind: 'savings', energy: estimate.energy });
         break;
+      // Immobilier: sales of the sector and step-by-step calculation (amounts), then the visit offer.
+      case 'valuation-market':
+        if (!hidePrice && estimate.valuation?.market) sections.push({ kind: 'valuation-market' });
+        break;
+      case 'valuation-adjustments':
+        if (!hidePrice && estimate.valuation?.outcome === 'value') sections.push({ kind: 'valuation-adjustments' });
+        break;
+      case 'valuation-visit':
+        if (estimate.valuation) sections.push({ kind: 'valuation-visit' });
+        break;
       default:
         // Unknown block: nothing to render. The build reports it.
         break;
@@ -193,4 +207,17 @@ export const KNOWN_RESULT_BLOCKS: readonly string[] = [
   'sizing',
   'aids',
   'savings',
+  'valuation-market',
+  'valuation-adjustments',
+  'valuation-visit',
 ];
+
+/**
+ * Texts that lead to the contact form. They promise an email only when the client sends a
+ * confirmation to the prospect (`leads.confirmationToProspect`); otherwise the visitor is recontacted.
+ */
+export function contactTexts(client: Pick<ClientConfig, 'leads'>): { toContact: string; gatedText: string } {
+  return client.leads.confirmationToProspect
+    ? { toContact: ui.result.toContact, gatedText: ui.result.gatedText }
+    : { toContact: ui.result.toContactNoEmail, gatedText: ui.result.gatedTextNoEmail };
+}

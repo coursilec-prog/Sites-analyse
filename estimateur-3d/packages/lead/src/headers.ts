@@ -27,6 +27,23 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
 
 /** `https://www.client.fr`, or a CSP host wildcard such as `https://*.filesusr.com` (Wix HTML element). */
 const FRAME_ANCESTOR = /^https?:\/\/(?:\*\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::\d{1,5})?$/;
+/**
+ * Suffixes a host wildcard may use: only frames that cannot be listed one by one (`filesusr.com`, the
+ * HTML element of Wix sites, is not a public suffix). `https://*.com`, `https://*.co.uk` or
+ * `https://*.pages.dev` would let every site frame the estimator. Same list as `matchOrigin` in `@e3d/embed`.
+ */
+const WILDCARD_FRAME_SUFFIXES: readonly string[] = ['filesusr.com'];
+
+function frameAncestor(origin: string): string {
+  const value = assertValid(FRAME_ANCESTOR, origin.trim().toLowerCase().replace(/\/$/, ''), 'embed origin');
+  const wildcard = /^https?:\/\/\*\.(.+)$/.exec(value);
+  if (wildcard && !WILDCARD_FRAME_SUFFIXES.includes(wildcard[1] ?? '')) {
+    throw new Error(
+      `buildHeadersFile: invalid embed origin: ${JSON.stringify(value)} (host wildcard allowed only on ${WILDCARD_FRAME_SUFFIXES.join(', ')})`,
+    );
+  }
+  return value;
+}
 const CSP_SOURCE = /^[A-Za-z0-9'*:/._-]+$/;
 const HEADER_VALUE = /^[\x20-\x7e]+$/;
 const ASSET_PATH = /^\/[A-Za-z0-9/._*:-]*$/;
@@ -64,9 +81,7 @@ export function buildContentSecurityPolicy(config: HeadersFileConfig, options: H
     if (!target) throw new Error(`buildHeadersFile: unknown CSP directive: ${JSON.stringify(directive)}`);
     for (const source of sources ?? []) target.push(assertValid(CSP_SOURCE, source, 'CSP source'));
   }
-  const ancestors = config.domain.embedOrigins.map((origin) =>
-    assertValid(FRAME_ANCESTOR, origin.trim().toLowerCase().replace(/\/$/, ''), 'embed origin'),
-  );
+  const ancestors = config.domain.embedOrigins.map(frameAncestor);
   const parts = Object.entries(directives).map(([directive, sources]) => `${directive} ${unique(sources).join(' ')}`);
   parts.push(`frame-ancestors ${unique(["'self'", ...ancestors]).join(' ')}`);
   return parts.join('; ');
@@ -74,7 +89,7 @@ export function buildContentSecurityPolicy(config: HeadersFileConfig, options: H
 
 /**
  * Content of the Pages `_headers` file: CSP with `frame-ancestors` limited to `domain.embedOrigins`,
- * `nosniff`, `Referrer-Policy`, immutable cache on hashed assets, short cache on `/embed.js`,
+ * `nosniff`, `Referrer-Policy`, HSTS, `Permissions-Policy`, immutable cache on hashed assets, short cache on `/embed.js`,
  * and an optional `X-Robots-Tag`. Throws on a value that could break or inject a header.
  */
 export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFileOptions = {}): string {
@@ -82,6 +97,10 @@ export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFile
     `Content-Security-Policy: ${buildContentSecurityPolicy(config, options)}`,
     'X-Content-Type-Options: nosniff',
     'Referrer-Policy: strict-origin-when-cross-origin',
+    // HTTPS only on this host for a year. No `includeSubDomains`: the estimator may sit on the client's apex domain.
+    'Strict-Transport-Security: max-age=31536000',
+    // Features the page never uses (full screen stays allowed: presentation mode).
+    'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   ];
   if (options.robots) global.push(`X-Robots-Tag: ${assertValid(HEADER_VALUE, options.robots, 'X-Robots-Tag')}`);
 
@@ -103,8 +122,16 @@ export interface PagesVariables {
   secrets: (keyof Env)[];
 }
 
+export interface PagesVariablesOptions {
+  /**
+   * `LEAD_FROM`, required by `resolveConfig` but absent from `ClientConfig`: the sender validated in the
+   * email service. Added to `vars` when given.
+   */
+  leadFrom?: string;
+}
+
 /** Maps a client config to the environment of the Function. Secrets are only named, never valued. */
-export function buildPagesVariables(config: ClientConfig): PagesVariables {
+export function buildPagesVariables(config: ClientConfig, options: PagesVariablesOptions = {}): PagesVariables {
   const vars: PagesVariables['vars'] = {
     LEAD_CHANNEL: config.leads.channel,
     LEAD_RECIPIENTS: config.leads.recipients.join(','),
@@ -112,6 +139,7 @@ export function buildPagesVariables(config: ClientConfig): PagesVariables {
     ALLOWED_ORIGINS: `https://${config.domain.host}`,
     CONFIRMATION_TO_PROSPECT: String(config.leads.confirmationToProspect),
   };
+  if (options.leadFrom !== undefined) vars.LEAD_FROM = options.leadFrom.trim();
   if (config.contact.phone) vars.COMPANY_PHONE = config.contact.phone;
   if (config.leads.webhook) vars.WEBHOOK_URL = config.leads.webhook.url;
 

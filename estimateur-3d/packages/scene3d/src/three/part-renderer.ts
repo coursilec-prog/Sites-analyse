@@ -17,6 +17,7 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
   Shape,
+  SphereGeometry,
   Vector2,
   Vector3,
 } from 'three';
@@ -112,6 +113,7 @@ export class PartRenderer {
       box: new BoxGeometry(1, 1, 1),
       cylinder: new CylinderGeometry(0.5, 0.5, 1, lowPower ? 14 : 20),
       wedge: wedgeGeometry(),
+      sphere: new SphereGeometry(0.5, lowPower ? 10 : 14, lowPower ? 7 : 10),
     };
   }
 

@@ -4,6 +4,7 @@ import { climatisationTemplate } from './climatisation';
 import { clotureTemplate } from './cloture';
 import { energyDemoClient } from './energie';
 import { pacTemplate } from './pac';
+import { immobilierDemoClient, immobilierTemplate } from './immobilier';
 import { pergolaTemplate } from './pergola';
 import { photovoltaiqueTemplate } from './photovoltaique';
 import { demoClient, toConfigJson, withFrenchTypography } from './shared';
@@ -25,5 +26,7 @@ export function generatedConfigs(): Record<string, string> {
     files[`templates/${template.id}.json`] = toConfigJson(withFrenchTypography(template));
     files[`clients/demo-${template.id}/config.json`] = toConfigJson(withFrenchTypography(energyDemoClient(template.id)));
   }
+  files[`templates/${immobilierTemplate.id}.json`] = toConfigJson(withFrenchTypography(immobilierTemplate));
+  files[`clients/demo-${immobilierTemplate.id}/config.json`] = toConfigJson(withFrenchTypography(immobilierDemoClient()));
   return files;
 }

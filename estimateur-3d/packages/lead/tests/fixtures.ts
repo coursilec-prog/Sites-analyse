@@ -147,7 +147,7 @@ export const json = (status: number, body: unknown): Response =>
 export const hang: Responder = () => new Promise<Response>(() => undefined);
 
 const DEFAULTS: Record<Route, Responder> = {
-  turnstile: () => json(200, { success: true, hostname: 'example.com' }),
+  turnstile: () => json(200, { success: true, hostname: new URL(ORIGIN).hostname }),
   brevo: () => json(201, { messageId: '<fake@relay.example>' }),
   resend: () => json(200, { id: 'fake-id' }),
   webhook: () => json(200, { received: true }),

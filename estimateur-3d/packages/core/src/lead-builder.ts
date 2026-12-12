@@ -9,7 +9,7 @@ import type { Estimate } from './estimate';
 import { fr } from './i18n/fr';
 import { formatQuantity } from './i18n/format';
 import type { ConsentProof, Lead, LeadEstimateSummary } from './lead';
-import type { ClientConfig, EstimatorInput, FieldDef, TradeTemplate } from './schema';
+import type { ClientConfig, EstimatorInput, FieldDef, FieldType, TradeTemplate } from './schema';
 import { contactFromInput, scoreLead } from './scoring';
 import { normalizeInput, optionLabel, validateContact, visibleFields, visibleSteps } from './steps';
 import type { ContactValue } from './steps';
@@ -47,17 +47,22 @@ function formatValue(field: FieldDef, value: unknown, client: ClientConfig): str
   }
 }
 
-/** Récapitulatif lisible « Champ : valeur », dans l'ordre du parcours, sans le champ contact. */
+/**
+ * Récapitulatif lisible « Champ : valeur », dans l'ordre du parcours, sans le champ contact.
+ * `types` limite le récapitulatif à ces types de champs (par exemple les valeurs fermées, sans texte libre).
+ */
 export function buildLeadSummary(
   template: TradeTemplate,
   client: ClientConfig,
   input: EstimatorInput,
+  options: { types?: readonly FieldType[] } = {},
 ): { label: string; value: string }[] {
   const normalized = normalizeInput(template, input);
   const summary: { label: string; value: string }[] = [];
   for (const step of visibleSteps(template, input)) {
     for (const field of visibleFields(template, step, input)) {
       if (field.type === 'contact') continue;
+      if (options.types && !options.types.includes(field.type)) continue;
       const value = normalized[field.id];
       if (value === undefined && !field.required) continue;
       summary.push({ label: field.label, value: formatValue(field, value, client) });
@@ -88,6 +93,7 @@ export function summarizeEstimate(estimate: Estimate): LeadEstimateSummary {
     if (item.amount !== null) notices.push(fr.lead.separateItem(item.label, item.amount));
   }
   if (estimate.energy) notices.unshift(...energySummary(estimate.energy));
+  const valuation = estimate.valuation;
   return {
     currency: 'EUR',
     lowTTC: estimate.range.lowTTC,
@@ -95,6 +101,20 @@ export function summarizeEstimate(estimate: Estimate): LeadEstimateSummary {
     highTTC: estimate.range.highTTC,
     lines: estimate.lines.map((line) => ({ label: line.label, totalTTC: line.totalTTC, vatRate: line.vatRate })),
     notices,
+    ...(valuation?.market && valuation.sector && valuation.perSqm && valuation.confidence
+      ? {
+          valuation: {
+            propertyType: valuation.propertyType,
+            surface: valuation.surface,
+            sector: valuation.sector.label,
+            sales: valuation.market.sales,
+            period: valuation.market.period,
+            perSqm: valuation.perSqm,
+            confidence: valuation.confidence,
+            adjustments: valuation.adjustments.map((adjustment) => ({ label: adjustment.label, effect: adjustment.effect })),
+          },
+        }
+      : {}),
   };
 }
 
@@ -135,7 +155,7 @@ export function buildLead(args: BuildLeadArgs): Lead {
 
   let estimateSummary: LeadEstimateSummary | null = null;
   if (client.flags.hidePrice) warnings.push(fr.lead.estimateHidden);
-  else if (estimate?.status === 'quote-only') warnings.push(fr.lead.quoteOnly);
+  else if (estimate?.status === 'quote-only') warnings.push(estimate.valuation ? fr.lead.visitNeeded : fr.lead.quoteOnly);
   else if (estimate) estimateSummary = summarizeEstimate(estimate);
 
   const region = estimate?.region;

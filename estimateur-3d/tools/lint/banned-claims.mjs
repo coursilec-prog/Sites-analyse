@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Échoue si une chaîne interdite (banned-claims.txt) apparaît dans un fichier servi.
 // Usage : node tools/lint/banned-claims.mjs [chemins...]
-// Sans argument : apps/, packages/*/src, configs/ du monorepo.
+// Sans argument : apps/, packages/*/src, configs/ et tools/ (sauf tools/lint) du monorepo.
+// Les outils écrivent des emails, des fiches de remise et des démos : ils sont lus aussi.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +83,10 @@ function defaultTargets() {
   const targets = ['apps', 'configs'].map((d) => join(ROOT, d));
   const pk = join(ROOT, 'packages');
   if (existsSync(pk)) for (const name of readdirSync(pk)) targets.push(join(pk, name, 'src'));
+  const tools = join(ROOT, 'tools');
+  if (existsSync(tools)) {
+    for (const name of readdirSync(tools)) if (name !== 'lint') targets.push(join(tools, name));
+  }
   return targets.filter(existsSync);
 }
 

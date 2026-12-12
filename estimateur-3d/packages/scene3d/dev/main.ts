@@ -21,6 +21,7 @@ import type {
   PergolaParams,
   PresetName,
   RoofParams,
+  PropertyParams,
   SceneHandle,
   SceneParams,
   ScenePreset,
@@ -226,6 +227,33 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
     ],
     defaults: { roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south', battery: false, timeOfDay: 13 },
   },
+  immobilier: {
+    preset: { family: 'building', preset: 'immobilier' },
+    label: 'Bien immobilier',
+    fields: [
+      select('kind', 'Type de bien', [['house', 'Maison'], ['apartment', 'Appartement']]),
+      range('area', 'Surface (m²)', 9, 500, 1),
+      range('rooms', 'Pièces', 1, 15, 1),
+      range('storeys', 'Niveaux (maison)', 1, 3, 1),
+      range('plot', 'Terrain (m²)', 0, 10000, 10),
+      range('floor', 'Étage (appartement)', 0, 40, 1),
+      select('style', 'Époque', [
+        ['traditional', 'Avant 1948'],
+        ['postwar', '1948–1974'],
+        ['suburban', '1975–2012'],
+        ['contemporary', 'Après 2012'],
+      ]),
+      checkbox('balcony', 'Balcon'),
+      checkbox('terrace', 'Terrasse'),
+      checkbox('garden', 'Jardin'),
+      checkbox('parking', 'Garage ou parking'),
+      HOUR,
+    ],
+    defaults: {
+      kind: 'house', area: 110, rooms: 5, storeys: 2, plot: 500, floor: 2, style: 'suburban',
+      balcony: false, terrace: false, garden: true, parking: false, timeOfDay: 15,
+    },
+  },
 };
 
 /** Areas of the rooms after the first one, in the bench (the URL may give `rooms` instead). */
@@ -295,6 +323,13 @@ function toParams(name: PresetName, s: State): SceneParams {
         roofShape: str('roofShape'), panArea: n('panArea'), pitch: n('pitch'), facing: str('facing'),
         battery: b('battery'), timeOfDay: n('timeOfDay'),
       } satisfies RoofParams;
+    case 'immobilier':
+      return {
+        family: 'building', preset: 'immobilier',
+        kind: str('kind'), area: n('area'), rooms: n('rooms'), storeys: n('storeys'), plot: n('plot'),
+        floor: n('floor'), style: str('style'), balcony: b('balcony'), terrace: b('terrace'),
+        garden: b('garden'), parking: b('parking'), timeOfDay: n('timeOfDay'),
+      } satisfies PropertyParams;
   }
 }
 
