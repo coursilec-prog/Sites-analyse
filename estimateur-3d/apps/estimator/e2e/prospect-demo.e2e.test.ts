@@ -6,17 +6,14 @@
  * JavaScript of its one trade within the budget.
  */
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
-import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, join, normalize, sep } from 'node:path';
+import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Browser, BrowserContext, Page } from 'playwright';
-import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { appRoot, closeServer, launch, parseHeadersFile, PORT_OFFSET, reachResult } from './helpers';
-import { fictitiousManifest, PROSPECT_COMPANY, PROSPECT_TOKEN } from './prospect-fixture';
+import { closeServer, launch, PORT_OFFSET, reachResult } from './helpers';
+import { buildProspectDemo, fictitiousManifest, PROSPECT_COMPANY, PROSPECT_TOKEN, serveSite } from './prospect-fixture';
 
 const PORT = 5355 + PORT_OFFSET;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -26,41 +23,6 @@ const INITIAL_JS_BUDGET = 80 * 1024;
 const INITIAL_JS_TARGET = 72 * 1024;
 const SCENE_JS_BUDGET = 250 * 1024;
 const EDITOR = "Camille Exemple, entrepreneur individuel fictif, 1 rue de l'Exemple, 00000 Villefictive";
-
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
-
-function matchesRule(pattern: string, path: string): boolean {
-  const source = pattern
-    .split(/(\*|:[A-Za-z]\w*)/)
-    .map((part) => (part === '*' ? '.*' : part.startsWith(':') ? '[^/]+' : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')))
-    .join('');
-  return new RegExp(`^${source}$`).test(path);
-}
-
-/** Static server of the site root: `_headers` rules applied, a folder answered by its index, 404.html otherwise. */
-async function serveSite(dir: string, port: number): Promise<Server> {
-  const rules = parseHeadersFile(await readFile(join(dir, '_headers'), 'utf8'));
-  const server = createServer((request, response) => {
-    void (async () => {
-      const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-      for (const rule of rules) if (matchesRule(rule.pattern, path)) for (const [name, value] of rule.headers) response.setHeader(name, value);
-      const file = normalize(join(dir, path.endsWith('/') ? `${path}index.html` : path));
-      const ok = file.startsWith(dir + sep) && path !== '/_headers' && (await stat(file).then((info) => info.isFile(), () => false));
-      if (!ok) {
-        response.setHeader('Content-Type', TYPES['.html'] ?? '');
-        response.writeHead(404).end(await readFile(join(dir, '404.html')));
-        return;
-      }
-      response.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
-      response.writeHead(200).end(await readFile(file));
-    })();
-  });
-  await new Promise<void>((done, fail) => {
-    server.once('error', fail);
-    server.listen(port, '127.0.0.1', done);
-  });
-  return server;
-}
 
 let workdir = '';
 let site = '';
@@ -75,20 +37,7 @@ beforeAll(async () => {
   expiresAt = new Date(now + 30 * DAY).toISOString();
   const manifest = join(workdir, 'demo.json');
   writeFileSync(manifest, JSON.stringify(fictitiousManifest({ createdAt: new Date(now - DAY).toISOString(), expiresAt })));
-  const previous = { ...process.env };
-  try {
-    process.env.E3D_PROSPECT_DEMO = manifest;
-    process.env.E3D_PROSPECT_DEMO_OUT = site;
-    process.env.E3D_PROSPECT_DEMO_EDITOR = EDITOR;
-    // Vitest sets NODE_ENV to "test": the page under test must be the one that ships.
-    process.env.NODE_ENV = 'production';
-    await build({ root: appRoot, configFile: join(appRoot, 'vite.config.ts'), logLevel: 'error' });
-  } finally {
-    for (const key of ['E3D_PROSPECT_DEMO', 'E3D_PROSPECT_DEMO_OUT', 'E3D_PROSPECT_DEMO_EDITOR', 'NODE_ENV']) {
-      if (previous[key] === undefined) delete process.env[key];
-      else process.env[key] = previous[key];
-    }
-  }
+  await buildProspectDemo({ manifest, out: site, editor: EDITOR });
   server = await serveSite(site, PORT);
   browser = await launch();
 });
@@ -218,6 +167,8 @@ describe('prospect demonstration in the browser', () => {
       expect(await page.locator('a[href^="tel:"], a[href^="mailto:"], img').count()).toBe(0);
       expect(text).toContain(`Maquette réalisée par ${EDITOR}.`);
       expect(await page.locator('.header__name').textContent()).toBe(PROSPECT_COMPANY);
+      // Without a logo, the name in text alone: nothing that would pass for a logo of the company.
+      expect(await page.locator('.header__brand').evaluate((brand) => [...brand.children].map((child) => child.className))).toEqual(['header__text']);
       // No printable summary: a sheet with the company name would look like its own document.
       expect(await page.locator('.print-sheet').count()).toBe(0);
     } finally {
