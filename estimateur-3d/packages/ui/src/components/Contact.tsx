@@ -1,6 +1,8 @@
 /**
  * Contact form and success screen. The contact details stay in the memory of this component:
  * they are handed to `onSubmit` and to nothing else (no storage, no URL, no event, no console).
+ * In a demonstration (`demo`), the form is checked as usual but sends nothing: no anti-robot widget,
+ * no request, a notice says so before and after the click.
  */
 import { validateContact } from '@e3d/core';
 import type { ClientConfig, ContactValue, StepDef } from '@e3d/core';
@@ -29,6 +31,8 @@ export interface ContactFormProps {
   submission: SubmissionState;
   turnstileSiteKey: string;
   onSubmit: (args: SubmitArgs) => Promise<SubmissionState>;
+  /** Demonstration: nothing is sent, nothing is loaded. */
+  demo?: boolean | undefined;
 }
 
 function toContact(values: Record<ContactKey, string>): ContactValue {
@@ -134,7 +138,7 @@ function Failure({ reason, client, anchor }: { reason: FailureReason; client: Cl
 }
 
 export function ContactForm(props: ContactFormProps): JSX.Element {
-  const { step, client, consents, mentions, submission, turnstileSiteKey, onSubmit } = props;
+  const { step, client, consents, mentions, submission, turnstileSiteKey, onSubmit, demo = false } = props;
   const [values, setValues] = useState(EMPTY);
   const [checked, setChecked] = useState<ConsentState>({});
   const [hp, setHp] = useState('');
@@ -142,6 +146,7 @@ export function ContactForm(props: ContactFormProps): JSX.Element {
   const [robot, setRobot] = useState<TurnstileStatus>('loading');
   const [widgetKey, setWidgetKey] = useState(0);
   const [slow, setSlow] = useState(false);
+  const [demoDone, setDemoDone] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const slot = useRef<HTMLDivElement>(null);
   const widget = useRef<TurnstileWidget | null>(null);
@@ -151,14 +156,14 @@ export function ContactForm(props: ContactFormProps): JSX.Element {
 
   // The anti-robot script is requested only now, when the form is on screen.
   useEffect(() => {
-    if (!slot.current) return;
+    if (demo || !slot.current) return;
     const mounted = mountTurnstile(slot.current, turnstileSiteKey, setRobot);
     widget.current = mounted;
     return () => {
       widget.current = null;
       mounted.destroy();
     };
-  }, [turnstileSiteKey, widgetKey]);
+  }, [turnstileSiteKey, widgetKey, demo]);
 
   useEffect(() => {
     if (!sending) {
@@ -206,6 +211,11 @@ export function ContactForm(props: ContactFormProps): JSX.Element {
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(target)?.focus());
       return;
     }
+    if (demo) {
+      // The journey ends here: nothing leaves the page.
+      setDemoDone(true);
+      return;
+    }
     // The script could not be loaded earlier: try again from scratch with this attempt.
     const remount = robot === 'error';
     if (remount) setWidgetKey((key) => key + 1);
@@ -230,6 +240,12 @@ export function ContactForm(props: ContactFormProps): JSX.Element {
       <h3 class="contact__title" id="e3d-contact-title">
         {step.title}
       </h3>
+      {demo ? (
+        <p class="notice notice--info" data-testid="demo-form-notice">
+          <Icon name="info" size={18} />
+          <span>{ui.demo.formNotice}</span>
+        </p>
+      ) : null}
       <div role="alert">
         {hasError ? (
           <p class="notice notice--danger">
@@ -336,18 +352,20 @@ export function ContactForm(props: ContactFormProps): JSX.Element {
         })}
       </fieldset>
 
-      <div class="robot" data-status={robot}>
-        <div key={widgetKey} ref={slot} class="robot__slot" />
-        <p class="robot__status" role="status">
-          {robot === 'loading' ? ui.contact.antiRobotLoading : null}
-          {robot === 'error' ? ui.contact.antiRobotError : null}
-        </p>
-        {robot === 'error' ? (
-          <button class="button button--secondary button--small" type="button" onClick={() => setWidgetKey((key) => key + 1)}>
-            {ui.contact.antiRobotRetry}
-          </button>
-        ) : null}
-      </div>
+      {demo ? null : (
+        <div class="robot" data-status={robot}>
+          <div key={widgetKey} ref={slot} class="robot__slot" />
+          <p class="robot__status" role="status">
+            {robot === 'loading' ? ui.contact.antiRobotLoading : null}
+            {robot === 'error' ? ui.contact.antiRobotError : null}
+          </p>
+          {robot === 'error' ? (
+            <button class="button button--secondary button--small" type="button" onClick={() => setWidgetKey((key) => key + 1)}>
+              {ui.contact.antiRobotRetry}
+            </button>
+          ) : null}
+        </div>
+      )}
 
       {failed ? <Failure reason={failed} client={client} anchor={failure} /> : null}
 
@@ -364,8 +382,19 @@ export function ContactForm(props: ContactFormProps): JSX.Element {
       <p class="contact__wait" role="status">
         {sending && slow ? ui.contact.sendingLong : null}
       </p>
+      {demo ? (
+        <div role="status" class="demo-done">
+          {demoDone ? (
+            <p class="notice notice--info" data-testid="demo-form-done">
+              <Icon name="check" size={18} />
+              <span>{ui.demo.formDone}</span>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
-      {mentions.length > 0 ? (
+      {/* A demonstration collects nothing: no notice on the processing of data that never leaves the page. */}
+      {mentions.length > 0 && !demo ? (
         <div class="mentions mentions--form">
           {mentions.map((mention) => (
             <p key={mention.id} class="mentions__item">

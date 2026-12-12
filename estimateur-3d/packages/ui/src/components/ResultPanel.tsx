@@ -11,6 +11,7 @@ import { resultBlocksOf } from '../scene-adapter';
 import type { OfferView } from '../state';
 import { ui } from '../strings';
 import { cx, ExternalLink, MentionText, safeHref } from './common';
+import { PriceTag } from './Demo';
 import { Icon } from './icons';
 
 export interface ResultPanelProps {
@@ -23,6 +24,8 @@ export interface ResultPanelProps {
   visible: boolean;
   /** Offers cannot be changed once the request is sent. */
   locked: boolean;
+  /** Demonstration: label of every price (« prix d'exemple »). */
+  priceLabel?: string | undefined;
   /** Brings the visitor to the contact form; absent once the request is sent. */
   onContact?: (() => void) | undefined;
   onChooseOffer: (offer: OfferView) => void;
@@ -52,12 +55,13 @@ function SourceLine({ source }: { source: Source | undefined }): JSX.Element | n
   );
 }
 
-function Block({ title, icon, tone, children }: { title: string; icon?: JSX.Element; tone?: string; children: ComponentChildren }): JSX.Element {
+function Block({ title, icon, tone, tag, children }: { title: string; icon?: JSX.Element; tone?: string; tag?: JSX.Element; children: ComponentChildren }): JSX.Element {
   return (
     <section class={cx('block', tone && `block--${tone}`)}>
       <h3 class="block__title">
         {icon}
         <span>{title}</span>
+        {tag}
       </h3>
       {children}
     </section>
@@ -69,11 +73,13 @@ function PriceRange({
   mentions,
   onContact,
   contactLabel,
+  priceLabel,
 }: {
   estimate: PublicEstimate;
   mentions: Mention[];
   onContact?: (() => void) | undefined;
   contactLabel: string;
+  priceLabel?: string | undefined;
 }): JSX.Element {
   const quoteOnly = estimate.status === 'quote-only';
   const low = formatEuro(estimate.range.lowTTC);
@@ -82,6 +88,7 @@ function PriceRange({
     <section class="price" aria-labelledby="e3d-price-label">
       <p class="price__label" id="e3d-price-label">
         {ui.result.priceLabel}
+        <PriceTag label={priceLabel} />
       </p>
       {/* The visible figures are hidden from screen readers: the live region below says them in a sentence. */}
       <p class="price__range" aria-hidden="true" data-testid="price-range">
@@ -126,12 +133,14 @@ function ValuationPrice({
   mentions,
   onContact,
   contactLabel,
+  priceLabel,
 }: {
   estimate: PublicEstimate;
   valuation: PropertyValuation;
   mentions: Mention[];
   onContact?: (() => void) | undefined;
   contactLabel: string;
+  priceLabel?: string | undefined;
 }): JSX.Element {
   const priced = valuation.outcome === 'value' && estimate.status !== 'quote-only';
   const low = formatEuro(estimate.range.lowTTC);
@@ -140,6 +149,7 @@ function ValuationPrice({
     <section class="price" aria-labelledby="e3d-price-label">
       <p class="price__label" id="e3d-price-label">
         {ui.valuation.priceLabel}
+        <PriceTag label={priceLabel} />
       </p>
       <p class="price__range" aria-hidden="true" data-testid="price-range">
         {priced ? (
@@ -309,10 +319,10 @@ function LineRow({ line }: { line: EstimateLine }): JSX.Element {
   );
 }
 
-function Breakdown({ estimate, vatNotices }: { estimate: PublicEstimate; vatNotices: Notice[] }): JSX.Element {
+function Breakdown({ estimate, vatNotices, priceLabel }: { estimate: PublicEstimate; vatNotices: Notice[]; priceLabel?: string | undefined }): JSX.Element {
   const { totals } = estimate;
   return (
-    <Block title={ui.result.breakdown}>
+    <Block title={ui.result.breakdown} tag={priceLabel ? <PriceTag label={priceLabel} /> : undefined}>
       <ul class="lines">
         {estimate.lines.map((line) => (
           <LineRow key={line.id} line={line} />
@@ -350,10 +360,23 @@ function Breakdown({ estimate, vatNotices }: { estimate: PublicEstimate; vatNoti
   );
 }
 
-function Offers({ offers, locked, onChoose }: { offers: OfferView[]; locked: boolean; onChoose: (offer: OfferView) => void }): JSX.Element {
+function Offers({
+  offers,
+  locked,
+  onChoose,
+  priceLabel,
+}: {
+  offers: OfferView[];
+  locked: boolean;
+  onChoose: (offer: OfferView) => void;
+  priceLabel?: string | undefined;
+}): JSX.Element {
   return (
     <fieldset class="block offers" disabled={locked}>
-      <legend class="block__title">{ui.result.offers}</legend>
+      <legend class="block__title">
+        {ui.result.offers}
+        <PriceTag label={priceLabel} />
+      </legend>
       <p class="block__hint">{ui.result.offersHint}</p>
       <div class="offers__grid">
         {offers.map((offer) => (
@@ -442,6 +465,7 @@ function Section(props: ResultPanelProps & { section: ResultSection; estimate: P
             mentions={props.mentions.underPrice}
             onContact={props.onContact}
             contactLabel={contactTexts(client).toContact}
+            priceLabel={props.priceLabel}
           />
         );
       }
@@ -451,12 +475,13 @@ function Section(props: ResultPanelProps & { section: ResultSection; estimate: P
           mentions={props.mentions.underPrice}
           onContact={props.onContact}
           contactLabel={contactTexts(client).toContact}
+          priceLabel={props.priceLabel}
         />
       );
     case 'breakdown':
-      return <Breakdown estimate={estimate} vatNotices={section.vatNotices} />;
+      return <Breakdown estimate={estimate} vatNotices={section.vatNotices} priceLabel={props.priceLabel} />;
     case 'offers':
-      return props.offers.length > 0 ? <Offers offers={props.offers} locked={props.locked} onChoose={props.onChooseOffer} /> : null;
+      return props.offers.length > 0 ? <Offers offers={props.offers} locked={props.locked} onChoose={props.onChooseOffer} priceLabel={props.priceLabel} /> : null;
     case 'urbanism':
       return (
         <Block title={ui.result.urbanism} icon={<Icon name="file" size={18} />} tone="warning">

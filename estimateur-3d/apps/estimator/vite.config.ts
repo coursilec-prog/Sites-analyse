@@ -1,6 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as viteBuild, defineConfig, runnerImport } from 'vite';
 import type { Plugin } from 'vite';
@@ -14,6 +14,7 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 const MAX_BODY = 512 * 1024;
 
 type BuildSupport = typeof import('./build/client');
+type DemoSupport = typeof import('./build/prospect-demo');
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -47,9 +48,16 @@ function sendJson(response: ServerResponse, status: number, body: unknown): void
 /**
  * One build per client: `E3D_CLIENT=<id>` picks `configs/clients/<id>/config.json`.
  * The config and its trade template are validated here; an invalid one fails the build.
+ *
+ * Prospect demonstration (build/prospect-demo.ts), an explicit mode that no client configuration
+ * can turn on: `E3D_PROSPECT_DEMO=<demo.json>` and `E3D_PROSPECT_DEMO_OUT=<site>` build the page in
+ * `<site>/d/<token>/`, then write the files shared by every demonstration at the root of `<site>`.
  */
 function e3dClient(): Plugin[] {
   const clientId = process.env.E3D_CLIENT?.trim() || 'demo-pergola';
+  const prospectManifest = process.env.E3D_PROSPECT_DEMO?.trim() || null;
+  const prospectSite = process.env.E3D_PROSPECT_DEMO_OUT?.trim() ? resolve(process.env.E3D_PROSPECT_DEMO_OUT.trim()) : null;
+  let prospect: ReturnType<DemoSupport['loadProspectDemoBuild']> | null = null;
   // Client configurations may live outside this repository: `E3D_CONFIG_ROOT` is the folder that holds `configs/`.
   const configRoot = process.env.E3D_CONFIG_ROOT?.trim() ? resolve(process.env.E3D_CONFIG_ROOT.trim()) : repoRoot;
   let support: BuildSupport;
@@ -58,8 +66,15 @@ function e3dClient(): Plugin[] {
 
   const client: Plugin = {
     name: 'e3d-client',
-    config(_config, env) {
+    async config(_config, env) {
       isBuild = env.command === 'build';
+      if (prospectManifest) {
+        if (!isBuild || !prospectSite) throw new Error('E3D_PROSPECT_DEMO : build seulement, avec E3D_PROSPECT_DEMO_OUT (dossier du site).');
+        const demoSupport = (await runnerImport<DemoSupport>(resolve(appRoot, 'build/prospect-demo.ts'), { root: appRoot, logLevel: 'error' })).module;
+        prospect = demoSupport.loadProspectDemoBuild(resolve(prospectManifest), repoRoot, demoSupport.parseEditor(process.env.E3D_PROSPECT_DEMO_EDITOR));
+        // Assets are asked for under the private address: `/d/<token>/assets/…`.
+        return { base: prospect.demo.basePath, publicDir: false, build: { outDir: join(prospectSite, prospect.demo.basePath), emptyOutDir: true } };
+      }
       // Files a client ships as they are (its logo) live in `configs/clients/<id>/public`.
       const clientPublic = resolve(configRoot, 'configs/clients', clientId, 'public');
       return { publicDir: /^[a-z0-9][a-z0-9-]{1,62}$/.test(clientId) && existsSync(clientPublic) ? clientPublic : false };
@@ -68,12 +83,12 @@ function e3dClient(): Plugin[] {
       // The build helpers are TypeScript importing the workspace packages: Vite's runner loads them.
       support = (await runnerImport<BuildSupport>(resolve(appRoot, 'build/client.ts'), { root: appRoot, logLevel: 'error' })).module;
       try {
-        loaded = support.loadClientBuild(clientId, configRoot);
+        loaded = prospect ? prospect.build : support.loadClientBuild(clientId, configRoot);
       } catch (error) {
         this.error(error instanceof Error ? error.message : String(error));
       }
-      for (const warning of loaded.warnings) this.warn(`[${clientId}] ${warning}`);
-      if (isBuild) {
+      for (const warning of loaded.warnings) this.warn(`[${prospect ? `démonstration ${prospect.demo.slug}` : clientId}] ${warning}`);
+      if (isBuild && !prospect) {
         // The iframe loader is built from its own package, then shipped next to the page.
         await viteBuild({ root: embedRoot, configFile: resolve(embedRoot, 'vite.config.ts'), logLevel: 'warn' });
       }
@@ -87,6 +102,7 @@ function e3dClient(): Plugin[] {
         `export const template = ${JSON.stringify(loaded.template)};`,
         `export const client = ${JSON.stringify(loaded.publicClient)};`,
         `export const turnstileSiteKey = ${JSON.stringify(loaded.turnstileSiteKey)};`,
+        `export const demo = ${JSON.stringify(prospect ? prospect.page : null)};`,
       ].join('\n');
     },
     transformIndexHtml: {
@@ -101,15 +117,28 @@ function e3dClient(): Plugin[] {
         // Colours and font names only, checked at load: safe inside a style element.
         themeCss: loaded.page.themeCss,
       };
-      return html.replace(/\{\{(\w+)\}\}/g, (match, key: string) => values[key] ?? match);
+      const page = html.replace(/\{\{(\w+)\}\}/g, (match, key: string) => values[key] ?? match);
+      // A demonstration says it in the page too: some robots only read the page.
+      if (prospect) return { html: page, tags: [{ tag: 'meta', attrs: { name: 'robots', content: prospect.demo.robots }, injectTo: 'head' }] };
+      return page;
       },
     },
     generateBundle() {
+      // A demonstration ships its page and its assets only: no Function data, no loader. The files of
+      // the site root are written once the bundle is on disk (writeBundle).
+      if (prospect) return;
       this.emitFile({ type: 'asset', fileName: '_headers', source: loaded.headers });
       // Read by the Function (`ASSETS`) to recompute each lead with the data of this very page.
       this.emitFile({ type: 'asset', fileName: loaded.estimatorData.fileName, source: loaded.estimatorData.source });
       this.emitFile({ type: 'asset', fileName: 'embed.js', source: readFileSync(resolve(embedRoot, 'dist/embed.js')) });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: loaded.robots });
+    },
+    writeBundle() {
+      if (!prospect || !prospectSite) return;
+      mkdirSync(prospectSite, { recursive: true });
+      writeFileSync(join(prospectSite, '_headers'), prospect.site.headers);
+      writeFileSync(join(prospectSite, 'robots.txt'), prospect.site.robots);
+      writeFileSync(join(prospectSite, '404.html'), prospect.site.notFound);
     },
     configureServer(server) {
       // Development only: `/api/lead` is simulated, nothing is sent anywhere.

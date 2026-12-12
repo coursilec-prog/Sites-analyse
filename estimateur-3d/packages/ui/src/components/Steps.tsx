@@ -60,6 +60,8 @@ export interface StepFormProps {
   errors: Record<string, string>;
   errorTick: number;
   canGoBack: boolean;
+  /** Address fields ask the geocoding service for suggestions (default). Off in a demonstration. */
+  addressSuggestions?: boolean | undefined;
   onChange: (fieldId: string, value: unknown) => void;
   onNext: () => void;
   onBack: () => void;
@@ -119,6 +121,7 @@ export function StepForm(props: StepFormProps): JSX.Element {
             error={errors[field.id]}
             onChange={(value) => onChange(field.id, value)}
             onPostcode={field.type === 'address' && postcodeField ? (postcode) => onChange(postcodeField.id, postcode) : undefined}
+            addressSuggestions={props.addressSuggestions}
           />
         ))}
       </div>
