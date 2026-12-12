@@ -54,6 +54,16 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     safety: ['none', 'alarm', 'fence', 'slatted-cover', 'bar-cover', 'enclosure'],
     deckMaterial: ['concrete', 'composite', 'stone'],
   },
+  toiture: {
+    shape: ['gable', 'hip', 'shed', 'flat', 'complex'],
+    covering: ['clay-tile', 'concrete-tile', 'slate', 'metal', 'shingle'],
+    insulation: ['none', 'sarking', 'under-rafters'],
+  },
+  extension: {
+    kind: ['ground-floor', 'raised-storey', 'garage', 'glazed-room', 'timber-house'],
+    roof: ['flat', 'shed', 'gable'],
+    cladding: ['timber', 'render'],
+  },
 };
 const SIDE_CLOSURES = ['none', 'zip-screen', 'glass', 'slats'];
 const GATE_KINDS = ['swing', 'sliding'];

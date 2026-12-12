@@ -22,14 +22,15 @@ import type { AidEstimate } from '../aids';
 import { findAidTable, tableState } from '../aids';
 import { climateOf } from '../climate';
 import type { EnergyDraft } from '../energy';
+import { energyFamily } from '../energy';
 import type { DerivedQuantity, Notice } from '../estimate';
 import { fr } from '../i18n/fr';
-import { frBati } from '../i18n/fr-bati';
+import { frToiture } from '../i18n/fr-toiture';
 import type { Source } from '../schema';
 import { GAMME_OFFERS, GAMME_TIERS } from './shared';
 import type { DraftLine, TradeComputation, TradeContext, TradeModule } from './types';
 
-const t = frBati.toiture;
+const t = frToiture;
 
 export const TOITURE_WORKS = ['reparation', 'refection', 'refection-sarking', 'charpente-couverture', 'nettoyage'] as const;
 export const TOITURE_SHAPES = ['deux-pans', 'quatre-pans', 'monopente', 'plat', 'complexe'] as const;
@@ -386,5 +387,6 @@ export const toitureModule: TradeModule = {
     residencePrincipale: null,
   },
   offers: GAMME_OFFERS,
+  energy: energyFamily,
   compute,
 };

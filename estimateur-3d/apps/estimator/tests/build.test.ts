@@ -29,10 +29,12 @@ const TRADE_MARKERS: Record<string, { initial: string[]; scene: string[] }> = {
   cloture: { initial: ['Motorisation du portail, posée', 'Piliers maçonnés.', 'grillage-rigide'], scene: ['masonry-cap'] },
   pac: { initial: ['Désembouage du circuit de chauffage', 'Vue de face schématique : logement, coin technique et unité extérieure', 'radiateurs-fonte-acier'], scene: ['underfloor'] },
   climatisation: { initial: ['Puissance de climatisation recommandée', 'Plan schématique vu de dessus : pièces', 'encastrees'], scene: ['trunking'] },
-  photovoltaique: { initial: ['Batterie de stockage', 'Pan de toiture déplié au-dessus de la façade, ', 'deux-pans'], scene: ['pv-rail'] },
+  photovoltaique: { initial: ['Batterie de stockage', 'Pan de toiture déplié au-dessus de la façade, ', 'sud-est-ouest'], scene: ['pv-rail'] },
   immobilier: { initial: ['Stationnement ou cave', 'Maison sans terrain, en bord de rue.', 'apres-2012'], scene: ['garage-door'] },
   terrasse: { initial: ['Drainage sous la terrasse', 'Dalles de longueurs variées posées en rangs.', 'pin-traite'], scene: ['deck-frame'] },
   piscine: { initial: ['Piscine en kit de blocs', 'Alarme de piscine posée sur la margelle.', 'liner-black'], scene: ['coping-joint'] },
+  extension: { initial: ['Jonction avec la toiture existante', 'accolée au pignon droit', 'maison-ossature-bois'], scene: ['cladding-board'] },
+  toiture: { initial: ["Dépose de l'ancienne couverture", 'montre les couches de la toiture', 'refection-sarking'], scene: ['sarking-board'] },
 };
 
 /** The JavaScript of a build holds the markers of its trade and none of the other trades'. */

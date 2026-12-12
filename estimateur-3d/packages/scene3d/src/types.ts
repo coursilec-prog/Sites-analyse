@@ -18,7 +18,9 @@ export type ScenePreset =
   | { family: 'energy'; preset: 'house-energy' | 'floorplan' | 'roof' }
   | { family: 'building'; preset: 'immobilier' }
   | { family: 'ground'; preset: 'terrasse' }
-  | { family: 'pool'; preset: 'piscine' };
+  | { family: 'pool'; preset: 'piscine' }
+  | { family: 'roof'; preset: 'toiture' }
+  | { family: 'volume'; preset: 'extension' };
 
 export type PresetName = ScenePreset['preset'];
 
@@ -429,11 +431,89 @@ export interface PoolParams {
 
 export type PoolSceneParams = PoolParams;
 
+/* ------------------------------------------------------------------ roof */
+
+export type RoofingShape = 'gable' | 'hip' | 'shed' | 'flat' | 'complex';
+export type RoofCovering = 'clay-tile' | 'concrete-tile' | 'slate' | 'metal' | 'shingle';
+export type RoofInsulation = 'none' | 'sarking' | 'under-rafters';
+
+/**
+ * A house seen from the front right, its roof drawn in full: faces with their covering courses
+ * (seams for metal), ridge and hip caps, gutters, roof windows, dormers and chimneys. The cutaway
+ * opens the right end of the front face on the layers: rafters, insulation, underlay, battens, tiles.
+ */
+export interface RoofingParams {
+  family: 'roof';
+  preset: 'toiture';
+  /** Default `gable`. `complex`: a main gable roof and a lower wing, with valleys. */
+  shape?: RoofingShape;
+  /** Ground area under the roof, 10–600 m². Default 100. */
+  groundArea?: number;
+  /** Roof pitch, 15–50°. Ignored when flat. Default 35. */
+  pitch?: number;
+  /** Default `clay-tile`. Ignored when flat (waterproofing membrane). */
+  covering?: RoofCovering;
+  /** Storeys under the roof, 1–3. Default 2. */
+  storeys?: number;
+  /** Roof windows, 0–10. Default 0. */
+  roofWindows?: number;
+  /** Dormers on the front face, 0–6 (pitched roofs). Default 0. */
+  dormers?: number;
+  /** Chimneys, 0–4. Default 0. */
+  chimneys?: number;
+  /** Gutters and downpipes. Default true. */
+  gutters?: boolean;
+  /** Insulation shown in the cutaway. Default `none`. */
+  insulation?: RoofInsulation;
+  /** Share of the layer cutaway opened in the front face, 0–1 (animated). Ignored when flat. Default 0. */
+  cutaway?: number;
+  /** Solar hour, 6–20. Default 14. */
+  timeOfDay?: number;
+}
+
+export type RoofSceneParams = RoofingParams;
+
+/* ---------------------------------------------------------------- volume */
+
+export type ExtensionKind = 'ground-floor' | 'raised-storey' | 'garage' | 'glazed-room' | 'timber-house';
+export type ExtensionRoof = 'flat' | 'shed' | 'gable';
+export type ExtensionCladding = 'timber' | 'render';
+
+/**
+ * A generic house (a box and a two-face roof) and a parametric extension: a ground-floor volume
+ * against its right side, a storey added on top, an attached garage, a glazed room, or a whole
+ * timber-frame house. Bays are separate panels laid on the facade.
+ */
+export interface ExtensionParams {
+  family: 'volume';
+  preset: 'extension';
+  /** Default `ground-floor`. */
+  kind?: ExtensionKind;
+  /** Created floor area, 5–200 m² (the whole house for `timber-house`). Default 25. */
+  area?: number;
+  /** Floor area of the existing house, 30–400 m². Ignored for `timber-house`. Default 100. */
+  houseArea?: number;
+  /** Roof of the extension. Default `flat`. */
+  roof?: ExtensionRoof;
+  /** Default `timber`. */
+  cladding?: ExtensionCladding;
+  /** Glazed bays on the extension, 0–4. Default 1. */
+  bays?: number;
+  /** Wide sliding bays instead of windows. Default true. */
+  wideBays?: boolean;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+export type VolumeSceneParams = ExtensionParams;
+
 /* ------------------------------------------------------------------ union */
 
 export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams | EnergySceneParams | BuildingSceneParams
   | GroundSceneParams
-  | PoolSceneParams;
+  | PoolSceneParams
+  | RoofSceneParams
+  | VolumeSceneParams;
 
 /** Params type matching a given preset. */
 export type ParamsFor<P extends ScenePreset> = Extract<SceneParams, { family: P['family']; preset: P['preset'] }>;

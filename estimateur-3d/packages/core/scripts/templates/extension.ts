@@ -231,7 +231,7 @@ export const extensionTemplate: TradeTemplate = {
       options: [option('plat', 'Plat'), option('pente', 'En pente'), option('argileux', 'Sol argileux connu'), option('ne-sait-pas', 'Je ne sais pas')],
       default: 'plat',
       visibleIf: { field: 'type', op: 'neq', value: 'surelevation' },
-      affects: ['price', 'scene'],
+      affects: ['price'],
     },
     postcodeField(),
     { ...zoneUrbaineField(), visibleIf: notHouse },

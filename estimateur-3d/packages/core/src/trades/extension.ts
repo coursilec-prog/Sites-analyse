@@ -20,7 +20,8 @@
  */
 import type { DerivedQuantity, Notice, SeparateItem } from '../estimate';
 import { fr } from '../i18n/fr';
-import { frBati } from '../i18n/fr-bati';
+import { frExtension } from '../i18n/fr-extension';
+import { frTaxeAmenagement } from '../i18n/fr-taxe-amenagement';
 import { isIleDeFrance } from '../regions';
 import { TAXE_AMENAGEMENT_2026, computeTaxeAmenagement, taxeAmenagementItem } from '../taxe-amenagement';
 import type { UrbanismResult } from '../urbanism';
@@ -28,7 +29,7 @@ import { assessUrbanism, urbanismNotice } from '../urbanism';
 import { leadTime, readZoneU } from './shared';
 import type { DraftLine, TradeComputation, TradeContext, TradeModule } from './types';
 
-const t = frBati.extension;
+const t = frExtension;
 
 export const EXTENSION_TYPES = ['plain-pied', 'surelevation', 'garage', 'piece-vitree', 'maison-ossature-bois'] as const;
 export const EXTENSION_USAGES = ['sejour', 'chambre', 'suite', 'cuisine', 'bureau'] as const;
@@ -167,7 +168,7 @@ function taxItem(ctx: TradeContext, surface: number, existingSurface: number, wa
     existingSurface,
     values: { outsideIdf: grid.price(EXTENSION_GRID.taxValueOutsideIdf), idf: grid.price(EXTENSION_GRID.taxValueIdf) },
   });
-  if (Number(ctx.today.slice(0, 4)) > TAXE_AMENAGEMENT_2026.year) warnings.push(fr.taxeAmenagement.outdated(TAXE_AMENAGEMENT_2026.year));
+  if (Number(ctx.today.slice(0, 4)) > TAXE_AMENAGEMENT_2026.year) warnings.push(frTaxeAmenagement.outdated(TAXE_AMENAGEMENT_2026.year));
   return taxeAmenagementItem(tax);
 }
 

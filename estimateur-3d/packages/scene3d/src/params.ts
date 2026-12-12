@@ -9,6 +9,8 @@ import type {
   FloorplanParams,
   FloorplanRoom,
   RoofParams,
+  RoofingParams,
+  ExtensionParams,
   HouseEnergyParams,
   BuildingStyle,
   PergolaParams,
@@ -85,6 +87,8 @@ export type ResolvedPath = Resolved<GardenPath> & {
 export type ResolvedTerrace = Omit<Resolved<TerraceParams>, 'path'> & { path: ResolvedPath | null };
 export type ResolvedSpa = Resolved<SpaParams>;
 export type ResolvedPool = Omit<Resolved<PoolParams>, 'spa'> & { spa: ResolvedSpa | null };
+export type ResolvedRoofing = Resolved<RoofingParams>;
+export type ResolvedExtension = Resolved<ExtensionParams>;
 export type ResolvedParams =
   | ResolvedPergola
   | ResolvedCarport
@@ -95,7 +99,9 @@ export type ResolvedParams =
   | ResolvedRoof
   | ResolvedProperty
   | ResolvedTerrace
-  | ResolvedPool;
+  | ResolvedPool
+  | ResolvedRoofing
+  | ResolvedExtension;
 
 export function resolveRoof(p: RoofParams): ResolvedRoof {
   const roofShape = p.roofShape ?? 'gable';
