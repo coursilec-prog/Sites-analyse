@@ -310,7 +310,7 @@ export const toitureTemplate: TradeTemplate = {
     },
     {
       id: 'toiture-isolation',
-      label: "isolation de la toiture : 5,5 % si le logement est achevé depuis plus de 2 ans, 20 % sinon",
+      label: 'isolation de la toiture : 5,5 % pour un logement de plus de 2 ans, 20 % sinon',
       rate: 0.055,
       when: logementPlus2Ans,
       otherwise: 0.2,
