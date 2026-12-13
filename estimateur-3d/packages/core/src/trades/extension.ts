@@ -315,9 +315,9 @@ function computeExtension(ctx: TradeContext, type: string): TradeComputation {
 
   const derived: DerivedQuantity[] = [
     { id: 'surface', label: t.derived.createdSurface, value: surface, unit: fr.units.squareMeter },
-    { id: 'totalFloorArea', label: fr.derived.totalFloorArea, value: totalAfter, unit: fr.units.squareMeter },
+    { id: 'totalFloorArea', label: t.derived.totalSurface, value: totalAfter, unit: fr.units.squareMeter },
   ];
-  if (!garage) derived.push({ id: 'floorAreaIncrease', label: fr.derived.floorAreaIncrease, value: round1(increase * 100), unit: '%' });
+  if (!garage) derived.push({ id: 'floorAreaIncrease', label: t.derived.increase, value: round1(increase * 100), unit: '%' });
 
   return {
     lines,

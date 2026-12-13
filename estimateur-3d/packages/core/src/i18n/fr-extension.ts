@@ -38,6 +38,9 @@ export const frExtension = withTypography({
   soilStudy: 'Étude de sol G2',
   derived: {
     createdSurface: 'Surface créée',
+    // Libellés courts : ils s'affichent en pastilles sur la vue 3D, trois sur une largeur de mobile.
+    totalSurface: 'Surface totale',
+    increase: 'Hausse de surface',
     houseSurface: 'Surface de la maison',
   },
   notices: {
