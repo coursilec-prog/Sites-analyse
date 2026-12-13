@@ -49,8 +49,9 @@ export const frPiscine = withTypography({
   urbanismSpa: t(
     "Un spa de moins de 10 m², posé ou encastrable, ne demande en principe aucune formalité. En secteur protégé, renseignez-vous auprès de votre mairie (PLU).",
   ),
+  // L'obligation elle-même est la mention de @e3d/legal (POOL_SAFETY_MENTION), affichée une fois : ce rappel la complète.
   safetyReminder: t(
-    "Obligation légale : une piscine enterrée ou semi-enterrée non close doit être équipée d'au moins un dispositif de sécurité normalisé (barrière, alarme, couverture ou abri). À défaut, le propriétaire s'expose à une amende pouvant atteindre 45 000 €. Le constructeur ou l'installateur remet une note technique sur le dispositif retenu.",
+    "Sécurité du bassin : sans dispositif normalisé (barrière, alarme, couverture ou abri), le propriétaire s'expose à une amende pouvant atteindre 45 000 €. Le constructeur ou l'installateur remet une note technique sur le dispositif retenu.",
   ),
   schedule: (declaration: boolean) =>
     t(

@@ -157,6 +157,8 @@ describe('piscine : urbanisme, taxe, sécurité et informations', () => {
     expect(safety).toMatchObject({ kind: 'legal', severity: 'warning' });
     expect(plain(safety?.text ?? '')).toContain('45 000 €');
     expect(plain(safety?.text ?? '')).toContain('note technique');
+    // L'obligation n'est dite qu'une fois, par la mention de @e3d/legal.
+    expect(plain(safety?.text ?? '')).not.toContain('doit être équipée');
     expect(template.legalFlags).toEqual(expect.arrayContaining(['securite-piscine', 'taxe-amenagement', 'urbanisme', 'credit']));
     expect(plain(noticeOf(result, 'piscine-calendrier')?.text ?? '')).toContain('déclaration préalable');
     expect(plain(noticeOf(result, 'piscine-cout-annuel')?.text ?? '')).toContain('1 100 € à 2 200 € par an');
