@@ -19,6 +19,13 @@ export interface HeadersFileOptions {
   embedMaxAge?: number;
   /** Extra sources per directive, added to the defaults (for example a geocoding API in `connect-src`). */
   extraCsp?: Partial<Record<CspDirective, string[]>>;
+  /**
+   * The page loads the anti-robot widget (default). `false` (a page whose form sends nothing, such as a
+   * prospect demonstration) leaves its host out of `script-src` and `frame-src`.
+   */
+  antiRobot?: boolean;
+  /** The output ships `/embed.js` (default). `false` drops its rule. */
+  embedScript?: boolean;
 }
 
 type HeadersFileConfig = Pick<ClientConfig, 'domain'> & Partial<Pick<ClientConfig, 'analytics'>>;
@@ -61,12 +68,12 @@ function unique(values: string[]): string[] {
 export function buildContentSecurityPolicy(config: HeadersFileConfig, options: HeadersFileOptions = {}): string {
   const directives: Record<CspDirective, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", TURNSTILE],
+    'script-src': options.antiRobot === false ? ["'self'"] : ["'self'", TURNSTILE],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'"],
     'connect-src': ["'self'"],
-    'frame-src': [TURNSTILE],
+    'frame-src': options.antiRobot === false ? ["'none'"] : [TURNSTILE],
     'worker-src': ["'self'", 'blob:'],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
@@ -108,9 +115,11 @@ export function buildHeadersFile(config: HeadersFileConfig, options: HeadersFile
   for (const path of options.hashedAssetPaths ?? ['/assets/*']) {
     blocks.push([assertValid(ASSET_PATH, path, 'asset path'), ['Cache-Control: public, max-age=31536000, immutable']]);
   }
-  const embedMaxAge = options.embedMaxAge ?? 300;
-  if (!Number.isInteger(embedMaxAge) || embedMaxAge < 0) throw new Error('buildHeadersFile: invalid embedMaxAge');
-  blocks.push(['/embed.js', [`Cache-Control: public, max-age=${embedMaxAge}`]]);
+  if (options.embedScript !== false) {
+    const embedMaxAge = options.embedMaxAge ?? 300;
+    if (!Number.isInteger(embedMaxAge) || embedMaxAge < 0) throw new Error('buildHeadersFile: invalid embedMaxAge');
+    blocks.push(['/embed.js', [`Cache-Control: public, max-age=${embedMaxAge}`]]);
+  }
 
   return `${blocks.map(([path, lines]) => `${path}\n${lines.map((line) => `  ${line}`).join('\n')}`).join('\n\n')}\n`;
 }

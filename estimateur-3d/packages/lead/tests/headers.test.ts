@@ -65,6 +65,32 @@ describe('buildHeadersFile', () => {
     expect(() => buildHeadersFile({ domain }, { hashedAssetPaths: ['/assets/*\n  X-Evil: 1'] })).toThrow(/asset path/);
   });
 
+  it('leaves out the anti-robot host and the loader of a page whose form sends nothing', () => {
+    const file = buildHeadersFile(
+      { domain: { host: 'demos.exemple.example', embedOrigins: [] } },
+      { robots: 'noindex, nofollow', antiRobot: false, embedScript: false, hashedAssetPaths: ['/d/:token/assets/*'] },
+    );
+    expect(file).toBe(
+      [
+        '/*',
+        "  Content-Security-Policy: default-src 'self'; script-src 'self'; " +
+          "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; " +
+          "frame-src 'none'; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; " +
+          "object-src 'none'; frame-ancestors 'self'",
+        '  X-Content-Type-Options: nosniff',
+        '  Referrer-Policy: strict-origin-when-cross-origin',
+        '  Strict-Transport-Security: max-age=31536000',
+        '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+        '  X-Robots-Tag: noindex, nofollow',
+        '',
+        '/d/:token/assets/*',
+        '  Cache-Control: public, max-age=31536000, immutable',
+        '',
+      ].join('\n'),
+    );
+    expect(file).not.toContain('challenges.cloudflare.com');
+  });
+
   it('stays far below the 100 rules allowed by Pages', () => {
     const rules = buildHeadersFile({ domain }).split('\n').filter((line) => line.startsWith('/'));
     expect(rules.length).toBeLessThanOrEqual(5);

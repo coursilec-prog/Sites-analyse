@@ -1,12 +1,14 @@
 /**
  * Entry of the estimator page. Everything about the visitor read here (campaign tags, referrer)
  * stays in memory until the request is sent: nothing is written to a storage API or to the URL.
+ * A prospect demonstration (`demo`, set by its build only) past its date shows that it has expired,
+ * instead of the estimator.
  */
 import { emitEmbedEvent, initEmbedChild } from '@e3d/embed';
-import { EstimatorApp } from '@e3d/ui';
+import { DemoExpired, EstimatorApp } from '@e3d/ui';
 import '@e3d/ui/styles.css';
 import { render } from 'preact';
-import { client, template, turnstileSiteKey } from 'virtual:e3d-client';
+import { client, demo, template, turnstileSiteKey } from 'virtual:e3d-client';
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const;
 
@@ -20,7 +22,11 @@ for (const key of UTM_KEYS) {
 }
 
 const root = document.getElementById('app');
-if (root) {
+const expired = demo !== null && !(Date.now() < Date.parse(demo.expiresAt));
+if (root && expired) {
+  document.title = 'Démonstration expirée';
+  render(<DemoExpired />, root);
+} else if (root) {
   render(
     <EstimatorApp
       template={template}
@@ -35,6 +41,7 @@ if (root) {
       }}
       embedded={embed.embedded}
       presentation={query.get('presentation') === '1'}
+      demo={demo ? { banner: demo.banner, priceLabel: demo.priceLabel, editor: demo.editor ?? undefined } : undefined}
       onStep={(detail) => {
         emitEmbedEvent('e3d:step', detail);
         embed.refresh();

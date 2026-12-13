@@ -1,5 +1,7 @@
 export { EstimatorApp } from './components/Estimator';
 export type { EstimatorAppProps } from './components/Estimator';
+export { DemoExpired } from './components/Demo';
+export type { DemoMode } from './components/Demo';
 export { useEstimator } from './state';
 export type { Estimator, EstimatorOptions, FailureReason, LeadSource, OfferView, SubmissionState, SubmitArgs } from './state';
 export { scenePresetOf, toSceneParams } from './scene-adapter';

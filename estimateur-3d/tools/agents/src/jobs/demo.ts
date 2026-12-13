@@ -1,7 +1,7 @@
 /**
  * `demo` (daily, no LLM): prepares the mock-up of each retained company (audit kept, fit score high
- * enough, verified address) and records its private address. Rendering it in the estimator is not
- * part of this version.
+ * enough, verified address) and records its private address. The page itself is built by
+ * `demo-build` and filmed by `video`.
  */
 import { addDays } from '../clock';
 import { displayName } from '../copy/labels';
