@@ -464,7 +464,8 @@ export const TRADE_CONTENT: Partial<Record<TradeId, TradeContent>> = {
       {
         question: 'Pourquoi deux taux de TVA sur une climatisation ?',
         answer: [
-          'Dans la configuration de la démo, le matériel reste à 20 %, comme gros équipement, et la pose et la mise en service sont à 10 % dans un logement de plus de 2 ans. Le taux de 5,5 % ne s’applique que si toutes ses conditions sont réunies : l’estimateur les énumère et laisse votre entreprise confirmer selon le modèle.',
+          'Dans la configuration de la démo, le matériel reste à 20 %, comme gros équipement exclu du taux de 10 %, et la pose et la mise en service sont à 10 % dans un logement de plus de 2 ans, 20 % sinon.',
+          'Pour une pompe à chaleur air/air réversible, un taux de 5,5 % est possible sous conditions : l’estimateur les énumère dans sa note de TVA, sans jamais l’appliquer par défaut, et laisse votre entreprise le confirmer selon le modèle posé. Un appareil qui rafraîchit seulement n’y ouvre pas droit.',
           'Ces règles sont à confirmer avec votre comptable ; le taux définitif reste celui de votre devis.',
         ],
       },
