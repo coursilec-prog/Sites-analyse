@@ -339,6 +339,9 @@ export function computeEstimate(
       internalWarnings.push(fr.internal.vatOverride(ruleId, resolution.rate, note));
     }
   }
+  // « Le taux définitif figure sur le devis » : une fois, à la fin du dernier paragraphe de taux.
+  const lastVat = notices.map((notice) => notice.kind === 'vat' && appliedRules.has(notice.code.slice(4))).lastIndexOf(true);
+  if (lastVat >= 0) notices[lastVat] = { ...notices[lastVat]!, text: `${notices[lastVat]!.text} ${fr.notices.vatFinal}` };
   if (missingVatInfo) {
     notices.push({ kind: 'vat', code: 'vat-missing-info', severity: 'warning', text: fr.notices.vatMissingInfo });
   }

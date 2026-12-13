@@ -70,7 +70,9 @@ const strings = {
       "Estimation indicative et non contractuelle : seul un devis établi après visite engage l'entreprise.",
     ),
     vatApplied: (rate: number, ruleLabel: string, detail?: string) =>
-      t(`TVA retenue : ${formatPercent(rate)} (${ruleLabel}). ${detail ? `${detail} ` : ''}Le taux définitif figure sur le devis.`),
+      t(`TVA retenue : ${formatPercent(rate)} (${ruleLabel}).${detail ? ` ${detail}` : ''}`),
+    /** Dit une seule fois, à la fin du dernier paragraphe de TVA. */
+    vatFinal: 'Le taux définitif figure sur le devis.',
     vatMissingInfo: t(
       "Ancienneté du logement non précisée : la TVA à 20 % est retenue par défaut. Elle peut être réduite pour un logement achevé depuis plus de 2 ans.",
     ),

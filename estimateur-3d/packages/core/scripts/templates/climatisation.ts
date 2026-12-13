@@ -138,14 +138,14 @@ export const climatisationTemplate: TradeTemplate = {
     {
       id: CLIM_VAT.equipment,
       label:
-        'matériel de climatisation ou de pompe à chaleur air/air : 20 %, gros équipement exclu du taux de 10 % ; 5,5 % seulement si toutes les conditions du taux réduit sont réunies',
+        'matériel de climatisation ou de pompe à chaleur air/air : 20 %, gros équipement exclu du taux de 10 %',
       rate: 0.2,
       source: ENERGY_SOURCES.bofipGrosEquipements,
     },
     {
       id: CLIM_VAT.labor,
       label:
-        'pose et mise en service : 10 % si le logement est achevé depuis plus de 2 ans, 20 % sinon ; 5,5 % seulement si toutes les conditions du taux réduit sont réunies',
+        'pose et mise en service : 10 % si le logement est achevé depuis plus de 2 ans, 20 % sinon',
       rate: 0.1,
       when: { field: 'logementPlus2Ans', op: 'eq', value: true },
       otherwise: 0.2,

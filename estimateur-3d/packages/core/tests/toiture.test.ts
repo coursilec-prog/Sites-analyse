@@ -185,3 +185,13 @@ describe('toiture : règles', () => {
     for (const extra of cases) assertConsistent(estimate({ ...base, ...extra }));
   });
 });
+
+describe('toiture : paragraphes de TVA', () => {
+  it('dit « Le taux définitif figure sur le devis » une seule fois, à la fin du dernier taux', () => {
+    const vat = estimate(base).notices.filter((notice) => notice.kind === 'vat');
+    expect(vat.map((notice) => notice.code)).toEqual(['vat-toiture-renovation', 'vat-toiture-isolation']);
+    const finals = vat.filter((notice) => plain(notice.text).includes('Le taux définitif figure sur le devis.'));
+    expect(finals.map((notice) => notice.code)).toEqual(['vat-toiture-isolation']);
+    expect(plain(vat[1]!.text)).toMatch(/Le taux définitif figure sur le devis\.$/);
+  });
+});
