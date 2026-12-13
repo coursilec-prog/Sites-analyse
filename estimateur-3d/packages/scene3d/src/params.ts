@@ -10,6 +10,8 @@ import type {
   FloorplanParams,
   FloorplanRoom,
   RoofParams,
+  RoofingParams,
+  ExtensionParams,
   HouseEnergyParams,
   BathroomParams,
   BuildingStyle,
@@ -97,6 +99,8 @@ export type ResolvedJoinery = Omit<Resolved<JoineryParams>, 'items'> & {
 };
 export type ResolvedKitchen = Resolved<KitchenParams>;
 export type ResolvedBathroom = Resolved<BathroomParams>;
+export type ResolvedRoofing = Resolved<RoofingParams>;
+export type ResolvedExtension = Resolved<ExtensionParams>;
 export type ResolvedParams =
   | ResolvedPergola
   | ResolvedCarport
@@ -110,7 +114,9 @@ export type ResolvedParams =
   | ResolvedPool
   | ResolvedJoinery
   | ResolvedKitchen
-  | ResolvedBathroom;
+  | ResolvedBathroom
+  | ResolvedRoofing
+  | ResolvedExtension;
 
 export function resolveRoof(p: RoofParams): ResolvedRoof {
   const roofShape = p.roofShape ?? 'gable';

@@ -122,6 +122,20 @@ const SHOTS = [
   }],
   ['bathroom-attic-walkin', 'bathroom', { area: 7, shape: 'attic', bathing: 'walk-in', walls: 'panels', range: 'essential' }],
   ['bathroom-l-bathtub-top', 'bathroom', { area: 8, shape: 'l-shape', bathing: 'bathtub', grabBars: true }, { view: 'top' }],
+  ['toiture-deux-pans-ecorche', 'toiture', { shape: 'gable', groundArea: 100, pitch: 35, covering: 'clay-tile', storeys: 2, insulation: 'under-rafters', cutaway: 1 }],
+  ['toiture-quatre-pans-ardoise-sarking', 'toiture', {
+    shape: 'hip', groundArea: 150, pitch: 45, covering: 'slate', storeys: 3, roofWindows: 2, chimneys: 1, insulation: 'sarking', cutaway: 1,
+  }],
+  ['toiture-lucarnes-fenetres', 'toiture', { shape: 'gable', groundArea: 140, pitch: 45, covering: 'concrete-tile', dormers: 3, roofWindows: 4, chimneys: 2 }],
+  ['toiture-complexe-zinc', 'toiture', { shape: 'complex', groundArea: 180, pitch: 35, covering: 'metal', storeys: 2, roofWindows: 1, chimneys: 1 }],
+  ['toiture-un-pan-shingle', 'toiture', { shape: 'shed', groundArea: 60, pitch: 20, covering: 'shingle', storeys: 1, roofWindows: 2 }],
+  ['toiture-plat', 'toiture', { shape: 'flat', groundArea: 120, storeys: 2, roofWindows: 2, chimneys: 1 }],
+  ['extension-plain-pied-bois', 'extension', { kind: 'ground-floor', area: 25, houseArea: 100, roof: 'flat', cladding: 'timber', bays: 1, wideBays: true }],
+  ['extension-plain-pied-enduit-deux-pans', 'extension', { kind: 'ground-floor', area: 60, houseArea: 160, roof: 'gable', cladding: 'render', bays: 3, wideBays: true }],
+  ['extension-surelevation', 'extension', { kind: 'raised-storey', area: 60, houseArea: 110, roof: 'flat', cladding: 'timber', bays: 2, wideBays: false }],
+  ['extension-garage', 'extension', { kind: 'garage', area: 20, houseArea: 100, roof: 'shed', cladding: 'render', bays: 1, wideBays: false }],
+  ['extension-piece-vitree', 'extension', { kind: 'glazed-room', area: 18, houseArea: 90, roof: 'flat' }],
+  ['extension-maison-bois', 'extension', { kind: 'timber-house', area: 120, roof: 'gable' }],
 ];
 
 const filter = process.argv[2] ?? '';
