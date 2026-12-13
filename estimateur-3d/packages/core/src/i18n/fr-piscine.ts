@@ -67,9 +67,10 @@ export const frPiscine = withTypography({
   scoreSchedule: (schedule: string) =>
     t(`Baignade souhaitée ${schedule === 'cet-ete' ? "dès l'été prochain" : 'plus tard'}`),
   cubicMeter: 'm³',
+  /** Étiquettes posées sur la vue 3D : courtes, pour tenir sur une ligne d'un téléphone sans cacher la plage. */
   derived: {
-    surface: 'Surface du bassin',
-    volume: "Volume d'eau",
-    deck: 'Surface de plage',
+    surface: 'Bassin',
+    volume: 'Volume',
+    deck: 'Plage',
   },
 });
