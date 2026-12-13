@@ -15,12 +15,12 @@ describe('extension : contrôles recalculés à la main', () => {
     expect(lineOf(result, 'gros-oeuvre')).toMatchObject({ quantity: 25, unitPriceHT: 1187.5, totalHT: 29687.5, vatRate: 0.2 });
     // Avec finitions 1 800–3 000 € TTC/m² → 1 500–2 500 € HT, milieu 2 000 ; second œuvre = 2 000 − 1 187,50 = 812,50 € HT/m².
     expect(lineOf(result, 'second-oeuvre')).toMatchObject({ quantity: 25, unitPriceHT: 812.5, totalHT: 20312.5 });
-    // Grande baie 1 500–4 500 € TTC → 1 250–3 750 € HT, milieu 2 500 ; jonction de toiture 500–1 500 € TTC → 833,34 € HT.
+    // Grande baie 1 500–4 500 € TTC → 1 250–3 750 € HT, milieu 2 500 ; jonction de toiture 500–1 500 € TTC → 833,33 € HT, soit 1 000 € TTC.
     expect(lineOf(result, 'baies')).toMatchObject({ quantity: 1, totalHT: 2500 });
-    expect(lineOf(result, 'jonction-toiture').totalHT).toBe(833.34);
+    expect(lineOf(result, 'jonction-toiture')).toMatchObject({ totalHT: 833.33, totalTTC: 1000 });
     expect(result.lines.map((line) => line.id)).toEqual(['gros-oeuvre', 'second-oeuvre', 'baies', 'jonction-toiture']);
-    // 53 333,34 € HT × 1,20 = 64 000,01 € TTC ; fourchette de ±15 % de la démonstration.
-    expect(result.totals).toMatchObject({ ht: 53333.34, ttc: 64000.01 });
+    // 53 333,33 € HT × 1,20 = 64 000 € TTC ; fourchette de ±15 % de la démonstration.
+    expect(result.totals).toMatchObject({ ht: 53333.33, ttc: 64000 });
     expect(result.range).toMatchObject({ lowTTC: 54400, centralTTC: 64000, highTTC: 73600, lowPct: -0.15, highPct: 0.15 });
     // Hors baie et jonction : 50 000 € HT × 1,2 / 25 m² = 2 400 € TTC/m², au milieu du repère Construires 1 800–3 000 €.
     expect(((29687.5 + 20312.5) * 1.2) / 25).toBe(2400);
@@ -50,19 +50,19 @@ describe('extension : contrôles recalculés à la main', () => {
     };
     const result = estimate(input);
     assertConsistent(result);
-    // Parpaing brut 1 200–2 000 € TTC/m² → 1 000–1 666,67 € HT, milieu 1 333,34 € HT.
-    expect(lineOf(result, 'gros-oeuvre')).toMatchObject({ unitPriceHT: 1333.34, totalHT: 16000.08, vatRate: 0.1 });
-    // Mur porteur 2–6 k€ TTC → 3 333,34 € HT ; fondations profondes 5–15 k€ TTC → 8 333,34 € HT.
-    expect(lineOf(result, 'mur-porteur').totalHT).toBe(3333.34);
-    expect(lineOf(result, 'fondations').totalHT).toBe(8333.34);
+    // Parpaing brut 1 200–2 000 € TTC/m² → 1 000–1 666,667 € HT, milieu 1 333,33 € HT.
+    expect(lineOf(result, 'gros-oeuvre')).toMatchObject({ unitPriceHT: 1333.33, totalHT: 15999.96, vatRate: 0.1 });
+    // Mur porteur 2–6 k€ TTC → 3 333,33 € HT ; fondations profondes 5–15 k€ TTC → 8 333,33 € HT.
+    expect(lineOf(result, 'mur-porteur').totalHT).toBe(3333.33);
+    expect(lineOf(result, 'fondations').totalHT).toBe(8333.33);
     expect(result.lines.map((line) => line.id)).toEqual(['gros-oeuvre', 'mur-porteur', 'fondations', 'jonction-toiture']);
     // 12 / 150 = 8 % : au plus 10 %, TVA à 10 % dans un logement de plus de 2 ans.
-    expect(result.totals).toMatchObject({ ht: 28500.1, ttc: 31350.1 });
+    expect(result.totals).toMatchObject({ ht: 28499.95, ttc: 31349.94 });
     expect(result.totals.byVatRate).toEqual([expect.objectContaining({ rate: 0.1 })]);
     expect(noticeOf(result, 'extension-vat-small-increase')).toBeDefined();
     expect(badgeOf(result)).toBe('dp');
     // Logement de moins de 2 ans : 20 %.
-    expect(estimate({ ...input, logementPlus2Ans: false }).totals.ttc).toBe(34200.13);
+    expect(estimate({ ...input, logementPlus2Ans: false }).totals.ttc).toBe(34199.95);
   });
 
   it('surélévation de 60 m² sur 110 m², maçonnerie clé en main, suite avec salle d’eau : architecte et étude thermique', () => {
@@ -105,21 +105,21 @@ describe('extension : contrôles recalculés à la main', () => {
   it("maison à ossature bois de 120 m² hors d'eau hors d'air sur sol argileux", () => {
     const result = estimate({ cp: '69003', residencePrincipale: true, type: 'maison-ossature-bois', surfaceMaison: 120, formule: 'hors-d-eau-hors-d-air', toiture: 'deux-pans', terrain: 'argileux' });
     assertConsistent(result);
-    // 1 100–1 500 € TTC/m² → 916,67–1 250 € HT, milieu 1 083,34 € HT × 120 m².
-    expect(lineOf(result, 'maison')).toMatchObject({ quantity: 120, unitPriceHT: 1083.34, totalHT: 130000.8 });
+    // 1 100–1 500 € TTC/m² → 916,667–1 250 € HT, milieu 1 083,33 € HT × 120 m².
+    expect(lineOf(result, 'maison')).toMatchObject({ quantity: 120, unitPriceHT: 1083.33, totalHT: 129999.6 });
     // Fondations 10–25 k€ → 14 583,33 € HT ; raccordements 3–12 k€ → 6 250 ; étude G2 1 000–2 500 € → 1 458,33.
     expect(lineOf(result, 'fondations').totalHT).toBe(14583.33);
     expect(lineOf(result, 'raccordements').totalHT).toBe(6250);
     expect(lineOf(result, 'etude-sol').totalHT).toBe(1458.33);
     expect(lineOf(result, 'etude-thermique').totalHT).toBe(550);
     expect(result.lines.map((line) => line.id)).toEqual(['maison', 'fondations', 'raccordements', 'etude-sol', 'etude-thermique']);
-    expect(result.totals).toMatchObject({ ht: 152842.46, ttc: 183410.96 });
-    // Ligne maison : 156 001 € TTC, dans le repère abctravaux 1 100–1 500 € × 120 m² (132 000 à 180 000 €).
+    expect(result.totals).toMatchObject({ ht: 152841.26, ttc: 183409.52 });
+    // Ligne maison : 156 000 € TTC, dans le repère abctravaux 1 100–1 500 € × 120 m² (132 000 à 180 000 €).
     expect(lineOf(result, 'maison').totalTTC).toBeGreaterThan(132000);
     expect(lineOf(result, 'maison').totalTTC).toBeLessThan(180000);
     // Construction neuve : permis de construire, sans architecte sous 150 m².
     expect(badgeOf(result)).toBe('pc');
-    // Taxe : (120 − 100 × 50 %) × 892 × 7,5 % = 4 683 € ; dommages-ouvrage 2,5 % × 150 834,13 × 1,2 = 4 525 €.
+    // Taxe : (120 − 100 × 50 %) × 892 × 7,5 % = 4 683 € ; dommages-ouvrage 2,5 % × 150 832,93 × 1,2 = 4 525 €.
     expect(result.separate).toEqual([
       expect.objectContaining({ id: 'taxe-amenagement', amount: 4683 }),
       expect.objectContaining({ id: 'dommages-ouvrage', kind: 'other', amount: 4525 }),
@@ -146,7 +146,7 @@ describe('extension : règles', () => {
     expect(badgeOf(over)).toBe('architecte');
     expect(lineOf(over, 'architecte').detail).toContain('11,5');
     const chosen = estimate({ ...base, architecte: true });
-    expect(lineOf(chosen, 'architecte').totalHT).toBe(Math.round(0.115 * 53333.34 * 100) / 100);
+    expect(lineOf(chosen, 'architecte').totalHT).toBe(Math.round(0.115 * 53333.33 * 100) / 100);
     expect(noticeOf(chosen, 'extension-architecte-option')).toBeDefined();
     expect(estimate(base).lines.some((line) => line.id === 'architecte')).toBe(false);
   });

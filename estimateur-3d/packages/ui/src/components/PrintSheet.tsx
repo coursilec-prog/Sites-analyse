@@ -7,7 +7,7 @@ import type { ClientConfig, PublicEstimate, TradeTemplate } from '@e3d/core';
 import { PDF_TITLE } from '@e3d/legal';
 import type { Mention } from '@e3d/legal';
 import type { JSX } from 'preact';
-import type { ResultSection } from '../model';
+import { detailRow, formatDetailEuro, type ResultSection } from '../model';
 import { ui } from '../strings';
 import { MentionText } from './common';
 import { formatEffect } from './ResultPanel';
@@ -24,6 +24,21 @@ export interface PrintSheetProps {
   image: string | null;
   reference: string | null;
   date: Date;
+}
+
+/** HT, VAT and TTC cells of a row, to the euro: HT + VAT = TTC as printed. */
+function AmountCells({ amounts, rate }: { amounts: { ht: number; ttc: number }; rate?: number }): JSX.Element {
+  const shown = detailRow(amounts);
+  return (
+    <>
+      <td>{formatDetailEuro(shown.ht)}</td>
+      <td>
+        {formatDetailEuro(shown.vat)}
+        {rate === undefined ? null : ` (${formatPercent(rate)})`}
+      </td>
+      <td>{formatDetailEuro(shown.ttc)}</td>
+    </>
+  );
 }
 
 export function PrintSheet(props: PrintSheetProps): JSX.Element {
@@ -128,13 +143,7 @@ export function PrintSheet(props: PrintSheetProps): JSX.Element {
                   {line.unpriced ? (
                     <td colSpan={3}>{ui.result.unpriced}</td>
                   ) : (
-                    <>
-                      <td>{formatEuro(line.totalHT, { decimals: 2 })}</td>
-                      <td>
-                        {formatEuro(line.totalVAT, { decimals: 2 })} ({formatPercent(line.vatRate)})
-                      </td>
-                      <td>{formatEuro(line.totalTTC, { decimals: 2 })}</td>
-                    </>
+                    <AmountCells amounts={{ ht: line.totalHT, ttc: line.totalTTC }} rate={line.vatRate} />
                   )}
                 </tr>
               ))}
@@ -142,9 +151,7 @@ export function PrintSheet(props: PrintSheetProps): JSX.Element {
             <tfoot>
               <tr>
                 <th scope="row">{ui.result.total}</th>
-                <td>{formatEuro(estimate.totals.ht, { decimals: 2 })}</td>
-                <td>{formatEuro(estimate.totals.vat, { decimals: 2 })}</td>
-                <td>{formatEuro(estimate.totals.ttc, { decimals: 2 })}</td>
+                <AmountCells amounts={estimate.totals} />
               </tr>
             </tfoot>
           </table>

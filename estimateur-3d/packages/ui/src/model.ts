@@ -4,7 +4,9 @@
  */
 import {
   createJourneyState,
+  formatEuro,
   parseShareHash,
+  roundEuro,
   validateStep,
   visibleSteps,
 } from '@e3d/core';
@@ -21,6 +23,38 @@ import type {
   TradeTemplate,
 } from '@e3d/core';
 import { ui } from './strings';
+
+/**
+ * Amount of the detail of an estimate (lines and totals), to the euro: an estimate is a range, the
+ * cents of the engine would be a false precision. Display only: the computed amounts keep their cents.
+ */
+export function formatDetailEuro(amount: number): string {
+  // `|| 0`: no « -0 € » for a small negative amount.
+  return formatEuro(roundEuro(amount) || 0);
+}
+
+/** A row of the detail to the euro, HT + VAT = TTC as shown: the VAT takes the rounding difference. */
+export function detailRow(amounts: { ht: number; ttc: number }): { ht: number; vat: number; ttc: number } {
+  const ht = roundEuro(amounts.ht) || 0;
+  const ttc = roundEuro(amounts.ttc) || 0;
+  return { ht, vat: ttc - ht, ttc };
+}
+
+/**
+ * Totals of the detail to the euro: HT and TTC rounded, the VAT of each rate rounded, the rounding
+ * difference given to the largest one, so that HT + every VAT = TTC as shown.
+ */
+export function detailTotals(totals: Pick<PublicEstimate['totals'], 'ht' | 'ttc' | 'byVatRate'>): {
+  ht: number;
+  ttc: number;
+  byVatRate: { rate: number; vat: number }[];
+} {
+  const { ht, vat, ttc } = detailRow(totals);
+  const byVatRate = totals.byVatRate.map((entry) => ({ rate: entry.rate, vat: roundEuro(entry.vat) || 0 }));
+  const largest = byVatRate.reduce<{ rate: number; vat: number } | undefined>((best, entry) => (!best || Math.abs(entry.vat) > Math.abs(best.vat) ? entry : best), undefined);
+  if (largest) largest.vat += vat - byVatRate.reduce((sum, entry) => sum + entry.vat, 0);
+  return { ht, ttc, byVatRate };
+}
 
 /** First field of type `contact` in a step, or null. */
 export function contactFieldOf(template: TradeTemplate, step: StepDef | undefined): FieldDef | null {

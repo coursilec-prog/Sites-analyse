@@ -76,8 +76,10 @@ export function ShareButton({ getLink, label = ui.header.share, variant = 'ghost
 export interface HeaderProps {
   client: ClientConfig;
   template: TradeTemplate;
-  getShareLink: () => string;
+  /** Absent: no share button (prospect demonstration). */
+  getShareLink?: (() => string) | undefined;
   presentation: boolean;
+  /** Absent: no presentation button (embedded page, prospect demonstration). */
   onTogglePresentation?: (() => void) | undefined;
 }
 
@@ -88,13 +90,8 @@ export function Header({ client, template, getShareLink, presentation, onToggleP
   return (
     <header class="header">
       <div class="header__brand">
-        {logo ? (
-          <img class="header__logo" src={logo} alt={client.brand.logo?.alt ?? client.brand.name} />
-        ) : (
-          <span class="header__mark" aria-hidden="true">
-            {client.brand.name.trim().charAt(0).toUpperCase()}
-          </span>
-        )}
+        {/* Without a logo, the name alone: no badge that would pass for a logo the company does not have. */}
+        {logo ? <img class="header__logo" src={logo} alt={client.brand.logo?.alt ?? client.brand.name} /> : null}
         <div class="header__text">
           <p class="header__name">{client.brand.name}</p>
           <h1 class="header__title">{ui.app.title(template.label)}</h1>
@@ -107,7 +104,7 @@ export function Header({ client, template, getShareLink, presentation, onToggleP
             <span>{phone}</span>
           </a>
         ) : null}
-        <ShareButton getLink={getShareLink} />
+        {getShareLink ? <ShareButton getLink={getShareLink} /> : null}
         {onTogglePresentation ? (
           <button class="button button--ghost button--small header__presentation" type="button" onClick={onTogglePresentation} aria-pressed={presentation}>
             <Icon name={presentation ? 'close' : 'expand'} size={18} />

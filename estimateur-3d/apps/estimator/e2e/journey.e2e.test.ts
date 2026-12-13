@@ -77,6 +77,9 @@ describe('full journey of each demonstration', () => {
         expect(await sceneSettled(page)).toBe('ready');
         expect(await page.title()).toContain('Entreprise Démo');
         expect(await page.getAttribute('.app', 'data-view')).toBe('config');
+        // A client build offers the share link and the presentation mode (a prospect demonstration does not).
+        expect(await page.locator('.header [data-testid="share"]').count()).toBe(1);
+        expect(await page.locator('.header__presentation').count()).toBe(1);
         // The price is not shown while configuring.
         expect(await page.locator('[data-testid="price-range"]').count()).toBe(0);
 
@@ -91,6 +94,8 @@ describe('full journey of each demonstration', () => {
         expect(await page.textContent('.price__label')).toMatch(/^Estimation/);
         expect(await page.locator('.price .mentions__item').first().textContent()).toContain('Estimation indicative');
         expect(await page.locator(valuation ? '[data-testid="valuation-adjustments"] li' : '.lines__row').count()).toBeGreaterThan(0);
+        // The detail is to the euro, like the range: no cents.
+        expect((await page.locator('.lines, .totals').allTextContents()).join(' ')).not.toMatch(/\d,\d{2}\s?€/u);
         expect(await page.locator('[data-testid="lead-success"]').count()).toBe(0);
 
         // Consent boxes are never ticked in advance.

@@ -319,18 +319,19 @@ export function computeEstimate(
   const totals = computeTotals(lines);
   const range = valuation ? valuationRange(valuation) : computeRange(totals.ttc, client.range ?? DEFAULT_RANGE);
 
-  // TVA retenue : une notice par règle réellement appliquée à une ligne chiffrée.
+  // TVA retenue : une notice par règle réellement appliquée à une ligne chiffrée. Un module peut la
+  // détailler (notice `vat-<règle>`) : un seul paragraphe, le taux retenu d'abord, puis son détail.
   const appliedRules = new Set(lines.filter((line) => !line.unpriced).map((line) => line.vatRuleId));
   let missingVatInfo = false;
   const vatOverrides: Estimate['internal']['vatOverrides'] = [];
   for (const ruleId of appliedRules) {
     const resolution = vatFor(ruleId);
-    notices.push({
-      kind: 'vat',
-      code: `vat-${ruleId}`,
-      severity: 'info',
-      text: fr.notices.vatApplied(resolution.rate, resolution.label),
-    });
+    const code = `vat-${ruleId}`;
+    const index = notices.findIndex((notice) => notice.code === code);
+    const detailed = notices[index];
+    const text = fr.notices.vatApplied(resolution.rate, resolution.label, detailed?.text);
+    if (detailed) notices[index] = { ...detailed, kind: 'vat', text };
+    else notices.push({ kind: 'vat', code, severity: 'info', text });
     if (resolution.conditionMet === false && resolution.missingFields.length > 0) missingVatInfo = true;
     if (resolution.overridden) {
       const note = resolution.overrideNote ?? '';

@@ -113,13 +113,13 @@ describe('climatisation : estimations de contrôle (vérifiées à la main)', ()
     // Unités de 3,5, 2 et 2 kW ; une unité extérieure (trisplit), part (3 − 2) / 2 = 0,5.
     // Matériel multisplit 1 500–7 000 € TTC = 1 250–5 833,33 € HT, position 0,5 × 0,5 + 0,5 × 0,2 = 0,35 : 2 854,17 € HT.
     // Pose trisplit 1 300–1 900 € TTC = 1 181,82–1 727,27 € HT, position moyenne des puissances (0,3 + 0 + 0) / 3 = 0,1 : 1 236,37 € HT.
-    // Mise en service multisplit 150–500 € TTC = 136,36–454,55 € HT, position 0,5 : 295,46 € HT.
-    // TTC : 3 425,00 + 1 360,01 + 325,01 = 5 110,02 € ; −5 % : 4 854,52 → 4 900 ; +15 % : 5 876,52 → 5 900.
+    // Mise en service multisplit 150–500 € TTC = 136,364–454,545 € HT, position 0,5 : 295,45 € HT.
+    // TTC : 3 425,00 + 1 360,01 + 325,00 = 5 110,01 € ; −5 % : 4 854,51 → 4 900 ; +15 % : 5 876,51 → 5 900.
     const result = estimate({ pieces: TRIO });
     expect(result.status).toBe('priced');
     expect(lineOf(result, 'multisplit')).toMatchObject({ unitPriceHT: 2854.17, vatRate: 0.2 });
     expect(lineOf(result, 'pose')).toMatchObject({ unitPriceHT: 1236.37, vatRate: 0.1 });
-    expect(lineOf(result, 'mise-en-service')).toMatchObject({ unitPriceHT: 295.46, vatRate: 0.1 });
+    expect(lineOf(result, 'mise-en-service')).toMatchObject({ unitPriceHT: 295.45, vatRate: 0.1 });
     expect(result.range).toMatchObject({ lowTTC: 4900, centralTTC: 5100, highTTC: 5900 });
     expect(plain(lineOf(result, 'multisplit').label)).toBe(
       'Climatisation trisplit réversible : unité extérieure et 3 unités murales (3,5 kW + 2 kW + 2 kW, gamme standard)',

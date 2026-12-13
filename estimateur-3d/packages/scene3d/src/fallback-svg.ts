@@ -54,6 +54,10 @@ export function escapeXml(text: string): string {
 
 const n = (value: number): string => String(Math.round(value * 100) / 100);
 
+/** Default stroke, less what `extra` sets itself: an attribute may appear only once in XML. */
+const strokeOf = (color: string, width: string, extra: string): string =>
+  `${/\sstroke="/.test(extra) ? '' : ` stroke="${color}"`}${/\sstroke-width="/.test(extra) ? '' : ` stroke-width="${width}"`}${extra}`;
+
 /** A drawing in metres: x to the right, y up from the ground line. */
 export class Sketch {
   private readonly shapes: string[] = [];
@@ -71,10 +75,8 @@ export class Sketch {
   rect(x: number, y: number, w: number, h: number, fill: string, stroke = INK, extra = ''): this {
     if (w <= 0 || h <= 0) return this;
     this.grow(x, x + w, y + h);
-    // A stroke width given in `extra` replaces the default one (an attribute may appear only once).
-    const strokeWidth = /\bstroke-width=/.test(extra) ? '' : ' stroke-width="1.5"';
     this.shapes.push(
-      `<rect x="${n(x * S)}" y="${n(-(y + h) * S)}" width="${n(w * S)}" height="${n(h * S)}" fill="${fill}" stroke="${stroke}"${strokeWidth}${extra}/>`,
+      `<rect x="${n(x * S)}" y="${n(-(y + h) * S)}" width="${n(w * S)}" height="${n(h * S)}" fill="${fill}"${strokeOf(stroke, '1.5', extra)}/>`,
     );
     return this;
   }
@@ -82,14 +84,14 @@ export class Sketch {
   polygon(points: Array<[number, number]>, fill: string, extra = ''): this {
     for (const [x, y] of points) this.grow(x, x, y);
     const d = points.map(([x, y]) => `${n(x * S)},${n(-y * S)}`).join(' ');
-    this.shapes.push(`<polygon points="${d}" fill="${fill}" stroke="${INK}" stroke-width="1.5"${extra}/>`);
+    this.shapes.push(`<polygon points="${d}" fill="${fill}"${strokeOf(INK, '1.5', extra)}/>`);
     return this;
   }
 
   line(x0: number, y0: number, x1: number, y1: number, extra = ''): this {
     this.grow(Math.min(x0, x1), Math.max(x0, x1), Math.max(y0, y1));
     this.shapes.push(
-      `<line x1="${n(x0 * S)}" y1="${n(-y0 * S)}" x2="${n(x1 * S)}" y2="${n(-y1 * S)}" stroke="${INK}" stroke-width="1.5"${extra}/>`,
+      `<line x1="${n(x0 * S)}" y1="${n(-y0 * S)}" x2="${n(x1 * S)}" y2="${n(-y1 * S)}"${strokeOf(INK, '1.5', extra)}/>`,
     );
     return this;
   }

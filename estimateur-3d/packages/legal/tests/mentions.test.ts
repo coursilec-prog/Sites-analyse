@@ -196,6 +196,10 @@ describe('requiredMentions', () => {
     const adapted = requiredMentions(bathroom, makeClient({ trade: 'salle-de-bain' }), { aidsScheduleDate: '2026-12-01' });
     expect(adapted.find((mention) => mention.id === 'aides')?.text).not.toContain('RGE');
     expect(adapted.find((mention) => mention.id === 'maprimeadapt')?.text).toContain(MAPRIMEADAPT_TEXT);
+    // No aid computed (age or income not given, not eligible): neither the dated aids nor MaPrimeAdapt'.
+    const none = ids(requiredMentions(bathroom, makeClient({ trade: 'salle-de-bain' }), { aidsDisplayed: false }));
+    expect(none).not.toContain('maprimeadapt');
+    expect(none).not.toContain('aides');
   });
 
   it('orders the list by placement and ends with the privacy notice of the form', () => {

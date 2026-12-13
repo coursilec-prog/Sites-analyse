@@ -140,7 +140,7 @@ export const photovoltaiqueTemplate: TradeTemplate = {
   vatRules: [
     {
       id: PV_VAT.installation,
-      label: 'installation photovoltaïque : 20 % ; 5,5 % seulement pour 9 kWc au plus si tous les critères de l’arrêté du 10/11/2026 sont remplis',
+      label: 'installation photovoltaïque',
       rate: 0.2,
       source: PV_SOURCES.tva,
     },

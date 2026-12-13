@@ -59,9 +59,9 @@ describe('terrasse : contrôles recalculés à la main', () => {
     const tiles = estimate({ ...base, revetement: 'gres-cerame' });
     assertConsistent(tiles);
     expect(tiles.lines.map((line) => line.id)).toEqual(['revetement', 'terrassement', 'drainage', 'structure']);
-    expect(lineOf(tiles, 'structure')).toMatchObject({ label: 'Dalle béton à créer', unitPriceHT: 83.34 });
+    expect(lineOf(tiles, 'structure')).toMatchObject({ label: 'Dalle béton à créer', unitPriceHT: 83.33 });
     expect(lineOf(tiles, 'drainage').unitPriceHT).toBe(16.67);
-    expect(tiles.totals.ht).toBe(4875.4);
+    expect(tiles.totals.ht).toBe(4875);
     // Le béton désactivé forme lui-même la dalle : pas de structure ajoutée.
     const concrete = estimate({ ...base, revetement: 'beton-desactive' });
     expect(concrete.lines.map((line) => line.id)).toEqual(['revetement', 'terrassement', 'drainage']);
@@ -157,8 +157,8 @@ describe('gazon et allée', () => {
     // Rouleau 4–12, préparation 2–8, arrosage 5–15 € TTC/m², lus à 20 %.
     expect(lineOf(result, 'gazon')).toMatchObject({ label: 'Gazon en rouleau', unitPriceHT: 6.67, totalHT: 667, vatRuleId: 'espaces-verts' });
     expect(lineOf(result, 'gazon-preparation')).toMatchObject({ unitPriceHT: 4.17, totalHT: 417 });
-    expect(lineOf(result, 'arrosage')).toMatchObject({ category: 'option', unitPriceHT: 8.34, totalHT: 834 });
-    expect(result.totals).toMatchObject({ ht: 1918, ttc: 2301.6 });
+    expect(lineOf(result, 'arrosage')).toMatchObject({ category: 'option', unitPriceHT: 8.33, totalHT: 833 });
+    expect(result.totals).toMatchObject({ ht: 1917, ttc: 2300.4 });
     expect(badgeOf(result)).toBeUndefined();
     // Semé, sans préparation : seul le semis reste.
     const seeded = estimate({ ...lawnOnly, gazonSurface: 200, gazonPreparation: false });

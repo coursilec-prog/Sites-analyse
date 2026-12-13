@@ -4,6 +4,7 @@
  * de TVA de la source, et chaque entrée garde le montant TTC d'origine dans le libellé de sa source.
  */
 import { typo } from '../../src/i18n/typo';
+import { roundCents } from '../../src/money';
 import type { ClientConfig, FieldDef, FieldOption, PriceEntry, PriceUnit, Source, TradeId } from '../../src/schema';
 
 /** Date du brief : sert de date de relevé quand la source n'est pas datée. */
@@ -55,11 +56,20 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+function round3(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
 export function withDetail(source: Source, detail: string): Source {
   return { ...source, label: `${source.label} : ${detail}` };
 }
 
-/** Prix de marché TTC converti en HT avec le taux de la source. `detail` rappelle le montant TTC d'origine. */
+/**
+ * Prix de marché TTC converti en HT avec le taux de la source. `detail` rappelle le montant TTC d'origine.
+ * Le HT est arrondi au centime. Une fourchette se lit en son milieu : quand le milieu des bornes arrondies
+ * tombe sur un autre centime que le milieu exact (500–1 500 € TTC lu 833,34 € HT, soit 1 000,01 € TTC),
+ * les bornes gardent le dixième de centime.
+ */
 export function fromTTC(
   valueTTC: number | [number, number],
   vatRate: number,
@@ -68,9 +78,14 @@ export function fromTTC(
   detail: string,
   divisor = 1,
 ): PriceEntry {
-  const convert = (value: number): number => round2(value / (1 + vatRate) / divisor);
-  const value: number | [number, number] =
-    typeof valueTTC === 'number' ? convert(valueTTC) : [convert(valueTTC[0]), convert(valueTTC[1])];
+  const exact = (value: number): number => value / (1 + vatRate) / divisor;
+  let value: number | [number, number];
+  if (typeof valueTTC === 'number') value = round2(exact(valueTTC));
+  else {
+    const [low, high] = [exact(valueTTC[0]), exact(valueTTC[1])];
+    const cents: [number, number] = [round2(low), round2(high)];
+    value = roundCents((cents[0] + cents[1]) / 2) === roundCents((low + high) / 2) ? cents : [round3(low), round3(high)];
+  }
   return { value, unit, source: withDetail(source, detail), calibrated: false };
 }
 

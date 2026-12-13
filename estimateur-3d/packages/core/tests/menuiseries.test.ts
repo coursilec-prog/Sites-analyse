@@ -35,7 +35,7 @@ function aid(result: Estimate, id: string): AidEstimate | undefined {
 }
 
 /** Prix HT de la grille : centre de la fourchette TTC de la source, convertie à 10 %. */
-const ht = (low: number, high: number): number => (Math.round((low / 1.1) * 100) / 100 + Math.round((high / 1.1) * 100) / 100) / 2;
+const ht = (low: number, high: number): number => (low + high) / 2 / 1.1;
 
 describe('menuiseries : estimations de contrôle recalculées à la main', () => {
   it('6 fenêtres PVC et 1 porte-fenêtre en rénovation : l’exemple de chantier d’info.fr', () => {
@@ -43,17 +43,17 @@ describe('menuiseries : estimations de contrôle recalculées à la main', () =>
     // à 10 % (6 910 € en moyenne nationale, dont fenêtres 5 445 €, porte-fenêtre 1 399 €, évacuation 152 €).
     const result = estimate({ produits: ['fenetre', 'porte-fenetre'], fenetreQuantite: 6, porteFenetreQuantite: 1, porteFenetreFormat: '120x215' });
     // Fenêtre 135 × 120 cm = 1,62 m², la surface de référence (120 × 135) : pas d'agrandissement.
-    // 680 € / 1,1 = 618,18 € ; 1 270 € / 1,1 = 1 154,55 € ; centre 886,365 € HT, arrondi à 886,37 €.
-    expect(lineOf(result, 'fenetre').unitPriceHT).toBeCloseTo(886.37, 2);
-    expect(ht(680, 1270)).toBeCloseTo(886.365, 3);
-    expect(lineOf(result, 'fenetre').totalHT).toBeCloseTo(5318.22, 2);
+    // 680 € / 1,1 = 618,182 € ; 1 270 € / 1,1 = 1 154,545 € ; centre 886,36 € HT.
+    expect(lineOf(result, 'fenetre').unitPriceHT).toBeCloseTo(886.36, 2);
+    expect(ht(680, 1270)).toBeCloseTo(886.36, 2);
+    expect(lineOf(result, 'fenetre').totalHT).toBeCloseTo(5318.16, 2);
     // Porte-fenêtre : 1 200 / 1,1 = 1 090,91 € ; 2 100 / 1,1 = 1 909,09 € ; centre 1 500 € HT.
     expect(lineOf(result, 'porte-fenetre').unitPriceHT).toBeCloseTo(1500, 2);
     // Évacuation : 150 / 1,1 = 136,36 € HT.
     expect(lineOf(result, 'evacuation').totalHT).toBeCloseTo(136.36, 2);
-    // Total HT 6 954,58 € ; TVA 5,5 % : 292,50 + 82,50 + 7,50 = 382,50 € ; TTC 7 337,08 €.
-    expect(result.totals.ht).toBeCloseTo(6954.58, 2);
-    expect(result.totals.ttc).toBeCloseTo(7337.08, 1);
+    // Total HT 6 954,52 € ; TVA 5,5 % : 292,50 + 82,50 + 7,50 = 382,50 € ; TTC 7 337,02 €.
+    expect(result.totals.ht).toBeCloseTo(6954.52, 2);
+    expect(result.totals.ttc).toBeCloseTo(7337.02, 1);
     expect(result.lines.every((line) => line.vatRate === 0.055)).toBe(true);
     // Fourchette −5 % / +15 %, à la centaine : 7 000 à 8 400 €, dans la fourchette publiée (6 200 à 7 800 € à 10 %).
     expect(result.range).toMatchObject({ lowTTC: 7000, centralTTC: 7300, highTTC: 8400 });
@@ -64,14 +64,14 @@ describe('menuiseries : estimations de contrôle recalculées à la main', () =>
     const result = estimate({ produits: ['porte-entree', 'volet-roulant'], porteEntreeQuantite: 1, materiau: 'alu', pose: 'depose-totale', voletSeulQuantite: 2, voletManoeuvre: 'solaire' });
     // Porte alu 2 000 à 3 500 € (guide info.fr), 10 % retenus : 1 818,18 à 3 181,82 € HT, centre 2 500 € HT.
     expect(lineOf(result, 'porte-entree').unitPriceHT).toBeCloseTo(2500, 2);
-    // Pose avec dépose complète 1 500 à 3 000 € : 1 363,64 à 2 727,27 € HT, centre 2 045,455 € HT.
-    expect(lineOf(result, 'pose-porte-entree').unitPriceHT).toBeCloseTo(2045.46, 1);
+    // Pose avec dépose complète 1 500 à 3 000 € : 1 363,636 à 2 727,273 € HT, centre 2 045,45 € HT.
+    expect(lineOf(result, 'pose-porte-entree').unitPriceHT).toBeCloseTo(2045.45, 2);
     // Volet solaire posé 400 à 900 € (abctravaux) : 363,64 à 818,18 € HT, centre 590,91 € HT, × 2.
     expect(lineOf(result, 'volet-roulant').totalHT).toBeCloseTo(1181.82, 2);
     expect(lineOf(result, 'volet-roulant').label).toMatch(/^Volets roulants solaires, 135 × 120 cm, posés$/u);
-    // Total HT 2 500 + 2 045,46 + 1 181,82 + 136,36 = 5 863,64 € ; TTC à 5,5 % = 6 186,14 €.
-    expect(result.totals.ht).toBeCloseTo(5863.64, 1);
-    expect(result.totals.ttc).toBeCloseTo(6186.14, 1);
+    // Total HT 2 500 + 2 045,45 + 1 181,82 + 136,36 = 5 863,63 € ; TTC à 5,5 % = 6 186,13 €.
+    expect(result.totals.ht).toBeCloseTo(5863.63, 2);
+    expect(result.totals.ttc).toBeCloseTo(6186.13, 2);
     // Repères TTC des sources : 2 750 + 2 250 + 2 × 650 + 150 = 6 450 € (à 10 %) ; même ordre de grandeur.
     expect(result.range).toMatchObject({ lowTTC: 5900, centralTTC: 6200, highTTC: 7100 });
   });
@@ -91,7 +91,7 @@ describe('menuiseries : formule', () => {
 
   it('applique le rapport matériau / PVC des fenêtres aux portes-fenêtres', () => {
     const alu = estimate({ produits: ['porte-fenetre'], materiau: 'alu' });
-    // Fenêtre alu : centre de 940 / 1,1 et 1 750 / 1,1 = 1 222,73 € HT ; rapport 1 222,73 / 886,365.
+    // Fenêtre alu : centre de 940 / 1,1 et 1 750 / 1,1 = 1 222,73 € HT ; rapport 1 222,73 / 886,36.
     const ratio = ((Math.round((940 / 1.1) * 100) / 100 + Math.round((1750 / 1.1) * 100) / 100) / 2) / ht(680, 1270);
     expect(lineOf(alu, 'porte-fenetre').unitPriceHT).toBeCloseTo(1500 * ratio, 1);
   });

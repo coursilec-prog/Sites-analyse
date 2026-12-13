@@ -13,8 +13,8 @@ describe('véranda : cas nominaux et bornes', () => {
     expect(lineOf(result, 'structure')).toMatchObject({ quantity: 20, unitPriceHT: 1363.64, totalHT: 27272.8, vatRate: 0.2 });
     expect(lineOf(result, 'sol')).toMatchObject({ category: 'civil', quantity: 20, unitPriceHT: 312.5 });
     expect(lineOf(result, 'pose')).toMatchObject({ quantity: 70, totalHT: 3150 });
-    expect(lineOf(result, 'dossier-urbanisme')).toMatchObject({ category: 'admin', totalHT: 458.34, vatRate: 0.2 });
-    expect(result.totals).toMatchObject({ ht: 37131.14, vat: 7426.23, ttc: 44557.37 });
+    expect(lineOf(result, 'dossier-urbanisme')).toMatchObject({ category: 'admin', totalHT: 458.33, vatRate: 0.2 });
+    expect(result.totals).toMatchObject({ ht: 37131.13, vat: 7426.23, ttc: 44557.36 });
     expect(result.range).toMatchObject({ lowTTC: 42300, centralTTC: 44600, highTTC: 51200 });
     expect(result.leadTime?.installDays).toEqual([3, 6]);
     expect(result.derived['totalFloorArea']?.value).toBe(120);
@@ -152,7 +152,7 @@ describe('véranda : urbanisme et taxe d\'aménagement', () => {
     // 20 m² × 892 € × (5 % + 2,5 %) = 1 338 €.
     expect(tax).toMatchObject({ kind: 'taxe-amenagement', amount: 1338 });
     expect(tax?.assumptions.some((text) => plain(text).includes('à confirmer'))).toBe(true);
-    expect(result.totals.ttc).toBe(44557.37);
+    expect(result.totals.ttc).toBe(44557.36);
     // Île-de-France : 20 m² × 1 011 € × 7,5 % = 1 516,50 €, arrondi à 1 517 €.
     expect(estimate({ ...base, cp: '92100' }).separate[0]?.amount).toBe(1517);
     const outdated = fixture('veranda');

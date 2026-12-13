@@ -126,7 +126,7 @@ describe('photovoltaïque : estimations de contrôle', () => {
     // 12,75 × 1 545 × 0,8 = 15 759 kWh ; consommation 1 440 € ÷ 0,2001 = 7 196 kWh, toute autoconsommée.
     expect(result.energy!.savings).toMatchObject({ low: 1300, high: 1760 });
     expect(plain(result.energy!.savings!.assumptions[0]!)).toContain('plafonnée à votre consommation estimée');
-    expect(plain(noticeOf(result, 'pv-tva')!.text)).toContain('Avec 12,75 kWc, au-delà de 9 kWc, le taux de 5,5 % ne s’applique pas.');
+    expect(plain(noticeOf(result, 'vat-pv-installation')!.text)).toContain('Avec 12,75 kWc, au-delà de 9 kWc, le taux de 5,5 % ne s’applique pas. Le taux définitif');
   });
 });
 
@@ -135,10 +135,22 @@ describe('photovoltaïque : TVA, aides et cas particuliers', () => {
     const result = estimate({ gamme: 'premium', batterie: 'oui' });
     for (const line of result.lines) expect(line.vatRate, line.id).toBe(0.2);
     expect(lineOf(result, 'premium').unitPriceHT).toBe(0);
-    const vat = plain(noticeOf(result, 'pv-tva')!.text);
-    expect(vat).toContain('le taux de 5,5 % s’applique seulement à une installation de 9 kWc au plus');
+    // Un seul paragraphe de TVA : le taux retenu, ses conditions, puis la confirmation par le devis.
+    const vatNotices = result.notices.filter((notice) => notice.kind === 'vat');
+    expect(vatNotices.map((notice) => notice.code)).toEqual(['vat-pv-installation']);
+    const vat = plain(vatNotices[0]!.text);
+    expect(vat).toMatch(/^TVA retenue : 20 % \(installation photovoltaïque\)\. Le taux réduit de 5,5 % ne s’applique, depuis le 01\/12\/2026, qu’à une installation de 9 kWc au plus/);
     expect(vat).toContain('bilan carbone inférieur à 530 kgCO2eq par kWc');
-    expect(noticeOf(result, 'pv-tva')!.source?.date).toBe('2026-11-25');
+    expect(vat).toMatch(/le taux dépend donc du matériel retenu\. Le taux définitif figure sur le devis\.$/);
+    expect(vatNotices[0]!.source?.date).toBe('2026-11-25');
+  });
+
+  it('le paragraphe de TVA suit le taux réellement retenu, même imposé par l’entreprise', () => {
+    const result = pv.estimate(BASE, (client) => ({ ...client, vatOverrides: [{ ruleId: 'pv-installation', rate: 0.055, note: 'Kit conforme à l’arrêté.' }] }));
+    for (const line of result.lines.filter((candidate) => !candidate.unpriced)) expect(line.vatRate, line.id).toBe(0.055);
+    const vatNotices = result.notices.filter((notice) => notice.kind === 'vat');
+    expect(vatNotices).toHaveLength(1);
+    expect(plain(vatNotices[0]!.text)).toMatch(/^TVA retenue : 5,5 % \(installation photovoltaïque\)\. Le taux réduit/);
   });
 
   it('aucune aide estimée : prime à l’autoconsommation supprimée, pas de MaPrimeRénov’', () => {
@@ -157,6 +169,7 @@ describe('photovoltaïque : TVA, aides et cas particuliers', () => {
     expect(result.energy!.sizing).toBeNull();
     expect(plain(result.energy!.sizingNote!)).toContain('outre-mer');
     expect(plain(noticeOf(result, 'pv-tva')!.text)).toContain('diffèrent de ceux de la métropole');
+    expect(noticeOf(result, 'vat-pv-installation')).toBeUndefined();
     expect(noticeOf(result, 'pv-rachat')).toBeUndefined();
     expect(result.energy!.payback).toBeNull();
   });

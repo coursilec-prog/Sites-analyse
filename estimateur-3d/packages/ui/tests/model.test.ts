@@ -1,7 +1,7 @@
 import { buildShareHash, computeEstimate, createJourneyState, isHouseholdOnlyField, toPublicEstimate, visibleSteps } from '@e3d/core';
 import type { PublicEstimate } from '@e3d/core';
 import { describe, expect, it } from 'vitest';
-import { contactFieldOf, contactTexts, firstInvalidStepIndex, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
+import { contactFieldOf, contactTexts, detailRow, detailTotals, firstInvalidStepIndex, formatDetailEuro, initialJourney, isContactStep, KNOWN_RESULT_BLOCKS, resultSections } from '../src/model';
 import { completeAnswers, demos } from './fixtures';
 
 describe('journey start', () => {
@@ -139,5 +139,63 @@ describe('texts around the contact form', () => {
       // The demonstrations send no confirmation.
       expect(contactTexts(client), id).toEqual(off);
     }
+  });
+});
+
+describe('amounts of the detail', () => {
+  const shown = (amount: number): string => formatDetailEuro(amount).replace(/\s/gu, ' ');
+
+  it('are shown to the euro, like the range: no cents, no « -0 € »', () => {
+    expect(shown(22968.91)).toBe('22 969 €');
+    expect(shown(1234.5)).toBe('1 235 €');
+    expect(shown(1.005)).toBe('1 €');
+    expect(shown(0.5)).toBe('1 €');
+    expect(shown(-0.4)).toBe('0 €');
+    expect(shown(0)).toBe('0 €');
+  });
+
+  it('add up on every row as shown: HT + VAT = TTC, the VAT taking the rounding difference', () => {
+    // 23 863,60 + 4 772,72 = 28 636,32 : rounded one by one, 23 864 + 4 773 would make 28 637.
+    expect(detailRow({ ht: 23863.6, ttc: 28636.32 })).toEqual({ ht: 23864, vat: 4772, ttc: 28636 });
+    expect(detailRow({ ht: -0.3, ttc: -0.36 })).toEqual({ ht: 0, vat: 0, ttc: 0 });
+    const totals = detailTotals({
+      ht: 1100.6,
+      ttc: 1265.67,
+      byVatRate: [
+        { rate: 0.1, baseHT: 600.4, vat: 60.04, ttc: 660.44 },
+        { rate: 0.2, baseHT: 500.2, vat: 100.04, ttc: 600.24 },
+        { rate: 0.055, baseHT: 0, vat: 4.99, ttc: 4.99 },
+      ],
+    });
+    expect(totals.ht).toBe(1101);
+    expect(totals.ttc).toBe(1266);
+    expect(totals.byVatRate).toEqual([
+      { rate: 0.1, vat: 60 },
+      { rate: 0.2, vat: 100 },
+      { rate: 0.055, vat: 5 },
+    ]);
+    expect(totals.ht + totals.byVatRate.reduce((sum, entry) => sum + entry.vat, 0)).toBe(totals.ttc);
+    for (const { template, client } of demos) {
+      const estimate = toPublicEstimate(computeEstimate(template, client, createJourneyState(template, client).input));
+      for (const line of estimate.lines) {
+        const row = detailRow({ ht: line.totalHT, ttc: line.totalTTC });
+        expect(row.ht + row.vat, line.id).toBe(row.ttc);
+        expect(Math.abs(row.vat - line.totalVAT), line.id).toBeLessThanOrEqual(1);
+      }
+      const shown = detailTotals(estimate.totals);
+      expect(shown.ht + shown.byVatRate.reduce((sum, entry) => sum + entry.vat, 0)).toBe(shown.ttc);
+    }
+  });
+
+  it('leave the computed amounts as they are: the engine keeps its cents', () => {
+    for (const { template, client } of demos) {
+      const estimate = toPublicEstimate(computeEstimate(template, client, createJourneyState(template, client).input));
+      for (const line of estimate.lines) {
+        expect(Math.round(line.totalTTC * 100) / 100, line.id).toBe(line.totalTTC);
+        expect(formatDetailEuro(line.totalTTC)).not.toMatch(/,/);
+      }
+    }
+    const cents = demos.flatMap(({ template, client }) => toPublicEstimate(computeEstimate(template, client, createJourneyState(template, client).input)).lines);
+    expect(cents.some((line) => !Number.isInteger(line.totalTTC))).toBe(true);
   });
 });
