@@ -295,7 +295,7 @@ export const TRADE_CONTENT: Partial<Record<TradeId, TradeContent>> = {
       {
         question: 'Les aides à l’isolation de la toiture sont-elles affichées ?',
         answer: [
-          'Quand le projet comprend une isolation, l’estimateur affiche les aides de la configuration avec leur source, leurs conditions et la date de leur barème, sous réserve d’éligibilité. Un prêt comme l’éco-PTZ est présenté comme un prêt, jamais déduit du prix. Quand un barème expire, l’aide n’est plus affichée.',
+          'Quand le projet comprend une isolation, l’estimateur présente les aides prévues par la configuration, chacune sourcée et datée, avec ses conditions et sous réserve d’éligibilité. Un prêt comme l’éco-PTZ est présenté comme un prêt, jamais déduit du prix. Une aide dont le barème n’est plus en vigueur est retirée de l’affichage.',
           'Les montants dépendent du barème en vigueur le jour de la visite : aucun ne figure sur cette page.',
         ],
       },
@@ -325,13 +325,13 @@ export const TRADE_CONTENT: Partial<Record<TradeId, TradeContent>> = {
         question: 'Quel taux de TVA pour des fenêtres fournies et posées ?',
         answer: [
           'Dans la configuration de la démo : 5,5 % pour des menuiseries isolantes dans un logement de plus de 2 ans, si les produits respectent les seuils réglementaires, 10 % sinon, et 20 % dans un logement plus récent. Le visiteur voit le taux retenu et sa condition.',
-          'Règles à confirmer avec votre comptable avant la mise en ligne ; le taux définitif reste celui de votre devis.',
+          'Taux à confirmer par votre comptable avant la mise en ligne ; seul votre devis fixe le taux définitif.',
         ],
       },
       {
         question: 'Pourquoi le parcours demande-t-il parfois les revenus du foyer ?',
         answer: [
-          'Seulement quand le visiteur remplace des fenêtres à simple vitrage, pour situer la prime CEE. La tranche de revenu est facultative et n’entre jamais dans le lien de partage. Les aides s’affichent avec leur source, leurs conditions et la date de leur barème, sous réserve d’éligibilité ; quand un barème expire, l’aide n’est plus affichée.',
+          'Seulement quand le visiteur remplace des fenêtres à simple vitrage, pour situer la prime CEE. La tranche de revenu est facultative et n’entre jamais dans le lien de partage. Chaque aide affichée porte sa source et la date de son barème et reste soumise à l’éligibilité du foyer ; passé la fin d’un barème, l’aide disparaît du résultat.',
         ],
       },
       {
@@ -421,7 +421,7 @@ export const TRADE_CONTENT: Partial<Record<TradeId, TradeContent>> = {
     h1: 'Un estimateur de pompe à chaleur air/eau en 3D, sur votre site',
     intro: [
       'Le visiteur part de son chauffage actuel, fioul, gaz, électricité, bois ou charbon, puis décrit son logement, sa surface, son isolation et ses émetteurs. Il dit si la pompe à chaleur doit produire l’eau chaude et à quelle distance de la limite de propriété irait l’unité extérieure. La maison s’affiche en coupe, en 3D, avec l’unité extérieure, le module intérieur et les radiateurs.',
-      'Il obtient une puissance recommandée avec ses hypothèses, une fourchette TTC détaillée, les aides possibles avec leur source et la date de leur barème, et une estimation des économies sur sa facture de chauffage, hypothèses à l’appui. Le bandeau France Rénov’ est affiché et ne peut pas être retiré.',
+      'Il obtient une puissance recommandée avec ses hypothèses, une fourchette TTC détaillée, les aides possibles, datées et sourcées, et une estimation des économies sur sa facture de chauffage, hypothèses à l’appui. Le bandeau France Rénov’ est affiché et ne peut pas être retiré.',
     ],
     tryIt:
       'Essayez une maison mal isolée chauffée au fioul avec un plancher chauffant, puis passez la surface à 160 m² : la puissance recommandée, l’unité extérieure et la fourchette suivent.',
@@ -436,7 +436,7 @@ export const TRADE_CONTENT: Partial<Record<TradeId, TradeContent>> = {
       {
         question: 'Les aides MaPrimeRénov’ et CEE sont-elles affichées ?',
         answer: [
-          'Oui, avec leur source, leurs conditions et la date de leur barème, sous réserve d’éligibilité. MaPrimeRénov’ n’est estimée que si le visiteur indique la tranche de revenu de son foyer ; une prime CEE dont le montant dépend de l’entreprise qui la verse reste « non chiffrée ». Quand un barème expire, l’aide n’est plus affichée.',
+          'Oui, sous réserve d’éligibilité : chacune avec ses conditions, sa source et la date du barème utilisé. MaPrimeRénov’ n’est estimée que si le visiteur indique la tranche de revenu de son foyer ; une prime CEE dont le montant dépend de l’entreprise qui la verse reste « non chiffrée ». Dès qu’un barème arrive à échéance, l’estimateur masque l’aide concernée.',
         ],
       },
       {

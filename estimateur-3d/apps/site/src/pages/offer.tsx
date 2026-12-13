@@ -11,7 +11,7 @@ import {
 import type { PageSpec, SiteContext } from '../page';
 import { faqJsonLd, serviceJsonLd } from '../seo';
 import { euros, percent } from '../text';
-import { commonMentionIds, pageTitle } from './shared';
+import { commonMentions, pageTitle } from './shared';
 
 export function tarifPage(ctx: SiteContext): PageSpec {
   const { config } = ctx;
@@ -176,8 +176,7 @@ export function methodePage(ctx: SiteContext): PageSpec {
   const { config } = ctx;
   const reference = ctx.samples.get(ctx.config.demos.home) ?? ctx.samples.values().next().value;
   const range = reference?.estimate.range;
-  const common = commonMentionIds(ctx);
-  const quoted = reference ? reference.mentions.filter((mention) => common.has(mention.id)) : [];
+  const quoted = commonMentions(ctx);
   const main = (
     <>
       <Breadcrumbs crumbs={[{ name: 'Fonctionnement', path: '/methode/' }]} />
@@ -245,7 +244,7 @@ export function methodePage(ctx: SiteContext): PageSpec {
         </ul>
         {quoted.length > 0 ? (
           <>
-            <p>Le texte exact de ces mentions, dans chaque démo :</p>
+            <p>Le texte exact des mentions communes à plusieurs démos :</p>
             <ul>
               {quoted.map((mention) => (
                 <li>« {mention.text} »</li>

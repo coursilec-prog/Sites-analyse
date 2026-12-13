@@ -6,7 +6,7 @@ import { capitalize, euros, frenchDate, NBSP, percent } from '../text';
 import { faqJsonLd } from '../seo';
 import { commonMentionIds, commonQuestionIds, demoScript, pageTitle } from './shared';
 
-/** Short names of the questions every published estimator asks, said once instead of listed again. */
+/** Short names of the questions most published estimators ask, said once instead of listed again. */
 const COMMON_QUESTION_NAMES: Record<string, string> = {
   ral: 'la couleur',
   logementPlus2Ans: 'l’ancienneté du logement',
@@ -57,7 +57,7 @@ function Questions({ sample, common }: { sample: TradeSample; common: ReadonlySe
           </li>
         ))}
       </ol>
-      {shared.length > 0 ? <p>Comme dans chaque estimateur, le visiteur indique aussi {listing(shared)}.</p> : null}
+      {shared.length > 0 ? <p>Comme dans la plupart des estimateurs, le visiteur indique aussi {listing(shared)}.</p> : null}
     </>
   );
 }
@@ -189,10 +189,12 @@ function ExampleEmail({ sample, common }: { sample: TradeSample; common: Readonl
   );
 }
 
-/** Short names of the mentions every published estimator shows, quoted in full on the page « Fonctionnement ». */
+/** Short names of the mentions several published estimators show, quoted in full on the page « Fonctionnement ». */
 const COMMON_MENTION_NAMES: Record<string, string> = {
   'estimation-indicative': 'estimation indicative et non contractuelle',
   urbanisme: 'formalités d’urbanisme à confirmer en mairie',
+  'taxe-amenagement': 'taxe d’aménagement à confirmer en mairie',
+  'france-renov': 'renvoi vers le service public France Rénov’',
 };
 
 function Mentions({ sample, common }: { sample: TradeSample; common: ReadonlySet<string> }) {
@@ -205,7 +207,7 @@ function Mentions({ sample, common }: { sample: TradeSample; common: ReadonlySet
         {shared.length > 0 ? (
           <p>
             Sous {isValuation(sample) ? 'la fourchette' : 'le prix'},{' '}
-            <a href="/methode/#mentions">les mentions de chaque estimateur</a> :{' '}
+            <a href="/methode/#mentions">les mentions communes à plusieurs estimateurs</a> :{' '}
             {listing(shared.map((mention) => COMMON_MENTION_NAMES[mention.id] ?? mention.text))}.
             {own.length > 0 ? ' Et pour ce métier :' : null}
           </p>

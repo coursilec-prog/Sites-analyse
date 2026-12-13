@@ -16,20 +16,39 @@ export function pageTitle(title: string, brand: string): string {
   return `${title} – ${brand}`;
 }
 
-/** Ids shared by every published demonstration (none when fewer than two are published). */
-function sharedIds(ctx: SiteContext, idsOf: (sample: TradeSample) => string[]): Set<string> {
+/** Ids found in at least `min` published demonstrations (none when fewer than two are published). */
+function sharedIds(ctx: SiteContext, idsOf: (sample: TradeSample) => string[], min: (count: number) => number): Set<string> {
   const samples = [...ctx.samples.values()];
   if (samples.length < 2) return new Set();
-  const [first, ...rest] = samples.map((sample) => new Set(idsOf(sample)));
-  return new Set([...first!].filter((id) => rest.every((ids) => ids.has(id))));
+  const counts = new Map<string, number>();
+  for (const sample of samples) for (const id of new Set(idsOf(sample))) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const threshold = Math.max(2, min(samples.length));
+  return new Set([...counts].filter(([, count]) => count >= threshold).map(([id]) => id));
 }
 
-/** Questions asked by every published estimator: a trade page lists only its own. */
+/** Questions asked by most published estimators: a trade page names them in one sentence and lists only the others. */
 export function commonQuestionIds(ctx: SiteContext): Set<string> {
-  return sharedIds(ctx, (sample) => sample.steps.flatMap((step) => step.questions.map((question) => question.id)));
+  return sharedIds(
+    ctx,
+    (sample) => sample.steps.flatMap((step) => step.questions.map((question) => question.id)),
+    (count) => Math.ceil(count / 2),
+  );
 }
 
-/** Locked mentions shown by every published estimator: quoted once, on the page « Fonctionnement ». */
+/**
+ * Locked mentions shown by several published estimators: quoted once, on the page « Fonctionnement »,
+ * and only named on the trade pages.
+ */
 export function commonMentionIds(ctx: SiteContext): Set<string> {
-  return sharedIds(ctx, (sample) => sample.mentions.map((mention) => mention.id));
+  return sharedIds(ctx, (sample) => sample.mentions.map((mention) => mention.id), () => 2);
+}
+
+/** The text of each common mention, taken from the first published demonstration that shows it. */
+export function commonMentions(ctx: SiteContext): { id: string; text: string }[] {
+  const common = commonMentionIds(ctx);
+  const quoted = new Map<string, string>();
+  for (const sample of ctx.samples.values()) {
+    for (const mention of sample.mentions) if (common.has(mention.id) && !quoted.has(mention.id)) quoted.set(mention.id, mention.text);
+  }
+  return [...quoted].map(([id, text]) => ({ id, text }));
 }
