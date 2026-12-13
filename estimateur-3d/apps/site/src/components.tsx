@@ -208,6 +208,8 @@ export function CtaBand({
 export function DemoEmbed({ ctx, trade, title }: { ctx: SiteContext; trade: ResolvedTrade; title: string }): JSX.Element {
   const poster = ctx.posters.get(trade.id);
   const id = `demo-${trade.id}`;
+  // Immobilier: an agency, the value of a property from DVF sales, a schematic picture of the property.
+  const valuation = ctx.samples.get(trade.id)?.estimate.valuation !== undefined;
   return (
     <figure class="demo" aria-labelledby={`${id}-titre`}>
       <div class="demo__bar">
@@ -225,7 +227,7 @@ export function DemoEmbed({ ctx, trade, title }: { ctx: SiteContext; trade: Reso
         <div class="demo__placeholder">
           {poster ? <img class="demo__poster" src={poster.href} width={poster.width} height={poster.height} alt={poster.alt} /> : null}
           <p class="demo__loading" aria-hidden="true">
-            Chargement de la démo 3D…
+            {valuation ? 'Chargement de la démo…' : 'Chargement de la démo 3D…'}
           </p>
           <noscript>
             <p class="demo__noscript">
@@ -236,8 +238,9 @@ export function DemoEmbed({ ctx, trade, title }: { ctx: SiteContext; trade: Reso
         </div>
       </div>
       <figcaption class="demo__caption">
-        Démo d’une entreprise fictive, avec une grille de prix de démonstration non calibrée. Votre estimateur reprend vos couleurs
-        et votre grille.
+        {valuation
+          ? 'Démo d’une agence fictive, avec les ventes DVF agrégées des secteurs de la démo. Votre estimateur reprend vos couleurs et les ventes de vos secteurs.'
+          : 'Démo d’une entreprise fictive, avec une grille de prix de démonstration non calibrée. Votre estimateur reprend vos couleurs et votre grille.'}
       </figcaption>
     </figure>
   );

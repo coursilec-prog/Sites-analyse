@@ -2,17 +2,30 @@ import { Breadcrumbs, CallToAction, CtaBand, DemoEmbed, FaqList, listing, Sectio
 import { priceHT } from '../content/offer';
 import { FICTITIOUS_CONTACT, type ResolvedTrade, type TradeSample } from '../data';
 import type { PageSpec, SiteContext } from '../page';
-import { capitalize, euros, NBSP, percent } from '../text';
+import { capitalize, euros, frenchDate, NBSP, percent } from '../text';
 import { faqJsonLd } from '../seo';
 import { commonMentionIds, commonQuestionIds, demoScript, pageTitle } from './shared';
 
 /** Short names of the questions every published estimator asks, said once instead of listed again. */
 const COMMON_QUESTION_NAMES: Record<string, string> = {
   ral: 'la couleur',
-  cp: 'le code postal du chantier',
   logementPlus2Ans: 'l’ancienneté du logement',
   delai: 'le délai du projet',
 };
+
+/** « le code postal du chantier », « le code postal du bien »: the label of the trade, with its article. */
+function commonQuestionName(question: { id: string; label: string }): string {
+  if (question.id === 'cp') return `le ${question.label.charAt(0).toLowerCase()}${question.label.slice(1)}`;
+  return COMMON_QUESTION_NAMES[question.id] ?? question.label.replace(/\s*\?$/, '').toLowerCase();
+}
+
+/**
+ * Immobilier: the estimator gives the value of a property from the DVF sales of its sector, not
+ * the price of a job: no line of work, no VAT, no price grid.
+ */
+export function isValuation(sample: TradeSample | undefined): boolean {
+  return sample?.estimate.valuation !== undefined;
+}
 
 function Questions({ sample, common }: { sample: TradeSample; common: ReadonlySet<string> }) {
   const steps = sample.steps
@@ -21,7 +34,7 @@ function Questions({ sample, common }: { sample: TradeSample; common: ReadonlySe
   const shared = sample.steps
     .flatMap((step) => step.questions)
     .filter((question) => common.has(question.id))
-    .map((question) => COMMON_QUESTION_NAMES[question.id] ?? question.label.replace(/\s*\?$/, '').toLowerCase());
+    .map(commonQuestionName);
   return (
     <>
       <ol class="journey">
@@ -44,7 +57,7 @@ function Questions({ sample, common }: { sample: TradeSample; common: ReadonlySe
           </li>
         ))}
       </ol>
-      {shared.length > 0 ? <p>Puis, comme dans chaque estimateur : {listing(shared)}.</p> : null}
+      {shared.length > 0 ? <p>Comme dans chaque estimateur, le visiteur indique aussi {listing(shared)}.</p> : null}
     </>
   );
 }
@@ -82,6 +95,43 @@ function PriceStructure({ sample, ctx }: { sample: TradeSample; ctx: SiteContext
   );
 }
 
+const PROPERTY_NAMES = { appartement: 'un appartement', maison: 'une maison' } as const;
+
+/** Immobilier: from the median price of the sales of the sector to the range, step by step. */
+function ValuationStructure({ sample, ctx }: { sample: TradeSample; ctx: SiteContext }) {
+  const valuation = sample.estimate.valuation!;
+  const market = valuation.market;
+  return (
+    <>
+      <p>
+        Pour le bien de départ de la démo, {PROPERTY_NAMES[valuation.propertyType]} de {valuation.surface}
+        {NBSP}m²{valuation.sector ? ` dans le secteur ${valuation.sector.label}` : ''}, l’estimateur part du prix médian au m² des
+        ventes de ce secteur{market ? `, du ${frenchDate(market.period.from)} au ${frenchDate(market.period.to)}` : ''}, ramenées à
+        un bien de référence. Il ne lit que des ventes agrégées par secteur, jamais une vente isolée.
+      </p>
+      {valuation.adjustments.length > 0 ? (
+        <>
+          <p>Il applique ensuite chaque ajustement, avec son effet et sa source :</p>
+          <ul class="lines">
+            {valuation.adjustments.map((adjustment) => (
+              <li>
+                <span>{adjustment.label}</span>
+                <span class="muted">{adjustment.origin === 'dvf' ? 'mesuré sur les ventes du secteur' : adjustment.source.label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <p>
+        Il en tire une fourchette de valeur, un prix au m² et un indice de confiance. Hors des secteurs couverts, ou avec trop peu
+        de ventes comparables, il n’affiche aucune fourchette et propose une visite. Une caractéristique sans repère de prix publié
+        n’est pas prise en compte, et le visiteur en est averti.
+      </p>
+      <p>L’estimateur complet coûte {priceHT(ctx.config)}, en une fois.</p>
+    </>
+  );
+}
+
 function ExampleEmail({ sample, common }: { sample: TradeSample; common: ReadonlySet<string> }) {
   const { lead, template } = sample;
   const estimate = lead.estimate;
@@ -107,10 +157,17 @@ function ExampleEmail({ sample, common }: { sample: TradeSample; common: Readonl
           </div>
           {estimate ? (
             <div>
-              <dt>Fourchette affichée</dt>
+              <dt>{estimate.valuation ? 'Fourchette de valeur' : 'Fourchette affichée'}</dt>
               <dd>
-                {euros(estimate.lowTTC)} à {euros(estimate.highTTC)} TTC
+                {euros(estimate.lowTTC)} à {euros(estimate.highTTC)}
+                {estimate.valuation ? '' : ' TTC'}
               </dd>
+            </div>
+          ) : null}
+          {estimate?.valuation ? (
+            <div>
+              <dt>Secteur</dt>
+              <dd>{estimate.valuation.sector}</dd>
             </div>
           ) : null}
           {lead.project.summary
@@ -124,8 +181,9 @@ function ExampleEmail({ sample, common }: { sample: TradeSample; common: Readonl
         </dl>
       </div>
       <p class="muted">
-        Extrait d’un exemple fictif produit par la démo. L’email complet donne aussi le détail par poste, les raisons du score, la
-        preuve des consentements et les données en pièce jointe (lead.json).
+        Extrait d’un exemple fictif produit par la démo. L’email complet donne aussi{' '}
+        {estimate?.valuation ? 'le détail du calcul (ventes comparables, ajustements)' : 'le détail par poste'}, les raisons du
+        score, la preuve des consentements et les données en pièce jointe (lead.json).
       </p>
     </>
   );
@@ -146,7 +204,8 @@ function Mentions({ sample, common }: { sample: TradeSample; common: ReadonlySet
         <h3>Mentions verrouillées</h3>
         {shared.length > 0 ? (
           <p>
-            Sous le prix, <a href="/methode/#mentions">les mentions de chaque estimateur</a> :{' '}
+            Sous {isValuation(sample) ? 'la fourchette' : 'le prix'},{' '}
+            <a href="/methode/#mentions">les mentions de chaque estimateur</a> :{' '}
             {listing(shared.map((mention) => COMMON_MENTION_NAMES[mention.id] ?? mention.text))}.
             {own.length > 0 ? ' Et pour ce métier :' : null}
           </p>
@@ -154,20 +213,50 @@ function Mentions({ sample, common }: { sample: TradeSample; common: ReadonlySet
         {own.length > 0 ? (
           <ul>
             {own.map((mention) => (
-              <li>{mention.text}</li>
+              <li>
+                {mention.text}
+                {mention.link ? ' (lien vers votre page)' : null}
+              </li>
             ))}
           </ul>
         ) : null}
       </div>
-      <div>
-        <h3>Règles de TVA de la configuration</h3>
+      {isValuation(sample) ? <MarketSource sample={sample} /> : <VatRules sample={sample} />}
+    </div>
+  );
+}
+
+function VatRules({ sample }: { sample: TradeSample }) {
+  return (
+    <div>
+      <h3>Règles de TVA de la configuration</h3>
+      <ul>
+        {sample.vatRules.map((rule) => (
+          <li>{capitalize(rule)}</li>
+        ))}
+      </ul>
+      <p class="muted">Règles de la démo, à faire valider par votre comptable ; le taux définitif reste celui du devis.</p>
+    </div>
+  );
+}
+
+/** Immobilier: where the sales come from, instead of VAT rules (a property value carries none). */
+function MarketSource({ sample }: { sample: TradeSample }) {
+  const market = sample.client.market;
+  return (
+    <div>
+      <h3>Données de marché de la configuration</h3>
+      {market ? (
         <ul>
-          {sample.vatRules.map((rule) => (
-            <li>{capitalize(rule)}</li>
-          ))}
+          <li>
+            {market.source.label}, {market.source.license}, mise à jour du {frenchDate(market.source.updatedAt)}
+          </li>
+          <li>
+            Ventes du {frenchDate(market.period.from)} au {frenchDate(market.period.to)}, agrégées par secteur
+          </li>
         </ul>
-        <p class="muted">Règles de la démo, à faire valider par votre comptable ; le taux définitif reste celui du devis.</p>
-      </div>
+      ) : null}
+      <p class="muted">Données de la démo : votre estimateur reprend les ventes DVF des secteurs que vous couvrez.</p>
     </div>
   );
 }
@@ -180,6 +269,7 @@ export function tradePage(ctx: SiteContext, trade: ResolvedTrade): PageSpec {
   const name = `Estimateur ${trade.label}`;
   const common = commonQuestionIds(ctx);
   const commonMentions = commonMentionIds(ctx);
+  const valuation = isValuation(sample);
 
   const main = (
     <>
@@ -202,8 +292,8 @@ export function tradePage(ctx: SiteContext, trade: ResolvedTrade): PageSpec {
         <Questions sample={sample} common={common} />
       </Section>
 
-      <Section id="prix" title="Comment le prix est construit">
-        <PriceStructure sample={sample} ctx={ctx} />
+      <Section id="prix" title={valuation ? 'Comment la fourchette est construite' : 'Comment le prix est construit'}>
+        {valuation ? <ValuationStructure sample={sample} ctx={ctx} /> : <PriceStructure sample={sample} ctx={ctx} />}
       </Section>
 
       <Section id="demande" title="La demande que vous recevez" tone="alt">
@@ -222,7 +312,7 @@ export function tradePage(ctx: SiteContext, trade: ResolvedTrade): PageSpec {
         ctx={ctx}
         trade={trade}
         title={`Votre estimateur ${trade.label}, à vos couleurs`}
-        text="Nous préparons une démo pour votre entreprise, à une adresse privée et non indexée, et vous en envoyons le lien par email."
+        text={`Nous préparons une démo pour votre ${valuation ? 'agence' : 'entreprise'}, à une adresse privée et non indexée, et vous en envoyons le lien par email.`}
       />
 
       {others.length > 0 ? (

@@ -164,8 +164,11 @@ export interface TradeSample {
   lead: DeliveredLead;
   subject: string;
   priorityLabel: string;
-  /** Locked mentions of the estimator, with « votre entreprise » for the fictitious company. */
-  mentions: { id: string; text: string }[];
+  /**
+   * Locked mentions of the estimator, with « votre entreprise » for the fictitious company. `link`:
+   * the whole mention is a link to a page of the company (its address is not shown).
+   */
+  mentions: { id: string; text: string; link: boolean }[];
   vatRules: string[];
   /**
    * Static picture of the default configuration (SVG document) and its text alternative; `card`,
@@ -241,7 +244,11 @@ export function buildTradeSample(trade: ResolvedTrade, now: Date): TradeSample {
     addressSuggestions: usesAddressSuggestions(template),
   })
     .filter((mention) => mention.id !== 'rgpd-notice')
-    .map((mention) => ({ id: mention.id, text: generalize(mention.text, client) }));
+    .map((mention) => ({
+      id: mention.id,
+      text: generalize(mention.text, client),
+      link: Boolean(mention.href) && !mention.linkLabel && !mention.text.includes(new URL(mention.href!, 'https://x.invalid').host),
+    }));
   return {
     trade,
     template,

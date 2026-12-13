@@ -118,7 +118,7 @@ export function homePage(ctx: SiteContext): PageSpec {
         </p>
       </Section>
 
-      <Section id="metiers" title="Les démos par métier" lead="Chaque démo est un vrai estimateur, avec ses questions, sa 3D et ses règles de TVA et d’urbanisme.">
+      <Section id="metiers" title="Les démos par métier" lead="Chaque démo est un vrai estimateur, avec les questions, la vue du projet et les règles de son métier.">
         <ul class="cards cards--trades">
           {ready.map((trade) => {
             const poster = ctx.posters.get(trade.id);
