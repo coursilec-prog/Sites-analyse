@@ -36,6 +36,15 @@ Le build valide la config et son template, et s'arrête si l'une des deux est in
 
 Une config hors dépôt se désigne avec `E3D_CONFIG_ROOT=<dossier contenant configs/>`.
 
+Une maquette de prospection (`data/demos/<slug>/demo.json`, écrit par le job `demo`) se construit à part, jamais depuis une config client :
+
+```bash
+pnpm agents:run demo-build --trade pergola    # data/demos/<slug>/site/, page servie sous /d/<jeton>/
+pnpm agents:run video                         # data/demos/<slug>/video/parcours.mp4 et parcours.gif, sans son
+```
+
+Ce mode (`E3D_PROSPECT_DEMO=<manifeste>`, voir `apps/estimator/build/prospect-demo.ts`) affiche un bandeau permanent et des prix d'exemple, laisse le formulaire inerte (aucune Function, aucun anti-robot, aucune requête hors de la page), marque la page `noindex` (balise et en-tête) et la remplace par « Démonstration expirée » après sa date de fin. Rien n'est mis en ligne.
+
 ## Organisation
 
 | Dossier | Rôle |

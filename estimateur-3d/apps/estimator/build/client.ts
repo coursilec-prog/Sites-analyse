@@ -87,10 +87,15 @@ export function toPublicClient(client: ClientConfig): ClientConfig {
   return { ...client, leads: { ...leads, recipients: [] } };
 }
 
-export function loadClientBuild(clientId: string, repoRoot: string): ClientBuild {
+/**
+ * `adapt` changes the configuration as read, before any check (prospect demonstrations, see
+ * `prospect-demo.ts`): what it returns goes through the same validation as a file.
+ */
+export function loadClientBuild(clientId: string, repoRoot: string, adapt?: (raw: unknown) => unknown): ClientBuild {
   if (!CLIENT_ID.test(clientId)) throw new ClientBuildError(`E3D_CLIENT invalide : ${JSON.stringify(clientId)}`);
   const configPath = resolve(repoRoot, 'configs/clients', clientId, 'config.json');
-  const rawClient = readJson(configPath, 'Configuration du client');
+  const read = readJson(configPath, 'Configuration du client');
+  const rawClient = adapt ? adapt(read) : read;
   const trade = typeof rawClient === 'object' && rawClient !== null ? (rawClient as { trade?: unknown }).trade : undefined;
   if (typeof trade !== 'string' || !/^[a-z0-9-]+$/.test(trade)) {
     throw new ClientBuildError(`Configuration du client : champ « trade » absent ou invalide (${configPath})`);

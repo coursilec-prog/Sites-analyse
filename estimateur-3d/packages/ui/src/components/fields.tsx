@@ -21,6 +21,8 @@ export interface FieldProps {
   onChange(value: unknown): void;
   /** Address field: fills the postcode field of the same step with the postcode of a chosen suggestion. */
   onPostcode?: ((postcode: string) => void) | undefined;
+  /** Address field: suggestions from the geocoding service (default). `false`: a plain text input, nothing sent. */
+  addressSuggestions?: boolean | undefined;
 }
 
 /** DOM id derived from a field id of the config (which may hold any character). */
@@ -431,7 +433,7 @@ function TextField({
  * after a short pause and from 3 characters; a chosen suggestion also fills the postcode.
  * Without suggestions (offline, blocked, no answer), the field stays a plain text input.
  */
-function AddressField({ field, value, error, onChange, onPostcode }: FieldProps): JSX.Element {
+function AddressField({ field, value, error, onChange, onPostcode, addressSuggestions = true }: FieldProps): JSX.Element {
   const id = fieldDomId(field.id);
   const listId = `${id}-listbox`;
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
@@ -456,7 +458,7 @@ function AddressField({ field, value, error, onChange, onPostcode }: FieldProps)
 
   const search = (query: string): void => {
     cancel();
-    if (!addressSearchUrl(query)) {
+    if (!addressSuggestions || !addressSearchUrl(query)) {
       setSuggestions([]);
       close();
       return;
@@ -495,7 +497,7 @@ function AddressField({ field, value, error, onChange, onPostcode }: FieldProps)
         {field.label}
         <Optional field={field} />
       </label>
-      <Help id={id} field={field} extra={ui.fields.addressService} />
+      <Help id={id} field={field} extra={addressSuggestions ? ui.fields.addressService : undefined} />
       <div class="combobox">
         <input
           class="input"

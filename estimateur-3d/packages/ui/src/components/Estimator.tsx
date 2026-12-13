@@ -14,6 +14,8 @@ import { ui } from '../strings';
 import { Footer, Header, ShareButton } from './Chrome';
 import { cx, MentionText } from './common';
 import { ContactForm, Success } from './Contact';
+import { DemoBanner, DemoFooter } from './Demo';
+import type { DemoMode } from './Demo';
 import { Icon } from './icons';
 import { PrintSheet } from './PrintSheet';
 import { ResultPanel } from './ResultPanel';
@@ -37,12 +39,17 @@ export interface EstimatorAppProps {
   shareUrl?: (hash: string) => string;
   onStep?: (detail: { step: string; index: number }) => void;
   onLeadSent?: (detail: { trade: string }) => void;
+  /**
+   * Prospect demonstration: permanent banner, prices labelled as examples, a form that sends nothing,
+   * no anti-robot widget, no address service, no printable summary. Absent for a client.
+   */
+  demo?: DemoMode | undefined;
 }
 
 const MAX_CHIPS = 3;
 
 export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
-  const { template, client, embedded = false } = props;
+  const { template, client, embedded = false, demo } = props;
   const startedAt = useMemo(() => performance.now(), []);
   const estimator = useEstimator({
     template,
@@ -131,16 +138,18 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
     [estimate],
   );
 
+  // A demonstration prints no summary: a sheet with the company name would look like its document.
+  const printable = atResult && resultVisible && estimate !== null && !demo;
   const summary = useMemo(
-    () => (atResult && resultVisible ? buildLeadSummary(template, client, journey.input) : []),
-    [atResult, resultVisible, template, client, journey.input],
+    () => (printable ? buildLeadSummary(template, client, journey.input) : []),
+    [printable, template, client, journey.input],
   );
   const fallbackImage = useMemo(
     () =>
-      atResult && resultVisible && estimator.preset && estimator.sceneParams
+      printable && estimator.preset && estimator.sceneParams
         ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderFallbackSvg(estimator.preset, estimator.sceneParams))}`
         : null,
-    [atResult, resultVisible, estimator.preset, estimator.sceneParams],
+    [printable, estimator.preset, estimator.sceneParams],
   );
 
   if (!step) return <div class="app" />;
@@ -149,10 +158,11 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
 
   return (
     <div
-      class={cx('app', embedded && 'app--embed', presentation && 'app--presentation', atResult && resultVisible && estimate !== null && 'app--printable')}
+      class={cx('app', embedded && 'app--embed', presentation && 'app--presentation', printable && 'app--printable', demo && 'app--demo')}
       data-view={atResult ? (sent ? 'sent' : 'result') : 'config'}
       data-step={step.id}
     >
+      {demo ? <DemoBanner text={demo.banner} /> : null}
       {estimator.mentions.top.length > 0 ? (
         <div class="banner">
           {estimator.mentions.top.map((mention) => (
@@ -192,7 +202,7 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
 
           {sent ? (
             <Success client={client} reference={submission.reference}>
-              {resultVisible && estimate ? (
+              {printable ? (
                 <button class="button button--secondary" type="button" onClick={() => void print()}>
                   <Icon name="printer" size={18} />
                   <span>{ui.success.print}</span>
@@ -215,6 +225,7 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
                 offers={estimator.offers}
                 mentions={{ underPrice: estimator.mentions.underPrice, result: estimator.mentions.result }}
                 visible={resultVisible}
+                priceLabel={demo?.priceLabel}
                 locked={sent || submission.status === 'sending'}
                 onChooseOffer={estimator.chooseOffer}
                 onContact={
@@ -234,7 +245,7 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
                       <Icon name="arrow-left" size={18} />
                       <span>{ui.result.edit}</span>
                     </button>
-                    {resultVisible && estimate ? (
+                    {printable ? (
                       <button class="button button--ghost button--small" type="button" onClick={() => void print()}>
                         <Icon name="printer" size={18} />
                         <span>{ui.print.button}</span>
@@ -249,6 +260,7 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
                     submission={submission}
                     turnstileSiteKey={props.turnstileSiteKey}
                     onSubmit={estimator.submit}
+                    demo={demo !== undefined}
                   />
                 </>
               )}
@@ -263,6 +275,7 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
               errors={estimator.errors}
               errorTick={estimator.errorTick}
               canGoBack={stepIndex > 0}
+              addressSuggestions={!demo}
               onChange={estimator.setValue}
               onNext={estimator.next}
               onBack={estimator.back}
@@ -270,8 +283,8 @@ export function EstimatorApp(props: EstimatorAppProps): JSX.Element {
           )}
         </div>
       </main>
-      <Footer client={client} />
-      {atResult && resultVisible && estimate ? (
+      {demo ? <DemoFooter editor={demo.editor} /> : <Footer client={client} />}
+      {printable && estimate ? (
         <PrintSheet
           template={template}
           client={client}

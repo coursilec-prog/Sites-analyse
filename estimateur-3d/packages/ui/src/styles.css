@@ -2720,3 +2720,119 @@ button.steps__dot:focus-visible {
     fill: CanvasText;
   }
 }
+
+/* ---------- Prospect demonstration ---------- */
+
+/* Permanent: at the top of the screen whatever the scroll, never closed, never hidden. */
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px var(--e3d-gutter);
+  background: #1a1f29;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.demo-banner .icon {
+  margin-top: 1px;
+}
+
+.demo-banner p {
+  max-width: 72rem;
+}
+
+.app--demo .stage {
+  top: calc(16px + var(--e3d-demo-banner, 0px));
+}
+
+.app--demo .panel__title {
+  scroll-margin-top: calc(96px + var(--e3d-demo-banner, 0px));
+}
+
+.app--demo .contact__title {
+  scroll-margin-top: calc(24px + var(--e3d-demo-banner, 0px));
+}
+
+.price-tag {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--e3d-on-primary);
+  color: var(--e3d-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  vertical-align: 1px;
+}
+
+.block__title .price-tag,
+.offers .price-tag {
+  background: var(--e3d-primary-soft);
+  color: var(--e3d-ink);
+}
+
+.demo-done:not(:empty) {
+  margin-top: 12px;
+}
+
+.footer--demo p + p {
+  margin-top: 4px;
+}
+
+.demo-expired {
+  max-width: 36rem;
+  margin: 18vh auto 0;
+  padding: 0 var(--e3d-gutter);
+  text-align: center;
+}
+
+.demo-expired__title {
+  margin-bottom: 12px;
+  font-family: var(--e3d-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 899px) {
+  .app--demo .stage {
+    top: var(--e3d-demo-banner, 0px);
+  }
+
+  .app--demo .panel__title {
+    scroll-margin-top: calc(var(--e3d-scene-mobile) + 64px + var(--e3d-demo-banner, 0px));
+  }
+
+  .app--demo .contact__title {
+    scroll-margin-top: calc(var(--e3d-scene-mobile) + 20px + var(--e3d-demo-banner, 0px));
+  }
+
+  .demo-banner {
+    padding: 8px 12px;
+    font-size: 0.8125rem;
+    text-align: left;
+  }
+}
+
+@media print {
+  .demo-banner {
+    position: static;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+  }
+}
+
+@media (forced-colors: active) {
+  .demo-banner {
+    border-bottom: 1px solid CanvasText;
+  }
+}

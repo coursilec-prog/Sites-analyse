@@ -43,6 +43,11 @@ jobs:
       # et l'installation de paquets système échoue quand son index apt est incomplet.
       - name: Navigateur des tests de bout en bout
         run: pnpm --filter @e3d/embed exec playwright install chromium
+      # Le test de la vidéo de démonstration encode réellement le MP4 et le GIF : il lui faut
+      # ffmpeg, absent de l'image du runner. L'index apt est rafraîchi d'abord pour la raison
+      # ci-dessus.
+      - name: ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
       - name: Tests
         run: pnpm test
       - name: Build
