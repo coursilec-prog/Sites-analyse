@@ -63,7 +63,7 @@ export const salleDeBainTemplate: TradeTemplate = {
       label: 'Pour qui sont ces travaux ?',
       help: 'Une aide publique existe pour adapter le logement d’une personne âgée ou en situation de handicap.',
       required: true,
-      options: [option('moi', 'Pour moi'), option('parent-age', 'Pour un parent âgé'), option('handicap', 'Pour une personne en situation de handicap')],
+      options: [option('moi', 'Pour moi'), option('parent-age', 'Pour un parent âgé'), option('handicap', 'En situation de handicap')],
       default: 'moi',
       affects: ['aids'],
     },

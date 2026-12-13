@@ -42,9 +42,9 @@ export const frCuisine = withTypography({
   plumbing: 'Raccordement de l’évier en place',
   electricity: (count: number) => `Circuits électriques spécialisés (${plural(count, 'circuit', 'circuits')} : plaque, four, lave-vaisselle)`,
   floor: 'Revêtement de sol de la cuisine',
-  derivedBase: 'Linéaire de meubles bas',
-  derivedWall: 'Linéaire de meubles hauts',
-  derivedWorktop: 'Linéaire de plan de travail',
+  derivedBase: 'Meubles bas',
+  derivedWall: 'Meubles hauts',
+  derivedWorktop: 'Plan de travail',
   derivedCabinets: 'Caissons',
   leadTime: 'Délai indicatif : 2 à 7 jours de pose selon la cuisine, après la fabrication ou la livraison des meubles.',
   notices: {

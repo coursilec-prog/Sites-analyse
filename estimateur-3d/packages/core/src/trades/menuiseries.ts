@@ -463,8 +463,6 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
   }
 
   /* Avis. */
-  const olderThan2 = ctx.flag('logementPlus2Ans');
-  if (olderThan2 === true) notices.push({ kind: 'vat', code: 'menuiseries-tva', severity: 'info', text: t.notices.vat });
   if (enlarged) notices.push({ kind: 'info', code: 'menuiseries-grand-format', severity: 'info', text: t.notices.largeSize });
   if (pocket) notices.push({ kind: 'info', code: 'menuiseries-galandage', severity: 'info', text: t.notices.pocket });
   if (glazedUnits > 0) notices.push({ kind: 'info', code: 'menuiseries-economies', severity: 'info', text: t.notices.savings });
@@ -475,7 +473,7 @@ function computeMenuiseries(ctx: TradeContext): TradeComputation {
   const situation: AidSituation = {
     oldGlazing: ctx.optionOr('vitrageActuel', 'double'),
     install,
-    olderThan2,
+    olderThan2: ctx.flag('logementPlus2Ans'),
     mainHome: ctx.flag('residencePrincipale'),
     glazedArea: round2(glazedArea),
     persons: ctx.numberOr('foyer', 1),

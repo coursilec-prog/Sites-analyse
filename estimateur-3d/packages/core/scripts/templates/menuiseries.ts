@@ -147,7 +147,6 @@ export const menuiseriesTemplate: TradeTemplate = {
       id: 'produits',
       type: 'cards-multi',
       label: 'Que souhaitez-vous remplacer ou installer ?',
-      help: 'Plusieurs choix possibles.',
       required: true,
       options: [
         option('fenetre', 'Fenêtres'),

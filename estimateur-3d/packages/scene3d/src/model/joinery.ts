@@ -225,7 +225,8 @@ export function buildJoinery(p: ResolvedJoinery): SceneModel {
     parts,
     polys: [],
     materials,
-    focus: { min: [L.x0 - 0.3, 0, -0.3], max: [L.x1 + 0.3, top + 1, 0.4] },
+    // The ridge stays in frame: a roof cut by the top edge reads as a cropped picture.
+    focus: { min: [L.x0 - 0.3, 0, -0.3], max: [L.x1 + 0.3, top + rise + 0.2, 0.4] },
     bounds: { min: [L.x0 - 1.5, -GROUND_DROP, -D - 1], max: [L.x1 + 1.5, roofTop, 2] },
     ground: { color: SITE_COLORS.lawn, y: -GROUND_DROP },
     timeOfDay: p.timeOfDay,

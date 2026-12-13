@@ -58,12 +58,10 @@ export const frMenuiseries = withTypography({
     neuf: 'en neuf',
   } as Record<string, string>,
   derivedUnits: 'Menuiseries',
-  derivedGlazedArea: 'Surface des fenêtres, portes-fenêtres et baies',
+  derivedGlazedArea: 'Surface vitrée',
   notices: {
     survey:
       'Prix établis à partir de repères de marché pour des menuiseries standard. Les cotes exactes et l’état des dormants sont vérifiés lors d’un rendez-vous de métrage.',
-    vat:
-      'TVA à 5,5 % retenue pour un logement achevé depuis plus de 2 ans : elle suppose des menuiseries qui respectent les seuils de performance thermique réglementaires. Sinon, l’entreprise applique 10 %.',
     largeSize: 'Au-delà du format de référence de chaque produit, le prix est rapporté à la surface : il sera affiné au métrage.',
     savings:
       'Économies de chauffage non estimées : elles dépendent du climat de votre commune et des performances de vos fenêtres actuelles, que nous ne pouvons pas chiffrer de façon fiable ici.',

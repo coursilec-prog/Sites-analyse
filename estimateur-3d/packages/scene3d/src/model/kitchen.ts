@@ -323,7 +323,7 @@ export function buildKitchen(p: ResolvedKitchen): SceneModel {
     materials,
     focus: { min: [left, 0, -WALL_T], max: [W + (L.walls.right > 0 ? WALL_T : 0), K.wallHeight, D] },
     bounds: { min: [left - 0.5, -0.05, -0.6], max: [W + 0.6, K.wallHeight + 0.1, D + 1] },
-    ground: { color: SITE_COLORS.lawn, y: -0.06 },
+    ground: { color: SITE_COLORS.slab, y: -0.06 },
     timeOfDay: p.timeOfDay,
     view: { azimuth: sideWalls ? (columnsFront ? -8 : 8) : 26, polar: 57 },
   };
