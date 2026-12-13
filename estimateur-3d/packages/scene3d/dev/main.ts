@@ -13,6 +13,7 @@ import {
 } from '../src/index';
 import type {
   CarportParams,
+  ExtensionParams,
   FenceParams,
   FloorplanParams,
   FloorplanRoom,
@@ -22,6 +23,7 @@ import type {
   PoolParams,
   PresetName,
   RoofParams,
+  RoofingParams,
   PropertyParams,
   SceneHandle,
   SceneParams,
@@ -333,6 +335,43 @@ const PRESETS: Record<PresetName, { preset: ScenePreset; label: string; fields: 
       spaKind: 'freestanding', timeOfDay: 15,
     },
   },
+  toiture: {
+    preset: { family: 'roof', preset: 'toiture' },
+    label: 'Toiture',
+    fields: [
+      select('shape', 'Forme', [['gable', 'Deux pans'], ['hip', 'Quatre pans'], ['shed', 'Un pan'], ['flat', 'Plat'], ['complex', 'Complexe']]),
+      range('groundArea', 'Surface au sol (m²)', 40, 300, 5),
+      range('pitch', 'Pente (°)', 15, 50, 1),
+      select('covering', 'Couverture', [['clay-tile', 'Tuile terre cuite'], ['concrete-tile', 'Tuile béton'], ['slate', 'Ardoise'], ['metal', 'Zinc / bac acier'], ['shingle', 'Shingle']]),
+      range('storeys', 'Niveaux', 1, 3, 1),
+      range('roofWindows', 'Fenêtres de toit', 0, 10, 1),
+      range('dormers', 'Lucarnes', 0, 6, 1),
+      range('chimneys', 'Cheminées', 0, 4, 1),
+      checkbox('gutters', 'Gouttières'),
+      select('insulation', 'Isolation', [['none', 'Aucune'], ['sarking', 'Sarking'], ['under-rafters', 'Sous rampants']]),
+      range('cutaway', 'Écorché des couches', 0, 1, 0.05),
+      HOUR,
+    ],
+    defaults: {
+      shape: 'gable', groundArea: 100, pitch: 35, covering: 'clay-tile', storeys: 2, roofWindows: 0, dormers: 0, chimneys: 0,
+      gutters: true, insulation: 'under-rafters', cutaway: 1, timeOfDay: 14,
+    },
+  },
+  extension: {
+    preset: { family: 'volume', preset: 'extension' },
+    label: 'Extension',
+    fields: [
+      select('kind', 'Projet', [['ground-floor', 'Plain-pied'], ['raised-storey', 'Surélévation'], ['garage', 'Garage'], ['glazed-room', 'Pièce vitrée'], ['timber-house', 'Maison ossature bois']]),
+      range('area', 'Surface créée (m²)', 5, 200, 1),
+      range('houseArea', 'Maison existante (m²)', 30, 400, 5),
+      select('roof', 'Toit', [['flat', 'Plat'], ['shed', 'Un pan'], ['gable', 'Deux pans']]),
+      select('cladding', 'Parement', [['timber', 'Bardage bois'], ['render', 'Enduit']]),
+      range('bays', 'Baies', 0, 4, 1),
+      checkbox('wideBays', 'Grande largeur'),
+      HOUR,
+    ],
+    defaults: { kind: 'ground-floor', area: 25, houseArea: 100, roof: 'flat', cladding: 'timber', bays: 1, wideBays: true, timeOfDay: 15 },
+  },
 };
 
 /** Areas of the rooms after the first one, in the bench (the URL may give `rooms` instead). */
@@ -427,6 +466,19 @@ function toParams(name: PresetName, s: State): SceneParams {
         spa: b('spa') ? { seats: n('spaSeats'), kind: str('spaKind') } : null,
         timeOfDay: n('timeOfDay'),
       } satisfies PoolParams;
+    case 'toiture':
+      return {
+        family: 'roof', preset: 'toiture',
+        shape: str('shape'), groundArea: n('groundArea'), pitch: n('pitch'), covering: str('covering'), storeys: n('storeys'),
+        roofWindows: n('roofWindows'), dormers: n('dormers'), chimneys: n('chimneys'), gutters: b('gutters'),
+        insulation: str('insulation'), cutaway: n('cutaway'), timeOfDay: n('timeOfDay'),
+      } satisfies RoofingParams;
+    case 'extension':
+      return {
+        family: 'volume', preset: 'extension',
+        kind: str('kind'), area: n('area'), houseArea: n('houseArea'), roof: str('roof'), cladding: str('cladding'),
+        bays: n('bays'), wideBays: b('wideBays'), timeOfDay: n('timeOfDay'),
+      } satisfies ExtensionParams;
   }
 }
 

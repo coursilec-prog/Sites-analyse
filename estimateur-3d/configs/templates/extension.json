@@ -1,0 +1,1077 @@
+{
+  "id": "extension",
+  "version": "2.0.0",
+  "family": "bati",
+  "label": "Extension, surélévation et maison à ossature bois",
+  "steps": [
+    {
+      "id": "projet",
+      "title": "Votre projet d'agrandissement",
+      "cta": "Choisir les surfaces",
+      "fields": [
+        "type",
+        "usage"
+      ]
+    },
+    {
+      "id": "surfaces",
+      "title": "Les surfaces",
+      "cta": "Choisir la construction",
+      "fields": [
+        "surfaceCreee",
+        "surfaceHabitableActuelle",
+        "surfaceMaison",
+        "formule"
+      ]
+    },
+    {
+      "id": "construction",
+      "title": "Technique, toiture et finition",
+      "cta": "Choisir les ouvertures",
+      "fields": [
+        "technique",
+        "toiture",
+        "finition"
+      ]
+    },
+    {
+      "id": "ouvertures",
+      "title": "Baies et liaison avec la maison",
+      "cta": "Décrire le terrain",
+      "fields": [
+        "baies",
+        "baieGrandeLargeur",
+        "murPorteur"
+      ]
+    },
+    {
+      "id": "terrain",
+      "title": "Votre terrain",
+      "cta": "Préciser ma situation",
+      "fields": [
+        "terrain",
+        "cp",
+        "zoneUrbaine"
+      ]
+    },
+    {
+      "id": "situation",
+      "title": "Votre situation",
+      "cta": "Voir mon prix",
+      "fields": [
+        "residencePrincipale",
+        "logementPlus2Ans",
+        "architecte",
+        "delai",
+        "budget"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "type": {
+      "id": "type",
+      "type": "cards",
+      "label": "Quel est votre projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "plain-pied",
+          "label": "Extension de plain-pied"
+        },
+        {
+          "id": "surelevation",
+          "label": "Surélévation",
+          "badge": "Un étage en plus"
+        },
+        {
+          "id": "garage",
+          "label": "Garage accolé"
+        },
+        {
+          "id": "piece-vitree",
+          "label": "Pièce vitrée"
+        },
+        {
+          "id": "maison-ossature-bois",
+          "label": "Maison à ossature bois complète"
+        }
+      ],
+      "default": "plain-pied",
+      "affects": [
+        "price",
+        "scene",
+        "vat",
+        "legal"
+      ]
+    },
+    "usage": {
+      "id": "usage",
+      "type": "cards",
+      "label": "À quoi servira la nouvelle pièce\u00a0?",
+      "help": "Une pièce d'eau (salle d'eau, cuisine) demande des réseaux de plomberie.",
+      "required": true,
+      "options": [
+        {
+          "id": "sejour",
+          "label": "Séjour"
+        },
+        {
+          "id": "chambre",
+          "label": "Chambre"
+        },
+        {
+          "id": "suite",
+          "label": "Suite avec salle d'eau"
+        },
+        {
+          "id": "cuisine",
+          "label": "Cuisine"
+        },
+        {
+          "id": "bureau",
+          "label": "Bureau"
+        }
+      ],
+      "default": "sejour",
+      "visibleIf": {
+        "field": "type",
+        "op": "in",
+        "value": [
+          "plain-pied",
+          "surelevation",
+          "piece-vitree"
+        ]
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "surfaceCreee": {
+      "id": "surfaceCreee",
+      "type": "slider",
+      "label": "Surface créée",
+      "help": "Surface de plancher ajoutée\u00a0: les démarches d'urbanisme et la TVA en dépendent.",
+      "required": true,
+      "min": 5,
+      "max": 80,
+      "step": 1,
+      "unit": "m²",
+      "default": 25,
+      "visibleIf": {
+        "field": "type",
+        "op": "neq",
+        "value": "maison-ossature-bois"
+      },
+      "affects": [
+        "price",
+        "scene",
+        "vat",
+        "legal"
+      ]
+    },
+    "surfaceHabitableActuelle": {
+      "id": "surfaceHabitableActuelle",
+      "type": "slider",
+      "label": "Surface habitable actuelle de la maison",
+      "help": "Sert à déterminer le taux de TVA (seuil de +10\u00a0%) et le recours à un architecte (150\u00a0m² au total).",
+      "required": true,
+      "min": 30,
+      "max": 400,
+      "step": 5,
+      "unit": "m²",
+      "default": 100,
+      "visibleIf": {
+        "field": "type",
+        "op": "neq",
+        "value": "maison-ossature-bois"
+      },
+      "affects": [
+        "vat",
+        "legal",
+        "scene"
+      ]
+    },
+    "surfaceMaison": {
+      "id": "surfaceMaison",
+      "type": "slider",
+      "label": "Surface de la maison",
+      "required": true,
+      "min": 60,
+      "max": 200,
+      "step": 5,
+      "unit": "m²",
+      "default": 100,
+      "visibleIf": {
+        "field": "type",
+        "op": "eq",
+        "value": "maison-ossature-bois"
+      },
+      "affects": [
+        "price",
+        "scene",
+        "legal"
+      ]
+    },
+    "formule": {
+      "id": "formule",
+      "type": "cards",
+      "label": "Quelle formule\u00a0?",
+      "help": "Kit\u00a0: vous montez la maison. Hors d'eau, hors d'air\u00a0: structure, toiture et menuiseries posées. Clé en main\u00a0: maison prête à habiter.",
+      "required": true,
+      "options": [
+        {
+          "id": "kit",
+          "label": "Kit à monter"
+        },
+        {
+          "id": "hors-d-eau-hors-d-air",
+          "label": "Hors d'eau, hors d'air"
+        },
+        {
+          "id": "cle-en-main",
+          "label": "Clé en main"
+        }
+      ],
+      "default": "cle-en-main",
+      "visibleIf": {
+        "field": "type",
+        "op": "eq",
+        "value": "maison-ossature-bois"
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "technique": {
+      "id": "technique",
+      "type": "cards",
+      "label": "Quelle technique de construction\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "ossature-bois",
+          "label": "Ossature bois"
+        },
+        {
+          "id": "maconnerie",
+          "label": "Maçonnerie"
+        },
+        {
+          "id": "conseil",
+          "label": "Conseillez-moi"
+        }
+      ],
+      "default": "ossature-bois",
+      "visibleIf": {
+        "field": "type",
+        "op": "neq",
+        "value": "maison-ossature-bois"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "toiture": {
+      "id": "toiture",
+      "type": "cards",
+      "label": "Quelle toiture\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "plate",
+          "label": "Toit plat (toiture-terrasse)"
+        },
+        {
+          "id": "monopente",
+          "label": "Monopente"
+        },
+        {
+          "id": "deux-pans",
+          "label": "Deux pans"
+        }
+      ],
+      "default": "plate",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "finition": {
+      "id": "finition",
+      "type": "cards",
+      "label": "Quel niveau de finition\u00a0?",
+      "help": "Clos-couvert\u00a0: structure, toiture et menuiseries extérieures posées. Prêt à finir\u00a0: isolation, cloisons et réseaux en plus. Clé en main\u00a0: pièce prête à vivre.",
+      "required": true,
+      "options": [
+        {
+          "id": "clos-couvert",
+          "label": "Clos-couvert"
+        },
+        {
+          "id": "pret-a-finir",
+          "label": "Prêt à finir"
+        },
+        {
+          "id": "cle-en-main",
+          "label": "Clé en main"
+        }
+      ],
+      "default": "cle-en-main",
+      "visibleIf": {
+        "field": "type",
+        "op": "in",
+        "value": [
+          "plain-pied",
+          "surelevation",
+          "piece-vitree"
+        ]
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "baies": {
+      "id": "baies",
+      "type": "stepper",
+      "label": "Combien de baies vitrées\u00a0?",
+      "required": true,
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "default": 1,
+      "visibleIf": {
+        "field": "type",
+        "op": "neq",
+        "value": "maison-ossature-bois"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "baieGrandeLargeur": {
+      "id": "baieGrandeLargeur",
+      "type": "toggle",
+      "label": "Des baies grande largeur\u00a0?",
+      "help": "Baies coulissantes de plus de 2\u00a0m environ.",
+      "required": false,
+      "default": true,
+      "visibleIf": {
+        "all": [
+          {
+            "field": "type",
+            "op": "neq",
+            "value": "maison-ossature-bois"
+          },
+          {
+            "field": "baies",
+            "op": "gt",
+            "value": 0
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "murPorteur": {
+      "id": "murPorteur",
+      "type": "toggle",
+      "label": "Faut-il ouvrir un mur porteur de la maison\u00a0?",
+      "help": "Pour relier l'extension à une pièce existante.",
+      "required": false,
+      "default": false,
+      "visibleIf": {
+        "field": "type",
+        "op": "in",
+        "value": [
+          "plain-pied",
+          "garage",
+          "piece-vitree"
+        ]
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "terrain": {
+      "id": "terrain",
+      "type": "cards",
+      "label": "Comment est votre terrain\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "plat",
+          "label": "Plat"
+        },
+        {
+          "id": "pente",
+          "label": "En pente"
+        },
+        {
+          "id": "argileux",
+          "label": "Sol argileux connu"
+        },
+        {
+          "id": "ne-sait-pas",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "plat",
+      "visibleIf": {
+        "field": "type",
+        "op": "neq",
+        "value": "surelevation"
+      },
+      "affects": [
+        "price"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "zoneUrbaine": {
+      "id": "zoneUrbaine",
+      "type": "cards",
+      "label": "Votre terrain est-il en zone urbaine d'un PLU\u00a0?",
+      "help": "Votre mairie peut vous le confirmer. Dans le doute, nous retenons la règle la plus stricte.",
+      "required": false,
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui"
+        },
+        {
+          "id": "non",
+          "label": "Non"
+        },
+        {
+          "id": "ne-sait-pas",
+          "label": "Je ne sais pas"
+        }
+      ],
+      "default": "ne-sait-pas",
+      "affects": [
+        "legal"
+      ],
+      "visibleIf": {
+        "field": "type",
+        "op": "neq",
+        "value": "maison-ossature-bois"
+      }
+    },
+    "residencePrincipale": {
+      "id": "residencePrincipale",
+      "type": "toggle",
+      "label": "S'agit-il de votre résidence principale\u00a0?",
+      "help": "Sert à estimer la taxe d'aménagement\u00a0: abattement de 50\u00a0% sur les 100 premiers m² d'une résidence principale.",
+      "required": true,
+      "affects": [
+        "legal"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA.",
+      "required": true,
+      "affects": [
+        "vat"
+      ],
+      "visibleIf": {
+        "field": "type",
+        "op": "neq",
+        "value": "maison-ossature-bois"
+      }
+    },
+    "architecte": {
+      "id": "architecte",
+      "type": "toggle",
+      "label": "Souhaitez-vous confier le projet à un architecte\u00a0?",
+      "help": "Obligatoire au-delà de 150\u00a0m² de surface totale\u00a0: ses honoraires sont alors comptés d'office.",
+      "required": false,
+      "default": false,
+      "affects": [
+        "price"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "budget": {
+      "id": "budget",
+      "type": "cards",
+      "label": "Quel budget envisagez-vous\u00a0?",
+      "required": false,
+      "options": [
+        {
+          "id": "moins-30000",
+          "label": "Moins de 30 000\u00a0€"
+        },
+        {
+          "id": "30000-60000",
+          "label": "De 30 000 à 60 000\u00a0€"
+        },
+        {
+          "id": "60000-100000",
+          "label": "De 60 000 à 100 000\u00a0€"
+        },
+        {
+          "id": "plus-100000",
+          "label": "Plus de 100 000\u00a0€"
+        },
+        {
+          "id": "ne-sait-pas",
+          "label": "Je ne sais pas encore"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "extension",
+  "vatRules": [
+    {
+      "id": "extension-creation-surface",
+      "label": "agrandissement de plus de 10\u00a0% de la surface de plancher, garage ou construction neuve\u00a0: 20\u00a0%",
+      "rate": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, § 440",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    },
+    {
+      "id": "extension-faible-augmentation",
+      "label": "agrandissement de 10\u00a0% au plus de la surface de plancher\u00a0: 10\u00a0% si le logement est achevé depuis plus de 2\u00a0ans, 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026, § 440",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    },
+    {
+      "id": "extension-etudes",
+      "label": "honoraires et études\u00a0: 20\u00a0%",
+      "rate": 0.2,
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: prestations intellectuelles au taux normal",
+        "date": "2026-12-10"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "urbanism",
+    "taxe-amenagement",
+    "lead-time",
+    "notices",
+    "booking"
+  ],
+  "scene": {
+    "family": "volume",
+    "preset": "extension"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "urbanisme",
+    "taxe-amenagement",
+    "credit"
+  ],
+  "defaultGrid": {
+    "prix.ossature-bois.clos-couvert": {
+      "value": [
+        791.67,
+        1583.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: ossature bois brute (clos-couvert) 950–1 900\u00a0€/m²",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "prix.ossature-bois.pret-a-finir": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour le niveau «\u00a0prêt à finir\u00a0» en ossature bois\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "prix.ossature-bois.cle-en-main": {
+      "value": [
+        1500,
+        2500
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: ossature bois avec finitions 1 800–3 000\u00a0€/m²",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "prix.maconnerie.clos-couvert": {
+      "value": [
+        1000,
+        1666.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: parpaing brut (clos-couvert) 1 200–2 000\u00a0€/m²",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "prix.maconnerie.pret-a-finir": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour le niveau «\u00a0prêt à finir\u00a0» en maçonnerie\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "prix.maconnerie.cle-en-main": {
+      "value": [
+        1250,
+        2500
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "ECOinfos, extension de maison 2026\u00a0: seuils, démarches et prix au m² (02/11/2026)\u00a0: maçonnerie (parpaing, brique), finitions comprises 1 500–3 000\u00a0€/m², lu TTC à 20\u00a0%",
+        "url": "https://www.les-energies-renouvelables.eu/article/actualites/reglementations/extension-maison-seuils-surface-prix-2026-2457/",
+        "date": "2026-11-02"
+      },
+      "calibrated": false
+    },
+    "prix.conseil.clos-couvert": {
+      "value": 1416.67,
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: moyenne toutes techniques en province, environ 1 700\u00a0€/m² en clos-couvert",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "prix.conseil.pret-a-finir": {
+      "value": 0,
+      "unit": "€/m²",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour le niveau «\u00a0prêt à finir\u00a0», technique à définir\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "prix.conseil.cle-en-main": {
+      "value": 1916.67,
+      "unit": "€/m²",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: moyenne toutes techniques en province, environ 2 300\u00a0€/m² clé en main",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "prix.garage": {
+      "value": [
+        916.67,
+        1916.67
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "info.fr, extension (mis à jour le 22/10/2026, TTC à 20\u00a0%)\u00a0: garage accolé 1 100 / 1 700 / 2 300\u00a0€/m² en essentiel / confort / haut de gamme, fourchette de l’essentiel au haut de gamme",
+        "url": "https://info.fr/extension/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "maison.kit": {
+      "value": [
+        583.33,
+        1000
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, prix d’une maison bois de 100\u00a0m² (01/09/2026, lu TTC à 20\u00a0%)\u00a0: kit 700–1 200\u00a0€/m²",
+        "url": "https://abctravaux.org/prix-maison-bois-100m2/",
+        "date": "2026-09-01"
+      },
+      "calibrated": false
+    },
+    "maison.hors-d-eau-hors-d-air": {
+      "value": [
+        916.67,
+        1250
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, prix d’une maison bois de 100\u00a0m² (01/09/2026, lu TTC à 20\u00a0%)\u00a0: hors d'eau, hors d'air 1 100–1 500\u00a0€/m²",
+        "url": "https://abctravaux.org/prix-maison-bois-100m2/",
+        "date": "2026-09-01"
+      },
+      "calibrated": false
+    },
+    "maison.cle-en-main": {
+      "value": [
+        1250,
+        1833.33
+      ],
+      "unit": "€/m²",
+      "source": {
+        "label": "abctravaux, prix d’une maison bois de 100\u00a0m² (01/09/2026, lu TTC à 20\u00a0%)\u00a0: clé en main 1 500–2 200\u00a0€/m²",
+        "url": "https://abctravaux.org/prix-maison-bois-100m2/",
+        "date": "2026-09-01"
+      },
+      "calibrated": false
+    },
+    "coef.type.surelevation": {
+      "value": 29,
+      "unit": "%",
+      "source": {
+        "label": "ECOinfos, extension de maison 2026\u00a0: seuils, démarches et prix au m² (02/11/2026)\u00a0: surélévation 1 800–3 500\u00a0€/m², contre 1 200–2 500 (ossature bois) et 1 500–3 000 (maçonnerie) de plain-pied\u00a0: +29\u00a0% entre les milieux de fourchette",
+        "url": "https://www.les-energies-renouvelables.eu/article/actualites/reglementations/extension-maison-seuils-surface-prix-2026-2457/",
+        "date": "2026-11-02"
+      },
+      "calibrated": false
+    },
+    "coef.type.piece-vitree": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour une pièce vitrée (coefficient neutre\u00a0; les baies se comptent à part)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.usage.sejour": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour l'usage «\u00a0séjour\u00a0» (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.usage.chambre": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour l'usage «\u00a0chambre\u00a0» (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.usage.suite": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour l'usage «\u00a0suite avec salle d'eau\u00a0» (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.usage.cuisine": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour l'usage «\u00a0cuisine\u00a0» (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.usage.bureau": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour l'usage «\u00a0bureau\u00a0» (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.toiture.plate": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour la toiture «\u00a0toit plat (toiture-terrasse)\u00a0» (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.toiture.monopente": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour la toiture «\u00a0monopente\u00a0» (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "coef.toiture.deux-pans": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour la toiture «\u00a0deux pans\u00a0» (coefficient neutre)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "baie.grande-largeur": {
+      "value": [
+        1250,
+        3750
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, extension (mis à jour le 22/10/2026, TTC à 20\u00a0%)\u00a0: grande baie vitrée 1 500–4 500\u00a0€",
+        "url": "https://info.fr/extension/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "baie.standard": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour un supplément par baie standard (comprise dans le prix au m²)\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "mur-porteur": {
+      "value": [
+        1666.67,
+        5000
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: ouverture dans un mur porteur (linteau, étaiement, étude) 2 000–6 000\u00a0€",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "fondations-speciales.extension": {
+      "value": [
+        4166.67,
+        12500
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: fondations profondes sur sol argileux ou terrain en pente 5 000–15 000\u00a0€",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "fondations-speciales.maison": {
+      "value": [
+        8333.33,
+        20833.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, prix d’une maison bois de 100\u00a0m² (01/09/2026, lu TTC à 20\u00a0%)\u00a0: fondations spéciales 10 000–25 000\u00a0€",
+        "url": "https://abctravaux.org/prix-maison-bois-100m2/",
+        "date": "2026-09-01"
+      },
+      "calibrated": false
+    },
+    "jonction-toiture": {
+      "value": [
+        416.67,
+        1250
+      ],
+      "unit": "€",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: jonction de toiture et traitement préventif 500–1 500\u00a0€",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "plomberie.piece-d-eau": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour le forfait plomberie d'une pièce d'eau\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "raccordements.maison": {
+      "value": [
+        2500,
+        10000
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, prix d’une maison bois de 100\u00a0m² (01/09/2026, lu TTC à 20\u00a0%)\u00a0: raccordements aux réseaux 3 000–12 000\u00a0€",
+        "url": "https://abctravaux.org/prix-maison-bois-100m2/",
+        "date": "2026-09-01"
+      },
+      "calibrated": false
+    },
+    "etude-sol.g2": {
+      "value": [
+        833.33,
+        2083.33
+      ],
+      "unit": "€",
+      "source": {
+        "label": "abctravaux, prix d’une maison bois de 100\u00a0m² (01/09/2026, lu TTC à 20\u00a0%)\u00a0: étude de sol G2 1 000–2 500\u00a0€",
+        "url": "https://abctravaux.org/prix-maison-bois-100m2/",
+        "date": "2026-09-01"
+      },
+      "calibrated": false
+    },
+    "etude-thermique": {
+      "value": [
+        400,
+        700
+      ],
+      "unit": "€",
+      "source": {
+        "label": "ECOinfos, extension de maison 2026\u00a0: seuils, démarches et prix au m² (02/11/2026)\u00a0: étude thermique RE2020 au-delà de 50\u00a0m² 400–700\u00a0€ HT",
+        "url": "https://www.les-energies-renouvelables.eu/article/actualites/reglementations/extension-maison-seuils-surface-prix-2026-2457/",
+        "date": "2026-11-02"
+      },
+      "calibrated": false
+    },
+    "honoraires.architecte": {
+      "value": [
+        8,
+        15
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Construires, prix d’une extension 2026 (mis à jour le 30/10/2026, lu TTC à 20\u00a0%)\u00a0: architecte, mission complète 8 à 15\u00a0% du montant HT des travaux",
+        "url": "https://www.construires.fr/extension-maison-prix-2026-ossature-bois-beton/",
+        "date": "2026-10-30"
+      },
+      "calibrated": false
+    },
+    "dommages-ouvrage": {
+      "value": [
+        2,
+        3
+      ],
+      "unit": "%",
+      "source": {
+        "label": "abctravaux, prix d’une maison bois de 100\u00a0m² (01/09/2026, lu TTC à 20\u00a0%)\u00a0: assurance dommages-ouvrage 2 à 3\u00a0% du coût des travaux",
+        "url": "https://abctravaux.org/prix-maison-bois-100m2/",
+        "date": "2026-09-01"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.valeur.hors-idf": {
+      "value": 892,
+      "unit": "€/m²",
+      "source": {
+        "label": "Que Choisir, taxe d'aménagement 2026\u00a0: valeur forfaitaire 2026 hors Île-de-France",
+        "url": "https://www.quechoisir.org/actualite-piscine-abri-de-jardin-la-taxe-d-amenagement-baisse-en-2026-n174050/",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.valeur.idf": {
+      "value": 1011,
+      "unit": "€/m²",
+      "source": {
+        "label": "Que Choisir, taxe d'aménagement 2026\u00a0: valeur forfaitaire 2026 en Île-de-France",
+        "url": "https://www.quechoisir.org/actualite-piscine-abri-de-jardin-la-taxe-d-amenagement-baisse-en-2026-n174050/",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.taux-communal": {
+      "value": 5,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: taux communal par défaut, hypothèse haute de 5\u00a0% à remplacer par le taux de la commune",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "taxe-amenagement.taux-departemental": {
+      "value": 2.5,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: taux départemental par défaut, hypothèse haute de 2,5\u00a0% à remplacer par le taux du département",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "minimum-facturation": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun minimum de facturation par défaut, à fixer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}

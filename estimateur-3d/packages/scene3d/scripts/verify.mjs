@@ -36,6 +36,11 @@ const HEAVY = {
     length: 12, width: 6, shape: 'roman', bottom: 'slope', finish: 'tiles', safety: 'fence', stairs: true, lights: true,
     heatPump: true, robot: true, deck: 50, deckMaterial: 'stone',
   },
+  toiture: {
+    shape: 'complex', groundArea: 300, pitch: 50, covering: 'slate', storeys: 3, roofWindows: 10, dormers: 6, chimneys: 4,
+    gutters: true, insulation: 'sarking', cutaway: 1,
+  },
+  extension: { kind: 'ground-floor', area: 80, houseArea: 400, roof: 'gable', cladding: 'timber', bays: 4, wideBays: true },
 };
 
 /** Parameter sweeps used to look for leaks: every update changes the geometry. */
@@ -91,6 +96,16 @@ const SWEEPS = {
     heatPump: i % 4 === 1, robot: i % 5 === 2, deck: (i * 7) % 51, deckMaterial: ['concrete', 'composite', 'stone'][i % 3],
     spa: i % 9 === 8, spaSeats: 2 + (i % 7), spaKind: i % 2 ? 'inground' : 'freestanding',
   }),
+  toiture: (i) => ({
+    shape: ['gable', 'hip', 'shed', 'flat', 'complex'][i % 5], groundArea: 40 + ((i * 37) % 261), pitch: 15 + ((i * 7) % 36),
+    covering: ['clay-tile', 'concrete-tile', 'slate', 'metal', 'shingle'][i % 5], storeys: 1 + (i % 3), roofWindows: i % 11,
+    dormers: i % 7, chimneys: i % 5, gutters: i % 2 === 0, insulation: ['none', 'sarking', 'under-rafters'][i % 3], cutaway: i % 2,
+  }),
+  extension: (i) => ({
+    kind: ['ground-floor', 'raised-storey', 'garage', 'glazed-room', 'timber-house'][i % 5], area: 5 + ((i * 13) % 196),
+    houseArea: 30 + ((i * 29) % 371), roof: ['flat', 'shed', 'gable'][i % 3], cladding: i % 2 ? 'render' : 'timber', bays: i % 5,
+    wideBays: i % 3 !== 0,
+  }),
 };
 
 const server = await startBench();
@@ -135,7 +150,7 @@ try {
       await page.evaluate(() => window.__bench.mount());
       await settle(page);
     }
-    for (const preset of ['carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'pergola']) {
+    for (const preset of ['carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'toiture', 'extension', 'pergola']) {
       await page.evaluate((name) => window.__bench.select(name), preset);
       await settle(page);
     }
@@ -295,7 +310,7 @@ try {
 {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
-    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'terrasse', 'piscine']) {
+    for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'terrasse', 'piscine', 'toiture', 'extension']) {
       const page = await openBenchNoGl(noGl, benchUrl(preset, preset === 'cloture' ? { length: 80 } : {}));
       const info = await page.evaluate(() => ({
         mode: window.__bench.mode(),
