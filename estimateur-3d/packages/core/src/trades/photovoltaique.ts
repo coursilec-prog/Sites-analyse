@@ -408,8 +408,9 @@ function computePv(ctx: TradeContext): TradeComputation {
   if (overseas) {
     notices.push({ kind: 'vat', code: 'pv-tva', severity: 'info', text: t.overseasVat });
   } else {
+    // Code `vat-<règle>` : le moteur fait de ce détail et de la TVA retenue un seul paragraphe.
     const vatText = layout.kWc > PV_LIMITS.reducedMaxKwc ? `${t.pv.notices.vat} ${t.pv.notices.vatHighPower(layout.kWc)}` : t.pv.notices.vat;
-    notices.push({ kind: 'vat', code: 'pv-tva', severity: 'info', text: vatText, source: PV_SOURCES.tva });
+    notices.push({ kind: 'vat', code: `vat-${vatRuleId}`, severity: 'info', text: vatText, source: PV_SOURCES.tva });
   }
   // Le tarif de rachat cité vaut pour la métropole ; en outre-mer, l'entreprise l'indique.
   if (!overseas) notices.push({ kind: 'info', code: 'pv-rachat', severity: 'info', text: t.pv.notices.surplus, source: PV_SOURCES.rachat });

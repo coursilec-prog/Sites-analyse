@@ -158,7 +158,9 @@ describe('energy demonstrations', () => {
       await reachResult(page);
       const main = flat(await page.innerText('main'));
       expect(main).toContain('Installation photovoltaïque de 3,4 kWc : 8 modules de 425 Wc');
-      expect(main).toContain('TVA : 20 %. Depuis le 01/12/2026, le taux de 5,5 % s’applique seulement à une installation de 9 kWc au plus');
+      // One VAT paragraph: the rate retained, then when the reduced rate applies.
+      expect(main).toContain('TVA retenue : 20 % (installation photovoltaïque). Le taux réduit de 5,5 % ne s’applique, depuis le 01/12/2026, qu’à une installation de 9 kWc au plus');
+      expect((await page.locator('.block__note').allTextContents()).filter((text) => text.startsWith('TVA'))).toHaveLength(1);
       expect(flat(await page.innerText('[data-testid="energy-sizing"]'))).toMatch(/^Environ \d[\d ]* kWh par an$/u);
       expect(flat(await page.innerText('[data-testid="energy-savings"]'))).toMatch(/^De \d[\d ]* € à \d[\d ]* € par an$/u);
 

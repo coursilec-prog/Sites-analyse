@@ -52,7 +52,8 @@ export const frPv = withTypography({
     overseas: 'Outre-mer : prix et production à établir par l’entreprise ; les repères utilisés ici valent pour la métropole.',
     production:
       'Production estimée à partir du productible de votre département, corrigé de l’inclinaison et de l’orientation : ordre de grandeur, à confirmer par une étude (ombrages, masques, état de la charpente).',
-    vat: 'TVA : 20 %. Depuis le 01/12/2026, le taux de 5,5 % s’applique seulement à une installation de 9 kWc au plus qui remplit tous les critères de l’arrêté du 10/11/2026 : bilan carbone inférieur à 530 kgCO2eq par kWc, faible teneur en argent, plomb et cadmium, gestionnaire d’énergie qui pilote au moins un appareil, modules résistant à la grêle, pose par une entreprise qualifiée. L’entreprise vous confirme le taux selon le matériel retenu.',
+    /** Détail de la TVA retenue, à la suite de « TVA retenue : 20 % (installation photovoltaïque). » (moteur). */
+    vat: 'Le taux réduit de 5,5 % ne s’applique, depuis le 01/12/2026, qu’à une installation de 9 kWc au plus qui remplit tous les critères de l’arrêté du 10/11/2026 : bilan carbone inférieur à 530 kgCO2eq par kWc, faible teneur en argent, plomb et cadmium, gestionnaire d’énergie qui pilote au moins un appareil, modules résistant à la grêle, pose par une entreprise qualifiée ; le taux dépend donc du matériel retenu.',
     vatHighPower: (kWc: number) => `Avec ${formatNumber(kWc, 2)} kWc, au-delà de 9 kWc, le taux de 5,5 % ne s’applique pas.`,
     surplus:
       'Surplus vendu 1,1 c€ le kWh, avec un contrat de 20 ans, pour une demande de raccordement déposée depuis le 05/06/2026 ; la prime à l’autoconsommation est supprimée.',
