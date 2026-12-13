@@ -8,7 +8,8 @@ import { renderHead, robotsTxt, sitemapXml } from '../src/seo';
 import { decodeEntities, visibleText } from '../src/text';
 import { completedConfig, draftSite, LOCAL_DEMOS, NOW } from './helpers';
 
-const TRADE_PAGES = ['/estimateur-pergola/', '/estimateur-carport/', '/estimateur-veranda/', '/estimateur-cloture/'];
+/** Every trade of the product has a demonstration: one page each, in the order of the configuration. */
+const TRADE_PAGES = siteConfig.trades.map((trade) => `/estimateur-${trade.id}/`);
 
 /** Visible text of the `<main>` element only (header and footer are the same on every page). */
 function mainText(html: string): string {
@@ -27,6 +28,29 @@ function share(part: readonly string[], whole: ReadonlySet<string> | readonly st
   const size = 'size' in whole ? whole.size : whole.length;
   return size === 0 ? 0 : part.length / size;
 }
+
+/** Visible text of a page, with its title and description. */
+function pageText(html: string): string {
+  const title = decodeEntities(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '');
+  const description = decodeEntities(/<meta name="description" content="([^"]*)">/.exec(html)?.[1] ?? '');
+  return `${visibleText(html)}\n${title}\n${description}`;
+}
+
+/** « devis » for the quote of the company, the only one that sets the price: never for what the estimator shows. */
+const QUOTE_OF_THE_COMPANY = [/« sur devis »/g, /\bcelui (?:de votre|du) devis\b/g, /\bseul (?:votre|un) devis\b/g, /\bun devis (?:écrit|détaillé)/g, /\bni un devis\b/gi];
+
+/** Passages that use « devis » for something else than the quote of the company. */
+function resultCalledQuote(text: string): string[] {
+  const rest = QUOTE_OF_THE_COMPANY.reduce((current, pattern) => current.replace(pattern, ' '), text.replace(/\s+/g, ' '));
+  return [...rest.matchAll(/.{0,40}\bdevis\b.{0,20}/gi)].map((match) => match[0]);
+}
+
+const NUMBER_WORDS = 'deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|trente|quarante|cinquante|cent|mille|plusieurs|des dizaines de|des centaines de';
+/** A number of requests, customers or leads: a figure nobody can check, never on the site. */
+const COUNTED = new RegExp(
+  `(?:\\d[\\d\\s\\u00a0\\u202f.,]*?\\s*(?:%\\s*(?:de|d’)\\s*)?|\\b(?:${NUMBER_WORDS})\\s+)(?:(?:nouvelles?|nouveaux|vraies?|vrais|autres)\\s+)?(?:demandes|clients|leads)\\b`,
+  'i',
+);
 
 describe('the draft of the site', () => {
   it('has every planned page, one per trade with a demonstration', async () => {
@@ -49,9 +73,11 @@ describe('the draft of the site', () => {
   it('can publish a trade without a demonstration as an honest page, never indexed and without a frame', async () => {
     const config = structuredClone(siteConfig);
     config.demos.unavailable = 'preparing';
+    const withoutDemo = ['terrasse', 'immobilier'];
+    for (const trade of config.trades) if (withoutDemo.includes(trade.id)) trade.demo = null;
     const site = await buildSite(config, { mode: 'draft', demos: LOCAL_DEMOS, now: NOW });
     const preparing = config.trades.filter((trade) => trade.demo === null).map((trade) => `/estimateur-${trade.id}/`);
-    expect(preparing.length).toBeGreaterThan(0);
+    expect(preparing).toEqual(['/estimateur-terrasse/', '/estimateur-immobilier/']);
     for (const path of preparing) {
       const page = site.pages.find((candidate) => candidate.spec.path === path);
       expect(page, path).toBeDefined();
@@ -61,7 +87,10 @@ describe('the draft of the site', () => {
       expect(html).not.toContain('<iframe');
       expect(html).not.toContain('embed.js');
     }
-    expect(site.files.get('sitemap.xml')).not.toContain('estimateur-terrasse');
+    const sitemap = site.files.get('sitemap.xml')!;
+    expect(sitemap).not.toContain('estimateur-terrasse');
+    expect(sitemap).not.toContain('estimateur-immobilier');
+    expect(sitemap).toContain('estimateur-piscine');
   });
 
   it('gives every page one h1, its own title and its own description', async () => {
@@ -152,16 +181,87 @@ describe('the draft of the site', () => {
   it('writes trade pages that do not repeat one another', async () => {
     const site = await draftSite();
     const sets = TRADE_PAGES.map((path) => shingles(mainText(site.files.get(`${path.slice(1)}index.html`)!)));
-    // The template of the page (section titles, captions, call to action) is the same everywhere…
-    const everywhere = new Set([...sets[0]!].filter((shingle) => sets.every((set) => set.has(shingle))));
+    // The template of the page (section titles, captions, call to action) is found on most of them (the page of
+    // the agency has its own)…
+    const counts = new Map<string, number>();
+    for (const set of sets) for (const shingle of set) counts.set(shingle, (counts.get(shingle) ?? 0) + 1);
+    const template = new Set([...counts].filter(([, count]) => count * 2 >= sets.length).map(([shingle]) => shingle));
     for (const [i, set] of sets.entries()) {
-      expect(share([...set].filter((shingle) => everywhere.has(shingle)), set), TRADE_PAGES[i]).toBeLessThan(0.35);
+      expect(share([...set].filter((shingle) => template.has(shingle)), set), TRADE_PAGES[i]).toBeLessThan(0.35);
       // …and what is left belongs to the trade: another page shares little of it.
-      const own = [...set].filter((shingle) => !everywhere.has(shingle));
+      const own = [...set].filter((shingle) => !template.has(shingle));
       for (const [j, other] of sets.entries()) {
         if (i !== j) expect(share(own.filter((shingle) => other.has(shingle)), own), `${TRADE_PAGES[i]} / ${TRADE_PAGES[j]}`).toBeLessThan(0.15);
       }
     }
+  });
+
+  it('never calls the result of the estimator a quote, nor counts requests, customers or leads', async () => {
+    // The two checks find what they are meant to find…
+    expect(resultCalledQuote('Vos visiteurs obtiennent un devis en ligne.')).toHaveLength(1);
+    expect(resultCalledQuote('Le devis affiché est indicatif.')).toHaveLength(1);
+    expect(resultCalledQuote('Un poste s’affiche « sur devis » ; le taux définitif reste celui de votre devis.')).toEqual([]);
+    expect('30 demandes par mois').toMatch(COUNTED);
+    expect('+40 % de clients').toMatch(COUNTED);
+    expect('plusieurs nouveaux clients').toMatch(COUNTED);
+    expect('1 200 leads').toMatch(COUNTED);
+    expect('trois clients').toMatch(COUNTED);
+    expect('Demandes de valeurs foncières (DGFiP)').not.toMatch(COUNTED);
+    // …and no page says either.
+    const site = await draftSite();
+    for (const trade of site.ctx.ready) {
+      const text = pageText(site.files.get(`${trade.path.slice(1)}index.html`)!);
+      expect(resultCalledQuote(text), trade.path).toEqual([]);
+      expect(text, trade.path).not.toMatch(COUNTED);
+    }
+  });
+
+  it('presents the estimator of an agency as a range of value from aggregated sales, never as a priced job', async () => {
+    const site = await draftSite();
+    const html = site.files.get('estimateur-immobilier/index.html')!;
+    const text = mainText(html);
+    expect(text).toContain('Comment la fourchette est construite');
+    expect(text).toContain('ventes DVF agrégées');
+    expect(text).toContain('Données de marché de la configuration');
+    expect(text).toContain('Fourchette de valeur');
+    expect(text).toContain('votre agence');
+    expect(text).toContain('Chargement de la démo…');
+    expect(text).toContain('ni expertise ni avis de valeur signé');
+    for (const wording of ['TTC', 'TVA', 'Comment le prix est construit', 'démo 3D', 'grille de prix', 'votre entreprise', 'chantier']) {
+      expect(text, wording).not.toContain(wording);
+    }
+    // The other trades keep the price of a job, with its VAT.
+    for (const trade of site.ctx.ready.filter((candidate) => candidate.id !== 'immobilier')) {
+      const other = mainText(site.files.get(`${trade.path.slice(1)}index.html`)!);
+      expect(other, trade.id).toContain('Comment le prix est construit');
+      expect(other, trade.id).toContain('Règles de TVA de la configuration');
+      expect(other, trade.id).toContain('Chargement de la démo 3D…');
+    }
+  });
+
+  it('dates the aid mention of a trade page with the schedule behind the amounts of its estimate', async () => {
+    const site = await draftSite();
+    const toiture = site.ctx.samples.get('toiture')!;
+    const date = toiture.estimate.energy?.aidsScheduleDate;
+    expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const [year, month, day] = date!.split('-');
+    const aides = toiture.mentions.find((mention) => mention.id === 'aides');
+    expect(aides?.text).toContain(`${day}/${month}/${year}`);
+    expect(mainText(site.files.get('estimateur-toiture/index.html')!)).toContain(`${day}/${month}/${year}`);
+    // A trade without aid shows no aid mention.
+    expect(site.ctx.samples.get('pergola')!.mentions.map((mention) => mention.id)).not.toContain('aides');
+  });
+
+  it('publishes in production only the trades whose demonstration has a public address', async () => {
+    const config = completedConfig();
+    config.demos.urls['demo-immobilier'] = null;
+    const site = await buildSite(config, { mode: 'draft', demos: { kind: 'config' }, now: NOW });
+    const paths = site.pages.map((page) => page.spec.path);
+    expect(paths).not.toContain('/estimateur-immobilier/');
+    expect(paths.filter((path) => path.startsWith('/estimateur-'))).toHaveLength(14);
+    const sitemap = sitemapXml({ ...site.ctx, mode: 'production' }, site.pages.map((page) => page.spec));
+    expect(sitemap).toContain('/estimateur-photovoltaique/');
+    expect(sitemap).not.toContain('immobilier');
   });
 
   it('shows on each trade page an example request built by the real lead builder, with a fictitious visitor', async () => {

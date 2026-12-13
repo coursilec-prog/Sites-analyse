@@ -37,12 +37,9 @@ export function completedConfig(): SiteConfig {
   for (const document of renderLegalDocuments(config, '2026-12-01')) {
     for (const field of document.openFields) config.legal.fields[fieldLabel(field)] = 'Valeur fictive';
   }
-  config.demos.urls = {
-    'demo-pergola': 'https://demo-pergola.estimateur-3d.example',
-    'demo-carport': 'https://demo-carport.estimateur-3d.example',
-    'demo-veranda': 'https://demo-veranda.estimateur-3d.example',
-    'demo-cloture': 'https://demo-cloture.estimateur-3d.example',
-  };
+  config.demos.urls = Object.fromEntries(
+    config.trades.map((trade) => [`demo-${trade.id}`, `https://demo-${trade.id}.estimateur-3d.example`]),
+  );
   return config;
 }
 

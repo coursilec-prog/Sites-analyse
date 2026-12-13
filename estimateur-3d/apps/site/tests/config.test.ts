@@ -10,14 +10,12 @@ describe('site.config.ts', () => {
     expect(validateSiteConfig(siteConfig)).toEqual([]);
   });
 
-  it('lists every trade of the product once, with a demonstration for the four that have one', () => {
+  it('lists every trade of the product once, each with its demonstration, and no public address filled in', () => {
     expect(siteConfig.trades).toHaveLength(15);
-    expect(siteConfig.trades.filter((trade) => trade.demo !== null).map((trade) => trade.id)).toEqual([
-      'pergola',
-      'carport',
-      'veranda',
-      'cloture',
-    ]);
+    for (const trade of siteConfig.trades) expect(trade.demo, trade.id).toBe(`demo-${trade.id}`);
+    // The public addresses are filled in by hand once the demonstrations are deployed.
+    expect(Object.keys(siteConfig.demos.urls).sort()).toEqual(siteConfig.trades.map((trade) => `demo-${trade.id}`).sort());
+    expect(Object.values(siteConfig.demos.urls).every((url) => url === null)).toBe(true);
   });
 
   it('keeps the undecided values undecided: no update price, no delivery time, no credit delay', () => {
