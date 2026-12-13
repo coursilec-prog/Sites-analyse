@@ -257,7 +257,7 @@ export interface Mention {
 export interface MentionContext {
   /** Date of the aid schedule used for the amounts. Mandatory when aids are displayed. */
   aidsScheduleDate?: ISODate;
-  /** `false` when no aid amount is displayed for this result (default: `true`). */
+  /** `false` when no aid amount is displayed for this result (default: `true`): no aid mention then. */
   aidsDisplayed?: boolean;
   /** Update date of the DVF data set. Mandatory for the `dvf` flag. */
   dvfUpdatedAt?: ISODate;
@@ -365,7 +365,7 @@ export function requiredMentions(
     });
   }
 
-  if (flags.has('maprimeadapt')) {
+  if (flags.has('maprimeadapt') && context.aidsDisplayed !== false) {
     mentions.push({
       id: 'maprimeadapt',
       text: fr(`MaPrimeAdapt' : ${MAPRIMEADAPT_TEXT}.`),
