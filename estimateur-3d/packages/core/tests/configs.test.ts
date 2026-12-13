@@ -14,12 +14,15 @@ import {
   validateTemplate,
   TRADE_IDS,
 } from '../src/index';
-import type { AcceptanceFile, AidTable, ClientConfig, TradeTemplate } from '../src/index';
+import type { AcceptanceFile, AidTable, ClientConfig, TradeId, TradeTemplate } from '../src/index';
 import { CONFIGS_DIR, TODAY, listClientSlugs, listTemplateIds, loadClient, loadTemplate, readJson } from './helpers';
 
 const today = { today: TODAY };
-/** Un métier du schéma encore sans module de prix (il y en a tant que les quinze ne sont pas livrés). */
-const unregistered = TRADE_IDS.find((id) => getTradeModule(id) === undefined) ?? 'immobilier';
+/**
+ * Un métier du schéma encore sans module de prix ; une fois les quinze livrés, un identifiant hors
+ * schéma, que la validation refuse aussi en le nommant.
+ */
+const unregistered = TRADE_IDS.find((id) => getTradeModule(id) === undefined) ?? ('metier-absent' as TradeId);
 const errorsOf = (result: ReturnType<typeof validateTemplate> | ReturnType<typeof validateClientConfig>): string[] =>
   result.ok ? [] : result.issues.filter((issue) => issue.severity === 'error').map((issue) => `${issue.path} | ${issue.message}`);
 

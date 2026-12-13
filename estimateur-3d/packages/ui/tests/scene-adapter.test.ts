@@ -54,6 +54,28 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
     safety: ['none', 'alarm', 'fence', 'slatted-cover', 'bar-cover', 'enclosure'],
     deckMaterial: ['concrete', 'composite', 'stone'],
   },
+  joinery: {
+    material: ['pvc', 'aluminium', 'wood', 'mixed'],
+    glazing: ['double', 'triple', 'acoustic', 'security'],
+    shutter: ['none', 'manual', 'electric', 'solar'],
+    shutterOnlyDrive: ['manual', 'electric', 'solar'],
+  },
+  kitchen: {
+    layout: ['straight', 'l-shape', 'u-shape', 'galley', 'island', 'peninsula'],
+    wallUnits: ['none', 'partial', 'full'],
+    island: ['plain', 'sink', 'hob'],
+    fronts: ['melamine', 'laminate', 'lacquer', 'solid-wood'],
+    worktop: ['laminate', 'wood', 'quartz', 'granite', 'ceramic'],
+    appliances: ['none', 'essential', 'comfort', 'premium'],
+  },
+  bathroom: {
+    shape: ['rectangle', 'l-shape', 'attic'],
+    bathing: ['walk-in', 'low-tray', 'safe-shower', 'bathtub', 'both'],
+    walls: ['tiles', 'panels', 'paint'],
+    floor: ['tiles', 'vinyl'],
+    range: ['essential', 'comfort', 'premium'],
+    wc: ['wall-hung', 'floor', 'none'],
+  },
   toiture: {
     shape: ['gable', 'hip', 'shed', 'flat', 'complex'],
     covering: ['clay-tile', 'concrete-tile', 'slate', 'metal', 'shingle'],
@@ -70,6 +92,9 @@ const GATE_KINDS = ['swing', 'sliding'];
 const GATE_STYLES = ['solid', 'open', 'semi-open'];
 const PATH_MATERIALS = ['gravel', 'pavers', 'slabs', 'concrete'];
 const SPA_KINDS = ['freestanding', 'inground'];
+const JOINERY_KINDS = ['window', 'french-window', 'bay', 'entrance-door', 'shutter'];
+const JOINERY_OPENINGS = ['casement', 'tilt-turn', 'sliding', 'fixed', 'pocket'];
+const BATHROOM_SAFETY = ['seat', 'grab-bars', 'pivot-door', 'thermostatic', 'non-slip'];
 const OPTION_TYPES = new Set(['cards', 'cards-multi', 'select', 'color']);
 const NUMERIC_TYPES = new Set(['slider', 'stepper']);
 
@@ -147,6 +172,17 @@ function expectValid(params: SceneParams, context: string): void {
   }
   if (params.preset === 'piscine' && params.spa?.kind !== undefined) {
     expect(SPA_KINDS, `${context}: spa kind`).toContain(params.spa.kind);
+  }
+  if (params.preset === 'joinery') {
+    if (record.innerColor !== undefined) expect(record.innerColor, `${context}: inner color`).toMatch(/^#[0-9a-f]{6}$/i);
+    for (const item of params.items) {
+      expect(JOINERY_KINDS, `${context}: joinery kind`).toContain(item.kind);
+      if (item.opening !== undefined) expect(JOINERY_OPENINGS, `${context}: opening`).toContain(item.opening);
+    }
+  }
+  if (params.preset === 'kitchen' && params.frontColor !== undefined) expect(params.frontColor, `${context}: front color`).toMatch(/^#[0-9a-f]{6}$/i);
+  if (params.preset === 'bathroom') {
+    for (const item of params.safety ?? []) expect(BATHROOM_SAFETY, `${context}: safety`).toContain(item);
   }
   const resolved = resolveParams(params);
   // The fence line may legitimately be absent (gate only): the scene then draws no fence.

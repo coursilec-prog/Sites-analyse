@@ -9,6 +9,9 @@ const root = fileURLToPath(new URL('../../..', import.meta.url));
 export const DEMO_IDS = ['demo-pergola', 'demo-carport', 'demo-veranda', 'demo-cloture', 'demo-pac', 'demo-climatisation', 'demo-photovoltaique',
   'demo-terrasse',
   'demo-piscine',
+  'demo-menuiseries',
+  'demo-cuisine',
+  'demo-salle-de-bain',
   'demo-extension',
   'demo-toiture'] as const;
 

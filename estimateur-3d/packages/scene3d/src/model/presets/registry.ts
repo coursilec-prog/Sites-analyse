@@ -14,7 +14,10 @@ import { model as roof } from './roof';
 import { model as immobilier } from './immobilier';
 import { model as terrasse } from './terrasse';
 import { model as piscine } from './piscine';
+import { model as joinery } from './joinery';
+import { model as kitchen } from './kitchen';
+import { model as bathroom } from './bathroom';
 import { model as extension } from './extension';
 import { model as toiture } from './toiture';
 
-export const MODELS: Readonly<Record<string, ModelKit>> = { pergola, carport, veranda, cloture, 'house-energy': houseEnergy, floorplan, roof, immobilier, terrasse, piscine, extension, toiture };
+export const MODELS: Readonly<Record<string, ModelKit>> = { pergola, carport, veranda, cloture, 'house-energy': houseEnergy, floorplan, roof, immobilier, terrasse, piscine, joinery, kitchen, bathroom, extension, toiture };

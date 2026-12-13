@@ -1,0 +1,1520 @@
+{
+  "id": "menuiseries",
+  "version": "2.0.0",
+  "family": "interieur",
+  "label": "Fenêtres, portes et volets",
+  "steps": [
+    {
+      "id": "produits",
+      "title": "Votre projet",
+      "cta": "Préciser les quantités",
+      "fields": [
+        "produits"
+      ]
+    },
+    {
+      "id": "fenetres",
+      "title": "Vos fenêtres",
+      "cta": "Valider les fenêtres",
+      "fields": [
+        "fenetreQuantite",
+        "fenetreFormat",
+        "fenetreLargeur",
+        "fenetreHauteur",
+        "fenetreOuvrant"
+      ]
+    },
+    {
+      "id": "portes-fenetres",
+      "title": "Vos portes-fenêtres",
+      "cta": "Valider les portes-fenêtres",
+      "fields": [
+        "porteFenetreQuantite",
+        "porteFenetreFormat",
+        "porteFenetreLargeur",
+        "porteFenetreHauteur",
+        "porteFenetreOuvrant"
+      ]
+    },
+    {
+      "id": "baies",
+      "title": "Vos baies vitrées",
+      "cta": "Valider les baies",
+      "fields": [
+        "baieQuantite",
+        "baieFormat",
+        "baieLargeur",
+        "baieHauteur",
+        "baieOuvrant"
+      ]
+    },
+    {
+      "id": "portes",
+      "title": "Votre porte d’entrée",
+      "cta": "Valider la porte",
+      "fields": [
+        "porteEntreeQuantite"
+      ]
+    },
+    {
+      "id": "volets-seuls",
+      "title": "Vos volets roulants",
+      "cta": "Valider les volets",
+      "fields": [
+        "voletSeulQuantite",
+        "voletSeulFormat",
+        "voletManoeuvre"
+      ]
+    },
+    {
+      "id": "finitions",
+      "title": "Matériau et finitions",
+      "cta": "Décrire la pose",
+      "fields": [
+        "materiau",
+        "couleur",
+        "vitrage",
+        "volet"
+      ]
+    },
+    {
+      "id": "pose",
+      "title": "La pose",
+      "cta": "Préciser votre situation",
+      "fields": [
+        "pose",
+        "etage",
+        "vitrageActuel",
+        "logementPlus2Ans",
+        "residencePrincipale"
+      ]
+    },
+    {
+      "id": "situation",
+      "title": "Adresse et revenus",
+      "cta": "Voir mon prix",
+      "fields": [
+        "cp",
+        "foyer",
+        "trancheRevenus",
+        "delai"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "produits": {
+      "id": "produits",
+      "type": "cards-multi",
+      "label": "Que souhaitez-vous remplacer ou installer\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "fenetre",
+          "label": "Fenêtres"
+        },
+        {
+          "id": "porte-fenetre",
+          "label": "Portes-fenêtres"
+        },
+        {
+          "id": "baie-coulissante",
+          "label": "Baie vitrée coulissante"
+        },
+        {
+          "id": "porte-entree",
+          "label": "Porte d’entrée"
+        },
+        {
+          "id": "volet-roulant",
+          "label": "Volets roulants seuls"
+        }
+      ],
+      "default": [
+        "fenetre"
+      ],
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "fenetreQuantite": {
+      "id": "fenetreQuantite",
+      "type": "stepper",
+      "label": "Combien de fenêtres\u00a0?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 4,
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "fenetre"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "fenetreFormat": {
+      "id": "fenetreFormat",
+      "type": "cards",
+      "label": "Quel format, largeur × hauteur\u00a0?",
+      "help": "Un ordre de grandeur suffit\u00a0: les cotes exactes sont prises au métrage.",
+      "required": true,
+      "options": [
+        {
+          "id": "60x100",
+          "label": "60 × 100 cm (petite fenêtre)"
+        },
+        {
+          "id": "115x100",
+          "label": "115 × 100 cm"
+        },
+        {
+          "id": "135x120",
+          "label": "135 × 120 cm"
+        },
+        {
+          "id": "sur-mesure",
+          "label": "Sur mesure"
+        }
+      ],
+      "default": "135x120",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "fenetre"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "fenetreLargeur": {
+      "id": "fenetreLargeur",
+      "type": "slider",
+      "label": "Largeur",
+      "required": true,
+      "min": 40,
+      "max": 400,
+      "step": 5,
+      "unit": "cm",
+      "default": 120,
+      "visibleIf": {
+        "all": [
+          {
+            "field": "produits",
+            "op": "in",
+            "value": [
+              "fenetre"
+            ]
+          },
+          {
+            "field": "fenetreFormat",
+            "op": "eq",
+            "value": "sur-mesure"
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "fenetreHauteur": {
+      "id": "fenetreHauteur",
+      "type": "slider",
+      "label": "Hauteur",
+      "required": true,
+      "min": 40,
+      "max": 260,
+      "step": 5,
+      "unit": "cm",
+      "default": 135,
+      "visibleIf": {
+        "all": [
+          {
+            "field": "produits",
+            "op": "in",
+            "value": [
+              "fenetre"
+            ]
+          },
+          {
+            "field": "fenetreFormat",
+            "op": "eq",
+            "value": "sur-mesure"
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "fenetreOuvrant": {
+      "id": "fenetreOuvrant",
+      "type": "cards",
+      "label": "Comment s’ouvrent-elles\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "battant",
+          "label": "À la française (battant)"
+        },
+        {
+          "id": "oscillo-battant",
+          "label": "Oscillo-battant"
+        },
+        {
+          "id": "coulissant",
+          "label": "Coulissant"
+        },
+        {
+          "id": "fixe",
+          "label": "Fixe"
+        },
+        {
+          "id": "galandage",
+          "label": "À galandage"
+        }
+      ],
+      "default": "oscillo-battant",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "fenetre"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "porteFenetreQuantite": {
+      "id": "porteFenetreQuantite",
+      "type": "stepper",
+      "label": "Combien de portes-fenêtres\u00a0?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 1,
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "porte-fenetre"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "porteFenetreFormat": {
+      "id": "porteFenetreFormat",
+      "type": "cards",
+      "label": "Quel format, largeur × hauteur\u00a0?",
+      "help": "Un ordre de grandeur suffit\u00a0: les cotes exactes sont prises au métrage.",
+      "required": true,
+      "options": [
+        {
+          "id": "120x215",
+          "label": "120 × 215 cm (2 vantaux)"
+        },
+        {
+          "id": "sur-mesure",
+          "label": "Sur mesure"
+        }
+      ],
+      "default": "120x215",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "porte-fenetre"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "porteFenetreLargeur": {
+      "id": "porteFenetreLargeur",
+      "type": "slider",
+      "label": "Largeur",
+      "required": true,
+      "min": 40,
+      "max": 400,
+      "step": 5,
+      "unit": "cm",
+      "default": 120,
+      "visibleIf": {
+        "all": [
+          {
+            "field": "produits",
+            "op": "in",
+            "value": [
+              "porte-fenetre"
+            ]
+          },
+          {
+            "field": "porteFenetreFormat",
+            "op": "eq",
+            "value": "sur-mesure"
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "porteFenetreHauteur": {
+      "id": "porteFenetreHauteur",
+      "type": "slider",
+      "label": "Hauteur",
+      "required": true,
+      "min": 40,
+      "max": 260,
+      "step": 5,
+      "unit": "cm",
+      "default": 215,
+      "visibleIf": {
+        "all": [
+          {
+            "field": "produits",
+            "op": "in",
+            "value": [
+              "porte-fenetre"
+            ]
+          },
+          {
+            "field": "porteFenetreFormat",
+            "op": "eq",
+            "value": "sur-mesure"
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "porteFenetreOuvrant": {
+      "id": "porteFenetreOuvrant",
+      "type": "cards",
+      "label": "Comment s’ouvrent-elles\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "battant",
+          "label": "À la française (battant)"
+        },
+        {
+          "id": "oscillo-battant",
+          "label": "Oscillo-battant"
+        },
+        {
+          "id": "coulissant",
+          "label": "Coulissant"
+        },
+        {
+          "id": "fixe",
+          "label": "Fixe"
+        },
+        {
+          "id": "galandage",
+          "label": "À galandage"
+        }
+      ],
+      "default": "battant",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "porte-fenetre"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "baieQuantite": {
+      "id": "baieQuantite",
+      "type": "stepper",
+      "label": "Combien de baies vitrées\u00a0?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 1,
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "baie-coulissante"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "baieFormat": {
+      "id": "baieFormat",
+      "type": "cards",
+      "label": "Quel format, largeur × hauteur\u00a0?",
+      "help": "Un ordre de grandeur suffit\u00a0: les cotes exactes sont prises au métrage.",
+      "required": true,
+      "options": [
+        {
+          "id": "240x215",
+          "label": "240 × 215 cm"
+        },
+        {
+          "id": "sur-mesure",
+          "label": "Sur mesure"
+        }
+      ],
+      "default": "240x215",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "baie-coulissante"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "baieLargeur": {
+      "id": "baieLargeur",
+      "type": "slider",
+      "label": "Largeur",
+      "required": true,
+      "min": 40,
+      "max": 400,
+      "step": 5,
+      "unit": "cm",
+      "default": 240,
+      "visibleIf": {
+        "all": [
+          {
+            "field": "produits",
+            "op": "in",
+            "value": [
+              "baie-coulissante"
+            ]
+          },
+          {
+            "field": "baieFormat",
+            "op": "eq",
+            "value": "sur-mesure"
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "baieHauteur": {
+      "id": "baieHauteur",
+      "type": "slider",
+      "label": "Hauteur",
+      "required": true,
+      "min": 40,
+      "max": 260,
+      "step": 5,
+      "unit": "cm",
+      "default": 215,
+      "visibleIf": {
+        "all": [
+          {
+            "field": "produits",
+            "op": "in",
+            "value": [
+              "baie-coulissante"
+            ]
+          },
+          {
+            "field": "baieFormat",
+            "op": "eq",
+            "value": "sur-mesure"
+          }
+        ]
+      },
+      "affects": [
+        "price",
+        "scene",
+        "aids"
+      ]
+    },
+    "baieOuvrant": {
+      "id": "baieOuvrant",
+      "type": "cards",
+      "label": "Comment s’ouvrent-elles\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "battant",
+          "label": "À la française (battant)"
+        },
+        {
+          "id": "oscillo-battant",
+          "label": "Oscillo-battant"
+        },
+        {
+          "id": "coulissant",
+          "label": "Coulissant"
+        },
+        {
+          "id": "fixe",
+          "label": "Fixe"
+        },
+        {
+          "id": "galandage",
+          "label": "À galandage"
+        }
+      ],
+      "default": "coulissant",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "baie-coulissante"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "porteEntreeQuantite": {
+      "id": "porteEntreeQuantite",
+      "type": "stepper",
+      "label": "Combien de portes d’entrée\u00a0?",
+      "help": "Prix établis pour une porte standard d’environ 90 × 215 cm.",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 1,
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "porte-entree"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "voletSeulQuantite": {
+      "id": "voletSeulQuantite",
+      "type": "stepper",
+      "label": "Combien de volets roulants\u00a0?",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 2,
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "volet-roulant"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "voletSeulFormat": {
+      "id": "voletSeulFormat",
+      "type": "cards",
+      "label": "Pour quelle taille de fenêtre, largeur × hauteur\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "60x100",
+          "label": "60 × 100 cm (petite fenêtre)"
+        },
+        {
+          "id": "115x100",
+          "label": "115 × 100 cm"
+        },
+        {
+          "id": "135x120",
+          "label": "135 × 120 cm"
+        },
+        {
+          "id": "240x215",
+          "label": "240 × 215 cm"
+        }
+      ],
+      "default": "135x120",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "volet-roulant"
+        ]
+      },
+      "affects": [
+        "scene"
+      ]
+    },
+    "voletManoeuvre": {
+      "id": "voletManoeuvre",
+      "type": "cards",
+      "label": "Comment les manœuvrer\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "manuel",
+          "label": "Manuel (sangle ou manivelle)"
+        },
+        {
+          "id": "electrique",
+          "label": "Électrique"
+        },
+        {
+          "id": "solaire",
+          "label": "Solaire, sans fil"
+        }
+      ],
+      "default": "electrique",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "volet-roulant"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "materiau": {
+      "id": "materiau",
+      "type": "cards",
+      "label": "Quel matériau\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "pvc",
+          "label": "PVC"
+        },
+        {
+          "id": "alu",
+          "label": "Aluminium"
+        },
+        {
+          "id": "bois",
+          "label": "Bois"
+        },
+        {
+          "id": "mixte",
+          "label": "Mixte bois et aluminium"
+        }
+      ],
+      "default": "pvc",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "fenetre",
+          "porte-fenetre",
+          "baie-coulissante",
+          "porte-entree"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "couleur": {
+      "id": "couleur",
+      "type": "color",
+      "label": "Quelle teinte\u00a0?",
+      "help": "Rendu indicatif des couleurs. Les prix de référence sont ceux du blanc.",
+      "required": true,
+      "options": [
+        {
+          "id": "ral-9016",
+          "label": "Blanc (RAL 9016)"
+        },
+        {
+          "id": "ral-7016",
+          "label": "Gris anthracite (RAL 7016)"
+        },
+        {
+          "id": "ral-9005",
+          "label": "Noir (RAL 9005)"
+        },
+        {
+          "id": "imitation-bois",
+          "label": "Chêne doré"
+        },
+        {
+          "id": "bicolore",
+          "label": "Bicolore\u00a0: blanc dedans, gris anthracite dehors"
+        }
+      ],
+      "default": "ral-9016",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "vitrage": {
+      "id": "vitrage",
+      "type": "cards",
+      "label": "Quel vitrage\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "double",
+          "label": "Double vitrage"
+        },
+        {
+          "id": "triple",
+          "label": "Triple vitrage"
+        },
+        {
+          "id": "phonique",
+          "label": "Double vitrage phonique"
+        },
+        {
+          "id": "retardateur",
+          "label": "Vitrage retardateur d’effraction"
+        }
+      ],
+      "default": "double",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "fenetre",
+          "porte-fenetre",
+          "baie-coulissante"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "volet": {
+      "id": "volet",
+      "type": "cards",
+      "label": "Ajouter des volets roulants\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "aucun",
+          "label": "Non"
+        },
+        {
+          "id": "manuel",
+          "label": "Oui, manuels"
+        },
+        {
+          "id": "electrique",
+          "label": "Oui, électriques"
+        },
+        {
+          "id": "solaire",
+          "label": "Oui, solaires"
+        }
+      ],
+      "default": "aucun",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "fenetre",
+          "porte-fenetre",
+          "baie-coulissante"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "pose": {
+      "id": "pose",
+      "type": "cards",
+      "label": "Quel type de pose\u00a0?",
+      "help": "En rénovation, le nouveau cadre se pose sur l’ancien dormant. La dépose totale retire tout l’ancien cadre.",
+      "required": true,
+      "options": [
+        {
+          "id": "renovation",
+          "label": "Rénovation sur l’ancien dormant"
+        },
+        {
+          "id": "depose-totale",
+          "label": "Dépose totale"
+        },
+        {
+          "id": "neuf",
+          "label": "Pose en neuf"
+        }
+      ],
+      "default": "renovation",
+      "affects": [
+        "price",
+        "aids"
+      ]
+    },
+    "etage": {
+      "id": "etage",
+      "type": "toggle",
+      "label": "Des menuiseries sont-elles à poser en étage\u00a0?",
+      "required": true,
+      "default": false,
+      "affects": [
+        "price"
+      ]
+    },
+    "vitrageActuel": {
+      "id": "vitrageActuel",
+      "type": "cards",
+      "label": "Quel vitrage ont vos fenêtres actuelles\u00a0?",
+      "help": "La prime CEE est réservée au remplacement d’un simple vitrage.",
+      "required": true,
+      "options": [
+        {
+          "id": "simple",
+          "label": "Simple vitrage"
+        },
+        {
+          "id": "double",
+          "label": "Double vitrage"
+        }
+      ],
+      "default": "double",
+      "visibleIf": {
+        "field": "produits",
+        "op": "in",
+        "value": [
+          "fenetre",
+          "porte-fenetre",
+          "baie-coulissante"
+        ]
+      },
+      "affects": [
+        "aids"
+      ]
+    },
+    "logementPlus2Ans": {
+      "id": "logementPlus2Ans",
+      "type": "toggle",
+      "label": "Votre logement est-il achevé depuis plus de 2\u00a0ans\u00a0?",
+      "help": "La réponse détermine le taux de TVA et l’accès aux aides.",
+      "required": true,
+      "affects": [
+        "vat",
+        "aids"
+      ]
+    },
+    "residencePrincipale": {
+      "id": "residencePrincipale",
+      "type": "toggle",
+      "label": "S'agit-il de votre résidence principale\u00a0?",
+      "help": "L’éco-prêt à taux zéro vise la résidence principale.",
+      "required": true,
+      "affects": [
+        "aids"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "foyer": {
+      "id": "foyer",
+      "type": "stepper",
+      "label": "Combien de personnes composent votre foyer\u00a0?",
+      "help": "Personnes inscrites sur l'avis d'impôt. Sert seulement à estimer votre catégorie de revenus.",
+      "required": true,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 2,
+      "affects": [
+        "aids"
+      ],
+      "visibleIf": {
+        "field": "vitrageActuel",
+        "op": "eq",
+        "value": "simple"
+      }
+    },
+    "trancheRevenus": {
+      "id": "trancheRevenus",
+      "type": "cards",
+      "label": "Quel est le revenu fiscal de référence de votre foyer\u00a0?",
+      "help": "Facultatif. Il figure sur votre avis d'impôt et sert seulement à appliquer une éventuelle bonification de la prime CEE\u00a0; il n'est pas mis dans le lien de partage.",
+      "required": false,
+      "options": [
+        {
+          "id": "rfr-moins-15000",
+          "label": "Moins de 15 000\u00a0€"
+        },
+        {
+          "id": "rfr-15000-20000",
+          "label": "De 15 000 à 20 000\u00a0€"
+        },
+        {
+          "id": "rfr-20000-25000",
+          "label": "De 20 000 à 25 000\u00a0€"
+        },
+        {
+          "id": "rfr-25000-30000",
+          "label": "De 25 000 à 30 000\u00a0€"
+        },
+        {
+          "id": "rfr-30000-40000",
+          "label": "De 30 000 à 40 000\u00a0€"
+        },
+        {
+          "id": "rfr-40000-50000",
+          "label": "De 40 000 à 50 000\u00a0€"
+        },
+        {
+          "id": "rfr-50000-65000",
+          "label": "De 50 000 à 65 000\u00a0€"
+        },
+        {
+          "id": "rfr-65000-85000",
+          "label": "De 65 000 à 85 000\u00a0€"
+        },
+        {
+          "id": "rfr-plus-85000",
+          "label": "Plus de 85 000\u00a0€"
+        },
+        {
+          "id": "non-communique",
+          "label": "Je préfère ne pas répondre"
+        }
+      ],
+      "affects": [
+        "aids"
+      ],
+      "visibleIf": {
+        "field": "vitrageActuel",
+        "op": "eq",
+        "value": "simple"
+      }
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "menuiseries",
+  "vatRules": [
+    {
+      "id": "menuiseries-isolantes",
+      "label": "menuiseries isolantes fournies et posées\u00a0: 5,5\u00a0% dans un logement achevé depuis plus de 2\u00a0ans, si les produits respectent les seuils réglementaires (10\u00a0% sinon, à régler par l’entreprise)\u00a0; 20\u00a0% dans un logement plus récent",
+      "rate": 0.055,
+      "when": {
+        "field": "logementPlus2Ans",
+        "op": "eq",
+        "value": true
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-95 du 09/09/2026, § 10, 30 et 60\u00a0: taux de 5,5\u00a0% pour les parois vitrées, portes d’entrée et volets isolants qui respectent l’article 30-0 D bis de l’annexe IV au CGI, dans un logement achevé depuis au moins 2\u00a0ans",
+        "url": "https://bofip.impots.gouv.fr/bofip/9417-PGP.html/identifiant=BOI-TVA-LIQ-30-20-95-20260909",
+        "date": "2026-09-09"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "aids",
+    "notices",
+    "booking"
+  ],
+  "scene": {
+    "family": "interior",
+    "preset": "joinery"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "france-renov",
+    "demarchage-interdit",
+    "aides-datees",
+    "rge",
+    "opt-in-telephone"
+  ],
+  "defaultGrid": {
+    "fenetre.pvc": {
+      "value": [
+        618.182,
+        1154.545
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: fenêtre PVC double vitrage 120 × 135 cm posée en rénovation, 680\u00a0€ (essentiel) à 1 270\u00a0€ TTC (haut de gamme)",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "fenetre.alu": {
+      "value": [
+        854.55,
+        1590.91
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: fenêtre aluminium 120 × 135 cm posée en rénovation, 940\u00a0€ à 1 750\u00a0€ TTC",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "fenetre.bois": {
+      "value": [
+        927.27,
+        1727.27
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: fenêtre bois 120 × 135 cm posée en rénovation, 1 020\u00a0€ à 1 900\u00a0€ TTC",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "fenetre.mixte": {
+      "value": [
+        1118.182,
+        2072.727
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: fenêtre bois et aluminium 120 × 135 cm posée en rénovation, 1 230\u00a0€ à 2 280\u00a0€ TTC",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "porte-fenetre.pvc": {
+      "value": [
+        1090.91,
+        1909.09
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: porte-fenêtre 2 vantaux d’environ 215 × 120 cm posée, 1 200\u00a0€ à 2 100\u00a0€ TTC",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "baie-coulissante.pvc": {
+      "value": [
+        1818.18,
+        3318.18
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: baie coulissante d’environ 215 × 240 cm posée, 2 000\u00a0€ à 3 650\u00a0€ TTC",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "porte-entree.pvc": {
+      "value": [
+        909.09,
+        1272.73
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, changer une porte d’entrée\u00a0: guide complet (27/12/2025)\u00a0: porte d’entrée PVC hors pose, 1 000\u00a0€ à 1 400\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/comment-changer-une-porte-dentree-guide-complet/",
+        "date": "2025-12-27"
+      },
+      "calibrated": false
+    },
+    "porte-entree.alu": {
+      "value": [
+        1818.18,
+        3181.82
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, changer une porte d’entrée\u00a0: guide complet (27/12/2025)\u00a0: porte d’entrée aluminium hors pose, 2 000\u00a0€ à 3 500\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/comment-changer-une-porte-dentree-guide-complet/",
+        "date": "2025-12-27"
+      },
+      "calibrated": false
+    },
+    "porte-entree.bois": {
+      "value": [
+        1090.91,
+        3636.36
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, changer une porte d’entrée\u00a0: guide complet (27/12/2025)\u00a0: porte d’entrée bois hors pose, 1 200\u00a0€ à 4 000\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/comment-changer-une-porte-dentree-guide-complet/",
+        "date": "2025-12-27"
+      },
+      "calibrated": false
+    },
+    "porte-entree.mixte": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour une porte d’entrée mixte bois et aluminium\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "porte-entree.pose": {
+      "value": [
+        90.91,
+        454.55
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, changer une porte d’entrée\u00a0: guide complet (27/12/2025)\u00a0: pose d’une porte d’entrée en rénovation, 100\u00a0€ à 500\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/comment-changer-une-porte-dentree-guide-complet/",
+        "date": "2025-12-27"
+      },
+      "calibrated": false
+    },
+    "porte-entree.depose-complete": {
+      "value": [
+        1363.636,
+        2727.273
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, changer une porte d’entrée\u00a0: guide complet (27/12/2025)\u00a0: pose avec dépose complète de l’ancienne porte, 1 500\u00a0€ à 3 000\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/comment-changer-une-porte-dentree-guide-complet/",
+        "date": "2025-12-27"
+      },
+      "calibrated": false
+    },
+    "volet.manuel": {
+      "value": [
+        181.82,
+        363.64
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "abctravaux, prix de pose d’un volet roulant (repères 2026)\u00a0: volet roulant PVC manuel posé, 200\u00a0€ à 400\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://www.abctravaux.org/prix-pose-volet-roulant/",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "volet.electrique": {
+      "value": [
+        272.73,
+        590.91
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "abctravaux, prix de pose d’un volet roulant (repères 2026)\u00a0: volet roulant électrique filaire posé, 300\u00a0€ à 650\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://www.abctravaux.org/prix-pose-volet-roulant/",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "volet.solaire": {
+      "value": [
+        363.64,
+        818.18
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "abctravaux, prix de pose d’un volet roulant (repères 2026)\u00a0: volet roulant solaire posé, 400\u00a0€ à 900\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://www.abctravaux.org/prix-pose-volet-roulant/",
+        "date": "2026-01-01"
+      },
+      "calibrated": false
+    },
+    "option.triple-vitrage": {
+      "value": 15,
+      "unit": "%",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: triple vitrage, +15\u00a0% par rapport au double vitrage",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "option.vitrage-phonique": {
+      "value": 10,
+      "unit": "%",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: vitrage phonique, +10\u00a0%",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "option.vitrage-retardateur": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour un vitrage retardateur d’effraction\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "option.teinte": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour une teinte autre que le blanc\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "option.galandage": {
+      "value": 0,
+      "unit": "€/u",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour un ouvrant à galandage\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "pose.renovation": {
+      "value": [
+        227.273,
+        363.636
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Hello Watt, prix d’une fenêtre (23/12/2025)\u00a0: pose seule en rénovation, 250\u00a0€ à 400\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://www.hellowatt.fr/isolation/isolation-fenetre/prix",
+        "date": "2025-12-23"
+      },
+      "calibrated": false
+    },
+    "pose.neuf": {
+      "value": [
+        136.36,
+        227.27
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Hello Watt, prix d’une fenêtre (23/12/2025)\u00a0: pose seule en neuf, 150\u00a0€ à 250\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://www.hellowatt.fr/isolation/isolation-fenetre/prix",
+        "date": "2025-12-23"
+      },
+      "calibrated": false
+    },
+    "pose.depose-totale": {
+      "value": [
+        154.545,
+        263.636
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: dépose totale, 170\u00a0€ à 290\u00a0€ TTC par fenêtre",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "pose.evacuation": {
+      "value": 136.36,
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix des fenêtres (page mise à jour le 22/10/2026, prix posés TTC à 10\u00a0%)\u00a0: évacuation des anciennes menuiseries, environ 150\u00a0€ TTC par chantier",
+        "url": "https://info.fr/fenetres/",
+        "date": "2026-10-22"
+      },
+      "calibrated": false
+    },
+    "pose.etage": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour la majoration d’une pose en étage\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  },
+  "defaultAids": [
+    {
+      "id": "anah-plafonds-ressources-2026",
+      "label": "Plafonds de ressources de l'Anah 2026 (MaPrimeRénov')",
+      "authority": "Anah",
+      "amounts": {},
+      "ceilings": {
+        "hors-idf.bleu.1": 17363,
+        "hors-idf.bleu.2": 25393,
+        "hors-idf.bleu.3": 30540,
+        "hors-idf.bleu.4": 35676,
+        "hors-idf.bleu.5": 40835,
+        "hors-idf.bleu.supp": 5151,
+        "hors-idf.jaune.1": 22259,
+        "hors-idf.jaune.2": 32553,
+        "hors-idf.jaune.3": 39148,
+        "hors-idf.jaune.4": 45735,
+        "hors-idf.jaune.5": 52348,
+        "hors-idf.jaune.supp": 6598,
+        "hors-idf.violet.1": 31185,
+        "hors-idf.violet.2": 45842,
+        "hors-idf.violet.3": 55196,
+        "hors-idf.violet.4": 64550,
+        "hors-idf.violet.5": 73907,
+        "hors-idf.violet.supp": 9357,
+        "idf.bleu.1": 24031,
+        "idf.bleu.2": 35270,
+        "idf.bleu.3": 42357,
+        "idf.bleu.4": 49455,
+        "idf.bleu.5": 56580,
+        "idf.bleu.supp": 7116,
+        "idf.jaune.1": 29253,
+        "idf.jaune.2": 42933,
+        "idf.jaune.3": 51564,
+        "idf.jaune.4": 60208,
+        "idf.jaune.5": 68877,
+        "idf.jaune.supp": 8663,
+        "idf.violet.1": 40851,
+        "idf.violet.2": 60051,
+        "idf.violet.3": 71846,
+        "idf.violet.4": 84562,
+        "idf.violet.5": 96817,
+        "idf.violet.supp": 12257
+      },
+      "conditions": [
+        "Revenu fiscal de référence du foyer, plafonds différents en Île-de-France et hors Île-de-France."
+      ],
+      "validFrom": "2026-01-01",
+      "validUntil": "2026-12-31",
+      "source": {
+        "label": "Service-public.gouv.fr, fiche F35083 «\u00a0MaPrimeRénov'\u00a0» (vérifiée le 01/09/2026, consultée le 10/12/2026)\u00a0: plafonds de ressources",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35083",
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "cee-fenetres",
+      "label": "Prime CEE pour le remplacement de fenêtres (fiche BAR-EN-104)",
+      "authority": "Fournisseurs d'énergie signataires",
+      "amounts": {
+        "standard": 12
+      },
+      "conditions": [
+        "Remplacement de fenêtres à simple vitrage, dans un logement achevé depuis plus de 2 ans.",
+        "Travaux réalisés par une entreprise RGE, prime demandée avant la signature du devis."
+      ],
+      "validFrom": "2026-09-01",
+      "validUntil": "2026-12-31",
+      "source": {
+        "label": "Selectra, aides pour changer ses fenêtres (mise à jour du 01/09/2026)\u00a0: environ 12 à 50\u00a0€ par m² de vitrage selon la zone, les revenus et l’opérateur\u00a0; bas de la fourchette retenu",
+        "url": "https://selectra.info/energie/renovation-energetique/isolation/aides-fenetres",
+        "date": "2026-09-01"
+      }
+    },
+    {
+      "id": "eco-ptz",
+      "label": "Éco-prêt à taux zéro",
+      "authority": "Banques ayant signé une convention avec l'État",
+      "amounts": {
+        "parois-vitrees": 7000
+      },
+      "conditions": [
+        "Résidence principale, logement achevé depuis plus de 2 ans, entreprise RGE."
+      ],
+      "validFrom": "2026-01-01",
+      "validUntil": "2026-12-31",
+      "source": {
+        "label": "Service-public.gouv.fr, fiche F19905 «\u00a0Éco-prêt à taux zéro\u00a0» (vérifiée le 01/09/2026, consultée le 12/12/2026)\u00a0: 7 000\u00a0€ pour une action sur les parois vitrées",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F19905",
+        "date": "2026-12-12"
+      }
+    }
+  ]
+}

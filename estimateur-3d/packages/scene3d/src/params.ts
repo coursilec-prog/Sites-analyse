@@ -1,5 +1,6 @@
 import { PRESETS } from './presets/registry';
 import type { PresetKit } from './presets/types';
+import type { JoineryMotion } from './layout/joinery';
 import type {
   CarportParams,
   FenceParams,
@@ -12,7 +13,11 @@ import type {
   RoofingParams,
   ExtensionParams,
   HouseEnergyParams,
+  BathroomParams,
   BuildingStyle,
+  JoineryItem,
+  JoineryParams,
+  KitchenParams,
   PergolaParams,
   PergolaSide,
   PoolParams,
@@ -87,6 +92,13 @@ export type ResolvedPath = Resolved<GardenPath> & {
 export type ResolvedTerrace = Omit<Resolved<TerraceParams>, 'path'> & { path: ResolvedPath | null };
 export type ResolvedSpa = Resolved<SpaParams>;
 export type ResolvedPool = Omit<Resolved<PoolParams>, 'spa'> & { spa: ResolvedSpa | null };
+export type ResolvedJoinery = Omit<Resolved<JoineryParams>, 'items'> & {
+  items: Array<Required<JoineryItem>>;
+  /** Animated opening of each kind of leaf (see `joineryMotion`). */
+  motion: JoineryMotion;
+};
+export type ResolvedKitchen = Resolved<KitchenParams>;
+export type ResolvedBathroom = Resolved<BathroomParams>;
 export type ResolvedRoofing = Resolved<RoofingParams>;
 export type ResolvedExtension = Resolved<ExtensionParams>;
 export type ResolvedParams =
@@ -100,6 +112,9 @@ export type ResolvedParams =
   | ResolvedProperty
   | ResolvedTerrace
   | ResolvedPool
+  | ResolvedJoinery
+  | ResolvedKitchen
+  | ResolvedBathroom
   | ResolvedRoofing
   | ResolvedExtension;
 

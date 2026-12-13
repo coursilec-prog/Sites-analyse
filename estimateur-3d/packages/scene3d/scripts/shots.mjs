@@ -93,6 +93,35 @@ const SHOTS = [
   ['piscine-mini-noir-top', 'piscine', { length: 3, width: 3, finish: 'liner-black', deck: 10, deckMaterial: 'composite', safety: 'alarm' }, { view: 'top' }],
   ['piscine-spa-rigide', 'piscine', { spa: true, spaSeats: 4, spaKind: 'freestanding', safety: 'none' }],
   ['piscine-spa-encastrable', 'piscine', { spa: true, spaSeats: 6, spaKind: 'inground', safety: 'none' }],
+  ['joinery-pvc-tilt-door', 'joinery', {}],
+  ['joinery-alu-bay-pocket', 'joinery', {
+    items: [{ kind: 'bay', count: 1, width: 3, height: 2.15, opening: 'pocket' }, { kind: 'window', count: 3, width: 1.2, height: 1.35, opening: 'casement' }],
+    material: 'aluminium', color: '#383e42', innerColor: '#f1f0ea', glazing: 'triple', shutter: 'solar', openAmount: 0.6,
+  }],
+  ['joinery-wood-french-sliding', 'joinery', {
+    items: [{ kind: 'french-window', count: 2, width: 1.2, height: 2.15, opening: 'sliding' }, { kind: 'shutter', count: 2, width: 1.15, height: 1 }],
+    material: 'wood', color: '#9a6b3f', innerColor: '#9a6b3f', shutter: 'manual', shutterOnlyDrive: 'manual', shutterClosure: 0.6,
+  }],
+  ['kitchen-l-default', 'kitchen', {}],
+  ['kitchen-u-wood-quartz', 'kitchen', {
+    layout: 'u-shape', wallA: 3, wallB: 2.4, wallC: 2.4, wallUnits: 'full', columns: 2, fronts: 'solid-wood', frontColor: '#27352a',
+    worktop: 'quartz', appliances: 'premium', splashback: true,
+  }],
+  ['kitchen-island-lacquer', 'kitchen', {
+    layout: 'island', wallA: 4.2, columns: 2, island: 'sink', fronts: 'lacquer', frontColor: '#383e42', worktop: 'granite', newFloor: true,
+  }],
+  ['kitchen-galley-wood', 'kitchen', { layout: 'galley', wallA: 3.6, wallB: 3, columns: 2, frontColor: '#9a6b3f', worktop: 'wood', appliances: 'essential' }],
+  ['kitchen-peninsula-blue', 'kitchen', { layout: 'peninsula', wallA: 3.4, wallB: 2.6, frontColor: '#2a3756', fronts: 'laminate', worktop: 'ceramic', wallUnits: 'none' }],
+  ['kitchen-straight-top', 'kitchen', { layout: 'straight', wallA: 4.2, columns: 2, appliances: 'comfort' }, { view: 'top' }],
+  ['bathroom-default', 'bathroom', {}],
+  ['bathroom-senior-shower', 'bathroom', {
+    area: 5, bathing: 'safe-shower', replacedBathtub: true, seat: true, grabBars: true, thermostatic: true, nonSlip: true, wc: 'floor',
+  }],
+  ['bathroom-large-both-paint', 'bathroom', {
+    area: 12, bathing: 'both', doubleBasin: true, range: 'premium', wc: 'wall-hung', walls: 'paint', floor: 'vinyl',
+  }],
+  ['bathroom-attic-walkin', 'bathroom', { area: 7, shape: 'attic', bathing: 'walk-in', walls: 'panels', range: 'essential' }],
+  ['bathroom-l-bathtub-top', 'bathroom', { area: 8, shape: 'l-shape', bathing: 'bathtub', grabBars: true }, { view: 'top' }],
   ['toiture-deux-pans-ecorche', 'toiture', { shape: 'gable', groundArea: 100, pitch: 35, covering: 'clay-tile', storeys: 2, insulation: 'under-rafters', cutaway: 1 }],
   ['toiture-quatre-pans-ardoise-sarking', 'toiture', {
     shape: 'hip', groundArea: 150, pitch: 45, covering: 'slate', storeys: 3, roofWindows: 2, chimneys: 1, insulation: 'sarking', cutaway: 1,

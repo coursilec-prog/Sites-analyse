@@ -20,6 +20,23 @@ export const CATEGORY_LABELS: Record<IncomeCategory, string> = {
   rose: 'Rose (revenus supérieurs)',
 };
 
+/**
+ * Tranches de revenu fiscal de référence [min, max[ (max null : sans limite), communes aux métiers
+ * qui demandent le revenu du foyer (pompe à chaleur, menuiseries, salle de bain).
+ */
+export const RFR_BRACKETS: Record<string, { min: number; max: number | null }> = {
+  'rfr-moins-15000': { min: 0, max: 15000 },
+  'rfr-15000-20000': { min: 15000, max: 20000 },
+  'rfr-20000-25000': { min: 20000, max: 25000 },
+  'rfr-25000-30000': { min: 25000, max: 30000 },
+  'rfr-30000-40000': { min: 30000, max: 40000 },
+  'rfr-40000-50000': { min: 40000, max: 50000 },
+  'rfr-50000-65000': { min: 50000, max: 65000 },
+  'rfr-65000-85000': { min: 65000, max: 85000 },
+  'rfr-plus-85000': { min: 85000, max: null },
+};
+export const RFR_UNKNOWN = 'non-communique';
+
 export type AidStatus = 'estimated' | 'not-eligible' | 'not-computed';
 
 export interface AidEstimate {

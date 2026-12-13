@@ -1,0 +1,719 @@
+{
+  "id": "cuisine",
+  "version": "2.0.0",
+  "family": "interieur",
+  "label": "Cuisine sur mesure",
+  "steps": [
+    {
+      "id": "projet",
+      "title": "Votre cuisine",
+      "cta": "Indiquer les murs",
+      "fields": [
+        "projet",
+        "implantation"
+      ]
+    },
+    {
+      "id": "murs",
+      "title": "Les murs à équiper",
+      "cta": "Choisir les meubles",
+      "fields": [
+        "murA",
+        "murB",
+        "murC"
+      ]
+    },
+    {
+      "id": "meubles",
+      "title": "Les meubles",
+      "cta": "Choisir les finitions",
+      "fields": [
+        "meublesHauts",
+        "colonnes",
+        "ilot"
+      ]
+    },
+    {
+      "id": "finitions",
+      "title": "Façades et plan de travail",
+      "cta": "Équiper la cuisine",
+      "fields": [
+        "facades",
+        "couleurFacades",
+        "plan"
+      ]
+    },
+    {
+      "id": "equipement",
+      "title": "Équipement et travaux",
+      "cta": "Voir mon prix",
+      "fields": [
+        "electromenager",
+        "annexes",
+        "cp",
+        "delai",
+        "budget"
+      ]
+    },
+    {
+      "id": "coordonnees",
+      "title": "Vos coordonnées",
+      "cta": "Recevoir mon estimation détaillée",
+      "fields": [
+        "contact"
+      ]
+    }
+  ],
+  "fields": {
+    "projet": {
+      "id": "projet",
+      "type": "cards",
+      "label": "Où sera installée la cuisine\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "renovation",
+          "label": "Dans un logement de plus de 2\u00a0ans"
+        },
+        {
+          "id": "neuf",
+          "label": "Dans un logement neuf de moins de 2\u00a0ans"
+        }
+      ],
+      "default": "renovation",
+      "affects": [
+        "vat"
+      ]
+    },
+    "implantation": {
+      "id": "implantation",
+      "type": "cards",
+      "label": "Quelle implantation\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "i",
+          "label": "Linéaire (en I)"
+        },
+        {
+          "id": "l",
+          "label": "En L"
+        },
+        {
+          "id": "u",
+          "label": "En U"
+        },
+        {
+          "id": "parallele",
+          "label": "Deux murs face à face"
+        },
+        {
+          "id": "ilot",
+          "label": "Linéaire avec îlot"
+        },
+        {
+          "id": "peninsule",
+          "label": "Avec péninsule"
+        }
+      ],
+      "default": "l",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "murA": {
+      "id": "murA",
+      "type": "slider",
+      "label": "Longueur du mur principal",
+      "required": true,
+      "min": 1.8,
+      "max": 6,
+      "step": 0.1,
+      "unit": "m",
+      "default": 3.6,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "murB": {
+      "id": "murB",
+      "type": "slider",
+      "label": "Longueur du deuxième mur, ou de la péninsule",
+      "required": true,
+      "min": 1.8,
+      "max": 6,
+      "step": 0.1,
+      "unit": "m",
+      "default": 2.4,
+      "visibleIf": {
+        "field": "implantation",
+        "op": "in",
+        "value": [
+          "l",
+          "u",
+          "parallele",
+          "peninsule"
+        ]
+      },
+      "affects": [
+        "price",
+        "scene"
+      ],
+      "help": "Pour une péninsule, mesurez depuis le mur principal, angle compris."
+    },
+    "murC": {
+      "id": "murC",
+      "type": "slider",
+      "label": "Longueur du troisième mur",
+      "required": true,
+      "min": 1.8,
+      "max": 6,
+      "step": 0.1,
+      "unit": "m",
+      "default": 2.4,
+      "visibleIf": {
+        "field": "implantation",
+        "op": "eq",
+        "value": "u"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "meublesHauts": {
+      "id": "meublesHauts",
+      "type": "cards",
+      "label": "Des meubles hauts\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "aucun",
+          "label": "Aucun"
+        },
+        {
+          "id": "partiels",
+          "label": "Sur une partie des murs"
+        },
+        {
+          "id": "pleine-longueur",
+          "label": "Sur toute la longueur"
+        }
+      ],
+      "default": "partiels",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "colonnes": {
+      "id": "colonnes",
+      "type": "stepper",
+      "label": "Combien de colonnes (four, réfrigérateur, rangement)\u00a0?",
+      "required": true,
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "default": 1,
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "ilot": {
+      "id": "ilot",
+      "type": "cards",
+      "label": "Quel îlot\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "simple",
+          "label": "Îlot simple"
+        },
+        {
+          "id": "evier",
+          "label": "Îlot avec évier"
+        },
+        {
+          "id": "plaque",
+          "label": "Îlot avec plaque de cuisson"
+        }
+      ],
+      "default": "simple",
+      "visibleIf": {
+        "field": "implantation",
+        "op": "eq",
+        "value": "ilot"
+      },
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "facades": {
+      "id": "facades",
+      "type": "cards",
+      "label": "Quelles façades\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "melamine",
+          "label": "Mélaminé"
+        },
+        {
+          "id": "stratifie",
+          "label": "Stratifié"
+        },
+        {
+          "id": "laque",
+          "label": "Laqué"
+        },
+        {
+          "id": "bois-massif",
+          "label": "Bois massif"
+        }
+      ],
+      "default": "melamine",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "couleurFacades": {
+      "id": "couleurFacades",
+      "type": "color",
+      "label": "Quelle couleur de façades\u00a0?",
+      "help": "Rendu indicatif des couleurs\u00a0: le cuisiniste vous montre sa palette en showroom.",
+      "required": true,
+      "options": [
+        {
+          "id": "ral-9010",
+          "label": "Blanc"
+        },
+        {
+          "id": "ral-7035",
+          "label": "Gris clair"
+        },
+        {
+          "id": "ral-7016",
+          "label": "Gris anthracite"
+        },
+        {
+          "id": "ral-6009",
+          "label": "Vert sapin"
+        },
+        {
+          "id": "ral-5003",
+          "label": "Bleu saphir"
+        },
+        {
+          "id": "imitation-bois",
+          "label": "Chêne"
+        }
+      ],
+      "default": "ral-9010",
+      "affects": [
+        "scene"
+      ]
+    },
+    "plan": {
+      "id": "plan",
+      "type": "cards",
+      "label": "Quel plan de travail\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "stratifie",
+          "label": "Stratifié"
+        },
+        {
+          "id": "bois",
+          "label": "Bois massif"
+        },
+        {
+          "id": "quartz",
+          "label": "Quartz"
+        },
+        {
+          "id": "granit",
+          "label": "Granit"
+        },
+        {
+          "id": "ceramique",
+          "label": "Céramique"
+        }
+      ],
+      "default": "stratifie",
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "electromenager": {
+      "id": "electromenager",
+      "type": "cards",
+      "label": "Et l’électroménager\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "aucun",
+          "label": "Je garde le mien"
+        },
+        {
+          "id": "essentiel",
+          "label": "Gamme essentielle"
+        },
+        {
+          "id": "confort",
+          "label": "Gamme confort"
+        },
+        {
+          "id": "premium",
+          "label": "Gamme premium"
+        }
+      ],
+      "default": "confort",
+      "affects": [
+        "price",
+        "vat",
+        "scene"
+      ]
+    },
+    "annexes": {
+      "id": "annexes",
+      "type": "cards-multi",
+      "label": "Quels travaux autour de la cuisine\u00a0?",
+      "help": "Facultatif, plusieurs choix possibles.",
+      "required": false,
+      "options": [
+        {
+          "id": "depose",
+          "label": "Dépose de l’ancienne cuisine"
+        },
+        {
+          "id": "plomberie",
+          "label": "Raccordement de l’évier"
+        },
+        {
+          "id": "electricite",
+          "label": "Circuits électriques"
+        },
+        {
+          "id": "credence",
+          "label": "Crédence"
+        },
+        {
+          "id": "sol",
+          "label": "Revêtement de sol"
+        }
+      ],
+      "default": [],
+      "affects": [
+        "price",
+        "scene"
+      ]
+    },
+    "cp": {
+      "id": "cp",
+      "type": "postcode",
+      "label": "Code postal du chantier",
+      "help": "Sert à vérifier la zone d'intervention et à ajuster le prix.",
+      "required": true,
+      "affects": [
+        "price",
+        "legal",
+        "score"
+      ]
+    },
+    "delai": {
+      "id": "delai",
+      "type": "cards",
+      "label": "Quand souhaitez-vous réaliser ce projet\u00a0?",
+      "required": true,
+      "options": [
+        {
+          "id": "moins-3-mois",
+          "label": "Dans moins de 3\u00a0mois"
+        },
+        {
+          "id": "3-6-mois",
+          "label": "Dans 3 à 6\u00a0mois"
+        },
+        {
+          "id": "plus-6-mois",
+          "label": "Dans plus de 6\u00a0mois"
+        }
+      ],
+      "affects": [
+        "score"
+      ]
+    },
+    "budget": {
+      "id": "budget",
+      "type": "slider",
+      "label": "Votre budget, si vous en avez un",
+      "help": "Facultatif\u00a0: il aide le cuisiniste à préparer le rendez-vous.",
+      "required": false,
+      "min": 3000,
+      "max": 60000,
+      "step": 500,
+      "unit": "€",
+      "affects": [
+        "score"
+      ]
+    },
+    "contact": {
+      "id": "contact",
+      "type": "contact",
+      "label": "Vos coordonnées",
+      "help": "Elles servent uniquement à vous envoyer l'estimation et à vous recontacter.",
+      "required": true,
+      "affects": []
+    }
+  },
+  "pricingModule": "cuisine",
+  "vatRules": [
+    {
+      "id": "cuisine-renovation",
+      "label": "meubles incorporés, plan de travail, crédence, pose et travaux\u00a0: 10\u00a0% dans un logement de plus de 2\u00a0ans, si l’entreprise fournit et pose l’ensemble\u00a0; 20\u00a0% sinon",
+      "rate": 0.1,
+      "when": {
+        "field": "projet",
+        "op": "eq",
+        "value": "renovation"
+      },
+      "otherwise": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    },
+    {
+      "id": "cuisine-electromenager",
+      "label": "électroménager, même encastré\u00a0: 20\u00a0%",
+      "rate": 0.2,
+      "source": {
+        "label": "BOFiP BOI-TVA-LIQ-30-20-90-20 du 09/09/2026",
+        "url": "https://bofip.impots.gouv.fr/bofip/1666-PGP.html/identifiant=BOI-TVA-LIQ-30-20-90-20-20260909",
+        "date": "2026-09-09"
+      }
+    }
+  ],
+  "outputs": [
+    "price-range",
+    "breakdown",
+    "notices",
+    "lead-time",
+    "booking"
+  ],
+  "scene": {
+    "family": "interior",
+    "preset": "kitchen"
+  },
+  "legalFlags": [
+    "estimation-indicative",
+    "credit",
+    "opt-in-telephone"
+  ],
+  "defaultGrid": {
+    "meuble": {
+      "value": [
+        181.818,
+        454.545
+      ],
+      "unit": "€/u",
+      "source": {
+        "label": "Habitatpresto, prix d’une cuisine équipée (27/05/2025)\u00a0: meuble de cuisine complet, 200\u00a0€ à 500\u00a0€ pièce (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://www.habitatpresto.com/mag/renovation-cuisine/prix-cuisine-equipee",
+        "date": "2025-05-27"
+      },
+      "calibrated": false
+    },
+    "facade.stratifie": {
+      "value": 0,
+      "unit": "%",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour la plus-value de façades stratifiées\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    },
+    "facade.laque": {
+      "value": 30,
+      "unit": "%",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: façade laquée, environ 30\u00a0% de plus qu’un mélaminé",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "facade.bois-massif": {
+      "value": 80,
+      "unit": "%",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: façade en bois massif, jusqu’à 1,8 fois le prix d’un mélaminé",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "plan.stratifie": {
+      "value": 109.09,
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: plan de travail stratifié posé, environ 120\u00a0€ le mètre (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "plan.bois": {
+      "value": 227.27,
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: plan de travail en bois massif posé, environ 250\u00a0€ le mètre (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "plan.quartz": {
+      "value": 409.09,
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: plan de travail en quartz posé, environ 450\u00a0€ le mètre (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "plan.granit": {
+      "value": 409.09,
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: plan de travail en granit posé, environ 450\u00a0€ le mètre (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "plan.ceramique": {
+      "value": 590.91,
+      "unit": "€/ml",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: plan de travail en céramique posé, environ 650\u00a0€ le mètre (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "credence": {
+      "value": [
+        90.909,
+        181.818
+      ],
+      "unit": "€/ml",
+      "source": {
+        "label": "Habitatpresto, prix d’une cuisine équipée (27/05/2025)\u00a0: crédence, 100\u00a0€ à 200\u00a0€ le mètre linéaire (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://www.habitatpresto.com/mag/renovation-cuisine/prix-cuisine-equipee",
+        "date": "2025-05-27"
+      },
+      "calibrated": false
+    },
+    "ilot": {
+      "value": [
+        1818.182,
+        5454.545
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: îlot central, 2 000\u00a0€ à 6 000\u00a0€ de plus (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "electromenager": {
+      "value": [
+        1416.67,
+        5666.67
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: électroménager, 1 700\u00a0€ (entrée de gamme) à 6 800\u00a0€ (haut de gamme), TVA à 20\u00a0%",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "pose": {
+      "value": [
+        10,
+        30
+      ],
+      "unit": "%",
+      "source": {
+        "label": "Habitatpresto, prix d’une cuisine équipée (27/05/2025)\u00a0: pose, environ 10 à 30\u00a0% du coût de la cuisine",
+        "url": "https://www.habitatpresto.com/mag/renovation-cuisine/prix-cuisine-equipee",
+        "date": "2025-05-27"
+      },
+      "calibrated": false
+    },
+    "annexe.depose": {
+      "value": 500,
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: dépose et évacuation de l’ancienne cuisine, environ 550\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "annexe.plomberie": {
+      "value": [
+        227.27,
+        272.73
+      ],
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: raccordement de l’évier au même emplacement, 250\u00a0€ à 300\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "annexe.deplacement-evier": {
+      "value": 909.09,
+      "unit": "€",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: déplacement de l’évier, environ 1 000\u00a0€ (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "annexe.circuit-electrique": {
+      "value": 227.27,
+      "unit": "€/u",
+      "source": {
+        "label": "info.fr, prix d’une cuisine (page mise à jour le 21/10/2026)\u00a0: circuit électrique spécialisé, environ 250\u00a0€ chacun (TVA non précisée, 10\u00a0% retenus)",
+        "url": "https://info.fr/cuisine/",
+        "date": "2026-10-21"
+      },
+      "calibrated": false
+    },
+    "annexe.sol": {
+      "value": 0,
+      "unit": "€",
+      "source": {
+        "label": "Hypothèse par défaut de l’outil (10/12/2026)\u00a0: aucun repère de prix pour le revêtement de sol de la cuisine\u00a0; valeur à 0, à calibrer avec le client",
+        "date": "2026-12-10"
+      },
+      "calibrated": false
+    }
+  }
+}

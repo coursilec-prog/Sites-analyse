@@ -19,6 +19,7 @@ export type ScenePreset =
   | { family: 'building'; preset: 'immobilier' }
   | { family: 'ground'; preset: 'terrasse' }
   | { family: 'pool'; preset: 'piscine' }
+  | { family: 'interior'; preset: 'joinery' | 'kitchen' | 'bathroom' }
   | { family: 'roof'; preset: 'toiture' }
   | { family: 'volume'; preset: 'extension' };
 
@@ -431,6 +432,151 @@ export interface PoolParams {
 
 export type PoolSceneParams = PoolParams;
 
+/* --------------------------------------------------------------- interior */
+
+/** `window` sits on a sill; the others stand on the floor. `shutter`: a roller shutter alone, on an existing window. */
+export type JoineryKind = 'window' | 'french-window' | 'bay' | 'entrance-door' | 'shutter';
+/** `tilt-turn` is drawn tilted, `pocket` slides into the wall. Doors always open as `casement`. */
+export type JoineryOpening = 'casement' | 'tilt-turn' | 'sliding' | 'fixed' | 'pocket';
+/** `mixed`: aluminium outside, wood inside. */
+export type JoineryMaterial = 'pvc' | 'aluminium' | 'wood' | 'mixed';
+/** `acoustic` and `security` use a thicker laminated pane. */
+export type JoineryGlazing = 'double' | 'triple' | 'acoustic' | 'security';
+export type ShutterDrive = 'manual' | 'electric' | 'solar';
+
+export interface JoineryItem {
+  kind: JoineryKind;
+  /** Identical units, 1–20: at most 4 drawn per item and 8 in all. */
+  count: number;
+  /** Width, 0.4–4 m. Default from the kind. */
+  width?: number;
+  /** Height, 0.4–2.6 m. Default from the kind. */
+  height?: number;
+  /** Default `casement` (`sliding` for a bay). Ignored for doors and shutters. */
+  opening?: JoineryOpening;
+}
+
+/**
+ * Facade of a two-storey house in 2.5D, with the chosen windows, French windows, bays, entrance
+ * door and roller shutters set in it: frames with their leaves, glazing, sills and shutter boxes.
+ */
+export interface JoineryParams {
+  family: 'interior';
+  preset: 'joinery';
+  /** 1–5 items, one per kind, in the order of the form. */
+  items: JoineryItem[];
+  /** Default `pvc`. */
+  material?: JoineryMaterial;
+  /** Outside colour. Default white. */
+  color?: HexColor;
+  /** Inside colour (two-tone joinery). Default: the outside colour, wood for `mixed`. */
+  innerColor?: HexColor;
+  /** Default `double`. */
+  glazing?: JoineryGlazing;
+  /** Roller shutters on the glazed items, or none. Default `none`. */
+  shutter?: ShutterDrive | 'none';
+  /** Drive of the stand-alone shutters (`shutter` items). Default `electric`. */
+  shutterOnlyDrive?: ShutterDrive;
+  /** Opening of the leaves, 0–1 (animated). Default 0.5. */
+  openAmount?: number;
+  /** Lowered part of the shutter aprons, 0–1 (animated). Default 0.3. */
+  shutterClosure?: number;
+  /** Solar hour, 6–20. Default 11. */
+  timeOfDay?: number;
+}
+
+/** `galley`: two facing runs. `peninsula`: a run without a wall, at the end of the back run. */
+export type KitchenLayout = 'straight' | 'l-shape' | 'u-shape' | 'galley' | 'island' | 'peninsula';
+export type KitchenWallUnits = 'none' | 'partial' | 'full';
+/** `solid-wood`: frame-and-panel fronts. `lacquer`: glossy. */
+export type KitchenFronts = 'melamine' | 'laminate' | 'lacquer' | 'solid-wood';
+export type KitchenWorktop = 'laminate' | 'wood' | 'quartz' | 'granite' | 'ceramic';
+export type KitchenAppliances = 'none' | 'essential' | 'comfort' | 'premium';
+/** What the island top carries. */
+export type KitchenIsland = 'plain' | 'sink' | 'hob';
+
+/**
+ * Kitchen in a room cut open at the front: base units filled with standard widths (as many
+ * 60 cm as possible, then one adjusting unit), wall units, tall columns at the end of the last
+ * wall run, a continuous worktop through the corners, appliances as blocks, an island.
+ */
+export interface KitchenParams {
+  family: 'interior';
+  preset: 'kitchen';
+  /** Default `l-shape`. */
+  layout?: KitchenLayout;
+  /** Main wall, 1.8–6 m. Default 3.6. */
+  wallA?: number;
+  /** Second wall (L, U, galley) or peninsula length, 1.8–6 m. Default 2.4. */
+  wallB?: number;
+  /** Third wall (U), 1.8–6 m. Default 2.4. */
+  wallC?: number;
+  /** Default `partial` (half of each wall run). */
+  wallUnits?: KitchenWallUnits;
+  /** Tall columns, 0–4, as many as fit. Default 1. */
+  columns?: number;
+  /** Default `plain`. Island layout only. */
+  island?: KitchenIsland;
+  /** Default `melamine`. */
+  fronts?: KitchenFronts;
+  /** Front colour. Default white. */
+  frontColor?: HexColor;
+  /** Default `laminate`. */
+  worktop?: KitchenWorktop;
+  /** Default `comfort`. */
+  appliances?: KitchenAppliances;
+  /** Splashback panel between the worktop and the wall units. Default false. */
+  splashback?: boolean;
+  /** New floor covering (tiles drawn). Default false. */
+  newFloor?: boolean;
+  /** Solar hour, 6–20. Default 15. */
+  timeOfDay?: number;
+}
+
+/** `attic`: a low back wall under a sloping roof. `l-shape`: a corner cut out at the front right. */
+export type BathroomShape = 'rectangle' | 'l-shape' | 'attic';
+/** `walk-in`: level-access shower. `low-tray`: extra-flat tray. `safe-shower`: low tray with a pivot door. */
+export type BathroomBathing = 'walk-in' | 'low-tray' | 'safe-shower' | 'bathtub' | 'both';
+export type BathroomWalls = 'tiles' | 'panels' | 'paint';
+export type BathroomFloor = 'tiles' | 'vinyl';
+export type BathroomRange = 'essential' | 'comfort' | 'premium';
+export type BathroomWc = 'wall-hung' | 'floor' | 'none';
+export type BathroomSafety = 'seat' | 'grab-bars' | 'pivot-door' | 'thermostatic' | 'non-slip';
+
+/**
+ * Bathroom cut open at the front: walls with a door and a window, fittings placed on fixed
+ * templates along the walls (bathing in the back left corner, then basins and WC), tiled or
+ * panelled walls, and the bathtub that a shower replaces drawn as a ghost (before / after).
+ */
+export interface BathroomParams {
+  family: 'interior';
+  preset: 'bathroom';
+  /** Floor area, 2–15 m². Default 6. */
+  area?: number;
+  /** Default `rectangle`. */
+  shape?: BathroomShape;
+  /** Default `low-tray`. */
+  bathing?: BathroomBathing;
+  /** The shower replaces a bathtub: the bathtub is drawn as a ghost. Default false. */
+  replacedBathtub?: boolean;
+  /** Default false. */
+  doubleBasin?: boolean;
+  /** Default `floor`. */
+  wc?: BathroomWc;
+  /** Default `tiles`. */
+  walls?: BathroomWalls;
+  /** Default `tiles`. */
+  floor?: BathroomFloor;
+  /** Default `comfort`. */
+  range?: BathroomRange;
+  /** Safety equipment, each at most once. Default none. */
+  safety?: BathroomSafety[];
+  /** Solar hour, 6–20. Default 11. */
+  timeOfDay?: number;
+}
+
+export type InteriorSceneParams = JoineryParams | KitchenParams | BathroomParams;
+
 /* ------------------------------------------------------------------ roof */
 
 export type RoofingShape = 'gable' | 'hip' | 'shed' | 'flat' | 'complex';
@@ -512,6 +658,7 @@ export type VolumeSceneParams = ExtensionParams;
 export type SceneParams = FrameSceneParams | GlazedSceneParams | FenceSceneParams | EnergySceneParams | BuildingSceneParams
   | GroundSceneParams
   | PoolSceneParams
+  | InteriorSceneParams
   | RoofSceneParams
   | VolumeSceneParams;
 

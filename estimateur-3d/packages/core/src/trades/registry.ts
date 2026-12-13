@@ -14,6 +14,9 @@ import { photovoltaiqueModule } from './photovoltaique';
 import { immobilierModule } from './immobilier';
 import { terrasseModule } from './terrasse';
 import { piscineModule } from './piscine';
+import { menuiseriesModule } from './menuiseries';
+import { cuisineModule } from './cuisine';
+import { salleDeBainModule } from './salle-de-bain';
 import { extensionModule } from './extension';
 import { toitureModule } from './toiture';
 
@@ -27,7 +30,10 @@ export * from './photovoltaique';
 export * from './immobilier';
 export * from './terrasse';
 export * from './piscine';
+export * from './menuiseries';
+export * from './cuisine';
+export * from './salle-de-bain';
 export * from './extension';
 export * from './toiture';
 
-export const TRADE_MODULES: readonly TradeModule[] = [pergolaModule, carportModule, verandaModule, clotureModule, pacModule, climatisationModule, photovoltaiqueModule, immobilierModule, terrasseModule, piscineModule, extensionModule, toitureModule];
+export const TRADE_MODULES: readonly TradeModule[] = [pergolaModule, carportModule, verandaModule, clotureModule, pacModule, climatisationModule, photovoltaiqueModule, immobilierModule, terrasseModule, piscineModule, menuiseriesModule, cuisineModule, salleDeBainModule, extensionModule, toitureModule];
