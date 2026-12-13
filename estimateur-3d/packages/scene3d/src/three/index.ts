@@ -111,6 +111,9 @@ export function createScene(
     setView(view: SceneView): void {
       stage.setView(view);
     },
+    setInsets(insets: { top: number; bottom: number }): void {
+      stage.setInsets(insets.top, insets.bottom);
+    },
     getStats() {
       return stage.stats();
     },

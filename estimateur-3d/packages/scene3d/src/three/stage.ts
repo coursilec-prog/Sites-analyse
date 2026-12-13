@@ -32,6 +32,17 @@ type Box = SceneModel['bounds'];
 const UNIT_BOX: Box = { min: [-1, 0, -1], max: [1, 1, 1] };
 const boxKey = (box: Box): string => `${box.min.join(',')};${box.max.join(',')}`;
 
+/**
+ * Band of a canvas of `height` pixels left free by page overlays over its `top` and `bottom`: its share
+ * of the height (never under half: larger overlays count proportionally less), and the shift in pixels
+ * that brings the middle of the picture to the middle of the band (positive: down).
+ */
+export function freeBand(height: number, top: number, bottom: number): { share: number; shift: number } {
+  if (height <= 0 || top + bottom <= 0) return { share: 1, shift: 0 };
+  const k = Math.min(1, height / 2 / (top + bottom));
+  return { share: (height - (top + bottom) * k) / height, shift: ((top - bottom) * k) / 2 };
+}
+
 export interface ResolvedOptions {
   lowPower: boolean;
   reducedMotion: boolean;
@@ -70,6 +81,8 @@ export class Stage {
   private focus: Box = UNIT_BOX;
   private bounds: Box = UNIT_BOX;
   private defaultView = VIEWS.default;
+  /** Bands of the canvas covered by the page, in CSS pixels (see `setInsets`). */
+  private insets = { top: 0, bottom: 0 };
   private lightKey = '';
   private lastCalls = 0;
   private lastTriangles = 0;
@@ -227,8 +240,9 @@ export class Stage {
     const back = new Vector3(Math.sin(pol) * Math.sin(az), Math.cos(pol), Math.sin(pol) * Math.cos(az));
     const right = new Vector3(Math.cos(az), 0, -Math.sin(az));
     const up = new Vector3().crossVectors(back, right);
-    const tanV = Math.tan((FOV * DEG) / 2);
-    const tanH = tanV * this.camera.aspect;
+    const tanH = Math.tan((FOV * DEG) / 2) * this.camera.aspect;
+    // Vertically, only the band left free by the page counts.
+    const tanV = Math.tan((FOV * DEG) / 2) * this.freeBand().share;
     const { min, max } = this.focus;
     const corner = new Vector3();
     let distance = 0;
@@ -294,6 +308,35 @@ export class Stage {
     this.camera.lookAt(this.target);
   }
 
+  /**
+   * Frames the focus box in the band of the canvas that the page leaves free (view buttons over its
+   * top, figures over its bottom): the camera is moved back, and the picture shifted to the middle of
+   * that band. The user's orbit and zoom ratio are kept.
+   */
+  setInsets(top: number, bottom: number): void {
+    if (this.disposed) return;
+    const next = { top: Math.max(0, Math.round(top)), bottom: Math.max(0, Math.round(bottom)) };
+    if (next.top === this.insets.top && next.bottom === this.insets.bottom) return;
+    this.insets = next;
+    this.applyInsets();
+    if (this.frameKey !== '') this.reframe(false);
+    this.invalidate();
+  }
+
+  private freeBand(): { share: number; shift: number } {
+    return freeBand(this.canvas.clientHeight, this.insets.top, this.insets.bottom);
+  }
+
+  private applyInsets(): void {
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
+    if (width === 0 || height === 0) return;
+    const { shift } = this.freeBand();
+    // A negative vertical offset moves the picture down by as much.
+    if (shift === 0) this.camera.clearViewOffset();
+    else this.camera.setViewOffset(width, height, 0, -shift, width, height);
+  }
+
   setView(view: SceneView): void {
     if (this.disposed) return;
     const v = view === 'default' ? this.defaultView : VIEWS[view];
@@ -345,6 +388,7 @@ export class Stage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.applyInsets();
     if (this.frameKey !== '') this.reframe(false);
     return true;
   }

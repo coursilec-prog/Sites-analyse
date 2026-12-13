@@ -479,6 +479,11 @@ export interface SceneHandle {
   /** PNG of the current view (for the PDF and the lead). */
   snapshot(): Promise<Blob>;
   setView?(view: SceneView): void;
+  /**
+   * Bands of the canvas covered by the page (view buttons on top, figures at the bottom), in CSS
+   * pixels: the product is framed between them. Together they never take more than half the height.
+   */
+  setInsets?(insets: { top: number; bottom: number }): void;
   /** Renderer counters of the last frame (budget checks, test bench). */
   getStats?(): SceneStats;
   /** Frees geometries, materials, textures and listeners. The canvas can be reused. */

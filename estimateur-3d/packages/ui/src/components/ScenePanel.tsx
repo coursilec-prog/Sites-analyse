@@ -22,6 +22,19 @@ export interface ScenePanelProps {
 
 const VIEWS: readonly SceneView[] = ['default', 'top', 'front'];
 
+/**
+ * Bands of the view covered by the view buttons (top) and the figures (bottom), so that the scene
+ * frames the product between them: nothing of it hides under a label.
+ */
+function coveredBands(view: HTMLElement): { top: number; bottom: number } {
+  const buttons = view.querySelector<HTMLElement>('.scene__views');
+  const chips = view.querySelector<HTMLElement>('.scene__chips');
+  return {
+    top: buttons ? buttons.offsetTop + buttons.offsetHeight : 0,
+    bottom: chips && chips.offsetHeight > 0 ? view.clientHeight - chips.offsetTop : 0,
+  };
+}
+
 /** Runs `task` once the browser has painted and is idle, so that the first render is never delayed. */
 function afterFirstPaint(task: () => void): () => void {
   let cancelled = false;
@@ -43,6 +56,7 @@ function afterFirstPaint(task: () => void): () => void {
 
 export function ScenePanel({ preset, params, onHandle, children }: ScenePanelProps): JSX.Element {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const viewBox = useRef<HTMLDivElement>(null);
   const handle = useRef<SceneHandle | null>(null);
   const latest = useRef({ params, onHandle });
   latest.current = { params, onHandle };
@@ -101,6 +115,19 @@ export function ScenePanel({ preset, params, onHandle, children }: ScenePanelPro
     handle.current?.update(params);
   }, [params]);
 
+  // The covered bands follow the size of the view and of its labels (wrapping figures, narrow screen).
+  const hasChips = children !== undefined && children !== null && children !== false;
+  useEffect(() => {
+    const box = viewBox.current;
+    if (status !== 'ready' || !box) return undefined;
+    const measure = (): void => handle.current?.setInsets?.(coveredBands(box));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    for (const element of [box, box.querySelector('.scene__views'), box.querySelector('.scene__chips')]) if (element) observer.observe(element);
+    return () => observer.disconnect();
+  }, [status, hasChips]);
+
   const description = useMemo(() => describeScene(preset, params), [preset, params]);
   const notice = useMemo(() => sceneNotice(preset, params), [preset, params]);
   const fallbackSrc = useMemo(
@@ -115,7 +142,7 @@ export function ScenePanel({ preset, params, onHandle, children }: ScenePanelPro
           {description}
         </p>
       )}
-      <div class="scene__view">
+      <div class="scene__view" ref={viewBox}>
         <canvas key={attempt} ref={canvas} class="scene__canvas" aria-hidden="true" hidden={status === 'fallback'} />
         {fallbackSrc ? <img class="scene__fallback" src={fallbackSrc} alt={description} /> : null}
         {status === 'pending' || status === 'loading' ? (
