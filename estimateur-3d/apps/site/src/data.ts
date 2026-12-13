@@ -25,7 +25,7 @@ import {
 import { buildSubject, PRIORITY_LABELS, REFERENCE_PATTERN, TRADE_LABELS, type DeliveredLead } from '@e3d/lead';
 import { makeConsentProofs, requiredMentions } from '@e3d/legal';
 import { renderFallbackSvg } from '@e3d/scene3d';
-import { scenePresetOf, toSceneParams } from '@e3d/ui';
+import { scenePresetOf, toSceneParams, usesAddressSuggestions } from '@e3d/ui';
 import type { SiteConfig } from './config';
 import { TRADE_CONTENT, type TradeContent } from './content/trades';
 import { capitalize, decodeEntities } from './text';
@@ -232,7 +232,14 @@ export function buildTradeSample(trade: ResolvedTrade, now: Date): TradeSample {
     // As in production: the Function recomputed the lead with the data of the deployed page.
     receipt: { reference: exampleReference(trade.id, now), receivedAt: now.toISOString(), ipHash: null, ipHashMethod: 'aucune', recomputed: true },
   };
-  const mentions = requiredMentions(template, client)
+  // Same context as the estimator (`packages/ui/src/state.ts`): the aid mention carries the date of
+  // the schedule behind the amounts of this estimate, and is not due when none is shown.
+  const aidsScheduleDate = client.flags.hidePrice ? null : (estimate.energy?.aidsScheduleDate ?? null);
+  const mentions = requiredMentions(template, client, {
+    ...(aidsScheduleDate ? { aidsScheduleDate } : { aidsDisplayed: false }),
+    dvfUpdatedAt: client.market?.source.updatedAt,
+    addressSuggestions: usesAddressSuggestions(template),
+  })
     .filter((mention) => mention.id !== 'rgpd-notice')
     .map((mention) => ({ id: mention.id, text: generalize(mention.text, client) }));
   return {
