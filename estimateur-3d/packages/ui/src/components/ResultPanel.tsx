@@ -6,7 +6,7 @@ import { formatArea, formatDateFr, formatEuro, formatNumber, formatPercent, form
 import type { ClientConfig, EstimateLine, Notice, PropertyValuation, PublicEstimate, SeparateItem, Source } from '@e3d/core';
 import type { Mention } from '@e3d/legal';
 import type { ComponentChildren, JSX } from 'preact';
-import { contactTexts, formatDetailEuro, type ResultSection } from '../model';
+import { contactTexts, detailRow, detailTotals, formatDetailEuro, type ResultSection } from '../model';
 import { resultBlocksOf } from '../scene-adapter';
 import type { OfferView } from '../state';
 import { ui } from '../strings';
@@ -289,6 +289,7 @@ function ValuationVisit({ client, mentions, onContact }: { client: ClientConfig;
 }
 
 function LineRow({ line }: { line: EstimateLine }): JSX.Element {
+  const shown = detailRow({ ht: line.totalHT, ttc: line.totalTTC });
   return (
     <li class="lines__row">
       <div class="lines__main">
@@ -297,7 +298,7 @@ function LineRow({ line }: { line: EstimateLine }): JSX.Element {
           <span class="lines__amount lines__amount--quote">{ui.result.unpriced}</span>
         ) : (
           <span class="lines__amount">
-            {formatDetailEuro(line.totalTTC)} <abbr title="toutes taxes comprises">{ui.result.ttc}</abbr>
+            {formatDetailEuro(shown.ttc)} <abbr title="toutes taxes comprises">{ui.result.ttc}</abbr>
           </span>
         )}
       </div>
@@ -308,10 +309,10 @@ function LineRow({ line }: { line: EstimateLine }): JSX.Element {
       {line.unpriced ? null : (
         <p class="lines__detail">
           <span>
-            <abbr title="hors taxes">{ui.result.ht}</abbr> {formatDetailEuro(line.totalHT)}
+            <abbr title="hors taxes">{ui.result.ht}</abbr> {formatDetailEuro(shown.ht)}
           </span>
           <span>
-            {ui.result.vat} {formatPercent(line.vatRate)} : {formatDetailEuro(line.totalVAT)}
+            {ui.result.vat} {formatPercent(line.vatRate)} : {formatDetailEuro(shown.vat)}
           </span>
         </p>
       )}
@@ -320,7 +321,7 @@ function LineRow({ line }: { line: EstimateLine }): JSX.Element {
 }
 
 function Breakdown({ estimate, vatNotices, priceLabel }: { estimate: PublicEstimate; vatNotices: Notice[]; priceLabel?: string | undefined }): JSX.Element {
-  const { totals } = estimate;
+  const totals = detailTotals(estimate.totals);
   return (
     <Block title={ui.result.breakdown} tag={priceLabel ? <PriceTag label={priceLabel} /> : undefined}>
       <ul class="lines">
