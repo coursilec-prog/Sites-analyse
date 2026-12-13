@@ -270,7 +270,7 @@ describe('privacy and weight', () => {
     const errors = collectErrors(page);
     for (const path of ['/', ...TRADES.map((trade) => `/estimateur-${trade}/`), '/methode/', '/tarif/', '/faq/', '/demo/', '/cgv/']) {
       await page.goto(`${SITE}${path}`);
-      const trade = path === '/' ? 'pergola' : /^\/estimateur-([a-z]+)\/$/.exec(path)?.[1];
+      const trade = path === '/' ? 'pergola' : /^\/estimateur-([a-z-]+)\/$/.exec(path)?.[1];
       if (trade) {
         await waitForDemo(page, trade);
         await settledHeight(page, `#demo-${trade} iframe`);
