@@ -945,6 +945,10 @@ button.steps__dot:focus-visible {
   line-height: 1.3;
   overflow-wrap: break-word;
   hyphens: auto;
+  /* Only long words are cut, six letters at least on each side: « baignoire », « l'extérieur » stay whole. */
+  -webkit-hyphenate-limit-before: 6;
+  -webkit-hyphenate-limit-after: 6;
+  hyphenate-limit-chars: 12 6 6;
 }
 
 .card__badge {
