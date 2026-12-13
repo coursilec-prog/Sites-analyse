@@ -23,18 +23,18 @@ describe('toiture : contrôles recalculés à la main', () => {
     expect(result.status).toBe('priced');
     // S_toit = 100 × 1,05 / cos 35° = 128,18 → 128,2 m².
     expect(result.derived['roofSurface']?.value).toBe(128.2);
-    // Prix lus TTC à 10 % : dépose 15–30 € → 13,64–27,27 € HT, milieu 20,46 ; écran 5–20 € → 11,37 ;
-    // terre cuite confort 100 € → 90,91 ; échafaudage 10–15 € → 11,37 ; gouttière 42–85 €/ml → 57,73.
-    expect(lineOf(result, 'depose')).toMatchObject({ quantity: 128.2, unitPriceHT: 20.46, totalHT: 2622.97, vatRate: 0.1 });
-    expect(lineOf(result, 'ecran').totalHT).toBe(1457.63);
+    // Prix lus TTC à 10 % : dépose 15–30 € → 13,636–27,273 € HT, milieu 20,45 ; écran 5–20 € → 11,36 ;
+    // terre cuite confort 100 € → 90,91 ; échafaudage 10–15 € → 11,36 ; gouttière 42–85 €/ml → 57,73.
+    expect(lineOf(result, 'depose')).toMatchObject({ quantity: 128.2, unitPriceHT: 20.45, totalHT: 2621.69, vatRate: 0.1 });
+    expect(lineOf(result, 'ecran').totalHT).toBe(1456.35);
     expect(lineOf(result, 'couverture')).toMatchObject({ unitPriceHT: 90.91, totalHT: 11654.66 });
     // Isolation sous rampants 20–60 € HT → 40 € HT, TVA à 5,5 %.
     expect(lineOf(result, 'isolation')).toMatchObject({ unitPriceHT: 40, totalHT: 5128, vatRate: 0.055 });
-    expect(lineOf(result, 'echafaudage').totalHT).toBe(1457.63);
+    expect(lineOf(result, 'echafaudage').totalHT).toBe(1456.35);
     // Deux pans sur un plan de 14,14 × 7,07 m : 2 × 14,14 = 28,3 ml de gouttières.
     expect(lineOf(result, 'zinguerie')).toMatchObject({ quantity: 28.3, unit: 'ml', totalHT: 1633.76 });
     expect(result.lines.map((line) => line.id)).toEqual(['depose', 'ecran', 'couverture', 'isolation', 'echafaudage', 'zinguerie']);
-    expect(result.totals).toMatchObject({ ht: 23954.65, ttc: 26119.36 });
+    expect(result.totals).toMatchObject({ ht: 23950.81, ttc: 26115.15 });
     expect(result.totals.byVatRate.map((entry) => entry.rate)).toEqual([0.055, 0.1]);
     expect(result.range).toMatchObject({ lowTTC: 24800, centralTTC: 26100, highTTC: 30000 });
     // Repère abctravaux « réfection avec isolation » 160–300 €/m² : 20 512 à 38 460 € pour 128,2 m².
@@ -51,15 +51,15 @@ describe('toiture : contrôles recalculés à la main', () => {
   it('charpente et couverture en tuile béton confort, sans isolation : dans le repère « toiture neuve avec charpente »', () => {
     const result = estimate({ ...base, travaux: 'charpente-couverture', materiau: 'tuile-beton', isolation: 'aucune' });
     assertConsistent(result);
-    // Charpente 80–200 € → 72,73–181,82 € HT, milieu 127,28 ; tuile béton confort 80 € → 72,73 € HT.
-    expect(lineOf(result, 'charpente')).toMatchObject({ unitPriceHT: 127.28, totalHT: 16317.3 });
+    // Charpente 80–200 € → 72,727–181,818 € HT, milieu 127,27 ; tuile béton confort 80 € → 72,73 € HT.
+    expect(lineOf(result, 'charpente')).toMatchObject({ unitPriceHT: 127.27, totalHT: 16316.01 });
     expect(lineOf(result, 'couverture')).toMatchObject({ unitPriceHT: 72.73, totalHT: 9323.99 });
     expect(result.lines.map((line) => line.id)).toEqual(['depose', 'charpente', 'ecran', 'couverture', 'echafaudage', 'zinguerie']);
-    expect(result.totals).toMatchObject({ ht: 32813.28 });
+    expect(result.totals).toMatchObject({ ht: 32808.15 });
     expect(result.totals.byVatRate).toEqual([expect.objectContaining({ rate: 0.1 })]);
-    // Dépose + charpente + écran + couverture : (2 622,97 + 16 317,30 + 1 457,63 + 9 323,99) × 1,1 / 128,2 = 255 € TTC/m²,
+    // Dépose + charpente + écran + couverture : (2 621,69 + 16 316,01 + 1 456,35 + 9 323,99) × 1,1 / 128,2 = 255 € TTC/m²,
     // dans le repère abctravaux 170–320 €/m².
-    const perM2 = ((2622.97 + 16317.3 + 1457.63 + 9323.99) * 1.1) / 128.2;
+    const perM2 = ((2621.69 + 16316.01 + 1456.35 + 9323.99) * 1.1) / 128.2;
     expect(perM2).toBeGreaterThan(170);
     expect(perM2).toBeLessThan(320);
     // Sans isolation : ni bloc d'aides, ni mention datée.
@@ -97,7 +97,7 @@ describe('toiture : contrôles recalculés à la main', () => {
     expect(lineOf(result, 'fenetres-de-toit').totalHT).toBe(0);
     expect(lineOf(result, 'cheminees').totalHT).toBe(0);
     expect(result.status).toBe('partial');
-    expect(result.totals.ht).toBe(100686.45);
+    expect(result.totals.ht).toBe(100684.96);
     // Zone H3 : 8,01 € × 148,5 m² = 1 189,49 → 1 189 €.
     expect(result.energy?.aids[0]).toMatchObject({ status: 'estimated', amount: 1189 });
     expect(plain(result.energy?.aidNotes.join(' ') ?? '')).toContain('réservé à la résidence principale');
@@ -108,12 +108,12 @@ describe('toiture : contrôles recalculés à la main', () => {
   it('nettoyage et traitement de 120 m² au sol, pente faible', () => {
     const result = estimate({ ...base, travaux: 'nettoyage', surfaceSol: 120, pente: 'faible' });
     assertConsistent(result);
-    // S_toit = 120 × 1,05 / cos 20° = 134,08 → 134,1 m² ; 35–45 € TTC → 31,82–40,91 € HT, milieu 36,37.
-    expect(lineOf(result, 'nettoyage')).toMatchObject({ quantity: 134.1, unitPriceHT: 36.37, totalHT: 4877.22 });
+    // S_toit = 120 × 1,05 / cos 20° = 134,08 → 134,1 m² ; 35–45 € TTC → 31,818–40,909 € HT, milieu 36,36.
+    expect(lineOf(result, 'nettoyage')).toMatchObject({ quantity: 134.1, unitPriceHT: 36.36, totalHT: 4875.88 });
     expect(result.lines).toHaveLength(1);
-    expect(result.totals.ttc).toBe(5364.94);
+    expect(result.totals.ttc).toBe(5363.47);
     // 40 € TTC/m², dans le repère Saint-Gobain 35–45 €.
-    expect(36.37 * 1.1).toBeCloseTo(40, 0);
+    expect(36.36 * 1.1).toBeCloseTo(40, 0);
   });
 });
 

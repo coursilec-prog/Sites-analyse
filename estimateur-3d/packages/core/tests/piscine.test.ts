@@ -14,21 +14,21 @@ describe('piscine : contrôles recalculés à la main', () => {
     expect(result.derived['surface']?.value).toBe(32);
     expect(result.derived['volume']).toMatchObject({ value: 43.2, unit: 'm³' });
     // Bassin : part fixe 9 375–11 562,50 € TTC → 7 812,50–9 635,42 € HT, milieu 8 723,96 ;
-    // 312,50–468,75 € TTC/m² → 260,42–390,63 € HT, milieu 325,525 ; 8 723,96 + 32 × 325,525 = 19 140,76 € HT.
-    expect(lineOf(result, 'bassin')).toMatchObject({ quantity: 1, unitPriceHT: 19140.76, vatRate: 0.2, category: 'supply' });
-    // 19 140,76 × 1,2 = 22 968,91 € TTC : dans le repère « coque posée 8 × 4 m 18–30 k€ ».
+    // 312,50–468,75 € TTC/m² → 260,417–390,625 € HT, milieu 325,521 ; 8 723,96 + 32 × 325,521 = 19 140,63 € HT.
+    expect(lineOf(result, 'bassin')).toMatchObject({ quantity: 1, unitPriceHT: 19140.63, vatRate: 0.2, category: 'supply' });
+    // 19 140,63 × 1,2 = 22 968,76 € TTC : dans le repère « coque posée 8 × 4 m 18–30 k€ ».
     expect(lineOf(result, 'bassin').totalTTC).toBeGreaterThanOrEqual(18000);
     expect(lineOf(result, 'bassin').totalTTC).toBeLessThanOrEqual(30000);
-    // Terrassement 1,5–3 k€ TTC ramené à 32 m² : 39,06–78,13 € HT/m², milieu 58,60 ; × 32 = 1 875,20.
-    expect(lineOf(result, 'terrassement')).toMatchObject({ quantity: 32, unit: 'm²', unitPriceHT: 58.6, totalHT: 1875.2 });
-    // Filtration 400–800 € TTC → 500 € HT ; local technique 800–1 500 € → 958,34 € HT ; alarme 150–800 € → 395,84 € HT.
+    // Terrassement 1,5–3 k€ TTC ramené à 32 m² : 39,063–78,125 € HT/m², milieu 58,59 ; × 32 = 1 874,88.
+    expect(lineOf(result, 'terrassement')).toMatchObject({ quantity: 32, unit: 'm²', unitPriceHT: 58.59, totalHT: 1874.88 });
+    // Filtration 400–800 € TTC → 500 € HT ; local technique 800–1 500 € → 958,33 € HT ; alarme 150–800 € → 395,83 € HT.
     expect(lineOf(result, 'filtration').totalHT).toBe(500);
-    expect(lineOf(result, 'local-technique').totalHT).toBe(958.34);
-    expect(lineOf(result, 'securite')).toMatchObject({ totalHT: 395.84, label: expect.stringContaining('alarme') });
+    expect(lineOf(result, 'local-technique').totalHT).toBe(958.33);
+    expect(lineOf(result, 'securite')).toMatchObject({ totalHT: 395.83, label: expect.stringContaining('alarme') });
     // Plage en pierre 100–200 €/m² TTC → 125 € HT × 20 m².
     expect(lineOf(result, 'plage')).toMatchObject({ quantity: 20, unitPriceHT: 125, totalHT: 2500 });
     expect(result.lines.map((line) => line.id)).toEqual(['bassin', 'terrassement', 'filtration', 'local-technique', 'securite', 'plage']);
-    expect(result.totals).toMatchObject({ ht: 25370.14, ttc: 30444.17 });
+    expect(result.totals).toMatchObject({ ht: 25369.67, ttc: 30443.62 });
     expect(result.range).toMatchObject({ lowTTC: 28900, centralTTC: 30400, highTTC: 35000 });
     // Somme des repères de la source pour ce projet : 22 850 à 40 100 € TTC.
     expect(result.totals.ttc).toBeGreaterThan(22850);
@@ -56,12 +56,12 @@ describe('piscine : contrôles recalculés à la main', () => {
     expect(lineOf(result, 'bassin').totalTTC).toBeCloseTo(27500, 0);
     expect(lineOf(result, 'revetement')).toMatchObject({ quantity: 32, unitPriceHT: 104.17, totalHT: 3333.44 });
     expect(result.lines.map((line) => line.id)).toEqual(['bassin', 'revetement', 'terrassement', 'filtration', 'local-technique', 'securite']);
-    expect(result.totals.ttc).toBe(35975.55);
+    expect(result.totals.ttc).toBe(35974.99);
     // Forme libre : piscine sur mesure 40–60 k€, soit 50 000 € TTC pour 8 × 4 m.
     expect(lineOf(estimate({ ...noDeck, type: 'beton', forme: 'libre' }), 'bassin').totalTTC).toBeCloseTo(50000, 0);
     // Carrelage : fond et parois, 32 + 2 × (8 + 4) × 1,35 = 64,4 m² à 80–150 € TTC.
     const tiles = estimate({ ...noDeck, type: 'beton', revetement: 'carrelage' });
-    expect(lineOf(tiles, 'revetement')).toMatchObject({ quantity: 64.4, unitPriceHT: 95.84 });
+    expect(lineOf(tiles, 'revetement')).toMatchObject({ quantity: 64.4, unitPriceHT: 95.83 });
     expect(tiledSurface(8, 4)).toBe(64.4);
   });
 
