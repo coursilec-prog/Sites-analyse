@@ -24,6 +24,8 @@ const SAME_RUN = 10;
 const KNOWN: Record<string, string[]> = {
   // Its two VAT rules end their labels alike, after a notice of the trade on the same rates.
   'demo-climatisation': ['5,5 % seulement si toutes les conditions du taux réduit sont réunies le taux définitif figure sur le devis'],
+  // Its two VAT rules (roofing, insulation) repeat the same condition on the age of the home.
+  'demo-toiture': ['% si le logement est achevé depuis plus de 2 ans 20 % sinon le taux définitif figure sur le devis'],
 };
 
 function wordsOf(text: string): string[] {
