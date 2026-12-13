@@ -236,6 +236,14 @@ describe('construction du lead', () => {
     expect(buildLeadSummary(template, client, {}).find((row) => plain(row.label).startsWith('Quelles options'))?.value).toBe('Aucune');
   });
 
+  it('résume les pièces par leurs surfaces, sans leur nom', () => {
+    const clim = fixture('climatisation');
+    const rooms = [{ name: 'Chambre de Camille', area: 12 }, { name: 'Séjour', area: 28.5 }];
+    const row = buildLeadSummary(clim.template, clim.client, { pieces: rooms }).find((entry) => entry.label === clim.template.fields['pieces']!.label);
+    expect(plain(row!.value)).toBe('2 pièces : 12 m², 28,5 m²');
+    expect(row!.value).not.toContain('Camille');
+  });
+
   it('limite le récapitulatif aux types de champs demandés, sans texte libre', () => {
     const withAddress: TradeTemplate = {
       ...template,

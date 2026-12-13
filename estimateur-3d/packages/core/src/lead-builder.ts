@@ -38,7 +38,15 @@ function formatValue(field: FieldDef, value: unknown, client: ClientConfig): str
       return typeof value === 'number' ? formatQuantity(value, field.unit ?? '') : fr.common.notProvided;
     case 'toggle':
       return value === true ? fr.common.yes : fr.common.no;
-    case 'rooms':
+    case 'rooms': {
+      if (!Array.isArray(value)) return fr.common.notProvided;
+      if (value.length === 0) return fr.common.none;
+      const areas = value.map((row: unknown) => {
+        const area = typeof row === 'object' && row !== null ? (row as Record<string, unknown>)['area'] : undefined;
+        return typeof area === 'number' && Number.isFinite(area) ? formatQuantity(area, field.unit ?? '') : fr.common.notProvided;
+      });
+      return fr.common.rooms(value.length, areas.join(fr.common.listSeparator));
+    }
     case 'lines':
       return Array.isArray(value) ? fr.common.items(value.length) : fr.common.notProvided;
     default:

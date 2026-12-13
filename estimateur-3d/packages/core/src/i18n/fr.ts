@@ -16,6 +16,8 @@ const strings = {
     notProvided: 'Non précisé',
     none: 'Aucune',
     items: (count: number) => plural(count, 'élément', 'éléments'),
+    /** Pièces d'un champ `rooms` : leurs surfaces, jamais leur nom (texte libre du visiteur). */
+    rooms: (count: number, areas: string) => t(`${plural(count, 'pièce', 'pièces')} : ${areas}`),
     listSeparator: ', ',
   },
 
