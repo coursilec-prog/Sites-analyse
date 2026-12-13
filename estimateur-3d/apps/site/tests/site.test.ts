@@ -239,6 +239,19 @@ describe('the draft of the site', () => {
     }
   });
 
+  it('lists each VAT rule of a trade with its rate, and each question once', async () => {
+    const site = await draftSite();
+    for (const [id, sample] of site.ctx.samples) {
+      if (sample.estimate.valuation) continue;
+      for (const rule of sample.vatRules) expect(rule, id).toMatch(/\d\s*%/);
+    }
+    expect(mainText(site.files.get('estimateur-photovoltaique/index.html')!)).toMatch(/Installation photovoltaïque\s:\s20\s%/);
+    // The shapes of a shell and of a concrete pool: one question « Quelle forme ? » with every shape.
+    const piscine = mainText(site.files.get('estimateur-piscine/index.html')!);
+    expect(piscine.match(/Quelle forme\s\?/g)).toHaveLength(2); // the list of questions and the example request
+    expect(piscine).toMatch(/Quelle forme\s\? Rectangle, Angles arrondis, Escalier roman, Forme libre/);
+  });
+
   it('dates the aid mention of a trade page with the schedule behind the amounts of its estimate', async () => {
     const site = await draftSite();
     const toiture = site.ctx.samples.get('toiture')!;

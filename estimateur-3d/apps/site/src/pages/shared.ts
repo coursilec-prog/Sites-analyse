@@ -26,11 +26,22 @@ function sharedIds(ctx: SiteContext, idsOf: (sample: TradeSample) => string[], m
   return new Set([...counts].filter(([, count]) => count >= threshold).map(([id]) => id));
 }
 
-/** Questions asked by most published estimators: a trade page names them in one sentence and lists only the others. */
-export function commonQuestionIds(ctx: SiteContext): Set<string> {
+/**
+ * Same question in two estimators: same id and same wording (« Quelle gamme de panneaux ? » is not
+ * « Quelle gamme ? »). The postcode is the same question whatever the place it names.
+ */
+export function questionKey(question: { id: string; label: string }): string {
+  return question.id === 'cp' ? 'cp' : `${question.id}\u0000${question.label}`;
+}
+
+/**
+ * Keys (`questionKey`) of the questions asked by most published estimators: a trade page names
+ * them in one sentence and lists only the others.
+ */
+export function commonQuestionKeys(ctx: SiteContext): Set<string> {
   return sharedIds(
     ctx,
-    (sample) => sample.steps.flatMap((step) => step.questions.map((question) => question.id)),
+    (sample) => sample.steps.flatMap((step) => step.questions.map(questionKey)),
     (count) => Math.ceil(count / 2),
   );
 }

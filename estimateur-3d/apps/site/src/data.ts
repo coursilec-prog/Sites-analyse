@@ -28,7 +28,7 @@ import { renderFallbackSvg } from '@e3d/scene3d';
 import { scenePresetOf, toSceneParams, usesAddressSuggestions } from '@e3d/ui';
 import type { SiteConfig } from './config';
 import { TRADE_CONTENT, type TradeContent } from './content/trades';
-import { capitalize, decodeEntities } from './text';
+import { capitalize, decodeEntities, percent } from './text';
 
 export const REPO_ROOT = join(import.meta.dirname, '../../..');
 
@@ -177,6 +177,11 @@ export interface TradeSample {
   poster: { svg: string; alt: string; card: string } | null;
 }
 
+/** A VAT rule as the page lists it: its label, with its rate when the label does not say it (« installation photovoltaïque : 20 % »). */
+export function vatRuleText(rule: TradeTemplate['vatRules'][number]): string {
+  return /\d\s*%/.test(rule.label) || rule.when ? rule.label : `${rule.label} : ${percent(rule.rate)}`;
+}
+
 function optionLabels(field: TradeTemplate['fields'][string]): string[] {
   const options = (field as { options?: { label: string }[] }).options;
   return options ? options.map((option) => option.label) : [];
@@ -259,7 +264,7 @@ export function buildTradeSample(trade: ResolvedTrade, now: Date): TradeSample {
     subject: buildSubject(delivered),
     priorityLabel: capitalize(PRIORITY_LABELS[delivered.score.priority]),
     mentions,
-    vatRules: template.vatRules.map((rule) => rule.label),
+    vatRules: template.vatRules.map(vatRuleText),
     poster: posterOf(template, getDefaults(template, client)),
   };
 }

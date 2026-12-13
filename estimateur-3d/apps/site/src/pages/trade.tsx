@@ -4,7 +4,7 @@ import { FICTITIOUS_CONTACT, type ResolvedTrade, type TradeSample } from '../dat
 import type { PageSpec, SiteContext } from '../page';
 import { capitalize, euros, frenchDate, NBSP, percent } from '../text';
 import { faqJsonLd } from '../seo';
-import { commonMentionIds, commonQuestionIds, demoScript, pageTitle } from './shared';
+import { commonMentionIds, commonQuestionKeys, demoScript, pageTitle, questionKey } from './shared';
 
 /** Short names of the questions most published estimators ask, said once instead of listed again. */
 const COMMON_QUESTION_NAMES: Record<string, string> = {
@@ -27,13 +27,26 @@ export function isValuation(sample: TradeSample | undefined): boolean {
   return sample?.estimate.valuation !== undefined;
 }
 
+type Question = TradeSample['steps'][number]['questions'][number];
+
+/** Two variants of a question in one step (the shapes of a shell, of a concrete pool): listed once, all options together. */
+function mergeSameLabel(questions: readonly Question[]): Question[] {
+  const merged = new Map<string, Question>();
+  for (const question of questions) {
+    const seen = merged.get(question.label);
+    if (seen) merged.set(question.label, { ...seen, options: [...new Set([...seen.options, ...question.options])] });
+    else merged.set(question.label, question);
+  }
+  return [...merged.values()];
+}
+
 function Questions({ sample, common }: { sample: TradeSample; common: ReadonlySet<string> }) {
   const steps = sample.steps
-    .map((step) => ({ ...step, questions: step.questions.filter((question) => !common.has(question.id)) }))
+    .map((step) => ({ ...step, questions: mergeSameLabel(step.questions.filter((question) => !common.has(questionKey(question)))) }))
     .filter((step) => step.questions.length > 0);
   const shared = sample.steps
     .flatMap((step) => step.questions)
-    .filter((question) => common.has(question.id))
+    .filter((question) => common.has(questionKey(question)))
     .map(commonQuestionName);
   return (
     <>
@@ -115,8 +128,15 @@ function ValuationStructure({ sample, ctx }: { sample: TradeSample; ctx: SiteCon
           <ul class="lines">
             {valuation.adjustments.map((adjustment) => (
               <li>
-                <span>{adjustment.label}</span>
-                <span class="muted">{adjustment.origin === 'dvf' ? 'mesuré sur les ventes du secteur' : adjustment.source.label}</span>
+                <span>
+                  {adjustment.label}
+                  <br />
+                  <span class="muted">{adjustment.origin === 'dvf' ? 'Mesuré sur les ventes du secteur' : adjustment.source.label}</span>
+                </span>
+                <span>
+                  {adjustment.effect < 0 ? '−' : '+'}
+                  {percent(Math.abs(adjustment.effect))}
+                </span>
               </li>
             ))}
           </ul>
@@ -136,7 +156,10 @@ function ExampleEmail({ sample, common }: { sample: TradeSample; common: Readonl
   const { lead, template } = sample;
   const estimate = lead.estimate;
   const hidden = new Set(
-    [...common].filter((id) => id !== 'cp').flatMap((id) => (template.fields[id] ? [template.fields[id]!.label] : [])),
+    sample.steps
+      .flatMap((step) => step.questions)
+      .filter((question) => question.id !== 'cp' && common.has(questionKey(question)))
+      .flatMap((question) => (template.fields[question.id] ? [template.fields[question.id]!.label] : [])),
   );
   return (
     <>
@@ -269,7 +292,7 @@ export function tradePage(ctx: SiteContext, trade: ResolvedTrade): PageSpec {
   if (!content || !sample) throw new Error(`Page du métier ${trade.id} : contenu ou démo absents.`);
   const others = ctx.ready.filter((other) => other.id !== trade.id);
   const name = `Estimateur ${trade.label}`;
-  const common = commonQuestionIds(ctx);
+  const common = commonQuestionKeys(ctx);
   const commonMentions = commonMentionIds(ctx);
   const valuation = isValuation(sample);
 
