@@ -4,13 +4,15 @@
  */
 import { join } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page, type Request } from 'playwright';
+import siteConfig from '../site.config';
 import { siteRoot } from '../tools/demos';
 import { localDemoOrigin, PORTS, siteOrigins } from '../tools/ports';
 
 export const SITE = siteOrigins(PORTS.e2e)[0]!;
-export const DEMO_IDS = ['demo-pergola', 'demo-carport', 'demo-veranda', 'demo-cloture'] as const;
+/** Every trade with a demonstration, in the order of the configuration, and its demonstration. */
+export const TRADES = siteConfig.trades.flatMap((trade) => (trade.demo ? [trade.id] : []));
+export const DEMO_IDS = siteConfig.trades.flatMap((trade) => (trade.demo ? [trade.demo] : []));
 export const DEMO_ORIGINS = DEMO_IDS.map((id) => localDemoOrigin(id, PORTS.e2eDemos));
-export const TRADES = ['pergola', 'carport', 'veranda', 'cloture'] as const;
 export const e2eRoot = join(siteRoot, 'node_modules/.cache/e3d-site-e2e');
 export const e2eDist = join(e2eRoot, 'dist');
 export const shotsRoot = join(siteRoot, 'e2e/shots');

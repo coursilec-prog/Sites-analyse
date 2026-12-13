@@ -7,6 +7,7 @@ import type { Browser, Page } from 'playwright';
 import { consentVersion } from '@e3d/legal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import siteConfig from '../site.config';
+import { tradeLabel } from '../src/data';
 import { consentText } from '../src/pages/contact';
 import { repoRoot } from '../tools/demos';
 import { DEMO_ORIGINS, launch, recordRequests, settledHeight, SITE, TRADES, waitForDemo } from './helpers';
@@ -144,7 +145,7 @@ describe('demonstrations', () => {
       const selector = `#demo-${trade} iframe`;
       const iframe = page.locator(selector);
       expect(await iframe.getAttribute('src')).toBe(`${DEMO_ORIGINS[TRADES.indexOf(trade)]}/?embed=1`);
-      expect(await iframe.getAttribute('title')).toContain(trade === 'veranda' ? 'véranda' : trade === 'cloture' ? 'clôture' : trade);
+      expect(await iframe.getAttribute('title')).toContain(tradeLabel(trade));
       const frame = page.frameLocator(selector);
       const cta = frame.getByRole('button', { name: firstStepCta(trade) });
       await cta.waitFor();
@@ -176,7 +177,7 @@ describe('demonstrations', () => {
           }).observe({ type: 'layout-shift', buffered: true });
         });
         await page.goto(`${SITE}${path}`);
-        const trade = path === '/' ? 'pergola' : path.split('-')[1]!.replace('/', '');
+        const trade = path === '/' ? siteConfig.demos.home : path.slice('/estimateur-'.length, -1);
         await waitForDemo(page, trade);
         const height = await settledHeight(page, `#demo-${trade} iframe`);
         const reserved = await page

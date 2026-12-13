@@ -6,19 +6,23 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, it } from 'vitest';
-import { launch, settledHeight, shotsRoot, SITE, waitForDemo } from './helpers';
+import { launch, settledHeight, shotsRoot, SITE, TRADES, waitForDemo } from './helpers';
 
 const VIEWPORTS = {
   desktop: { width: 1280, height: 800 },
   mobile: { width: 390, height: 844 },
 } as const;
 
-const PAGES = [
+/** `E3D_SHOTS_ONLY=terrasse,tarif` limits the captures to these pages. */
+const ONLY = process.env.E3D_SHOTS_ONLY?.split(',').filter(Boolean) ?? null;
+
+const PAGES: { name: string; path: string; demo: string | null }[] = [
   { name: 'accueil', path: '/', demo: 'pergola' },
-  { name: 'pergola', path: '/estimateur-pergola/', demo: 'pergola' },
+  ...TRADES.map((trade) => ({ name: trade, path: `/estimateur-${trade}/`, demo: trade })),
+  { name: 'methode', path: '/methode/', demo: null },
   { name: 'tarif', path: '/tarif/', demo: null },
   { name: 'faq', path: '/faq/', demo: null },
-] as const;
+].filter((target) => !ONLY || ONLY.includes(target.name));
 
 let browser: Browser;
 

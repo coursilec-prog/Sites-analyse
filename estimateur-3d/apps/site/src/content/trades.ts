@@ -385,7 +385,7 @@ export const TRADE_CONTENT: Partial<Record<TradeId, TradeContent>> = {
     h1: 'Un estimateur de salle de bain en 3D, sur votre site',
     intro: [
       'Rénover toute la pièce, changer les équipements, remplacer la baignoire par une douche ou créer une salle de bain : le visiteur décrit son projet, la surface et la forme de la pièce, puis la douche ou la baignoire, la vasque, les WC, les murs, le sol, la gamme et les équipements de sécurité. La salle de bain prend forme en 3D.',
-      'Quand les travaux concernent une personne âgée ou en situation de handicap, le parcours pose les questions utiles à l’aide à l’adaptation du logement (MaPrimeAdapt’). L’aide s’affiche avec ses conditions et la date de son barème, jamais comme acquise, et l’estimateur rappelle qu’il faut attendre l’accord avant de commencer les travaux.',
+      'Quand les travaux concernent une personne âgée ou en situation de handicap, le parcours pose les questions utiles à l’aide à l’adaptation du logement (MaPrimeAdapt’). Quand elle est estimée, l’aide s’affiche avec ses conditions et la date de son barème, jamais comme acquise, et l’estimateur rappelle qu’il faut attendre l’accord avant de commencer les travaux.',
     ],
     tryIt:
       'Essayez de remplacer la baignoire par une douche sécurisée pour un parent âgé, avec barres d’appui et siège rabattable : la 3D et la fourchette suivent, et les questions de l’aide apparaissent.',
