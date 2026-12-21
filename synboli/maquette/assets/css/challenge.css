@@ -557,3 +557,10 @@ textarea.defi-champ { min-height: 120px; resize: vertical; }
   .defi-doc-offre { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .defi-doc-pied { break-inside: avoid; }
 }
+
+/* 13. Intégration avec le socle */
+/* sur téléphone, la pastille de la maquette remonte au dessus de la barre résumé */
+@media (max-width: 959.98px) {
+  .pastille-maquette { transition: bottom .34s var(--courbe), background-color .2s, transform .2s; }
+  body:has(.defi-fiche.est-visible:not(.est-ouverte)) .pastille-maquette { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}

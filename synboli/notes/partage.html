@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" class="js capture">
+<head>
+<meta charset="utf-8">
+<title>Image de partage Synboli</title>
+<link rel="stylesheet" href="../maquette/assets/css/style.css">
+<link rel="stylesheet" href="../maquette/assets/css/polymere.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--papier); }
+  .og { position: relative; display: grid; grid-template-columns: 560px 1fr; height: 630px; padding: 56px 0 56px 64px;
+        background-image: linear-gradient(var(--ligne) 1px, transparent 1px); background-size: 100% 0; }
+  .og__texte { display: flex; flex-direction: column; justify-content: space-between; }
+  .og__logo { width: 200px; color: var(--graphite); }
+  .og__mono { font-family: var(--mono); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); display: flex; align-items: center; gap: 14px; margin: 0 0 22px; }
+  .og__mono i { display: block; width: 40px; height: 1px; background: var(--acier); }
+  .og h1 { margin: 0; font-size: 76px; line-height: 1; letter-spacing: -.035em; font-weight: 500; color: var(--encre); }
+  .og h1 span { color: #5d6b74; }
+  .og__pied { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+  .og__visuel { position: relative; margin: -20px 0 -20px 0; }
+  .og__visuel .polymere { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div class="og">
+  <div class="og__texte">
+    <img class="og__logo" src="../maquette/assets/img/logo-synboli.svg" width="200" height="59" alt="Synboli">
+    <div>
+      <p class="og__mono">AI + patented chemistry <i></i> Bordeaux</p>
+      <h1>New polymers in months, <span>not years</span></h1>
+    </div>
+    <p class="og__pied">synboli.com</p>
+  </div>
+  <div class="og__visuel">
+    <div class="polymere polymere--champ" data-polymere="champ" aria-hidden="true">
+      <span data-repere="x">Glass transition</span>
+      <span data-repere="y">Tensile modulus</span>
+    </div>
+  </div>
+</div>
+<script src="../maquette/assets/js/polymere.js"></script>
+</body>
+</html>
