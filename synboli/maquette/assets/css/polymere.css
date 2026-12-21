@@ -1,0 +1,95 @@
+/* Synboli, visualisations génératives (polymere.css)
+   Accompagne assets/js/polymere.js ; mode d'emploi dans notes/polymere.md
+   1. Socle commun  2. Repères textuels fournis par la page  3. Boucle (fond nuit)
+   4. Chaîne  5. États figés (mouvement réduit, ?capture=1)
+
+   Les tailles par défaut sont posées avec :where() (spécificité nulle) :
+   la page fixe la vraie taille du conteneur sans avoir à les combattre. */
+
+/* 1. Socle commun */
+.polymere { position: relative; display: block; overflow: hidden; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent; }
+:where(.polymere--champ) { width: 100%; height: 100%; min-height: 320px; }
+:where(.polymere--boucle) { width: 100%; max-width: 520px; aspect-ratio: 1 / 1; }
+:where(.polymere--espace) { width: 100%; aspect-ratio: 1 / 1; }
+:where(.polymere--chaine) { width: 100%; height: 72px; }
+.polymere__toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.polymere__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* 2. Repères textuels fournis par la page, placés le long des axes (variables posées par le script)
+   <span data-repere="x">  nom de l'axe horizontal, au bout de l'axe
+   <span data-repere="y">  nom de l'axe vertical, en haut de l'axe
+   <span data-repere="legende">  mention « Illustration » en haut à droite
+   <span data-repere="cible">  étiquettes des candidats finaux du champ (lues et dessinées dans le canvas) */
+.polymere [data-repere] { position: absolute; z-index: 1; margin: 0; pointer-events: none; white-space: nowrap;
+  font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux);
+  font-variant-numeric: tabular-nums; }
+.polymere [data-repere="x"] { right: var(--pr-droite, 20px); bottom: calc(var(--pr-bas, 44px) + 12px); opacity: var(--pr-axes, 1); }
+.polymere [data-repere="y"] { left: calc(var(--pr-gauche, 52px) - 3px); top: calc(var(--pr-haut, 44px) - 27px); opacity: var(--pr-axes, 1); }
+.polymere [data-repere="legende"] { right: calc(var(--pr-droite, 20px) - 3px); top: calc(var(--pr-haut, 44px) - 27px); }
+.polymere [data-repere="cible"] { display: none; }
+.polymere [data-repere="x"]::after { content: ''; display: inline-block; width: 14px; height: 1px; margin-left: 8px;
+  vertical-align: middle; background: currentColor; opacity: .6; }
+/* petit format (classe posée par le script quand le visuel fait moins de 480 px de côté) */
+.polymere.est-compact [data-repere] { font-size: 10px; letter-spacing: .08em; }
+.polymere.est-compact [data-repere="y"], .polymere.est-compact [data-repere="legende"] { top: calc(var(--pr-haut, 30px) - 22px); }
+.polymere.est-compact [data-repere="x"] { bottom: calc(var(--pr-bas, 30px) + 9px); }
+
+/* 3. Boucle de découverte (section sombre, fond nuit) */
+.polymere--boucle { color: var(--nuit-texte, #e9eff2); }
+.polymere--boucle .pb-repere { fill: none; stroke: rgba(233, 239, 242, .22); stroke-width: 1; }
+.polymere--boucle .pb-anneau { fill: none; stroke: rgba(233, 239, 242, .14); stroke-width: 1; stroke-dasharray: 1 5; }
+.polymere--boucle .pb-ligne { fill: none; stroke: rgba(233, 239, 242, .4); stroke-width: 1; }
+.polymere--boucle .pb-retour { fill: none; stroke: var(--acier-clair, #a9c3cf); stroke-width: 1; stroke-dasharray: 2 5;
+  stroke-linecap: round; opacity: .8; }
+.polymere--boucle .pb-prolonge { fill: none; stroke: rgba(233, 239, 242, .3); stroke-width: 1; stroke-dasharray: 2 4; }
+.polymere--boucle .pb-chevron { fill: none; stroke: rgba(233, 239, 242, .62); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.polymere--boucle .pb-trainee { fill: none; stroke: var(--acier-clair, #a9c3cf); stroke-width: 1.5; stroke-linecap: round; opacity: .55; }
+.polymere--boucle .pb-particule { fill: var(--acier-clair, #a9c3cf); }
+.polymere--boucle .pb-disque { fill: var(--nuit, #0f171b); stroke: rgba(233, 239, 242, .34); stroke-width: 1;
+  transition: fill .6s var(--courbe), stroke .6s var(--courbe); }
+.polymere--boucle .pb-halo { fill: none; stroke: var(--acier-clair, #a9c3cf); stroke-width: 1; stroke-dasharray: 1;
+  stroke-dashoffset: 1; transition: stroke-dashoffset .9s var(--courbe); }
+.polymere--boucle .pb-icone { fill: none; stroke: rgba(233, 239, 242, .8); stroke-width: 1.5; stroke-linecap: round;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke .6s var(--courbe); }
+.polymere--boucle .pb-icone * { vector-effect: non-scaling-stroke; }
+.polymere--boucle .pb-num { fill: rgba(233, 239, 242, .5); font-family: var(--mono); font-size: 11px; font-weight: 500;
+  letter-spacing: .08em; font-variant-numeric: tabular-nums; transition: fill .6s var(--courbe); }
+.polymere--boucle .pb-noeud.est-actif .pb-disque { fill: var(--carmin, #9c2434); stroke: var(--carmin, #9c2434); }
+.polymere--boucle .pb-noeud.est-actif .pb-halo { stroke-dashoffset: 0; }
+.polymere--boucle .pb-noeud.est-actif .pb-icone { stroke: #fff; }
+.polymere--boucle .pb-noeud.est-actif .pb-num { fill: var(--nuit-texte, #e9eff2); }
+/* apparition : les tracés se dessinent, les nœuds apparaissent l'un après l'autre */
+.polymere--boucle .pb-trace { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--courbe) var(--d, 0s); }
+.polymere--boucle .pb-noeud, .polymere--boucle .pb-retour, .polymere--boucle .pb-prolonge,
+.polymere--boucle .pb-chevron, .polymere--boucle .pb-fond { opacity: 0; transition: opacity .8s var(--courbe) var(--d, .9s); }
+.polymere--boucle.est-visible .pb-trace { stroke-dashoffset: 0; }
+.polymere--boucle.est-visible .pb-noeud, .polymere--boucle.est-visible .pb-chevron,
+.polymere--boucle.est-visible .pb-fond, .polymere--boucle.est-visible .pb-prolonge { opacity: 1; }
+.polymere--boucle.est-visible .pb-retour { opacity: .8; }
+
+/* 4. Chaîne de polymère */
+.polymere--chaine .pc-trait { stroke: var(--acier-fonce, #4a6d7d); stroke-linecap: round; fill: none;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .55s var(--courbe) var(--d, 0s); }
+.polymere--chaine .pc-trait--lateral { opacity: .85; }
+.polymere--chaine .pc-trait--queue1 { opacity: .4; }
+.polymere--chaine .pc-trait--queue2 { opacity: .16; }
+.polymere--chaine .pc-atome { fill: none; stroke: var(--acier-fonce, #4a6d7d); opacity: 0; transform: scale(.4);
+  transform-box: fill-box; transform-origin: center;
+  transition: opacity .45s var(--courbe) var(--d, 0s), transform .6s var(--courbe) var(--d, 0s); }
+.polymere--chaine .pc-atome--plein { fill: var(--acier, #759aab); stroke: var(--acier, #759aab); }
+.polymere--chaine .pc-atome--lateral { stroke: var(--acier, #759aab); }
+.polymere--chaine .pc-atome--accent { fill: var(--carmin, #9c2434); stroke: var(--carmin, #9c2434); }
+.polymere--chaine.est-visible .pc-trait { stroke-dashoffset: 0; }
+.polymere--chaine.est-visible .pc-atome { opacity: 1; transform: none; }
+/* variante sur fond nuit */
+.polymere--chaine[data-ton="sombre"] .pc-trait { stroke: var(--acier-clair, #a9c3cf); }
+.polymere--chaine[data-ton="sombre"] .pc-atome { stroke: var(--acier-clair, #a9c3cf); }
+.polymere--chaine[data-ton="sombre"] .pc-atome--plein { fill: var(--acier-clair, #a9c3cf); stroke: var(--acier-clair, #a9c3cf); opacity: .9; }
+.polymere--chaine[data-ton="sombre"] .pc-atome--lateral { stroke: rgba(233, 239, 242, .6); }
+
+/* 5. États figés : mouvement réduit ou ?capture=1, l'état final est posé sans transition */
+.polymere.est-fige, .polymere.est-fige * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .polymere, .polymere * { transition: none !important; animation: none !important; }
+}

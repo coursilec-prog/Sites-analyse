@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Polymere, démonstration des visuels génératifs</title>
+<link rel="stylesheet" href="../maquette/assets/css/style.css">
+<link rel="stylesheet" href="../maquette/assets/css/polymere.css">
+<script>if (/[?&]capture=1/.test(location.search)) document.documentElement.classList.add('capture')</script>
+<script src="../maquette/assets/js/polymere.js" defer></script>
+<style>
+  /* Mise en page de démonstration seulement : elle imite les sections réelles du site */
+  .demo-note { font: 500 12px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
+  .demo-bandeau { display: flex; justify-content: space-between; gap: 24px; padding: 18px var(--marge); border-bottom: 1px solid var(--ligne); }
+  .demo-conteneur { max-width: var(--conteneur); margin: 0 auto; padding: 0 var(--marge); }
+
+  /* 1. Ouverture de l'accueil : texte à gauche, champ sur la moitié droite (720 × 900 environ) */
+  .demo-ouverture { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--ligne); }
+  .demo-ouverture__texte { padding: 40px var(--marge) 72px; align-self: center; }
+  .demo-ouverture__texte h1 { font-weight: 500; font-size: clamp(2.5rem, 5vw, 4.75rem); line-height: 1.04; letter-spacing: -.03em; margin: 18px 0 24px; max-width: 12ch; }
+  .demo-ouverture__texte p { max-width: 44ch; color: var(--texte-doux); margin: 0; }
+  .demo-ouverture__visuel { height: 420px; }
+  @media (min-width: 960px) {
+    .demo-ouverture { grid-template-columns: 1fr 1fr; height: calc(100vh - 47px); min-height: 640px; max-height: 900px; }
+    .demo-ouverture__texte { padding: 0 48px 0 max(var(--marge), calc((100vw - 1440px) / 2 + 56px)); }
+    .demo-ouverture__visuel { height: 100%; order: 2; }
+  }
+  @media (max-width: 959px) { .demo-ouverture__visuel { order: -1; } }
+
+  /* Séparateurs et cartes avec chaîne */
+  .demo-separateur { padding: 96px 0; }
+  .demo-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; padding-bottom: 120px; }
+  .demo-carte { background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 24px; }
+  .demo-carte h3 { font-weight: 500; font-size: 1.375rem; letter-spacing: -.01em; margin: 20px 0 8px; }
+  .demo-carte p { margin: 0; color: var(--texte-doux); }
+
+  /* 2. Section sombre : la boucle collante à gauche, les étapes à droite */
+  .demo-sombre { background: var(--nuit); color: var(--nuit-texte); padding: 140px 0; }
+  .demo-sombre .demo-note { color: rgba(233, 239, 242, .6); }
+  .demo-bloc { display: grid; grid-template-columns: 1fr; gap: 48px; }
+  .demo-bloc__visuel { position: sticky; top: 0; z-index: 1; padding: 12px 0; background: var(--papier); border-bottom: 1px solid var(--ligne); }
+  .demo-sombre .demo-bloc__visuel { background: var(--nuit); border-bottom-color: var(--nuit-ligne); }
+  .demo-bloc__visuel .polymere--boucle { width: 340px; height: 340px; margin: 0 auto; }
+  .demo-bloc__visuel .polymere--espace { width: 100%; max-width: 560px; height: 360px; margin: 0 auto; }
+  .demo-etape { min-height: 44vh; padding: 32px 0; border-top: 1px solid var(--ligne); opacity: .45; transition: opacity .5s var(--courbe); }
+  .demo-sombre .demo-etape { border-top-color: var(--nuit-ligne); }
+  .demo-etape.est-actif { opacity: 1; }
+  .demo-etape h3 { font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -.02em; line-height: 1.1; margin: 14px 0 12px; }
+  .demo-etape p { margin: 0; max-width: 46ch; }
+  @media (min-width: 960px) {
+    .demo-bloc { grid-template-columns: 6fr 5fr; gap: 72px; align-items: start; }
+    .demo-bloc__visuel { top: calc(50vh - 280px); background: none; padding: 0; border: 0; }
+    .demo-bloc__visuel .polymere--boucle { width: 520px; height: 520px; }
+    .demo-bloc__visuel .polymere--espace { width: 100%; height: 560px; max-width: none; }
+    .demo-bloc--inverse .demo-bloc__visuel { order: 2; }
+    .demo-etape { min-height: 72vh; padding-top: 28vh; }
+  }
+  .demo-clair { padding: 140px 0; }
+  .demo-fin { padding: 80px 0 160px; }
+</style>
+</head>
+<body>
+
+<div class="demo-bandeau">
+  <span class="demo-note">Polymere, démonstration hors site</span>
+  <span class="demo-note">Ajouter ?capture=1 pour l'état final figé</span>
+</div>
+
+<!-- 1. Champ : ouverture de l'accueil -->
+<section class="demo-ouverture">
+  <div class="demo-ouverture__texte">
+    <span class="demo-note">Polymer discovery platform</span>
+    <h1>Accelerating polymer discovery for a sustainable world of performance materials</h1>
+    <p>Specialised AI models design new structures and predict their properties, our patented chemistry makes and tests the best candidates in months</p>
+  </div>
+  <div class="demo-ouverture__visuel">
+    <div class="polymere polymere--champ" data-polymere="champ" aria-hidden="true">
+      <span data-repere="x">Glass transition</span>
+      <span data-repere="y">Tensile modulus</span>
+      <span data-repere="legende">Fig 01 Illustration</span>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Chaîne : séparateur sur fond clair -->
+<div class="demo-separateur">
+  <div class="demo-conteneur">
+    <div class="polymere polymere--chaine" data-polymere="chaine" data-maillons="14" data-graine="3" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- 2. Boucle : section sombre pilotée par le défilement -->
+<section class="demo-sombre">
+  <div class="demo-conteneur">
+    <div class="demo-bloc" data-boucle-bloc>
+      <div class="demo-bloc__visuel">
+        <div class="polymere polymere--boucle" data-polymere="boucle" aria-hidden="true"></div>
+      </div>
+      <div>
+        <article class="demo-etape" data-boucle-etape="1">
+          <span class="demo-note">Step 01</span>
+          <h3>High quality data</h3>
+          <p>Every synthesis and every test in our lab is recorded in a consistent format that models can learn from</p>
+        </article>
+        <article class="demo-etape" data-boucle-etape="2">
+          <span class="demo-note">Step 02</span>
+          <h3>Accelerated AI discovery</h3>
+          <p>Specialised models design new polymer structures and predict their properties before anything is made</p>
+        </article>
+        <article class="demo-etape" data-boucle-etape="3">
+          <span class="demo-note">Step 03</span>
+          <h3>Sample production</h3>
+          <p>Our patented chemistry produces and tests the selected samples quickly, and the results go back into the data</p>
+        </article>
+        <article class="demo-etape" data-boucle-etape="4">
+          <span class="demo-note">Step 04</span>
+          <h3>Industrial scale up</h3>
+          <p>The retained polymer moves to production scale with industrial partners</p>
+        </article>
+      </div>
+    </div>
+    <div class="demo-separateur">
+      <div class="polymere polymere--chaine" data-polymere="chaine" data-maillons="18" data-graine="8" data-ton="sombre" aria-hidden="true" style="height: 64px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Espace : page technologie, visuel collant sur fond clair -->
+<section class="demo-clair">
+  <div class="demo-conteneur">
+    <div class="demo-bloc demo-bloc--inverse" data-espace-bloc>
+      <div class="demo-bloc__visuel">
+        <div class="polymere polymere--espace" data-polymere="espace" aria-hidden="true">
+          <span data-repere="x">Property A</span>
+          <span data-repere="y">Property B</span>
+          <span data-repere="legende">Illustration</span>
+        </div>
+      </div>
+      <div>
+        <article class="demo-etape" data-espace-etape="1">
+          <span class="demo-note">01 Virtual space</span>
+          <h3>A very large space of possible structures</h3>
+          <p>Our models generate polymer structures that have never been made, far beyond existing catalogues</p>
+        </article>
+        <article class="demo-etape" data-espace-etape="2">
+          <span class="demo-note">02 In silico</span>
+          <h3>AI predicts properties and ranks candidates</h3>
+          <p>Each structure gets predicted properties, and the candidates closest to your target come first</p>
+        </article>
+        <article class="demo-etape" data-espace-etape="3">
+          <span class="demo-note">03 In the lab</span>
+          <h3>A handful are synthesized and tested</h3>
+          <p>Our patented chemistry makes the selected samples and measures their real properties</p>
+        </article>
+        <article class="demo-etape" data-espace-etape="4">
+          <span class="demo-note">04 Feedback</span>
+          <h3>Results feed the models</h3>
+          <p>Each measurement improves the next predictions, and the search moves closer to the target</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Chaînes en illustration de cartes (hauteurs 48 et 56 px) -->
+<section class="demo-fin">
+  <div class="demo-conteneur">
+    <div class="demo-cartes">
+      <article class="demo-carte">
+        <div class="polymere polymere--chaine" data-polymere="chaine" data-maillons="9" data-graine="1" aria-hidden="true" style="height: 56px"></div>
+        <h3>Polymer sample synthesis and testing</h3>
+        <p>Results in 2 to 3 months</p>
+      </article>
+      <article class="demo-carte">
+        <div class="polymere polymere--chaine" data-polymere="chaine" data-maillons="9" data-graine="2" data-accent="1" aria-hidden="true" style="height: 56px"></div>
+        <h3>AI driven polymer development</h3>
+        <p>Optimal results in 6 to 9 months</p>
+      </article>
+      <article class="demo-carte">
+        <div class="polymere polymere--chaine" data-polymere="chaine" data-maillons="9" data-graine="5" aria-hidden="true" style="height: 48px"></div>
+        <h3>AI driven application domain exploration</h3>
+        <p>Models fine tuned to your portfolio</p>
+      </article>
+    </div>
+    <div class="polymere polymere--chaine" data-polymere="chaine" data-maillons="24" data-graine="11" aria-hidden="true" style="height: 96px"></div>
+  </div>
+</section>
+
+</body>
+</html>

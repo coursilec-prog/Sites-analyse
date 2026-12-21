@@ -1,0 +1,260 @@
+/* Synboli, script commun (chargé par le pied de chaque page, avec defer)
+
+   1. Outils
+   2. En tête : filet et fond translucide dès qu'on défile
+   3. Panneau Industries (bouton data-mega)
+   4. Menu mobile plein écran (bouton data-burger)
+   5. Fenêtre « Demonstration mockup » et pastille « Mockup »
+   6. Apparitions au défilement (data-revele)
+   7. Sommaire de page (nav data-sommaire) : aria-current sur la partie lue
+   8. Interface publique : window.Synboli et évènement « synboli:pret »
+
+   Aucun texte visible n'est écrit ici : tout est dans le HTML des fragments
+   Avec ?capture=1 (classe .capture sur <html>) ou si l'on réduit les animations, tout est à l'état final
+*/
+(function () {
+  'use strict';
+
+  /* 1. Outils */
+
+  var doc = document;
+  var racine = doc.documentElement;
+  var corps = doc.body;
+  var capture = racine.classList.contains('capture');
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var survolFin = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var SELECTEUR_FOCUS = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  /* Éléments qui peuvent recevoir le focus et qui sont visibles */
+  function focusables(conteneur) {
+    return Array.prototype.filter.call(conteneur.querySelectorAll(SELECTEUR_FOCUS), function (el) {
+      return el.getClientRects().length > 0;
+    });
+  }
+
+  /* Garde le focus dans une liste d'éléments quand on appuie sur Tab */
+  function pieger(evenement, elements) {
+    if (!elements.length) return;
+    var premier = elements[0];
+    var dernier = elements[elements.length - 1];
+    if (evenement.shiftKey && doc.activeElement === premier) { evenement.preventDefault(); dernier.focus(); }
+    else if (!evenement.shiftKey && doc.activeElement === dernier) { evenement.preventDefault(); premier.focus(); }
+  }
+
+  /* En capture, toutes les images se chargent tout de suite */
+  if (capture) {
+    doc.querySelectorAll('img[loading="lazy"]').forEach(function (img) { img.loading = 'eager'; });
+  }
+
+  /* 2. En tête */
+
+  var entete = doc.querySelector('[data-entete]');
+  var attenteDefilement = false;
+  function etatEntete() {
+    attenteDefilement = false;
+    if (entete) entete.classList.toggle('est-defile', window.scrollY > 8);
+  }
+  window.addEventListener('scroll', function () {
+    if (!attenteDefilement) { attenteDefilement = true; requestAnimationFrame(etatEntete); }
+  }, { passive: true });
+  etatEntete();
+
+  /* 3. Panneau Industries : clic, survol avec un court délai, Échap, clic ou focus hors du panneau */
+
+  var boutonMega = doc.querySelector('[data-mega]');
+  var panneauMega = doc.querySelector('[data-mega-panneau]');
+  var minuterieMega = null;
+
+  function megaOuvert() { return boutonMega && boutonMega.getAttribute('aria-expanded') === 'true'; }
+  function ouvrirMega() {
+    if (!panneauMega) return;
+    clearTimeout(minuterieMega);
+    panneauMega.hidden = false;
+    boutonMega.setAttribute('aria-expanded', 'true');
+    entete.classList.add('mega-ouvert');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { panneauMega.classList.add('est-ouvert'); }); });
+  }
+  function fermerMega(rendreFocus) {
+    if (!megaOuvert()) return;
+    boutonMega.setAttribute('aria-expanded', 'false');
+    panneauMega.classList.remove('est-ouvert');
+    entete.classList.remove('mega-ouvert');
+    clearTimeout(minuterieMega);
+    minuterieMega = setTimeout(function () { panneauMega.hidden = true; }, reduit ? 0 : 300);
+    if (rendreFocus) boutonMega.focus();
+  }
+
+  if (boutonMega && panneauMega && entete) {
+    boutonMega.addEventListener('click', function () {
+      if (megaOuvert()) fermerMega(); else ouvrirMega();
+    });
+    if (survolFin) {
+      var attenteSurvol = null;
+      var zoneMega = boutonMega.parentNode;
+      zoneMega.addEventListener('mouseenter', function () {
+        clearTimeout(minuterieMega);
+        if (!megaOuvert()) attenteSurvol = setTimeout(ouvrirMega, 140);
+      });
+      zoneMega.addEventListener('mouseleave', function () {
+        clearTimeout(attenteSurvol);
+        if (megaOuvert()) minuterieMega = setTimeout(function () { fermerMega(); }, 240);
+      });
+    }
+    doc.addEventListener('click', function (e) {
+      if (megaOuvert() && !boutonMega.parentNode.contains(e.target)) fermerMega();
+    });
+    boutonMega.parentNode.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !boutonMega.parentNode.contains(e.relatedTarget)) fermerMega();
+    });
+  }
+
+  /* 4. Menu mobile : focus piégé entre le bouton et le menu, Échap ferme et rend le focus au bouton */
+
+  var burger = doc.querySelector('[data-burger]');
+  var menuMobile = doc.querySelector('[data-menu-mobile]');
+  var minuterieMenu = null;
+
+  function menuOuvert() { return burger && burger.getAttribute('aria-expanded') === 'true'; }
+  function ouvrirMenu() {
+    clearTimeout(minuterieMenu);
+    menuMobile.hidden = false;
+    burger.setAttribute('aria-expanded', 'true');
+    corps.classList.add('menu-ouvert', 'sans-defilement');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { menuMobile.classList.add('est-ouvert'); }); });
+    var premier = menuMobile.querySelector('a[href]');
+    if (premier) setTimeout(function () { premier.focus({ preventScroll: true }); }, 60);
+  }
+  function fermerMenu(rendreFocus) {
+    if (!menuOuvert()) return;
+    burger.setAttribute('aria-expanded', 'false');
+    menuMobile.classList.remove('est-ouvert');
+    corps.classList.remove('menu-ouvert', 'sans-defilement');
+    minuterieMenu = setTimeout(function () { menuMobile.hidden = true; }, reduit ? 0 : 300);
+    if (rendreFocus) burger.focus();
+  }
+
+  if (burger && menuMobile) {
+    burger.addEventListener('click', function () {
+      if (menuOuvert()) fermerMenu(); else ouvrirMenu();
+    });
+    menuMobile.addEventListener('click', function (e) {
+      if (e.target.closest('a[href]')) fermerMenu();
+    });
+    window.addEventListener('resize', function () {
+      if (menuOuvert() && window.innerWidth >= 1080) fermerMenu();
+    });
+  }
+
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (menuOuvert()) { fermerMenu(true); return; }
+      if (megaOuvert()) { fermerMega(true); }
+      return;
+    }
+    if (e.key === 'Tab' && menuOuvert()) {
+      pieger(e, [burger].concat(focusables(menuMobile)));
+    }
+  });
+
+  /* 5. Fenêtre « Demonstration mockup » : ouverte à la première visite de la session, rouverte par la pastille
+     Le dialogue natif gère le focus piégé et la touche Échap ; on rend le focus à l'élément d'origine */
+
+  var fenetre = doc.querySelector('[data-maquette]');
+  var pastille = doc.querySelector('[data-maquette-pastille]');
+  var CLE_MAQUETTE = 'synboli-maquette-vue';
+  var retourFocus = null;
+
+  function ouvrirFenetre() {
+    if (!fenetre || fenetre.open) return;
+    retourFocus = doc.activeElement;
+    fenetre.showModal();
+    var bouton = fenetre.querySelector('.bouton[data-fermer]');
+    if (bouton) bouton.focus();
+  }
+  function fermerFenetre() {
+    if (!fenetre || !fenetre.open) return;
+    fenetre.close();
+  }
+
+  if (fenetre && pastille && !capture && typeof fenetre.showModal === 'function') {
+    pastille.hidden = false;
+    pastille.addEventListener('click', ouvrirFenetre);
+    fenetre.addEventListener('click', function (e) {
+      if (e.target === fenetre || e.target.closest('[data-fermer]')) fermerFenetre();
+    });
+    fenetre.addEventListener('close', function () {
+      if (retourFocus && retourFocus.focus && retourFocus !== corps) retourFocus.focus({ preventScroll: true });
+    });
+    var dejaVue = false;
+    try { dejaVue = sessionStorage.getItem(CLE_MAQUETTE) === '1'; } catch (err) { dejaVue = false; }
+    if (!dejaVue) {
+      setTimeout(ouvrirFenetre, 700);
+      try { sessionStorage.setItem(CLE_MAQUETTE, '1'); } catch (err) { /* stockage indisponible : la fenêtre s'ouvrira à chaque visite */ }
+    }
+  }
+
+  /* 6. Apparitions au défilement : la classe est-visible est posée une fois, l'observateur se retire ensuite */
+
+  var aReveler = doc.querySelectorAll('[data-revele]');
+  if (capture || reduit || !('IntersectionObserver' in window)) {
+    aReveler.forEach(function (el) { el.classList.add('est-visible'); });
+  } else {
+    var observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (entree) {
+        if (entree.isIntersecting) {
+          entree.target.classList.add('est-visible');
+          observateur.unobserve(entree.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+    aReveler.forEach(function (el) { observateur.observe(el); });
+  }
+
+  /* 7. Sommaire de page : le lien de la partie qui occupe le haut de l'écran reçoit aria-current="true"
+     <nav class="sommaire" data-sommaire> ... <a href="#partie"> ; chaque cible est un id présent dans la page */
+
+  doc.querySelectorAll('[data-sommaire]').forEach(function (sommaire) {
+    var liens = Array.prototype.filter.call(sommaire.querySelectorAll('a[href^="#"]'), function (a) {
+      return a.getAttribute('href').length > 1 && doc.getElementById(a.getAttribute('href').slice(1));
+    });
+    if (!liens.length) return;
+    var cibles = liens.map(function (a) { return doc.getElementById(a.getAttribute('href').slice(1)); });
+    var attente = false;
+    var precedent = -1;
+    function marquer() {
+      attente = false;
+      var seuil = window.innerHeight * .32;
+      var actif = 0;
+      cibles.forEach(function (cible, i) { if (cible.getBoundingClientRect().top <= seuil) actif = i; });
+      if (actif === precedent) return;
+      liens.forEach(function (a, i) {
+        if (i === actif) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      precedent = actif;
+      var courant = liens[actif];
+      var liste = courant.closest('ol, ul');
+      if (liste && liste.scrollWidth > liste.clientWidth) {
+        liste.scrollTo({ left: courant.offsetLeft - 24, behavior: reduit ? 'auto' : 'smooth' });
+      }
+    }
+    window.addEventListener('scroll', function () {
+      if (!attente) { attente = true; requestAnimationFrame(marquer); }
+    }, { passive: true });
+    window.addEventListener('resize', marquer);
+    marquer();
+  });
+
+  /* 8. Interface publique pour les scripts des pages */
+
+  window.Synboli = {
+    capture: capture,
+    reduit: reduit,
+    survolFin: survolFin,
+    focusables: focusables,
+    pieger: pieger,
+    fermerMenu: fermerMenu,
+    fermerMega: fermerMega,
+    ouvrirFenetre: ouvrirFenetre
+  };
+  doc.dispatchEvent(new CustomEvent('synboli:pret'));
+})();
