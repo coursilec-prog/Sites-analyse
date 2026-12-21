@@ -87,8 +87,13 @@ if __name__ == '__main__':
     for page in sorted(RACINE.glob('*.html')):
         if choisies and page.name not in choisies:
             continue
-        avant = page.read_text(encoding='utf-8')
-        apres = versionne(typographie(commun(avant, page.name)))
+        # Plusieurs personnes peuvent travailler sur la même page : si elle change pendant le calcul, on recommence
+        for _ in range(5):
+            marque = page.stat().st_mtime_ns
+            avant = page.read_text(encoding='utf-8')
+            apres = versionne(typographie(commun(avant, page.name)))
+            if apres == avant or verifier or page.stat().st_mtime_ns == marque:
+                break
         if apres != avant:
             pas_a_jour.append(page.name)
             if not verifier:
