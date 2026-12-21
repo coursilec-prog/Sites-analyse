@@ -134,7 +134,7 @@ def controler(page, lecteurs):
         if not (RACINE / cible).exists():
             soucis.append(f'ligne {ligne}  liens  page absente : {href}')
             continue
-        if ancre and cible.endswith('.html'):
+        if ancre and '=' not in ancre and cible.endswith('.html'):  # un hash avec = porte un état (constructeur), pas une ancre
             if cible not in lecteurs:
                 lecteurs[cible] = lire(RACINE / cible)
             if ancre not in lecteurs[cible].ids:

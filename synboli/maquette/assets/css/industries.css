@@ -1,0 +1,339 @@
+/* Synboli, pages Solutions et industries (pharma, cosmetics, transportation, defense, construction, electronics)
+   Chargée après pages.css : <link rel="stylesheet" href="assets/css/industries.css">
+   Préfixes : ind- pour les pages d'industrie, sol- pour solutions.html ; interactions dans assets/js/industries.js
+
+   1. Ouverture d'industrie  2. Chaîne signature  3. Applications en liste et détail  4. Application transverse (PFAS)
+   5. Ce que Synboli apporte  6. Galerie « In this industry »  7. Fin de page
+   8. Solutions : point de départ  9. Offres et durées  10. Comparatif  11. Premiers pas et au delà des six
+   12. Capture et mouvement réduit */
+
+/* 1. Ouverture d'industrie : repères mono (applications, familles) et ligne « Priority in 2026 » */
+.ind-priorite { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px;
+  font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
+.ind-priorite .pastille { flex: 0 0 auto; background: var(--blanc); }
+@media (min-width: 640px) { .ind-priorite { flex-wrap: nowrap; } }
+.ind-faits .ind-compte { font-family: var(--mono); font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 400; line-height: 1; letter-spacing: -.04em; }
+.ind-faits__familles { grid-column: 1 / -1; }
+.ind-faits__familles dd { padding-top: 2px; font-size: 1rem; }
+.ind-familles { gap: 6px; }
+.ind-familles .pastille { background: var(--blanc); }
+@media (min-width: 900px) {
+  .ind-faits__familles { grid-column: span 2; }
+}
+
+/* 2. Chaîne signature : polymère décoratif en tête de la section des applications, graine propre à chaque page */
+.ind-chaine { position: relative; margin: calc(-1 * var(--section-y) + 8px) 0 clamp(40px, 5vw, 72px); }
+.ind-chaine .polymere--chaine { height: 56px; }
+@media (max-width: 639px) { .ind-chaine .polymere--chaine { height: 48px; } }
+
+/* 3. Applications : accordéon sur téléphone, liste et détail dès 900 px (classe .est-pret posée par industries.js)
+   sans script, toutes les fiches restent ouvertes sous leur titre */
+.ind-consigne { max-width: 30em; }
+.ind-apps { border-bottom: 1px solid var(--ligne); }
+.ind-app__tete { margin: 0; font: inherit; letter-spacing: 0; }
+.ind-app__tete:first-child .ind-app__bouton { border-top-color: var(--encre); }
+.ind-app__bouton { position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 44px; align-items: center; gap: 4px 12px; width: 100%;
+  min-height: 76px; padding: 18px 0; border: 0; border-top: 1px solid var(--ligne); background: none; color: var(--encre); text-align: left; cursor: pointer;
+  transition: padding .45s var(--courbe), color .3s; -webkit-tap-highlight-color: transparent; }
+.ind-app__bouton:focus-visible { outline-offset: -2px; }
+.ind-app__num { grid-row: 1 / span 2; align-self: start; padding-top: .45em; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; color: var(--texte-doux);
+  font-variant-numeric: tabular-nums; transition: color .3s; }
+.ind-app__nom { font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -.016em; text-wrap: balance; }
+.ind-app__meta { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-family: var(--mono); font-size: .6875rem;
+  line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.ind-app__meta .pastille { min-height: 22px; padding: 2px 8px; font-size: .625rem; }
+.ind-app__signe { grid-column: 3; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ligne-forte);
+  border-radius: 50%; transition: background-color .3s, border-color .3s, color .3s; }
+.ind-app__signe .icone { display: none; width: 18px; height: 18px; transition: transform .45s var(--courbe); }
+/* signe plus et moins dessiné en CSS (accordéon) */
+.ind-app__signe::before { content: ''; width: 14px; height: 14px; transition: background-size .35s var(--courbe), transform .35s var(--courbe);
+  background: linear-gradient(currentColor, currentColor) center / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 14px no-repeat; }
+.ind-app__bouton[aria-expanded="true"] .ind-app__signe { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.ind-app__bouton[aria-expanded="true"] .ind-app__signe::before { background-size: 14px 1.5px, 1.5px 0; transform: rotate(180deg); }
+@media (hover: hover) { .ind-app__bouton:hover .ind-app__nom { color: var(--acier-fonce); } }
+.ind-app__bouton[aria-expanded="true"] .ind-app__num { color: var(--carmin); }
+
+/* Fiche d'une application */
+.ind-app__panneau { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 4px 0 36px; }
+.ind-panneau__haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.ind-panneau__ref { font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.ind-panneau__titre { display: none; }
+.ind-panneau__besoin { max-width: 32em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.5; letter-spacing: -.006em; }
+.ind-panneau__note { position: relative; max-width: 34em; padding: 12px 16px 12px 34px; border-radius: var(--rayon); background: var(--givre);
+  font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
+.ind-panneau__point { position: absolute; left: 16px; top: 1.15em; width: 6px; height: 6px; border-radius: 50%; background: var(--carmin); }
+.ind-panneau__specs { margin-top: 6px; }
+.ind-panneau__specs .specs__ligne { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 0; }
+.ind-panneau__specs dd { color: var(--encre); }
+.ind-panneau__specs .pastilles { gap: 6px; }
+.ind-panneau__specs .pastille { white-space: normal; }
+.ind-proprietes { display: grid; gap: 12px; }
+.ind-proprietes > li { position: relative; display: grid; gap: 2px; padding-left: 1.5rem; }
+.ind-proprietes > li::before { content: ''; position: absolute; left: 1px; top: .55em; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
+.ind-propriete__nom { font-weight: 500; line-height: 1.4; }
+.ind-propriete__aide { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
+.ind-panneau__pied { margin-top: auto; padding-top: 6px; }
+@media (min-width: 560px) {
+  .ind-panneau__specs .specs__ligne { grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1.25rem; }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .ind-app__panneau { padding-left: calc(2.75rem + 12px); }
+}
+
+/* Avec le script : accordéon (une seule fiche ouverte, fermeture possible) */
+.ind-apps.est-pret .ind-app__panneau:not(.est-ouvert) { display: none; }
+.ind-apps.est-pret .ind-app__panneau.est-entre { animation: ind-entre .55s var(--courbe) both; }
+@keyframes ind-entre { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Dès 900 px : liste à gauche, fiche à droite ; les fiches occupent la même case, la plus haute fixe la hauteur de la section (rien ne saute plus bas) */
+@media (min-width: 900px) {
+  .ind-apps { border-bottom: 0; }
+  .ind-apps.est-pret { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(var(--n, 4), auto) 1fr;
+    column-gap: var(--gouttiere); align-items: start; }
+  .ind-apps.est-pret .ind-app__tete { grid-column: 1 / span 5; }
+  .ind-apps.est-pret .ind-app__tete:nth-last-child(2) .ind-app__bouton,
+  .ind-apps.est-pret .ind-app__tete:last-of-type .ind-app__bouton { border-bottom: 1px solid var(--ligne); }
+  .ind-apps.est-pret .ind-app__bouton { min-height: 96px; padding: 22px 0; }
+  .ind-apps.est-pret .ind-app__bouton:hover { padding-left: 12px; }
+  .ind-apps.est-pret .ind-app__bouton[aria-expanded="true"] { padding-left: 12px; }
+  .ind-apps.est-pret .ind-app__bouton::after { content: ''; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px; background: var(--encre);
+    transform: scaleY(0); transform-origin: top center; transition: transform .45s var(--courbe); }
+  .ind-apps.est-pret .ind-app__bouton[aria-expanded="true"]::after { transform: none; }
+  .ind-apps.est-pret .ind-app__bouton:not([aria-expanded="true"]) .ind-app__nom { color: var(--texte-doux); }
+  .ind-apps.est-pret .ind-app__bouton:not([aria-expanded="true"]):hover .ind-app__nom { color: var(--encre); }
+  .ind-apps.est-pret .ind-app__signe::before { display: none; }
+  .ind-apps.est-pret .ind-app__signe .icone { display: block; }
+  .ind-apps.est-pret .ind-app__bouton:hover .ind-app__signe .icone,
+  .ind-apps.est-pret .ind-app__bouton[aria-expanded="true"] .ind-app__signe .icone { transform: translateX(2px); }
+  .ind-apps.est-pret .ind-app__bouton:hover .ind-app__signe { border-color: var(--encre); }
+
+  .ind-apps.est-pret .ind-app__panneau { grid-column: 7 / span 6; grid-row: 1 / -1; align-self: start; gap: 20px; padding: clamp(28px, 3vw, 44px);
+    border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--ombre-douce); }
+  .ind-apps.est-pret .ind-app__panneau:not(.est-ouvert) { display: flex; visibility: hidden; pointer-events: none; }
+  .ind-apps.est-pret .ind-panneau__titre { display: block; font-size: clamp(1.5rem, 2.1vw, 2rem); font-weight: 500; line-height: 1.14; letter-spacing: -.022em;
+    text-wrap: balance; }
+  .ind-apps.est-pret .ind-panneau__pied { padding-top: 8px; }
+  /* sans script sur ordinateur : la fiche reprend son titre */
+  .ind-apps:not(.est-pret) .ind-app__panneau { max-width: 920px; padding-left: calc(2.75rem + 12px); }
+}
+@media (min-width: 1200px) {
+  .ind-apps.est-pret .ind-app__panneau { grid-column: 7 / span 6; }
+}
+
+/* 4. Application transverse : revêtements anti adhésifs sans PFAS (construction, electronics) */
+.ind-transverse { display: grid; gap: 14px var(--gouttiere); align-items: center; margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 3vw, 36px);
+  border: 1px dashed var(--ligne-forte); border-radius: var(--rayon); }
+.ind-transverse__tete { display: grid; justify-items: start; gap: 12px; }
+.ind-transverse__texte { max-width: 30em; }
+.ind-transverse .lien-fleche { justify-self: start; }
+@media (min-width: 900px) {
+  .ind-transverse { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .ind-transverse__tete { grid-column: 1 / span 4; }
+  .ind-transverse__texte { grid-column: 5 / span 4; }
+  .ind-transverse .lien-fleche { grid-column: 9 / span 4; justify-self: end; white-space: nowrap; }
+}
+
+/* 5. Ce que Synboli apporte : deux innovations, note de laboratoire, trois offres appliquées au secteur */
+.ind-apport { display: grid; gap: 40px var(--gouttiere); }
+.ind-innovation { display: grid; gap: 14px; align-content: start; padding-top: 22px; border-top: 1px solid var(--encre); }
+.ind-innovation__tete { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; color: var(--acier-fonce); }
+.ind-innovation .doux { max-width: 28em; }
+.ind-preuve .lien-fleche { justify-self: start; margin-top: 6px; }
+@media (min-width: 640px) { .ind-apport { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ind-preuve { grid-column: 1 / -1; } }
+@media (min-width: 1080px) {
+  .ind-apport { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .ind-apport > .ind-innovation:nth-child(1) { grid-column: 1 / span 4; }
+  .ind-apport > .ind-innovation:nth-child(2) { grid-column: 5 / span 4; }
+  .ind-preuve { grid-column: 9 / span 4; }
+}
+
+.ind-offres { margin-top: clamp(56px, 7vw, 104px); }
+.ind-offres__titre { padding-bottom: 12px; border-bottom: 1px solid var(--encre); font-family: var(--mono); font-size: .6875rem; line-height: 1.4;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.ind-offre { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--ligne);
+  color: inherit; text-decoration: none; transition: padding .45s var(--courbe); }
+.ind-offre__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.ind-offre__nom { grid-column: 1; font-size: clamp(1.1875rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.25; letter-spacing: -.014em; }
+.ind-offre__texte { grid-column: 1; max-width: 34em; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
+.ind-offre__duree { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-family: var(--mono); font-size: .75rem;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--encre); }
+.ind-offre__duree::before { content: ''; width: 18px; height: 1px; background: var(--acier); }
+.ind-offre__fleche { grid-column: 2; grid-row: 1 / span 4; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ligne-forte);
+  border-radius: 50%; transition: background-color .3s, border-color .3s, color .3s; }
+.ind-offre__fleche .icone { width: 18px; height: 18px; transition: transform .45s var(--courbe); }
+.ind-offre:hover .ind-offre__fleche { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.ind-offre:hover .ind-offre__fleche .icone { transform: translateX(2px); }
+.ind-offre:hover .ind-offre__nom { color: var(--acier-fonce); }
+@media (min-width: 900px) {
+  .ind-offre { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gouttiere); padding: 28px 0; }
+  .ind-offre > * { grid-row: 1; }
+  .ind-offre__num { grid-column: 1 / span 1; align-self: start; padding-top: .45em; }
+  .ind-offre__nom { grid-column: 2 / span 4; align-self: start; }
+  .ind-offre__texte { grid-column: 6 / span 4; }
+  .ind-offre__duree { grid-column: 10 / span 2; align-self: start; margin-top: .35em; }
+  .ind-offre__fleche { grid-column: 12; justify-self: end; }
+  .ind-offre:hover { padding-left: 12px; }
+}
+
+/* 6. Galerie « In this industry » : petites figures légendées ; défilement à aimantation sur téléphone */
+.ind-galerie { display: grid; gap: 28px var(--gouttiere); }
+.ind-galerie__tete { display: grid; gap: 12px; align-content: start; }
+.ind-galerie__tete .surtitre { margin-bottom: 4px; }
+.ind-galerie__defile { min-width: 0; }
+.ind-galerie__defile:focus-visible { outline-offset: 4px; }
+.ind-galerie__defile > .ind-galerie__liste { display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 340px); gap: 16px; margin-inline: calc(-1 * var(--marge));
+  padding: 0 var(--marge) 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--marge); scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.ind-galerie__liste::-webkit-scrollbar { display: none; }
+.ind-galerie__liste > li { scroll-snap-align: start; min-width: 0; }
+.ind-galerie__figure .photo { width: 100%; }
+@media (min-width: 900px) {
+  .ind-galerie { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+  .ind-galerie__tete { grid-column: 1 / span 4; align-self: start; padding-top: 4px; }
+  .ind-galerie__tete .titre-l { max-width: 10em; }
+  .ind-galerie__defile { grid-column: 5 / span 8; }
+  .ind-galerie__defile > .ind-galerie__liste { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: var(--gouttiere); margin: 0; padding: 0; overflow: visible; }
+}
+
+/* 7. Fin de page : bandeau d'appel puis industries voisines */
+.ind-suite { margin-top: clamp(56px, 7vw, 104px); }
+
+/* 8. Solutions : « Where do you start? », trois situations reliées aux offres */
+.sol-depart { display: grid; gap: 14px; }
+.sol-depart__titre { font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.sol-depart__liste { border-top: 1px solid var(--encre); }
+.sol-depart__lien { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 20px; gap: 4px 12px; align-items: center; padding: 16px 0;
+  border-bottom: 1px solid var(--ligne); color: inherit; text-decoration: none; transition: padding .45s var(--courbe); }
+.sol-depart__num { grid-row: 1 / span 2; align-self: start; padding-top: .3em; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; color: var(--texte-doux); }
+.sol-depart__cas { font-size: 1rem; font-weight: 500; line-height: 1.35; }
+.sol-depart__offre { grid-column: 2; font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--acier-fonce); }
+.sol-depart__lien > .icone { grid-column: 3; grid-row: 1 / span 2; width: 18px; height: 18px; transform: rotate(90deg); transition: transform .45s var(--courbe); }
+.sol-depart__lien:hover { padding-left: 8px; }
+.sol-depart__lien:hover .sol-depart__cas { color: var(--acier-fonce); }
+.sol-depart__lien:hover > .icone { transform: rotate(90deg) translateX(3px); }
+
+/* 9. Offres : en tête, pour qui, étapes, durée annoncée, ce que l'on reçoit, appel au générateur de défi */
+.sol-offre__tete { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 28px; }
+.sol-offre__num { font-family: var(--mono); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.sol-offre__delai { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--acier-fonce); }
+.sol-offre__delai::before { content: ''; width: 28px; height: 1px; background: currentColor; opacity: .5; }
+.sol-offre .chapo { margin-top: 20px; }
+.sol-offre__pour { margin-top: 36px; }
+.sol-offre__pour .specs__ligne { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.sol-offre__corps { display: grid; gap: 48px var(--gouttiere); margin-top: clamp(40px, 5vw, 64px); }
+.sol-offre__etapes, .sol-offre__cote { min-width: 0; }
+.sol-offre__cote { display: grid; gap: 36px; align-content: start; }
+.sol-etiquette { margin-bottom: 26px; padding-bottom: 12px; border-bottom: 1px solid var(--encre); font-family: var(--mono); font-size: .6875rem; font-weight: 400;
+  line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.sol-offre__recu .sol-etiquette { margin-bottom: 18px; }
+.sol-offre__recu .liste-coches { gap: .75rem; }
+.sol-offre__appel { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: clamp(36px, 4vw, 52px); padding-top: 28px;
+  border-top: 1px solid var(--ligne); }
+.sol-offre__aide { font-family: var(--mono); font-size: .6875rem; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
+@media (min-width: 560px) { .sol-offre__pour .specs__ligne { grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1.25rem; } }
+@media (min-width: 1080px) {
+  .sol-offre__corps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 56px); }
+}
+
+/* étapes verticales dans une offre, quelle que soit la largeur */
+.etapes.sol-etapes { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.sol-etapes .etape { gap: 6px; padding: 0 0 30px 40px; }
+.sol-etapes .etape:last-child { padding-bottom: 0; }
+.sol-etapes .etape::before { left: 7px; right: auto; top: 22px; bottom: 4px; width: 1px; height: auto; }
+.sol-etapes .etape__noeud { top: 3px; }
+.sol-etapes .etape__titre { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); }
+.sol-etapes .etape__texte { font-size: .9375rem; line-height: 1.55; }
+
+/* Frise des durées : trois pistes sur 12 mois, l'offre de la partie en valeur, la troisième ouverte (« Scoped with you ») */
+.sol-frise { --col: 2.25rem; padding: clamp(20px, 2.4vw, 28px); border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--blanc); }
+.sol-frise__tete { display: grid; gap: 4px; margin-bottom: 22px; }
+.sol-frise__tete .mono { font-size: .6875rem; letter-spacing: .1em; color: var(--texte-doux); }
+.sol-frise__duree { font-size: clamp(1.625rem, 2.4vw, 2.125rem); font-weight: 500; line-height: 1.1; letter-spacing: -.028em; font-variant-numeric: tabular-nums; }
+.sol-frise__corps { display: grid; gap: 10px; }
+.sol-frise__ligne { display: grid; grid-template-columns: var(--col) minmax(0, 1fr); align-items: center; }
+.sol-frise__nom { font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; color: var(--texte-doux); }
+.sol-frise__piste { position: relative; height: 18px;
+  background: linear-gradient(to right, var(--ligne) 1px, transparent 1px) 0 0 / 25% 100% repeat-x, linear-gradient(var(--ligne), var(--ligne)) 0 50% / 100% 1px no-repeat;
+  box-shadow: inset -1px 0 0 var(--ligne); }
+.sol-frise__plage { position: absolute; top: 5px; height: 8px; border-radius: var(--pilule); background: var(--acier-clair);
+  left: calc(var(--de, 0) / 12 * 100%); width: calc((var(--a, 12) - var(--de, 0)) / 12 * 100%);
+  transform-origin: left center; transition: transform 1.1s var(--courbe) .25s; }
+.sol-frise__ligne--ouverte .sol-frise__plage { left: 0; width: 100%; height: 2px; top: 8px; border-radius: 0;
+  background: repeating-linear-gradient(to right, var(--acier) 0 5px, transparent 5px 10px); }
+.sol-frise__ligne--actif .sol-frise__nom { color: var(--encre); font-weight: 500; }
+.sol-frise__ligne--actif .sol-frise__plage { background: var(--acier-fonce); }
+.sol-frise__ligne--actif .sol-frise__piste::before { content: ''; position: absolute; left: 0; top: 50%; width: calc(var(--de, 0) / 12 * 100%); height: 1px;
+  background: var(--encre); }
+.sol-frise__ligne--actif.sol-frise__ligne--ouverte .sol-frise__plage { top: 7px; height: 4px; background: repeating-linear-gradient(to right, var(--acier-fonce) 0 10px, transparent 10px 16px); }
+.sol-frise__ligne--actif:not(.sol-frise__ligne--ouverte) .sol-frise__plage::after { content: ''; position: absolute; right: -3px; top: 50%; width: 8px; height: 8px;
+  margin-top: -4px; border-radius: 50%; background: var(--carmin); box-shadow: 0 0 0 3px var(--blanc); }
+.sol-frise__graduations { position: relative; height: 18px; margin: 4px 0 0 var(--col); font-family: var(--mono); font-size: .625rem; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--texte-doux); }
+.sol-frise__graduations > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.sol-frise__graduations > span:nth-child(1) { left: 0; transform: none; }
+.sol-frise__graduations > span:nth-child(2) { left: 25%; }
+.sol-frise__graduations > span:nth-child(3) { left: 50%; }
+.sol-frise__graduations > span:nth-child(4) { left: 75%; }
+.sol-frise__graduations > span:nth-child(5) { right: 0; transform: none; }
+@media (max-width: 479px) { .sol-frise__unite { display: none; } }
+.sol-frise .legende { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ligne); }
+.js .sol-frise[data-revele] .sol-frise__plage { transform: scaleX(0); }
+.js .sol-frise[data-revele].est-visible .sol-frise__plage { transform: none; }
+.sol-preuve { gap: 10px; }
+
+/* 10. Comparatif des trois offres : fiche technique en mono, colonne survolée mise en valeur */
+.sol-comparatif__defile { margin-top: clamp(32px, 4vw, 56px); }
+.sol-comparatif { min-width: 760px; table-layout: fixed; }
+.sol-comparatif caption { overflow: hidden; }
+.sol-comparatif caption > span + span { float: right; }
+.sol-comparatif thead th:first-child { width: 22%; }
+.sol-comparatif thead th { vertical-align: bottom; padding-right: 20px; }
+.sol-comparatif__num { display: block; margin-bottom: 8px; color: var(--acier-fonce); }
+.sol-comparatif__nom { display: block; font-family: var(--police); font-size: 1.0625rem; font-weight: 500; line-height: 1.3; letter-spacing: -.008em;
+  text-transform: none; color: var(--encre); text-decoration: none; text-wrap: balance; }
+.sol-comparatif__nom:hover { color: var(--acier-fonce); }
+.sol-comparatif tbody th { font-family: var(--mono); font-size: .6875rem; font-weight: 400; line-height: 1.9; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--texte-doux); }
+.sol-comparatif td { padding-right: 20px; font-family: var(--mono); font-size: .8125rem; line-height: 1.6; letter-spacing: .01em; color: var(--encre);
+  transition: background-color .3s; }
+.sol-comparatif :is(th, td) { transition: background-color .3s; }
+.sol-comparatif__accent td { padding-block: 22px; }
+.sol-comparatif td.sol-comparatif__duree { font-family: var(--police); font-size: clamp(1.1875rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.2;
+  letter-spacing: -.016em; }
+.sol-comparatif__note { display: block; margin-top: 6px; font-family: var(--mono); font-size: .625rem; font-weight: 400; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--texte-doux); }
+.sol-comparatif__liens :is(th, td) { padding-block: 22px 4px; border-bottom: 0; }
+.sol-comparatif__lien { font-family: var(--police); font-size: .9375rem; letter-spacing: 0; white-space: nowrap; }
+.sol-comparatif:has(:is(td, th):nth-child(2):hover) :is(td, thead th):nth-child(2),
+.sol-comparatif:has(:is(td, th):nth-child(3):hover) :is(td, thead th):nth-child(3),
+.sol-comparatif:has(:is(td, th):nth-child(4):hover) :is(td, thead th):nth-child(4) { background: var(--givre); }
+.sol-comparatif :is(td, thead th):not(:first-child) { padding-inline: 14px; }
+
+/* 11. Premiers pas, puis au delà des six industries */
+.sol-debut .chapo { margin-top: 20px; }
+.sol-debut__etapes { margin-top: clamp(40px, 5vw, 64px); }
+.sol-debut__boutons { margin-top: clamp(40px, 5vw, 64px); }
+.sol-debut__boutons .bouton--contour .icone { width: 18px; height: 18px; margin: 0 2px 0 -4px; }
+.sol-carte__compte { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.sol-au-dela { display: grid; gap: 20px var(--gouttiere); margin-top: clamp(56px, 7vw, 104px); padding: clamp(24px, 3.5vw, 48px);
+  border: 1px dashed rgba(21, 25, 28, .3); border-radius: var(--rayon); }
+.sol-au-dela__tete { display: flex; align-items: center; gap: 14px; }
+.sol-au-dela__etiquette { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.sol-au-dela__texte { display: grid; gap: 18px; }
+.sol-au-dela__texte .doux { max-width: 32em; }
+.sol-au-dela__lien .lien-fleche { margin-top: 4px; }
+@media (min-width: 900px) {
+  .sol-au-dela { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .sol-au-dela__tete, .sol-au-dela__titre { grid-column: 1 / span 5; }
+  .sol-au-dela__titre { grid-row: 2; }
+  .sol-au-dela__texte { grid-column: 7 / span 6; grid-row: 1 / span 2; align-self: end; }
+  .sol-au-dela__lien { grid-column: 7 / span 6; grid-row: 3; }
+}
+
+/* 12. Capture et mouvement réduit : état final immédiat */
+.capture :is(.ind-app__panneau, .sol-frise__plage, .ind-app__bouton, .ind-app__bouton::after) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ind-app__panneau { animation: none !important; }
+  .js .sol-frise[data-revele] .sol-frise__plage { transform: none; }
+}

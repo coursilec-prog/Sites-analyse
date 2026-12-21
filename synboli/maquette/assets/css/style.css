@@ -91,7 +91,7 @@ h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: 500; line-height: 1.12; letter-
 p, ul, ol, dl, dd, figure, blockquote, address { margin: 0; }
 address { font-style: normal; }
 p, li, dd { text-wrap: pretty; }
-ul[class], ol[class] { list-style: none; padding: 0; }
+:where(ul[class], ol[class]) { list-style: none; padding: 0; }
 strong, b { font-weight: 600; }
 .titre-ouverture { font-size: clamp(2.75rem, 6vw, 6.25rem); font-weight: 500; line-height: 1.01; letter-spacing: -.035em; }
 .titre-page { font-size: clamp(2.5rem, 4.6vw, 4.5rem); line-height: 1.04; letter-spacing: -.032em; }

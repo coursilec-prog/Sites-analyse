@@ -1,0 +1,616 @@
+/* Synboli, pages Technologie (technology.html, classes tec-) et Société (company.html, classes soc-)
+   Chargée après style.css, pages.css et polymere.css. Ne redéfinit aucune règle commune : elle ajoute des classes à côté.
+
+   TECHNOLOGIE
+   1. Ouverture et trois piliers  2. Sommaire collant  3. Chimie : monomères vinyliques et fiche
+   4. IA : démarche inversée et capacités  5. Criblage : visuel espace collant  6. Méthode : boucle (section nuit)
+   7. Preuve : flacons et laboratoire  8. Questions  9. Appel final
+   SOCIÉTÉ
+   10. Ouverture  11. Fondateurs et monogrammes  12. Chronologie  13. Investisseurs et écosystème
+   14. Plan schématique  15. Suite (carrières, contact)
+   16. Capture et mouvement réduit */
+
+/* ==========================================================================
+   TECHNOLOGIE
+   ========================================================================== */
+
+/* 1. Ouverture : texte à gauche, colonne des trois piliers (chimie + IA = in silico et laboratoire) */
+@media (min-width: 900px) {
+  .tec-ouverture .ouverture-page__grille { align-items: end; }
+  .tec-ouverture .ouverture-page__texte { grid-column: 1 / span 6; }
+  .tec-ouverture .ouverture-page__aside { grid-column: 8 / span 5; }
+}
+.tec-ouverture__titre { white-space: normal; }
+.tec-piliers { position: relative; display: grid; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.tec-pilier { position: relative; }
+.tec-pilier + .tec-pilier { border-top: 1px solid var(--ligne); }
+.tec-pilier__lien { display: grid; grid-template-columns: 34px minmax(0, 1fr) 20px; gap: 0 14px; align-items: start; padding: 22px 22px 24px 20px;
+  color: inherit; text-decoration: none; transition: background-color .35s var(--courbe); }
+.tec-pilier:first-child .tec-pilier__lien { border-radius: var(--rayon) var(--rayon) 0 0; }
+.tec-pilier:last-child .tec-pilier__lien { border-radius: 0 0 var(--rayon) var(--rayon); }
+.tec-pilier__num { position: relative; padding-top: 1px; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; color: var(--texte-doux);
+  font-variant-numeric: tabular-nums; }
+.tec-pilier__num::after { content: ''; position: absolute; left: 1px; top: calc(100% + 8px); width: 5px; height: 5px; border-radius: 50%; background: var(--carmin);
+  opacity: 0; transform: scale(.3); transition: opacity .3s, transform .45s var(--courbe); }
+.tec-pilier__corps { display: grid; gap: 6px; min-width: 0; }
+.tec-pilier__nom { font-family: var(--mono); font-size: .75rem; font-weight: 500; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.tec-pilier__texte { max-width: 30em; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
+.tec-pilier__fleche { width: 18px; height: 18px; margin-top: 1px; color: var(--texte-doux); transition: transform .45s var(--courbe), color .3s; }
+.tec-pilier__lien:hover { background: var(--givre); }
+.tec-pilier__lien:hover .tec-pilier__fleche { color: var(--encre); transform: translateX(4px); }
+.tec-pilier__lien:hover .tec-pilier__num::after { opacity: 1; transform: none; }
+.tec-pilier__lien:focus-visible { outline-offset: -3px; }
+.tec-pilier--egal .tec-pilier__lien { background: var(--givre); }
+.tec-pilier--egal .tec-pilier__lien:hover { background: var(--brume); }
+/* signes « plus » et « égal » posés sur le filet, comme dans une équation */
+.tec-pilier--plus::before, .tec-pilier--egal::before { content: ''; position: absolute; z-index: 1; top: -13px; left: 15px; width: 25px; height: 25px;
+  border: 1px solid var(--ligne-forte); border-radius: 50%; --t: linear-gradient(var(--encre), var(--encre)); }
+.tec-pilier--plus::before { background: var(--t) center / 9px 1px no-repeat, var(--t) center / 1px 9px no-repeat, var(--blanc); }
+.tec-pilier--egal::before { background: var(--t) 50% calc(50% - 2px) / 9px 1px no-repeat, var(--t) 50% calc(50% + 2px) / 9px 1px no-repeat, var(--blanc); }
+
+/* 2. Sommaire : rangée de pilules sous l'ouverture sur téléphone, barre collante sous l'en tête dès 900 px
+   main.js pose aria-current="true" sur le lien de la partie lue ; societe.js pose .est-colle et la progression de lecture */
+.tec-sommaire { position: relative; z-index: 40; border-block: 1px solid var(--ligne); background: rgba(249, 249, 249, .88);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+.tec-sommaire__titre { display: none; }
+ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(--marge)); padding: 12px var(--marge); overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; }
+.tec-sommaire__liste::-webkit-scrollbar { display: none; }
+.tec-sommaire__liste a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px; border: 1px solid var(--ligne-forte);
+  border-radius: var(--pilule); color: var(--encre); font-size: .9375rem; text-decoration: none; white-space: nowrap;
+  transition: background-color .3s, border-color .3s, color .3s; }
+.tec-sommaire__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; color: var(--texte-doux); transition: color .3s; }
+.tec-sommaire__liste a[aria-current="true"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.tec-sommaire__liste a[aria-current="true"] .tec-sommaire__num { color: var(--acier-clair); }
+.tec-sommaire__progression { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; }
+.tec-sommaire__progression span { display: block; height: 100%; background: var(--encre); transform: scaleX(0); transform-origin: left center; }
+@media (min-width: 900px) {
+  html:has(.tec-sommaire) { scroll-padding-top: calc(var(--entete-h) + 76px); }
+  .tec-sommaire { position: sticky; top: var(--entete-h); transition: border-color .3s; }
+  .tec-sommaire.est-colle { border-top-color: transparent; }
+  .tec-sommaire__barre { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gouttiere); align-items: center; }
+  .tec-sommaire__titre { display: flex; align-items: center; gap: 10px; grid-column: 1 / span 2; font-family: var(--mono); font-size: .6875rem;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+  .tec-sommaire__titre::before { content: ''; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
+  ol.tec-sommaire__liste { grid-column: 3 / -1; justify-content: space-between; gap: 0 24px; margin: 0; padding: 0; overflow: visible; }
+  .tec-sommaire__liste a { position: relative; gap: 10px; min-height: 56px; padding: 0; border: 0; border-radius: 0; color: var(--texte-doux);
+    font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
+    background: linear-gradient(var(--encre), var(--encre)) 0 100% / 0 1px no-repeat; transition: color .3s, background-size .5s var(--courbe); }
+  .tec-sommaire__num { position: relative; }
+  .tec-sommaire__num::before { content: ''; position: absolute; left: -12px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%;
+    background: var(--carmin); opacity: 0; transform: scale(.3); transition: opacity .3s, transform .45s var(--courbe); }
+  .tec-sommaire__liste a:hover { color: var(--encre); background-size: 100% 1px; }
+  .tec-sommaire__liste a[aria-current="true"] { background: linear-gradient(var(--encre), var(--encre)) 0 100% / 100% 1px no-repeat; color: var(--encre); }
+  .tec-sommaire__liste a[aria-current="true"] .tec-sommaire__num { color: var(--encre); }
+  .tec-sommaire__liste a[aria-current="true"] .tec-sommaire__num::before { opacity: 1; transform: none; }
+}
+@media (min-width: 900px) and (max-width: 1179px) {
+  .tec-sommaire__titre { display: none; }
+  ol.tec-sommaire__liste { grid-column: 1 / -1; }
+}
+
+/* 3. Chimie : plaque des familles de monomères vinyliques (squelettes génériques dessinés), chaîne et fiche technique */
+.tec-chimie__grille { display: grid; gap: 56px var(--gouttiere); }
+@media (min-width: 900px) {
+  .tec-chimie__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+  .tec-monomeres { grid-column: 1 / span 8; }
+  .tec-chimie__fiche { grid-column: 9 / span 4; }
+}
+.tec-monomeres { min-width: 0; }
+.tec-monomeres__plaque { background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.tec-monomeres__tete { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--ligne); font-family: var(--mono);
+  font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-monomeres__liste { display: grid; }
+.tec-monomere { display: grid; grid-template-columns: 136px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 4px 18px; align-items: start; align-content: start; padding: 18px 20px;
+  border-top: 1px solid var(--ligne); transition: background-color .4s var(--courbe); }
+.tec-monomere:first-child { border-top: 0; }
+.tec-monomere__dessin { grid-row: 1 / span 3; width: 100%; height: auto; aspect-ratio: 130 / 80; overflow: visible; fill: none; stroke: var(--encre); stroke-width: 1.4;
+  stroke-linecap: round; stroke-linejoin: round; }
+.tec-monomere__dessin path, .tec-monomere__dessin circle { vector-effect: non-scaling-stroke; }
+.tec-monomere__dessin .tec-monomere__vinyle { stroke: var(--acier-fonce); stroke-width: 1.9; transition: stroke .4s var(--courbe); }
+.tec-monomere__halo { fill: var(--brume); stroke: none; transition: fill .4s var(--courbe); }
+.tec-monomere__atome { fill: var(--encre); stroke: none; font-family: var(--mono); font-size: 9.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.tec-monomere__num { padding-top: 2px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.tec-monomere__nom { font-size: 1.1875rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
+.tec-monomere__exemple { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
+.tec-monomere:hover { background: var(--givre); }
+.tec-monomere:hover .tec-monomere__halo { fill: rgba(117, 154, 171, .3); }
+.tec-monomere:hover .tec-monomere__vinyle { stroke: var(--encre); }
+.tec-monomeres__chaine { display: grid; gap: 6px; padding: 16px 20px 14px; border-top: 1px solid var(--ligne); }
+.tec-monomeres__etiquette { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--texte-doux); white-space: nowrap; }
+.tec-monomeres__fleche { position: relative; flex: 0 0 auto; width: 26px; height: 1px; background: currentColor; }
+.tec-monomeres__fleche::after { content: ''; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor; transform: rotate(45deg); }
+.tec-monomeres__cadre { --h: 60px; min-width: 0; }
+@media (min-width: 640px) {
+  .tec-monomeres__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tec-monomere { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 4px; padding: 22px 22px 26px; border-top: 0; border-left: 1px solid var(--ligne); }
+  .tec-monomere:first-child { border-left: 0; }
+  .tec-monomere__dessin { grid-row: auto; max-width: 220px; margin: 6px auto 18px; }
+  .tec-monomeres__chaine { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 14px 22px; }
+}
+.tec-chimie__fiche { min-width: 0; }
+.tec-chimie__note { margin-top: 36px; }
+.tec-chimie__note p:not(.encart__titre) { color: var(--texte-doux); font-size: .9375rem; line-height: 1.55; }
+
+/* 4. IA : la démarche inversée en trois panneaux reliés (cible, modèles, recette), puis quatre capacités */
+.tec-inverse { min-width: 0; }
+.tec-inverse__plaque { display: grid; background: var(--blanc); border: 1px solid rgba(21, 25, 28, .08); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.tec-inverse__panneau { display: grid; gap: 18px; align-content: start; min-width: 0; padding: clamp(22px, 2.4vw, 32px); }
+.tec-inverse__tete { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.tec-inverse__num { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--ligne-forte); border-radius: 50%; color: var(--acier-fonce);
+  font-size: .625rem; letter-spacing: .04em; }
+.tec-inverse__fiche { display: grid; border-top: 1px solid var(--encre); }
+.tec-inverse__fiche > div { display: grid; gap: 4px; padding: 11px 0 12px; border-bottom: 1px solid var(--ligne); }
+.tec-inverse__fiche dt { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-inverse__fiche dd { font-size: .9375rem; line-height: 1.45; }
+.tec-inverse__fiche .pastilles { gap: 6px; margin-top: 2px; }
+.tec-inverse__modele { display: flex; align-items: center; gap: 16px; }
+.tec-inverse__picto { width: 56px; height: 56px; color: var(--acier-fonce); }
+.tec-inverse__picto .icone { width: 26px; height: 26px; }
+ul.tec-inverse__operations { display: grid; gap: 4px; font-size: .9375rem; line-height: 1.4; }
+.tec-inverse__operations li { position: relative; padding-left: 18px; }
+.tec-inverse__operations li::before { content: ''; position: absolute; left: 1px; top: .55em; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
+.tec-inverse__sous-titre { display: flex; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--encre); font-family: var(--mono); font-size: .65625rem;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-inverse__classement { display: grid; gap: 11px; margin-top: -4px; }
+.tec-inverse__candidat { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; align-items: center; font-family: var(--mono); font-size: .6875rem;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-inverse__barre { position: relative; height: 6px; border-radius: 1px; background: var(--givre); }
+.tec-inverse__barre span { position: absolute; inset: 0; border-radius: 1px; background: var(--acier); transform: scaleX(var(--f)); transform-origin: left center; }
+.tec-inverse__candidat--retenu { color: var(--encre); }
+.tec-inverse__candidat--retenu .tec-inverse__barre span { background: var(--acier-fonce); }
+.tec-inverse__candidat--retenu .tec-inverse__barre::after { content: ''; position: absolute; top: 50%; left: calc(var(--f) * 100%); width: 7px; height: 7px; margin: -3.5px 0 0 6px;
+  border-radius: 50%; background: var(--carmin); }
+.tec-inverse__panneau--recette { background: var(--brume); }
+/* liaison : une flèche fine et son mot, verticale sur téléphone, horizontale sur grand écran */
+.tec-inverse__liaison { position: relative; display: flex; align-items: center; gap: 12px; height: 56px; margin-inline: clamp(22px, 2.4vw, 32px); }
+.tec-inverse__ligne { position: relative; width: 1px; height: 100%; background: var(--encre); transform-origin: top center; }
+.tec-inverse__ligne::after { content: ''; position: absolute; left: -3px; bottom: 0; width: 7px; height: 7px; border-right: 1px solid var(--encre); border-bottom: 1px solid var(--encre);
+  transform: rotate(45deg); }
+.tec-inverse__mot { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+@media (max-width: 959px) { .tec-inverse__panneau--recette { border-radius: 0 0 var(--rayon) var(--rayon); } }
+@media (min-width: 960px) {
+  .tec-inverse__plaque { grid-template-columns: minmax(0, 1fr) clamp(56px, 5.8vw, 84px) minmax(0, 1.08fr) clamp(56px, 5.8vw, 84px) minmax(0, 1fr); }
+  .tec-inverse__panneau--recette { border-radius: 0 var(--rayon) var(--rayon) 0; }
+  .tec-inverse__liaison { flex-direction: column; justify-content: center; gap: 10px; height: auto; margin: 0; }
+  .tec-inverse__ligne { width: 100%; height: 1px; transform-origin: left center; }
+  .tec-inverse__ligne::after { left: auto; right: 0; bottom: -3px; border-bottom: 0; border-top: 1px solid var(--encre); }
+  .tec-inverse__mot { order: -1; text-align: center; }
+}
+/* apparition : les barres de classement se remplissent, les liaisons se tracent */
+.js .tec-inverse .tec-inverse__barre span { transform: scaleX(0); transition: transform 1.2s var(--courbe) calc(.5s + var(--i, 0) * .12s); }
+.js .tec-inverse.est-visible .tec-inverse__barre span { transform: scaleX(var(--f)); }
+.js .tec-inverse .tec-inverse__candidat--retenu .tec-inverse__barre::after { opacity: 0; transition: opacity .5s var(--courbe) 1.5s; }
+.js .tec-inverse.est-visible .tec-inverse__candidat--retenu .tec-inverse__barre::after { opacity: 1; }
+.js .tec-inverse .tec-inverse__ligne { transform: scale(0); transition: transform .9s var(--courbe) .25s; }
+.js .tec-inverse .tec-inverse__liaison:last-of-type .tec-inverse__ligne { transition-delay: 1.3s; }
+.js .tec-inverse.est-visible .tec-inverse__ligne { transform: none; }
+.tec-inverse .legende { margin-top: 14px; }
+
+.tec-capacites { display: grid; gap: 40px var(--gouttiere); margin-top: clamp(64px, 7vw, 104px); }
+.tec-capacite { display: grid; gap: 12px; align-content: start; justify-items: start; padding-top: 22px; border-top: 1px solid var(--encre); }
+.tec-capacite .pictogramme { margin-bottom: 8px; }
+.tec-capacite p { max-width: 26em; color: var(--texte-doux); font-size: .9375rem; line-height: 1.55; }
+.tec-capacite .lien-fleche { margin-top: 6px; font-size: .9375rem; }
+@media (max-width: 639px) {
+  .tec-capacites { gap: 0; }
+  .tec-capacite { grid-template-columns: 48px minmax(0, 1fr); gap: 8px 18px; padding-block: 22px 30px; }
+  .tec-capacite > * { grid-column: 2; }
+  .tec-capacite .pictogramme { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+  .tec-capacite .titre-m { padding-top: 10px; }
+}
+@media (min-width: 640px) { .tec-capacites { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .tec-capacites { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 5. Criblage : le visuel espace de polymere.js, collant, piloté par les quatre étapes
+   téléphone : visuel collant sous l'en tête, sur fond papier, et les étapes défilent dessous
+   ordinateur : visuel collant à gauche, centré dans la hauteur utile, étapes à droite sur un rail */
+.tec-espace { position: relative; display: grid; }
+.tec-espace__visuel { position: sticky; top: var(--entete-h); z-index: 3; margin-inline: calc(-1 * var(--marge)); padding: 10px var(--marge) 12px; background: var(--papier);
+  border-bottom: 1px solid var(--ligne); }
+.tec-espace__visuel::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 32px; pointer-events: none;
+  background: linear-gradient(var(--papier), rgba(249, 249, 249, 0)); }
+.tec-espace__figure { width: min(100%, 42svh); margin-inline: auto; }
+.tec-espace__cadre { position: relative; aspect-ratio: 1 / 1; --repere: rgba(21, 25, 28, .3); }
+.tec-espace__cadre > .polymere { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tec-espace__cadre::before { content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity .8s var(--courbe);
+  background: radial-gradient(circle, rgba(74, 109, 125, .3) 1px, transparent 1.5px) 50% 50% / 22px 22px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); }
+.tec-espace__cadre:has(.polymere__toile)::before { opacity: 0; }
+.tec-espace__cadre.reperes:has(.polymere__toile)::after { display: none; }
+.tec-espace__legende { display: none; }
+.tec-espace__etapes { position: relative; z-index: 1; }
+.tec-espace__etape { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 60svh; padding-block: 40px; }
+.tec-espace__etape + .tec-espace__etape { border-top: 1px solid var(--ligne); }
+.tec-espace__etape > * { transition: opacity .5s var(--courbe); }
+.js:not(.capture) .tec-espace__etape:not(.est-actif) > * { opacity: .34; }
+.tec-espace__num { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-family: var(--mono); font-size: .75rem;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.tec-espace__num > span:first-child { color: var(--encre); font-weight: 500; }
+.tec-espace__lieu { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
+  font-size: .625rem; color: var(--texte-doux); }
+.tec-espace__texte { max-width: 30em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.55; color: var(--texte-doux); }
+/* clé de lecture de la figure, signes dessinés en CSS */
+ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; border-top: 1px dashed var(--ligne-forte); font-family: var(--mono); font-size: .6875rem;
+  line-height: 1.4; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-cle li { display: inline-flex; align-items: center; gap: 10px; }
+.tec-cle__signe { position: relative; flex: 0 0 auto; display: inline-block; }
+.tec-cle__signe--point { width: 6px; height: 6px; border-radius: 50%; background: var(--acier); }
+.tec-cle__signe--amas { width: 16px; height: 12px; background:
+  radial-gradient(circle, var(--acier-fonce) 1.4px, transparent 1.9px) 2px 5px / 5px 5px no-repeat,
+  radial-gradient(circle, var(--acier) 1.4px, transparent 1.9px) 7px 1px / 5px 5px no-repeat,
+  radial-gradient(circle, var(--acier) 1.4px, transparent 1.9px) 10px 6px / 5px 5px no-repeat,
+  radial-gradient(circle, var(--acier-fonce) 1.2px, transparent 1.7px) 5px 7px / 5px 5px no-repeat; }
+.tec-cle__signe--front { width: 18px; height: 12px; --c: linear-gradient(var(--acier-fonce), var(--acier-fonce)); background:
+  var(--c) 0 1px / 7px 1.5px no-repeat, var(--c) 6px 1px / 1.5px 6px no-repeat, var(--c) 6px 6px / 7px 1.5px no-repeat, var(--c) 12px 6px / 1.5px 6px no-repeat; }
+.tec-cle__signe--zone { width: 16px; height: 12px; background: var(--brume); border-left: 1px dashed var(--acier-fonce); border-bottom: 1px dashed var(--acier-fonce); }
+.tec-cle__signe--anneau { width: 9px; height: 9px; border: 1.5px solid var(--encre); border-radius: 50%; }
+.tec-cle__signe--carre { width: 8px; height: 8px; background: var(--encre); }
+.tec-cle__signe--carmin { width: 8px; height: 8px; background: var(--carmin); }
+.tec-cle__signe--fleche { width: 14px; height: 9px; border-top: 1.5px solid var(--acier-fonce); border-right: 1.5px solid var(--acier-fonce); border-radius: 0 9px 0 0; }
+.tec-cle__signe--fleche::after { content: ''; position: absolute; right: -4.5px; bottom: -2px; border: 3.5px solid transparent; border-top: 5px solid var(--acier-fonce); }
+@media (min-width: 900px) {
+  .tec-espace { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gouttiere); align-items: start; }
+  .tec-espace__visuel { grid-column: 1 / span 6; grid-row: 1; top: calc(var(--entete-h) + 57px); display: grid; place-items: start;
+    height: calc(100svh - var(--entete-h) - 57px); margin: 0; padding: 3.5vh 0 0; background: none; border: 0; }
+  .tec-espace__visuel::after { display: none; }
+  .tec-espace__figure { width: min(100%, calc(100svh - var(--entete-h) - 57px - 3.5vh - 120px)); margin: 0; }
+  .tec-espace__legende { display: flex; margin-top: 14px; }
+  .tec-espace__etapes { grid-column: 8 / span 5; grid-row: 1; padding-bottom: 14svh; border-left: 1px solid var(--ligne); }
+  .tec-espace__etape { min-height: 82svh; padding: 56px 0 56px clamp(28px, 3vw, 44px); }
+  .tec-espace__etape + .tec-espace__etape { border-top: 0; }
+  /* repère sur le rail : un anneau, plein carmin pour l'étape lue */
+  .tec-espace__num::before { content: ''; position: absolute; left: calc(-1 * clamp(28px, 3vw, 44px) - 5px); top: 50%; width: 9px; height: 9px; margin-top: -5px;
+    border: 1.5px solid var(--acier-fonce); border-radius: 50%; background: var(--papier); transition: background-color .4s, border-color .4s, transform .5s var(--courbe); }
+  .tec-espace__etape.est-actif .tec-espace__num::before { background: var(--carmin); border-color: var(--carmin); transform: scale(1.15); }
+}
+
+/* 6. Méthode : variante de la boucle de l'accueil. Visuel boucle à gauche, quatre étapes détaillées en grille à droite ;
+   survoler ou toucher une étape allume son nœud (societe.js), l'étape 01 est active par défaut */
+.tec-boucle__grille { display: grid; gap: 48px var(--gouttiere); }
+.tec-boucle__figure { min-width: 0; }
+.tec-boucle__cadre { position: relative; width: min(100%, 540px); aspect-ratio: 1 / 1; margin-inline: auto; }
+.tec-boucle__cadre > .polymere { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.tec-boucle__cadre::before { content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity .8s var(--courbe);
+  background: radial-gradient(circle, rgba(169, 195, 207, .3) 1px, transparent 1.5px) 50% 50% / 22px 22px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); }
+.tec-boucle__cadre:has(.polymere__svg)::before { opacity: 0; }
+.tec-boucle__cadre.reperes:has(.polymere__svg)::after { display: none; }
+.tec-boucle__figure .legende { justify-content: center; margin-top: 10px; }
+.tec-boucle__etapes { display: grid; border-top: 1px solid var(--nuit-ligne); }
+.tec-boucle__etape { position: relative; display: grid; gap: 10px; align-content: start; padding: 26px 0 28px; border-bottom: 1px solid var(--nuit-ligne); cursor: default; }
+.tec-boucle__tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.tec-boucle__num { position: relative; display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: .75rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--acier-clair); }
+.tec-boucle__num .icone { width: 20px; height: 20px; }
+.tec-boucle__num::after { content: ''; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--carmin); opacity: 0; transform: scale(.3);
+  transition: opacity .35s, transform .45s var(--courbe); }
+.tec-boucle__etape.est-actif .tec-boucle__num::after { opacity: 1; transform: none; }
+.tec-boucle__etape h3 { color: var(--nuit-texte); transition: color .45s var(--courbe); }
+.tec-boucle__texte { max-width: 30em; font-size: .9375rem; line-height: 1.55; color: var(--nuit-doux); transition: color .45s var(--courbe); }
+.tec-boucle__sortie { display: grid; gap: 3px; margin-top: 8px; padding-top: 12px; border-top: 1px dashed rgba(233, 239, 242, .18); font-size: .9375rem; line-height: 1.45;
+  color: var(--nuit-texte); }
+.tec-boucle__sortie span { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-clair); }
+.js:not(.capture) .tec-boucle__etape:not(.est-actif) h3 { color: rgba(233, 239, 242, .74); }
+.js:not(.capture) .tec-boucle__etape:not(.est-actif) .tec-boucle__texte { color: rgba(233, 239, 242, .56); }
+.tec-boucle__retour { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--nuit-ligne); }
+.tec-boucle__retour-icone { display: inline-grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border: 1px solid rgba(169, 195, 207, .5); border-radius: 50%;
+  color: var(--acier-clair); }
+.tec-boucle__retour-icone .icone { width: 20px; height: 20px; }
+.tec-boucle__retour .mono { color: var(--acier-clair); }
+.tec-boucle__retour-texte { flex-basis: 100%; max-width: 32em; font-size: clamp(1.1875rem, 1.6vw, 1.4375rem); font-weight: 500; line-height: 1.3; letter-spacing: -.015em; }
+@media (min-width: 640px) {
+  .tec-boucle__etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gouttiere); }
+  .tec-boucle__etape { padding-right: 8px; }
+}
+@media (min-width: 1180px) {
+  .tec-boucle__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; }
+  .tec-boucle__figure { grid-column: 1 / span 5; }
+  .tec-boucle__etapes { grid-column: 7 / span 6; }
+}
+@media (min-width: 900px) {
+  .tec-boucle__retour { flex-wrap: nowrap; gap: 0 20px; margin-top: clamp(48px, 5vw, 72px); }
+  .tec-boucle__retour .mono { flex: 0 0 auto; width: calc((100% + var(--gouttiere)) / 2 - 84px); }
+  .tec-boucle__retour-texte { flex: 1 1 auto; max-width: none; }
+}
+
+/* 7. Preuve : plaque des cinq flacons (50 g chacun), parcours en trois temps, laboratoire de Mérignac */
+.tec-preuve__grille { display: grid; gap: 64px var(--gouttiere); }
+@media (min-width: 900px) {
+  .tec-preuve__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+  .tec-flacons { grid-column: 1 / span 7; }
+  .tec-labo { grid-column: 9 / span 4; }
+}
+.tec-flacons { min-width: 0; }
+.tec-flacons__plaque { padding: 0 clamp(18px, 2.4vw, 32px) clamp(20px, 2.4vw, 28px); background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon);
+  --repere: rgba(21, 25, 28, .3); }
+.tec-flacons__tete { margin-inline: calc(-1 * clamp(18px, 2.4vw, 32px)); padding-inline: clamp(18px, 2.4vw, 32px); border-top: 0; }
+ol.tec-flacons__rangee { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 12px; padding-top: clamp(28px, 3.4vw, 48px); }
+.tec-flacon { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.tec-flacon__dessin { width: 100%; max-width: 92px; height: auto; margin-bottom: 8px; overflow: visible; transition: transform .6s var(--courbe); }
+/* pièces du flacon (symbole #tec-flacon) ; la teinte de la poudre change d'un échantillon à l'autre */
+.tec-flacon:nth-child(1) { --poudre: #e6eef2; }
+.tec-flacon:nth-child(2) { --poudre: #f3efe6; }
+.tec-flacon:nth-child(3) { --poudre: #dfe9ee; }
+.tec-flacon:nth-child(4) { --poudre: #eef0ec; }
+.tec-flacon:nth-child(5) { --poudre: #e9e6ee; }
+.tec-flacon__bouchon { fill: var(--encre); }
+.tec-flacon__stries { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 1; }
+.tec-flacon__col { fill: rgba(255, 255, 255, .7); stroke: var(--encre); stroke-width: 1.25; stroke-linejoin: round; }
+.tec-flacon__poudre { fill: var(--poudre, var(--brume)); }
+.tec-flacon__grain { opacity: .55; }
+.tec-flacon__surface { fill: none; stroke: var(--acier-fonce); stroke-width: 1; }
+.tec-flacon__etiquette { fill: var(--blanc); stroke: var(--encre); stroke-width: .75; }
+.tec-flacon__graduation { fill: none; stroke: var(--encre); stroke-width: .75; opacity: .45; }
+#tec-poudre circle { fill: var(--acier-fonce); }
+.tec-flacon__num { width: calc(100% + 12px); padding-top: 12px; border-top: 1px solid var(--encre); font-family: var(--mono); font-size: .625rem; letter-spacing: .08em;
+  text-align: center; text-transform: uppercase; color: var(--texte-doux); white-space: nowrap; }
+.tec-flacon__masse { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.tec-flacon:hover .tec-flacon__dessin { transform: translateY(-6px); }
+ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--ligne); font-size: .9375rem; line-height: 1.45; }
+.tec-flacons__parcours li { position: relative; display: grid; gap: 2px; }
+.tec-flacons__etape { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+@media (min-width: 640px) {
+  ol.tec-flacons__parcours { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gouttiere); }
+  .tec-flacons__parcours li + li::before { content: ''; position: absolute; left: calc(-1 * var(--gouttiere) + 4px); top: 5px; width: 8px; height: 8px;
+    border-top: 1px solid var(--texte-doux); border-right: 1px solid var(--texte-doux); transform: rotate(45deg); }
+}
+@media (max-width: 479px) {
+  .tec-flacons__rangee { gap: 0 6px; }
+  .tec-flacon__num { width: calc(100% + 6px); font-size: .5625rem; letter-spacing: .04em; }
+  .tec-flacon__masse { font-size: .9375rem; }
+}
+.js .tec-flacons .tec-flacon { opacity: 0; transform: translateY(12px); transition: opacity .6s var(--courbe) calc(.2s + var(--i) * .1s), transform .8s var(--courbe) calc(.2s + var(--i) * .1s); }
+.js .tec-flacons.est-visible .tec-flacon { opacity: 1; transform: none; }
+.tec-labo { display: grid; gap: 16px; align-content: start; justify-items: start; min-width: 0; }
+.tec-labo .figure { width: 100%; margin-bottom: 12px; }
+.tec-labo .doux { max-width: 28em; }
+
+/* 8. Questions : titre à gauche, accordéons à droite */
+.tec-questions__grille { display: grid; gap: 40px var(--gouttiere); }
+.tec-questions__tete { display: grid; gap: 18px; align-content: start; }
+.tec-questions__tete .surtitre { margin-bottom: 2px; }
+.tec-questions__tete .doux { max-width: 22em; }
+.tec-questions__liste .liste-reperes { gap: .5rem; }
+@media (min-width: 900px) {
+  .tec-questions__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+  .tec-questions__tete { grid-column: 1 / span 4; position: sticky; top: calc(var(--entete-h) + 96px); }
+  .tec-questions__liste { grid-column: 6 / span 7; }
+}
+
+/* 9. Appel final de la page */
+.tec-fin__bandeau .boutons { justify-content: flex-start; }
+
+/* ==========================================================================
+   SOCIÉTÉ
+   ========================================================================== */
+
+/* 10. Ouverture : la promesse sur dix colonnes, une chaîne de polymère, puis les faits */
+@media (min-width: 900px) { .soc-ouverture .soc-ouverture__texte { grid-column: 1 / span 11; } }
+.soc-ouverture .soc-ouverture__titre { max-width: 17.5em; }
+@media (max-width: 639px) { .soc-ouverture .soc-ouverture__titre { font-size: 2.25rem; } }
+.soc-ouverture__texte .chapo { max-width: 36em; }
+.soc-ouverture__chaine { position: relative; margin-top: clamp(40px, 5vw, 72px); }
+.soc-ouverture__chaine .cadre-visuel--chaine { --h: 64px; }
+.soc-ouverture__pied { margin-top: clamp(28px, 3vw, 44px); }
+.js:not(.capture) .soc-ouverture__chaine { animation: page-fondu 1.2s var(--courbe) .3s both; }
+
+/* L'origine : la chaîne des étapes de pages.css, nœud final carmin */
+.soc-lignee .etape__titre { max-width: 14em; }
+
+/* 11. Fondateurs : cartes blanches, monogramme en disque acier avec orbite pointillée (écho au logo et aux atomes) */
+.soc-fondateurs { display: grid; gap: var(--gouttiere); }
+.soc-fondateur { position: relative; display: flex; flex-direction: column; gap: 10px; padding: clamp(24px, 2.6vw, 36px); background: var(--blanc);
+  border: 1px solid rgba(21, 25, 28, .08); border-radius: var(--rayon); transition: border-color .35s var(--courbe), box-shadow .35s var(--courbe); }
+.soc-fondateur:hover { border-color: var(--ligne-forte); box-shadow: var(--ombre-douce); }
+.soc-fondateur__haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.soc-fondateur__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; color: var(--texte-doux); }
+.soc-monogramme { width: 104px; height: 104px; overflow: visible; }
+.soc-monogramme__orbite { fill: none; stroke: var(--ligne-forte); stroke-width: 1; stroke-dasharray: 1.5 4.5; }
+.soc-monogramme__satellite { transform-box: view-box; transform-origin: 56px 56px; transform: rotate(-38deg); transition: transform 1.4s var(--courbe); }
+.soc-monogramme__satellite circle { fill: var(--blanc); stroke: var(--acier-fonce); stroke-width: 1.5; }
+.soc-monogramme__disque { fill: var(--acier); transition: fill .45s var(--courbe); }
+.soc-monogramme__initiales { fill: var(--blanc); font-family: var(--mono); font-size: 21px; font-weight: 500; letter-spacing: .08em; text-anchor: middle; dominant-baseline: central; }
+.soc-fondateur:hover .soc-monogramme__satellite { transform: rotate(82deg); }
+.soc-fondateur:hover .soc-monogramme__disque { fill: var(--acier-fonce); }
+.soc-fondateur__nom { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.022em; }
+.soc-fondateur__role { font-family: var(--mono); font-size: .6875rem; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.soc-fondateur__texte { max-width: 30em; margin-bottom: 18px; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
+.soc-fondateur__domaine { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--ligne); font-family: var(--mono);
+  font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.soc-fondateur__domaine .icone { width: 18px; height: 18px; color: var(--acier-fonce); }
+@media (min-width: 640px) and (max-width: 899px) {
+  .soc-fondateur { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 24px; }
+  .soc-fondateur > * { grid-column: 2; }
+  .soc-fondateur__haut { grid-column: 1; grid-row: 1 / span 5; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; margin: 0; }
+}
+@media (min-width: 900px) { .soc-fondateurs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.soc-equipe__pied { display: grid; gap: 24px var(--gouttiere); margin-top: clamp(48px, 6vw, 80px); padding-top: 28px; border-top: 1px solid var(--encre); }
+.soc-equipe__phrase { max-width: 20em; font-size: clamp(1.5rem, 2.1vw, 2rem); font-weight: 500; line-height: 1.14; letter-spacing: -.022em; }
+.soc-equipe__phrase em { font-style: normal; color: var(--texte-doux); }
+.soc-equipe__liens { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.soc-equipe__liens .icone:not(.icone--fleche, .icone--diagonale) { width: 18px; height: 18px; color: var(--acier-fonce); }
+@media (min-width: 900px) {
+  .soc-equipe__pied { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+  .soc-equipe__phrase { grid-column: 1 / span 7; }
+  .soc-equipe__liens { grid-column: 8 / span 5; justify-content: flex-end; }
+}
+
+/* 12. Chronologie : liste verticale reliée sur téléphone, frise horizontale qui défile dès 900 px
+   (boutons, glisser à la souris, flèches du clavier, curseur de progression posé par societe.js) */
+.soc-frise { position: relative; }
+.soc-frise__piste { position: relative; display: grid; }
+.soc-jalon { position: relative; display: grid; gap: 6px; align-content: start; justify-items: start; padding: 0 0 34px 40px; min-width: 0; }
+.soc-jalon::before { content: ''; position: absolute; left: 7px; top: 22px; bottom: 2px; width: 1px; background: var(--ligne-forte); }
+.soc-jalon:last-child { padding-bottom: 0; }
+.soc-jalon:last-child::before { display: none; }
+.soc-jalon:has(+ .soc-jalon--futur)::before { background: repeating-linear-gradient(to bottom, var(--ligne-forte) 0 4px, transparent 4px 9px); }
+.soc-jalon__noeud { position: absolute; left: 0; top: 3px; width: 15px; height: 15px; border: 1.5px solid var(--acier-fonce); border-radius: 50%; background: var(--papier); }
+.soc-jalon--retenu .soc-jalon__noeud { border-color: var(--carmin); background: var(--carmin); box-shadow: 0 0 0 4px rgba(156, 36, 52, .12); }
+.soc-jalon--futur .soc-jalon__noeud { border-style: dashed; border-color: var(--texte-doux); }
+.soc-jalon__date { font-family: var(--mono); font-size: .75rem; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.soc-jalon__titre { margin-top: 2px; font-size: clamp(1.1875rem, 1.45vw, 1.375rem); font-weight: 500; line-height: 1.22; letter-spacing: -.014em; }
+.soc-jalon__texte { max-width: 24em; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
+.soc-jalon__type { display: inline-flex; align-items: center; min-height: 24px; margin-top: 8px; padding: 2px 10px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
+  font-family: var(--mono); font-size: .625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.soc-jalon--retenu .soc-jalon__type { border-color: transparent; background: var(--brume); color: var(--encre); }
+.soc-frise__commandes { display: none; }
+@media (min-width: 900px) {
+  .soc-frise__fenetre { margin-inline: calc(-1 * var(--marge)); padding: 4px var(--marge) 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--marge); overscroll-behavior-x: contain; }
+  .soc-frise__fenetre::-webkit-scrollbar { display: none; }
+  .soc-frise.est-defilable .soc-frise__fenetre { cursor: grab; }
+  .soc-frise.est-glisse .soc-frise__fenetre { cursor: grabbing; scroll-snap-type: none; -webkit-user-select: none; user-select: none; }
+  .soc-frise__fenetre { --debut: #000; --fin: #000; -webkit-mask-image: linear-gradient(to right, var(--debut), #000 72px, #000 calc(100% - 140px), var(--fin));
+    mask-image: linear-gradient(to right, var(--debut), #000 72px, #000 calc(100% - 140px), var(--fin)); }
+  .soc-frise[data-debut="non"] .soc-frise__fenetre { --debut: transparent; }
+  .soc-frise[data-fin="non"] .soc-frise__fenetre { --fin: transparent; }
+  .soc-frise__piste { grid-auto-flow: column; grid-auto-columns: clamp(280px, 23vw, 336px); width: max-content; }
+  .soc-jalon { display: flex; flex-direction: column; align-items: flex-start; padding: 46px 36px 6px 0; scroll-snap-align: start; }
+  .soc-jalon__type { margin-top: auto; }
+  .soc-jalon:last-child { padding-bottom: 6px; }
+  .soc-jalon__texte { margin-bottom: 14px; }
+  .soc-jalon::before { left: 24px; right: 0; top: 7px; bottom: auto; width: auto; height: 1px; }
+  .soc-jalon:last-child::before { display: block; right: 30%; background: linear-gradient(to right, var(--ligne-forte), transparent); }
+  .soc-jalon:has(+ .soc-jalon--futur)::before { background: repeating-linear-gradient(to right, var(--ligne-forte) 0 4px, transparent 4px 9px); }
+  .soc-jalon__noeud { top: 0; }
+  /* rupture d'échelle entre 2026 et 2030 */
+  .soc-jalon--futur::after { content: ''; position: absolute; left: -44px; top: 0; width: 9px; height: 15px; border-left: 1px solid var(--encre); border-right: 1px solid var(--encre);
+    background: var(--papier); transform: skewX(-24deg); }
+  .soc-jalon__texte { max-width: 21em; }
+  .soc-frise__commandes { display: flex; align-items: center; gap: 12px; margin-top: 36px; }
+  .soc-frise__progression { position: relative; flex: 1 1 auto; height: 1px; margin-right: 20px; background: var(--ligne); }
+  .soc-frise__progression span { position: absolute; top: -1px; height: 3px; border-radius: 2px; background: var(--encre);
+    width: calc(var(--taille, .4) * 100%); left: calc(var(--position, 0) * (100% - var(--taille, .4) * 100%)); transition: left .15s linear; }
+  .soc-frise__bouton { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--ligne-forte); border-radius: 50%;
+    background: transparent; color: var(--encre); cursor: pointer; transition: background-color .3s, border-color .3s, color .3s, opacity .3s; }
+  .soc-frise__bouton .icone { width: 18px; height: 18px; transition: transform .45s var(--courbe); }
+  .soc-frise__bouton:first-of-type .icone { transform: scaleX(-1); }
+  .soc-frise__bouton:not(:disabled):hover { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+  .soc-frise__bouton:disabled { opacity: .32; cursor: default; }
+  .soc-frise:not(.est-defilable) .soc-frise__commandes { display: none; }
+}
+
+/* 13. Investisseurs et écosystème : plaque de la levée (texte, aucun faux logo), logos des partenaires, mentions en texte */
+.soc-levee { position: relative; display: grid; background: var(--blanc); border: 1px solid rgba(21, 25, 28, .08); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.soc-levee__montant { display: grid; gap: 10px; align-content: start; padding: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--ligne); }
+.soc-levee__etiquette { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.soc-levee__chiffre { font-size: clamp(2.5rem, 4.6vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.soc-levee__date { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.soc-levee__fonds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.soc-fonds { display: grid; gap: 8px; align-content: space-between; min-width: 0; padding: clamp(24px, 3vw, 40px); }
+.soc-fonds + .soc-fonds { border-left: 1px solid var(--ligne); }
+.soc-fonds__role { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.soc-fonds__role::before { content: ''; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
+.soc-fonds__nom { margin-top: clamp(16px, 3vw, 40px); font-size: clamp(2.25rem, 4.2vw, 4rem); font-weight: 600; line-height: .95; letter-spacing: -.045em; transition: color .35s; }
+.soc-fonds__fonds { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.soc-fonds:hover .soc-fonds__nom { color: var(--acier-fonce); }
+@media (min-width: 900px) {
+  .soc-levee { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .soc-levee__montant { grid-column: 1 / span 5; align-content: space-between; border-bottom: 0; border-right: 1px solid var(--ligne); }
+  .soc-levee__fonds { grid-column: 6 / -1; }
+}
+.soc-soutiens__titre { margin: clamp(64px, 7vw, 104px) 0 18px; font-family: var(--mono); font-size: .75rem; font-weight: 400; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--texte-doux); }
+.soc-partenaires { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ligne); border-left: 1px solid var(--ligne); }
+.soc-partenaire { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; aspect-ratio: 4 / 3; padding: 16px; border-right: 1px solid var(--ligne);
+  border-bottom: 1px solid var(--ligne); transition: background-color .35s var(--courbe); }
+.soc-partenaire__logo { display: grid; place-items: center; min-height: 0; }
+.soc-partenaire__logo img { width: auto; height: auto; max-width: 74%; max-height: 50px; object-fit: contain; filter: grayscale(1); opacity: .7; mix-blend-mode: multiply;
+  transition: filter .45s var(--courbe), opacity .45s var(--courbe); }
+.soc-partenaire__logo .soc-partenaire__img--carre { max-height: 66px; }
+.soc-partenaire__role { font-family: var(--mono); font-size: .625rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
+.soc-partenaire:hover { background: var(--blanc); }
+.soc-partenaire:hover img { filter: none; opacity: 1; mix-blend-mode: normal; }
+@media (min-width: 640px) { .soc-partenaires { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1080px) {
+  .soc-partenaires { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .soc-partenaire { padding: 18px; }
+  .soc-partenaire__logo img { max-height: 54px; }
+  .soc-partenaire__logo .soc-partenaire__img--carre { max-height: 72px; }
+}
+.soc-mentions { display: grid; gap: 0 var(--gouttiere); margin-top: 40px; }
+.soc-mention { display: grid; gap: 6px; align-content: start; padding-block: 18px 22px; border-top: 1px solid var(--encre); }
+.soc-mention__nom { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+.soc-mention__texte { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+@media (min-width: 640px) { .soc-mentions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .soc-mentions { grid-template-columns: repeat(6, minmax(0, 1fr)); } .soc-mention { grid-column: span 3; } }
+
+/* 14. Le lieu : texte et coordonnées à gauche, plan schématique dessiné (style instrument) à droite */
+.soc-lieu__grille { display: grid; gap: 48px var(--gouttiere); }
+.soc-lieu__texte { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.soc-lieu__texte .surtitre { margin-bottom: 2px; }
+.soc-lieu__texte .doux { max-width: 26em; }
+.soc-lieu__coordonnees { margin-top: 18px; }
+@media (min-width: 900px) {
+  .soc-lieu__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; }
+  .soc-lieu__texte { grid-column: 1 / span 5; }
+  .soc-plan { grid-column: 7 / span 6; }
+}
+.soc-plan { min-width: 0; }
+.soc-plan__cadre { position: relative; overflow: hidden; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.soc-plan__cadre.reperes { overflow: visible; }
+.soc-plan__dessin { display: block; width: 100%; height: auto; border-radius: inherit; }
+.soc-plan__croix { fill: none; stroke: rgba(21, 25, 28, .1); stroke-width: 1; }
+.soc-plan__graduation { fill: none; stroke: var(--ligne-forte); stroke-width: 1; }
+.soc-plan__zone { fill: rgba(117, 154, 171, .1); stroke: rgba(74, 109, 125, .5); stroke-width: 1; stroke-dasharray: 3 4; }
+.soc-plan__zone--fine { fill: rgba(117, 154, 171, .07); }
+.soc-plan__fleuve { fill: none; stroke: var(--acier); stroke-width: 1.5; stroke-linecap: round; }
+.soc-plan__fleuve--berge { stroke-width: 1; opacity: .45; }
+.soc-plan__route { fill: none; stroke: rgba(21, 25, 28, .3); stroke-width: 1; stroke-dasharray: 2 5; }
+.soc-plan__aeroport rect { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.25; }
+.soc-plan__ville circle { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.25; }
+.soc-plan__ville .soc-plan__centre { fill: var(--encre); stroke: none; }
+.soc-plan__point { fill: var(--carmin); }
+.soc-plan__anneau { fill: none; stroke: var(--carmin); stroke-width: 1; }
+.soc-plan__onde { fill: none; stroke: var(--carmin); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.js:not(.capture) .soc-plan__onde { animation: soc-onde 3.2s var(--courbe) infinite; }
+.js:not(.capture) .soc-plan__onde--2 { animation-delay: 1.6s; }
+@keyframes soc-onde { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(3.6); } }
+.soc-plan__renvoi { fill: none; stroke: var(--encre); stroke-width: 1; }
+.soc-plan__etiquette { fill: var(--texte-doux); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.soc-plan__etiquette--forte { fill: var(--encre); font-size: 14px; font-weight: 500; }
+.soc-plan__etiquette--fleuve { fill: var(--acier-fonce); font-size: 11px; }
+.soc-plan__nord circle { fill: var(--blanc); stroke: var(--ligne-forte); stroke-width: 1; }
+.soc-plan__nord path { fill: var(--encre); }
+.soc-plan__nord text { fill: var(--encre); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+@media (max-width: 639px) {
+  .soc-plan__etiquette { font-size: 18px; letter-spacing: .06em; }
+  .soc-plan__etiquette--forte { font-size: 20px; }
+  .soc-plan__etiquette--fleuve { font-size: 17px; }
+  .soc-plan__nord text { font-size: 17px; }
+}
+
+/* 15. Suite : carrières et contact, deux grands liens */
+.soc-suite__liste { display: grid; border-top: 1px solid var(--encre); }
+.soc-suite__lien { position: relative; display: grid; gap: 10px; align-content: start; padding: 30px 72px 34px 0; border-bottom: 1px solid var(--ligne); color: inherit;
+  text-decoration: none; }
+.soc-suite__etiquette { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.soc-suite__titre { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -.034em; transition: transform .6s var(--courbe), color .3s; }
+.soc-suite__titre em { font-style: normal; color: var(--texte-doux); }
+.soc-suite__texte { max-width: 28em; color: var(--texte-doux); }
+.soc-suite__fleche { position: absolute; right: 0; top: 50%; display: grid; place-items: center; width: 56px; height: 56px; margin-top: -28px;
+  border: 1px solid var(--ligne-forte); border-radius: 50%; transition: background-color .3s, border-color .3s, color .3s; }
+.soc-suite__fleche .icone { width: 20px; height: 20px; transition: transform .45s var(--courbe); }
+.soc-suite__lien:hover .soc-suite__titre { transform: translateX(10px); }
+.soc-suite__lien:hover .soc-suite__fleche { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.soc-suite__lien:hover .soc-suite__fleche .icone { transform: translateX(2px); }
+@media (min-width: 900px) {
+  .soc-suite__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .soc-suite__lien { padding-block: 40px 44px; border-bottom: 0; }
+  .soc-suite__liste > li + li .soc-suite__lien { padding-left: var(--gouttiere); border-left: 1px solid var(--ligne); }
+  .soc-suite__liste > li:first-child .soc-suite__fleche { right: var(--gouttiere); }
+  .soc-suite__liste > li:first-child .soc-suite__lien { padding-right: calc(72px + var(--gouttiere)); }
+}
+
+/* 16. Capture et mouvement réduit : état final immédiat, aucune animation */
+.capture .tec-espace__etape { min-height: 0; padding-block: 48px; }
+.capture .tec-espace__etapes { padding-bottom: 0; }
+.capture :is(.tec-inverse, .tec-flacons, .soc-frise, .soc-plan, .tec-sommaire) *, .capture .soc-ouverture__chaine { animation: none !important; transition: none !important; }
+.capture .soc-plan__onde { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .soc-plan__onde { animation: none !important; opacity: 0; }
+  .js .tec-flacons .tec-flacon { opacity: 1; transform: none; }
+}
