@@ -56,8 +56,8 @@
     }
 
     /* 0.2 Entrée : lignes du titre qui montent sous masque, étiquette mono qui se décode, chapo ligne à ligne,
-       boutons, légende, puis la rangée des industries en cascade. La scène 3D suit le même signal
-       (axes qui se tracent, candidats qui se forment). Image fixe : tout est en place, rien ne bouge */
+       boutons, légende, puis la rangée des applications en cascade. La scène 3D suit le même signal
+       (la galaxie se dévoile du cœur vers le bord). Image fixe : tout est en place, rien ne bouge */
     function lancer() {
       if (O.entree) return;
       O.entree = true;
@@ -75,7 +75,7 @@
       var filet = un('.ouverture__filet');
       var chapo = un('.ouverture__chapo');
       var boutons = tous('.ouverture__boutons .bouton');
-      var notes = tous('.ouverture__figure .legende, .ouverture__phases');
+      var notes = tous('.ouverture__phases, .ouverture__explorer, .ouverture__figure .legende');
       var rangee = un('.ouverture__rangee');
       var entrees = tous('.ouverture__rangee-titre, .ouverture__industries li, .ouverture__origine');
       var grille = un('.ouverture__grille');

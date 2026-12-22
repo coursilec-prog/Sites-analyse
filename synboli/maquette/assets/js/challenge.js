@@ -5,19 +5,14 @@
    État : gardé dans le fragment de l'adresse (#i=pharma&a=patches&m=adhesion,biocompatibility&...)
    Le fragment n'est jamais envoyé au serveur : la page n'enregistre et n'envoie rien tant qu'on n'a pas
    choisi d'envoyer le brief (lien mailto), et un lien copié rouvre exactement le même défi
-     i industrie, a application (ou autre), ao application libre, m must have, n nice to have, s point de départ,
+     i application du menu (clé « industries » du JSON), a cas d'usage (ou autre), ao cas d'usage libre, m must have, n nice to have, s point de départ,
      r contraintes, h horizon, q quantité, t notes, e étape affichée, res résultat construit, ref référence
 
-   Règle de recommandation (une des trois offres réelles, dans cet ordre) :
-     1. point de départ « Explore »                         offre 03, exploration du domaine d'application
-                                                             (en second : offre 02, quand une cible prioritaire émerge)
-     2. point de départ « Design a new structure »           offre 02, développement piloté par l'IA (démarche inversée)
-                                                             (en second : offre 03 si l'horizon est exploratoire, sinon offre 01)
-     3. point de départ « Replace or improve », et :
-        5 must have ou plus                                  offre 02 (cible étroite, itérations IA et laboratoire)
-        3 must have ou plus et horizon au delà de 6 mois     offre 02
-        sinon (horizon court ou peu de must have)            offre 01, synthèse et test d'échantillons en 2 à 3 mois
-                                                             (en second : l'autre des deux)
+   Règle de recommandation (une des deux offres du cahier des charges, selon le point de départ choisi à l'étape 4) :
+     « Explore » ou « Design a new structure »   Discover : concevoir un nouveau polymère avec l'IA, en 6 à 9 mois
+                                                 (en second : Perform, quand un candidat mérite des échantillons testés)
+     « Replace or improve »                      Perform : synthétiser et tester vite des échantillons, en 2 à 3 mois
+                                                 (en second : Discover, si la cible demande une conception guidée par l'IA)
    Les phrases « Why this offer » sont dans challenge.json, rubrique rules */
 (function () {
   'use strict';
@@ -116,12 +111,8 @@
 
   function recommander() {
     if (!etat.s) return null;
-    var nM = etat.m.length, regle;
-    if (etat.s === 'explore') regle = 'explore';
-    else if (etat.s === 'design') regle = etat.h === 'open' ? 'design_open' : 'design';
-    else if (nM >= 5) regle = 'replace_many';
-    else if ((etat.h === 'mid' || etat.h === 'open') && nM >= 3) regle = 'replace_long';
-    else regle = 'replace_short';
+    var nM = etat.m.length;
+    var regle = etat.s === 'explore' ? 'explore' : etat.s === 'design' ? 'design' : 'replace';
     var r = D.rules[regle];
     return { regle: regle, offre: parId(D.offers, r.offer), aussi: parId(D.offers, r.also), pourquoi: fmt(r.why, { n: nM }), aussiPourquoi: r.alsoWhy };
   }

@@ -4,12 +4,12 @@
 Les parties communes sont tenues dans outils/fragments/ et recopiées dans chaque page de maquette/ :
 
     <!-- tete -->    <!-- /tete -->      icône, polices préchargées, feuille de style commune
-    <!-- entete -->  <!-- /entete -->    en tête, navigation, panneau des industries, menu mobile
+    <!-- entete -->  <!-- /entete -->    en tête, navigation, panneaux Offers et Applications, sélecteur de langue, menu mobile
     <!-- pied -->    <!-- /pied -->      appel final, pied de page, pictogrammes et script commun
 
 On modifie le fragment, on relance le script, toutes les pages suivent
-Le lien de la page en cours reçoit aria-current="page", et le bouton Industries est marqué
-sur les six pages d'industrie
+Le lien de la page en cours reçoit aria-current="page" ; le bouton Offers est marqué sur les deux pages d'offre,
+le bouton Applications sur les six pages d'application, et le lien « FR » du sélecteur de langue mène à fr/<même page>
 
 Le script pose aussi les apostrophes typographiques, les espaces insécables entre un nombre et son unité
 (2 to 3 months, 6 to 9 months), et ajoute à chaque feuille de style et à chaque script l'empreinte
@@ -27,7 +27,8 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent / 'maquette'
 FRAGMENTS = Path(__file__).resolve().parent / 'fragments'
 NBSP = '\u00a0'
-PAGES_INDUSTRIES = {'pharma.html', 'cosmetics.html', 'transportation.html', 'defense.html', 'construction.html', 'electronics.html'}
+PAGES_OFFRES = {'discover.html', 'perform.html'}
+PAGES_APPLICATIONS = {'energy.html', 'water.html', 'agriculture.html', 'construction.html', 'pharma.html', 'cosmetics.html'}
 
 
 def commun(texte, page):
@@ -39,8 +40,11 @@ def commun(texte, page):
         fragment = chemin.read_text(encoding='utf-8').rstrip()
         if nom != 'tete':
             fragment = re.sub(rf'<a ([^>]*?)href="{re.escape(page)}"', rf'<a \1href="{page}" aria-current="page"', fragment)
-            if page in PAGES_INDUSTRIES:
-                fragment = fragment.replace('data-mega ', 'data-mega data-courant ')
+            fragment = fragment.replace('href="fr/{page}"', f'href="fr/{page}"')
+            if page in PAGES_OFFRES:
+                fragment = fragment.replace('data-mega="offres" ', 'data-mega="offres" data-courant ')
+            if page in PAGES_APPLICATIONS:
+                fragment = fragment.replace('data-mega="applications" ', 'data-mega="applications" data-courant ')
         repere = re.compile(rf'([ \t]*)<!-- {nom} -->.*?<!-- /{nom} -->', re.S)
 
         def remplace(m, fragment=fragment, nom=nom):

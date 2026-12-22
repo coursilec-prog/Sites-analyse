@@ -86,18 +86,15 @@
   .ouverture--3d .ouverture__visuel::after { display: none; }
   .ouverture--3d .ouverture__texte { pointer-events: none; }
   .ouverture--3d .ouverture__texte > * { pointer-events: auto; }
-  .ouverture--3d .ouverture__figure { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; }
+  /* sous la scène : le bouton d'exploration à gauche et le témoin de phase à droite, puis la légende sur toute la largeur */
+  .ouverture--3d .ouverture__figure { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) minmax(32px, auto) auto; column-gap: 24px; }
   .ouverture--3d .ouverture__visuel { grid-column: 1 / -1; pointer-events: none; }
-  .ouverture--3d .ouverture__figure .legende { grid-column: 1; grid-row: 2; align-self: end; }
-}
-@media (min-width: 900px) and (max-width: 1179px) {
-  .ouverture__rangee { grid-template-columns: auto 1fr; }
-  .ouverture__origine { grid-column: 1 / -1; padding-bottom: 16px; }
+  .ouverture--3d .ouverture__figure .legende { grid-column: 1 / -1; grid-row: 3; margin-top: 12px; }
 }
 @media (min-width: 900px) and (max-width: 1339px) {
-  /* colonne plus étroite : la légende garde toute sa largeur, le témoin de phase passe au dessus */
-  .ouverture--3d .ouverture__figure { grid-template-rows: minmax(0, 1fr) auto auto; }
-  .ouverture--3d .ouverture__figure .legende { grid-column: 1 / -1; grid-row: 3; margin-top: 10px; }
+  /* les six applications tiennent sur une ligne, l'origine passe dessous */
+  .ouverture__rangee { grid-template-columns: auto 1fr; }
+  .ouverture__origine { grid-column: 1 / -1; padding-bottom: 16px; }
 }
 
 /* Entrée de l'ouverture : chorégraphiée par accueil.js avec GSAP après SynboliMotion.surPret.

@@ -1,11 +1,219 @@
 {
   "steps": [
-    "Industry",
     "Application",
+    "Use case",
     "Properties",
     "Constraints"
   ],
   "industries": [
+    {
+      "id": "energy",
+      "name": "Energy and batteries",
+      "applications": [
+        {
+          "id": "electrolytes",
+          "name": "Solid and gel polymer electrolytes",
+          "detail": "Polymer electrolytes for the next generation of cells, starting from PEO and PVDF",
+          "families": [
+            "PEO",
+            "PVDF"
+          ],
+          "tag": "Priority in 2026"
+        },
+        {
+          "id": "binders",
+          "name": "Electrode binders",
+          "detail": "More reliable PVDF and PTFE binders for high performance batteries",
+          "families": [
+            "PVDF",
+            "PTFE"
+          ],
+          "tag": "Priority in 2026"
+        },
+        {
+          "id": "membranes",
+          "name": "Membranes and thermal management",
+          "detail": "Membranes and thermal management materials around the cell",
+          "families": []
+        },
+        {
+          "id": "solar",
+          "name": "Organic solar cells",
+          "detail": "Lightweight, flexible substrates and active layers",
+          "families": [
+            "PEEK",
+            "PVDF"
+          ]
+        }
+      ],
+      "properties": [
+        "ionic_conductivity",
+        "electrochemical_stability",
+        "binding",
+        "thermal_stability",
+        "mechanical_strength",
+        "thermal_management",
+        "fire_resistance",
+        "flexibility",
+        "lightweight",
+        "barrier"
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water treatment",
+      "applications": [
+        {
+          "id": "membranes",
+          "name": "Filtration membranes",
+          "detail": "Membranes for ultrafiltration, nanofiltration and reverse osmosis",
+          "families": [
+            "PVDF",
+            "Polyethersulfone",
+            "Polyamides"
+          ]
+        },
+        {
+          "id": "flocculants",
+          "name": "Flocculants and coagulants",
+          "detail": "Water soluble polymers that gather suspended particles so that they settle or filter out",
+          "families": [
+            "Polyacrylamides",
+            "PolyDADMAC"
+          ]
+        },
+        {
+          "id": "resins",
+          "name": "Ion exchange resins",
+          "detail": "Crosslinked polymer beads that capture dissolved ions",
+          "families": [
+            "Styrene divinylbenzene copolymers",
+            "Acrylic resins"
+          ]
+        },
+        {
+          "id": "fluorine_free",
+          "name": "Alternatives to persistent fluorinated compounds",
+          "detail": "Membrane and coating materials designed without persistent fluorinated chemistry",
+          "families": []
+        }
+      ],
+      "properties": [
+        "permeability",
+        "selectivity",
+        "fouling_resistance",
+        "chemical_resistance",
+        "mechanical_strength",
+        "flocculation",
+        "exchange_capacity",
+        "fluorine_free",
+        "biodegradability"
+      ]
+    },
+    {
+      "id": "agriculture",
+      "name": "Agriculture",
+      "applications": [
+        {
+          "id": "fertiliser",
+          "name": "Fertiliser coatings",
+          "detail": "Coatings that keep the fertiliser performing, then biodegrade instead of leaving microplastics in the field",
+          "families": [
+            "Biodegradable polymers"
+          ]
+        },
+        {
+          "id": "seed",
+          "name": "Seed coatings",
+          "detail": "Film coatings that protect the seed, then break down fully in the soil",
+          "families": [
+            "Bio based polymers",
+            "Biodegradable polymers"
+          ]
+        },
+        {
+          "id": "mulch",
+          "name": "Biodegradable mulch films",
+          "detail": "Films that protect the crop through the season, then decompose in the soil without residue",
+          "families": [
+            "Bio based polymers",
+            "Biodegradable polymers"
+          ]
+        },
+        {
+          "id": "agrochemicals",
+          "name": "Sustainable agrochemicals",
+          "detail": "Polymer ingredients for crop care formulas that leave no persistent microplastics",
+          "families": []
+        }
+      ],
+      "properties": [
+        "soil_biodegradation",
+        "nutrient_release",
+        "crop_protection",
+        "coating_adhesion",
+        "film_forming",
+        "mechanical_strength",
+        "weathering",
+        "uv_resistance",
+        "biobased"
+      ]
+    },
+    {
+      "id": "construction",
+      "name": "Construction",
+      "applications": [
+        {
+          "id": "cement",
+          "name": "Cement and concrete additives",
+          "detail": "Biodegradable polymer additives for processability, flexibility, bonding strength and durability",
+          "families": [
+            "Acrylic polymers",
+            "Polyesters"
+          ]
+        },
+        {
+          "id": "coatings",
+          "name": "Coatings and sealants",
+          "detail": "Durable, weather resistant coatings and sealants for building protection",
+          "families": [
+            "PU",
+            "Silicones",
+            "Acrylic polymers"
+          ]
+        },
+        {
+          "id": "insulation",
+          "name": "Insulation materials",
+          "detail": "Fire resistant, lower impact polymers for energy efficient insulation and multi wall glazing",
+          "families": [
+            "PU foams",
+            "Polycarbonate"
+          ]
+        },
+        {
+          "id": "flooring",
+          "name": "Flooring",
+          "detail": "Sustainable polymers for durable, wear resistant and low emission flooring",
+          "families": [
+            "Polyamides"
+          ]
+        }
+      ],
+      "properties": [
+        "durability",
+        "bonding",
+        "flexibility",
+        "weathering",
+        "uv_resistance",
+        "fire_resistance",
+        "thermal_insulation",
+        "wear_resistance",
+        "low_emission",
+        "biodegradability",
+        "processability"
+      ]
+    },
     {
       "id": "pharma",
       "name": "Pharma",
@@ -122,227 +330,6 @@
         "stability",
         "biobased"
       ]
-    },
-    {
-      "id": "transportation",
-      "name": "Transportation",
-      "applications": [
-        {
-          "id": "batteries",
-          "name": "Batteries",
-          "detail": "Solid or gel polymer electrolytes, PVDF binders, membranes and thermal management",
-          "families": [
-            "PEO",
-            "PVDF"
-          ],
-          "tag": "Priority in 2026"
-        },
-        {
-          "id": "structural",
-          "name": "High performance structural materials",
-          "detail": "Lightweight, high strength and recyclable materials for stronger, more durable parts",
-          "families": [
-            "PC",
-            "POM"
-          ]
-        },
-        {
-          "id": "coatings",
-          "name": "Coatings",
-          "detail": "Long lasting coatings with stronger UV protection and scratch resistance",
-          "families": [
-            "PU",
-            "PMMA"
-          ]
-        },
-        {
-          "id": "comfort",
-          "name": "Comfort",
-          "detail": "Foams and polymers for noise reduction, vibration damping, premium feel and design freedom",
-          "families": [
-            "PU foams"
-          ]
-        }
-      ],
-      "properties": [
-        "ionic_conductivity",
-        "mechanical_strength",
-        "lightweight",
-        "recyclability",
-        "thermal_stability",
-        "uv_resistance",
-        "scratch_resistance",
-        "damping",
-        "fire_resistance",
-        "impact_resistance"
-      ]
-    },
-    {
-      "id": "defense",
-      "name": "Defense",
-      "applications": [
-        {
-          "id": "signature",
-          "name": "Electromagnetic and signature management",
-          "detail": "Radar absorbing coatings, electronic encapsulation and EMI shielding for sensitive electronics",
-          "families": [
-            "Polyimide",
-            "Silicone",
-            "PEEK"
-          ]
-        },
-        {
-          "id": "structural",
-          "name": "High performance structural materials",
-          "detail": "Lightweight, high temperature resistant composites and parts for vehicle and aircraft armor",
-          "families": [
-            "PEEK",
-            "PC",
-            "Polyesters",
-            "PA"
-          ]
-        },
-        {
-          "id": "equipment",
-          "name": "Individual equipment",
-          "detail": "Personal ballistic and thermal shielding: ballistic textiles, helmet systems, protective visors",
-          "families": [
-            "PA",
-            "PU",
-            "PC"
-          ]
-        },
-        {
-          "id": "sustainability",
-          "name": "Sustainability",
-          "detail": "Bio based, recyclable and biodegradable materials, longer service life for defense assets",
-          "families": [
-            "Polyesters",
-            "PVDF"
-          ]
-        }
-      ],
-      "properties": [
-        "mechanical_strength",
-        "lightweight",
-        "thermal_stability",
-        "ballistic",
-        "emi",
-        "dielectric",
-        "transparency",
-        "service_life",
-        "recyclability",
-        "biobased"
-      ]
-    },
-    {
-      "id": "construction",
-      "name": "Construction",
-      "applications": [
-        {
-          "id": "cement",
-          "name": "Cement and concrete additives",
-          "detail": "Biodegradable polymer additives for processability, flexibility, bonding strength and durability",
-          "families": [
-            "Acrylic polymers",
-            "Polyesters"
-          ]
-        },
-        {
-          "id": "coatings",
-          "name": "Coatings and sealants",
-          "detail": "Durable, weather resistant coatings and sealants for building protection",
-          "families": [
-            "PU",
-            "Silicones",
-            "Acrylic polymers"
-          ]
-        },
-        {
-          "id": "insulation",
-          "name": "Insulation materials",
-          "detail": "Fire resistant, lower impact polymers for energy efficient insulation and multi wall glazing",
-          "families": [
-            "PU foams",
-            "Polycarbonate"
-          ]
-        },
-        {
-          "id": "flooring",
-          "name": "Flooring",
-          "detail": "Sustainable polymers for durable, wear resistant and low emission flooring",
-          "families": [
-            "Polyamides"
-          ]
-        }
-      ],
-      "properties": [
-        "durability",
-        "bonding",
-        "flexibility",
-        "weathering",
-        "uv_resistance",
-        "fire_resistance",
-        "thermal_insulation",
-        "wear_resistance",
-        "low_emission",
-        "biodegradability",
-        "processability"
-      ]
-    },
-    {
-      "id": "electronics",
-      "name": "Electronics",
-      "applications": [
-        {
-          "id": "batteries",
-          "name": "Batteries",
-          "detail": "Solid or gel polymer electrolytes, membranes and more reliable binders",
-          "families": [
-            "PVDF",
-            "PTFE"
-          ]
-        },
-        {
-          "id": "smartphones",
-          "name": "Smartphones",
-          "detail": "Thinner, more durable casings and internal parts, long lasting displays",
-          "families": [
-            "PC",
-            "PA"
-          ]
-        },
-        {
-          "id": "leds",
-          "name": "LEDs",
-          "detail": "Stable, non yellowing encapsulants and lenses for brighter, longer lasting LEDs",
-          "families": [
-            "Silicone",
-            "PMMA"
-          ]
-        },
-        {
-          "id": "solar",
-          "name": "Organic solar cells",
-          "detail": "Lightweight, flexible substrates and active layers",
-          "families": [
-            "PEEK",
-            "PVDF"
-          ]
-        }
-      ],
-      "properties": [
-        "dielectric",
-        "thermal_management",
-        "thermal_stability",
-        "ionic_conductivity",
-        "transparency",
-        "yellowing",
-        "flexibility",
-        "mechanical_strength",
-        "barrier",
-        "lightweight"
-      ]
     }
   ],
   "crossApplications": [
@@ -352,19 +339,22 @@
       "detail": "Alternatives to fluorinated chemistry in non stick and release coatings",
       "families": [],
       "industries": [
-        "construction",
-        "electronics"
+        "construction"
       ],
-      "tag": "Cross industry"
+      "tag": "Cross application"
     }
   ],
   "other": {
-    "name": "Other application",
+    "name": "Other use case",
     "detail": "Describe it in a few words",
-    "label": "Your application",
+    "label": "Your use case",
     "placeholder": "For example a release liner for wound dressings"
   },
   "properties": {
+    "active_delivery": {
+      "name": "Delivery of actives",
+      "hint": "Carries and releases active ingredients where needed"
+    },
     "adhesion": {
       "name": "Adhesion",
       "hint": "Holds on skin or mucosa for the wear time"
@@ -373,17 +363,13 @@
       "name": "Adhesion",
       "hint": "Stays on skin, lips or hair through the day"
     },
-    "active_delivery": {
-      "name": "Delivery of actives",
-      "hint": "Carries and releases active ingredients where needed"
-    },
-    "ballistic": {
-      "name": "Ballistic and impact resistance",
-      "hint": "Absorbs high energy impacts without failure"
-    },
     "barrier": {
       "name": "Barrier properties",
       "hint": "Blocks moisture and oxygen"
+    },
+    "binding": {
+      "name": "Binding strength",
+      "hint": "Holds active particles together and on the current collector"
     },
     "biobased": {
       "name": "Bio based content",
@@ -401,33 +387,41 @@
       "name": "Bonding strength",
       "hint": "Adhesion to concrete, masonry or metal"
     },
+    "chemical_resistance": {
+      "name": "Chemical resistance",
+      "hint": "Withstands chlorine and cleaning agents"
+    },
     "circulation": {
       "name": "Circulation time in vivo",
       "hint": "Stability of the carrier in the bloodstream"
+    },
+    "coating_adhesion": {
+      "name": "Coating adhesion",
+      "hint": "Stays on the seed or the granule during handling and sowing"
     },
     "controlled_release": {
       "name": "Controlled release",
       "hint": "Rate and profile of drug release"
     },
-    "damping": {
-      "name": "Vibration and noise damping",
-      "hint": "Absorbs vibration and sound in the cabin"
+    "crop_protection": {
+      "name": "Protection through the season",
+      "hint": "Keeps protecting the seed or the crop for as long as needed"
     },
     "degradation": {
       "name": "Controlled degradation",
       "hint": "Predictable breakdown over the target period"
     },
-    "dielectric": {
-      "name": "Dielectric properties",
-      "hint": "Insulation, permittivity and loss at working frequency"
-    },
     "durability": {
       "name": "Durability",
       "hint": "Performance kept over the life of the building"
     },
-    "emi": {
-      "name": "Radar and EMI absorption",
-      "hint": "Absorbs or shields electromagnetic waves"
+    "electrochemical_stability": {
+      "name": "Electrochemical stability",
+      "hint": "No breakdown across the working voltage of the cell"
+    },
+    "exchange_capacity": {
+      "name": "Exchange capacity",
+      "hint": "Quantity of ions captured per volume of resin"
     },
     "film_forming": {
       "name": "Film forming",
@@ -441,13 +435,21 @@
       "name": "Flexibility",
       "hint": "Bends and conforms without cracking"
     },
+    "flocculation": {
+      "name": "Flocculation efficiency",
+      "hint": "Gathers suspended particles at a low dose"
+    },
+    "fluorine_free": {
+      "name": "Fluorine free composition",
+      "hint": "No persistent fluorinated compound in the material"
+    },
+    "fouling_resistance": {
+      "name": "Fouling resistance",
+      "hint": "Keeps its flux as deposits build up"
+    },
     "humidity_resistance": {
       "name": "Humidity resistance",
       "hint": "Keeps its hold in damp air"
-    },
-    "impact_resistance": {
-      "name": "Impact resistance",
-      "hint": "Absorbs shocks without failure"
     },
     "ionic_conductivity": {
       "name": "Ionic conductivity",
@@ -465,25 +467,29 @@
       "name": "Mechanical strength",
       "hint": "Stiffness, tensile and flexural strength"
     },
+    "nutrient_release": {
+      "name": "Controlled nutrient release",
+      "hint": "Feeds the crop at the pace it needs"
+    },
+    "permeability": {
+      "name": "Permeability",
+      "hint": "Water flux through the membrane"
+    },
     "processability": {
       "name": "Processability",
       "hint": "Mixing, pumping and setting on site"
     },
-    "recyclability": {
-      "name": "Recyclability",
-      "hint": "Can be recovered and processed again"
-    },
-    "scratch_resistance": {
-      "name": "Scratch resistance",
-      "hint": "Surface stays intact in use"
+    "selectivity": {
+      "name": "Selectivity",
+      "hint": "Retains the targeted particles, salts or molecules"
     },
     "sensory": {
       "name": "Sensory feel",
       "hint": "Texture, finish and comfort on skin or hair"
     },
-    "service_life": {
-      "name": "Service life",
-      "hint": "Fewer replacements over the life of the asset"
+    "soil_biodegradation": {
+      "name": "Biodegradation in soil",
+      "hint": "Breaks down fully in the field, without residue"
     },
     "solubility": {
       "name": "Solvent compatibility",
@@ -499,7 +505,7 @@
     },
     "thermal_management": {
       "name": "Thermal management",
-      "hint": "Moves heat away from active parts"
+      "hint": "Moves heat away from the cell or the active parts"
     },
     "thermal_stability": {
       "name": "Thermal stability",
@@ -508,10 +514,6 @@
     "thermoresponsive": {
       "name": "Thermoresponsive gelation",
       "hint": "Turns into a gel at body temperature"
-    },
-    "transparency": {
-      "name": "Transparency",
-      "hint": "Optical clarity for visors, lenses or displays"
     },
     "uv_resistance": {
       "name": "UV resistance",
@@ -532,10 +534,6 @@
     "weathering": {
       "name": "Weather resistance",
       "hint": "Holds up to rain, frost and temperature cycles"
-    },
-    "yellowing": {
-      "name": "Yellowing resistance",
-      "hint": "Keeps its clarity and colour over the device life"
     }
   },
   "levels": [
@@ -571,6 +569,18 @@
       "name": "PFAS free"
     },
     {
+      "id": "battery",
+      "name": "Battery regulation"
+    },
+    {
+      "id": "water",
+      "name": "Drinking water contact"
+    },
+    {
+      "id": "fertiliser",
+      "name": "Fertilising products regulation"
+    },
+    {
       "id": "cosmetics",
       "name": "Cosmetics regulation"
     },
@@ -581,10 +591,6 @@
     {
       "id": "food",
       "name": "Food contact"
-    },
-    {
-      "id": "defense",
-      "name": "Defense qualification"
     },
     {
       "id": "none",
@@ -622,81 +628,53 @@
   "notesMax": 400,
   "offers": [
     {
-      "id": "samples",
-      "href": "solutions.html#sample-synthesis",
+      "id": "discover",
+      "href": "discover.html",
       "number": "01",
-      "name": "Polymer sample synthesis and testing",
-      "duration": "Results in 2 to 3 months",
-      "short": "2 to 3 months",
-      "summary": "Our patented chemistry synthesizes never seen before structures and tests them against your specific requirements",
-      "range": [
-        2,
-        3
-      ]
-    },
-    {
-      "id": "development",
-      "href": "solutions.html#ai-development",
-      "number": "02",
-      "name": "AI driven polymer development",
+      "name": "Discover",
       "duration": "Optimal results in 6 to 9 months",
       "short": "6 to 9 months",
-      "summary": "We start from your target properties and our AI proposes the polymer recipe, the lab synthesizes and tests the candidates, and every result refines the models",
+      "summary": "We start from your target properties: our AI models propose new polymer structures, the lab synthesises and tests the selected candidates, and every result refines the models",
       "range": [
         6,
         9
       ]
     },
     {
-      "id": "exploration",
-      "href": "solutions.html#domain-exploration",
-      "number": "03",
-      "name": "AI driven application domain exploration",
-      "duration": "Models fine tuned to your portfolio",
-      "short": "Scoped with you",
-      "summary": "We build AI models fine tuned to your portfolio, fed by high quality data from our own synthesis, to speed up the development of a wide range of new polymers",
-      "range": null
+      "id": "perform",
+      "href": "perform.html",
+      "number": "02",
+      "name": "Perform",
+      "duration": "Results in 2 to 3 months",
+      "short": "2 to 3 months",
+      "summary": "Our patented chemistry synthesises samples of new structures and tests them against your requirements, then we prepare scale up with partners",
+      "range": [
+        2,
+        3
+      ]
     }
   ],
   "rules": {
     "explore": {
-      "offer": "exploration",
-      "why": "You want to map what new polymers could do across your domain: models fine tuned to your portfolio come first, then targeted development where they point",
-      "also": "development",
-      "alsoWhy": "once a priority target comes out of the exploration"
-    },
-    "design_open": {
-      "offer": "development",
-      "why": "You need a structure that does not exist yet, for a target you can define: this is inverse design, and rounds between models and lab close in on your property window",
-      "also": "exploration",
-      "alsoWhy": "if the target is still moving and the wider domain matters"
+      "offer": "discover",
+      "why": "You want to see what new polymers could do across a whole domain: Discover starts with AI models fine tuned to your portfolio, then designs the structures they point to",
+      "also": "perform",
+      "alsoWhy": "once a candidate is worth putting on the bench as tested samples"
     },
     "design": {
-      "offer": "development",
-      "why": "You need a structure that does not exist yet, for a target you can define: this is inverse design, and rounds between models and lab close in on your property window",
-      "also": "samples",
-      "alsoWhy": "to put first structures on the bench within 2 to 3 months"
+      "offer": "discover",
+      "why": "You need a structure that does not exist yet, for a target you can define: Discover is inverse design, rounds between AI models and lab close in on your property window",
+      "also": "perform",
+      "alsoWhy": "to benchmark first samples against your requirements within 2 to 3 months"
     },
-    "replace_many": {
-      "offer": "development",
-      "why": "{n} must haves make a narrow target: AI guided rounds between models and lab will close in faster than a single sample round",
-      "also": "samples",
-      "alsoWhy": "as a first round to benchmark new structures against your reference"
-    },
-    "replace_long": {
-      "offer": "development",
-      "why": "Several must haves and no need for results within six months suit iterative development, starting from your reference polymer",
-      "also": "samples",
-      "alsoWhy": "as a first round to benchmark new structures against your reference"
-    },
-    "replace_short": {
-      "offer": "samples",
-      "why": "You start from a known polymer with a focused list of must haves: one round of synthesis and testing on new structures gives you samples to compare with your reference, fastest",
-      "also": "development",
-      "alsoWhy": "if the first samples show the target needs further iterations"
+    "replace": {
+      "offer": "perform",
+      "why": "You start from a known polymer and a list of requirements: Perform synthesises samples of new structures and tests them against your reference, the fastest way to compare",
+      "also": "discover",
+      "alsoWhy": "if the first samples show that the target calls for AI guided design"
     }
   },
-  "proof": "Public proof, 2026: five polymers designed by our AI, 50 g each, synthesized in a few weeks and sent to a client for testing",
+  "proof": "Public proof, 2026: five polymers designed by our AI, 50 g each, synthesised in a few weeks and sent to a client for testing",
   "ui": {
     "refPrefix": "SYN CH",
     "continue": "Continue",
@@ -717,8 +695,8 @@
     "linkCopied": "Link copied",
     "copyFailed": "Copy blocked by the browser: select the text and copy it",
     "invalid": {
-      "1": "Choose an industry to continue",
-      "2": "Choose an application, or describe yours under Other application",
+      "1": "Choose an application to continue",
+      "2": "Choose a use case, or describe yours under Other use case",
       "3": "Set at least one property to Nice to have or Must have",
       "4": "Choose a starting point to build the brief"
     },
@@ -732,8 +710,8 @@
     }
   },
   "fields": {
-    "industry": "Industry",
-    "application": "Application",
+    "industry": "Application",
+    "application": "Use case",
     "families": "Polymer families in play",
     "must": "Must have",
     "nice": "Nice to have",

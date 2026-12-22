@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Transportation | Synboli</title>
-<meta name="description" content="Polymer electrolytes and PVDF binders for batteries, lightweight structural materials, coatings and comfort materials, designed with AI and a patented chemistry">
-<meta property="og:title" content="Transportation | Synboli">
-<meta property="og:description" content="Battery polymers first, then lighter structures, coatings and comfort materials">
+<title>Agriculture | Synboli</title>
+<meta name="description" content="Bio based and biodegradable polymers for fertiliser coatings, seed coatings and mulch films that decompose in the soil without leaving microplastics, designed with AI">
+<meta property="og:title" content="Agriculture | Synboli">
+<meta property="og:description" content="Polymers for agriculture that do their job, then biodegrade in the soil">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:image" content="assets/img/partage.jpg">
@@ -23,11 +23,12 @@
 <link rel="stylesheet" href="assets/css/style.css?v=bd52bac8">
 <link rel="stylesheet" href="assets/css/motion.css?v=5037e116">
 <link rel="stylesheet" href="assets/css/photos.css?v=1636a1d4">
+<link rel="stylesheet" href="assets/css/architecture.css?v=ea9c9f8b">
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
 <link rel="stylesheet" href="assets/css/pages.css?v=58370b19">
 <link rel="stylesheet" href="assets/css/polymere.css?v=8ec3beb0">
-<link rel="stylesheet" href="assets/css/industries.css?v=0266122b">
+<link rel="stylesheet" href="assets/css/industries.css?v=f623382f">
 </head>
 <body data-sans-appel>
 <!-- entete -->
@@ -46,34 +47,54 @@
     </a>
     <nav class="nav" aria-label="Main">
       <ul class="nav__liste">
-        <li><a class="nav__lien" href="technology.html">Technology</a></li>
-        <li><a class="nav__lien" href="solutions.html">Solutions</a></li>
         <li class="nav__item--mega">
-          <button class="nav__lien" type="button" data-mega data-courant aria-expanded="false" aria-controls="panneau-industries">Industries<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <div class="mega" id="panneau-industries" data-mega-panneau hidden>
+          <button class="nav__lien" type="button" data-mega="offres" aria-expanded="false" aria-controls="panneau-offres">Offers<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="mega mega--offres" id="panneau-offres" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
-              <div class="mega__intro" style="--i:0">
-                <p class="surtitre">Industries</p>
-                <p class="mega__titre">Six application domains, one discovery platform</p>
-                <a class="lien-fleche" href="solutions.html">Ways to work together<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <div class="mega__intro">
+                <p class="surtitre">Offers</p>
+                <p class="mega__titre">Two offers, from a target property to tested samples</p>
+                <a class="lien-fleche" href="discover.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li style="--i:1"><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
-              <li style="--i:2"><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
-              <li style="--i:3"><a class="mega__lien" href="transportation.html" aria-current="page"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Battery electrolytes and binders, lightweight structures, coatings</span></span></a></li>
-              <li style="--i:4"><a class="mega__lien" href="defense.html"><span class="mega__vignette"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Structural, protective and signature management materials</span></span></a></li>
-              <li style="--i:5"><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
-              <li style="--i:6"><a class="mega__lien" href="electronics.html"><span class="mega__vignette"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span></span></a></li>
+              <li><a class="mega__lien mega__offre" href="discover.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><span class="mega__num">Offer 01</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">New polymers designed with AI for the properties you target</span><span class="mega__duree">6 to 9 months</span></span></a></li>
+              <li><a class="mega__lien mega__offre" href="perform.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span><span class="mega__num">Offer 02</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Samples synthesised and tested against your specification, then scale up with partners</span><span class="mega__duree">2 to 3 months</span></span></a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li><a class="nav__lien" href="technology.html">Technology</a></li>
+        <li class="nav__item--mega">
+          <button class="nav__lien" type="button" data-mega="applications" data-courant aria-expanded="false" aria-controls="panneau-applications">Applications<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="mega" id="panneau-applications" data-mega-panneau hidden>
+            <div class="conteneur conteneur--large mega__grille">
+              <div class="mega__intro">
+                <p class="surtitre">Applications</p>
+                <p class="mega__titre">Six applications, one discovery platform</p>
+                <a class="lien-fleche" href="challenge.html">Start from your application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+              <ul class="mega__liste">
+              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Energy and batteries<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymer electrolytes, electrode binders and membranes</span></span></a></li>
+              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Water treatment<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Filtration membranes, flocculants and ion exchange resins</span></span></a></li>
+              <li><a class="mega__lien" href="agriculture.html" aria-current="page"><span class="mega__vignette"><img src="assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Coatings and mulch films that leave no microplastics in the soil</span></span></a></li>
+              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
+              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
+              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
               </ul>
             </div>
           </div>
         </li>
         <li><a class="nav__lien" href="company.html">Company</a></li>
+        <li><a class="nav__lien" href="news.html">News</a></li>
         <li><a class="nav__lien" href="careers.html">Careers</a></li>
         <li><a class="nav__lien" href="contact.html">Contact</a></li>
       </ul>
     </nav>
     <div class="entete__actions">
+      <div class="langues entete__langues" role="group" aria-label="Language">
+        <span class="langues__courant" lang="en" aria-current="true">EN</span>
+        <a class="langues__lien" href="fr/agriculture.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </div>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
@@ -83,27 +104,33 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li style="--i:0"><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">01</span></a></li>
-      <li style="--i:1"><a href="solutions.html"><span class="menu-mobile__mot"><span>Solutions</span></span><span class="mono">02</span></a></li>
-      <li style="--i:2"><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">03</span></a></li>
-      <li style="--i:3"><a href="careers.html"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">04</span></a></li>
-      <li style="--i:4"><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">05</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Offer 01</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Offer 02</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">03</span></a></li>
+      <li><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">04</span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>News</span></span><span class="mono">05</span></a></li>
+      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">06</span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
     </ul>
-    <div class="menu-mobile__bloc" style="--i:0">
-      <p class="surtitre">Industries</p>
+    <div class="menu-mobile__bloc">
+      <p class="surtitre">Applications</p>
       <ul class="menu-mobile__industries">
-          <li><a href="pharma.html">Pharma</a></li>
-          <li><a href="cosmetics.html">Cosmetics</a></li>
-          <li><a href="transportation.html" aria-current="page">Transportation</a></li>
-          <li><a href="defense.html">Defense</a></li>
-          <li><a href="construction.html">Construction</a></li>
-          <li><a href="electronics.html">Electronics</a></li>
+        <li><a href="energy.html">Energy and batteries</a></li>
+        <li><a href="water.html">Water treatment</a></li>
+        <li><a href="agriculture.html" aria-current="page">Agriculture</a></li>
+        <li><a href="construction.html">Construction</a></li>
+        <li><a href="pharma.html">Pharma</a></li>
+        <li><a href="cosmetics.html">Cosmetics</a></li>
       </ul>
     </div>
-    <div class="menu-mobile__bloc" style="--i:1">
+    <div class="menu-mobile__bloc menu-mobile__actions">
       <a class="bouton bouton--bloc" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <div class="langues menu-mobile__langues" role="group" aria-label="Language">
+        <span class="langues__courant" lang="en" aria-current="true">EN</span>
+        <a class="langues__lien" href="fr/agriculture.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </div>
     </div>
-    <div class="menu-mobile__contact menu-mobile__bloc" style="--i:2">
+    <div class="menu-mobile__contact menu-mobile__bloc">
       <p class="mono">Lab and offices</p>
       <p>10 Rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
@@ -122,172 +149,171 @@
       <nav class="fil" aria-label="Breadcrumb">
         <ol>
           <li><a href="index.html">Home</a></li>
-          <li><a href="solutions.html#industries">Industries</a></li>
-          <li aria-current="page">Transportation</li>
+          <li><a href="index.html#applications">Applications</a></li>
+          <li aria-current="page">Agriculture</li>
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre"><span class="surtitre__num">03</span>Transportation</p>
-        <h1 class="titre-page" id="titre-page">From battery electrolytes <em>to lightweight structures</em></h1>
-        <p class="chapo">Electrification and lightweighting call for polymers that add strength and safety without adding weight</p>
-        <p class="ind-priorite"><span class="pastille pastille--point">Priority in 2026</span><span>Solid or gel polymer electrolytes and PVDF binders for batteries</span></p>
+        <p class="surtitre"><span class="surtitre__num">03</span>Agriculture</p>
+        <h1 class="titre-page" id="titre-page">Coatings and films that protect the crop, <em>then leave the soil clean</em></h1>
+        <p class="chapo">Seed coatings, fertiliser coatings and mulch films help crops grow, yet many leave persistent microplastics in the field: Synboli designs bio based and biodegradable polymers that decompose fully in the soil, without residue</p>
+        <p class="ind-priorite"><span class="pastille pastille--point">Aim</span><span>Eliminating microplastics from the environment</span></p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html#i=transportation&amp;e=2">Describe a transportation challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="bouton bouton--contour" href="#applications">See the applications</a>
+          <a class="bouton" href="challenge.html#i=agriculture&amp;e=2">Describe an agriculture challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton bouton--contour" href="#use-cases">See the use cases</a>
         </div>
       </div>
       <div class="ouverture-page__aside">
         <figure class="figure">
-          <div class="photo photo--4-3"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="Electric vehicle chassis with its battery modules and cooling circuit exposed" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Battery pack in a vehicle chassis</span></figcaption>
+          <div class="photo photo--4-3"><img src="assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="Translucent textured polymer film against a green background" decoding="async"></div>
+          <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Polymer film</span></figcaption>
         </figure>
       </div>
     </div>
     <div class="conteneur conteneur--large ouverture-page__pied">
       <dl class="faits ind-faits" style="--colonnes:4">
-        <div class="fait"><dt>Applications</dt><dd class="ind-compte">04</dd></div>
-        <div class="fait"><dt>Polymer families</dt><dd class="ind-compte">07</dd></div>
-        <div class="fait fait--large ind-faits__familles"><dt>Families in play</dt><dd><ul class="pastilles ind-familles"><li class="pastille">PEO</li><li class="pastille">PVDF</li><li class="pastille">PC</li><li class="pastille">POM</li><li class="pastille">PU</li><li class="pastille">PMMA</li><li class="pastille">PU foams</li></ul></dd></div>
+        <div class="fait"><dt>Use cases</dt><dd class="ind-compte">04</dd></div>
+        <div class="fait"><dt>Polymer families</dt><dd class="ind-compte">02</dd></div>
+        <div class="fait fait--large ind-faits__familles"><dt>Families in play</dt><dd><ul class="pastilles ind-familles"><li class="pastille">Biodegradable polymers</li><li class="pastille">Bio based polymers</li></ul></dd></div>
       </dl>
     </div>
   </section>
 
-  <!-- 2. Applications : liste et détail sur ordinateur, accordéon sur téléphone (industries.js) -->
-  <section class="section ind-section-apps" id="applications" aria-labelledby="titre-applications">
+  <!-- 2. Use cases : liste et détail sur ordinateur, accordéon sur téléphone (industries.js) -->
+  <section class="section ind-section-apps" id="use-cases" aria-labelledby="titre-applications">
     <div class="conteneur conteneur--large">
       <div class="ind-chaine" aria-hidden="true">
-        <div class="polymere polymere--chaine" data-polymere="chaine" data-graine="12" data-maillons="44" data-accent="1"></div>
+        <div class="polymere polymere--chaine" data-polymere="chaine" data-graine="19" data-maillons="44" data-accent="1"></div>
       </div>
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">01</span>Applications</p>
-          <h2 class="titre-section" id="titre-applications">Batteries first, <em>then the whole vehicle</em></h2>
+          <p class="surtitre"><span class="surtitre__num">01</span>Use cases</p>
+          <h2 class="titre-section" id="titre-applications">Four use cases, <em>no residue in the soil</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">From the cell to the cabin, each application sets its own polymer families and its own properties to reach</p>
-          <p class="doux petit ind-consigne">Select an application to see the need, the polymer families in play and the properties to reach</p>
+          <p class="chapo">Each use case asks the polymer to perform through the season, then to break down in the soil</p>
+          <p class="doux petit ind-consigne">Select a use case to see the need, the polymer families in play and the properties to reach</p>
         </div>
       </div>
       <div class="ind-apps" data-ind-apps style="--n:4">
         <h3 class="ind-app__tete">
-          <button class="ind-app__bouton" type="button" id="app-batteries-tete" aria-expanded="true" aria-controls="app-batteries">
+          <button class="ind-app__bouton" type="button" id="app-fertiliser-tete" aria-expanded="true" aria-controls="app-fertiliser">
             <span class="ind-app__num">01</span>
-            <span class="ind-app__nom">Batteries</span>
-            <span class="ind-app__meta"><span class="pastille pastille--point">Priority in 2026</span><span>2 polymer families</span></span>
-            <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-          </button>
-        </h3>
-        <div class="ind-app__panneau" id="app-batteries" role="region" aria-labelledby="app-batteries-tete">
-          <div class="ind-panneau__haut">
-            <p class="ind-panneau__ref">Application 01 of 04</p><span class="pastille pastille--point">Priority in 2026</span>
-          </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Batteries</p>
-          <p class="ind-panneau__besoin">Solid or gel polymer electrolytes, binders, membranes and thermal management materials for the next generation of cells</p>
-            <p class="ind-panneau__note"><span class="ind-panneau__point" aria-hidden="true"></span>Batteries are Synboli’s priority in 2026, with solid or gel polymer electrolytes and PVDF binders</p>
-          <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">PEO</li><li class="pastille">PVDF</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Our approach</dt><dd>We enhance PEO and PVDF to create solid electrolytes and high performance binders</dd></div>
-            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Ionic conductivity</span><span class="ind-propriete__aide">Ion transport in electrolytes and membranes</span></li><li><span class="ind-propriete__nom">Thermal stability</span><span class="ind-propriete__aide">Keeps its properties at high temperature</span></li><li><span class="ind-propriete__nom">Mechanical strength</span><span class="ind-propriete__aide">Stiffness, tensile and flexural strength</span></li></ul></dd></div>
-          </dl>
-          <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=transportation&amp;a=batteries&amp;e=3">Start a challenge for this application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
-        <h3 class="ind-app__tete">
-          <button class="ind-app__bouton" type="button" id="app-structural-tete" aria-expanded="true" aria-controls="app-structural">
-            <span class="ind-app__num">02</span>
-            <span class="ind-app__nom">High performance structural materials</span>
-            <span class="ind-app__meta"><span>2 polymer families</span></span>
-            <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-          </button>
-        </h3>
-        <div class="ind-app__panneau" id="app-structural" role="region" aria-labelledby="app-structural-tete">
-          <div class="ind-panneau__haut">
-            <p class="ind-panneau__ref">Application 02 of 04</p>
-          </div>
-          <p class="ind-panneau__titre" aria-hidden="true">High performance structural materials</p>
-          <p class="ind-panneau__besoin">Lightweight, high strength and recyclable materials for stronger, more durable components</p>
-          <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">PC</li><li class="pastille">POM</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Our approach</dt><dd>We modify PC and POM to improve the strength and durability of components</dd></div>
-            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Low density</span><span class="ind-propriete__aide">Same performance with less weight</span></li><li><span class="ind-propriete__nom">Mechanical strength</span><span class="ind-propriete__aide">Stiffness, tensile and flexural strength</span></li><li><span class="ind-propriete__nom">Impact resistance</span><span class="ind-propriete__aide">Absorbs shocks without failure</span></li><li><span class="ind-propriete__nom">Recyclability</span><span class="ind-propriete__aide">Can be recovered and processed again</span></li></ul></dd></div>
-          </dl>
-          <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=transportation&amp;a=structural&amp;e=3">Start a challenge for this application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
-        <h3 class="ind-app__tete">
-          <button class="ind-app__bouton" type="button" id="app-coatings-tete" aria-expanded="true" aria-controls="app-coatings">
-            <span class="ind-app__num">03</span>
-            <span class="ind-app__nom">Coatings</span>
-            <span class="ind-app__meta"><span>2 polymer families</span></span>
-            <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-          </button>
-        </h3>
-        <div class="ind-app__panneau" id="app-coatings" role="region" aria-labelledby="app-coatings-tete">
-          <div class="ind-panneau__haut">
-            <p class="ind-panneau__ref">Application 03 of 04</p>
-          </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Coatings</p>
-          <p class="ind-panneau__besoin">Long lasting, high quality coatings with stronger UV protection and scratch resistance</p>
-          <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">PU</li><li class="pastille">PMMA</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Our approach</dt><dd>We formulate coatings from PU and PMMA for lasting surface protection</dd></div>
-            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">UV resistance</span><span class="ind-propriete__aide">No loss of properties in sunlight</span></li><li><span class="ind-propriete__nom">Scratch resistance</span><span class="ind-propriete__aide">Surface stays intact in use</span></li></ul></dd></div>
-          </dl>
-          <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=transportation&amp;a=coatings&amp;e=3">Start a challenge for this application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
-        <h3 class="ind-app__tete">
-          <button class="ind-app__bouton" type="button" id="app-comfort-tete" aria-expanded="true" aria-controls="app-comfort">
-            <span class="ind-app__num">04</span>
-            <span class="ind-app__nom">Comfort</span>
+            <span class="ind-app__nom">Fertiliser coatings</span>
             <span class="ind-app__meta"><span>1 polymer family</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
-        <div class="ind-app__panneau" id="app-comfort" role="region" aria-labelledby="app-comfort-tete">
+        <div class="ind-app__panneau" id="app-fertiliser" role="region" aria-labelledby="app-fertiliser-tete">
           <div class="ind-panneau__haut">
-            <p class="ind-panneau__ref">Application 04 of 04</p>
+            <p class="ind-panneau__ref">Use case 01 of 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Comfort</p>
-          <p class="ind-panneau__besoin">Polymers for noise reduction, a premium feel and more design freedom in the cabin</p>
+          <p class="ind-panneau__titre" aria-hidden="true">Fertiliser coatings</p>
+          <p class="ind-panneau__besoin">Coatings that set how a fertiliser granule releases its nutrients, without leaving a persistent polymer shell in the field</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">PU foams</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Our approach</dt><dd>We optimise PU foams for passenger comfort and vibration damping</dd></div>
-            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Vibration and noise damping</span><span class="ind-propriete__aide">Absorbs vibration and sound in the cabin</span></li><li><span class="ind-propriete__nom">Low density</span><span class="ind-propriete__aide">Same performance with less weight</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">Biodegradable polymers</li></ul></dd></div>
+            <div class="specs__ligne"><dt>Our approach</dt><dd>Fertiliser coatings are one of the uses Synboli targets with biodegradable polymers, in place of persistent microplastics</dd></div>
+            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Controlled nutrient release</span><span class="ind-propriete__aide">Feeds the crop at the pace it needs</span></li><li><span class="ind-propriete__nom">Biodegradation in soil</span><span class="ind-propriete__aide">Breaks down fully in the field, without residue</span></li><li><span class="ind-propriete__nom">Coating adhesion</span><span class="ind-propriete__aide">Stays on the seed or the granule during handling and sowing</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=transportation&amp;a=comfort&amp;e=3">Start a challenge for this application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=agriculture&amp;a=fertiliser&amp;e=3">Start a challenge for this use case<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+        <h3 class="ind-app__tete">
+          <button class="ind-app__bouton" type="button" id="app-seed-tete" aria-expanded="true" aria-controls="app-seed">
+            <span class="ind-app__num">02</span>
+            <span class="ind-app__nom">Seed coatings</span>
+            <span class="ind-app__meta"><span>2 polymer families</span></span>
+            <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+        </h3>
+        <div class="ind-app__panneau" id="app-seed" role="region" aria-labelledby="app-seed-tete">
+          <div class="ind-panneau__haut">
+            <p class="ind-panneau__ref">Use case 02 of 04</p>
+          </div>
+          <p class="ind-panneau__titre" aria-hidden="true">Seed coatings</p>
+          <p class="ind-panneau__besoin">Film coatings that protect the seed and stay on it through handling and sowing, then disappear</p>
+          <dl class="specs ind-panneau__specs">
+            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">Bio based polymers</li><li class="pastille">Biodegradable polymers</li></ul></dd></div>
+            <div class="specs__ligne"><dt>Our approach</dt><dd>We design bio based and biodegradable polymers for seed coating that decompose fully in the soil, without residue</dd></div>
+            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Coating adhesion</span><span class="ind-propriete__aide">Stays on the seed or the granule during handling and sowing</span></li><li><span class="ind-propriete__nom">Film forming</span><span class="ind-propriete__aide">Continuous film on drying or curing</span></li><li><span class="ind-propriete__nom">Protection through the season</span><span class="ind-propriete__aide">Keeps protecting the seed or the crop for as long as needed</span></li><li><span class="ind-propriete__nom">Biodegradation in soil</span><span class="ind-propriete__aide">Breaks down fully in the field, without residue</span></li><li><span class="ind-propriete__nom">Bio based content</span><span class="ind-propriete__aide">Share of renewable feedstock</span></li></ul></dd></div>
+          </dl>
+          <div class="ind-panneau__pied">
+            <a class="lien-fleche" href="challenge.html#i=agriculture&amp;a=seed&amp;e=3">Start a challenge for this use case<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+        <h3 class="ind-app__tete">
+          <button class="ind-app__bouton" type="button" id="app-mulch-tete" aria-expanded="true" aria-controls="app-mulch">
+            <span class="ind-app__num">03</span>
+            <span class="ind-app__nom">Biodegradable mulch films</span>
+            <span class="ind-app__meta"><span>2 polymer families</span></span>
+            <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+        </h3>
+        <div class="ind-app__panneau" id="app-mulch" role="region" aria-labelledby="app-mulch-tete">
+          <div class="ind-panneau__haut">
+            <p class="ind-panneau__ref">Use case 03 of 04</p>
+          </div>
+          <p class="ind-panneau__titre" aria-hidden="true">Biodegradable mulch films</p>
+          <p class="ind-panneau__besoin">Films that cover the soil and protect the crop through the season, with no plastic fragments to collect or to leave behind</p>
+          <dl class="specs ind-panneau__specs">
+            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">Bio based polymers</li><li class="pastille">Biodegradable polymers</li></ul></dd></div>
+            <div class="specs__ligne"><dt>Our approach</dt><dd>We design bio based and biodegradable polymers for mulching that decompose fully in the soil, without residue</dd></div>
+            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Biodegradation in soil</span><span class="ind-propriete__aide">Breaks down fully in the field, without residue</span></li><li><span class="ind-propriete__nom">Mechanical strength</span><span class="ind-propriete__aide">Stiffness, tensile and flexural strength</span></li><li><span class="ind-propriete__nom">Weather resistance</span><span class="ind-propriete__aide">Holds up to rain, frost and temperature cycles</span></li><li><span class="ind-propriete__nom">UV resistance</span><span class="ind-propriete__aide">No loss of properties in sunlight</span></li><li><span class="ind-propriete__nom">Bio based content</span><span class="ind-propriete__aide">Share of renewable feedstock</span></li></ul></dd></div>
+          </dl>
+          <div class="ind-panneau__pied">
+            <a class="lien-fleche" href="challenge.html#i=agriculture&amp;a=mulch&amp;e=3">Start a challenge for this use case<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+        <h3 class="ind-app__tete">
+          <button class="ind-app__bouton" type="button" id="app-agrochemicals-tete" aria-expanded="true" aria-controls="app-agrochemicals">
+            <span class="ind-app__num">04</span>
+            <span class="ind-app__nom">Sustainable agrochemicals</span>
+            <span class="ind-app__meta"><span>Families scoped with you</span></span>
+            <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+        </h3>
+        <div class="ind-app__panneau" id="app-agrochemicals" role="region" aria-labelledby="app-agrochemicals-tete">
+          <div class="ind-panneau__haut">
+            <p class="ind-panneau__ref">Use case 04 of 04</p>
+          </div>
+          <p class="ind-panneau__titre" aria-hidden="true">Sustainable agrochemicals</p>
+          <p class="ind-panneau__besoin">Polymer ingredients for crop care formulas that add no persistent microplastics to the soil</p>
+          <dl class="specs ind-panneau__specs">
+            <div class="specs__ligne"><dt>Polymer families</dt><dd>Scoped with you, from your specification</dd></div>
+            <div class="specs__ligne"><dt>Our approach</dt><dd>Sustainable agrochemicals are among the targets Synboli names for agriculture</dd></div>
+            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Biodegradation in soil</span><span class="ind-propriete__aide">Breaks down fully in the field, without residue</span></li><li><span class="ind-propriete__nom">Film forming</span><span class="ind-propriete__aide">Continuous film on drying or curing</span></li><li><span class="ind-propriete__nom">Protection through the season</span><span class="ind-propriete__aide">Keeps protecting the seed or the crop for as long as needed</span></li></ul></dd></div>
+          </dl>
+          <div class="ind-panneau__pied">
+            <a class="lien-fleche" href="challenge.html#i=agriculture&amp;a=agrochemicals&amp;e=3">Start a challenge for this use case<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. Ce que Synboli apporte au secteur -->
+  <!-- 3. Approche : deux innovations, note de laboratoire, les deux offres -->
   <section class="section section--givre" aria-labelledby="titre-apport">
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
           <p class="surtitre"><span class="surtitre__num">02</span>Approach</p>
-          <h2 class="titre-section" id="titre-apport">What Synboli brings <em>to mobility</em></h2>
+          <h2 class="titre-section" id="titre-apport">What Synboli brings <em>to agriculture</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">Two innovations combined, then three ways to put them to work on your transportation application</p>
+          <p class="chapo">Two innovations combined, then two offers to put them to work in agriculture</p>
         </div>
       </div>
       <div class="ind-apport">
         <article class="ind-innovation" data-revele>
           <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span class="mono">Innovation 01</span></div>
           <h3 class="titre-m">Patented chemistry</h3>
-          <p class="doux">Our patented boron chemistry synthesises practically any vinyl polymer, fluorinated polymers and acrylics included, with structures never seen before for binders and coatings</p>
+          <p class="doux">Our patented boron chemistry synthesises practically any vinyl polymer, acrylics included, and gives access to structures never seen before for coatings and films</p>
         </article>
         <article class="ind-innovation" data-revele style="--d:.08s">
           <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span class="mono">Innovation 02</span></div>
           <h3 class="titre-m">Specialised AI models</h3>
-          <p class="doux">Models predict the properties of new structures before synthesis, and rank candidates against targets such as ionic conductivity or scratch resistance</p>
+          <p class="doux">Models predict the properties of new structures before synthesis, and rank candidates against the targets you set, for example adhesion to the seed or film strength</p>
         </article>
         <aside class="encart ind-preuve" aria-labelledby="titre-preuve" data-revele style="--d:.16s">
           <p class="encart__titre"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg>Lab note 2026</p>
@@ -297,27 +323,20 @@
         </aside>
       </div>
       <div class="ind-offres">
-        <p class="ind-offres__titre" id="titre-offres">Three ways to start</p>
+        <p class="ind-offres__titre" id="titre-offres">Two offers to start</p>
         <ol class="ind-offres__liste" aria-labelledby="titre-offres">
-          <li><a class="ind-offre" href="solutions.html#sample-synthesis">
+          <li><a class="ind-offre" href="discover.html">
             <span class="ind-offre__num">Offer 01</span>
-            <span class="ind-offre__nom">Polymer sample synthesis and testing</span>
-            <span class="ind-offre__texte">New electrolyte, binder or coating structures synthesised and tested against your specification</span>
-            <span class="ind-offre__duree">2 to 3 months</span>
-            <span class="ind-offre__fleche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-          </a></li>
-          <li><a class="ind-offre" href="solutions.html#ai-development">
-            <span class="ind-offre__num">Offer 02</span>
-            <span class="ind-offre__nom">AI driven polymer development</span>
-            <span class="ind-offre__texte">Start from a property window, for example ionic conductivity with mechanical strength: models and lab iterate toward the polymer</span>
+            <span class="ind-offre__nom">Discover</span>
+            <span class="ind-offre__texte">Start from a combined target, for example a coating that holds through the season and then biodegrades: models and lab iterate toward the polymer</span>
             <span class="ind-offre__duree">6 to 9 months</span>
             <span class="ind-offre__fleche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
-          <li><a class="ind-offre" href="solutions.html#domain-exploration">
-            <span class="ind-offre__num">Offer 03</span>
-            <span class="ind-offre__nom">AI driven application domain exploration</span>
-            <span class="ind-offre__texte">Models fine tuned to your materials portfolio, from cells to cabin parts, trained on data from our own synthesis</span>
-            <span class="ind-offre__duree">Scoped with you</span>
+          <li><a class="ind-offre" href="perform.html">
+            <span class="ind-offre__num">Offer 02</span>
+            <span class="ind-offre__nom">Perform</span>
+            <span class="ind-offre__texte">New coating or film structures synthesised and tested against your specification</span>
+            <span class="ind-offre__duree">2 to 3 months</span>
             <span class="ind-offre__fleche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
         </ol>
@@ -325,47 +344,49 @@
     </div>
   </section>
 
-  <!-- 4. Galerie « In this industry » -->
+  <!-- 4. Galerie « In this application » -->
   <section class="section section--serree ind-section-galerie" aria-labelledby="titre-galerie">
     <div class="conteneur conteneur--large ind-galerie">
       <div class="ind-galerie__tete">
-        <p class="surtitre"><span class="surtitre__num">03</span>In this industry</p>
-        <h2 class="titre-l" id="titre-galerie">From the battery pack <em>to the cabin</em></h2>
-        <p class="doux petit">Products and parts where the polymer families above are at work</p>
+        <p class="surtitre"><span class="surtitre__num">03</span>In this application</p>
+        <h2 class="titre-l" id="titre-galerie">Where the polymers <em>are made</em></h2>
+        <p class="doux petit">New structures are synthesised and tested in the Synboli lab</p>
       </div>
-      <div class="ind-galerie__defile" role="region" aria-label="Transportation photos" tabindex="0">
-        <ul class="ind-galerie__liste" style="--n:3">
-        <li><figure class="figure ind-galerie__figure">
-          <div class="photo photo--4-3 photo--zoom"><img src="assets/img/photos/fibre-carbone.webp" width="640" height="319" alt="Close view of layered carbon fibre fabric" loading="lazy" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 02</span><span>Lightweight composite</span></figcaption>
-        </figure></li>
-        <li><figure class="figure ind-galerie__figure">
-          <div class="photo photo--4-3 photo--zoom"><img src="assets/img/photos/peinture-auto.webp" width="640" height="319" alt="Tin of blue car paint next to a glossy blue sample disc" loading="lazy" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 03</span><span>Automotive coating</span></figcaption>
-        </figure></li>
-        <li><figure class="figure ind-galerie__figure">
-          <div class="photo photo--4-3 photo--zoom"><img src="assets/img/photos/habitacle-voiture.webp" width="640" height="319" alt="Car interior with a digital dashboard and ambient lighting" loading="lazy" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 04</span><span>Cabin comfort</span></figcaption>
-        </figure></li>
+      <div class="ind-galerie__defile" role="region" aria-label="Agriculture photos" tabindex="0">
+        <ul class="ind-galerie__liste" style="--n:2">
+        <li><figure class="plaque ind-galerie__figure" data-plaque style="--plaque-ratio: 4 / 3">
+            <div class="plaque__cadre">
+              <img src="assets/img/presse/labo-tubes-1440.webp" srcset="assets/img/presse/labo-tubes-800.webp 800w, assets/img/presse/labo-tubes-1440.webp 1440w, assets/img/presse/labo-tubes-2400.webp 2400w"
+                   sizes="(max-width: 899px) 78vw, 30vw" width="1440" height="810" alt="Glass tubes filled with a luminous green liquid and small bubbles, crossing a dark background" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="legende"><span class="legende__num">FIG 02</span><span>In the lab, June 2025</span></figcaption>
+          </figure></li>
+        <li><figure class="plaque ind-galerie__figure" data-plaque style="--plaque-ratio: 4 / 3">
+            <div class="plaque__cadre">
+              <img src="assets/img/presse/labo-flacon-blanc-1440.webp" srcset="assets/img/presse/labo-flacon-blanc-800.webp 800w, assets/img/presse/labo-flacon-blanc-1440.webp 1440w, assets/img/presse/labo-flacon-blanc-2400.webp 2400w"
+                   sizes="(max-width: 899px) 78vw, 30vw" width="1440" height="810" alt="Close view of an Erlenmeyer flask holding a milky white liquid on a stirring plate, under blue light" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="legende"><span class="legende__num">FIG 03</span><span>In the lab, June 2025</span></figcaption>
+          </figure></li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- 5. Appel et industries voisines -->
+  <!-- 5. Appel et applications voisines -->
   <section class="section section--filet ind-section-fin" aria-labelledby="titre-bandeau">
     <div class="conteneur conteneur--large">
       <div class="bandeau" data-revele>
         <div class="bandeau__texte">
           <p class="surtitre">Challenge builder</p>
-          <h2 class="bandeau__titre" id="titre-bandeau">Describe a transportation challenge <em>in two minutes</em></h2>
-          <p>The builder opens with Transportation selected: choose the application, set the target properties and the constraints</p>
+          <h2 class="bandeau__titre" id="titre-bandeau">Describe an agriculture challenge <em>in two minutes</em></h2>
+          <p>The builder opens with Agriculture selected: choose the use case, set the target properties and the constraints</p>
         </div>
-        <div class="boutons"><a class="bouton" href="challenge.html#i=transportation&amp;e=2">Start with Transportation<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div class="boutons"><a class="bouton" href="challenge.html#i=agriculture&amp;e=2">Start with Agriculture<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
-      <nav class="suite ind-suite" aria-label="Other industries">
-        <a class="suite__lien suite__lien--precedent" href="cosmetics.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>Previous industry</span><span class="suite__nom">Cosmetics</span></a>
-        <a class="suite__lien suite__lien--suivant" href="defense.html"><span class="suite__sens">Next industry<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom">Defense</span></a>
+      <nav class="suite ind-suite" aria-label="Other applications">
+        <a class="suite__lien suite__lien--precedent" href="water.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>Previous application</span><span class="suite__nom">Water treatment</span></a>
+        <a class="suite__lien suite__lien--suivant" href="construction.html"><span class="suite__sens">Next application<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom">Construction</span></a>
       </nav>
     </div>
   </section>
@@ -401,36 +422,36 @@
         </div>
         <nav class="pied__nav" aria-label="Footer">
           <div>
-            <p class="pied__titre">Technology</p>
+            <p class="pied__titre">Offers</p>
             <ul class="pied__liste">
-              <li><a href="technology.html">How it works</a></li>
+              <li><a href="discover.html">Discover</a></li>
+              <li><a href="perform.html">Perform</a></li>
               <li><a href="challenge.html">Challenge builder</a></li>
             </ul>
           </div>
           <div>
-            <p class="pied__titre">Solutions</p>
+            <p class="pied__titre">Technology</p>
             <ul class="pied__liste">
-              <li><a href="solutions.html">Overview</a></li>
-              <li><a href="solutions.html#sample-synthesis">Sample synthesis</a></li>
-              <li><a href="solutions.html#ai-development">AI driven development</a></li>
-              <li><a href="solutions.html#domain-exploration">Domain exploration</a></li>
+              <li><a href="technology.html">How it works</a></li>
+              <li><a href="technology.html#evidence">Publications and patents</a></li>
             </ul>
           </div>
           <div>
-            <p class="pied__titre">Industries</p>
+            <p class="pied__titre">Applications</p>
             <ul class="pied__liste">
+              <li><a href="energy.html">Energy and batteries</a></li>
+              <li><a href="water.html">Water treatment</a></li>
+              <li><a href="agriculture.html" aria-current="page">Agriculture</a></li>
+              <li><a href="construction.html">Construction</a></li>
               <li><a href="pharma.html">Pharma</a></li>
               <li><a href="cosmetics.html">Cosmetics</a></li>
-              <li><a href="transportation.html" aria-current="page">Transportation</a></li>
-              <li><a href="defense.html">Defense</a></li>
-              <li><a href="construction.html">Construction</a></li>
-              <li><a href="electronics.html">Electronics</a></li>
             </ul>
           </div>
           <div>
             <p class="pied__titre">Company</p>
             <ul class="pied__liste">
               <li><a href="company.html">About Synboli</a></li>
+              <li><a href="news.html">News</a></li>
               <li><a href="careers.html">Careers</a></li>
               <li><a href="contact.html">Contact</a></li>
             </ul>
@@ -456,6 +477,25 @@
           </ul>
         </div>
       </div>
+      <div class="pied__lettre">
+        <div class="pied__lettre-texte">
+          <p class="pied__titre">Newsletter</p>
+          <p class="pied__lettre-phrase">News from the lab and the company, by email</p>
+        </div>
+        <form class="infolettre infolettre--nuit" action="#" method="post" novalidate data-infolettre>
+          <div class="infolettre__champ">
+            <label class="visuellement-cache" for="lettre-pied">Email address</label>
+            <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="name@company.com" required aria-describedby="lettre-pied-note">
+            <button class="infolettre__bouton" type="submit">Subscribe<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+          <p class="infolettre__note" id="lettre-pied-note">This mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
+          <p class="infolettre__message" role="status" data-infolettre-message>
+            <span data-cas="vide" hidden>Enter your email address</span>
+            <span data-cas="format" hidden>Enter an email address in the format name@company.com</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Subscription noted for this demonstration, nothing was sent or stored</span>
+          </p>
+        </form>
+      </div>
       <div class="pied__soutiens">
         <p class="pied__titre">Supported by</p>
         <ul class="pied__logos">
@@ -469,7 +509,10 @@
       </div>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
-        <a href="legal.html">Legal information</a>
+        <ul class="pied__legal">
+          <li><a href="legal.html">Legal notice</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
         <p class="pied__signature">Mockup designed by Levan Olhesashvili</p>
       </div>
     </div>
@@ -525,9 +568,10 @@
 <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="assets/vendor/lenis/lenis.min.js" defer></script>
-<script src="assets/js/main.js?v=2328b5cd" defer></script>
+<script src="assets/js/main.js?v=90b48eda" defer></script>
 <script src="assets/js/motion.js?v=1738f902" defer></script>
 <script src="assets/js/photos.js?v=d5decefd" defer></script>
+<script src="assets/js/architecture.js?v=540dec94" defer></script>
 <!-- /pied -->
 <script src="assets/js/polymere.js?v=a543fc96" defer></script>
 <script src="assets/js/industries.js?v=c8835380" defer></script>

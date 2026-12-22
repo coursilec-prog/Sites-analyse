@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="assets/css/style.css?v=bd52bac8">
 <link rel="stylesheet" href="assets/css/motion.css?v=5037e116">
 <link rel="stylesheet" href="assets/css/photos.css?v=1636a1d4">
+<link rel="stylesheet" href="assets/css/architecture.css?v=ea9c9f8b">
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
 <link rel="stylesheet" href="assets/css/pages.css?v=58370b19">
@@ -45,34 +46,54 @@
     </a>
     <nav class="nav" aria-label="Main">
       <ul class="nav__liste">
-        <li><a class="nav__lien" href="technology.html">Technology</a></li>
-        <li><a class="nav__lien" href="solutions.html">Solutions</a></li>
         <li class="nav__item--mega">
-          <button class="nav__lien" type="button" data-mega aria-expanded="false" aria-controls="panneau-industries">Industries<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <div class="mega" id="panneau-industries" data-mega-panneau hidden>
+          <button class="nav__lien" type="button" data-mega="offres" aria-expanded="false" aria-controls="panneau-offres">Offers<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="mega mega--offres" id="panneau-offres" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
-              <div class="mega__intro" style="--i:0">
-                <p class="surtitre">Industries</p>
-                <p class="mega__titre">Six application domains, one discovery platform</p>
-                <a class="lien-fleche" href="solutions.html">Ways to work together<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <div class="mega__intro">
+                <p class="surtitre">Offers</p>
+                <p class="mega__titre">Two offers, from a target property to tested samples</p>
+                <a class="lien-fleche" href="discover.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li style="--i:1"><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
-              <li style="--i:2"><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
-              <li style="--i:3"><a class="mega__lien" href="transportation.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Battery electrolytes and binders, lightweight structures, coatings</span></span></a></li>
-              <li style="--i:4"><a class="mega__lien" href="defense.html"><span class="mega__vignette"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Structural, protective and signature management materials</span></span></a></li>
-              <li style="--i:5"><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
-              <li style="--i:6"><a class="mega__lien" href="electronics.html"><span class="mega__vignette"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span></span></a></li>
+              <li><a class="mega__lien mega__offre" href="discover.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><span class="mega__num">Offer 01</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">New polymers designed with AI for the properties you target</span><span class="mega__duree">6 to 9 months</span></span></a></li>
+              <li><a class="mega__lien mega__offre" href="perform.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span><span class="mega__num">Offer 02</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Samples synthesised and tested against your specification, then scale up with partners</span><span class="mega__duree">2 to 3 months</span></span></a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li><a class="nav__lien" href="technology.html">Technology</a></li>
+        <li class="nav__item--mega">
+          <button class="nav__lien" type="button" data-mega="applications" aria-expanded="false" aria-controls="panneau-applications">Applications<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="mega" id="panneau-applications" data-mega-panneau hidden>
+            <div class="conteneur conteneur--large mega__grille">
+              <div class="mega__intro">
+                <p class="surtitre">Applications</p>
+                <p class="mega__titre">Six applications, one discovery platform</p>
+                <a class="lien-fleche" href="challenge.html">Start from your application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+              <ul class="mega__liste">
+              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Energy and batteries<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymer electrolytes, electrode binders and membranes</span></span></a></li>
+              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Water treatment<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Filtration membranes, flocculants and ion exchange resins</span></span></a></li>
+              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Coatings and mulch films that leave no microplastics in the soil</span></span></a></li>
+              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
+              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
+              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
               </ul>
             </div>
           </div>
         </li>
         <li><a class="nav__lien" href="company.html">Company</a></li>
+        <li><a class="nav__lien" href="news.html">News</a></li>
         <li><a class="nav__lien" href="careers.html" aria-current="page">Careers</a></li>
         <li><a class="nav__lien" href="contact.html">Contact</a></li>
       </ul>
     </nav>
     <div class="entete__actions">
+      <div class="langues entete__langues" role="group" aria-label="Language">
+        <span class="langues__courant" lang="en" aria-current="true">EN</span>
+        <a class="langues__lien" href="fr/careers.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </div>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
@@ -82,27 +103,33 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li style="--i:0"><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">01</span></a></li>
-      <li style="--i:1"><a href="solutions.html"><span class="menu-mobile__mot"><span>Solutions</span></span><span class="mono">02</span></a></li>
-      <li style="--i:2"><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">03</span></a></li>
-      <li style="--i:3"><a href="careers.html" aria-current="page"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">04</span></a></li>
-      <li style="--i:4"><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">05</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Offer 01</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Offer 02</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">03</span></a></li>
+      <li><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">04</span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>News</span></span><span class="mono">05</span></a></li>
+      <li><a href="careers.html" aria-current="page"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">06</span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
     </ul>
-    <div class="menu-mobile__bloc" style="--i:0">
-      <p class="surtitre">Industries</p>
+    <div class="menu-mobile__bloc">
+      <p class="surtitre">Applications</p>
       <ul class="menu-mobile__industries">
-          <li><a href="pharma.html">Pharma</a></li>
-          <li><a href="cosmetics.html">Cosmetics</a></li>
-          <li><a href="transportation.html">Transportation</a></li>
-          <li><a href="defense.html">Defense</a></li>
-          <li><a href="construction.html">Construction</a></li>
-          <li><a href="electronics.html">Electronics</a></li>
+        <li><a href="energy.html">Energy and batteries</a></li>
+        <li><a href="water.html">Water treatment</a></li>
+        <li><a href="agriculture.html">Agriculture</a></li>
+        <li><a href="construction.html">Construction</a></li>
+        <li><a href="pharma.html">Pharma</a></li>
+        <li><a href="cosmetics.html">Cosmetics</a></li>
       </ul>
     </div>
-    <div class="menu-mobile__bloc" style="--i:1">
+    <div class="menu-mobile__bloc menu-mobile__actions">
       <a class="bouton bouton--bloc" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <div class="langues menu-mobile__langues" role="group" aria-label="Language">
+        <span class="langues__courant" lang="en" aria-current="true">EN</span>
+        <a class="langues__lien" href="fr/careers.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </div>
     </div>
-    <div class="menu-mobile__contact menu-mobile__bloc" style="--i:2">
+    <div class="menu-mobile__contact menu-mobile__bloc">
       <p class="mono">Lab and offices</p>
       <p>10 Rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
@@ -338,7 +365,7 @@
               <div class="car-poste__corps">
                 <div class="car-poste__texte">
                   <p class="mono car-poste__etiquette">What you work on</p>
-                  <p>International prospecting: finding the companies with a material challenge in our six industries, and opening the first conversations</p>
+                  <p>International prospecting: finding the companies with a material challenge in our six applications, and opening the first conversations</p>
                   <p class="doux">Working with the business development team, between the client’s need and the lab that answers it</p>
                 </div>
                 <dl class="specs car-poste__specs">
@@ -425,36 +452,36 @@
         </div>
         <nav class="pied__nav" aria-label="Footer">
           <div>
-            <p class="pied__titre">Technology</p>
+            <p class="pied__titre">Offers</p>
             <ul class="pied__liste">
-              <li><a href="technology.html">How it works</a></li>
+              <li><a href="discover.html">Discover</a></li>
+              <li><a href="perform.html">Perform</a></li>
               <li><a href="challenge.html">Challenge builder</a></li>
             </ul>
           </div>
           <div>
-            <p class="pied__titre">Solutions</p>
+            <p class="pied__titre">Technology</p>
             <ul class="pied__liste">
-              <li><a href="solutions.html">Overview</a></li>
-              <li><a href="solutions.html#sample-synthesis">Sample synthesis</a></li>
-              <li><a href="solutions.html#ai-development">AI driven development</a></li>
-              <li><a href="solutions.html#domain-exploration">Domain exploration</a></li>
+              <li><a href="technology.html">How it works</a></li>
+              <li><a href="technology.html#evidence">Publications and patents</a></li>
             </ul>
           </div>
           <div>
-            <p class="pied__titre">Industries</p>
+            <p class="pied__titre">Applications</p>
             <ul class="pied__liste">
+              <li><a href="energy.html">Energy and batteries</a></li>
+              <li><a href="water.html">Water treatment</a></li>
+              <li><a href="agriculture.html">Agriculture</a></li>
+              <li><a href="construction.html">Construction</a></li>
               <li><a href="pharma.html">Pharma</a></li>
               <li><a href="cosmetics.html">Cosmetics</a></li>
-              <li><a href="transportation.html">Transportation</a></li>
-              <li><a href="defense.html">Defense</a></li>
-              <li><a href="construction.html">Construction</a></li>
-              <li><a href="electronics.html">Electronics</a></li>
             </ul>
           </div>
           <div>
             <p class="pied__titre">Company</p>
             <ul class="pied__liste">
               <li><a href="company.html">About Synboli</a></li>
+              <li><a href="news.html">News</a></li>
               <li><a href="careers.html" aria-current="page">Careers</a></li>
               <li><a href="contact.html">Contact</a></li>
             </ul>
@@ -480,6 +507,25 @@
           </ul>
         </div>
       </div>
+      <div class="pied__lettre">
+        <div class="pied__lettre-texte">
+          <p class="pied__titre">Newsletter</p>
+          <p class="pied__lettre-phrase">News from the lab and the company, by email</p>
+        </div>
+        <form class="infolettre infolettre--nuit" action="#" method="post" novalidate data-infolettre>
+          <div class="infolettre__champ">
+            <label class="visuellement-cache" for="lettre-pied">Email address</label>
+            <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="name@company.com" required aria-describedby="lettre-pied-note">
+            <button class="infolettre__bouton" type="submit">Subscribe<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+          <p class="infolettre__note" id="lettre-pied-note">This mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
+          <p class="infolettre__message" role="status" data-infolettre-message>
+            <span data-cas="vide" hidden>Enter your email address</span>
+            <span data-cas="format" hidden>Enter an email address in the format name@company.com</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Subscription noted for this demonstration, nothing was sent or stored</span>
+          </p>
+        </form>
+      </div>
       <div class="pied__soutiens">
         <p class="pied__titre">Supported by</p>
         <ul class="pied__logos">
@@ -493,7 +539,10 @@
       </div>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
-        <a href="legal.html">Legal information</a>
+        <ul class="pied__legal">
+          <li><a href="legal.html">Legal notice</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
         <p class="pied__signature">Mockup designed by Levan Olhesashvili</p>
       </div>
     </div>
@@ -549,9 +598,10 @@
 <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="assets/vendor/lenis/lenis.min.js" defer></script>
-<script src="assets/js/main.js?v=2328b5cd" defer></script>
+<script src="assets/js/main.js?v=90b48eda" defer></script>
 <script src="assets/js/motion.js?v=1738f902" defer></script>
 <script src="assets/js/photos.js?v=d5decefd" defer></script>
+<script src="assets/js/architecture.js?v=540dec94" defer></script>
 <!-- /pied -->
 <script src="assets/js/contact.js?v=2b482085" defer></script>
 </body>

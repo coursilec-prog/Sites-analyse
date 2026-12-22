@@ -1,13 +1,13 @@
-/* Synboli, pages Solutions et industries (pharma, cosmetics, transportation, defense, construction, electronics)
+/* Synboli, pages d'application (energy, water, agriculture, construction, pharma, cosmetics) et pages d'offre (discover, perform)
    Chargée après pages.css : <link rel="stylesheet" href="assets/css/industries.css">
-   Préfixes : ind- pour les pages d'industrie, sol- pour solutions.html ; interactions dans assets/js/industries.js
+   Préfixes : ind- pour les pages d'application, sol- pour les pages d'offre ; interactions dans assets/js/industries.js
 
-   1. Ouverture d'industrie  2. Chaîne signature  3. Applications en liste et détail  4. Application transverse (PFAS)
-   5. Ce que Synboli apporte  6. Galerie « In this industry »  7. Fin de page
-   8. Solutions : point de départ  9. Offres et durées  10. Comparatif  11. Premiers pas et au delà des six
+   1. Ouverture d'application  2. Chaîne signature  3. Use cases en liste et détail  4. Use case transverse (PFAS)
+   5. Ce que Synboli apporte  6. Galerie « In this application »  7. Fin de page
+   8. Offre et durées  9. Comparatif  10. Premiers pas et carte en pointillés  11. Portées, comparatif à deux colonnes
    12. Capture et mouvement réduit */
 
-/* 1. Ouverture d'industrie : repères mono (applications, familles) et ligne « Priority in 2026 » */
+/* 1. Ouverture d'application : repères mono (use cases, familles) et ligne de repère (« Priority in 2026 », « Aim », « Open field ») */
 .ind-priorite { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px;
   font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
 .ind-priorite .pastille { flex: 0 0 auto; background: var(--blanc); }
@@ -120,7 +120,7 @@
   .ind-apps.est-pret .ind-app__panneau { grid-column: 7 / span 6; }
 }
 
-/* 4. Application transverse : revêtements anti adhésifs sans PFAS (construction, electronics) */
+/* 4. Use case transverse : revêtements anti adhésifs sans PFAS (construction) */
 .ind-transverse { display: grid; gap: 14px var(--gouttiere); align-items: center; margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 3vw, 36px);
   border: 1px dashed var(--ligne-forte); border-radius: var(--rayon); }
 .ind-transverse__tete { display: grid; justify-items: start; gap: 12px; }
@@ -133,7 +133,7 @@
   .ind-transverse .lien-fleche { grid-column: 9 / span 4; justify-self: end; white-space: nowrap; }
 }
 
-/* 5. Ce que Synboli apporte : deux innovations, note de laboratoire, trois offres appliquées au secteur */
+/* 5. Ce que Synboli apporte : deux innovations, note de laboratoire, les deux offres appliquées au secteur */
 .ind-apport { display: grid; gap: 40px var(--gouttiere); }
 .ind-innovation { display: grid; gap: 14px; align-content: start; padding-top: 22px; border-top: 1px solid var(--encre); }
 .ind-innovation__tete { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; color: var(--acier-fonce); }
@@ -175,7 +175,7 @@
   .ind-offre:hover { padding-left: 12px; }
 }
 
-/* 6. Galerie « In this industry » : petites figures légendées ; défilement à aimantation sur téléphone */
+/* 6. Galerie « In this application » : petites figures légendées ; défilement à aimantation sur téléphone */
 .ind-galerie { display: grid; gap: 28px var(--gouttiere); }
 .ind-galerie__tete { display: grid; gap: 12px; align-content: start; }
 .ind-galerie__tete .surtitre { margin-bottom: 4px; }
@@ -195,24 +195,10 @@
   .ind-galerie__defile > .ind-galerie__liste { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: var(--gouttiere); margin: 0; padding: 0; overflow: visible; }
 }
 
-/* 7. Fin de page : bandeau d'appel puis industries voisines */
+/* 7. Fin de page : bandeau d'appel puis applications voisines */
 .ind-suite { margin-top: clamp(56px, 7vw, 104px); }
 
-/* 8. Solutions : « Where do you start? », trois situations reliées aux offres */
-.sol-depart { display: grid; gap: 14px; }
-.sol-depart__titre { font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
-.sol-depart__liste { border-top: 1px solid var(--encre); }
-.sol-depart__lien { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 20px; gap: 4px 12px; align-items: center; padding: 16px 0;
-  border-bottom: 1px solid var(--ligne); color: inherit; text-decoration: none; transition: padding .45s var(--courbe); }
-.sol-depart__num { grid-row: 1 / span 2; align-self: start; padding-top: .3em; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; color: var(--texte-doux); }
-.sol-depart__cas { font-size: 1rem; font-weight: 500; line-height: 1.35; }
-.sol-depart__offre { grid-column: 2; font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--acier-fonce); }
-.sol-depart__lien > .icone { grid-column: 3; grid-row: 1 / span 2; width: 18px; height: 18px; transform: rotate(90deg); transition: transform .45s var(--courbe); }
-.sol-depart__lien:hover { padding-left: 8px; }
-.sol-depart__lien:hover .sol-depart__cas { color: var(--acier-fonce); }
-.sol-depart__lien:hover > .icone { transform: rotate(90deg) translateX(3px); }
-
-/* 9. Offres : en tête, pour qui, étapes, durée annoncée, ce que l'on reçoit, appel au générateur de défi */
+/* 8. Offres : en tête, pour qui, étapes, durée annoncée, ce que l'on reçoit, appel au générateur de défi */
 .sol-offre__tete { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 28px; }
 .sol-offre__num { font-family: var(--mono); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
 .sol-offre__delai { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em;
@@ -245,7 +231,8 @@
 .sol-etapes .etape__titre { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); }
 .sol-etapes .etape__texte { font-size: .9375rem; line-height: 1.55; }
 
-/* Frise des durées : trois pistes sur 12 mois, l'offre de la partie en valeur, la troisième ouverte (« Scoped with you ») */
+/* Frise des durées : une piste par offre sur 12 mois (Discover, Perform), l'offre de la page en valeur ;
+   la variante sol-frise__ligne--ouverte reste disponible pour une durée « Scoped with you » */
 .sol-frise { --col: 2.25rem; padding: clamp(20px, 2.4vw, 28px); border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--blanc); }
 .sol-frise__tete { display: grid; gap: 4px; margin-bottom: 22px; }
 .sol-frise__tete .mono { font-size: .6875rem; letter-spacing: .1em; color: var(--texte-doux); }
@@ -282,7 +269,7 @@
 .js .sol-frise[data-revele].est-visible .sol-frise__plage { transform: none; }
 .sol-preuve { gap: 10px; }
 
-/* 10. Comparatif des trois offres : fiche technique en mono, colonne survolée mise en valeur */
+/* 9. Comparatif des offres : fiche technique en mono, colonne survolée mise en valeur */
 .sol-comparatif__defile { margin-top: clamp(32px, 4vw, 56px); }
 .sol-comparatif { min-width: 760px; table-layout: fixed; }
 .sol-comparatif caption { overflow: hidden; }
@@ -310,12 +297,11 @@
 .sol-comparatif:has(:is(td, th):nth-child(4):hover) :is(td, thead th):nth-child(4) { background: var(--givre); }
 .sol-comparatif :is(td, thead th):not(:first-child) { padding-inline: 14px; }
 
-/* 11. Premiers pas, puis au delà des six industries */
+/* 10. Premiers pas, puis carte en pointillés (montée en échelle sur perform.html) */
 .sol-debut .chapo { margin-top: 20px; }
 .sol-debut__etapes { margin-top: clamp(40px, 5vw, 64px); }
 .sol-debut__boutons { margin-top: clamp(40px, 5vw, 64px); }
 .sol-debut__boutons .bouton--contour .icone { width: 18px; height: 18px; margin: 0 2px 0 -4px; }
-.sol-carte__compte { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
 .sol-au-dela { display: grid; gap: 20px var(--gouttiere); margin-top: clamp(56px, 7vw, 104px); padding: clamp(24px, 3.5vw, 48px);
   border: 1px dashed rgba(21, 25, 28, .3); border-radius: var(--rayon); }
 .sol-au-dela__tete { display: flex; align-items: center; gap: 14px; }
@@ -330,6 +316,30 @@
   .sol-au-dela__texte { grid-column: 7 / span 6; grid-row: 1 / span 2; align-self: end; }
   .sol-au-dela__lien { grid-column: 7 / span 6; grid-row: 3; }
 }
+
+/* 11. Pages d'offre (discover.html, perform.html) : frise des durées dans l'ouverture, deux portées côte à côte,
+   comparatif à deux colonnes, lien croisé vers l'autre offre */
+.sol-ouverture .ouverture-page__aside .sol-frise { width: 100%; max-width: 560px; margin-left: auto; }
+.pastille--lien { text-decoration: none; transition: background-color .25s, border-color .25s, color .25s; }
+.pastille--lien:hover { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.sol-offre__tete + .surtitre { margin-top: 4px; }
+.sol-portees .chapo, .sol-echelle .chapo { margin-top: 20px; }
+.sol-volets { display: grid; gap: 40px var(--gouttiere); margin-top: clamp(40px, 5vw, 64px); }
+.sol-volet { display: grid; gap: 14px; align-content: start; justify-items: start; padding-top: 22px; border-top: 1px solid var(--encre); scroll-margin-top: calc(var(--entete-h) + 24px); }
+.sol-volet__tete { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; color: var(--acier-fonce); }
+.sol-volet__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; }
+.sol-volet .doux { max-width: 30em; }
+.sol-volet .liste-reperes { color: var(--texte-doux); }
+.sol-volet__duree { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--encre); }
+.sol-volet__duree::before { content: ''; width: 18px; height: 1px; background: var(--acier); }
+.sol-volet .lien-fleche { margin-top: 6px; }
+@media (min-width: 720px) { .sol-volets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sol-echelle__carte { margin-top: clamp(40px, 5vw, 64px); }
+.sol-comparatif--deux { min-width: 620px; }
+.sol-comparatif--deux thead th:first-child { width: 20%; }
+.sol-comparatif span.sol-comparatif__nom { color: var(--encre); }
+.sol-section-fin .bandeau { background: var(--blanc); }
 
 /* 12. Capture et mouvement réduit : état final immédiat */
 .capture :is(.ind-app__panneau, .sol-frise__plage, .ind-app__bouton, .ind-app__bouton::after) { animation: none !important; transition: none !important; }

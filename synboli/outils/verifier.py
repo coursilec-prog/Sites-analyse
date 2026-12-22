@@ -11,6 +11,7 @@ Ce qui est vérifié
                 le texte des fichiers assets/data/*.json est contrôlé de la même façon
     structure   lang="en", un seul h1, un titre et une description, les trois repères communs
     liens       chaque lien interne mène à une page qui existe, chaque ancre à un identifiant qui existe
+                (le lien de langue fr/<page> est admis si <page> existe, tant que le dossier fr/ n'est pas produit)
     images      chaque image existe, porte ses dimensions et un texte de remplacement
     à jour      les parties communes et les empreintes des fichiers sont à jour (construire.py --verifier)
 """
@@ -30,7 +31,9 @@ FORMULES = re.compile(r"\b(revolution\w*|cutting edge|groundbreaking|unlock\w*|h
                       r"leverag\w*|world class|state of the art|next level|paradigm|tapestry|realm|embark\w*|holistic|"
                       r"look no further|whether you|it's not just|more than just|in today's|navigate the|testament|"
                       r"unparalleled|unrivalled|unrivaled|best in class|one stop|rest assured|we pride ourselves)\b", re.I)
-DECOUVREZ = re.compile(r'\bDiscover\b')
+# « Discover » est le nom d'une des deux offres (cahier des charges) : le mot seul est admis ; l'injonction reste refusée
+# (« Discover our… », « Discover how… »), comme en tête de bouton
+DECOUVREZ = re.compile(r'\bDiscover\s+(our|how|what|why|more|new|your|all|the|a|an)\b')
 ATTRIBUTS_LUS = ('alt', 'title', 'aria-label', 'placeholder', 'data-nom', 'data-detail', 'data-legende', 'data-texte')
 
 
@@ -131,6 +134,8 @@ def controler(page, lecteurs):
         fichier, _, ancre = href.partition('#')
         fichier = fichier.split('?')[0]
         cible = fichier or page.name
+        if cible.startswith('fr/') and not (RACINE / 'fr').exists() and (RACINE / cible[3:]).exists():
+            continue  # version française : même page dans fr/, dossier produit après la version anglaise
         if not (RACINE / cible).exists():
             soucis.append(f'ligne {ligne}  liens  page absente : {href}')
             continue

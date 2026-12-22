@@ -1,9 +1,10 @@
 /* Synboli, ouverture de l'accueil en 3D (scene3d.css)
-   Accompagne assets/js/scene3d.js : la toile WebGL, le calque d'étiquettes posé dessus, les fiches des finalistes
-   et le témoin de phase du récit. La mise en page de l'ouverture elle même reste dans accueil.css.
+   Accompagne assets/js/scene3d.js : la toile WebGL (la galaxie de polymères et le volume de propriétés), le calque
+   d'étiquettes posé dessus, les fiches des finalistes, le témoin de phase du récit et le bouton d'exploration libre.
+   La mise en page de l'ouverture elle même reste dans accueil.css.
 
-   1. Scène et toile   2. Étiquettes des axes, chiffres, repères   3. Finalistes : mire, filet, étiquette
-   4. Fiche qui se déplie   5. Témoin de phase   6. Image fixe (capture, mouvement réduit)
+   1. Scène et toile   2. Étiquettes : amas, axes, chiffres, repères   3. Finalistes : mire, filet, étiquette
+   4. Fiche qui se déplie   5. Témoin de phase   6. Exploration libre   7. Image fixe (capture, mouvement réduit)
 
    Sur ordinateur la scène occupe toute l'ouverture, sous le texte ; sur téléphone elle déborde du cadre
    de la figure jusqu'aux bords de l'écran. Tout le texte vient de index.html. */
@@ -16,7 +17,7 @@
 .scene3d__toile { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 44px, #000 calc(100% - 44px), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
-/* la prise : la zone du volume, où l'on glisse pour tourner (placée par scene3d.js).
+/* la prise : la place de la galaxie, où l'on glisse pour tourner (placée par scene3d.js).
    Au doigt, seul le glissement horizontal fait tourner la scène : le défilement vertical reste au navigateur */
 .scene3d__prise { position: absolute; top: 0; left: 0; pointer-events: auto; touch-action: pan-y; cursor: grab; }
 .scene3d.est-saisie .scene3d__prise { cursor: grabbing; }
@@ -24,22 +25,34 @@
 .scene3d__calque > * { position: absolute; top: 0; left: 0; margin: 0; will-change: transform, opacity; }
 @media (min-width: 900px) {
   .scene3d { inset: 0; }
-  /* le sol s'efface avant la rangée des industries */
-  .scene3d__toile { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 128px), transparent calc(100% - 62px));
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 128px), transparent calc(100% - 62px)); }
+  /* la galaxie s'efface sous l'en-tête et avant la rangée des applications */
+  .scene3d__toile { -webkit-mask-image: linear-gradient(to bottom, transparent 26px, #000 calc(var(--entete-h) + 34px), #000 calc(100% - 218px), transparent calc(100% - 158px));
+    mask-image: linear-gradient(to bottom, transparent 26px, #000 calc(var(--entete-h) + 34px), #000 calc(100% - 218px), transparent calc(100% - 158px)); }
 }
 
-/* 2. Étiquettes des axes, chiffres de graduation, repères du plan et de la zone */
+/* 2. Étiquettes. Amas de la galaxie : un nom en mono, un point d'ancrage, un filet (tracés dans le svg du calque) ;
+   l'amas survolé s'encre */
+.scene3d__amas { opacity: 0; white-space: nowrap; font-family: var(--mono); font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--texte-doux); transition: color .3s var(--courbe); }
+.scene3d__amas.est-survole { color: var(--encre); }
+.scene3d__traits .scene3d__filet-amas { stroke-dasharray: none; stroke-dashoffset: 0; stroke-opacity: .4; transition: stroke-opacity .3s var(--courbe); }
+.scene3d__traits .scene3d__filet-amas.est-survole { stroke-opacity: .95; }
+.scene3d__point-amas { fill: var(--papier); stroke: var(--encre); stroke-opacity: .62; stroke-width: 1; opacity: 0; transition: fill .3s var(--courbe); }
+.scene3d__point-amas.est-survole { fill: var(--encre); stroke-opacity: 1; }
+.scene3d.est-compact .scene3d__amas { font-size: 9px; letter-spacing: .08em; }
+
+/* Axes, chiffres de graduation, repères de la mire, du plan et de la zone */
 .scene3d__axe, .scene3d__chiffre, .scene3d__repere { opacity: 0; white-space: nowrap; font-family: var(--mono); line-height: 1; text-transform: uppercase;
   font-variant-numeric: tabular-nums; color: var(--texte-doux); }
 /* liseré couleur papier autour des lettres, comme sur une carte : les étiquettes restent lisibles devant les candidats */
-.scene3d__axe, .scene3d__chiffre, .scene3d__nom { text-shadow: 0 0 2px var(--papier), 0 0 2px var(--papier), 0 0 4px var(--papier), 0 0 4px var(--papier); }
+.scene3d__amas, .scene3d__axe, .scene3d__chiffre, .scene3d__nom { text-shadow: 0 0 2px var(--papier), 0 0 2px var(--papier), 0 0 4px var(--papier), 0 0 4px var(--papier); }
 .scene3d__axe { font-size: 11px; font-weight: 500; letter-spacing: .1em; }
 .scene3d__chiffre { font-size: 10px; font-weight: 400; letter-spacing: .02em; }
 .scene3d__repere { display: inline-flex; align-items: center; gap: 7px; padding: 5px 8px 5px 7px; border: 1px solid var(--ligne-forte); border-radius: 2px;
   background: var(--papier); font-size: 10px; font-weight: 500; letter-spacing: .1em; color: var(--acier-fonce); }
 .scene3d__repere::before { content: ''; width: 5px; height: 5px; border: 1px solid currentColor; border-radius: 50%; }
 .scene3d__repere[data-repere3d="plan"]::before { border-radius: 0; background: currentColor; }
+.scene3d__repere[data-repere3d="vise"]::before { border-style: dashed; width: 7px; height: 7px; }
 .scene3d.est-compact .scene3d__axe { font-size: 10px; letter-spacing: .08em; }
 .scene3d.est-compact .scene3d__chiffre { font-size: 9px; }
 .scene3d.est-compact .scene3d__repere { padding: 4px 6px; font-size: 9px; letter-spacing: .08em; }
@@ -116,16 +129,44 @@
 .ouverture__phases li span { display: inline-flex; align-items: center; color: var(--encre); font-weight: 500; }
 .ouverture__phases li span::after { content: ''; width: 22px; height: 1px; margin: 0 9px; background: currentColor; opacity: .35; }
 .ouverture[data-phase="1"] .ouverture__phases [data-phase="1"], .ouverture[data-phase="2"] .ouverture__phases [data-phase="2"],
-.ouverture[data-phase="3"] .ouverture__phases [data-phase="3"], .ouverture[data-phase="4"] .ouverture__phases [data-phase="4"] { opacity: 1; transform: none; transition-delay: .25s; }
+.ouverture[data-phase="3"] .ouverture__phases [data-phase="3"], .ouverture[data-phase="4"] .ouverture__phases [data-phase="4"],
+.ouverture[data-phase="5"] .ouverture__phases [data-phase="5"], .ouverture[data-phase="6"] .ouverture__phases [data-phase="6"] { opacity: 1; transform: none; transition-delay: .25s; }
 @media (min-width: 900px) {
-  .ouverture--3d .ouverture__phases { position: relative; top: auto; left: auto; grid-column: 2; grid-row: 2; align-self: end; justify-items: end; font-size: 11px; }
-}
-@media (min-width: 900px) and (max-width: 1339px) {
-  .ouverture--3d .ouverture__phases { grid-column: 1 / -1; justify-self: end; }
+  .ouverture--3d .ouverture__phases { position: relative; top: auto; left: auto; grid-column: 2; grid-row: 2; align-self: center; justify-items: end; font-size: 11px; }
 }
 
-/* 6. Image fixe : ?capture=1 ou mouvement réduit, rien ne bouge */
+/* 6. Exploration libre : un interrupteur discret (aria-pressed) et, quand il est enfoncé, deux boutons de zoom.
+   Montré seulement quand la scène 3D est animée (classe est-explorable posée par scene3d.js) */
+.ouverture__explorer { display: none; }
+.ouverture--3d.est-explorable .ouverture__explorer { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 12px; }
+.ouverture__explorer button { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 32px; margin: 0; padding: 0;
+  border: 1px solid var(--ligne-forte); border-radius: var(--pilule); background: var(--papier); color: var(--encre); font-family: var(--mono); font-size: 10px;
+  font-weight: 500; line-height: 1; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: border-color .25s var(--courbe), background-color .25s var(--courbe), color .25s var(--courbe); }
+/* au doigt, la cible dépasse le bouton */
+.ouverture__explorer button::after { content: ''; position: absolute; inset: -7px -3px; }
+.ouverture__explorer button:hover { border-color: var(--encre); }
+.ouverture__explorer-bouton { gap: 9px; padding: 0 15px 0 12px; white-space: nowrap; }
+.ouverture__explorer-voyant { position: relative; width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 50%; }
+.ouverture__explorer-voyant::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: currentColor; transform: scale(0);
+  transition: transform .35s var(--courbe); }
+.ouverture__explorer-bouton[aria-pressed="true"] { border-color: var(--encre); background: var(--encre); color: var(--papier); }
+.ouverture__explorer-bouton[aria-pressed="true"] .ouverture__explorer-voyant::before { transform: none; }
+.ouverture__zoom { display: inline-flex; gap: 6px; }
+.ouverture__zoom[hidden] { display: none; }
+.ouverture__zoom-bouton { width: 32px; }
+/* plus et moins dessinés : aucun signe typographique */
+.ouverture__zoom-bouton::before { content: ''; width: 10px; height: 10px;
+  background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1px no-repeat; }
+.ouverture__zoom-bouton[data-zoom="plus"]::before { background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1px no-repeat,
+  linear-gradient(currentColor, currentColor) 50% 50% / 1px 100% no-repeat; }
+@media (min-width: 900px) {
+  .ouverture--3d.est-explorable .ouverture__explorer { grid-column: 1; grid-row: 2; margin-top: 0; }
+  .ouverture__explorer button { font-size: 11px; }
+}
+
+/* 7. Image fixe : ?capture=1 ou mouvement réduit, rien ne bouge */
 .capture .scene3d, .capture .scene3d *, .capture .ouverture__phases li { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .scene3d, .ouverture__phases li { transition: none; }
+  .scene3d, .ouverture__phases li, .ouverture__explorer * { transition: none; }
 }

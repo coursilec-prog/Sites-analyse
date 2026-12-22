@@ -41,7 +41,7 @@
       <nav class="fil" aria-label="Breadcrumb">
         <ol>
           <li><a href="index.html">Home</a></li>
-          <li><a href="solutions.html">Industries</a></li>
+          <li><a href="index.html#applications">Applications</a></li>
           <li aria-current="page">Page name</li>
         </ol>
       </nav>
@@ -278,24 +278,24 @@
     </div>
   </section>
 
-  <!-- ============ 9. Grille des industries ============
-       sur une page d'industrie, poser aria-current="page" à la main sur la carte de la page : elle s'efface
+  <!-- ============ 9. Grille des applications ============
+       sur une page d'application, poser aria-current="page" à la main sur la carte de la page : elle s'efface
        (construire.py ne marque que les liens des parties communes) -->
   <section class="section" aria-labelledby="titre-industries">
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">07</span>Industries</p>
-          <h2 class="titre-section" id="titre-industries">Six industries, <em>one discovery platform</em></h2>
+          <p class="surtitre"><span class="surtitre__num">07</span>Applications</p>
+          <h2 class="titre-section" id="titre-industries">Six applications, <em>one discovery platform</em></h2>
         </div>
       </div>
       <ul class="industries-grille">
+        <li><a class="industrie-carte" href="energy.html"><span class="photo photo--16-9"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Energy and batteries<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Polymer electrolytes, electrode binders and membranes</span></a></li>
+        <li><a class="industrie-carte" href="water.html"><span class="photo photo--16-9"><img src="assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Water treatment<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Filtration membranes, flocculants and ion exchange resins</span></a></li>
+        <li><a class="industrie-carte" href="agriculture.html"><span class="photo photo--16-9"><img src="assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Agriculture<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Coatings and mulch films that leave no microplastics in the soil</span></a></li>
+        <li><a class="industrie-carte" href="construction.html"><span class="photo photo--16-9"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Concrete additives, sealants, insulation foams and flooring</span></a></li>
         <li><a class="industrie-carte" href="pharma.html"><span class="photo photo--16-9"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></a></li>
         <li><a class="industrie-carte" href="cosmetics.html"><span class="photo photo--16-9"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Biodegradable film formers, hydrogels and fixative polymers</span></a></li>
-        <li><a class="industrie-carte" href="transportation.html"><span class="photo photo--16-9"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Battery electrolytes and binders, lightweight structures, coatings</span></a></li>
-        <li><a class="industrie-carte" href="defense.html"><span class="photo photo--16-9"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Structural, protective and signature management materials</span></a></li>
-        <li><a class="industrie-carte" href="construction.html"><span class="photo photo--16-9"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Concrete additives, sealants, insulation foams and flooring</span></a></li>
-        <li><a class="industrie-carte" href="electronics.html"><span class="photo photo--16-9"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span></a></li>
       </ul>
     </div>
   </section>
@@ -310,9 +310,9 @@
         </div>
         <div class="boutons"><a class="bouton" href="challenge.html">Start the challenge builder<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
-      <nav class="suite" aria-label="Other industries" style="margin-top:clamp(64px, 8vw, 120px)">
-        <a class="suite__lien suite__lien--precedent" href="pharma.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>Previous industry</span><span class="suite__nom">Pharma</span></a>
-        <a class="suite__lien suite__lien--suivant" href="transportation.html"><span class="suite__sens">Next industry<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom">Transportation</span></a>
+      <nav class="suite" aria-label="Other applications" style="margin-top:clamp(64px, 8vw, 120px)">
+        <a class="suite__lien suite__lien--precedent" href="pharma.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>Previous application</span><span class="suite__nom">Pharma</span></a>
+        <a class="suite__lien suite__lien--suivant" href="energy.html"><span class="suite__sens">Next application<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom">Energy and batteries</span></a>
       </nav>
     </div>
   </section>

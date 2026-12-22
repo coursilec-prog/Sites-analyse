@@ -26,36 +26,36 @@
         </div>
         <nav class="pied__nav" aria-label="Footer">
           <div>
-            <p class="pied__titre">Technology</p>
+            <p class="pied__titre">Offers</p>
             <ul class="pied__liste">
-              <li><a href="technology.html">How it works</a></li>
+              <li><a href="discover.html">Discover</a></li>
+              <li><a href="perform.html">Perform</a></li>
               <li><a href="challenge.html">Challenge builder</a></li>
             </ul>
           </div>
           <div>
-            <p class="pied__titre">Solutions</p>
+            <p class="pied__titre">Technology</p>
             <ul class="pied__liste">
-              <li><a href="solutions.html">Overview</a></li>
-              <li><a href="solutions.html#sample-synthesis">Sample synthesis</a></li>
-              <li><a href="solutions.html#ai-development">AI driven development</a></li>
-              <li><a href="solutions.html#domain-exploration">Domain exploration</a></li>
+              <li><a href="technology.html">How it works</a></li>
+              <li><a href="technology.html#evidence">Publications and patents</a></li>
             </ul>
           </div>
           <div>
-            <p class="pied__titre">Industries</p>
+            <p class="pied__titre">Applications</p>
             <ul class="pied__liste">
+              <li><a href="energy.html">Energy and batteries</a></li>
+              <li><a href="water.html">Water treatment</a></li>
+              <li><a href="agriculture.html">Agriculture</a></li>
+              <li><a href="construction.html">Construction</a></li>
               <li><a href="pharma.html">Pharma</a></li>
               <li><a href="cosmetics.html">Cosmetics</a></li>
-              <li><a href="transportation.html">Transportation</a></li>
-              <li><a href="defense.html">Defense</a></li>
-              <li><a href="construction.html">Construction</a></li>
-              <li><a href="electronics.html">Electronics</a></li>
             </ul>
           </div>
           <div>
             <p class="pied__titre">Company</p>
             <ul class="pied__liste">
               <li><a href="company.html">About Synboli</a></li>
+              <li><a href="news.html">News</a></li>
               <li><a href="careers.html">Careers</a></li>
               <li><a href="contact.html">Contact</a></li>
             </ul>
@@ -81,6 +81,25 @@
           </ul>
         </div>
       </div>
+      <div class="pied__lettre">
+        <div class="pied__lettre-texte">
+          <p class="pied__titre">Newsletter</p>
+          <p class="pied__lettre-phrase">News from the lab and the company, by email</p>
+        </div>
+        <form class="infolettre infolettre--nuit" action="#" method="post" novalidate data-infolettre>
+          <div class="infolettre__champ">
+            <label class="visuellement-cache" for="lettre-pied">Email address</label>
+            <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="name@company.com" required aria-describedby="lettre-pied-note">
+            <button class="infolettre__bouton" type="submit">Subscribe<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+          <p class="infolettre__note" id="lettre-pied-note">This mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
+          <p class="infolettre__message" role="status" data-infolettre-message>
+            <span data-cas="vide" hidden>Enter your email address</span>
+            <span data-cas="format" hidden>Enter an email address in the format name@company.com</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Subscription noted for this demonstration, nothing was sent or stored</span>
+          </p>
+        </form>
+      </div>
       <div class="pied__soutiens">
         <p class="pied__titre">Supported by</p>
         <ul class="pied__logos">
@@ -94,7 +113,10 @@
       </div>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
-        <a href="legal.html">Legal information</a>
+        <ul class="pied__legal">
+          <li><a href="legal.html">Legal notice</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
         <p class="pied__signature">Mockup designed by Levan Olhesashvili</p>
       </div>
     </div>
@@ -153,3 +175,4 @@
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/motion.js" defer></script>
 <script src="assets/js/photos.js" defer></script>
+<script src="assets/js/architecture.js" defer></script>

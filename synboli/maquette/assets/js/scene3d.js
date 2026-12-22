@@ -1,23 +1,32 @@
 /* ==========================================================================
    Synboli, ouverture de l'accueil en 3D (scene3d.js, module ES)
    --------------------------------------------------------------------------
-   Un espace de propriétés en trois dimensions : quelques milliers de candidats
-   (disques nets, taille et opacité selon la profondeur), trois axes gradués,
-   repères en croix. Le récit tourne en boucle lente de 22 s :
-     1. les candidats se forment depuis le bruit
-     2. un plan de balayage traverse le volume (le criblage par l'IA) et écarte
+   Une base de données de polymères vue comme une galaxie : chaque point est un
+   polymère, les familles forment des amas le long de bras en spirale, l'ensemble
+   tourne lentement. C'est une carte du ciel dessinée à l'encre sur papier clair
+   (points nets, taille et opacité selon la profondeur, cercle gradué, étiquettes
+   d'amas reliées par un filet), sans lueur. Le récit tourne en boucle lente de 32 s :
+     1. la galaxie au repos, ses amas nommés
+     2. l'IA vise une région (mire en tirets), la vue s'en approche doucement ;
+        les polymères de la région quittent le disque et se rangent dans un volume
+        de propriétés dont les trois axes gradués se tracent autour d'eux
+     3. un plan de balayage traverse le volume (le criblage par l'IA) et écarte
         les candidats hors cible, qui s'estompent
-     3. les candidats retenus se relient en courtes chaînes de polymère
-     4. trois finalistes passent en carmin, avec une étiquette reliée par un filet
-   Au défilement, le nuage se resserre en une seule longue chaîne qui traverse l'écran.
+     4. les candidats retenus se relient en courtes chaînes de polymère
+     5. trois finalistes passent en carmin, avec une étiquette reliée par un filet ;
+        la vue recule, la galaxie revient autour de la région criblée, puis tout y retourne
+   Au défilement, la région se resserre en une seule longue chaîne qui traverse l'écran.
+   Un bouton de la page (texte dans index.html) met le récit en pause : exploration libre,
+   on tourne et on zoome, sans jamais retenir le défilement de la page.
 
    three (assets/vendor/three) n'est importé que si un contexte WebGL 2 a pu être créé.
    Sans WebGL, si l'import échoue ou si le contexte est perdu pour de bon, le champ 2D
    de polymere.js prend la place (window.SynboliOuverture.repli, posé par accueil.js).
-   Avec ?capture=1 ou prefers-reduced-motion : une seule image, l'état des finalistes.
+   Avec ?capture=1 ou prefers-reduced-motion : une seule image, la galaxie autour de
+   la région criblée et de ses trois finalistes.
 
-   Aucun texte rédigé n'est écrit ici : les libellés (axes, étiquettes, fiches) sont
-   dans index.html, ce script ne dessine que des chiffres de graduation.
+   Aucun texte rédigé n'est écrit ici : les libellés (amas, axes, étiquettes, fiches,
+   bouton) sont dans index.html, ce script ne dessine que des chiffres de graduation.
 
    Contrat avec accueil.js (window.SynboliOuverture) :
      entree   vrai quand la chorégraphie d'entrée a démarré (évènement ouverture:entree)
@@ -26,10 +35,10 @@
    API publique : window.Scene3D = { etat, mesures, scene }
 
    Sommaire
-     1. Utilitaires            5. Scène (montage, taille, uniformes)
-     2. Nuage de candidats     6. Récit, rotation, défilement
-     3. Liaisons et chaîne     7. Calque d'étiquettes et fiches
-     4. Shaders                8. Cycle de vie, replis, démarrage
+     1. Utilitaires                         5. Scène (montage, taille, uniformes)
+     2. Galaxie et volume de propriétés     6. Récit, vue, rotation, défilement
+     3. Liaisons et chaîne                  7. Calque d'étiquettes, amas et fiches
+     4. Shaders                             8. Cycle de vie, exploration, replis, démarrage
    ========================================================================== */
 
 const doc = document;
@@ -84,7 +93,7 @@ function estFige() {
 }
 
 /* --------------------------------------------------------------------------
-   2. Nuage de candidats
+   2. Galaxie et volume de propriétés
    Coordonnées du volume : un cube de côté 1 centré sur l'origine.
    x transition vitreuse, y module en traction, z conductivité ionique (vers l'observateur).
    La tendance générale relie les deux premières et leur oppose la troisième ;
@@ -98,8 +107,94 @@ const VERS = [[0, -1, 0], [1, 0, 0], [-1, 0, 0]];    /* sens des graduations de 
    de la transition vitreuse, sur l'arête du fond à droite, pour que ses chiffres restent hors du nuage */
 const BASES = [[-.5, -.5, -.5], [.5, -.5, -.5], [-.5, -.5, -.5]];
 const DIST = 3.4;                         /* distance de la caméra, en côtés de cube : la perspective est la même partout */
-const DUREE = 22;                         /* durée de la boucle du récit, en secondes */
-const INSTANT_FIGE = 16.4;                /* image fixe : les finalistes annotés */
+const DUREE = 32;                         /* durée de la boucle du récit, en secondes */
+const INSTANT_FIGE = 26.3;                /* image fixe : la vue a reculé, la galaxie entoure la région criblée et ses finalistes */
+
+/* Galaxie. Coordonnées propres : un disque dans le plan xz, de rayon 1, l'épaisseur selon y.
+   Quatre bras en spirale logarithmique ; chaque famille de polymères est un amas posé sur un bras.
+   Dans le volume, la galaxie mesure GAL.taille côtés de cube de rayon : elle est placée de sorte que
+   la région visée par l'IA entoure le cube des propriétés, et c'est la vue qui s'approche ou recule */
+const GAL = {
+  taille: 2,                              /* rayon de la galaxie, en côtés de cube */
+  penche: .3, roulis: -.09,               /* inclinaison du disque dans le volume (le téléphone la voit plus ouverte) */
+  tour: TAU / 230,                        /* rotation d'ensemble : un tour en un peu moins de quatre minutes */
+  depart: 2.2, fige: 2.62,                /* angle de rotation au chargement, et pour l'image fixe */
+  mire: .25,                              /* rayon de la mire de visée, en rayons de galaxie */
+  recul: .46                              /* part du zoom gardée quand la vue recule sur les finalistes (.7 sur téléphone) */
+};
+const ENROULE = 1.75;
+const angleBras = (b, r) => b * TAU / 4 + ENROULE * Math.log(r / .12);
+const surBras = (b, r) => { const a = angleBras(b, r); return [r * Math.cos(a), r * Math.sin(a)]; };
+/* les amas : bras, rayon, poids. Les premiers portent les étiquettes [data-amas] de index.html, dans le même ordre */
+const AMAS = [
+  { b: 0, r: .60, w: 1.25 }, { b: 1, r: .66, w: 1.1 }, { b: 2, r: .66, w: 1.15 }, { b: 3, r: .76, w: 1 },
+  { b: 0, r: .97, w: .8 }, { b: 3, r: .44, w: .9 }, { b: 2, r: .40, w: .9 },
+  { b: 1, r: .36, w: .7 }, { b: 1, r: .95, w: .6 }, { b: 2, r: .92, w: .6 }, { b: 3, r: .98, w: .5 }
+].map((a) => Object.assign(a, { c: surBras(a.b, a.r) }));
+const REGION = surBras(0, .44);           /* centre de la région visée, sur le premier bras */
+
+/* N points de galaxie (x, y, z, famille). Les Nr premiers sont les polymères de la région visée :
+   ce sont eux qui iront se ranger dans le volume de propriétés. Renvoie aussi rayon et type des autres */
+function creerGalaxie(N, Nr, graine) {
+  const r = alea(graine * 104729 + 3);
+  /* petits nœuds le long des bras : le grain d'une carte pointée à la main */
+  const noeuds = [];
+  for (let k = 0; k < 54; k++) noeuds.push({ c: surBras((r() * 4) | 0, .16 + .86 * r()), s: .012 + .02 * r() });
+  const poidsAmas = AMAS.reduce((s, a) => s + a.w, 0);
+  const tirer = (p) => {
+    const t = r();
+    let x, z, y, f = -1;
+    if (t < .08) {                                   /* bulbe */
+      const rr = Math.abs(r.gauss()) * .07, a = r() * TAU;
+      x = rr * Math.cos(a); z = rr * Math.sin(a); y = r.gauss() * .03;
+    } else if (t < .52) {                            /* bras : deux grands, deux plus légers */
+      const q = r(), b = q < .32 ? 0 : q < .64 ? 2 : q < .82 ? 1 : 3;
+      const rr = .13 + .95 * Math.pow(r(), .9), c = surBras(b, rr), larg = .022 + .04 * rr;
+      x = c[0] + r.gauss() * larg; z = c[1] + r.gauss() * larg;
+    } else if (t < .63) {                            /* nœuds */
+      const n = noeuds[(r() * noeuds.length) | 0];
+      x = n.c[0] + r.gauss() * n.s; z = n.c[1] + r.gauss() * n.s;
+    } else if (t < .86) {                            /* amas des familles, étirés le long de leur bras */
+      let q = r() * poidsAmas, k = 0;
+      while (k < AMAS.length - 1 && (q -= AMAS[k].w) > 0) k++;
+      const a = AMAS[k], c = surBras(a.b, a.r * Math.exp(r.gauss() * .1)), larg = .026 + .018 * a.r;
+      x = c[0] + r.gauss() * larg; z = c[1] + r.gauss() * larg; f = k;
+    } else if (t < .955) {                           /* disque diffus */
+      const rr = Math.min(1.18, -Math.log(1 - r() * .96) * .34), a = r() * TAU;
+      x = rr * Math.cos(a); z = rr * Math.sin(a);
+    } else {                                         /* halo clairsemé */
+      const rr = .45 + .9 * r(), a = r() * TAU;
+      x = rr * Math.cos(a); z = rr * Math.sin(a); y = r.gauss() * .06;
+    }
+    if (y === undefined) y = r.gauss() * (.01 + .022 * Math.exp(-Math.hypot(x, z) / .22));
+    p[0] = x; p[1] = y; p[2] = z; p[3] = f;
+  };
+  const gal = new Float32Array(N * 4), style = new Float32Array(N * 2), p = [0, 0, 0, -1];
+  const sr = .2, fenetre = () => Math.exp(-((p[0] - REGION[0]) ** 2 + (p[2] - REGION[1]) ** 2) / (2 * sr * sr));
+  for (let i = 0; i < N; i++) {
+    let essais = 0;
+    if (i < Nr) {
+      /* la région visée : la galaxie elle même, vue à travers une fenêtre douce */
+      do { tirer(p); } while (r() > fenetre() && ++essais < 120);
+      if (essais >= 120) { p[0] = REGION[0] + r.gauss() * sr * .7; p[2] = REGION[1] + r.gauss() * sr * .7; p[1] = r.gauss() * .02; p[3] = -1; }
+    } else {
+      /* le reste de la base : la région est déjà peuplée, on y dépose moins de points */
+      do { tirer(p); } while (r() < .85 * fenetre() && ++essais < 8);
+    }
+    /* famille : celle de l'amas tiré, sinon l'amas le plus proche s'il est assez près */
+    let f = p[3];
+    if (f < 0) {
+      let dm = .15;
+      for (let k = 0; k < AMAS.length; k++) { const d = Math.hypot(p[0] - AMAS[k].c[0], p[2] - AMAS[k].c[1]); if (d < dm) { dm = d; f = k; } }
+    }
+    gal[4 * i] = p[0]; gal[4 * i + 1] = p[1]; gal[4 * i + 2] = p[2]; gal[4 * i + 3] = f < 0 ? 15 : f;
+    /* habillage des points de galaxie : surtout de fins points acier, des points encre, quelques anneaux et gros points */
+    const t = r(), type = t < .045 ? 2 : t < .2 ? 1 : 0;
+    style[2 * i] = type === 2 ? r.entre(2.3, 3.1) : type === 1 ? r.entre(.85, 1.35) : r() < .014 ? r.entre(2.9, 3.9) : 1 + Math.pow(r(), 2.2) * 1.5;
+    style[2 * i + 1] = type;
+  }
+  return { gal, style };
+}
 
 /* Emprise du volume à l'écran en pose de base, en côtés de cube autour de son centre (y vers le bas) :
    elle sert à cadrer la scène dans la place disponible, quelle que soit la fenêtre */
@@ -339,24 +434,35 @@ function construireChaine(nuage, liaisons, graine) {
    -------------------------------------------------------------------------- */
 
 const GLSL_COMMUN = /* glsl */`
-uniform float uTemps, uForme, uZoneE, uLien, uRetour, uDefile, uPx, uProfRef, uProfDemi, uRNoeud, uChainePas;
-uniform vec3 uZoneC;
-uniform mat3 uZoneM;
+uniform float uTemps, uForme, uZoneE, uLien, uRetour, uDefile, uPx, uProfRef, uProfDemi, uRNoeud, uChainePas, uEntree;
+uniform vec3 uZoneC, uGalO;
+uniform mat3 uZoneM, uGalM;
 uniform vec2 uRes, uChaineO;
 
 float lisse(float x) { x = clamp(x, 0., 1.); return x * x * (3. - 2. * x); }
 float sortie(float x) { float y = 1. - clamp(x, 0., 1.); return 1. - y * y * y; }
 
-/* du bruit vers le nuage : chaque candidat rejoint sa place à son tour, en spirale autour de la verticale */
-vec3 lieu(vec3 pos, vec3 alea, vec4 anim, out float forme) {
+/* place d'un polymère dans la galaxie, en coordonnées du volume. À l'entrée, la galaxie se dévoile
+   du cœur vers le bord et ses bras se déroulent jusqu'à leur place */
+float devoile(vec3 g) { return lisse(uEntree * 2.2 - length(g.xz) * .85); }
+vec3 galaxie(vec3 g) {
+  float e = 1. - devoile(g);
+  float a = -.8 * e * e;
+  float c = cos(a), s = sin(a);
+  g.xz = vec2(c * g.x - s * g.z, s * g.x + c * g.z);
+  return uGalO + uGalM * g;
+}
+/* de la galaxie vers le volume de propriétés : chaque polymère de la région quitte le disque à son tour
+   et rejoint sa place entre les axes, en s'enroulant autour de la verticale (anim.w : son tour, 9 s'il reste dans la galaxie) */
+vec3 lieu(vec3 pos, vec3 gal, vec4 anim, out float forme) {
   float f = lisse((uForme - anim.w) / .4);
   forme = f;
-  vec3 b = alea + .05 * vec3(sin(uTemps * .37 + anim.x), cos(uTemps * .29 + anim.y), sin(uTemps * .23 + anim.z));
-  float g = sortie(f);
-  vec3 p = mix(b, pos, g);
-  float a = (1. - g) * (1. - g) * .9;
+  vec3 p = mix(galaxie(gal), pos, f);
+  float v = f * (1. - f);
+  float a = v * 2.4;
   float c = cos(a), s = sin(a);
   p.xz = vec2(c * p.x - s * p.z, s * p.x + c * p.z);
+  p.y += v * .34 * sin(anim.x);
   return p;
 }
 vec3 respiration(vec4 anim) {
@@ -385,18 +491,17 @@ float rayonChaine(float g) { return g < 1.5 ? uRNoeud * 1.1 : (g < 2.5 ? uRNoeud
 `;
 
 const VERT_POINTS = /* glsl */`
-attribute vec3 aAlea;
-attribute vec4 aAnim, aVar, aChaine;
+attribute vec4 aGal, aAnim, aVar, aChaine;
 attribute vec2 aLien;
 uniform vec3 uAcier, uAcierFonce, uEncre, uCarmin;
 uniform vec4 uLisible;
-uniform float uBalX, uBalA, uFinale, uTaille, uEstompe;
+uniform float uBalX, uBalA, uFinale, uTaille, uEstompe, uTailleGal, uGalA, uZoom, uSurvol, uSurvolA;
 varying vec3 vCol;
 varying float vAlpha, vAnneau, vR, vTrait, vTaille;
 ${GLSL_COMMUN}
 void main() {
   float forme;
-  vec3 p = lieu(position, aAlea, aAnim, forme);
+  vec3 p = lieu(position, aGal.xyz, aAnim, forme);
   float m = dansZone(p) * forme;
   float nt = aLien.x * uLien * m;
   p += respiration(aAnim) * forme * (1. - nt);
@@ -405,24 +510,35 @@ void main() {
 
   float type = aVar.y;
   vec3 col = type < .5 ? uAcier : (type < 1.5 ? uEncre : uAcierFonce);
-  float alpha = type < .5 ? .94 : (type < 1.5 ? .62 : .9);
   float anneau = step(1.5, type);
-  float r = aVar.x * uTaille * ds;
   float trait = .85;
 
-  /* formation depuis le bruit, puis profondeur */
-  alpha *= mix(.3, 1., forme) * mix(1., .46, brume);
-  r *= mix(.62, 1., forme);
+  /* dans la galaxie : la profondeur est marquée (les points proches sont nets et plus grands, les lointains fins
+     et pâles) ; vue de près, ce qui passerait devant le volume s'efface. La famille survolée s'encre */
+  float dsg = clamp(pow(uProfRef / e.z, 2.4), .42, mix(2.15, 1.25, uZoom));
+  float devant = mix(1., smoothstep(uProfRef - .95, uProfRef - .25, e.z), uZoom * uZoom);
+  float famille = (1. - step(.5, abs(aGal.w - uSurvol))) * uSurvolA;
+  float region = 1. - step(5., aAnim.w);        /* les polymères de la région visée restent pleins : ce sont eux le sujet */
+  float alphaG = (type < .5 ? .88 : (type < 1.5 ? .72 : .92)) * mix(1., .36, brume) * devoile(aGal.xyz) * mix(devant * uGalA, 1., region);
+  alphaG = min(1., alphaG * mix(1. - .28 * uSurvolA, 1.15, famille));
+  float rG = aVar.x * uTailleGal * dsg;
+  vec3 colG = mix(col, uEncre, famille * .5);
+  /* dans le volume de propriétés */
+  float alphaC = (type < .5 ? .94 : (type < 1.5 ? .62 : .9)) * mix(1., .46, brume);
+  float rC = aVar.x * uTaille * ds;
+  float alpha = mix(alphaG, alphaC, forme);
+  float r = mix(rG, rC, forme);
+  col = mix(colG, col, forme);
 
   /* criblage : derrière le plan, ce qui n'est pas dans la cible s'estompe ; dans la cible, les retenus restent
      entiers, les bien notés à moitié, les autres s'effacent presque ; la tranche lue se détache */
-  float derriere = clamp((uBalX - p.x) / .05, 0., 1.);
+  float derriere = clamp((uBalX - p.x) / .05, 0., 1.) * forme;
   float poids = aLien.x > .5 ? 1. : mix(.16, .5, aVar.z);
   float dim = derriere * (1. - m * poids) * uRetour;
   alpha *= 1. - uEstompe * dim;
   r *= 1. - .26 * dim;
   float ecart = (p.x - uBalX) / .02;
-  float tranche = exp(-ecart * ecart) * uBalA;
+  float tranche = exp(-ecart * ecart) * uBalA * forme;
   col = mix(col, uAcierFonce, tranche * .9);
   r *= 1. + .55 * tranche;
   alpha = mix(alpha, 1., tranche * .85);
@@ -449,7 +565,11 @@ void main() {
     float arc = sin(tc * 3.14159) * (aAnim.y - 3.14159) * 9. * uPx;
     px = mix(px, lieuChaine(aChaine), tc) + vec2(0., arc);
     float g = aChaine.z;
-    if (g < .5) {
+    if (aAnim.w > 5.) {
+      /* le reste de la galaxie se retire : il garde sa forme, glisse à peine vers la chaîne et s'efface */
+      px = mix(e.xy, px, .2);
+      alpha *= 1. - smoothstep(.05, .6, tc);
+    } else if (g < .5) {
       alpha *= 1. - smoothstep(.45, .96, tc);
       r *= 1. - .4 * tc;
     } else {
@@ -488,15 +608,15 @@ void main() {
 `;
 
 const VERT_LIAISONS = /* glsl */`
-attribute vec3 aPosA, aAleaA, aPosB, aAleaB;
+attribute vec3 aPosA, aGalA, aPosB, aGalB;
 attribute vec4 aAnimA, aChaineA, aAnimB, aChaineB;
 attribute vec2 aLiaison;
 uniform float uEpais;
 varying float vAlpha, vCote, vDemi;
 ${GLSL_COMMUN}
-void noeud(vec3 pos, vec3 alea, vec4 anim, vec4 chaine, out vec2 px, out float r, out float m, out float tc) {
+void noeud(vec3 pos, vec3 gal, vec4 anim, vec4 chaine, out vec2 px, out float r, out float m, out float tc) {
   float forme;
-  vec3 p = lieu(pos, alea, anim, forme);
+  vec3 p = lieu(pos, gal, anim, forme);
   m = dansZone(p) * forme;
   p += respiration(anim) * forme * (1. - uLien * m);
   vec3 e = ecran(p);
@@ -514,8 +634,8 @@ void noeud(vec3 pos, vec3 alea, vec4 anim, vec4 chaine, out vec2 px, out float r
 void main() {
   vec2 a, b;
   float ra, rb, ma, mb, ta, tb, pe, alpha;
-  noeud(aPosA, aAleaA, aAnimA, aChaineA, a, ra, ma, ta);
-  noeud(aPosB, aAleaB, aAnimB, aChaineB, b, rb, mb, tb);
+  noeud(aPosA, aGalA, aAnimA, aChaineA, a, ra, ma, ta);
+  noeud(aPosB, aGalB, aAnimB, aChaineB, b, rb, mb, tb);
   if (aLiaison.y < .5) {
     pe = clamp((uLien - aLiaison.x * .45) / .55, 0., 1.);
     alpha = .85 * min(ma, mb) * uRetour * min(1., pe * 2.5) * (1. - smoothstep(0., .22, uDefile));
@@ -546,20 +666,25 @@ void main() {
 }
 `;
 
-/* Repères du volume : axes, graduations, croix, coins, zone cible, contour du plan.
+/* Repères : axes, graduations, croix, coins, zone cible, contour du plan (coordonnées du volume) ;
+   cercles gradués de la carte et mire de visée (coordonnées de la galaxie, uEnGal à 1).
    aStyle : épaisseur en px, opacité, début et durée du tracé (0 à 1) */
 const VERT_REPERES = /* glsl */`
 attribute vec3 aA, aB;
 attribute vec4 aStyle;
-uniform float uTrace, uOpacite, uPx, uProfRef, uProfDemi;
+uniform float uTrace, uOpacite, uPx, uProfRef, uProfDemi, uEnGal;
 uniform vec2 uRes;
+uniform vec3 uGalO;
+uniform mat3 uGalM;
 uniform vec4 uLisible;
 varying float vAlpha, vCote, vDemi;
 void main() {
   float g = clamp((uTrace - aStyle.z) / max(aStyle.w, .0001), 0., 1.);
   float visible = step(.0001, g);
   g = 1. - pow(1. - g, 3.);
-  vec4 ma = modelViewMatrix * vec4(aA, 1.), mb = modelViewMatrix * vec4(mix(aA, aB, g), 1.);
+  vec3 A = aA, B = mix(aA, aB, g);
+  if (uEnGal > .5) { A = uGalO + uGalM * A; B = uGalO + uGalM * B; }
+  vec4 ma = modelViewMatrix * vec4(A, 1.), mb = modelViewMatrix * vec4(B, 1.);
   vec4 ca = projectionMatrix * ma, cb = projectionMatrix * mb;
   vec2 a = (ca.xy / ca.w * .5 + .5) * uRes, b = (cb.xy / cb.w * .5 + .5) * uRes;
   vec2 d = b - a;
@@ -618,6 +743,14 @@ class Scene {
     this.pointeur = { x: 0, y: 0, lx: 0, ly: 0 };
     this.saisie = { actif: false, id: -1, x: 0, y: 0, lacet: 0, tangage: 0, vl: 0, vt: 0, repos: 9 };
     this.echelle = 1;
+    this.k = 1;                                    /* échelle de la vue : k0 quand toute la galaxie est là, 1 au plus près du volume */
+    this.k0 = .45;
+    this.spin = this.fige ? GAL.fige : GAL.depart; /* rotation d'ensemble de la galaxie */
+    this.explore = false;                          /* exploration libre : le récit est en pause */
+    this.libre = 0;
+    this.zl = 1; this.zlCible = 1;
+    this.souris = null;                            /* pointeur dans la scène, en px */
+    this.survol = -1; this.survolA = 0;
     this.ouvert = -1;
     this.decodes = [];
     this.cache = {};
@@ -630,6 +763,9 @@ class Scene {
     this.volume = new T.Group();
     this.scene.add(this.volume);
     this.mvp = new T.Matrix4();
+    this.m4 = new T.Matrix4();
+    this.euler = new T.Euler(0, 0, 0, 'ZXY');
+    this.v3 = new T.Vector3();
 
     this.palette = {
       encre: couleur('--encre', '#15191c'), acier: couleur('--acier', '#759aab'), acierFonce: couleur('--acier-fonce', '#4a6d7d'),
@@ -639,6 +775,7 @@ class Scene {
     this.communs = {
       uTemps: { value: 0 }, uForme: { value: this.fige ? 1 : 0 }, uZoneE: { value: 1 }, uLien: { value: 0 }, uRetour: { value: 1 },
       uDefile: { value: 0 }, uPx: { value: 1 }, uProfRef: { value: 4 }, uProfDemi: { value: .9 }, uRNoeud: { value: 3 },
+      uEntree: { value: this.fige ? 1 : 0 }, uGalO: { value: new T.Vector3() }, uGalM: { value: new T.Matrix3() },
       uChainePas: { value: 20 }, uZoneC: { value: new T.Vector3(...ZONE.c) },
       uZoneM: { value: new T.Matrix3().set(e1[0] / zr[0], e1[1] / zr[0], e1[2] / zr[0], e2[0] / zr[1], e2[1] / zr[1], e2[2] / zr[1], e3[0] / zr[2], e3[1] / zr[2], e3[2] / zr[2]) },
       uRes: { value: new T.Vector2(1, 1) }, uChaineO: { value: new T.Vector2(0, 0) },
@@ -650,10 +787,12 @@ class Scene {
     this.taille();
   }
 
-  /* Le nombre de candidats suit la surface : téléphone 2400, tablette 3600, ordinateur 5200 */
+  /* Le nombre de polymères suit la place que la galaxie occupe à l'écran, pour garder partout le même grain :
+     [toute la galaxie, dont la région visée]. Téléphone 6400 dont 1900, ordinateur 16000 dont 3300, grand écran 20000 dont 3800 */
   compter() {
-    const s = this.hote.clientWidth * this.hote.clientHeight;
-    return s < 260000 ? 2400 : s < 620000 ? 3600 : 5200;
+    this.cadrer(this.hote.clientWidth || 1200, this.hote.clientHeight || 800);
+    const N = Math.round(borne(.165 * this.rayon * this.rayon * (this.compact ? 1.8 : 1), 6400, this.compact ? 14000 : 20000) / 200) * 200;
+    return [N, Math.round(borne(.021 * this.U * this.U, 1900, 3800) / 100) * 100];
   }
 
   matiere(vert, frag, uniformes) {
@@ -675,27 +814,41 @@ class Scene {
 
   construire() {
     const T = this.T, P = this.palette;
-    const N = this.N = this.compter();
-    const nuage = this.nuage = creerNuage(N, 7);
-    const L = this.liaisons = construireLiaisons(nuage, 7, N < 3000 ? 40 : 64, N < 3000 ? .058 : .044);
+    const [N, Nr] = this.compter();
+    this.N = N; this.Nr = Nr;
+    /* les Nr premiers points sont les polymères de la région visée : ils ont une place dans la galaxie
+       et une place dans le volume de propriétés. Les autres ne quittent pas la galaxie */
+    const nuage = this.nuage = creerNuage(Nr, 7);
+    const L = this.liaisons = construireLiaisons(nuage, 7, Nr < 2400 ? 40 : 64, Nr < 2400 ? .058 : .044);
     const C = construireChaine(nuage, L, 7);
     this.uMax = C.uMax;
+    const G = creerGalaxie(N, Nr, 7), gal = this.gal = G.gal;
 
-    /* 5.1 candidats */
-    const lien = new Float32Array(N * 2);
-    for (let i = 0; i < N; i++) lien[2 * i] = L.deg[i] > 0 ? 1 : 0;
+    /* 5.1 polymères */
+    const pos = new Float32Array(N * 3), anim = new Float32Array(N * 4), vari = new Float32Array(N * 4);
+    const lien = new Float32Array(N * 2), chaine = new Float32Array(N * 4);
+    pos.set(nuage.pos); anim.set(nuage.anim); vari.set(nuage.vari); chaine.set(C.chaine);
+    for (let i = 0; i < Nr; i++) lien[2 * i] = L.deg[i] > 0 ? 1 : 0;
     L.finals.forEach((i, k) => { lien[2 * i + 1] = k + 1; });
+    const ra = alea(977);
+    for (let i = Nr; i < N; i++) {
+      anim[4 * i] = ra() * TAU; anim[4 * i + 1] = ra() * TAU; anim[4 * i + 2] = ra() * TAU; anim[4 * i + 3] = 9;
+      vari[4 * i] = G.style[2 * i]; vari[4 * i + 1] = G.style[2 * i + 1];
+      /* au défilement : une place le long de la chaîne, vers laquelle le point glisse en s'effaçant */
+      chaine[4 * i] = ra.entre(-1, 1) * C.uMax; chaine[4 * i + 1] = ra.gauss() * .3; chaine[4 * i + 3] = ra() * .5;
+    }
     const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(nuage.pos, 3));
-    g.setAttribute('aAlea', new T.BufferAttribute(nuage.bruit, 3));
-    g.setAttribute('aAnim', new T.BufferAttribute(nuage.anim, 4));
-    g.setAttribute('aVar', new T.BufferAttribute(nuage.vari, 4));
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    g.setAttribute('aGal', new T.BufferAttribute(gal, 4));
+    g.setAttribute('aAnim', new T.BufferAttribute(anim, 4));
+    g.setAttribute('aVar', new T.BufferAttribute(vari, 4));
     g.setAttribute('aLien', new T.BufferAttribute(lien, 2));
-    g.setAttribute('aChaine', new T.BufferAttribute(C.chaine, 4));
+    g.setAttribute('aChaine', new T.BufferAttribute(chaine, 4));
     this.uPoints = {
       uAcier: { value: new T.Vector3(...P.acier) }, uAcierFonce: { value: new T.Vector3(...P.acierFonce) }, uEncre: { value: new T.Vector3(...P.encre) },
       uCarmin: { value: new T.Vector3(...P.carmin) }, uPapier: { value: new T.Vector3(...P.papier) },
-      uBalX: { value: -.7 }, uBalA: { value: 0 }, uFinale: { value: 0 }, uTaille: { value: 1 }, uEstompe: { value: .56 }
+      uBalX: { value: -.7 }, uBalA: { value: 0 }, uFinale: { value: 0 }, uTaille: { value: 1 }, uEstompe: { value: .56 },
+      uTailleGal: { value: .56 }, uGalA: { value: 1 }, uZoom: { value: 0 }, uSurvol: { value: -1 }, uSurvolA: { value: 0 }
     };
     const points = this.points = new T.Points(g, this.matiere(VERT_POINTS, FRAG_POINTS, this.uPoints));
     points.frustumCulled = false;
@@ -707,14 +860,14 @@ class Scene {
     for (let e = 0; e < L.delais.length; e++) paires.push([L.liens[2 * e], L.liens[2 * e + 1], L.delais[e], 0]);
     for (let e = 0; e < C.paires.length; e += 2) paires.push([C.paires[e], C.paires[e + 1], 0, 1]);
     const nl = paires.length, A = {};
-    for (const [nom, t] of [['aPosA', 3], ['aAleaA', 3], ['aAnimA', 4], ['aChaineA', 4], ['aPosB', 3], ['aAleaB', 3], ['aAnimB', 4], ['aChaineB', 4], ['aLiaison', 2]]) {
+    for (const [nom, t] of [['aPosA', 3], ['aGalA', 3], ['aAnimA', 4], ['aChaineA', 4], ['aPosB', 3], ['aGalB', 3], ['aAnimB', 4], ['aChaineB', 4], ['aLiaison', 2]]) {
       A[nom] = [new Float32Array(nl * t), t];
     }
-    const copier = (cible, e, source, i, t) => { for (let k = 0; k < t; k++) cible[e * t + k] = source[i * t + k]; };
+    const copier = (cible, e, source, i, t, pas = t) => { for (let k = 0; k < t; k++) cible[e * t + k] = source[i * pas + k]; };
     paires.forEach(([i, j, delai, genre], e) => {
-      copier(A.aPosA[0], e, nuage.pos, i, 3); copier(A.aAleaA[0], e, nuage.bruit, i, 3);
+      copier(A.aPosA[0], e, nuage.pos, i, 3); copier(A.aGalA[0], e, gal, i, 3, 4);
       copier(A.aAnimA[0], e, nuage.anim, i, 4); copier(A.aChaineA[0], e, C.chaine, i, 4);
-      copier(A.aPosB[0], e, nuage.pos, j, 3); copier(A.aAleaB[0], e, nuage.bruit, j, 3);
+      copier(A.aPosB[0], e, nuage.pos, j, 3); copier(A.aGalB[0], e, gal, j, 3, 4);
       copier(A.aAnimB[0], e, nuage.anim, j, 4); copier(A.aChaineB[0], e, C.chaine, j, 4);
       A.aLiaison[0][2 * e] = delai; A.aLiaison[0][2 * e + 1] = genre;
     });
@@ -779,7 +932,7 @@ class Scene {
         trait(a, b, 1, .15, .5 + .1 * c + .05 * k, .4);
       }
     }
-    this.uReperes = { uTrace: { value: this.fige ? 1 : 0 }, uOpacite: { value: 1 }, uCouleur: { value: new T.Vector3(...P.encre) } };
+    this.uReperes = { uTrace: { value: this.fige ? 1 : 0 }, uOpacite: { value: 1 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.encre) } };
     const reperes = new T.Mesh(this.lotTraits(segs), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uReperes));
     reperes.frustumCulled = false;
     reperes.renderOrder = 1;
@@ -794,7 +947,7 @@ class Scene {
         tirets.push([pt(a0), pt(a1), 1, plan === 0 ? .95 : .5, 0, 0]);
       }
     }
-    this.uZone = { uTrace: { value: 1 }, uOpacite: { value: 0 }, uCouleur: { value: new T.Vector3(...P.acierFonce) } };
+    this.uZone = { uTrace: { value: 1 }, uOpacite: { value: 0 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.acierFonce) } };
     const zone = this.zone = new T.Mesh(this.lotTraits(tirets), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uZone));
     zone.frustumCulled = false;
     zone.renderOrder = 3;
@@ -820,13 +973,40 @@ class Scene {
       [[0, d + .02, d], [0, d + .02, -d], 1, .8, 0, 0], [[0, d + .02, -d], [0, -.5, -d], 1, .8, 0, 0],
       [[0, -.5, -.5], [0, -.5 - .05, -.5], 1.5, 1, 0, 0]
     ];
-    this.uCadre = { uTrace: { value: 1 }, uOpacite: { value: 0 }, uCouleur: { value: new T.Vector3(...P.acierFonce) } };
+    this.uCadre = { uTrace: { value: 1 }, uOpacite: { value: 0 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.acierFonce) } };
     const contour = new T.Mesh(this.lotTraits(cadre), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uCadre));
     contour.frustumCulled = false;
     contour.renderOrder = 4;
     const plan = this.plan = new T.Group();
     plan.add(voile, contour);
     this.volume.add(plan);
+
+    /* 5.6 carte de la galaxie, dans son plan : un cercle gradué comme le limbe d'un planisphère, un cercle
+       intérieur en tirets, une croix au cœur. Tout se trace à l'entrée et tourne avec la galaxie */
+    const carte = [], cercle = (rayon, a) => [rayon * Math.cos(a), 0, rayon * Math.sin(a)];
+    const limbe = 1.13, pasA = TAU / 180;
+    for (let i = 0; i < 180; i++) carte.push([cercle(limbe, i * pasA), cercle(limbe, (i + 1) * pasA), 1, .34, .2 + .5 * i / 180, .06]);
+    for (let i = 0; i < 72; i++) {
+      const a = i * TAU / 72, maj = i % 6 === 0;
+      carte.push([cercle(limbe, a), cercle(limbe + (maj ? .05 : .022), a), 1, maj ? .5 : .3, .25 + .5 * i / 72, .08]);
+    }
+    for (let i = 0; i < 120; i += 2) carte.push([cercle(.62, i * TAU / 120), cercle(.62, (i + .9) * TAU / 120), 1, .22, .1 + .4 * i / 120, .05]);
+    carte.push([[-.05, 0, 0], [.05, 0, 0], 1, .5, .02, .1], [[0, 0, -.05], [0, 0, .05], 1, .5, .02, .1]);
+    this.uCarte = { uTrace: { value: this.fige ? 1 : 0 }, uOpacite: { value: 1 }, uEnGal: { value: 1 }, uCouleur: { value: new T.Vector3(...P.encre) } };
+    const carteM = new T.Mesh(this.lotTraits(carte), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uCarte));
+    carteM.frustumCulled = false;
+    carteM.renderOrder = 0;
+    this.volume.add(carteM);
+
+    /* 5.7 mire de visée : un cercle en tirets autour de la région, quatre traits vers l'extérieur */
+    const mire = [], cm = REGION, rm = GAL.mire, pm = (rayon, a) => [cm[0] + rayon * Math.cos(a), 0, cm[1] + rayon * Math.sin(a)];
+    for (let i = 0; i < 64; i += 2) mire.push([pm(rm, i * TAU / 64), pm(rm, (i + 1.1) * TAU / 64), 1.25, .95, i / 64 * .7, .12]);
+    for (let i = 0; i < 4; i++) mire.push([pm(rm * 1.06, i * TAU / 4), pm(rm * 1.3, i * TAU / 4), 1.25, .95, .7 + i * .05, .15]);
+    this.uMire = { uTrace: { value: 0 }, uOpacite: { value: 0 }, uEnGal: { value: 1 }, uCouleur: { value: new T.Vector3(...P.acierFonce) } };
+    const mireM = this.mire = new T.Mesh(this.lotTraits(mire), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uMire));
+    mireM.frustumCulled = false;
+    mireM.renderOrder = 2;
+    this.volume.add(mireM);
   }
 
   lotTraits(segs) {
@@ -849,38 +1029,12 @@ class Scene {
     this.l = l; this.h = h; this.px = px;
     this.rendu.setPixelRatio(px);
     this.rendu.setSize(l, h, false);
-    /* cadrage : le volume en pose de base tient dans la place libre. Ordinateur : à droite du texte, entre
-       l'en-tête et la légende, avec un léger débord dans la marge. Téléphone : toute la largeur de la figure */
-    const E = this.emprise || (this.emprise = emprise());
-    const conteneur = Math.min(l, 1440), bord = (l - conteneur) / 2;
-    let zone;
-    if (compact) {
-      zone = { x0: Math.max(20, l * .05), x1: l - Math.max(44, l * .1), y0: 36 + 40, y1: h - 36 - 34 };
-      this.yLibre = h - 36;
-    } else {
-      /* la place libre est lue dans la page (sans tenir compte des transformations en cours) :
-         à droite du chapo, sous l'en-tête, au dessus de la légende et du témoin de phase */
-      const section = this.section;
-      const place = (el) => {
-        const r = { x: 0, y: 0, l: el.offsetWidth };
-        while (el && el !== section) { r.x += el.offsetLeft; r.y += el.offsetTop; el = el.offsetParent; }
-        return r;
-      };
-      const lire = (sel) => { const el = section.querySelector(sel); return el && el.offsetParent ? place(el) : null; };
-      const chapo = lire('.ouverture__chapo'), legende = lire('.ouverture__figure .legende'), phases = lire('.ouverture__phases');
-      const entete = parseFloat(getComputedStyle(racine).getPropertyValue('--entete-h')) || 76;
-      this.yLibre = Math.min(legende ? legende.y : h - 110, phases ? phases.y : h);
-      zone = { x0: Math.max(l * .458, chapo ? chapo.x + chapo.l + 26 : 0), x1: Math.min(l - 84, l - bord + 84), y0: entete + 42, y1: this.yLibre - 22 };
-    }
-    this.cadre = zone;
-    const U = this.U = Math.min((zone.x1 - zone.x0) / (E.x1 - E.x0), (zone.y1 - zone.y0) / (E.y1 - E.y0));
-    this.cx = (zone.x0 + zone.x1) / 2 - (E.x0 + E.x1) / 2 * U;
-    this.cy = (zone.y0 + zone.y1) / 2 - (E.y0 + E.y1) / 2 * U;
-    /* la prise couvre le volume : c'est là, et seulement là, que l'on glisse pour tourner */
+    const zone = this.cadrer(l, h), E = this.emprise, U = this.U;
+    /* la prise couvre la place libre : c'est là, et seulement là, que l'on glisse pour tourner */
     if (this.prise) {
-      const ps = this.prise.style;
-      ps.left = Math.round(this.cx + E.x0 * U) + 'px'; ps.top = Math.round(this.cy + E.y0 * U) + 'px';
-      ps.width = Math.round((E.x1 - E.x0) * U) + 'px'; ps.height = Math.round((E.y1 - E.y0) * U) + 'px';
+      const ps = this.prise.style, x0 = compact ? 0 : zone.x0, x1 = compact ? l : Math.min(l, zone.x1 + 60);
+      ps.left = Math.round(x0) + 'px'; ps.top = Math.round(zone.y0 - 20) + 'px';
+      ps.width = Math.round(x1 - x0) + 'px'; ps.height = Math.round(zone.y1 - zone.y0 + 30) + 'px';
     }
     const cam = this.camera;
     cam.aspect = l / h;
@@ -896,8 +1050,10 @@ class Scene {
     c.uRNoeud.value = compact ? 3 : 3.8;
     c.uChainePas.value = Math.max(compact ? 17 : 19, l / 66) * px;
     this.uPoints.uTaille.value = compact ? .88 : 1;
-    /* sous le texte (ordinateur) : le nuage s'efface entre 38 % et 55 % de la largeur */
-    c.uLisible.value.set(l * .36 * px, l * .5 * px, .12, compact ? 0 : 1);
+    /* les points de la galaxie suivent un peu sa taille à l'écran : fins sur une petite galaxie, plus pleins sur une grande */
+    this.tailleGal = (compact ? .5 : .56) * borne(Math.sqrt(this.rayon / 310), .82, 1.12);
+    /* sous le texte (ordinateur) : le nuage s'efface à l'approche du bord droit du chapo */
+    c.uLisible.value.set((this.texteDroit - 20) * px, (this.texteDroit + 120) * px, .12, compact ? 0 : 1);
     this.hote.classList.toggle('est-compact', compact);
     this.mesurer();
     /* côté des étiquettes des finalistes, choisi une fois pour la taille en cours : à droite de la zone
@@ -909,36 +1065,109 @@ class Scene {
     return true;
   }
 
+  /* Cadrage : le volume en pose de base tient dans la place libre. Ordinateur : à droite du texte, entre
+     l'en-tête et la légende, avec un léger débord dans la marge. Téléphone : toute la largeur de la figure */
+  cadrer(l, h) {
+    const compact = this.compact = l < 900;
+    const E = this.emprise || (this.emprise = emprise());
+    const conteneur = Math.min(l, 1440), bord = (l - conteneur) / 2;
+    let zone;
+    /* les places sont lues dans la page, sans tenir compte des transformations en cours */
+    const section = this.section;
+    const place = (el) => {
+      const r = { x: 0, y: 0, l: el.offsetWidth, h: el.offsetHeight };
+      while (el && el !== section) { r.x += el.offsetLeft; r.y += el.offsetTop; el = el.offsetParent; }
+      return r;
+    };
+    const lire = (sel) => { const el = section.querySelector(sel); return el && el.offsetParent ? place(el) : null; };
+    if (compact) {
+      zone = { x0: Math.max(20, l * .05), x1: l - Math.max(44, l * .1), y0: 36 + 40, y1: h - 36 - 34 };
+      this.yLibre = h - 36;
+      /* bas du témoin de phase, posé en haut de la figure : les repères de la scène restent dessous */
+      const phases = lire('.ouverture__phases'), ici = place(this.hote);
+      this.sousPhases = phases ? phases.y + phases.h - ici.y : 64;
+      this.texteDroit = -400;
+    } else {
+      /* la place libre : à droite du chapo, sous l'en-tête, au dessus de la légende et du témoin de phase */
+      const chapo = lire('.ouverture__chapo'), legende = lire('.ouverture__figure .legende'), phases = lire('.ouverture__phases');
+      const entete = parseFloat(getComputedStyle(racine).getPropertyValue('--entete-h')) || 76;
+      this.yLibre = Math.min(legende ? legende.y : h - 110, phases ? phases.y : h);
+      zone = { x0: Math.max(l * .458, chapo ? chapo.x + chapo.l + 26 : 0), x1: Math.min(l - 84, l - bord + 84), y0: entete + 42, y1: this.yLibre - 22 };
+      /* bord droit réel du texte du chapo (sa ligne la plus longue) : la galaxie s'efface avant lui */
+      let droit = chapo ? chapo.x + chapo.l - 24 : l * .42;
+      const el = section.querySelector('.ouverture__chapo');
+      if (el && el.offsetParent && doc.createRange) {
+        const champ = doc.createRange();
+        champ.selectNodeContents(el);
+        const lignes = champ.getClientRects(), x0 = this.hote.getBoundingClientRect().left;
+        let m = 0;
+        for (let i = 0; i < lignes.length; i++) m = Math.max(m, lignes[i].right - x0);
+        if (m > l * .2 && m < l * .6) droit = m;
+      }
+      this.texteDroit = droit;
+    }
+    this.cadre = zone;
+    const U = this.U = Math.min((zone.x1 - zone.x0) / (E.x1 - E.x0), (zone.y1 - zone.y0) / (E.y1 - E.y0));
+    this.cx = (zone.x0 + zone.x1) / 2 - (E.x0 + E.x1) / 2 * U;
+    this.cy = (zone.y0 + zone.y1) / 2 - (E.y0 + E.y1) / 2 * U;
+    /* la galaxie au repos tient dans la même place libre : son grand axe sur la largeur, son petit axe sur la hauteur.
+       k0 est l'échelle de la vue qui la montre entière ; à 1, le volume de propriétés remplit la place */
+    this.penche = compact ? .6 : GAL.penche;
+    this.recul = compact ? .7 : GAL.recul;
+    const rayon = this.rayon = Math.min((zone.x1 - zone.x0) * (compact ? .45 : .455), (zone.y1 - zone.y0) * .74);
+    this.k0 = borne(rayon / (GAL.taille * U), .22, .8);
+    this.gx = (zone.x0 + zone.x1) / 2; this.gy = (zone.y0 + zone.y1) / 2 - (compact ? 0 : 6);
+    this.haut = compact ? 0 : zone.y0 - 42;
+    return zone;
+  }
+
   /* ------------------------------------------------------------------------
      6. Récit, rotation, défilement
      ------------------------------------------------------------------------ */
 
-  /* Enveloppes du récit pour l'instant u de la boucle, en secondes */
-  recit(u, premier) {
-    const bas = premier ? 0 : .12;
-    const retour = 1 - plage(19.0, 20.4, u);
+  /* Enveloppes du récit pour l'instant u de la boucle, en secondes.
+     0 à 5 la galaxie ; 5 à 12,6 visée, approche, le volume se forme ; 12,6 à 18 criblage ; 18,4 à 21 chaînes ;
+     21 à 27 finalistes, la vue recule ; 27 à 32 retour à la galaxie */
+  recit(u) {
+    const approche = doux((u - 6.2) / 3.4), recul = doux((u - 23.6) / 3.4), retrait = doux((u - 27.4) / 3.4);
     return {
-      forme: melange(melange(bas, 1, plage(.1, 3.5, u)), .12, plage(19.9, DUREE, u)),
-      zoneA: plage(3.0, 4.2, u) * (1 - plage(19.0, 20.2, u)),
-      zoneE: melange(1.5, 1, doux((u - 9.2) / 2.4)),
-      balX: melange(-.64, .64, doux((u - 4.4) / 5.0)),
-      balA: plage(4.4, 5.0, u) * (1 - plage(9.0, 9.7, u)),
-      lien: doux((u - 10.2) / 2.4) * (1 - plage(19.0, 20.0, u)),
-      finale: plage(12.8, 13.7, u) * (1 - plage(18.8, 19.6, u)),
-      note: sortie((u - 13.2) / 1.2) * (1 - plage(18.8, 19.5, u)),
-      retour,
-      phase: u < 4.4 || u >= 19.9 ? 1 : u < 9.6 ? 2 : u < 12.8 ? 3 : 4
+      amas: 1 - plage(5.4, 6.4, u) + plage(29.6, 30.8, u),
+      vise: plage(5.0, 5.8, u) * (1 - plage(8.4, 9.4, u)),
+      viseT: plage(5.0, 6.6, u),
+      zoom: approche * (1 - (1 - this.recul) * recul) * (1 - retrait),
+      trace: doux((u - 7.8) / 3.0),
+      volA: 1 - plage(27.4, 28.8, u),
+      forme: borne((u - 8.0) / 3.6) * (1 - borne((u - 27.6) / 3.0)),
+      zoneA: plage(11.2, 12.4, u) * (1 - plage(27.2, 28.2, u)),
+      zoneE: melange(1.5, 1, doux((u - 17.4) / 2.4)),
+      balX: melange(-.64, .64, doux((u - 12.6) / 5.0)),
+      balA: plage(12.6, 13.2, u) * (1 - plage(17.2, 17.9, u)),
+      lien: doux((u - 18.4) / 2.4) * (1 - plage(27.2, 28.0, u)),
+      finale: plage(21.0, 21.9, u) * (1 - plage(27.0, 27.8, u)),
+      note: sortie((u - 21.4) / 1.2) * (1 - plage(27.0, 27.7, u)),
+      retour: 1 - plage(27.2, 28.6, u),
+      phase: u < 5.0 || u >= 29.8 ? 1 : u < 12.6 ? 2 : u < 18.4 ? 3 : u < 21.0 ? 4 : 5
     };
   }
 
   avancer(dt) {
     const c = this.communs, fige = this.fige;
     this.horloge += dt;
+    /* exploration libre : le récit s'efface vers la galaxie au repos, puis attend là */
+    this.libre += ((this.explore ? 1 : 0) - this.libre) * (1 - Math.exp(-dt * 3.4));
+    if (this.explore && this.libre > .985) { this.libre = 1; this.t = 1.6; }
+    else if (!this.explore && this.libre < .004) this.libre = 0;
     if (this.lance && !fige) {
-      this.entree = Math.min(1, this.entree + dt / 2.4);
-      if (this.ouvert < 0) this.t += dt;
+      this.entree = Math.min(1, this.entree + dt / 3);
+      if (this.ouvert < 0 && !this.explore) this.t += dt;
     }
-    const u = this.t % DUREE, R = this.recit(u, this.t < DUREE);
+    const u = this.t % DUREE, R = this.recit(u), L = this.libre;
+    if (L > 0) {
+      const m = 1 - L;
+      R.zoom *= m; R.forme *= m; R.trace *= m; R.volA *= m; R.zoneA *= m; R.balA *= m; R.lien *= m; R.finale *= m; R.note *= m; R.vise *= m;
+      R.amas = melange(R.amas, 1, L);
+      if (L > .5) R.phase = 6;
+    }
     this.R = R;
 
     /* défilement : progression lissée, la chaîne est formée aux deux cinquièmes de la course */
@@ -947,18 +1176,44 @@ class Scene {
     if (Math.abs(cible - this.defile) < .0004) this.defile = cible;
     const p = this.defile, pc = borne(p / .42), efface = 1 - plage(0, .16, p);
     this.efface = efface;
+    /* la page défile : l'exploration libre se termine d'elle même */
+    if (this.explore && p > .1) this.explorer(false);
+
+    /* la vue : k0 quand toute la galaxie est là, 1 au plus près du volume ; en exploration, le zoom libre s'y ajoute */
+    const a = this.zoom = R.zoom;
+    this.zl += (this.zlCible - this.zl) * (fige ? 1 : 1 - Math.exp(-dt * 6));
+    const zl = 1 + (this.zl - 1) * L;
+    this.k = Math.pow(this.k0, 1 - a) * zl;
+    /* la galaxie tourne lentement sur elle même, plus lentement encore quand la vue est sur la région */
+    if (this.lance && !fige) this.spin += dt * GAL.tour * (1 - .7 * a);
+    this.euler.set(this.penche, this.spin, GAL.roulis, 'ZXY');
+    const ge = c.uGalM.value.setFromMatrix4(this.m4.makeRotationFromEuler(this.euler)).multiplyScalar(GAL.taille).elements;
+    /* elle est posée de sorte que la région visée entoure l'origine du volume */
+    c.uGalO.value.set(-(ge[0] * REGION[0] + ge[6] * REGION[1]), -(ge[1] * REGION[0] + ge[7] * REGION[1]), -(ge[2] * REGION[0] + ge[8] * REGION[1]));
 
     c.uTemps.value = fige ? 0 : this.horloge;
-    c.uForme.value = fige ? 1 : R.forme;
+    c.uEntree.value = fige ? 1 : this.entree;
+    c.uForme.value = R.forme;
     c.uZoneE.value = R.zoneE;
     c.uLien.value = R.lien;
     c.uRetour.value = R.retour;
     c.uDefile.value = pc;
-    this.uPoints.uBalX.value = R.balX;
-    this.uPoints.uBalA.value = R.balA;
-    this.uPoints.uFinale.value = R.finale;
-    this.uReperes.uTrace.value = this.entree;
-    this.uReperes.uOpacite.value = efface;
+    const up = this.uPoints;
+    up.uBalX.value = R.balX;
+    up.uBalA.value = R.balA;
+    up.uFinale.value = R.finale;
+    up.uZoom.value = a;
+    up.uGalA.value = melange(1, .42, a * a * R.trace);
+    up.uTailleGal.value = this.tailleGal * melange(1, 1.12, a) * (1 + (zl - 1) * .3);
+    this.survolA += ((this.survol >= 0 ? 1 : 0) - this.survolA) * (fige ? 1 : 1 - Math.exp(-dt * 9));
+    up.uSurvolA.value = this.survolA < .004 ? 0 : this.survolA;
+    this.uReperes.uTrace.value = R.trace;
+    this.uReperes.uOpacite.value = efface * R.volA;
+    this.uCarte.uTrace.value = fige ? 1 : this.entree;
+    this.uCarte.uOpacite.value = efface * melange(1, .5, a);
+    this.uMire.uTrace.value = R.viseT;
+    this.uMire.uOpacite.value = R.vise * efface;
+    this.mire.visible = R.vise > .003;
     this.uZone.uOpacite.value = R.zoneA * efface * .9;
     this.uVoile.uOpacite.value = R.balA * efface * .2;
     this.uCadre.uOpacite.value = R.balA * efface * .85;
@@ -982,20 +1237,21 @@ class Scene {
     this.rendu.render(this.scene, this.camera);
   }
 
-  /* Rotation : pose de base, lent balancement, inclinaison au pointeur avec inertie, glissement avec élan */
+  /* Vue et rotation : pose de base, lent balancement, inclinaison au pointeur avec inertie, glissement avec élan.
+     Au repos le centre de la galaxie occupe le milieu de la place libre ; au plus près, c'est la région visée */
   tourner(dt, p) {
-    const s = this.saisie, q = this.pointeur, vivant = this.fige ? 0 : 1;
+    const s = this.saisie, q = this.pointeur, vivant = this.fige ? 0 : 1, libre = this.explore, a = this.zoom;
     const k = 1 - Math.exp(-dt * 2.4);
     q.lx += (q.x - q.lx) * k;
     q.ly += (q.y - q.ly) * k;
     if (!s.actif) {
       s.lacet += s.vl * dt;
-      s.tangage = borne(s.tangage + s.vt * dt, -.34, .5);
+      s.tangage = borne(s.tangage + s.vt * dt, -.34, libre ? 1 : .5);
       const frein = Math.exp(-dt * 3.2);
       s.vl *= frein; s.vt *= frein;
       s.repos += dt;
-      if (s.repos > 2.4) {
-        /* retour doux à la pose de base, par le plus court chemin */
+      if (s.repos > 2.4 && !libre) {
+        /* retour doux à la pose de base, par le plus court chemin (en exploration libre, la vue reste où on l'a laissée) */
         s.lacet = Math.atan2(Math.sin(s.lacet), Math.cos(s.lacet));
         const r = Math.exp(-dt * 1.3);
         s.lacet *= r; s.tangage *= r;
@@ -1005,11 +1261,10 @@ class Scene {
     const lacet = LACET + .13 * Math.sin(t * TAU / 46) - q.lx * .11 + s.lacet + lisse(p / .6) * .7;
     const tangage = TANGAGE + .028 * Math.sin(t * TAU / 31 + 1) + q.ly * .07 + s.tangage;
     this.volume.rotation.set(tangage, lacet, 0, 'XYZ');
-    this.volume.position.set(q.lx * .018, -q.ly * .012, 0);
     /* cadrage vivant : tourné à la main, le volume recule juste assez pour rester dans sa place libre
        (ses noms d'axes ne passent ni sous l'en-tête ni sur la légende), puis revient avec la pose de base */
     const ecart = Math.abs(Math.atan2(Math.sin(s.lacet), Math.cos(s.lacet))) + Math.abs(s.tangage) * 1.5;
-    const tour = lisse((ecart - .1) / .35) * (1 - borne(p / .2));
+    const tour = lisse((ecart - .1) / .35) * (1 - borne(p / .2)) * plage(.55, .95, a);
     let e = 1;
     if (tour > 0 && this.cadre) {
       const E = emprise(lacet, tangage), U = this.U, z = this.cadre, bas = this.compact ? 8 : 26;
@@ -1017,7 +1272,11 @@ class Scene {
       e = melange(1, Math.max(.6, e), tour);
     }
     this.echelle += (e - this.echelle) * (this.fige ? 1 : 1 - Math.exp(-dt * 7));
-    this.volume.scale.setScalar(this.echelle);
+    const ech = this.k * this.echelle, loin = 1 - a;
+    this.Uk = this.U * ech;
+    this.volume.scale.setScalar(ech);
+    const v = this.v3.copy(this.communs.uGalO.value).applyEuler(this.volume.rotation).multiplyScalar(-ech * loin);
+    this.volume.position.set(v.x + loin * (this.gx - this.cx) / this.U + q.lx * .018, v.y - loin * (this.gy - this.cy) / this.U - q.ly * .012, v.z);
   }
 
   projeter(x, y, z, sortieP) {
@@ -1039,6 +1298,7 @@ class Scene {
     this.axesEl = ['x', 'y', 'z'].map((n) => h.querySelector('[data-axe="' + n + '"]'));
     this.repPlan = h.querySelector('[data-repere3d="plan"]');
     this.repZone = h.querySelector('[data-repere3d="zone"]');
+    this.repVise = h.querySelector('[data-repere3d="vise"]');
     /* chiffres de graduation : 20 à 100 sur chaque axe, un seul zéro à l'origine */
     this.chiffres = [];
     if (calque) {
@@ -1057,9 +1317,23 @@ class Scene {
       });
       ajouter('0', [o, o, o], [-.6, -.8, 0]);
     }
-    /* finalistes : une mire sur le point, un filet, une étiquette qui porte la fiche */
     const NS = 'http://www.w3.org/2000/svg';
     const svg = this.traits = h.querySelector('.scene3d__traits');
+    /* amas : les étiquettes [data-amas] nomment les premiers amas, dans l'ordre ; chacune reçoit un point d'ancrage et un filet */
+    this.amasEl = tous('[data-amas]').map((el, k) => {
+      const am = { el, k, c: AMAS[k] ? AMAS[k].c : null, filet: null, point: null };
+      if (!am.c) { el.hidden = true; return am; }
+      if (svg) {
+        am.filet = doc.createElementNS(NS, 'polyline');
+        am.filet.setAttribute('class', 'scene3d__filet-amas');
+        am.point = doc.createElementNS(NS, 'circle');
+        am.point.setAttribute('class', 'scene3d__point-amas');
+        am.point.setAttribute('r', '2.5');
+        svg.appendChild(am.filet); svg.appendChild(am.point);
+      }
+      return am;
+    }).filter((am) => am.c);
+    /* finalistes : une mire sur le point, un filet, une étiquette qui porte la fiche */
     this.finalistes = tous('[data-finaliste]').map((el, k) => {
       const i = this.liaisons.finals[k];
       const f = { el, k, i, mire: null, filet: null, nom: el.querySelector('.scene3d__nom'), x: 0, y: 0, ey: 0, vu: false, decode: false };
@@ -1085,7 +1359,7 @@ class Scene {
     this.P2 = { x: 0, y: 0 };
     this.mesurer();
     /* la police mono arrive après coup : les largeurs sont relues */
-    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { this.mesurer(); if (this.fige || !this.boucle) this.image(); });
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { this.l = 0; this.taille(); if (this.fige || !this.boucle) this.image(); });
   }
 
   /* tailles des étiquettes, lues une fois (et à chaque changement de taille) : aucune lecture de mise en page par image */
@@ -1093,7 +1367,8 @@ class Scene {
     const lire = (el) => { if (el) { el._w = el.offsetWidth; el._h = el.offsetHeight; } };
     (this.axesEl || []).forEach(lire);
     (this.chiffres || []).forEach((c) => lire(c.el));
-    lire(this.repPlan); lire(this.repZone);
+    lire(this.repPlan); lire(this.repZone); lire(this.repVise);
+    (this.amasEl || []).forEach((am) => lire(am.el));
     (this.finalistes || []).forEach((f) => { lire(f.el); lire(f.mire); });
     this.q = window.devicePixelRatio || 1;
     this.cache = {};
@@ -1107,6 +1382,11 @@ class Scene {
     const v = 'translate3d(' + X + 'px,' + Y + 'px,0)';
     if (this.cache[cle] !== v) { this.cache[cle] = v; el.style.transform = v; }
   }
+  /* pour ce qui glisse lentement (les étiquettes d'amas suivent la rotation de la galaxie) : sans calage, le mouvement reste continu */
+  glisser(el, cle, x, y, ax, ay) {
+    const v = 'translate3d(' + (x + (el._w || 0) * ax / 100).toFixed(2) + 'px,' + (y + (el._h || 0) * ay / 100).toFixed(2) + 'px,0)';
+    if (this.cache[cle] !== v) { this.cache[cle] = v; el.style.transform = v; }
+  }
   opacite(el, cle, a) {
     const v = a < .004 ? '0' : a > .996 ? '1' : a.toFixed(2);
     if (this.cache[cle] !== v) { this.cache[cle] = v; el.style.opacity = v; }
@@ -1114,8 +1394,79 @@ class Scene {
 
   calque(R, dt) {
     if (!this.calqueEl) return;
-    const P = this.P, Q = this.P2, compact = this.compact, efface = this.efface, e = this.entree, o = -.5;
+    const P = this.P, Q = this.P2, compact = this.compact, efface = this.efface, e = R.trace, o = -.5;
     const marge = 10;
+
+    /* amas de la galaxie : un point d'ancrage sur l'amas, un filet, l'étiquette vers l'extérieur.
+       Le pointeur éclaire l'amas le plus proche */
+    const ge = this.communs.uGalM.value.elements, go = this.communs.uGalO.value;
+    const surCarte = (x, z, S) => this.projeter(go.x + ge[0] * x + ge[6] * z, go.y + ge[1] * x + ge[7] * z, go.z + ge[2] * x + ge[8] * z, S);
+    surCarte(0, 0, Q);
+    const gx = Q.x, gy = Q.y, rayonAmas = .075 * GAL.taille * this.Uk;
+    const visA = R.amas * efface * plage(.62, 1, this.entree), souris = this.souris;
+    let proche = -1, dProche = Infinity;
+    this.amasEl.forEach((am) => {
+      const k = am.k, el = am.el;
+      surCarte(am.c[0], am.c[1], P);
+      let dx = P.x - gx, dy = P.y - gy;
+      const d = Math.hypot(dx, dy) || 1;
+      dx /= d; dy /= d;
+      /* sous le texte, sous l'en-tête et hors de la scène, l'étiquette s'efface ; le téléphone n'en garde que quatre */
+      let a = visA * (compact ? (k < 4 ? 1 : 0) : plage(this.l * .43, this.l * .5, P.x)) * plage(this.haut + 12, this.haut + 34, P.y + Math.min(0, dy * 26)) * (1 - plage(this.yLibre - 34, this.yLibre - 12, P.y));
+      let cote = borne(dx * 3.2, -1, 1);
+      const l1 = (compact ? 15 : 22) + rayonAmas * .5, larg = el._w || 90, x1 = P.x + dx * l1, y1 = P.y + dy * l1 * .8;
+      const bordG = compact ? 8 : this.cadre.x0 - 14, bordD = this.l - 8;
+      let x2 = x1 + cote * (compact ? 9 : 14), xe = x2 + cote * 6, gauche = xe + larg * (-50 + 50 * cote) / 100;
+      if (gauche < bordG || gauche + larg > bordD) {
+        /* pas la place sur le côté : l'étiquette se pose au bout du filet, centrée, ramenée dans la scène */
+        cote = 0; x2 = x1;
+        xe = borne(x1, bordG + larg / 2, bordD - larg / 2);
+        if (Math.abs(xe - x1) > larg * .5) a = 0;
+      }
+      /* l'étiquette de l'amas survolé s'écarte de la pastille du curseur (posée en bas à droite du pointeur) : elle reste lisible */
+      let ecart = 0;
+      if (souris && k === this.survol) {
+        const g0 = xe + larg * (-50 + 50 * cote) / 100, yc = y1 + (dy > 0 ? 1 : -1) * (1 - Math.abs(cote)) * 9;
+        if (g0 < souris.x + 144 && g0 + larg > souris.x + 6 && yc + 9 > souris.y + 6 && yc - 9 < souris.y + 46) {
+          const dessus = souris.y - 6 - yc, dessous = souris.y + 58 - yc;
+          ecart = Math.abs(dessus) <= Math.abs(dessous) ? dessus : dessous;
+        }
+      }
+      am.dy = (am.dy || 0) + (ecart - (am.dy || 0)) * Math.min(1, dt * 12);
+      if (Math.abs(am.dy) < .05) am.dy = 0;
+      const yl = y1 + am.dy;
+      this.glisser(el, 'me' + k, xe, yl + (dy > 0 ? 1 : -1) * (1 - Math.abs(cote)) * 9, -50 + 50 * cote, -50);
+      this.opacite(el, 'meo' + k, a);
+      if (am.filet) {
+        const pts = (P.x + dx * 5).toFixed(1) + ',' + (P.y + dy * 5).toFixed(1) + ' ' + x1.toFixed(1) + ',' + yl.toFixed(1) + ' ' + x2.toFixed(1) + ',' + yl.toFixed(1);
+        if (this.cache['mf' + k] !== pts) { this.cache['mf' + k] = pts; am.filet.setAttribute('points', pts); }
+        const c0 = 'translate(' + P.x.toFixed(1) + 'px,' + P.y.toFixed(1) + 'px)';
+        if (this.cache['mc' + k] !== c0) { this.cache['mc' + k] = c0; am.point.style.transform = c0; }
+        this.opacite(am.filet, 'mfo' + k, a);
+        this.opacite(am.point, 'mco' + k, a);
+      }
+      if (souris && a > .5) {
+        const ds = Math.hypot(souris.x - P.x, souris.y - P.y);
+        if (ds < Math.max(38, rayonAmas * 1.5) && ds < dProche) { dProche = ds; proche = k; }
+      }
+    });
+    if (proche !== this.survol) {
+      this.amasEl.forEach((am) => {
+        const oui = am.k === proche;
+        am.el.classList.toggle('est-survole', oui);
+        if (am.filet) { am.filet.classList.toggle('est-survole', oui); am.point.classList.toggle('est-survole', oui); }
+      });
+      this.hote.classList.toggle('a-survol', proche >= 0);
+      this.survol = proche;
+      if (proche >= 0) this.uPoints.uSurvol.value = proche;
+    }
+
+    /* repère de la mire de visée : au dessus du cercle en tirets */
+    if (this.repVise) {
+      this.projeter(0, 0, 0, P);
+      this.poser(this.repVise, 'rv', P.x, P.y - GAL.mire * GAL.taille * this.Uk * .7 - 12, -50, -100);
+      this.opacite(this.repVise, 'rvo', R.vise * plage(.5, 1, R.viseT) * efface);
+    }
 
     /* noms des axes : au bout de chaque axe, alignés vers l'extérieur du volume */
     this.axes3d.forEach((a, k) => {
@@ -1134,8 +1485,12 @@ class Scene {
       const gauche = x + larg * ax / 100;
       if (gauche < marge) x += marge - gauche;
       if (gauche + larg > this.l - marge) x -= gauche + larg - (this.l - marge);
+      /* quand la vue recule, les noms des deux axes du sol se rapprochent : le second garde une ligne d'écart avec le premier */
+      const g = x + larg * ax / 100, haut = y + 12 * ay / 100;
+      if (k === 0) { this.nomX = g; this.nomXl = larg; this.nomXy = haut; }
+      else if (k === 2 && g < this.nomX + this.nomXl + 8 && g + larg > this.nomX - 8 && Math.abs(haut - this.nomXy) < 19) y += (haut >= this.nomXy ? 19 : -19) - (haut - this.nomXy);
       this.poser(el, 'a' + k, x, y, Math.round(ax), Math.round(ay));
-      this.opacite(el, 'ao' + k, plage(a.depart + .36, a.depart + .62, e) * efface);
+      this.opacite(el, 'ao' + k, plage(a.depart + .36, a.depart + .62, e) * efface * R.volA);
     });
 
     /* chiffres de graduation, au bout des grandes graduations */
@@ -1144,7 +1499,7 @@ class Scene {
       this.projeter(c.p[0] + c.v[0] * .03, c.p[1] + c.v[1] * .03, c.p[2] + c.v[2] * .03, Q);
       const dx = Q.x - P.x, dy = Q.y - P.y, d = Math.hypot(dx, dy) || 1, ecart = compact ? 11 : 14;
       this.poser(c.el, 'c' + k, Q.x + dx / d * ecart, Q.y + dy / d * ecart, -50, -50);
-      this.opacite(c.el, 'co' + k, plage(.5, .95, e) * efface * (compact && k % 5 % 2 === 0 && k < 15 ? 0 : 1));
+      this.opacite(c.el, 'co' + k, plage(.5, .95, e) * efface * R.volA * plage(.62, .8, this.k) * (compact && k % 5 % 2 === 0 && k < 15 ? 0 : 1));
     });
 
     /* repère du plan de balayage : accroché à son coin haut, côté observateur */
@@ -1153,13 +1508,14 @@ class Scene {
       /* sur téléphone il s'aligne à droite du coin, pour ne pas recouvrir le nom de l'axe vertical ; jamais hors de la scène */
       const lp = this.repPlan._w || 110, ap = compact ? -100 : -50;
       const xp = borne(P.x, marge - lp * ap / 100, this.l - marge - lp * (1 + ap / 100));
-      this.poser(this.repPlan, 'rp', xp, P.y - 8, ap, -100);
+      /* sur les formats étroits, il reste sous le témoin de phase posé en haut de la figure */
+      this.poser(this.repPlan, 'rp', xp, compact ? Math.max(P.y - 8, this.sousPhases + 30) : P.y - 8, ap, -100);
       this.opacite(this.repPlan, 'rpo', R.balA * plage(-.62, -.5, R.balX) * (1 - plage(.3, .46, R.balX)) * efface);
     }
     /* repère de la zone cible : au dessus de l'ellipsoïde, tant que les chaînes ne sont pas tracées */
     const zc = ZONE.c;
     this.projeter(zc[0], zc[1], zc[2], Q);
-    const rz = this.U * ZONE.r[0] * R.zoneE;
+    const rz = this.Uk * ZONE.r[0] * R.zoneE;
     if (this.repZone) {
       this.poser(this.repZone, 'rz', Q.x, Q.y - rz * .78 - 10, -50, -100);
       this.opacite(this.repZone, 'rzo', R.zoneA * (1 - plage(.1, .6, R.lien)) * (1 - R.balA * .0) * efface);
@@ -1167,7 +1523,7 @@ class Scene {
 
     /* finalistes */
     const cote = this.cote || 1;
-    const colX = Q.x + cote * (this.U * ZONE.r[0] * 1.12 + (compact ? 14 : 28));
+    const colX = Q.x + cote * (this.Uk * ZONE.r[0] * 1.12 + (compact ? 14 : 28));
     const pasY = compact ? 18 : 22;
     let yPrec = -Infinity;
     const visibles = R.finale * efface;
@@ -1302,8 +1658,12 @@ class Scene {
       const r = section.getBoundingClientRect();
       this.pointeur.x = borne((e.clientX - r.left) / r.width * 2 - 1, -1, 1);
       this.pointeur.y = borne((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
+      /* place du pointeur dans la scène, pour éclairer l'amas survolé */
+      const rs = this.hote.getBoundingClientRect();
+      (this.souris || (this.souris = { x: 0, y: 0 })).x = e.clientX - rs.left;
+      this.souris.y = e.clientY - rs.top;
     };
-    this.surSortie = () => { this.pointeur.x = 0; this.pointeur.y = 0; };
+    this.surSortie = () => { this.pointeur.x = 0; this.pointeur.y = 0; this.souris = null; };
     section.addEventListener('pointermove', this.surMouvement, { passive: true });
     section.addEventListener('pointerleave', this.surSortie);
 
@@ -1332,13 +1692,61 @@ class Scene {
       s.parcouru += Math.abs(e.clientX - s.x);
       s.x = e.clientX; s.y = e.clientY; s.tm = maintenant;
       s.lacet += dl;
-      s.tangage = borne(s.tangage + dtg, -.34, .5);
+      s.tangage = borne(s.tangage + dtg, -.34, this.explore ? 1 : .5);
       s.vl = melange(s.vl, borne(dl / dt, -5, 5), .5);
       s.vt = melange(s.vt, borne(dtg / dt, -3, 3), .5);
     });
     prise.addEventListener('pointerup', fin);
     prise.addEventListener('pointercancel', fin);
     prise.addEventListener('lostpointercapture', fin);
+
+    /* exploration libre : le bouton de la page (aria-pressed) met le récit en pause ; on tourne sans retour à la pose
+       de base et on zoome avec les deux boutons, les touches plus et moins, ou le pincement du pavé tactile.
+       La molette seule n'est jamais retenue : la page défile toujours */
+    const boite = this.boite = section.querySelector('[data-explorer]');
+    const bouton = this.bouton = boite && boite.querySelector('[data-explorer-bouton]');
+    if (!bouton) return;
+    this.zoomEl = boite.querySelector('[data-explorer-zoom]');
+    section.classList.add('est-explorable');
+    this.surBoite = (e) => {
+      const cible = e.target.closest ? e.target.closest('button') : null;
+      if (!cible) return;
+      if (cible === bouton) this.explorer(!this.explore);
+      else if (cible.hasAttribute('data-zoom')) this.zoomer(cible.getAttribute('data-zoom') === 'plus' ? 1.45 : 1 / 1.45);
+    };
+    this.surTouche = (e) => {
+      if (!this.explore || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.key;
+      if (t === 'ArrowLeft' || t === 'ArrowRight') { s.vl = t === 'ArrowLeft' ? -1.5 : 1.5; s.repos = 0; }
+      else if (t === '+' || t === '=') this.zoomer(1.3);
+      else if (t === '-' || t === '_') this.zoomer(1 / 1.3);
+      else if (t === 'Escape') this.explorer(false);
+      else return;
+      e.preventDefault();
+    };
+    this.surMolette = (e) => {
+      if (!this.explore || !e.ctrlKey) return;
+      e.preventDefault();
+      this.zoomer(Math.exp(-borne(e.deltaY, -60, 60) * .012));
+    };
+    boite.addEventListener('click', this.surBoite);
+    boite.addEventListener('keydown', this.surTouche);
+    prise.addEventListener('wheel', this.surMolette, { passive: false });
+  }
+
+  explorer(actif) {
+    actif = !!actif && !this.fige;
+    if (actif === this.explore) return;
+    this.explore = actif;
+    this.fermer();
+    if (this.bouton) this.bouton.setAttribute('aria-pressed', actif ? 'true' : 'false');
+    if (this.zoomEl) this.zoomEl.hidden = !actif;
+    this.section.classList.toggle('est-libre', actif);
+    if (!actif) { this.zlCible = 1; this.saisie.repos = 9; }
+  }
+
+  zoomer(facteur) {
+    if (this.explore) this.zlCible = borne(this.zlCible * facteur, 1, 2.9);
   }
 
   /* une image, sans boucle (image fixe, redimensionnement à l'arrêt) */
@@ -1389,6 +1797,12 @@ class Scene {
     if (this.surMouvement) {
       this.section.removeEventListener('pointermove', this.surMouvement);
       this.section.removeEventListener('pointerleave', this.surSortie);
+    }
+    if (this.bouton) {
+      this.explorer(false);
+      this.boite.removeEventListener('click', this.surBoite);
+      this.boite.removeEventListener('keydown', this.surTouche);
+      this.section.classList.remove('est-explorable', 'est-libre');
     }
     this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     this.rendu.dispose();

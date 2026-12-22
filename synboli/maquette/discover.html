@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Solutions | Synboli</title>
-<meta name="description" content="Three ways to work with Synboli: polymer sample synthesis in 2 to 3 months, AI driven development in 6 to 9 months, and domain exploration with fine tuned models">
-<meta property="og:title" content="Solutions | Synboli">
-<meta property="og:description" content="Sample synthesis, AI driven development and domain exploration, three ways to work with Synboli">
+<title>Discover | Synboli</title>
+<meta name="description" content="Discover, the Synboli offer that designs new polymers with AI for your target properties: optimal results in 6 to 9 months, or a whole application domain explored with fine tuned models">
+<meta property="og:title" content="Discover | Synboli">
+<meta property="og:description" content="New polymers designed with AI for the properties you target">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:image" content="assets/img/partage.jpg">
@@ -23,12 +23,13 @@
 <link rel="stylesheet" href="assets/css/style.css?v=bd52bac8">
 <link rel="stylesheet" href="assets/css/motion.css?v=5037e116">
 <link rel="stylesheet" href="assets/css/photos.css?v=1636a1d4">
+<link rel="stylesheet" href="assets/css/architecture.css?v=ea9c9f8b">
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
 <link rel="stylesheet" href="assets/css/pages.css?v=58370b19">
-<link rel="stylesheet" href="assets/css/industries.css?v=0266122b">
+<link rel="stylesheet" href="assets/css/industries.css?v=f623382f">
 </head>
-<body>
+<body data-sans-appel>
 <!-- entete -->
 <div class="prechargeur" data-prechargeur aria-hidden="true">
   <div class="prechargeur__scene">
@@ -45,34 +46,54 @@
     </a>
     <nav class="nav" aria-label="Main">
       <ul class="nav__liste">
-        <li><a class="nav__lien" href="technology.html">Technology</a></li>
-        <li><a class="nav__lien" href="solutions.html" aria-current="page">Solutions</a></li>
         <li class="nav__item--mega">
-          <button class="nav__lien" type="button" data-mega aria-expanded="false" aria-controls="panneau-industries">Industries<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <div class="mega" id="panneau-industries" data-mega-panneau hidden>
+          <button class="nav__lien" type="button" data-mega="offres" data-courant aria-expanded="false" aria-controls="panneau-offres">Offers<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="mega mega--offres" id="panneau-offres" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
-              <div class="mega__intro" style="--i:0">
-                <p class="surtitre">Industries</p>
-                <p class="mega__titre">Six application domains, one discovery platform</p>
-                <a class="lien-fleche" href="solutions.html" aria-current="page">Ways to work together<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <div class="mega__intro">
+                <p class="surtitre">Offers</p>
+                <p class="mega__titre">Two offers, from a target property to tested samples</p>
+                <a class="lien-fleche" href="discover.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li style="--i:1"><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
-              <li style="--i:2"><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
-              <li style="--i:3"><a class="mega__lien" href="transportation.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Battery electrolytes and binders, lightweight structures, coatings</span></span></a></li>
-              <li style="--i:4"><a class="mega__lien" href="defense.html"><span class="mega__vignette"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Structural, protective and signature management materials</span></span></a></li>
-              <li style="--i:5"><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
-              <li style="--i:6"><a class="mega__lien" href="electronics.html"><span class="mega__vignette"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span></span></a></li>
+              <li><a class="mega__lien mega__offre" href="discover.html" aria-current="page"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><span class="mega__num">Offer 01</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">New polymers designed with AI for the properties you target</span><span class="mega__duree">6 to 9 months</span></span></a></li>
+              <li><a class="mega__lien mega__offre" href="perform.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span><span class="mega__num">Offer 02</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Samples synthesised and tested against your specification, then scale up with partners</span><span class="mega__duree">2 to 3 months</span></span></a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li><a class="nav__lien" href="technology.html">Technology</a></li>
+        <li class="nav__item--mega">
+          <button class="nav__lien" type="button" data-mega="applications" aria-expanded="false" aria-controls="panneau-applications">Applications<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="mega" id="panneau-applications" data-mega-panneau hidden>
+            <div class="conteneur conteneur--large mega__grille">
+              <div class="mega__intro">
+                <p class="surtitre">Applications</p>
+                <p class="mega__titre">Six applications, one discovery platform</p>
+                <a class="lien-fleche" href="challenge.html">Start from your application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+              <ul class="mega__liste">
+              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Energy and batteries<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymer electrolytes, electrode binders and membranes</span></span></a></li>
+              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Water treatment<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Filtration membranes, flocculants and ion exchange resins</span></span></a></li>
+              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Coatings and mulch films that leave no microplastics in the soil</span></span></a></li>
+              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
+              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
+              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
               </ul>
             </div>
           </div>
         </li>
         <li><a class="nav__lien" href="company.html">Company</a></li>
+        <li><a class="nav__lien" href="news.html">News</a></li>
         <li><a class="nav__lien" href="careers.html">Careers</a></li>
         <li><a class="nav__lien" href="contact.html">Contact</a></li>
       </ul>
     </nav>
     <div class="entete__actions">
+      <div class="langues entete__langues" role="group" aria-label="Language">
+        <span class="langues__courant" lang="en" aria-current="true">EN</span>
+        <a class="langues__lien" href="fr/discover.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </div>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
@@ -82,27 +103,33 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li style="--i:0"><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">01</span></a></li>
-      <li style="--i:1"><a href="solutions.html" aria-current="page"><span class="menu-mobile__mot"><span>Solutions</span></span><span class="mono">02</span></a></li>
-      <li style="--i:2"><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">03</span></a></li>
-      <li style="--i:3"><a href="careers.html"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">04</span></a></li>
-      <li style="--i:4"><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">05</span></a></li>
+      <li><a href="discover.html" aria-current="page"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Offer 01</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Offer 02</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">03</span></a></li>
+      <li><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">04</span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>News</span></span><span class="mono">05</span></a></li>
+      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">06</span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
     </ul>
-    <div class="menu-mobile__bloc" style="--i:0">
-      <p class="surtitre">Industries</p>
+    <div class="menu-mobile__bloc">
+      <p class="surtitre">Applications</p>
       <ul class="menu-mobile__industries">
-          <li><a href="pharma.html">Pharma</a></li>
-          <li><a href="cosmetics.html">Cosmetics</a></li>
-          <li><a href="transportation.html">Transportation</a></li>
-          <li><a href="defense.html">Defense</a></li>
-          <li><a href="construction.html">Construction</a></li>
-          <li><a href="electronics.html">Electronics</a></li>
+        <li><a href="energy.html">Energy and batteries</a></li>
+        <li><a href="water.html">Water treatment</a></li>
+        <li><a href="agriculture.html">Agriculture</a></li>
+        <li><a href="construction.html">Construction</a></li>
+        <li><a href="pharma.html">Pharma</a></li>
+        <li><a href="cosmetics.html">Cosmetics</a></li>
       </ul>
     </div>
-    <div class="menu-mobile__bloc" style="--i:1">
+    <div class="menu-mobile__bloc menu-mobile__actions">
       <a class="bouton bouton--bloc" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <div class="langues menu-mobile__langues" role="group" aria-label="Language">
+        <span class="langues__courant" lang="en" aria-current="true">EN</span>
+        <a class="langues__lien" href="fr/discover.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </div>
     </div>
-    <div class="menu-mobile__contact menu-mobile__bloc" style="--i:2">
+    <div class="menu-mobile__contact menu-mobile__bloc">
       <p class="mono">Lab and offices</p>
       <p>10 Rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
@@ -115,122 +142,73 @@
 <main id="content">
 
   <!-- 1. Ouverture -->
-  <section class="ouverture-page sol-ouverture" aria-labelledby="titre-page">
+  <section class="ouverture-page ouverture-page--visuel sol-ouverture" aria-labelledby="titre-page">
     <div class="trame" aria-hidden="true"></div>
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Breadcrumb">
         <ol>
           <li><a href="index.html">Home</a></li>
-          <li aria-current="page">Solutions</li>
+          <li><a href="index.html#offers">Offers</a></li>
+          <li aria-current="page">Discover</li>
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre">Solutions</p>
-        <h1 class="titre-page" id="titre-page">From a first sample <em>to a whole application domain</em></h1>
-        <p class="chapo">Three ways to work with Synboli, all built on our patented chemistry and specialised AI models, all starting from the properties your application needs</p>
+        <p class="surtitre">Offer 01 of 02</p>
+        <h1 class="titre-page" id="titre-page">Discover, <em>new polymers designed with AI</em></h1>
+        <p class="chapo">You set the properties your application needs: our AI models propose polymer structures that do not exist yet, our lab synthesises and tests the best candidates, and each result refines the next round</p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html">Start the challenge builder<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="bouton bouton--contour" href="#compare">Compare the offers</a>
+          <a class="bouton" href="challenge.html#s=design&amp;e=1">Start a Discover challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton bouton--contour" href="#steps">See the steps</a>
         </div>
       </div>
       <div class="ouverture-page__aside">
-        <nav class="sol-depart" aria-labelledby="titre-depart">
-          <p class="sol-depart__titre" id="titre-depart">Where do you start?</p>
-          <ol class="sol-depart__liste">
-            <li><a class="sol-depart__lien" href="#sample-synthesis">
-              <span class="sol-depart__num">01</span>
-              <span class="sol-depart__cas">A reference polymer to replace or improve</span>
-              <span class="sol-depart__offre">Sample synthesis and testing</span>
-              <svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a></li>
-            <li><a class="sol-depart__lien" href="#ai-development">
-              <span class="sol-depart__num">02</span>
-              <span class="sol-depart__cas">A property window no current polymer meets</span>
-              <span class="sol-depart__offre">AI driven polymer development</span>
-              <svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a></li>
-            <li><a class="sol-depart__lien" href="#domain-exploration">
-              <span class="sol-depart__num">03</span>
-              <span class="sol-depart__cas">A portfolio or a whole domain to explore</span>
-              <span class="sol-depart__offre">Application domain exploration</span>
-              <svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a></li>
-          </ol>
-        </nav>
+        <figure class="sol-frise" data-revele="fondu">
+          <div class="sol-frise__tete"><p class="mono">Optimal results in</p><p class="sol-frise__duree">6 to 9 months</p></div>
+          <div class="sol-frise__corps" aria-hidden="true">
+            <div class="sol-frise__ligne sol-frise__ligne--actif" style="--de:6;--a:9"><span class="sol-frise__nom">01</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div><div class="sol-frise__ligne" style="--de:2;--a:3"><span class="sol-frise__nom">02</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div>
+            <div class="sol-frise__graduations"><span>0</span><span>3</span><span>6</span><span>9</span><span>12<span class="sol-frise__unite"> months</span></span></div>
+          </div>
+          <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Announced durations of Discover (01) and Perform (02), in months</span></figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
 
-  <!-- 2. Les trois offres, avec sommaire collant -->
+  <!-- 2. L'offre, avec sommaire collant -->
   <div class="section section--filet sol-section-offres">
     <div class="conteneur conteneur--large">
       <div class="avec-sommaire">
         <nav class="sommaire" aria-label="On this page" data-sommaire>
           <p class="sommaire__titre" aria-hidden="true">On this page</p>
           <ol class="sommaire__liste">
-            <li><a href="#sample-synthesis"><span class="sommaire__num">01</span>Sample synthesis</a></li>
-            <li><a href="#ai-development"><span class="sommaire__num">02</span>AI driven development</a></li>
-            <li><a href="#domain-exploration"><span class="sommaire__num">03</span>Domain exploration</a></li>
+            <li><a href="#for-whom"><span class="sommaire__num">01</span>For whom</a></li>
+            <li><a href="#steps"><span class="sommaire__num">02</span>Steps and deliverables</a></li>
+            <li><a href="#scopes"><span class="sommaire__num">03</span>Two scopes</a></li>
             <li><a href="#compare"><span class="sommaire__num">04</span>Compare the offers</a></li>
             <li><a href="#start"><span class="sommaire__num">05</span>How a project starts</a></li>
           </ol>
         </nav>
         <div class="avec-sommaire__corps">
-          <section class="partie sol-offre" id="sample-synthesis" aria-labelledby="titre-sample-synthesis">
-            <div class="sol-offre__tete">
-              <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span>
-              <p class="sol-offre__num">Offer 01</p>
-              <p class="sol-offre__delai">2 to 3 months</p>
-            </div>
-            <h2 class="titre-section" id="titre-sample-synthesis">Polymer sample synthesis <em>and testing</em></h2>
-            <p class="chapo">With our patented chemistry, we create polymer structures never seen before and test them against your specific requirements</p>
-            <dl class="specs sol-offre__pour">
-              <div class="specs__ligne"><dt>For</dt><dd>Teams with a reference polymer to replace or improve, and a clear list of requirements</dd></div>
-              <div class="specs__ligne"><dt>Starting point</dt><dd>Replace or improve an existing polymer</dd></div>
-            </dl>
-            <div class="sol-offre__corps">
-              <div class="sol-offre__etapes">
-                <h3 class="sol-etiquette">What we do</h3>
-                <ol class="etapes sol-etapes">
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Step 01</p><h4 class="etape__titre">Your requirements</h4><p class="etape__texte">You share the application, the reference polymer and the properties to reach</p></li>
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Step 02</p><h4 class="etape__titre">New structures</h4><p class="etape__texte">Our boron chemistry synthesises new candidate polymers, including structures never seen before</p></li>
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Step 03</p><h4 class="etape__titre">Testing</h4><p class="etape__texte">We test the samples against your specific requirements</p></li>
-                  <li class="etape etape--retenue"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Step 04</p><h4 class="etape__titre">Results</h4><p class="etape__texte">You compare the new samples with your reference, test data in hand</p></li>
-                </ol>
-              </div>
-              <div class="sol-offre__cote">
-                <figure class="sol-frise" data-revele="fondu">
-                <div class="sol-frise__tete"><p class="mono">Results in</p><p class="sol-frise__duree">2 to 3 months</p></div>
-                <div class="sol-frise__corps" aria-hidden="true">
-                  <div class="sol-frise__ligne sol-frise__ligne--actif" style="--de:2;--a:3"><span class="sol-frise__nom">01</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div><div class="sol-frise__ligne" style="--de:6;--a:9"><span class="sol-frise__nom">02</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div><div class="sol-frise__ligne sol-frise__ligne--ouverte"><span class="sol-frise__nom">03</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div>
-                  <div class="sol-frise__graduations"><span>0</span><span>3</span><span>6</span><span>9</span><span>12<span class="sol-frise__unite"> months</span></span></div>
-                </div>
-                <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Announced durations of the three offers, in months</span></figcaption>
-              </figure>
-                <div class="sol-offre__recu">
-                  <h3 class="sol-etiquette">What you receive</h3>
-                  <ul class="liste-coches"><li>Polymer samples tested against your requirements</li><li>The test data they generate</li></ul>
-                </div>
-              </div>
-            </div>
-            <div class="sol-offre__appel">
-              <a class="bouton" href="challenge.html#s=replace&amp;e=1">Describe your reference polymer<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              <p class="sol-offre__aide">Opens the challenge builder with this starting point selected</p>
-            </div>
-          </section>
-          <section class="partie sol-offre" id="ai-development" aria-labelledby="titre-ai-development">
+          <section class="partie sol-offre" id="for-whom" aria-labelledby="titre-for-whom">
             <div class="sol-offre__tete">
               <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span>
-              <p class="sol-offre__num">Offer 02</p>
+              <p class="sol-offre__num">Offer 01, Discover</p>
               <p class="sol-offre__delai">6 to 9 months</p>
             </div>
-            <h2 class="titre-section" id="titre-ai-development">AI driven <em>polymer development</em></h2>
-            <p class="chapo">You share your requirements, our AI platform and our lab develop new polymers in rounds, and each lab test refines the models</p>
+            <p class="surtitre"><span class="surtitre__num">01</span>For whom</p>
+            <h2 class="titre-section" id="titre-for-whom">For targets that <em>no current polymer meets</em></h2>
             <dl class="specs sol-offre__pour">
-              <div class="specs__ligne"><dt>For</dt><dd>Teams with a target property window that no current polymer meets</dd></div>
-              <div class="specs__ligne"><dt>Starting point</dt><dd>Design a new structure for a defined target</dd></div>
+              <div class="specs__ligne"><dt>For</dt><dd>Teams with a target property window that no current polymer meets, or a product range to rethink with new polymers</dd></div>
+              <div class="specs__ligne"><dt>Starting point</dt><dd>A set of target properties, or a domain to explore</dd></div>
+              <div class="specs__ligne"><dt>Public duration</dt><dd>Optimal results in 6 to 9 months</dd></div>
+              <div class="specs__ligne"><dt>Applications</dt><dd><ul class="pastilles"><li><a class="pastille pastille--lien" href="energy.html">Energy and batteries</a></li><li><a class="pastille pastille--lien" href="water.html">Water treatment</a></li><li><a class="pastille pastille--lien" href="agriculture.html">Agriculture</a></li><li><a class="pastille pastille--lien" href="construction.html">Construction</a></li><li><a class="pastille pastille--lien" href="pharma.html">Pharma</a></li><li><a class="pastille pastille--lien" href="cosmetics.html">Cosmetics</a></li></ul></dd></div>
             </dl>
+          </section>
+
+          <section class="partie sol-offre" id="steps" aria-labelledby="titre-steps">
+            <p class="surtitre"><span class="surtitre__num">02</span>Steps and deliverables</p>
+            <h2 class="titre-section" id="titre-steps">Four steps, <em>repeated in rounds</em></h2>
             <div class="sol-offre__corps">
               <div class="sol-offre__etapes">
                 <h3 class="sol-etiquette">What we do</h3>
@@ -242,19 +220,11 @@
                 </ol>
               </div>
               <div class="sol-offre__cote">
-                <figure class="sol-frise" data-revele="fondu">
-                <div class="sol-frise__tete"><p class="mono">Optimal results in</p><p class="sol-frise__duree">6 to 9 months</p></div>
-                <div class="sol-frise__corps" aria-hidden="true">
-                  <div class="sol-frise__ligne" style="--de:2;--a:3"><span class="sol-frise__nom">01</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div><div class="sol-frise__ligne sol-frise__ligne--actif" style="--de:6;--a:9"><span class="sol-frise__nom">02</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div><div class="sol-frise__ligne sol-frise__ligne--ouverte"><span class="sol-frise__nom">03</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div>
-                  <div class="sol-frise__graduations"><span>0</span><span>3</span><span>6</span><span>9</span><span>12<span class="sol-frise__unite"> months</span></span></div>
-                </div>
-                <figcaption class="legende"><span class="legende__num">FIG 02</span><span>Announced durations of the three offers, in months</span></figcaption>
-              </figure>
                 <div class="sol-offre__recu">
                   <h3 class="sol-etiquette">What you receive</h3>
                   <ul class="liste-coches"><li>An optimised polymer for your target</li><li>The data from every round of synthesis and testing</li></ul>
                 </div>
-              <aside class="encart sol-preuve" aria-labelledby="titre-preuve">
+                <aside class="encart sol-preuve" aria-labelledby="titre-preuve">
                 <p class="encart__titre"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg>Lab note 2026</p>
                 <p class="titre-s" id="titre-preuve">AI predicts, our lab delivers</p>
                 <p class="doux petit">Five polymers designed by our AI models, 50 g each, were synthesised within a few weeks and then sent to a client for testing</p>
@@ -262,67 +232,50 @@
               </div>
             </div>
             <div class="sol-offre__appel">
-              <a class="bouton" href="challenge.html#s=design&amp;e=1">Describe your target properties<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <a class="bouton" href="challenge.html#s=design&amp;e=1">Start a Discover challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               <p class="sol-offre__aide">Opens the challenge builder with this starting point selected</p>
             </div>
           </section>
-          <section class="partie sol-offre" id="domain-exploration" aria-labelledby="titre-domain-exploration">
-            <div class="sol-offre__tete">
-              <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-layers"/></svg></span>
-              <p class="sol-offre__num">Offer 03</p>
-              <p class="sol-offre__delai">Scoped with you</p>
-            </div>
-            <h2 class="titre-section" id="titre-domain-exploration">AI driven application <em>domain exploration</em></h2>
-            <p class="chapo">For broader needs, we fine tune AI models to your portfolio and generate the high quality data they learn from</p>
-            <dl class="specs sol-offre__pour">
-              <div class="specs__ligne"><dt>For</dt><dd>Teams that want a wider view of what new polymers could bring to a product range or a whole domain</dd></div>
-              <div class="specs__ligne"><dt>Starting point</dt><dd>Explore what polymers could do in our domain</dd></div>
-            </dl>
-            <div class="sol-offre__corps">
-              <div class="sol-offre__etapes">
-                <h3 class="sol-etiquette">What we do</h3>
-                <ol class="etapes sol-etapes">
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Step 01</p><h4 class="etape__titre">Domain and portfolio</h4><p class="etape__texte">We define with you the domain to explore and the portfolio the models must cover</p></li>
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Step 02</p><h4 class="etape__titre">High quality data</h4><p class="etape__texte">Data from our own synthesis, enriched with trusted third party sources, feeds the models</p></li>
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Step 03</p><h4 class="etape__titre">Fine tuned models</h4><p class="etape__texte">We fine tune our AI models to your portfolio and your targets</p></li>
-                  <li class="etape etape--retenue"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Step 04</p><h4 class="etape__titre">New polymers</h4><p class="etape__texte">The fine tuned models then guide the design of new polymers across your domain</p></li>
-                </ol>
-              </div>
-              <div class="sol-offre__cote">
-                <figure class="sol-frise" data-revele="fondu">
-                <div class="sol-frise__tete"><p class="mono">Timeline</p><p class="sol-frise__duree">Scoped with you</p></div>
-                <div class="sol-frise__corps" aria-hidden="true">
-                  <div class="sol-frise__ligne" style="--de:2;--a:3"><span class="sol-frise__nom">01</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div><div class="sol-frise__ligne" style="--de:6;--a:9"><span class="sol-frise__nom">02</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div><div class="sol-frise__ligne sol-frise__ligne--ouverte sol-frise__ligne--actif"><span class="sol-frise__nom">03</span><span class="sol-frise__piste"><span class="sol-frise__plage"></span></span></div>
-                  <div class="sol-frise__graduations"><span>0</span><span>3</span><span>6</span><span>9</span><span>12<span class="sol-frise__unite"> months</span></span></div>
-                </div>
-                <figcaption class="legende"><span class="legende__num">FIG 03</span><span>Announced durations of the three offers, in months</span></figcaption>
-              </figure>
-                <div class="sol-offre__recu">
-                  <h3 class="sol-etiquette">What you receive</h3>
-                  <ul class="liste-coches"><li>AI models fine tuned to your portfolio</li><li>The high quality data they learn from</li></ul>
-                </div>
-              </div>
-            </div>
-            <div class="sol-offre__appel">
-              <a class="bouton" href="challenge.html#s=explore&amp;e=1">Describe your domain<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              <p class="sol-offre__aide">Opens the challenge builder with this starting point selected</p>
+
+          <section class="partie sol-portees" id="scopes" aria-labelledby="titre-scopes">
+            <p class="surtitre"><span class="surtitre__num">03</span>Two scopes</p>
+            <h2 class="titre-section" id="titre-scopes">One target, <em>or a whole domain</em></h2>
+            <p class="chapo">Discover runs on one polymer for a defined target, or wider, on a portfolio or an application domain</p>
+            <div class="sol-volets">
+              <article class="sol-volet" id="development" aria-labelledby="titre-development" data-revele>
+                <div class="sol-volet__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-target"/></svg></span><p class="sol-volet__num">Scope 01</p></div>
+                <h3 class="titre-m" id="titre-development">AI driven polymer development</h3>
+                <p class="doux">You share your requirements, our AI platform and our lab develop new polymers in rounds, and each lab test refines the models</p>
+                <ul class="liste-reperes"><li>One target property window</li><li>An optimised polymer at the end</li></ul>
+                <p class="sol-volet__duree">Optimal results in 6 to 9 months</p>
+                <a class="lien-fleche" href="challenge.html#s=design&amp;e=1">Describe your target properties<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </article>
+              <article class="sol-volet" id="exploration" aria-labelledby="titre-exploration" data-revele style="--d:.08s">
+                <div class="sol-volet__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-layers"/></svg></span><p class="sol-volet__num">Scope 02</p></div>
+                <h3 class="titre-m" id="titre-exploration">AI driven application domain exploration</h3>
+                <p class="doux">For broader needs, we fine tune AI models to your portfolio and generate the high quality data they learn from</p>
+                <ul class="liste-reperes"><li>AI models fine tuned to your portfolio</li><li>High quality data from our own synthesis</li></ul>
+                <p class="sol-volet__duree">Scoped with you</p>
+                <a class="lien-fleche" href="challenge.html#s=explore&amp;e=1">Describe your domain<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </article>
             </div>
           </section>
 
           <section class="partie sol-compare" id="compare" aria-labelledby="titre-compare">
             <p class="surtitre"><span class="surtitre__num">04</span>Compare</p>
-            <h2 class="titre-section" id="titre-compare">The three offers <em>side by side</em></h2>
-            <div class="tableau-defile sol-comparatif__defile" role="region" aria-label="Comparison of the three offers" tabindex="0">
-              <table class="tableau sol-comparatif">
-                <caption><span>Specification sheet</span><span>Three offers</span></caption>
-                <thead><tr><th scope="col"><span class="visuellement-cache">Criterion</span></th><th scope="col"><span class="sol-comparatif__num">Offer 01</span><a class="sol-comparatif__nom" href="#sample-synthesis">Polymer sample synthesis and testing</a></th><th scope="col"><span class="sol-comparatif__num">Offer 02</span><a class="sol-comparatif__nom" href="#ai-development">AI driven polymer development</a></th><th scope="col"><span class="sol-comparatif__num">Offer 03</span><a class="sol-comparatif__nom" href="#domain-exploration">AI driven application domain exploration</a></th></tr></thead>
+            <h2 class="titre-section" id="titre-compare">The two offers <em>side by side</em></h2>
+            <div class="tableau-defile sol-comparatif__defile" role="region" aria-label="Comparison of the two offers" tabindex="0">
+              <table class="tableau sol-comparatif sol-comparatif--deux">
+                <caption><span>Specification sheet</span><span>Two offers</span></caption>
+                <thead><tr><th scope="col"><span class="visuellement-cache">Criterion</span></th><th scope="col"><span class="sol-comparatif__num">Offer 01, this page</span><span class="sol-comparatif__nom">Discover</span></th><th scope="col"><span class="sol-comparatif__num">Offer 02</span><a class="sol-comparatif__nom" href="perform.html">Perform</a></th></tr></thead>
                 <tbody>
-                <tr><th scope="row">For</th><td>A reference polymer to replace or improve</td><td>A target property window no polymer meets yet</td><td>A product range or a whole application domain</td></tr>
-                <tr><th scope="row">Starting point</th><td>Replace or improve an existing polymer</td><td>Design a new structure for a defined target</td><td>Explore what polymers could do in our domain</td></tr>
-                <tr><th scope="row">Main lever</th><td>Patented chemistry, new structures synthesised and tested</td><td>Rounds between AI models and the lab</td><td>AI models fine tuned to your portfolio, fed with our data</td></tr>
-                <tr class="sol-comparatif__accent"><th scope="row">Timeline</th><td class="sol-comparatif__duree">2 to 3 months</td><td class="sol-comparatif__duree">6 to 9 months<span class="sol-comparatif__note">Optimal results</span></td><td class="sol-comparatif__duree">Scoped with you</td></tr>
-                <tr><th scope="row">You receive</th><td>Samples tested against your requirements, with their data</td><td>An optimised polymer, with the data of every round</td><td>Fine tuned models, with the data they learn from</td></tr>
-                <tr class="sol-comparatif__liens"><th scope="row">Challenge builder</th><td><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=replace&amp;e=1">Start from a reference<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td><td><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=design&amp;e=1">Start from a target<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td><td><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=explore&amp;e=1">Start from a domain<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td></tr>
+                <tr><th scope="row">For</th><td>A target property window no polymer meets yet, or a domain to explore</td><td>A reference polymer to replace or improve, or a candidate to prove</td></tr>
+                <tr><th scope="row">Starting point</th><td>Target properties</td><td>A reference polymer and a list of requirements</td></tr>
+                <tr><th scope="row">Main lever</th><td>Rounds between AI models and the lab</td><td>Patented chemistry, new structures synthesised and tested</td></tr>
+                <tr class="sol-comparatif__accent"><th scope="row">Timeline</th><td class="sol-comparatif__duree">6 to 9 months<span class="sol-comparatif__note">Optimal results</span></td><td class="sol-comparatif__duree">2 to 3 months<span class="sol-comparatif__note">Results</span></td></tr>
+                <tr><th scope="row">You receive</th><td>An optimised polymer, with the data of every round</td><td>Samples tested against your requirements, with their data</td></tr>
+                <tr><th scope="row">Then</th><td>Perform, to put a candidate on the bench as tested samples</td><td>Scale up with expert partners</td></tr>
+                <tr class="sol-comparatif__liens"><th scope="row">Challenge builder</th><td><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=design&amp;e=1">Start from a target<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td><td><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=replace&amp;e=1">Start from a reference<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td></tr>
                 </tbody>
               </table>
             </div>
@@ -348,42 +301,24 @@
   </div>
 
 
-  <!-- 3. Industries et au delà -->
-  <section class="section section--givre" id="industries" aria-labelledby="titre-industries">
+  <!-- 3. Lien croisé vers l'autre offre -->
+  <section class="section section--givre sol-section-fin" aria-labelledby="titre-croise">
     <div class="conteneur conteneur--large">
-      <div class="entete-section">
-        <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">06</span>Industries</p>
-          <h2 class="titre-section" id="titre-industries">Six industries, <em>one discovery platform</em></h2>
+      <div class="bandeau" data-revele>
+        <div class="bandeau__texte">
+          <p class="surtitre">Offer 02, Perform</p>
+          <h2 class="bandeau__titre" id="titre-croise">Discover or Perform, <em>which one fits?</em></h2>
+          <p>Already have a reference polymer or a candidate to test? Perform puts samples on the bench in 2 to 3 months</p>
         </div>
-        <div class="entete-section__texte">
-          <p class="chapo">Each industry page lists its applications, the polymer families in play and the properties to reach</p>
+        <div class="boutons">
+          <a class="bouton" href="perform.html">See Perform<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton bouton--contour" href="challenge.html">Let the builder recommend</a>
         </div>
       </div>
-      <ul class="industries-grille">
-        <li><a class="industrie-carte" href="pharma.html"><span class="photo photo--16-9"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Drug delivery polymers, from transdermal patches to injectable hydrogels and implants</span><span class="sol-carte__compte">5 applications</span></a></li>
-        <li><a class="industrie-carte" href="cosmetics.html"><span class="photo photo--16-9"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Biodegradable film formers, fixative polymers and hydrogels</span><span class="sol-carte__compte">4 applications</span></a></li>
-        <li><a class="industrie-carte" href="transportation.html"><span class="photo photo--16-9"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Battery electrolytes and binders, lightweight structures, coatings</span><span class="sol-carte__compte">4 applications</span></a></li>
-        <li><a class="industrie-carte" href="defense.html"><span class="photo photo--16-9"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Signature management, structural and protective materials</span><span class="sol-carte__compte">4 applications</span></a></li>
-        <li><a class="industrie-carte" href="construction.html"><span class="photo photo--16-9"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Concrete additives, sealants, insulation foams and flooring</span><span class="sol-carte__compte">4 applications</span></a></li>
-        <li><a class="industrie-carte" href="electronics.html"><span class="photo photo--16-9"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span class="industrie-carte__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="industrie-carte__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span><span class="sol-carte__compte">4 applications</span></a></li>
-      </ul>
-      <article class="sol-au-dela" aria-labelledby="titre-au-dela" data-revele>
-        <div class="sol-au-dela__tete">
-          <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-molecule"/></svg></span>
-          <p class="sol-au-dela__etiquette">Domain explored</p>
-        </div>
-        <div class="sol-au-dela__titre">
-          <h3 class="titre-l" id="titre-au-dela">Beyond these six, <em>agriculture</em></h3>
-        </div>
-        <div class="sol-au-dela__texte">
-          <p class="doux">The same chemistry and models reach beyond the six industries: agriculture is a domain Synboli has explored, with two applications</p>
-          <ul class="liste-reperes"><li>Fertiliser coatings</li><li>Biodegradable mulch films</li></ul>
-        </div>
-        <div class="sol-au-dela__lien">
-          <a class="lien-fleche" href="challenge.html#s=explore&amp;e=1">Explore a new domain with us<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
+      <nav class="suite ind-suite" aria-label="Continue">
+        <a class="suite__lien suite__lien--precedent" href="technology.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>How it works</span><span class="suite__nom">Technology</span></a>
+        <a class="suite__lien suite__lien--suivant" href="perform.html"><span class="suite__sens">Other offer<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom">Perform</span></a>
+      </nav>
     </div>
   </section>
 
@@ -418,36 +353,36 @@
         </div>
         <nav class="pied__nav" aria-label="Footer">
           <div>
-            <p class="pied__titre">Technology</p>
+            <p class="pied__titre">Offers</p>
             <ul class="pied__liste">
-              <li><a href="technology.html">How it works</a></li>
+              <li><a href="discover.html" aria-current="page">Discover</a></li>
+              <li><a href="perform.html">Perform</a></li>
               <li><a href="challenge.html">Challenge builder</a></li>
             </ul>
           </div>
           <div>
-            <p class="pied__titre">Solutions</p>
+            <p class="pied__titre">Technology</p>
             <ul class="pied__liste">
-              <li><a href="solutions.html" aria-current="page">Overview</a></li>
-              <li><a href="solutions.html#sample-synthesis">Sample synthesis</a></li>
-              <li><a href="solutions.html#ai-development">AI driven development</a></li>
-              <li><a href="solutions.html#domain-exploration">Domain exploration</a></li>
+              <li><a href="technology.html">How it works</a></li>
+              <li><a href="technology.html#evidence">Publications and patents</a></li>
             </ul>
           </div>
           <div>
-            <p class="pied__titre">Industries</p>
+            <p class="pied__titre">Applications</p>
             <ul class="pied__liste">
+              <li><a href="energy.html">Energy and batteries</a></li>
+              <li><a href="water.html">Water treatment</a></li>
+              <li><a href="agriculture.html">Agriculture</a></li>
+              <li><a href="construction.html">Construction</a></li>
               <li><a href="pharma.html">Pharma</a></li>
               <li><a href="cosmetics.html">Cosmetics</a></li>
-              <li><a href="transportation.html">Transportation</a></li>
-              <li><a href="defense.html">Defense</a></li>
-              <li><a href="construction.html">Construction</a></li>
-              <li><a href="electronics.html">Electronics</a></li>
             </ul>
           </div>
           <div>
             <p class="pied__titre">Company</p>
             <ul class="pied__liste">
               <li><a href="company.html">About Synboli</a></li>
+              <li><a href="news.html">News</a></li>
               <li><a href="careers.html">Careers</a></li>
               <li><a href="contact.html">Contact</a></li>
             </ul>
@@ -473,6 +408,25 @@
           </ul>
         </div>
       </div>
+      <div class="pied__lettre">
+        <div class="pied__lettre-texte">
+          <p class="pied__titre">Newsletter</p>
+          <p class="pied__lettre-phrase">News from the lab and the company, by email</p>
+        </div>
+        <form class="infolettre infolettre--nuit" action="#" method="post" novalidate data-infolettre>
+          <div class="infolettre__champ">
+            <label class="visuellement-cache" for="lettre-pied">Email address</label>
+            <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="name@company.com" required aria-describedby="lettre-pied-note">
+            <button class="infolettre__bouton" type="submit">Subscribe<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+          <p class="infolettre__note" id="lettre-pied-note">This mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
+          <p class="infolettre__message" role="status" data-infolettre-message>
+            <span data-cas="vide" hidden>Enter your email address</span>
+            <span data-cas="format" hidden>Enter an email address in the format name@company.com</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Subscription noted for this demonstration, nothing was sent or stored</span>
+          </p>
+        </form>
+      </div>
       <div class="pied__soutiens">
         <p class="pied__titre">Supported by</p>
         <ul class="pied__logos">
@@ -486,7 +440,10 @@
       </div>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
-        <a href="legal.html">Legal information</a>
+        <ul class="pied__legal">
+          <li><a href="legal.html">Legal notice</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
         <p class="pied__signature">Mockup designed by Levan Olhesashvili</p>
       </div>
     </div>
@@ -542,9 +499,10 @@
 <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="assets/vendor/lenis/lenis.min.js" defer></script>
-<script src="assets/js/main.js?v=2328b5cd" defer></script>
+<script src="assets/js/main.js?v=90b48eda" defer></script>
 <script src="assets/js/motion.js?v=1738f902" defer></script>
 <script src="assets/js/photos.js?v=d5decefd" defer></script>
+<script src="assets/js/architecture.js?v=540dec94" defer></script>
 <!-- /pied -->
 </body>
 </html>

@@ -2,7 +2,7 @@
 
    1. Outils
    2. En tête : filet et fond translucide dès qu'on défile
-   3. Panneau Industries (bouton data-mega)
+   3. Panneaux de navigation Offers et Applications (boutons data-mega)
    4. Menu mobile plein écran (bouton data-burger)
    5. Fenêtre « Demonstration mockup » et pastille « Mockup »
    6. Apparitions au défilement (data-revele), quand le moteur de mouvement ne s'en charge pas
@@ -71,59 +71,76 @@
   }, { passive: true });
   etatEntete();
 
-  /* 3. Panneau Industries : clic, survol avec un court délai, Échap, clic ou focus hors du panneau */
+  /* 3. Panneaux de navigation (Offers, Applications) : clic, survol avec un court délai, Échap, clic ou focus hors du panneau
+     Chaque bouton data-mega ouvre le panneau nommé par son aria-controls ; un seul panneau est ouvert à la fois */
 
-  var boutonMega = doc.querySelector('[data-mega]');
-  var panneauMega = doc.querySelector('[data-mega-panneau]');
-  var minuterieMega = null;
+  var megas = Array.prototype.map.call(doc.querySelectorAll('[data-mega]'), function (bouton) {
+    return { bouton: bouton, panneau: doc.getElementById(bouton.getAttribute('aria-controls')), zone: bouton.parentNode, minuterie: null, attente: null };
+  }).filter(function (m) { return m.panneau; });
 
-  function megaOuvert() { return boutonMega && boutonMega.getAttribute('aria-expanded') === 'true'; }
-  function ouvrirMega() {
-    if (!panneauMega) return;
-    clearTimeout(minuterieMega);
-    panneauMega.hidden = false;
-    boutonMega.setAttribute('aria-expanded', 'true');
+  function megaCourant() {
+    for (var k = 0; k < megas.length; k++) if (megas[k].bouton.getAttribute('aria-expanded') === 'true') return megas[k];
+    return null;
+  }
+  function megaOuvert() { return !!megaCourant(); }
+  function replierMega(m, tout) {
+    m.bouton.setAttribute('aria-expanded', 'false');
+    m.panneau.classList.remove('est-ouvert');
+    clearTimeout(m.minuterie);
+    clearTimeout(m.attente);
+    if (tout) m.panneau.hidden = true;
+    else m.minuterie = setTimeout(function () { m.panneau.hidden = true; }, reduit ? 0 : 340);
+  }
+  function ouvrirMega(m) {
+    var autre = megaCourant();
+    if (autre === m) return;
+    megas.forEach(function (x) { clearTimeout(x.attente); });
+    if (autre) replierMega(autre, true);
+    clearTimeout(m.minuterie);
+    m.panneau.hidden = false;
+    m.bouton.setAttribute('aria-expanded', 'true');
     entete.classList.add('mega-ouvert');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { panneauMega.classList.add('est-ouvert'); }); });
-    annoncer('mega', true);
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (m.bouton.getAttribute('aria-expanded') === 'true') m.panneau.classList.add('est-ouvert');
+    }); });
+    if (!autre) annoncer('mega', true);
   }
   function fermerMega(rendreFocus) {
-    if (!megaOuvert()) return;
-    boutonMega.setAttribute('aria-expanded', 'false');
-    panneauMega.classList.remove('est-ouvert');
+    var m = megaCourant();
+    if (!m) return;
+    replierMega(m, false);
     entete.classList.remove('mega-ouvert');
-    clearTimeout(minuterieMega);
-    minuterieMega = setTimeout(function () { panneauMega.hidden = true; }, reduit ? 0 : 340);
-    if (rendreFocus) boutonMega.focus();
+    if (rendreFocus) m.bouton.focus();
     annoncer('mega', false);
   }
 
-  if (boutonMega && panneauMega && entete) {
-    boutonMega.addEventListener('click', function () {
-      if (megaOuvert()) fermerMega(); else ouvrirMega();
+  if (megas.length && entete) {
+    megas.forEach(function (m) {
+      m.bouton.addEventListener('click', function () {
+        if (megaCourant() === m) fermerMega(); else ouvrirMega(m);
+      });
+      if (survolFin) {
+        m.zone.addEventListener('mouseenter', function () {
+          clearTimeout(m.minuterie);
+          if (megaCourant() !== m) m.attente = setTimeout(function () { ouvrirMega(m); }, megaOuvert() ? 60 : 140);
+        });
+        m.zone.addEventListener('mouseleave', function () {
+          clearTimeout(m.attente);
+          if (megaCourant() === m) m.minuterie = setTimeout(function () { if (megaCourant() === m) fermerMega(); }, 240);
+        });
+      }
+      m.zone.addEventListener('focusout', function (e) {
+        if (megaCourant() === m && e.relatedTarget && !m.zone.contains(e.relatedTarget)) fermerMega();
+      });
     });
-    if (survolFin) {
-      var attenteSurvol = null;
-      var zoneMega = boutonMega.parentNode;
-      zoneMega.addEventListener('mouseenter', function () {
-        clearTimeout(minuterieMega);
-        if (!megaOuvert()) attenteSurvol = setTimeout(ouvrirMega, 140);
-      });
-      zoneMega.addEventListener('mouseleave', function () {
-        clearTimeout(attenteSurvol);
-        if (megaOuvert()) minuterieMega = setTimeout(function () { fermerMega(); }, 240);
-      });
-    }
     doc.addEventListener('click', function (e) {
-      if (megaOuvert() && !boutonMega.parentNode.contains(e.target)) fermerMega();
+      var m = megaCourant();
+      if (m && !m.zone.contains(e.target)) fermerMega();
     });
     /* la molette referme le panneau : on ne reste jamais bloqué au dessus de la page */
     window.addEventListener('wheel', function (e) {
       if (megaOuvert() && Math.abs(e.deltaY) > 4) fermerMega();
     }, { passive: true });
-    boutonMega.parentNode.addEventListener('focusout', function (e) {
-      if (e.relatedTarget && !boutonMega.parentNode.contains(e.relatedTarget)) fermerMega();
-    });
   }
 
   /* 4. Menu mobile : focus piégé entre le bouton et le menu, Échap ferme et rend le focus au bouton */

@@ -15,13 +15,44 @@ Aperçu local : `python3 synboli/outils/serveur.py 87xx`, puis `http://localhost
 
 ---
 
+## 0. Plan du site (architecture du cahier des charges)
+
+| Entrée du menu | Pages | Remarques |
+|---|---|---|
+| Offers (panneau) | `discover.html`, `perform.html` | Les deux offres. Elles remplacent `solutions.html`. Comparatif : `discover.html#compare` |
+| Technology | `technology.html` | |
+| Applications (panneau) | `energy.html`, `water.html`, `agriculture.html`, `construction.html`, `pharma.html`, `cosmetics.html` | Toujours dans cet ordre. Le mot « Industries » n'est plus employé |
+| Company | `company.html` | Équipe, investisseurs (`#investors`), partenaires (`#partners`), dernières actualités (`#news`) |
+| News | `news.html` | Registre daté (une entrée par fait public, `id` par entrée), filtre par type, inscription (`#newsletter`) |
+| Careers, Contact | `careers.html`, `contact.html` | Le formulaire porte le champ « I am interested in » (Discover, Perform, Other) |
+| Bouton | `challenge.html` | Constructeur de défi : Application, Use case, Properties, Constraints, puis offre conseillée (Discover ou Perform) |
+| Pied | `legal.html` (« Legal notice »), `privacy.html`, `404.html` | |
+
+Vocabulaire : « Applications » pour les six domaines, « use cases » pour ce qu'une page Application détaille et pour l'étape 2 du constructeur.
+Bascule de langue « EN / FR » dans l'en tête et le menu mobile : FR pointe vers `fr/<même page>` (`construire.py` remplace `{page}`).
+
+**Modèle d'une page Application** (les six pages suivent le même, classes `ind-` de `industries.css`, interactions dans `industries.js`) :
+
+1. Ouverture : fil d'Ariane Home, Applications, nom ; surtitre numéroté ; h1 ; chapô ; ligne de repère `ind-priorite` (« Priority in 2026 », « Aim », « Open field ») ;
+   boutons « Describe … challenge » (`challenge.html#i=<id>&e=2`) et « See the use cases » ; figure (photo ou `.plaque` du dossier de presse) ; faits (use cases, familles)
+2. Use cases (`#use-cases`) : liste et détail, quatre au moins, chacun avec familles de polymères, « Our approach » (ou « Open question » tant que rien n'est publié), propriétés visées, lien vers le constructeur
+3. Approche : les deux innovations, la note de laboratoire, puis « Two offers to start » (Discover et Perform appliquées à l'application)
+4. Galerie « In this application » : deux figures légendées
+5. Bandeau d'appel vers le constructeur, puis `nav.suite` « Previous application » et « Next application »
+
+Les pages d'offre (classes `sol-`) suivent aussi un modèle commun : pour qui, étapes et livrables, portées ou montée en échelle, comparatif, premiers pas, renvoi vers l'autre offre.
+Les données du constructeur (`assets/data/challenge.json`) portent les mêmes applications, use cases, familles et propriétés que les pages : modifie les deux ensemble.
+
+---
+
 ## 1. Fichiers : qui fait quoi
 
 | Fichier | Rôle | On le modifie ? |
 |---|---|---|
 | `assets/css/style.css` | Socle commun : variables, typographie, grille, composants, en tête, pied | Non : on réutilise ses classes |
 | `assets/css/pages.css` | Composants des pages intérieures (section 7 de ce guide) | Non : on réutilise ses classes |
-| `assets/js/main.js` | En tête, panneau Industries, menu mobile, fenêtre de maquette, apparitions, sommaire | Non |
+| `assets/js/main.js` | En tête, panneaux Offers et Applications, menu mobile, fenêtre de maquette, apparitions, sommaire | Non |
+| `assets/css/architecture.css`, `assets/js/architecture.js` | Chargés partout : en tête à sept entrées, bascule de langue, panneau des offres, lettre d'information (`.infolettre`, `data-infolettre`), actualités (`.actu`, `.actu-carte`, `data-actus`), marque `.a-completer` | Non |
 | `outils/fragments/tete.html`, `entete.html`, `pied.html` | Parties communes recopiées par `construire.py` | Non |
 | `index.html`, `assets/css/accueil.css`, `assets/js/accueil.js` | Accueil | Non |
 | `assets/css/polymere.css`, `assets/js/polymere.js` | Visuels génératifs (voir `notes/polymere.md`) | Non |
@@ -68,7 +99,7 @@ Copie `gabarit-page.html` dans `maquette/` sous le nom de la page. Garde les tro
 ```
 
 - `<!-- tete -->` ajoute l'icône, la police préchargée, `style.css` et le petit script qui pose `.js`, et `.capture` si l'URL contient `?capture=1`.
-- `<!-- entete -->` ajoute le lien d'évitement « Skip to content » vers `#content`, l'en tête, le panneau Industries et le menu mobile.
+- `<!-- entete -->` ajoute le lien d'évitement « Skip to content » vers `#content`, l'en tête, les panneaux Offers et Applications et le menu mobile.
 - `<!-- pied -->` ajoute l'appel final, le pied nuit, la fenêtre de maquette, la pastille « Mockup », le sprite d'icônes et `main.js`.
 - Le contenu principal est **toujours** `<main id="content">`, un seul par page.
 - Une page a **un seul** `h1`, et ses titres se suivent dans l'ordre. Chaque `<section>` porte `aria-labelledby` vers son titre.
@@ -82,9 +113,9 @@ python3 synboli/outils/construire.py mapage.html    # remplit les repères, apos
 python3 synboli/outils/verifier.py mapage.html      # une page n'est finie que s'il ne signale rien
 ```
 
-`construire.py` pose aussi `aria-current="page"` sur les liens des parties communes qui mènent à la page en cours (navigation, panneau Industries, menu mobile, pied).
+`construire.py` pose aussi `aria-current="page"` sur les liens des parties communes qui mènent à la page en cours (navigation, panneaux, menu mobile, pied).
 Dans le corps de ta page, c'est à toi de le poser (fil d'Ariane, carte de la page dans `.industries-grille`).
-Sur les six pages d'industrie, il marque aussi le bouton Industries avec un point carmin.
+Sur les six pages d'application, il marque aussi le bouton Applications avec un point carmin, et le bouton Offers sur les deux pages d'offre.
 
 ---
 
@@ -201,7 +232,7 @@ Dans un grand titre, `<em>` passe la seconde moitié en gris doux, ou en acier c
   <a class="bouton" href="challenge.html">Submit a material challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   <a class="bouton bouton--contour" href="technology.html">See the technology</a>
 </div>
-<a class="lien-fleche" href="solutions.html#sample-synthesis">How sample synthesis works<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a class="lien-fleche" href="perform.html">How sample synthesis works<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 <a class="lien" href="mailto:contact@synboli.com">contact@synboli.com</a>
 ```
 
@@ -217,7 +248,7 @@ Variantes : `.bouton--petit`, `--bloc` (pleine largeur), `--clair` et `--contour
   <div class="carte__haut"><p class="carte__num">Offer 01</p><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span></div>
   <h3 class="titre-m">Polymer sample synthesis and testing</h3>
   <p class="carte__texte">Une phrase</p>
-  <div class="carte__pied"><a class="carte__lien lien-fleche" href="solutions.html#sample-synthesis">How it works<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  <div class="carte__pied"><a class="carte__lien lien-fleche" href="perform.html">How it works<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
 </article>
 ```
 
@@ -267,15 +298,15 @@ Tous ces composants sont montrés en situation dans `gabarit-page.html`.
 | Duo | `.duo` > `.duo__texte` + `.duo__figure`, `--inverse`, `--haut` | Texte et figure côte à côte. `.duo + .duo` s'espace tout seul |
 | Cadre de visuel | `.cadre-visuel`, `--carre`, `--chaine` | Accueille un `[data-polymere]`. Fond pointillé de repli tant que le script n'a pas dessiné |
 | Étapes reliées | `ol.etapes` > `li.etape` (`.etape__noeud`, `__num`, `__titre`, `__texte`) | Étapes en chaîne de nœuds, verticales sur téléphone. `style="--n:3"`, `.etape--retenue` pour un nœud carmin |
-| Applications | `.applications` > `.applications__entete` + `article.application` | Applications d'une industrie : nom et phrase, familles de polymères, propriétés visées |
+| Use cases | `.applications` > `.applications__entete` + `article.application` | Use cases d'une application : nom et phrase, familles de polymères, propriétés visées |
 | Tableau | `.tableau-defile` > `table.tableau` | Vraie table, avec défilement et ombres de bord sur téléphone. `.nombre`, `.tableau__accent` |
 | Encart | `.encart`, `--trait`, `--nuit` + `.encart__titre` | Note de laboratoire, précision, renvoi |
 | Déclaration | `.declaration` | Grande phrase éditoriale (« AI predicts, <em>our lab delivers</em> ») |
-| Grille des industries | `ul.industries-grille` > `a.industrie-carte` | Les six industries. Sur une page d'industrie, pose `aria-current="page"` sur la carte de la page : elle s'efface |
+| Grille des applications | `ul.industries-grille` > `a.industrie-carte` | Les six applications. Sur une page d'application, pose `aria-current="page"` sur la carte de la page : elle s'efface |
 | Personnes | `ul.personnes` > `li.personne` + `.monogramme` | Fondateurs : **aucune photo**, monogramme dans un double anneau |
 | Coordonnées | `dl.coordonnees` | Adresse, e-mails, LinkedIn |
 | Bandeau d'appel | `.bandeau`, `--nuit` + `.bandeau__titre` | Appel dans la page (« Describe a cosmetics challenge ») avant le pied |
-| Suite de lecture | `nav.suite` > `a.suite__lien--precedent` et `--suivant` | Page précédente et page suivante en très grand. Les industries s'enchaînent dans l'ordre du menu |
+| Suite de lecture | `nav.suite` > `a.suite__lien--precedent` et `--suivant` | Page précédente et page suivante en très grand. Les applications s'enchaînent dans l'ordre du menu |
 | Prose | `.prose` | Mentions légales : h2 à filet, h3, listes à anneaux, `dl` en fiche |
 | Page d'erreur | `.erreur` > `.erreur__grille` > `.erreur__code` + `.erreur__texte` | `404.html` : code en grands chiffres mono au trait |
 
@@ -299,8 +330,8 @@ Ouverture de page type :
 
 L'ouverture de page apparaît d'elle même au chargement (montée douce). N'y ajoute pas `data-revele`.
 
-Les ancres des offres (`solutions.html#sample-synthesis`, `#ai-development`, `#domain-exploration`) sont attendues par l'accueil,
-le pied et le panneau Industries : ces trois `id` doivent exister sur `solutions.html`.
+Ancres attendues par d'autres pages : `discover.html#compare` (panneau Offers), `discover.html#exploration` (technology.html),
+`index.html#offers` et `index.html#applications` (fils d'Ariane), `news.html#<id de l'entrée>` et `news.html#newsletter` (accueil, société).
 Le défilement vers une ancre tient compte de l'en tête collant (`scroll-padding-top` sur `html`).
 
 ---
@@ -413,9 +444,10 @@ Le contrat complet est dans `notes/polymere.md`, avec une démo dans `notes/demo
 ## 12. En tête, pied, fenêtre de maquette, JS commun
 
 - **En tête** : collant. Il est transparent en haut de page, puis papier translucide avec un filet dès qu'on défile (`.est-defile`).
-  Le bouton Industries (`data-mega`) ouvre le panneau des six industries : au survol avec une souris, au clic, au clavier.
+  Les boutons Offers et Applications (`data-mega`, panneau nommé par `aria-controls`) ouvrent chacun leur panneau, un seul à la fois : au survol avec une souris, au clic, au clavier.
   Échap le ferme et rend le focus. Sous 1080 px, le burger ouvre un menu plein écran qui garde le focus.
-- **Pied** : appel final « Have a material challenge? » sur fond papier, puis pied nuit (navigation, coordonnées, soutiens, signature).
+- **Pied** : appel final « Have a material challenge? » sur fond papier, puis pied nuit (navigation, coordonnées, lettre d'information, soutiens, « Legal notice » et « Privacy », signature).
+  Le formulaire de la lettre n'envoie rien : `architecture.js` affiche le message de confirmation écrit dans le HTML.
   `<body data-sans-appel>` masque l'appel final : c'est utile sur `contact.html` et `challenge.html`, ou si ta page finit déjà par un `.bandeau`.
 - **Fenêtre « Demonstration mockup »** : elle s'ouvre à la première visite de la session, et la pastille « Mockup » la rouvre. Rien de tout cela en capture.
 - **API** : `main.js` expose `window.Synboli = { capture, reduit, survolFin, focusables, pieger, fermerMenu, fermerMega, ouvrirFenetre }`
