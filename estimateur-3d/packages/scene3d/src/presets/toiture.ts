@@ -31,6 +31,7 @@ export function resolveRoofing(p: RoofingParams): ResolvedRoofing {
     groundArea: clamp(finiteOr(p.groundArea, 100), 10, 600),
     pitch: flat ? 0 : clamp(finiteOr(p.pitch, 35), 15, 50),
     covering: oneOf(COVERINGS, p.covering, 'clay-tile'),
+    coverColor: p.coverColor ?? null,
     storeys: Math.round(clamp(finiteOr(p.storeys, 2), 1, 3)),
     roofWindows: count(p.roofWindows, 0, 10),
     dormers: flat ? 0 : count(p.dormers, 0, 6),

@@ -16,7 +16,7 @@ const ROOF_PITCH = 35 * (Math.PI / 180);
 const EAVE = 0.45;
 
 const JOINERY_MATERIALS: Record<string, MaterialSpec> = {
-  'roof-tiles': { kind: 'solid', color: '#a65a40', roughness: 0.9, castShadow: true, receiveShadow: true },
+  'roof-tiles': { kind: 'solid', color: '#a65a40', roughness: 0.85, castShadow: true, receiveShadow: true },
   'interior-wall': { kind: 'solid', color: '#d9d1c4', roughness: 0.95, receiveShadow: true },
   'interior-floor': { kind: 'solid', color: '#b89a78', roughness: 0.8, receiveShadow: true },
   'stone-sill': { kind: 'solid', color: '#dcd6cb', roughness: 0.8, castShadow: true, receiveShadow: true },

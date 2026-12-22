@@ -269,9 +269,9 @@ export function buildTerrace(p: ResolvedTerrace): SceneModel {
   const pathTones = PATH_TONES[p.path && p.path.material !== 'gravel' ? p.path.material : 'pavers'];
   const materials: Record<string, MaterialSpec> = {
     ...pick(['wall', 'plinth', 'roof-edge', 'window-frame', 'window']),
-    'deck-0': solid(covering.tones[0], covering.roughness),
-    'deck-1': solid(covering.tones[1], covering.roughness),
-    'deck-2': solid(covering.tones[2], covering.roughness),
+    'deck-0': { ...solid(covering.tones[0], covering.roughness), ...(decking ? { surface: 'wood' as const } : {}) },
+    'deck-1': { ...solid(covering.tones[1], covering.roughness), ...(decking ? { surface: 'wood' as const } : {}) },
+    'deck-2': { ...solid(covering.tones[2], covering.roughness), ...(decking ? { surface: 'wood' as const } : {}) },
     'deck-joint': solid(covering.joint, 0.95),
     'deck-frame': structureMaterial(covering.frame, 'wood'),
     'deck-masonry': { ...solid(SITE_COLORS.masonry, 0.95), grain: 'stucco' },

@@ -24,6 +24,10 @@ import {
 } from 'three';
 import type { Material, Scene, Texture } from 'three';
 import type { MaterialSpec, Part, PartShape, SceneModel } from '../model/parts';
+import { PatternLibrary } from './studio';
+import type { StudioGround } from './studio';
+import { STUDIO_LAWN } from './studio';
+import { layInMetres, surfaceOf } from './surfaces';
 
 /** Right-triangle prism, see `PartShape` in model/parts.ts. */
 function wedgeGeometry(): BufferGeometry {
@@ -182,6 +186,7 @@ export class PartRenderer {
   private stucco: Texture | null = null;
   private aggregate: Texture | null = null;
   private ripple: Texture | null = null;
+  private readonly patterns = new PatternLibrary();
   /** Whether the current model shows water, and the ripple clock in seconds. */
   private water = false;
   private rippleTime = 0;
@@ -190,6 +195,8 @@ export class PartRenderer {
   constructor(
     private readonly scene: Scene,
     private readonly lowPower: boolean,
+    /** Grass of the « studio » look; its presence turns that look on. */
+    private readonly studio: StudioGround | null = null,
   ) {
     this.geometries = {
       box: new BoxGeometry(1, 1, 1),
@@ -351,8 +358,30 @@ export class PartRenderer {
       m.normalMap = this.ripple;
       m.normalScale.set(0.6, 0.6);
     }
+    if (this.studio) this.dress(m, id, spec);
     m.needsUpdate = true;
     return m;
+  }
+
+  /** « Studio » look: pattern, relief and reflections of the matter behind a material id. */
+  private dress(m: MeshStandardMaterial, id: string, spec: MaterialSpec): void {
+    const surface = surfaceOf(id, spec);
+    if (surface.color) m.color.set(surface.color);
+    if (surface.roughness !== undefined) m.roughness = surface.roughness;
+    if (surface.metalness !== undefined) m.metalness = surface.metalness;
+    m.envMapIntensity = surface.env ?? 0.85;
+    if (spec.grain) return;
+    if (id === 'lawn') {
+      m.color.set(STUDIO_LAWN);
+      this.studio?.dress(m);
+      return;
+    }
+    const maps = surface.pattern ? this.patterns.get(surface.pattern) : null;
+    m.map = maps?.map ?? null;
+    m.bumpMap = maps && maps.bumpScale > 0 ? maps.bump : null;
+    m.bumpScale = maps?.bumpScale ?? 1;
+    // Panels keep one drawing per module; everything else is laid out in metres.
+    if (maps && surface.pattern !== 'solar') layInMetres(m, surface.pattern === 'wood');
   }
 
   /**
@@ -387,6 +416,7 @@ export class PartRenderer {
     this.aggregate = null;
     this.ripple?.dispose();
     this.ripple = null;
+    this.patterns.dispose();
     for (const geometry of Object.values(this.geometries)) geometry.dispose();
   }
 }

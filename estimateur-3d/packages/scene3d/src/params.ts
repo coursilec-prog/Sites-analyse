@@ -9,6 +9,7 @@ import type {
   HexColor,
   FloorplanParams,
   FloorplanRoom,
+  RoofCovering,
   RoofParams,
   RoofingParams,
   ExtensionParams,
@@ -78,7 +79,7 @@ export type ResolvedFence = Omit<Resolved<FenceParams>, 'gate'> & {
 };
 export type ResolvedHouseEnergy = Resolved<HouseEnergyParams>;
 export type ResolvedFloorplan = Omit<Resolved<FloorplanParams>, 'rooms'> & { rooms: Array<Required<FloorplanRoom>> };
-export type ResolvedRoof = Resolved<RoofParams>;
+export type ResolvedRoof = Resolved<RoofParams, 'covering' | 'modules'> & { covering: RoofCovering | null; modules: number | null };
 export type ResolvedProperty = Resolved<PropertyParams> & {
   /** Plot area actually drawn (≤ MAX_DRAWN_PLOT). */
   drawnPlot: number;
@@ -99,7 +100,7 @@ export type ResolvedJoinery = Omit<Resolved<JoineryParams>, 'items'> & {
 };
 export type ResolvedKitchen = Resolved<KitchenParams>;
 export type ResolvedBathroom = Resolved<BathroomParams>;
-export type ResolvedRoofing = Resolved<RoofingParams>;
+export type ResolvedRoofing = Resolved<RoofingParams, 'coverColor'> & { coverColor: HexColor | null };
 export type ResolvedExtension = Resolved<ExtensionParams>;
 export type ResolvedParams =
   | ResolvedPergola
@@ -125,9 +126,12 @@ export function resolveRoof(p: RoofParams): ResolvedRoof {
     family: 'energy',
     preset: 'roof',
     roofShape,
-    panArea: clamp(Number.isFinite(p.panArea) ? (p.panArea as number) : 30, 10, 80),
+    // A set number of modules may need more room than a filled face.
+    panArea: clamp(Number.isFinite(p.panArea) ? (p.panArea as number) : 30, 10, p.modules == null ? 80 : 140),
     pitch: flat ? 0 : clamp(Number.isFinite(p.pitch) ? (p.pitch as number) : 30, 0, 45),
     facing: flat ? 'south' : (p.facing ?? 'south'),
+    covering: p.covering ?? null,
+    modules: p.modules == null ? null : Math.max(0, Math.round(p.modules)),
     battery: p.battery ?? false,
     timeOfDay: clamp(p.timeOfDay ?? 13, 6, 20),
   };
@@ -288,6 +292,7 @@ export function resolveFence(p: FenceParams): ResolvedFence {
     type,
     color: safeColor(p.color, fallback),
     gate,
+    privacyStrips: p.privacyStrips ?? false,
     pedestrianGate: p.pedestrianGate ?? false,
     pillars: p.pillars ?? true,
     timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),

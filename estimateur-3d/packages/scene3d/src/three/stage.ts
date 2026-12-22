@@ -6,6 +6,7 @@ import {
   HemisphereLight,
   Mesh,
   MeshStandardMaterial,
+  NeutralToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
   Scene,
@@ -14,9 +15,11 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { sunPosition } from '../layout/sun';
+import { SITE_COLORS } from '../model/common';
 import type { SceneModel } from '../model/parts';
 import type { SceneOptions, SceneStats, SceneView } from '../types';
 import { PartRenderer } from './part-renderer';
+import { STUDIO_LAWN, StudioGround, StudioTrees, backdrop, skyEnvironment } from './studio';
 
 const DEG = Math.PI / 180;
 const FOV = 35;
@@ -49,6 +52,8 @@ export interface ResolvedOptions {
   interactive: boolean;
   wheelZoom: boolean;
   background: string;
+  look: 'plain' | 'studio';
+  trees: boolean;
   onContextLost: (() => void) | undefined;
   onContextRestored: (() => void) | undefined;
 }
@@ -66,6 +71,8 @@ export class Stage {
   private readonly ground: Mesh<CircleGeometry, MeshStandardMaterial>;
   private readonly fog: Fog;
   private readonly parts: PartRenderer;
+  /** Pieces of the « studio » look, or null. */
+  private readonly studio: { ground: StudioGround; trees: StudioTrees; dispose: () => void } | null;
   private readonly controls: OrbitControls | null;
   private readonly observer: ResizeObserver;
   private readonly target = new Vector3();
@@ -121,7 +128,8 @@ export class Stage {
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
 
-    this.parts = new PartRenderer(this.scene, lowPower);
+    this.studio = options.look === 'studio' ? this.dressStudio(lowPower) : null;
+    this.parts = new PartRenderer(this.scene, lowPower, this.studio?.ground ?? null);
 
     canvas.addEventListener('webglcontextlost', this.onContextLost);
     canvas.addEventListener('webglcontextrestored', this.onContextRestored);
@@ -148,6 +156,38 @@ export class Stage {
     });
     this.observer.observe(canvas);
     this.resize();
+  }
+
+  /** Tone mapping, sky light, softer shadows, fading ground and trees. */
+  private dressStudio(lowPower: boolean): { ground: StudioGround; trees: StudioTrees; dispose: () => void } {
+    this.renderer.toneMapping = NeutralToneMapping;
+    this.renderer.toneMappingExposure = 1.02;
+    const environment = skyEnvironment(this.renderer);
+    const background = backdrop(this.options.background);
+    this.scene.environment = environment.texture;
+    this.scene.environmentIntensity = 0.62;
+    this.scene.background = background;
+    this.scene.fog = null;
+    this.hemisphere.intensity = 0.32;
+    this.sun.color.set('#ffeed3');
+    this.sun.intensity = 2.9;
+    this.sun.shadow.mapSize.setScalar(lowPower ? 1024 : 2048);
+    this.sun.shadow.radius = 3.5;
+    this.sun.shadow.intensity = 0.86;
+    this.ground.visible = false;
+    const ground = new StudioGround();
+    this.scene.add(ground.mesh);
+    const trees = new StudioTrees(this.scene);
+    return {
+      ground,
+      trees,
+      dispose: () => {
+        ground.dispose();
+        trees.dispose();
+        environment.dispose();
+        background.dispose();
+      },
+    };
   }
 
   /* --------------------------------------------------------------- model */
@@ -177,6 +217,13 @@ export class Stage {
 
     this.ground.material.color.set(model.ground.color);
     this.ground.position.y = model.ground.y;
+    if (this.studio) {
+      const lawn = model.ground.color === SITE_COLORS.lawn || model.ground.color === SITE_COLORS.meadow;
+      const { min, max } = this.bounds;
+      const radius = Math.hypot(max[0] - min[0], max[2] - min[2]) * (lawn ? 3.2 : 1.6) + 6;
+      this.studio.ground.set(lawn ? STUDIO_LAWN : model.ground.color, lawn, (min[0] + max[0]) / 2, model.ground.y, (min[2] + max[2]) / 2, radius);
+      if (this.studio.trees.sync(this.bounds, model.ground.y, lawn && this.options.trees, model.view?.azimuth)) this.lightKey = '';
+    }
 
     const lightKey = `${model.timeOfDay}`;
     if (lightKey !== this.lightKey) {
@@ -188,10 +235,17 @@ export class Stage {
     this.invalidate();
   }
 
+  /** What the shadows cover: the scene, and in the « studio » look the trees around it. */
+  private shadowBox(): Box {
+    const { min, max } = this.bounds;
+    if (!this.studio) return this.bounds;
+    return { min: [min[0] - 6, min[1], min[2] - 5.5], max: [max[0] + 5, Math.max(max[1], 5), max[2] + 1] };
+  }
+
   /** Points the sun and fits its shadow camera to the scene bounds, in light space. */
   private aimSun(hour: number): void {
     const [lx, ly, lz] = sunPosition(hour).direction;
-    const { min, max } = this.bounds;
+    const { min, max } = this.shadowBox();
     const cx = (min[0] + max[0]) / 2;
     const cy = (min[1] + max[1]) / 2;
     const cz = (min[2] + max[2]) / 2;
@@ -456,6 +510,7 @@ export class Stage {
       this.controls.dispose();
     }
     this.parts.dispose();
+    this.studio?.dispose();
     this.ground.geometry.dispose();
     this.ground.material.dispose();
     this.sun.shadow.dispose();

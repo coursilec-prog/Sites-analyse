@@ -16,13 +16,20 @@ import { DEG, box, boxFrom, wedge } from './parts';
 import { courses, facePoly, faceBox, gableTriangle, gutterParts, holeOf, segmentBox } from './roof-parts';
 
 /** Covering colour, course colour, course spacing along the slope (0 = standing seams). */
-const COVERINGS: Record<RoofCovering, { color: string; course: string; spacing: number; roughness: number }> = {
+export const COVERINGS: Record<RoofCovering, { color: string; course: string; spacing: number; roughness: number }> = {
   'clay-tile': { color: '#b0603f', course: '#80412b', spacing: 0.33, roughness: 0.85 },
   'concrete-tile': { color: '#6f6862', course: '#4c4642', spacing: 0.33, roughness: 0.9 },
   slate: { color: '#4b525b', course: '#2f343a', spacing: 0.22, roughness: 0.7 },
   metal: { color: '#8f989e', course: '#b4bcc1', spacing: 0, roughness: 0.45 },
   shingle: { color: '#5a4a42', course: '#3f332d', spacing: 0.2, roughness: 0.95 },
 };
+
+/** Joints and ridge of a tinted covering: the same hue, a third darker. */
+function darker(color: string): string {
+  const n = Number.parseInt(color.slice(1), 16);
+  const part = (shift: number): string => Math.round(((n >> shift) & 255) * 0.68).toString(16).padStart(2, '0');
+  return `#${part(16)}${part(8)}${part(0)}`;
+}
 
 const solid = (color: string, roughness = 0.85, shadow = true): MaterialSpec => ({
   kind: 'solid',
@@ -139,6 +146,7 @@ export function buildToiture(p: ResolvedRoofing): SceneModel {
     top = Math.max(L.ridgeHeight + 0.3, ...L.chimneys.map((c) => c.top + 0.1));
   }
 
+  const course = p.coverColor ? darker(p.coverColor) : cover.course;
   const o = L.roof ? R.overhang : 0.1;
   const front = (L.wing ? L.wing.z1 : D / 2) + o;
   const min: Vec3 = [-W / 2 - o, 0, -D / 2 - o];
@@ -148,9 +156,9 @@ export function buildToiture(p: ResolvedRoofing): SceneModel {
     polys,
     materials: {
       ...pick(['wall', 'plinth', 'window-frame', 'window', 'glass']),
-      'roof-cover': { kind: 'solid', color: cover.color, roughness: cover.roughness, castShadow: true, receiveShadow: true },
-      'tile-course': solid(cover.course, cover.roughness, false),
-      'ridge-cap': solid(cover.course, cover.roughness),
+      'roof-cover': { kind: 'solid', color: p.coverColor ?? cover.color, roughness: cover.roughness, castShadow: true, receiveShadow: true },
+      'tile-course': solid(course, cover.roughness, false),
+      'ridge-cap': solid(course, cover.roughness),
       ...FIXED_MATERIALS,
       ...LAYER_MATERIALS,
     },

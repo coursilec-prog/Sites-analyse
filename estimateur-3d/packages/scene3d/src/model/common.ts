@@ -6,6 +6,8 @@ export const GROUND_DROP = 0.06;
 
 export const SITE_COLORS = {
   lawn: '#b9c9a3',
+  /** Land around a plot that has its own lawn. */
+  meadow: '#c9d3b6',
   slab: '#cfcbc2',
   gravel: '#bdb6a8',
   wall: '#ece4d6',

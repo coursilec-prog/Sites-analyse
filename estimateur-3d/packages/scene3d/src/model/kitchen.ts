@@ -309,9 +309,9 @@ export function buildKitchen(p: ResolvedKitchen): SceneModel {
     ...KITCHEN_MATERIALS,
     'kitchen-floor': { kind: 'solid', color: p.newFloor ? '#dcd7cf' : '#bea485', roughness: p.newFloor ? 0.5 : 0.75, receiveShadow: true },
     'floor-joint': { kind: 'solid', color: p.newFloor ? '#b9b2a6' : '#9f8768', roughness: 0.9, receiveShadow: true },
-    front: { kind: 'solid', color: frontColor, roughness: FRONT_ROUGHNESS[p.fronts], metalness: 0, castShadow: true, receiveShadow: true },
+    front: { kind: 'solid', color: frontColor, roughness: FRONT_ROUGHNESS[p.fronts], metalness: 0, castShadow: true, receiveShadow: true, ...(p.fronts === 'solid-wood' ? { surface: 'wood' as const } : {}) },
     carcass: { kind: 'solid', color: shade(frontColor, 0.78), roughness: 0.7, castShadow: true, receiveShadow: true },
-    worktop: { kind: 'solid', color: wt.color, roughness: wt.roughness, castShadow: true, receiveShadow: true },
+    worktop: { kind: 'solid', color: wt.color, roughness: wt.roughness, castShadow: true, receiveShadow: true, ...(p.worktop === 'wood' ? { surface: 'wood' as const } : {}) },
     splashback: { kind: 'solid', color: shade(wt.color, 1.08), roughness: Math.max(0.15, wt.roughness - 0.1), receiveShadow: true },
   };
   const left = L.walls.left > 0 ? -WALL_T : 0;

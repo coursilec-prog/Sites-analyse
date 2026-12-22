@@ -8,6 +8,7 @@ import { ROOF, roofLayout } from '../layout/roof';
 import { SOLAR_MODULE } from '../layout/frame';
 import type { ResolvedRoof } from '../params';
 import { GROUND_DROP, SITE_COLORS, pick } from './common';
+import { COVERINGS } from './roofing';
 import type { MaterialSpec, Part, PolyPart, SceneModel, Vec3 } from './parts';
 import { box, DEG, placeParts, wedge } from './parts';
 
@@ -145,7 +146,11 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
   return {
     parts,
     polys: placePolys(polys, yaw),
-    materials: { ...pick(['wall']), ...ROOF_MATERIALS },
+    materials: {
+      ...pick(['wall']),
+      ...ROOF_MATERIALS,
+      ...(p.covering ? { tiles: { ...(ROOF_MATERIALS['tiles'] as MaterialSpec), color: COVERINGS[p.covering].color, roughness: COVERINGS[p.covering].roughness } } : {}),
+    },
     focus: { min: [-reach, 0, -reach], max: [reach, top, reach] },
     bounds: {
       min: [Math.min(-reach, arrowX - 0.6) - 0.8, -GROUND_DROP, Math.min(-reach, arrowZ - 0.8) - 0.8],

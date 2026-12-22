@@ -18,7 +18,7 @@ const SHAPES: RoofShape[] = ['gable', 'hip', 'flat', 'shed'];
 describe('roof parameters', () => {
   it('keeps a face of 10 to 80 m² sloping 0 to 45°, flat roofs level and facing south', () => {
     expect(resolveRoof(roof())).toEqual({
-      family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south', battery: false, timeOfDay: 13,
+      family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south', covering: null, modules: null, battery: false, timeOfDay: 13,
     });
     expect(resolveRoof(roof({ panArea: 4, pitch: 60 }))).toMatchObject({ panArea: 10, pitch: 45 });
     expect(resolveRoof(roof({ panArea: 120, pitch: -5 }))).toMatchObject({ panArea: 80, pitch: 0 });
@@ -29,6 +29,34 @@ describe('roof parameters', () => {
     expect(sceneNotice(ROOF_PRESET, roof())).toBeNull();
     expect(plain(sceneNotice(ROOF_PRESET, roof({ facing: 'south-east' })) ?? '')).toBe('Pan orienté au sud-est ou au sud-ouest : il est représenté au sud-est.');
     expect(plain(sceneNotice(ROOF_PRESET, roof({ facing: 'east-west' })) ?? '')).toBe("Pan orienté à l'est ou à l'ouest : il est représenté à l'est.");
+  });
+});
+
+describe('a set number of modules', () => {
+  it('lays out exactly the wanted number, inside the face and centred', () => {
+    for (const shape of ['gable', 'shed', 'flat'] as const) {
+      for (let modules = 6; modules <= 18; modules++) {
+        const l = layout({ roofShape: shape, panArea: shape === 'flat' ? 120 : 60, modules });
+        expect(l.panels.centers).toHaveLength(modules);
+        const u = l.panels.centers.map((c) => c.u);
+        expect(Math.max(...u) + Math.min(...u)).toBeCloseTo(0, 6);
+        expect(Math.max(...u) + l.panels.moduleU / 2).toBeLessThanOrEqual(l.pan.width / 2 - 0.29);
+        const spots = new Set(l.panels.centers.map((c) => `${c.u.toFixed(3)}|${c.v.toFixed(3)}`));
+        expect(spots.size).toBe(modules);
+        for (const c of l.panels.centers) {
+          expect(c.v - l.panels.moduleV / 2).toBeGreaterThan(0);
+          expect(c.v + l.panels.moduleV / 2).toBeLessThan(l.pan.length);
+        }
+      }
+    }
+  });
+  it('never exceeds what the face can carry', () => {
+    const full = layout({ panArea: 30 }).panels.count;
+    expect(layout({ panArea: 30, modules: 200 }).panels.count).toBe(full);
+  });
+  it('takes the colour of another covering', () => {
+    const tiles = (o: Partial<RoofParams>) => buildModel(resolveRoof(roof(o))).materials['tiles']?.color;
+    expect(tiles({ covering: 'slate' })).not.toBe(tiles({}));
   });
 });
 

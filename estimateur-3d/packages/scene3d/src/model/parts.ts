@@ -67,6 +67,8 @@ export interface MaterialSpec {
    * drifts while frames are drawn; meant for polygons, whose texture coordinates are in metres).
    */
   grain?: 'stucco' | 'aggregate' | 'ripple';
+  /** Real matter of the surface, when its colour alone does not tell it. Only the « studio » look draws it. */
+  surface?: 'wood';
 }
 
 export interface SceneModel {

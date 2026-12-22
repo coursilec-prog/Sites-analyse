@@ -395,6 +395,7 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
     bounds: { min: [-T - 0.5, -0.05, -T - 0.5], max: [W + T + 0.5, H + 0.1, D + 1] },
     ground: { color: SITE_COLORS.slab, y: -0.06 },
     timeOfDay: p.timeOfDay,
-    view: { azimuth: 30, polar: 52 },
+    // Fittings against the right wall would be hidden behind it: seen from the front, and higher.
+    view: L.basins?.wall === 'right' || L.wc?.wall === 'right' ? { azimuth: -14, polar: 46 } : { azimuth: 30, polar: 52 },
   };
 }

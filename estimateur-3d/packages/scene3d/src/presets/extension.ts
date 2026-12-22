@@ -32,6 +32,7 @@ export function resolveExtension(p: ExtensionParams): ResolvedExtension {
     houseArea: clamp(finiteOr(p.houseArea, 100), 30, 400),
     roof: oneOf(ROOFS, p.roof, 'flat'),
     cladding: house ? 'timber' : oneOf(CLADDINGS, p.cladding, 'timber'),
+    greenRoof: p.greenRoof ?? false,
     // A glazed room is glass all round: its bays are not drawn one by one.
     bays: house ? 0 : Math.round(clamp(finiteOr(p.bays, 1), 0, 4)),
     wideBays: p.wideBays ?? true,

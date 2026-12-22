@@ -37,6 +37,8 @@ export function createScene(
     interactive: opts.interactive ?? true,
     wheelZoom: opts.wheelZoom ?? true,
     background: opts.background ?? '#eef2f5',
+    look: opts.look ?? 'plain',
+    trees: opts.trees ?? true,
     onContextLost: opts.onContextLost,
     onContextRestored: opts.onContextRestored,
   });

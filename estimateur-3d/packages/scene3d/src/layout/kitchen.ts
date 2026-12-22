@@ -102,6 +102,21 @@ export function runPoint(run: KitchenRun, t: number, d: number): [number, number
   return [run.start[0] + run.dir[0] * t + run.normal[0] * d, run.start[1] + run.dir[1] * t + run.normal[1] * d];
 }
 
+/** Island added to a straight, L or U kitchen: between the runs when they leave the passage, in front of them otherwise. */
+function addedIsland(layout: ResolvedKitchen['layout'], back: number, side: number): KitchenLayout['island'] {
+  const d = KITCHEN.depth;
+  if (layout === 'galley' || layout === 'peninsula') return null;
+  const gap = KITCHEN.islandGap;
+  const left = layout === 'straight' ? 0 : d + gap;
+  const right = layout === 'u-shape' ? back - d - gap : back;
+  const free = right - left;
+  const inside = layout === 'straight' || free >= 1.2;
+  const length = round2(Math.min(2.4, Math.max(1.2, inside ? (layout === 'straight' ? back * 0.6 : free) : back * 0.6)));
+  const x = !inside || layout !== 'l-shape' ? back / 2 : left + length / 2;
+  const z = (inside ? d : Math.max(side, d)) + gap + KITCHEN.islandDepth / 2;
+  return { x, z, length, cabinets: fillCabinets(length) };
+}
+
 export function kitchenLayout(p: ResolvedKitchen): KitchenLayout {
   const d = KITCHEN.depth;
   const { wallA: A, wallB: B, wallC: C } = p;
@@ -188,7 +203,10 @@ export function kitchenLayout(p: ResolvedKitchen): KitchenLayout {
           const length = round2(Math.min(2.4, Math.max(1.2, Math.round(A * 0.6 * 10) / 10)));
           return { x: A / 2, z: d + KITCHEN.islandGap + KITCHEN.islandDepth / 2, length, cabinets: fillCabinets(length) };
         })()
-      : null;
+      : p.withIsland
+        ? addedIsland(p.layout, A, Math.max(B, p.layout === 'u-shape' ? C : 0))
+        : null;
+  if (island && p.layout !== 'island') depth = Math.max(depth, round2(island.z + KITCHEN.islandDepth / 2 + 1));
 
   const runA = runs[0] as KitchenRun;
   const second = runs.find((run) => run.id === 'B' && run.hasWall);

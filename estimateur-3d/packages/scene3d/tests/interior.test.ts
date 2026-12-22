@@ -142,6 +142,24 @@ describe('kitchen', () => {
     }
   });
 
+  it('adds an island to a straight, L or U kitchen without touching the runs', () => {
+    for (const layout of ['straight', 'l-shape', 'u-shape'] as const) {
+      for (const wallA of WALLS) {
+        for (const wallB of WALLS) {
+          const L = kitchenLayout(kitchen({ layout, wallA, wallB, wallC: wallB, withIsland: true }));
+          const context = `${layout} ${wallA}/${wallB}`;
+          expect(L.island, context).not.toBeNull();
+          const i = L.island!;
+          const rect: Rect = { x0: i.x - i.length / 2, x1: i.x + i.length / 2, z0: i.z - KITCHEN.islandDepth / 2, z1: i.z + KITCHEN.islandDepth / 2 };
+          expect(inside(rect, L.width, L.depth), context).toBe(true);
+          for (const run of L.runs) expect(overlaps(rect, runRect(run, 0, run.length + run.columns * KITCHEN.column, 0, KITCHEN.depth)), context).toBe(false);
+        }
+      }
+    }
+    expect(kitchenLayout(kitchen({ layout: 'galley', withIsland: true })).island).toBeNull();
+    expect(kitchenLayout(kitchen({ layout: 'l-shape' })).island).toBeNull();
+  });
+
   it('puts the sink under the window when no wall unit hides it', () => {
     const L = kitchenLayout(kitchen({ layout: 'l-shape', wallUnits: 'partial' }));
     expect(L.sink.run).toBe('A');

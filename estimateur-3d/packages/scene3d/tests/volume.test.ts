@@ -17,11 +17,20 @@ function drawGroups(model: SceneModel): number {
   return new Set(model.parts.map((part) => `${part.mat}|${part.shape}`)).size + model.polys.length;
 }
 
+describe('extension : toit végétalisé', () => {
+  it('change la seule couverture du toit plat', () => {
+    const plain = buildModel(resolved());
+    const planted = buildModel(resolved({ greenRoof: true }));
+    expect(planted.parts).toEqual(plain.parts);
+    expect(planted.materials['flat-membrane']?.color).not.toBe(plain.materials['flat-membrane']?.color);
+  });
+});
+
 describe('extension : paramètres', () => {
   it('borne chaque valeur et remplit les défauts', () => {
     expect(resolved()).toEqual({
       family: 'volume', preset: 'extension', kind: 'ground-floor', area: 25, houseArea: 100, roof: 'flat', cladding: 'timber',
-      bays: 1, wideBays: true, timeOfDay: 15,
+      greenRoof: false, bays: 1, wideBays: true, timeOfDay: 15,
     });
     expect(resolved({ area: 1, houseArea: 900, bays: 9 })).toMatchObject({ area: 5, houseArea: 400, bays: 4 });
     expect(resolved({ kind: 'timber-house', cladding: 'render', bays: 3 })).toMatchObject({ cladding: 'timber', bays: 0 });

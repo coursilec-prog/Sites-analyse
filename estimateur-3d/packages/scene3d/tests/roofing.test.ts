@@ -19,10 +19,18 @@ function drawGroups(model: SceneModel): number {
   return new Set(model.parts.map((part) => `${part.mat}|${part.shape}`)).size + model.polys.length;
 }
 
+describe('toiture : teinte', () => {
+  it('teinte la couverture, et ses joints plus sombres', () => {
+    const tinted = buildModel(resolved({ coverColor: '#808080' })).materials;
+    expect(tinted['roof-cover']?.color).toBe('#808080');
+    expect(tinted['tile-course']?.color).toBe('#575757');
+  });
+});
+
 describe('toiture : paramètres', () => {
   it('borne chaque valeur et remplit les défauts', () => {
     expect(resolved()).toEqual({
-      family: 'roof', preset: 'toiture', shape: 'gable', groundArea: 100, pitch: 35, covering: 'clay-tile', storeys: 2,
+      family: 'roof', preset: 'toiture', shape: 'gable', groundArea: 100, pitch: 35, covering: 'clay-tile', coverColor: null, storeys: 2,
       roofWindows: 0, dormers: 0, chimneys: 0, gutters: true, insulation: 'none', cutaway: 0, timeOfDay: 14,
     });
     expect(resolved({ groundArea: 5, pitch: 80, storeys: 9, roofWindows: 40, dormers: -2, chimneys: 2.6 })).toMatchObject({

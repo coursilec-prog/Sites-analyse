@@ -259,6 +259,7 @@ export function buildExtension(p: ResolvedExtension): SceneModel {
   const min: Vec3 = [Math.min(...xs) - o, 0, Math.min(...zs) - o];
   const max: Vec3 = [Math.max(...xs) + o, top, Math.max(...zs) + o];
   const materials: Record<string, MaterialSpec> = { ...pick(['wall', 'plinth', 'glass', 'window-frame', 'window']), ...MATERIALS };
+  if (p.greenRoof) materials['flat-membrane'] = solid('#8fa862', 1, false);
   return {
     parts,
     polys,

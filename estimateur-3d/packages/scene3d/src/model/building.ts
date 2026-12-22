@@ -241,7 +241,7 @@ function buildHouse(p: ResolvedProperty, L: HouseLayout): SceneModel {
       min: [Math.min(plot?.x0 ?? left, left), -GROUND_DROP, Math.min(plot?.z0 ?? -D - 1, -D - 1)],
       max: [Math.max(plot?.x1 ?? right, right), L.top + 0.3, L.street.z0 + L.street.sidewalk + L.street.road],
     },
-    ground: { color: '#c9d3b6', y: -GROUND_DROP },
+    ground: { color: SITE_COLORS.meadow, y: -GROUND_DROP },
     timeOfDay: p.timeOfDay,
   };
 }

@@ -30,6 +30,12 @@ function panelParts(p: ResolvedFence, panel: FencePanel): Part[] {
       for (const x of spread(x0 + 0.05, x1 - 0.05, Math.max(2, Math.round(w / 0.1)))) {
         parts.push(box('fence', [x, (H + CLEARANCE) / 2, 0.008], [0.007, H - CLEARANCE, 0.007]));
       }
+      if (p.privacyStrips) {
+        const strips = Math.max(1, Math.round((w - 0.1) / 0.1));
+        for (let i = 0; i < strips; i++) {
+          parts.push(box('fence-strip', [x0 + 0.05 + ((w - 0.1) * (i + 0.5)) / strips, (H + CLEARANCE) / 2, 0], [(w - 0.1) / strips - 0.014, H - CLEARANCE - 0.02, 0.006]));
+        }
+      }
       break;
     }
     case 'aluminium-slats': {
@@ -188,10 +194,11 @@ export function buildFence(p: ResolvedFence): SceneModel {
   }
 
   const wood = p.type === 'wood';
-  const fence = structureMaterial(p.color, wood ? 'wood' : 'metal');
+  const fence: MaterialSpec = { ...structureMaterial(p.color, wood ? 'wood' : 'metal'), ...(wood || p.type === 'composite' ? { surface: 'wood' as const } : {}) };
   const ghost = (opacity: number): MaterialSpec => ({ kind: 'translucent', color: p.color, opacity });
   const materials: Record<string, MaterialSpec> = {
     fence,
+    'fence-strip': { kind: 'solid', color: p.color, roughness: 0.7, castShadow: true, receiveShadow: true },
     'fence-post': structureMaterial('#3b3f43', 'metal'),
     'ghost-0': ghost(0.38),
     'ghost-1': ghost(0.16),

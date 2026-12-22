@@ -167,6 +167,8 @@ export interface FenceParams {
   type?: FenceType;
   /** Colour of the panels, posts and gate. Default depends on the type. */
   color?: HexColor;
+  /** Privacy strips woven into a mesh panel. Default false. */
+  privacyStrips?: boolean;
   /** Vehicle gate. `null` or missing: no gate. */
   gate?: GateParams | null;
   /** Pedestrian gate ("portillon") next to the vehicle gate, or alone. */
@@ -269,6 +271,10 @@ export interface RoofParams {
   pitch?: number;
   /** Default `south`. Ignored when flat. */
   facing?: RoofFacing;
+  /** Covering of a pitched roof. Default: clay tiles. */
+  covering?: RoofCovering | null;
+  /** Exact number of modules, laid out in centred rows, as many as the face can carry. Default: the face is filled. */
+  modules?: number | null;
   /** Storage battery against the side wall. Default false. */
   battery?: boolean;
   /** Solar hour, 6–20. Default 13. */
@@ -517,6 +523,8 @@ export interface KitchenParams {
   columns?: number;
   /** Default `plain`. Island layout only. */
   island?: KitchenIsland;
+  /** An island in front of a straight, L or U kitchen (the `island` layout always has one). Default false. */
+  withIsland?: boolean;
   /** Default `melamine`. */
   fronts?: KitchenFronts;
   /** Front colour. Default white. */
@@ -599,6 +607,8 @@ export interface RoofingParams {
   pitch?: number;
   /** Default `clay-tile`. Ignored when flat (waterproofing membrane). */
   covering?: RoofCovering;
+  /** Tint of the covering, or the usual colour of the material. */
+  coverColor?: HexColor | null;
   /** Storeys under the roof, 1–3. Default 2. */
   storeys?: number;
   /** Roof windows, 0–10. Default 0. */
@@ -643,6 +653,8 @@ export interface ExtensionParams {
   roof?: ExtensionRoof;
   /** Default `timber`. */
   cladding?: ExtensionCladding;
+  /** Planted flat roof. Default false. */
+  greenRoof?: boolean;
   /** Glazed bays on the extension, 0–4. Default 1. */
   bays?: number;
   /** Wide sliding bays instead of windows. Default true. */
@@ -693,6 +705,13 @@ export interface SceneOptions {
   interactive?: boolean;
   /** Wheel zoom. Turn off when the canvas sits in a scrolling page. Default true. */
   wheelZoom?: boolean;
+  /**
+   * `studio`: light from a drawn sky, surface textures, a lawn that fades into `background` and trees
+   * behind the product. `plain` (default): flat colours, for the smallest devices and for tests.
+   */
+  look?: 'plain' | 'studio';
+  /** Trees and shrubs around an outdoor scene in the `studio` look (default true). */
+  trees?: boolean;
   /** Page background behind the scene. Default `#eef2f5`. */
   background?: HexColor;
   /** Called when the WebGL context is lost (the scene stops rendering) or restored. */

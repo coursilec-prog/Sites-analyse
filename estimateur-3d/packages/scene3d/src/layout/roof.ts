@@ -104,6 +104,33 @@ export function roofPanels(shape: RoofShape, pan: RoofPan): RoofPanels {
   return { ...best, count: best.columns * best.rows, moduleU, moduleV, centers };
 }
 
+/**
+ * A set number of modules on a face that could carry more: full rows of the same length when the
+ * number allows it, each row centred, the block in the middle of the face.
+ */
+export function limitPanels(all: RoofPanels, wanted: number, length: number): RoofPanels {
+  if (wanted >= all.count || all.columns === 0) return all;
+  const least = Math.max(1, Math.ceil(wanted / all.columns));
+  let rows = least;
+  for (let r = least; r <= all.rows; r++) {
+    if (wanted % r === 0) {
+      rows = r;
+      break;
+    }
+  }
+  const pitchV = all.rows > 1 ? (all.centers[all.columns]?.v ?? 0) - (all.centers[0]?.v ?? 0) : 0;
+  const stepU = all.moduleU + SOLAR_MODULE.gap;
+  const columns = Math.ceil(wanted / rows);
+  const centers: RoofPanels['centers'] = [];
+  for (let r = 0; r < rows; r++) {
+    const inRow = Math.min(columns, wanted - r * columns);
+    for (let c = 0; c < inRow; c++) {
+      centers.push({ u: (c - (inRow - 1) / 2) * stepU, v: length / 2 + ((rows - 1) / 2 - r) * pitchV });
+    }
+  }
+  return { ...all, columns, rows, count: wanted, centers };
+}
+
 export interface RoofLayout {
   shape: RoofShape;
   pitch: number;
@@ -122,7 +149,8 @@ export interface RoofLayout {
 export function roofLayout(p: ResolvedRoof): RoofLayout {
   const pitch = p.roofShape === 'flat' ? 0 : p.pitch;
   const pan = roofPan(p.roofShape, p.panArea, pitch);
-  const panels = roofPanels(p.roofShape, pan);
+  const filled = roofPanels(p.roofShape, pan);
+  const panels = p.modules === null ? filled : limitPanels(filled, p.modules, pan.length);
   const rad = (pitch * Math.PI) / 180;
   const run = pan.length * Math.cos(rad);
   const rise = pan.length * Math.sin(rad);
