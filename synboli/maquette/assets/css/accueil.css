@@ -2,9 +2,13 @@
    a. Ouverture  b. Contexte  c. Délais et preuve  d. Deux innovations  e. Boucle
    f. Offres  g. Industries  h. Constructeur de défi  i. Origine  j. Carrières
    Les visualisations génératives (.polymere) sont dessinées par polymere.js et polymere.css :
-   ici, seulement leurs cadres et un fond statique de repli */
+   ici, seulement leurs cadres et un fond statique de repli
+   La scène 3D de l'ouverture est dans scene3d.js et scene3d.css */
 
-/* a. Ouverture : plein écran, grille de repères discrète, texte à gauche, figure générative à droite */
+/* a. Ouverture : pleine hauteur, grille de repères discrète, texte à gauche, figure à droite.
+   Avec WebGL, accueil.js pose .ouverture--3d : la scène de scene3d.js (voir scene3d.css) occupe toute l'ouverture
+   sur ordinateur et déborde du cadre de la figure sur téléphone. Sinon il pose .ouverture--2d et le champ 2D
+   de polymere.js est monté dans le cadre. La mise en page du texte, de la légende et de la rangée est la même dans les deux cas */
 .ouverture { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: max(640px, calc(100svh - 40px));
   margin-top: calc(-1 * var(--entete-h)); padding-top: var(--entete-h); overflow: hidden; }
 .ouverture__grille { position: absolute; inset: 0; pointer-events: none; }
@@ -15,10 +19,10 @@
 .ouverture__corps { position: relative; display: grid; gap: 40px; padding-block: clamp(28px, 6vw, 48px) 24px; }
 .ouverture__texte { position: relative; z-index: 2; }
 .ouverture__etiquette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: clamp(20px, 3.4vh, 36px); color: var(--acier-fonce); }
-.ouverture__filet { width: 36px; height: 1px; background: currentColor; opacity: .45; }
+.ouverture__filet { width: 36px; height: 1px; background: currentColor; opacity: .45; transform-origin: left center; }
 .ouverture__titre { margin-bottom: clamp(22px, 3.4vh, 36px); font-size: clamp(2.875rem, 6vw, 6.25rem); }
 .ligne { display: block; overflow: hidden; padding-bottom: .09em; margin-bottom: -.09em; }
-.ligne > span { display: block; }
+.ligne > span { display: block; will-change: transform; }
 .ligne--douce { color: var(--texte-doux); }
 .ouverture__chapo { max-width: 29em; margin-bottom: clamp(28px, 4.4vh, 44px); }
 .ouverture__figure { position: relative; display: flex; flex-direction: column; min-width: 0; }
@@ -36,10 +40,12 @@
 .ouverture__visuel:has(.polymere__toile, .polymere__svg)::before { opacity: 0; }
 .ouverture__visuel:has(.polymere__toile, .polymere__svg)::after { display: none; }
 .ouverture__visuel > .polymere { position: absolute; inset: 0; min-height: 0; }
-.ouverture__figure .legende { margin-top: 14px; }
+.ouverture__figure .legende { position: relative; z-index: 2; margin-top: 14px; }
+.ouverture__phases { display: none; }
 .ouverture__pied { position: relative; z-index: 2; }
 .ouverture__rangee { position: relative; display: grid; gap: 14px 32px; padding-block: 20px 24px; }
-.ouverture__rangee::before { content: ''; position: absolute; top: 0; left: var(--marge); right: var(--marge); height: 1px; background: var(--ligne); }
+.ouverture__rangee::before { content: ''; position: absolute; top: 0; left: var(--marge); right: var(--marge); height: 1px; background: var(--ligne);
+  transform: scaleX(var(--trait, 1)); transform-origin: left center; }
 .ouverture__rangee-titre { color: var(--texte-doux); }
 .ouverture__industries { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 0 16px; }
 .ouverture__industries a { position: relative; display: inline-flex; align-items: center; min-height: 36px; color: var(--encre); font-family: var(--mono);
@@ -50,12 +56,18 @@
 .ouverture__industries a:hover::before { opacity: 1; transform: none; }
 .ouverture__origine { color: var(--texte-doux); }
 
+/* Avec la scène 3D : le repli statique et le champ 2D s'effacent, le cadre garde ses croix de plan sur téléphone */
+.ouverture--3d [data-polymere-repli] { display: none; }
+.ouverture--3d .ouverture__visuel { height: clamp(330px, 56svh, 500px); background: none; }
+.ouverture--3d .ouverture__visuel::before { display: none; }
+
 @media (max-width: 559px) {
   .ouverture__boutons .bouton { flex: 1 1 100%; }
   .ouverture__etiquette { gap: 8px 12px; }
-  .ouverture__filet { width: 1px; height: 11px; opacity: .4; }
+  .ouverture__filet { width: 1px; height: 11px; opacity: .4; transform-origin: center top; }
 }
 @media (min-width: 900px) {
+  .ouverture { min-height: max(640px, 100svh); }
   .ouverture__grille span { background-size: calc((100% + var(--gouttiere)) / 12) 100%; }
   .ouverture__corps { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gouttiere); align-items: center;
     padding-block: clamp(24px, 4vh, 48px) clamp(20px, 3vh, 32px); }
@@ -64,21 +76,38 @@
   .ouverture__visuel { height: auto; min-height: 320px; }
   .ouverture__rangee { grid-template-columns: auto 1fr auto; align-items: center; padding-block: 0; min-height: 68px; }
   .ouverture__industries { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2.2vw, 32px); }
+  /* scène 3D sur ordinateur : elle sort du cadre et occupe toute l'ouverture, sous le texte.
+     Le cadre reste dans la grille (il tient la légende en bas de la colonne) mais ne positionne plus rien */
+  .ouverture--3d :is(.ouverture__corps, .ouverture__figure, .ouverture__visuel) { position: static; }
+  .ouverture--3d .ouverture__visuel { height: auto; }
+  .ouverture--3d .ouverture__visuel::after { display: none; }
+  .ouverture--3d .ouverture__texte { pointer-events: none; }
+  .ouverture--3d .ouverture__texte > * { pointer-events: auto; }
+  .ouverture--3d .ouverture__figure { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; }
+  .ouverture--3d .ouverture__visuel { grid-column: 1 / -1; pointer-events: none; }
+  .ouverture--3d .ouverture__figure .legende { grid-column: 1; grid-row: 2; align-self: end; }
 }
 @media (min-width: 900px) and (max-width: 1179px) {
   .ouverture__rangee { grid-template-columns: auto 1fr; }
   .ouverture__origine { grid-column: 1 / -1; padding-bottom: 16px; }
 }
 
-/* Entrée de l'ouverture au chargement (jamais en capture, figée si l'on réduit les animations) */
-.js:not(.capture) .ouverture__titre .ligne > span { animation: ligne-monte 1.05s var(--courbe) both; }
-.js:not(.capture) .ouverture__titre .ligne:nth-child(2) > span { animation-delay: .09s; }
-.js:not(.capture) .ouverture__titre .ligne:nth-child(3) > span { animation-delay: .18s; }
-.js:not(.capture) :is(.ouverture__etiquette, .ouverture__chapo, .ouverture__boutons, .ouverture__figure, .ouverture__pied) { animation: monte .9s var(--courbe) both; }
-.js:not(.capture) .ouverture__chapo { animation-delay: .3s; }
-.js:not(.capture) .ouverture__boutons { animation-delay: .4s; }
-.js:not(.capture) .ouverture__figure { animation: fondu 1.4s var(--courbe) .2s both; }
-.js:not(.capture) .ouverture__pied { animation-delay: .55s; }
+/* Entrée de l'ouverture : chorégraphiée par accueil.js avec GSAP après SynboliMotion.surPret.
+   Avant que le script ne prenne la main, tout attend masqué ; s'il ne vient jamais, le texte apparaît seul après 6 s.
+   Sans GSAP (classe .sans-gsap), l'entrée se joue en CSS. Jamais en capture, ni si l'on réduit les animations */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.capture) .ouverture:not(.est-lancee) :is(.ouverture__etiquette, .ouverture__titre .ligne > span, .ouverture__chapo, .ouverture__boutons, .ouverture__figure, .ouverture__pied) {
+    animation: ouverture-secours .8s var(--courbe) 6s both; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne > span { animation: ligne-monte 1.05s var(--courbe) both; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne:nth-child(2) > span { animation-delay: .09s; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne:nth-child(3) > span { animation-delay: .18s; }
+  .js:not(.capture) .ouverture.sans-gsap :is(.ouverture__etiquette, .ouverture__chapo, .ouverture__boutons, .ouverture__pied) { animation: monte .9s var(--courbe) both; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__chapo { animation-delay: .3s; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__boutons { animation-delay: .4s; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__figure { animation: fondu 1.4s var(--courbe) .2s both; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__pied { animation-delay: .55s; }
+}
+@keyframes ouverture-secours { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ligne-monte { from { transform: translateY(108%); } to { transform: none; } }
 @keyframes monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes fondu { from { opacity: 0; } to { opacity: 1; } }

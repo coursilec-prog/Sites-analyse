@@ -5,12 +5,16 @@
    3. Panneau Industries (bouton data-mega)
    4. Menu mobile plein écran (bouton data-burger)
    5. Fenêtre « Demonstration mockup » et pastille « Mockup »
-   6. Apparitions au défilement (data-revele)
+   6. Apparitions au défilement (data-revele), quand le moteur de mouvement ne s'en charge pas
    7. Sommaire de page (nav data-sommaire) : aria-current sur la partie lue
    8. Interface publique : window.Synboli et évènement « synboli:pret »
 
    Aucun texte visible n'est écrit ici : tout est dans le HTML des fragments
    Avec ?capture=1 (classe .capture sur <html>) ou si l'on réduit les animations, tout est à l'état final
+
+   Version 2 : motion.js (chargé juste après) anime le site avec GSAP et Lenis quand <html> porte .mouvement
+   Ce script reste autonome : sans GSAP, il retire .mouvement et le site retrouve les transitions CSS de la version 1
+   Il prévient motion.js par trois évènements sur document : synboli:mega, synboli:menu, synboli:fenetre (detail.ouvert)
 */
 (function () {
   'use strict';
@@ -23,6 +27,9 @@
   var capture = racine.classList.contains('capture');
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var survolFin = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  /* Le moteur de mouvement prend la main si le script en ligne de l'en tête a posé .mouvement et si GSAP est chargé */
+  var moteur = racine.classList.contains('mouvement') && !!window.gsap;
+  if (!moteur) racine.classList.remove('mouvement', 'prechargement', 'rideau-entree');
   var SELECTEUR_FOCUS = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
   /* Éléments qui peuvent recevoir le focus et qui sont visibles */
@@ -39,6 +46,11 @@
     var dernier = elements[elements.length - 1];
     if (evenement.shiftKey && doc.activeElement === premier) { evenement.preventDefault(); dernier.focus(); }
     else if (!evenement.shiftKey && doc.activeElement === dernier) { evenement.preventDefault(); premier.focus(); }
+  }
+
+  /* Prévient motion.js : il arrête le défilement doux et garde l'en tête affiché tant qu'un panneau est ouvert */
+  function annoncer(nom, ouvert) {
+    doc.dispatchEvent(new CustomEvent('synboli:' + nom, { detail: { ouvert: ouvert } }));
   }
 
   /* En capture, toutes les images se chargent tout de suite */
@@ -73,6 +85,7 @@
     boutonMega.setAttribute('aria-expanded', 'true');
     entete.classList.add('mega-ouvert');
     requestAnimationFrame(function () { requestAnimationFrame(function () { panneauMega.classList.add('est-ouvert'); }); });
+    annoncer('mega', true);
   }
   function fermerMega(rendreFocus) {
     if (!megaOuvert()) return;
@@ -80,8 +93,9 @@
     panneauMega.classList.remove('est-ouvert');
     entete.classList.remove('mega-ouvert');
     clearTimeout(minuterieMega);
-    minuterieMega = setTimeout(function () { panneauMega.hidden = true; }, reduit ? 0 : 300);
+    minuterieMega = setTimeout(function () { panneauMega.hidden = true; }, reduit ? 0 : 340);
     if (rendreFocus) boutonMega.focus();
+    annoncer('mega', false);
   }
 
   if (boutonMega && panneauMega && entete) {
@@ -103,6 +117,10 @@
     doc.addEventListener('click', function (e) {
       if (megaOuvert() && !boutonMega.parentNode.contains(e.target)) fermerMega();
     });
+    /* la molette referme le panneau : on ne reste jamais bloqué au dessus de la page */
+    window.addEventListener('wheel', function (e) {
+      if (megaOuvert() && Math.abs(e.deltaY) > 4) fermerMega();
+    }, { passive: true });
     boutonMega.parentNode.addEventListener('focusout', function (e) {
       if (e.relatedTarget && !boutonMega.parentNode.contains(e.relatedTarget)) fermerMega();
     });
@@ -123,14 +141,16 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { menuMobile.classList.add('est-ouvert'); }); });
     var premier = menuMobile.querySelector('a[href]');
     if (premier) setTimeout(function () { premier.focus({ preventScroll: true }); }, 60);
+    annoncer('menu', true);
   }
   function fermerMenu(rendreFocus) {
     if (!menuOuvert()) return;
     burger.setAttribute('aria-expanded', 'false');
     menuMobile.classList.remove('est-ouvert');
     corps.classList.remove('menu-ouvert', 'sans-defilement');
-    minuterieMenu = setTimeout(function () { menuMobile.hidden = true; }, reduit ? 0 : 300);
+    minuterieMenu = setTimeout(function () { menuMobile.hidden = true; }, reduit ? 0 : 440);
     if (rendreFocus) burger.focus();
+    annoncer('menu', false);
   }
 
   if (burger && menuMobile) {
@@ -157,7 +177,8 @@
   });
 
   /* 5. Fenêtre « Demonstration mockup » : ouverte à la première visite de la session, rouverte par la pastille
-     Le dialogue natif gère le focus piégé et la touche Échap ; on rend le focus à l'élément d'origine */
+     Le dialogue natif gère le focus piégé et la touche Échap ; on rend le focus à l'élément d'origine
+     Avec le moteur de mouvement, elle attend la fin du préchargeur (évènement motion:pret) : préchargeur d'abord, fenêtre ensuite */
 
   var fenetre = doc.querySelector('[data-maquette]');
   var pastille = doc.querySelector('[data-maquette-pastille]');
@@ -170,6 +191,7 @@
     fenetre.showModal();
     var bouton = fenetre.querySelector('.bouton[data-fermer]');
     if (bouton) bouton.focus();
+    annoncer('fenetre', true);
   }
   function fermerFenetre() {
     if (!fenetre || !fenetre.open) return;
@@ -184,21 +206,39 @@
     });
     fenetre.addEventListener('close', function () {
       if (retourFocus && retourFocus.focus && retourFocus !== corps) retourFocus.focus({ preventScroll: true });
+      annoncer('fenetre', false);
     });
     var dejaVue = false;
     try { dejaVue = sessionStorage.getItem(CLE_MAQUETTE) === '1'; } catch (err) { dejaVue = false; }
     if (!dejaVue) {
-      setTimeout(ouvrirFenetre, 700);
+      var fenetrePrevue = false;
+      var prevoirFenetre = function (delai) {
+        if (fenetrePrevue) return;
+        fenetrePrevue = true;
+        setTimeout(ouvrirFenetre, delai);
+      };
+      if (moteur) {
+        var avecPrechargeur = racine.classList.contains('prechargement');
+        doc.addEventListener('motion:pret', function () { prevoirFenetre(avecPrechargeur ? 1500 : 900); }, { once: true });
+        setTimeout(function () { prevoirFenetre(0); }, 7000);
+      } else prevoirFenetre(700);
       try { sessionStorage.setItem(CLE_MAQUETTE, '1'); } catch (err) { /* stockage indisponible : la fenêtre s'ouvrira à chaque visite */ }
     }
   }
 
-  /* 6. Apparitions au défilement : la classe est-visible est posée une fois, l'observateur se retire ensuite */
+  /* 6. Apparitions au défilement : la classe est-visible est posée une fois, l'observateur se retire ensuite
+     Avec le moteur de mouvement, c'est motion.js qui pose est-visible et anime les blocs
+     secours() reprend la main si le moteur n'a pas démarré (appelé par le script en ligne de l'en tête, ou par motion.js en cas d'erreur) */
 
-  var aReveler = doc.querySelectorAll('[data-revele]');
-  if (capture || reduit || !('IntersectionObserver' in window)) {
-    aReveler.forEach(function (el) { el.classList.add('est-visible'); });
-  } else {
+  var revelationsLancees = false;
+  function reveler(tout) {
+    if (revelationsLancees && !tout) return;
+    revelationsLancees = true;
+    var aReveler = doc.querySelectorAll('[data-revele]:not(.est-visible)');
+    if (tout || capture || reduit || !('IntersectionObserver' in window)) {
+      aReveler.forEach(function (el) { el.classList.add('est-visible'); });
+      return;
+    }
     var observateur = new IntersectionObserver(function (entrees) {
       entrees.forEach(function (entree) {
         if (entree.isIntersecting) {
@@ -209,6 +249,11 @@
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
     aReveler.forEach(function (el) { observateur.observe(el); });
   }
+  function secours() {
+    racine.classList.remove('mouvement', 'prechargement', 'rideau-entree');
+    reveler(false);
+  }
+  if (!moteur) reveler(false);
 
   /* 7. Sommaire de page : le lien de la partie qui occupe le haut de l'écran reçoit aria-current="true"
      <nav class="sommaire" data-sommaire> ... <a href="#partie"> ; chaque cible est un id présent dans la page */
@@ -254,7 +299,8 @@
     pieger: pieger,
     fermerMenu: fermerMenu,
     fermerMega: fermerMega,
-    ouvrirFenetre: ouvrirFenetre
+    ouvrirFenetre: ouvrirFenetre,
+    secours: secours
   };
   doc.dispatchEvent(new CustomEvent('synboli:pret'));
 })();

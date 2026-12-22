@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="assets/css/pages.css?v=58370b19">
 <link rel="stylesheet" href="assets/css/polymere.css?v=8ec3beb0">
 <link rel="stylesheet" href="assets/css/societe.css?v=531517ba">
+<link rel="stylesheet" href="assets/css/chaine3d.css">
 </head>
 <body class="page-technologie" data-sans-appel>
 <!-- entete -->
@@ -194,63 +195,90 @@
 
       <div class="tec-chimie__grille">
         <figure class="tec-monomeres" data-revele="fondu">
-          <div class="tec-monomeres__plaque reperes">
-            <p class="tec-monomeres__tete"><span>Vinyl monomer families</span><span>Illustration</span></p>
-            <ul class="tec-monomeres__liste">
-              <li class="tec-monomere">
-                <svg class="tec-monomere__dessin" viewBox="0 30 130 80" aria-hidden="true" focusable="false">
-                  <rect class="tec-monomere__halo" x="-20" y="-7.5" width="40" height="15" rx="7.5" transform="translate(28.2 55.6) rotate(-30)"/>
-                  <path class="tec-monomere__vinyle" d="M18 64L40.5 51"/>
-                  <path class="tec-monomere__vinyle" d="M19.7 57.9L34.4 49.4"/>
-                  <path d="M40.5 51L63 64"/>
-                  <path d="M60.8 64L60.8 82.5"/>
-                  <path d="M65.2 64L65.2 82.5"/>
-                  <path d="M63 64L79.1 54.8"/>
-                  <path d="M92 54.8L101.6 60.2"/>
-                  <text class="tec-monomere__atome" x="63" y="90">O</text>
-                  <text class="tec-monomere__atome" x="85.5" y="51">O</text>
-                  <text class="tec-monomere__atome" x="108.1" y="64">R</text>
-                </svg>
-                <p class="tec-monomere__num">Family 01</p>
-                <p class="tec-monomere__nom">Acrylics</p>
-                <p class="tec-monomere__exemple">Drawn: an acrylate ester</p>
+          <!-- Visualiseur 3D (chaine3d.js) : les trois monomères sont le sélecteur, la scène montre la chaîne que chacun forme.
+               Structures de manuel, sans lien avec les polymères produits par Synboli. Sans WebGL, le dessin SVG reste affiché -->
+          <div class="tec-monomeres__plaque reperes ch3" data-chaine3d data-ch3-famille="pmma">
+            <p class="tec-monomeres__tete"><span>Vinyl monomer families</span><span>Textbook structure, illustration</span></p>
+            <ul class="ch3-familles" aria-label="Polymer family shown in the model">
+              <li>
+                <button class="ch3-famille" type="button" aria-pressed="true" data-ch3-choix="pmma" data-texte="Ball and stick model of a poly(methyl methacrylate) chain, every second backbone carbon carries a methyl group and a methyl ester group">
+                  <svg class="tec-monomere__dessin" viewBox="0 20 130 80" aria-hidden="true" focusable="false">
+                    <rect class="tec-monomere__halo" x="-20" y="-7.5" width="40" height="15" rx="7.5" transform="translate(28.2 55.6) rotate(-30)"/>
+                    <path class="tec-monomere__vinyle" d="M18 64L40.5 51"/>
+                    <path class="tec-monomere__vinyle" d="M19.7 57.9L34.4 49.4"/>
+                    <path d="M40.5 51L40.5 26"/>
+                    <path d="M40.5 51L63 64"/>
+                    <path d="M60.8 64L60.8 82.5"/>
+                    <path d="M65.2 64L65.2 82.5"/>
+                    <path d="M63 64L79.1 54.8"/>
+                    <path d="M92 54.8L108 64"/>
+                    <text class="tec-monomere__atome" x="63" y="90">O</text>
+                    <text class="tec-monomere__atome" x="85.5" y="51">O</text>
+                  </svg>
+                  <span class="tec-monomere__num">Family 01</span>
+                  <span class="tec-monomere__nom">Acrylics</span>
+                  <span class="tec-monomere__exemple">Drawn: methyl methacrylate</span>
+                </button>
               </li>
-              <li class="tec-monomere">
-                <svg class="tec-monomere__dessin" viewBox="-10 4 130 80" aria-hidden="true" focusable="false">
-                  <rect class="tec-monomere__halo" x="-20" y="-7.5" width="40" height="15" rx="7.5" transform="translate(40.2 55.6) rotate(-30)"/>
-                  <path class="tec-monomere__vinyle" d="M30 64L52.5 51"/>
-                  <path class="tec-monomere__vinyle" d="M31.7 57.9L46.4 49.4"/>
-                  <path d="M52.5 51L52.5 32.5"/>
-                  <path d="M52.5 51L68.5 60.2"/>
-                  <text class="tec-monomere__atome" x="52.5" y="25">F</text>
-                  <text class="tec-monomere__atome" x="75" y="64">F</text>
-                </svg>
-                <p class="tec-monomere__num">Family 02</p>
-                <p class="tec-monomere__nom">Fluorinated polymers</p>
-                <p class="tec-monomere__exemple">Drawn: vinylidene fluoride</p>
+              <li>
+                <button class="ch3-famille" type="button" aria-pressed="false" data-ch3-choix="pvdf" data-texte="Ball and stick model of a poly(vinylidene fluoride) chain, every second backbone carbon carries two fluorine atoms">
+                  <svg class="tec-monomere__dessin" viewBox="-10 4 130 80" aria-hidden="true" focusable="false">
+                    <rect class="tec-monomere__halo" x="-20" y="-7.5" width="40" height="15" rx="7.5" transform="translate(40.2 55.6) rotate(-30)"/>
+                    <path class="tec-monomere__vinyle" d="M30 64L52.5 51"/>
+                    <path class="tec-monomere__vinyle" d="M31.7 57.9L46.4 49.4"/>
+                    <path d="M52.5 51L52.5 32.5"/>
+                    <path d="M52.5 51L68.5 60.2"/>
+                    <text class="tec-monomere__atome" x="52.5" y="25">F</text>
+                    <text class="tec-monomere__atome" x="75" y="64">F</text>
+                  </svg>
+                  <span class="tec-monomere__num">Family 02</span>
+                  <span class="tec-monomere__nom">Fluorinated polymers</span>
+                  <span class="tec-monomere__exemple">Drawn: vinylidene fluoride</span>
+                </button>
               </li>
-              <li class="tec-monomere">
-                <svg class="tec-monomere__dessin" viewBox="-6 28 130 80" aria-hidden="true" focusable="false">
-                  <rect class="tec-monomere__halo" x="-20" y="-7.5" width="40" height="15" rx="7.5" transform="translate(24.2 47.6) rotate(-30)"/>
-                  <path class="tec-monomere__vinyle" d="M14 56L36.5 43"/>
-                  <path class="tec-monomere__vinyle" d="M15.7 49.9L30.4 41.4"/>
-                  <path d="M36.5 43L59 56"/>
-                  <path d="M59 56L81.5 43L104.1 56L104.1 82L81.5 95L59 82Z"/>
-                  <circle cx="81.5" cy="69" r="15.1"/>
-                </svg>
-                <p class="tec-monomere__num">Family 03</p>
-                <p class="tec-monomere__nom">Styrenics</p>
-                <p class="tec-monomere__exemple">Drawn: styrene</p>
+              <li>
+                <button class="ch3-famille" type="button" aria-pressed="false" data-ch3-choix="ps" data-texte="Ball and stick model of a polystyrene chain, every second backbone carbon carries a phenyl ring">
+                  <svg class="tec-monomere__dessin" viewBox="-6 28 130 80" aria-hidden="true" focusable="false">
+                    <rect class="tec-monomere__halo" x="-20" y="-7.5" width="40" height="15" rx="7.5" transform="translate(24.2 47.6) rotate(-30)"/>
+                    <path class="tec-monomere__vinyle" d="M14 56L36.5 43"/>
+                    <path class="tec-monomere__vinyle" d="M15.7 49.9L30.4 41.4"/>
+                    <path d="M36.5 43L59 56"/>
+                    <path d="M59 56L81.5 43L104.1 56L104.1 82L81.5 95L59 82Z"/>
+                    <circle cx="81.5" cy="69" r="15.1"/>
+                  </svg>
+                  <span class="tec-monomere__num">Family 03</span>
+                  <span class="tec-monomere__nom">Styrenics</span>
+                  <span class="tec-monomere__exemple">Drawn: styrene</span>
+                </button>
               </li>
             </ul>
-            <div class="tec-monomeres__chaine">
-              <p class="tec-monomeres__etiquette"><span class="tec-monomeres__fleche" aria-hidden="true"></span>Polymerisation</p>
-              <div class="cadre-visuel cadre-visuel--chaine tec-monomeres__cadre">
-                <div class="polymere polymere--chaine" data-polymere="chaine" data-maillons="26" data-graine="4" data-accent="1" data-alignement="gauche" aria-hidden="true"></div>
+            <div class="ch3-scene">
+              <div class="ch3-lecture">
+                <p class="ch3-lecture__etape"><span class="tec-monomeres__fleche" aria-hidden="true"></span>Polymerisation</p>
+                <p class="ch3-lecture__nom" data-ch3-pour="pmma"><span>Poly(methyl methacrylate)</span><span class="ch3-lecture__sigle">PMMA</span><span class="ch3-lecture__motif">Repeat unit C<sub>5</sub>H<sub>8</sub>O<sub>2</sub></span></p>
+                <p class="ch3-lecture__nom" data-ch3-pour="pvdf" hidden><span>Poly(vinylidene fluoride)</span><span class="ch3-lecture__sigle">PVDF</span><span class="ch3-lecture__motif">Repeat unit C<sub>2</sub>H<sub>2</sub>F<sub>2</sub></span></p>
+                <p class="ch3-lecture__nom" data-ch3-pour="ps" hidden><span>Polystyrene</span><span class="ch3-lecture__sigle">PS</span><span class="ch3-lecture__motif">Repeat unit C<sub>8</sub>H<sub>8</sub></span></p>
+                <p class="ch3-compte"><span class="ch3-compte__n">n =</span><span class="ch3-compte__nombre" data-ch3-n>08</span></p>
               </div>
+              <div class="ch3-toile" data-ch3-toile>
+                <svg class="ch3-repli" data-ch3-pour="pmma" viewBox="0 0 880 440" aria-hidden="true" focusable="false"></svg>
+                <svg class="ch3-repli" data-ch3-pour="pvdf" viewBox="0 0 880 440" aria-hidden="true" focusable="false" hidden></svg>
+                <svg class="ch3-repli" data-ch3-pour="ps" viewBox="0 0 880 440" aria-hidden="true" focusable="false" hidden></svg>
+              </div>
+              <div class="ch3-pied">
+                <ul class="ch3-atomes" aria-label="Atom colours">
+                  <li data-ch3-atome="C"><span class="ch3-atome ch3-atome--c" aria-hidden="true"></span>Carbon</li>
+                  <li data-ch3-atome="H"><span class="ch3-atome ch3-atome--h" aria-hidden="true"></span>Hydrogen</li>
+                  <li data-ch3-atome="O"><span class="ch3-atome ch3-atome--o" aria-hidden="true"></span>Oxygen</li>
+                  <li data-ch3-atome="F"><span class="ch3-atome ch3-atome--f" aria-hidden="true"></span>Fluorine</li>
+                </ul>
+                <p class="ch3-geste"><span class="ch3-geste__signe" aria-hidden="true"></span>Drag to rotate</p>
+                <button class="ch3-rejouer" type="button" data-ch3-rejouer aria-label="Replay the polymerisation"><svg class="icone" aria-hidden="true"><use href="#i-loop"/></svg></button>
+              </div>
+              <p class="visuellement-cache" aria-live="polite" data-ch3-description>Ball and stick model of a poly(methyl methacrylate) chain, every second backbone carbon carries a methyl group and a methyl ester group</p>
             </div>
           </div>
-          <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Generic vinyl monomers, the vinyl group highlighted, and a polymer chain, illustration</span></figcaption>
+          <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Three vinyl monomers and the chain each one forms, ball and stick model, illustration</span></figcaption>
         </figure>
 
         <div class="tec-chimie__fiche" data-revele style="--d:.1s">
@@ -778,5 +806,6 @@
 <!-- /pied -->
 <script src="assets/js/polymere.js?v=a543fc96" defer></script>
 <script src="assets/js/societe.js?v=852e3608" defer></script>
+<script type="module" src="assets/js/chaine3d.js"></script>
 </body>
 </html>

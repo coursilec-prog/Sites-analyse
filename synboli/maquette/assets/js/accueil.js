@@ -1,5 +1,8 @@
-/* Synboli, accueil (chargé après main.js et polymere.js, avec defer)
+/* Synboli, accueil (chargé après main.js, motion.js et polymere.js, avec defer)
 
+   0. Ouverture : choix entre la scène 3D (scene3d.js) et le champ 2D (polymere.js), entrée chorégraphiée
+      après SynboliMotion.surPret, sortie du texte au défilement (GSAP et ScrollTrigger s'ils sont là)
+      Contrat avec scene3d.js : window.SynboliOuverture = { entree, defile, scene, repli() }
    1. Boucle en quatre étapes : repli si polymere.js n'est pas là
       Contrat avec polymere.js : quand window.Polymere existe, c'est lui qui pose la classe est-actif
       sur l'étape [data-boucle-etape] la plus proche du centre de l'écran, et data-actif="n" sur [data-boucle-bloc]
@@ -14,6 +17,157 @@
   var doc = document;
   var capture = doc.documentElement.classList.contains('capture');
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 0. Ouverture */
+
+  var ouverture = doc.querySelector('[data-ouverture]');
+  var O = window.SynboliOuverture || (window.SynboliOuverture = {});
+  O.defile = 0;
+
+  if (ouverture) (function () {
+    var M = window.SynboliMotion;
+    var figee = capture || reduit || !!(M && M.actif === false);
+    var champ = ouverture.querySelector('[data-polymere-repli]');
+    var hote3d = ouverture.querySelector('[data-scene3d]');
+    var visuel = ouverture.querySelector('.ouverture__visuel');
+    var un = function (s) { return ouverture.querySelector(s); };
+    var tous = function (s) { return Array.prototype.slice.call(ouverture.querySelectorAll(s)); };
+
+    /* 0.1 Scène 3D ou champ 2D
+       Le champ 2D n'est pas monté d'office (data-polymere-repli) : il ne l'est que sans WebGL 2, sans modules,
+       ou si scene3d.js signale un échec (import, montage, contexte perdu) ou ne répond pas à temps */
+    var monte2d = false;
+    O.repli = function () {
+      if (monte2d) return;
+      monte2d = true;
+      O.scene = '2d';
+      ouverture.classList.remove('ouverture--3d');
+      ouverture.classList.add('ouverture--2d');
+      if (champ) {
+        champ.setAttribute('data-polymere', 'champ');
+        if (window.Polymere) window.Polymere.monter(champ);
+      }
+    };
+    var peut3d = !!(hote3d && window.WebGL2RenderingContext && 'noModule' in HTMLScriptElement.prototype);
+    if (!peut3d || O.scene === '2d') O.repli();
+    else {
+      ouverture.classList.add('ouverture--3d');
+      setTimeout(function () { if (O.scene !== '3d') O.repli(); }, 9000);
+    }
+
+    /* 0.2 Entrée : lignes du titre qui montent sous masque, étiquette mono qui se décode, chapo ligne à ligne,
+       boutons, légende, puis la rangée des industries en cascade. La scène 3D suit le même signal
+       (axes qui se tracent, candidats qui se forment). Image fixe : tout est en place, rien ne bouge */
+    function lancer() {
+      if (O.entree) return;
+      O.entree = true;
+      doc.dispatchEvent(new CustomEvent('ouverture:entree'));
+      var gsap = window.gsap;
+      if (figee) { ouverture.classList.add('est-lancee'); return; }
+      if (!gsap) { ouverture.classList.add('est-lancee', 'sans-gsap'); return; }
+
+      var greffons = [window.ScrollTrigger, window.SplitText, window.ScrambleTextPlugin, window.CustomEase].filter(Boolean);
+      if (greffons.length) gsap.registerPlugin.apply(gsap, greffons);
+      var courbe = window.CustomEase ? window.CustomEase.create('synboli-ouverture', 'M0,0 C0.2,0.7 0.2,1 1,1') : 'power3.out';
+
+      var lignes = tous('.ouverture__titre .ligne > span');
+      var decodes = tous('.ouverture__etiquette [data-decode]');
+      var filet = un('.ouverture__filet');
+      var chapo = un('.ouverture__chapo');
+      var boutons = tous('.ouverture__boutons .bouton');
+      var notes = tous('.ouverture__figure .legende, .ouverture__phases');
+      var rangee = un('.ouverture__rangee');
+      var entrees = tous('.ouverture__rangee-titre, .ouverture__industries li, .ouverture__origine');
+      var grille = un('.ouverture__grille');
+
+      /* états de départ, posés avant de retirer le masque d'attente de la feuille de style */
+      gsap.set(lignes, { yPercent: 112 });
+      gsap.set([chapo].concat(boutons, notes, entrees), { opacity: 0 });
+      gsap.set(decodes, { opacity: 0 });
+      if (filet) gsap.set(filet, { scaleX: 0, scaleY: 0 });
+      if (rangee) gsap.set(rangee, { '--trait': 0 });
+      if (grille) gsap.set(grille, { opacity: 0 });
+      ouverture.classList.add('est-lancee');
+
+      var tl = gsap.timeline({ defaults: { ease: courbe } });
+      if (grille) tl.to(grille, { opacity: 1, duration: 1.8, ease: 'power1.out' }, 0);
+      tl.to(lignes, { yPercent: 0, duration: 1.3, stagger: .11, ease: 'expo.out' }, .05);
+      decodes.forEach(function (el, i) {
+        var debut = .2 + i * .32;
+        tl.set(el, { opacity: 1 }, debut);
+        if (window.ScrambleTextPlugin) {
+          tl.to(el, { duration: .95, ease: 'none', scrambleText: { text: el.textContent, chars: 'upperCase', speed: .55, tweenLength: false } }, debut);
+        } else tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: .6 }, debut);
+      });
+      if (filet) tl.to(filet, { scaleX: 1, scaleY: 1, duration: .7 }, .42);
+
+      /* chapo : chaque ligne monte sous son masque, puis le texte retrouve son balisage d'origine */
+      if (chapo && window.SplitText) {
+        tl.add(function () {
+          var decoupe;
+          try { decoupe = window.SplitText.create(chapo, { type: 'lines', mask: 'lines' }); } catch (e) { decoupe = null; }
+          gsap.set(chapo, { opacity: 1 });
+          if (!decoupe || !decoupe.lines || !decoupe.lines.length) return;
+          gsap.from(decoupe.lines, { yPercent: 105, duration: 1.05, stagger: .075, ease: courbe, onComplete: function () { decoupe.revert(); } });
+        }, .5);
+      } else if (chapo) tl.fromTo(chapo, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .95 }, .5);
+
+      tl.fromTo(boutons, { y: 18 }, { y: 0, opacity: 1, duration: .9, stagger: .09, clearProps: 'transform' }, .78);
+      tl.fromTo(notes, { y: 8 }, { y: 0, opacity: 1, duration: .9, stagger: .08, clearProps: 'transform' }, 1.0);
+      if (rangee) tl.to(rangee, { '--trait': 1, duration: 1.3, ease: 'power3.inOut' }, .85);
+      tl.fromTo(entrees, { y: 12 }, { y: 0, opacity: 1, duration: .75, stagger: .055, clearProps: 'transform' }, 1.15);
+    }
+
+    if (M && typeof M.surPret === 'function') M.surPret(lancer);
+    else {
+      /* sans moteur de mouvement : on part quand la police du titre est là, au plus tard après 900 ms */
+      doc.addEventListener('motion:pret', lancer, { once: true });
+      var pret = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+      Promise.race([pret, new Promise(function (r) { setTimeout(r, 900); })]).then(function () { setTimeout(lancer, 80); });
+    }
+
+    /* 0.3 Sortie au défilement : la progression est publiée pour scene3d.js (le nuage se resserre en une longue chaîne),
+       et le texte part vers le haut, ligne après ligne. Rien de tout cela en image fixe */
+    if (figee) return;
+    var gs = window.gsap, ST = window.ScrollTrigger;
+    if (gs && ST) {
+      gs.registerPlugin(ST);
+      var noter = function (self) { O.defile = self.progress; };
+      gs.matchMedia().add({ large: '(min-width: 900px)', etroit: '(max-width: 899px)' }, function (contexte) {
+        var large = contexte.conditions.large;
+        /* ordinateur : pendant que l'ouverture sort de l'écran ; téléphone : pendant que la figure le quitte */
+        ST.create({
+          trigger: large ? ouverture : visuel, start: large ? 'top top' : 'center 46%', end: large ? 'bottom top' : 'bottom 8%',
+          scrub: large ? .6 : .35, onUpdate: noter, onRefresh: noter
+        });
+        var depart = gs.timeline({ defaults: { ease: 'none' },
+          scrollTrigger: { trigger: ouverture, start: 'top top', end: large ? '+=62%' : '+=48%', scrub: large ? .5 : true } });
+        var blocs = tous('.ouverture__titre .ligne');
+        /* départ et arrivée explicites, rendus seulement au défilement : l'entrée peut encore être en cours */
+        var vers = function (cible, de, a, position) {
+          a.immediateRender = false;
+          if (cible) depart.fromTo(cible, de, a, position);
+        };
+        vers(un('.ouverture__etiquette'), { y: 0, autoAlpha: 1 }, { y: large ? -36 : -14, autoAlpha: 0, duration: .5 }, 0);
+        blocs.forEach(function (bloc, i) {
+          vers(bloc, { y: 0 }, { y: (large ? -96 : -34) + i * (large ? 26 : 10), duration: 1 }, 0);
+          vers(bloc, { opacity: 1 }, { opacity: 0, duration: .55 }, .12 + i * .09);
+        });
+        vers(un('.ouverture__chapo'), { y: 0, opacity: 1 }, { y: large ? -44 : -14, opacity: 0, duration: .6 }, .2);
+        vers(un('.ouverture__boutons'), { y: 0, autoAlpha: 1 }, { y: large ? -30 : -8, autoAlpha: 0, duration: .55 }, .32);
+        return function () { O.defile = 0; };
+      });
+    } else {
+      /* sans ScrollTrigger : la progression est mesurée à la main, le texte reste en place */
+      var attente = false;
+      var mesurer = function () {
+        attente = false;
+        var r = ouverture.getBoundingClientRect();
+        O.defile = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height)));
+      };
+      window.addEventListener('scroll', function () { if (!attente) { attente = true; requestAnimationFrame(mesurer); } }, { passive: true });
+    }
+  })();
 
   /* 1. Boucle : étape active au centre de l'écran */
 

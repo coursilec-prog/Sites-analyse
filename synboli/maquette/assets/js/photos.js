@@ -1,1 +1,416 @@
-/* Synboli, photographies du laboratoire (agent I) */
+/* Synboli, photographies du laboratoire (agent I)
+   Les vraies photos du kit presse et leur révélation « tirage photographique »
+
+   1. Contexte : capture, mouvement réduit, GSAP, contrat SynboliMotion
+   2. Plaques [data-plaque] : masque qui s'ouvre, bichromie qui se développe, recadrage interne, lecture mono au survol
+   3. Cadres photo existants (.photo) : développement sobre, sans masque
+   4. Tirage [data-tirage] : la grande séquence de l'accueil, de la plaque cadrée au plein écran
+   5. Bande [data-bande] : trois plaques qui glissent avec le défilement
+   6. Filets de sécurité et interface publique window.SynboliPhotos
+
+   Avec ?capture=1 ou si l'on réduit les animations : rien n'est armé, tout reste à l'état final de photos.css
+   Sans GSAP : repli par IntersectionObserver et transitions CSS ; la séquence et la bande gardent leur mise en page statique
+   Aucun texte visible n'est écrit ici : la lecture au survol recopie la légende de la plaque */
+(function () {
+  'use strict';
+
+  /* 1. Contexte */
+  var doc = document;
+  var racine = doc.documentElement;
+  var capture = racine.classList.contains('capture') || /[?&]capture=1/.test(window.location.search);
+  var reduit = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var mouvement = window.SynboliMotion || null;
+  var anime = !capture && !reduit && !(mouvement && mouvement.actif === false);
+  var gsap = window.gsap;
+  var ST = window.ScrollTrigger;
+  var avecGsap = !!(gsap && ST);
+  var avecObservateur = 'IntersectionObserver' in window;
+  var survolFin = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  var etats = [];
+  var nettoyages = [];
+
+  function tous(sel, racineEl) { return Array.prototype.slice.call((racineEl || doc).querySelectorAll(sel)); }
+  function borne(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function lisse(v) { return v * v * (3 - 2 * v); }
+
+  /* Appelle fn quand le préchargeur et le rideau de l'agent G sont finis, tout de suite s'il n'y en a pas */
+  function quandPret(fn) {
+    var fait = false;
+    function va() { if (fait) return; fait = true; fn(); }
+    var m = window.SynboliMotion;
+    if (m && typeof m.surPret === 'function') {
+      try { m.surPret(va); } catch (e) { va(); }
+      setTimeout(va, 8000);
+    } else {
+      doc.addEventListener('motion:pret', va, { once: true });
+      requestAnimationFrame(function () { requestAnimationFrame(va); });
+    }
+  }
+
+  function dansEcran(el) {
+    var r = el.getBoundingClientRect();
+    var h = window.innerHeight || racine.clientHeight;
+    return r.width > 0 && r.top < h * .9 && r.bottom > h * .06;
+  }
+
+  /* 2. Plaques */
+
+  /* La lecture mono au survol recopie le numéro et la date de la légende, rien n'est inventé ici */
+  function poserLecture(fig) {
+    var cadre = fig.querySelector('.plaque__cadre');
+    var legende = fig.querySelector('figcaption, .legende');
+    if (!cadre || !legende || cadre.querySelector('.plaque__lecture')) return;
+    var num = legende.querySelector('.legende__num');
+    var temps = legende.querySelector('time');
+    var date = fig.getAttribute('data-date') || (temps ? temps.textContent : '');
+    if (!date) {
+      var morceaux = tous('span', legende).filter(function (s) { return s !== num; });
+      var texte = morceaux.length ? morceaux[morceaux.length - 1].textContent : '';
+      var virgule = texte.lastIndexOf(',');
+      if (virgule > -1) date = texte.slice(virgule + 1);
+    }
+    var lignes = [num ? num.textContent : '', date].map(function (t) { return (t || '').trim(); }).filter(Boolean);
+    if (!lignes.length) return;
+    var lecture = doc.createElement('span');
+    lecture.className = 'plaque__lecture';
+    lecture.setAttribute('aria-hidden', 'true');
+    lignes.forEach(function (t) { var s = doc.createElement('span'); s.textContent = t; lecture.appendChild(s); });
+    cadre.appendChild(lecture);
+  }
+
+  /* p va de 0 à 1 : le masque s'ouvre d'abord, les couleurs se développent ensuite */
+  function appliquer(e) {
+    var o = 1 - Math.pow(1 - borne(e.p / .8), 3);
+    var d = lisse(borne((e.p - .25) / .75));
+    e.fig.style.setProperty('--plaque-o', o.toFixed(4));
+    e.fig.style.setProperty('--plaque-dev', d.toFixed(4));
+    if (e.p >= .999) terminer(e);
+  }
+
+  function terminer(e) {
+    if (e.fini) return;
+    e.fini = true;
+    clearTimeout(e.veille);
+    if (e.tween) { e.tween.kill(); e.tween = null; }
+    if (e.declencheur) { e.declencheur.kill(); e.declencheur = null; }
+    e.fig.classList.remove('plaque--css', 'est-revelee');
+    e.fig.classList.add('est-developpee');
+    e.fig.style.removeProperty('--plaque-o');
+    e.fig.style.removeProperty('--plaque-dev');
+  }
+
+  /* La progression ne recule jamais ; passé la moitié, le tirage va seul jusqu'au bout */
+  function viser(e, cible, duree, retard) {
+    if (e.fini || cible <= e.cible) return;
+    e.cible = cible >= .5 ? 1 : cible;
+    if (!avecGsap) { e.p = 1; terminer(e); return; }
+    if (e.tween) e.tween.kill();
+    e.tween = gsap.to(e, {
+      p: e.cible,
+      duration: duree || (e.cible === 1 ? 1.7 : .6),
+      delay: retard || 0,
+      ease: 'power2.out',
+      onUpdate: function () { appliquer(e); }
+    });
+  }
+
+  function armerPlaque(fig, rang) {
+    var cadre = fig.querySelector('.plaque__cadre');
+    if (!cadre || fig.classList.contains('plaque--vive')) return null;
+    var e = { fig: fig, cadre: cadre, p: 0, cible: 0, fini: false, tween: null, declencheur: null, veille: 0, souris: { x: 0, y: 0 } };
+    fig.classList.add('plaque--vive');
+    etats.push(e);
+
+    if (!avecGsap) {
+      /* Repli sans GSAP : transitions CSS déclenchées à l'entrée dans l'écran */
+      fig.classList.add('plaque--css');
+      if (!avecObservateur) { terminer(e); return e; }
+      var obs = new IntersectionObserver(function (entrees) {
+        entrees.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          obs.disconnect();
+          fig.classList.add('est-revelee');
+          setTimeout(function () { terminer(e); }, 2500);
+        });
+      }, { threshold: .18, rootMargin: '0px 0px -6% 0px' });
+      quandPret(function () { obs.observe(cadre); });
+      return e;
+    }
+
+    appliquer(e);
+
+    /* Dans une bande, les plaques se révèlent l'une après l'autre */
+    var piste = fig.closest('.bande__piste');
+    var decalage = piste ? Math.min(30, 11 * Math.max(0, tous('[data-plaque]', piste).indexOf(fig))) : 0;
+    function suivre(self) { viser(e, self.progress); }
+    e.declencheur = ST.create({
+      trigger: cadre,
+      start: 'clamp(top ' + (94 - decalage) + '%)',
+      end: 'clamp(top ' + (30 - decalage) + '%)',
+      onUpdate: suivre,
+      onRefresh: suivre
+    });
+
+    /* Recadrage interne : l'image, un peu plus grande que son cadre, glisse plus lentement que lui */
+    gsap.fromTo(fig, { '--plaque-par': -2.2 }, {
+      '--plaque-par': 2.2, ease: 'none',
+      scrollTrigger: { trigger: cadre, start: 'top bottom', end: 'bottom top', scrub: .4 }
+    });
+
+    /* Survol : l'image suit très légèrement le pointeur */
+    if (survolFin) {
+      var boite = null;
+      var poser = function () {
+        fig.style.setProperty('--plaque-mx', e.souris.x.toFixed(2));
+        fig.style.setProperty('--plaque-my', e.souris.y.toFixed(2));
+      };
+      cadre.addEventListener('pointerenter', function () { boite = cadre.getBoundingClientRect(); });
+      cadre.addEventListener('pointermove', function (ev) {
+        if (!e.fini) return;
+        if (!boite) boite = cadre.getBoundingClientRect();
+        var ax = Math.min(6, boite.width * .01), ay = Math.min(6, boite.height * .01);
+        gsap.to(e.souris, {
+          x: -((ev.clientX - boite.left) / boite.width - .5) * 2 * ax,
+          y: -((ev.clientY - boite.top) / boite.height - .5) * 2 * ay,
+          duration: .9, ease: 'power3.out', overwrite: true, onUpdate: poser
+        });
+      });
+      cadre.addEventListener('pointerleave', function () {
+        boite = null;
+        gsap.to(e.souris, { x: 0, y: 0, duration: 1.2, ease: 'power3.out', overwrite: true, onUpdate: poser });
+      });
+    }
+
+    /* Veille : une plaque visible depuis un moment ne reste jamais à moitié tirée */
+    if (avecObservateur) {
+      var garde = new IntersectionObserver(function (entrees) {
+        entrees.forEach(function (en) {
+          clearTimeout(e.veille);
+          if (e.fini) { garde.disconnect(); return; }
+          if (en.isIntersecting) e.veille = setTimeout(function () { viser(e, 1); }, 1900);
+        });
+      }, { threshold: .3 });
+      garde.observe(cadre);
+    }
+    return e;
+  }
+
+  function plaques() {
+    var liste = tous('[data-plaque]');
+    liste.forEach(poserLecture);
+    if (!anime) { liste.forEach(function (fig) { fig.classList.add('est-developpee'); }); return; }
+    liste.forEach(armerPlaque);
+    /* Les plaques déjà à l'écran au chargement se tirent d'elles mêmes, une fois le rideau levé */
+    quandPret(function () {
+      var rang = 0;
+      etats.forEach(function (e) {
+        if (!avecGsap || e.fini || e.cible >= .5 || !dansEcran(e.cadre)) return;
+        viser(e, 1, 2, .15 + rang * .14);
+        rang += 1;
+      });
+    });
+  }
+
+  /* 3. Cadres photo existants : uniquement ceux que personne d'autre n'anime */
+  function cadresExistants() {
+    if (!anime || !avecObservateur) return;
+    var liste = tous('.photo').filter(function (el) {
+      if (el.closest('[data-plaque], .plaque, [data-industries-suiveur], [data-sans-tirage], .entete, .menu-mobile, dialog')) return false;
+      if (el.hasAttribute('data-revele') || el.hasAttribute('data-parallaxe')) return false;
+      if (el.querySelector('[data-revele], [data-parallaxe]')) return false;
+      return !!el.querySelector('img');
+    });
+    if (!liste.length) return;
+    liste.forEach(function (el) { el.classList.add('photo--tirage'); });
+    var obs = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        obs.unobserve(en.target);
+        en.target.classList.add('est-developpee');
+      });
+    }, { threshold: .3, rootMargin: '0px 0px -6% 0px' });
+    quandPret(function () { liste.forEach(function (el) { obs.observe(el); }); });
+    nettoyages.push(function () {
+      obs.disconnect();
+      liste.forEach(function (el) { el.classList.remove('photo--tirage'); });
+    });
+  }
+
+  /* 4. Tirage : la séquence de l'accueil */
+  function tirage(section) {
+    var scene = section.querySelector('.tirage__scene');
+    var image = section.querySelector('.tirage__image');
+    var img = image ? image.querySelector('img') : null;
+    var reperes = section.querySelector('.tirage__reperes');
+    if (!scene || !img || !reperes || !anime || !avecGsap || typeof gsap.matchMedia !== 'function') return;
+
+    var voile = section.querySelector('.tirage__voile');
+    var note = section.querySelector('.tirage__note');
+    var accroche = section.querySelector('.tirage__vitre .tirage__accroche');
+    var surtitres = tous('.tirage__accroche .surtitre', section);
+    var premieres = tous('.tirage__titre .tirage__ligne:first-child > span', section);
+    var secondes = tous('.tirage__titre .tirage__ligne:nth-child(2) > span', section);
+    var fiche = note ? tous('.tirage__texte, .specs__titre, .specs__ligne', note) : [];
+    var mm = gsap.matchMedia();
+
+    section.classList.add('tirage--anime');
+    nettoyages.push(function () {
+      mm.revert();
+      section.classList.remove('tirage--anime', 'tirage--epingle', 'tirage--mobile');
+    });
+
+    /* Ordinateur : la scène reste collée (position sticky, aucun épinglage ScrollTrigger), la plaque grandit jusqu'au plein écran */
+    mm.add('(min-width: 900px) and (min-height: 560px)', function () {
+      section.classList.add('tirage--epingle');
+
+      /* L'image a la taille de la scène ; on calcule l'échelle et le décalage qui la logent exactement dans le cadre de départ */
+      function mesurer() {
+        var W = scene.clientWidth, H = scene.clientHeight;
+        var fw = reperes.offsetWidth, fh = reperes.offsetHeight;
+        if (!W || !H || !fw || !fh) return;
+        var ratio = (parseFloat(img.getAttribute('width')) / parseFloat(img.getAttribute('height'))) || (16 / 9);
+        var rw = Math.max(W, H * ratio), rh = rw / ratio;
+        section.style.setProperty('--tirage-s0', Math.max(fw / rw, fh / rh).toFixed(5));
+        section.style.setProperty('--tirage-tx', (reperes.offsetLeft + fw / 2 - W / 2).toFixed(2) + 'px');
+        section.style.setProperty('--tirage-ty', (reperes.offsetTop + fh / 2 - H / 2).toFixed(2) + 'px');
+      }
+      mesurer();
+      ST.addEventListener('refreshInit', mesurer);
+
+      gsap.set(section, { '--tirage-o': 0, '--tirage-e': 0, '--tirage-dev': 0, '--tirage-z': 0 });
+
+      /* Entrée : le masque de la plaque s'ouvre et le titre monte pendant que la scène arrive */
+      var entree = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: section, start: 'top 86%', end: 'top top', scrub: .5 }
+      });
+      entree.to(section, { '--tirage-o': 1, duration: .6, ease: 'power2.out' }, .1)
+        .fromTo(surtitres, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 }, .2)
+        .fromTo(premieres, { yPercent: 112 }, { yPercent: 0, duration: .5, ease: 'power3.out' }, .26)
+        .fromTo(secondes, { yPercent: 112 }, { yPercent: 0, duration: .5, ease: 'power3.out' }, .38)
+        .to({}, { duration: .1 });
+
+      /* Scène collée : la plaque passe au plein écran, les couleurs se développent, la fiche du laboratoire se pose */
+      var suite = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: .6 }
+      });
+      suite.to(section, { '--tirage-e': 1, duration: .5, ease: 'power2.inOut' }, .03)
+        .to(section, { '--tirage-dev': 1, duration: .5, ease: 'power1.inOut' }, .1)
+        .to(section, { '--tirage-z': 1, duration: .47 }, .53);
+      if (voile) suite.fromTo(voile, { opacity: 0 }, { opacity: 1, duration: .26 }, .3);
+      if (fiche.length) suite.fromTo(fiche, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .11, stagger: .035, ease: 'power2.out' }, .56);
+
+      return function () {
+        ST.removeEventListener('refreshInit', mesurer);
+        section.classList.remove('tirage--epingle');
+        ['--tirage-s0', '--tirage-tx', '--tirage-ty'].forEach(function (v) { section.style.removeProperty(v); });
+      };
+    });
+
+    /* Téléphone et petits écrans : aucun épinglage, la plaque passe du cadre à la pleine largeur en traversant l'écran */
+    mm.add('(max-width: 899px), (max-height: 559px)', function () {
+      section.classList.add('tirage--mobile');
+      gsap.set(section, { '--tirage-e': 0, '--tirage-dev': 0 });
+
+      gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: image, start: 'top 92%', end: 'top 14%', scrub: .4 }
+      }).to(section, { '--tirage-e': 1, duration: .62, ease: 'power2.inOut' }, .12)
+        .to(section, { '--tirage-dev': 1, duration: .7, ease: 'power1.inOut' }, .28);
+
+      if (accroche) {
+        gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: { trigger: accroche, start: 'top 90%', end: 'top 54%', scrub: .4 }
+        }).fromTo(surtitres, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, 0)
+          .fromTo(premieres, { yPercent: 112 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, .1)
+          .fromTo(secondes, { yPercent: 112 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, .3);
+      }
+      if (note && fiche.length) {
+        gsap.fromTo(fiche, { autoAlpha: 0, y: 16 }, {
+          autoAlpha: 1, y: 0, duration: .8, stagger: .08, ease: 'power2.out',
+          scrollTrigger: { trigger: note, start: 'top 88%', once: true }
+        });
+      }
+
+      return function () { section.classList.remove('tirage--mobile'); };
+    });
+  }
+
+  /* 5. Bande : la piste dépasse l'écran et glisse pendant que l'on défile, sans rien épingler */
+  function bande(el) {
+    var piste = el.querySelector('.bande__piste');
+    if (!piste || !anime || !avecGsap) return;
+    el.classList.add('bande--defile');
+    var glisse = gsap.fromTo(piste, { x: 0 }, {
+      x: function () { return -Math.max(0, piste.scrollWidth - el.clientWidth); },
+      ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true }
+    });
+    nettoyages.push(function () {
+      if (glisse.scrollTrigger) glisse.scrollTrigger.kill();
+      glisse.kill();
+      piste.style.removeProperty('transform');
+      el.classList.remove('bande--defile');
+    });
+  }
+
+  /* 6. Filets de sécurité */
+
+  /* Tout remettre à l'état final : rien ne reste masqué si quelque chose se passe mal */
+  function secours() {
+    etats.forEach(function (e) { e.p = 1; terminer(e); });
+    tous('[data-plaque]').forEach(function (fig) {
+      fig.classList.remove('plaque--css', 'est-revelee');
+      fig.classList.add('est-developpee');
+    });
+    nettoyages.forEach(function (fn) { try { fn(); } catch (e) { /* on continue */ } });
+    nettoyages = [];
+  }
+
+  var minuterie = 0;
+  function actualiser() {
+    if (!avecGsap || !anime) return;
+    clearTimeout(minuterie);
+    minuterie = setTimeout(function () { ST.sort(); ST.refresh(); }, 80);
+  }
+
+  function demarrer() {
+    try {
+      if (avecGsap) gsap.registerPlugin(ST);
+      tous('[data-bande]').forEach(bande);
+      tous('[data-tirage]').forEach(tirage);
+      plaques();
+      cadresExistants();
+      if (avecGsap && anime) {
+        if (doc.readyState === 'complete') actualiser(); else window.addEventListener('load', actualiser, { once: true });
+        if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(actualiser);
+      }
+    } catch (erreur) {
+      secours();
+      if (window.console && console.warn) console.warn('photos.js', erreur);
+    }
+  }
+
+  window.SynboliPhotos = {
+    actif: anime,
+    /* Révèle tout de suite une plaque (ou toutes) : utile si un contenu est affiché autrement que par le défilement */
+    reveler: function (fig) {
+      etats.forEach(function (e) { if (!fig || e.fig === fig) { if (avecGsap) viser(e, 1); else { e.p = 1; terminer(e); } } });
+    },
+    /* Arme une plaque ajoutée après le chargement */
+    armer: function (fig) {
+      if (!fig) return;
+      poserLecture(fig);
+      if (!anime) { fig.classList.add('est-developpee'); return; }
+      armerPlaque(fig);
+      actualiser();
+    },
+    actualiser: actualiser,
+    secours: secours
+  };
+
+  demarrer();
+  window.addEventListener('beforeprint', secours);
+})();

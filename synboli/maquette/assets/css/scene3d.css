@@ -1,0 +1,120 @@
+/* Synboli, ouverture de l'accueil en 3D (scene3d.css)
+   Accompagne assets/js/scene3d.js : la toile WebGL, le calque d'étiquettes posé dessus, les fiches des finalistes
+   et le témoin de phase du récit. La mise en page de l'ouverture elle même reste dans accueil.css.
+
+   1. Scène et toile   2. Étiquettes des axes, chiffres, repères   3. Finalistes : mire, filet, étiquette
+   4. Fiche qui se déplie   5. Témoin de phase   6. Image fixe (capture, mouvement réduit)
+
+   Sur ordinateur la scène occupe toute l'ouverture, sous le texte ; sur téléphone elle déborde du cadre
+   de la figure jusqu'aux bords de l'écran. Tout le texte vient de index.html. */
+
+/* 1. Scène et toile */
+.scene3d { position: absolute; inset: -36px calc(-1 * var(--marge)); z-index: 1; overflow: hidden; pointer-events: none; opacity: 0;
+  transition: opacity 1.6s var(--courbe); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.scene3d[hidden] { display: none; }
+.scene3d.est-active { opacity: 1; }
+.scene3d__toile { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; pointer-events: auto;
+  /* au doigt, seul le glissement horizontal fait tourner la scène : le défilement vertical reste au navigateur */
+  touch-action: pan-y; cursor: grab;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+.scene3d.est-saisie .scene3d__toile { cursor: grabbing; }
+.scene3d__calque { position: absolute; inset: 0; pointer-events: none; }
+.scene3d__calque > * { position: absolute; top: 0; left: 0; margin: 0; will-change: transform, opacity; }
+@media (min-width: 900px) {
+  .scene3d { inset: 0; }
+  /* le sol s'efface avant la rangée des industries */
+  .scene3d__toile { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 128px), transparent calc(100% - 62px));
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 128px), transparent calc(100% - 62px)); }
+}
+
+/* 2. Étiquettes des axes, chiffres de graduation, repères du plan et de la zone */
+.scene3d__axe, .scene3d__chiffre, .scene3d__repere { opacity: 0; white-space: nowrap; font-family: var(--mono); line-height: 1; text-transform: uppercase;
+  font-variant-numeric: tabular-nums; color: var(--texte-doux); }
+.scene3d__axe { font-size: 11px; font-weight: 500; letter-spacing: .1em; }
+.scene3d__chiffre { font-size: 10px; font-weight: 400; letter-spacing: .02em; }
+.scene3d__repere { display: inline-flex; align-items: center; gap: 7px; padding: 5px 8px 5px 7px; border: 1px solid var(--ligne-forte); border-radius: 2px;
+  background: var(--papier); font-size: 10px; font-weight: 500; letter-spacing: .1em; color: var(--acier-fonce); }
+.scene3d__repere::before { content: ''; width: 5px; height: 5px; border: 1px solid currentColor; border-radius: 50%; }
+.scene3d__repere[data-repere3d="plan"]::before { border-radius: 0; background: currentColor; }
+.scene3d.est-compact .scene3d__axe { font-size: 10px; letter-spacing: .08em; }
+.scene3d.est-compact .scene3d__chiffre { font-size: 9px; }
+.scene3d.est-compact .scene3d__repere { padding: 4px 6px; font-size: 9px; letter-spacing: .08em; }
+
+/* 3. Finalistes : filet d'annotation (svg), mire sur le point, étiquette */
+.scene3d__traits { width: 100%; height: 100%; overflow: visible; }
+.scene3d__traits polyline { fill: none; stroke: var(--encre); stroke-opacity: .62; stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke; opacity: 0; }
+.scene3d__mire { --f: 0; --d: calc(15px - 7px * var(--f)); width: 44px; height: 44px; border-radius: 50%; opacity: 0; color: var(--carmin); }
+.scene3d__mire::before, .scene3d__mire::after { content: ''; position: absolute; top: 50%; left: 50%; transition: transform .6s var(--courbe); }
+.scene3d__mire::before { width: calc(2 * var(--d) + 12px); height: 1px; margin: -.5px 0 0 calc(-1 * var(--d) - 6px);
+  background: linear-gradient(to right, currentColor 6px, transparent 6px, transparent calc(100% - 6px), currentColor calc(100% - 6px)); }
+.scene3d__mire::after { width: 1px; height: calc(2 * var(--d) + 12px); margin: calc(-1 * var(--d) - 6px) 0 0 -.5px;
+  background: linear-gradient(to bottom, currentColor 6px, transparent 6px, transparent calc(100% - 6px), currentColor calc(100% - 6px)); }
+.scene3d__mire.est-visible, .scene3d__finaliste.est-visible { pointer-events: auto; cursor: default; }
+.scene3d__mire.est-ouvert::before, .scene3d__mire.est-ouvert::after { transform: rotate(45deg); }
+.scene3d__finaliste { opacity: 0; font-family: var(--mono); text-transform: uppercase; color: var(--encre); }
+.scene3d__nom { position: relative; display: block; padding: 9px 12px 9px 0; white-space: nowrap; font-size: 10px; font-weight: 500; line-height: 1;
+  letter-spacing: .1em; font-variant-numeric: tabular-nums; transition: color .3s var(--courbe); }
+.scene3d__nom::before { content: ''; position: absolute; left: -7px; top: 50%; width: 1px; height: 9px; margin-top: -4.5px; background: currentColor; }
+.scene3d__finaliste.est-a-gauche .scene3d__nom { padding: 9px 0 9px 12px; }
+.scene3d__finaliste.est-a-gauche .scene3d__nom::before { left: auto; right: -7px; }
+.scene3d__finaliste.est-ouvert .scene3d__nom { color: var(--carmin); }
+.scene3d.a-fiche .scene3d__finaliste:not(.est-ouvert) .scene3d__nom { color: var(--texte-doux); }
+.scene3d.est-compact .scene3d__nom { font-size: 9px; letter-spacing: .08em; }
+
+/* 4. Fiche du finaliste : elle se déplie sous l'étiquette, ligne après ligne */
+.scene3d__fiche { --dx: 0px; position: absolute; top: calc(100% - 2px); left: -8px; z-index: 3; width: 248px; padding: 14px 16px 12px; border: 1px solid var(--ligne-forte);
+  border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--ombre-douce); font-size: 10px; line-height: 1.4; letter-spacing: .08em;
+  transform: translateX(var(--dx)); clip-path: inset(0 0 100% 0 round 6px); visibility: hidden; pointer-events: none;
+  transition: clip-path .55s var(--courbe), visibility 0s linear .55s; }
+.scene3d__finaliste.est-a-gauche .scene3d__fiche { left: auto; right: -8px; }
+.scene3d__finaliste.est-ouvert .scene3d__fiche { clip-path: inset(0 0 0 0 round 6px); visibility: visible; pointer-events: auto; transition: clip-path .7s var(--courbe), visibility 0s; }
+.scene3d__fiche-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--encre);
+  font-weight: 500; }
+.scene3d__fiche-tete span:last-child { display: inline-flex; align-items: center; gap: 6px; color: var(--carmin); }
+.scene3d__fiche-tete span:last-child::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.scene3d__fiche-lignes > div { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 27px;
+  border-bottom: 1px solid var(--ligne); opacity: 0; transform: translateY(6px);
+  transition: opacity .35s var(--courbe), transform .45s var(--courbe); }
+.scene3d__fiche-lignes dt { color: var(--texte-doux); }
+.scene3d__fiche-lignes dd { margin: 0; text-align: right; }
+.scene3d__finaliste.est-ouvert .scene3d__fiche-lignes > div { opacity: 1; transform: none; }
+.scene3d__finaliste.est-ouvert .scene3d__fiche-lignes > div:nth-child(1) { transition-delay: .12s; }
+.scene3d__finaliste.est-ouvert .scene3d__fiche-lignes > div:nth-child(2) { transition-delay: .17s; }
+.scene3d__finaliste.est-ouvert .scene3d__fiche-lignes > div:nth-child(3) { transition-delay: .22s; }
+.scene3d__finaliste.est-ouvert .scene3d__fiche-lignes > div:nth-child(4) { transition-delay: .27s; }
+.scene3d__finaliste.est-ouvert .scene3d__fiche-lignes > div:nth-child(5) { transition-delay: .32s; }
+/* jauge : la place du candidat le long de l'axe, sans chiffre (c'est une illustration) */
+.scene3d__jauge { --v: .5; position: relative; display: block; height: 9px;
+  background: linear-gradient(var(--ligne-forte), var(--ligne-forte)) 0 50% / 100% 1px no-repeat,
+    linear-gradient(to right, var(--ligne-forte) 1px, transparent 1px) 0 50% / 25% 5px repeat-x; border-right: 1px solid var(--ligne-forte); }
+.scene3d__jauge::before { content: ''; position: absolute; top: 3px; left: 0; width: 100%; height: 3px; background: var(--acier); transform-origin: left center;
+  transform: scaleX(0); transition: transform .9s var(--courbe) .3s; }
+.scene3d__jauge::after { content: ''; position: absolute; top: 0; left: calc(var(--v) * 100%); width: 1px; height: 9px; background: var(--encre); opacity: 0;
+  transition: opacity .3s var(--courbe) .9s; }
+.scene3d__finaliste.est-ouvert .scene3d__jauge::before { transform: scaleX(var(--v)); }
+.scene3d__finaliste.est-ouvert .scene3d__jauge::after { opacity: 1; }
+.scene3d__fiche-pied { padding-top: 9px; font-size: 9px; color: var(--texte-doux); opacity: 0; transition: opacity .4s var(--courbe); }
+.scene3d__finaliste.est-ouvert .scene3d__fiche-pied { opacity: 1; transition-delay: .42s; }
+.scene3d.est-compact .scene3d__fiche { width: 222px; padding: 12px 13px 10px; font-size: 9px; }
+
+/* 5. Témoin de phase : l'étape du récit en cours, comme un voyant d'instrument (seulement avec la scène 3D) */
+.ouverture--3d .ouverture__phases { position: absolute; top: 12px; left: 0; z-index: 2; display: grid; margin: 0; padding: 0; list-style: none; pointer-events: none;
+  font-family: var(--mono); font-size: 10px; font-weight: 400; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux);
+  font-variant-numeric: tabular-nums; }
+.ouverture__phases li { grid-area: 1 / 1; display: flex; align-items: center; white-space: nowrap; opacity: 0; transform: translateY(5px);
+  transition: opacity .5s var(--courbe), transform .6s var(--courbe); }
+.ouverture__phases li span { display: inline-flex; align-items: center; color: var(--encre); font-weight: 500; }
+.ouverture__phases li span::after { content: ''; width: 22px; height: 1px; margin: 0 9px; background: currentColor; opacity: .35; }
+.ouverture[data-phase="1"] .ouverture__phases [data-phase="1"], .ouverture[data-phase="2"] .ouverture__phases [data-phase="2"],
+.ouverture[data-phase="3"] .ouverture__phases [data-phase="3"], .ouverture[data-phase="4"] .ouverture__phases [data-phase="4"] { opacity: 1; transform: none; transition-delay: .25s; }
+@media (min-width: 900px) {
+  .ouverture--3d .ouverture__phases { position: relative; top: auto; left: auto; grid-column: 2; grid-row: 2; align-self: end; justify-items: end; font-size: 11px; }
+}
+
+/* 6. Image fixe : ?capture=1 ou mouvement réduit, rien ne bouge */
+.capture .scene3d, .capture .scene3d *, .capture .ouverture__phases li { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .scene3d, .ouverture__phases li { transition: none; }
+}

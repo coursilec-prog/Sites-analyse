@@ -1,7 +1,7 @@
 <footer class="pied">
   <section class="appel" aria-labelledby="appel-titre">
     <div class="conteneur conteneur--large appel__grille">
-      <h2 class="appel__titre" id="appel-titre" data-revele>Have a material challenge?</h2>
+      <h2 class="appel__titre" id="appel-titre">Have a material challenge?</h2>
       <div class="appel__suite" data-revele style="--d:.1s">
         <p>Tell us about the application and the properties you need, our chemists and AI team will get back to you</p>
         <div class="boutons">
@@ -100,7 +100,7 @@
     </div>
   </div>
 </footer>
-<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette>
+<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
     <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
     <p class="mono fenetre__surtitre">Redesign proposal</p>
@@ -113,6 +113,7 @@
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
+<div class="curseur" data-curseur-racine data-glisser="Drag" aria-hidden="true"><span class="curseur__reticule"></span><span class="curseur__etiquette" data-curseur-etiquette></span></div>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6.5 17.5l11-11M8.5 6.5h9v9"/></symbol>
