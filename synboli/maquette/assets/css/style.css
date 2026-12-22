@@ -451,6 +451,10 @@ select.saisie { padding-right: 44px; cursor: pointer;
 .js .mega__intro, .js .mega__liste > li { opacity: 0; transform: translateY(16px); transition: opacity .2s linear, transform .3s var(--courbe); }
 .js .mega.est-ouvert :is(.mega__intro, .mega__liste > li) { opacity: 1; transform: none;
   transition: opacity .5s var(--courbe) calc(.06s + var(--i, 0) * .045s), transform .8s cubic-bezier(.16, 1, .3, 1) calc(.06s + var(--i, 0) * .045s); }
+/* rang de cascade par défaut, quel que soit le nombre d'entrées : un --i écrit dans le HTML reste prioritaire, une entrée sans --i suit son rang */
+.mega__liste > li:nth-child(1) { --i: 1; } .mega__liste > li:nth-child(2) { --i: 2; } .mega__liste > li:nth-child(3) { --i: 3; } .mega__liste > li:nth-child(4) { --i: 4; }
+.mega__liste > li:nth-child(5) { --i: 5; } .mega__liste > li:nth-child(6) { --i: 6; } .mega__liste > li:nth-child(7) { --i: 7; } .mega__liste > li:nth-child(8) { --i: 8; }
+.mega__liste > li:nth-child(n + 9) { --i: 9; }
 .js .mega:not(.est-ouvert) .mega__vignette img { transform: scale(1.16); }
 .mega__grille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gouttiere); padding-block: 36px 40px; }
 .mega__intro { grid-column: 1 / span 3; display: flex; flex-direction: column; gap: 1rem; padding-right: 24px; border-right: 1px solid var(--ligne); }
@@ -496,6 +500,11 @@ select.saisie { padding-right: 44px; cursor: pointer;
 .menu-mobile.est-ouvert .menu-mobile__principal a .mono { opacity: 1; transition: opacity .5s linear calc(.42s + var(--i, 0) * .055s); }
 .menu-mobile.est-ouvert .menu-mobile__bloc { opacity: 1; transform: none;
   transition: opacity .6s var(--courbe) calc(.5s + var(--i, 0) * .08s), transform .9s cubic-bezier(.16, 1, .3, 1) calc(.5s + var(--i, 0) * .08s); }
+.menu-mobile__principal > li:nth-child(2) { --i: 1; } .menu-mobile__principal > li:nth-child(3) { --i: 2; } .menu-mobile__principal > li:nth-child(4) { --i: 3; }
+.menu-mobile__principal > li:nth-child(5) { --i: 4; } .menu-mobile__principal > li:nth-child(6) { --i: 5; } .menu-mobile__principal > li:nth-child(7) { --i: 6; }
+.menu-mobile__principal > li:nth-child(n + 8) { --i: 7; }
+.menu-mobile__bloc ~ .menu-mobile__bloc { --i: 1; } .menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc { --i: 2; }
+.menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc { --i: 3; }
 @media (prefers-reduced-motion: reduce) { .menu-mobile *, .mega, .mega * { transition-delay: 0s !important; } }
 @media (min-width: 1080px) { .menu-mobile { display: none !important; } }
 

@@ -2,7 +2,8 @@
    Chargée après societe.css. Classes préfixées ch3- ; les rares surcharges de classes tec- sont regroupées et signalées.
 
    1. Visualiseur : sélecteur de familles en onglets  2. Scène, lecture, légende des atomes  3. Repli SVG
-   4. États du visualiseur  5. Récit au défilement : ouverture, démarche inversée, méthode  6. Capture et mouvement réduit */
+   4. États du visualiseur  5. Récit au défilement : ouverture, démarche inversée, méthode  6. Capture et mouvement réduit
+   7. Registre des preuves (#evidence) : publications, brevets, études de cas */
 
 /* 1. Sélecteur : les trois monomères sont des boutons ; celui qui est enfoncé se prolonge dans la scène, comme un onglet */
 .ch3 { --ch3-fond: var(--givre); overflow: hidden; }
@@ -187,3 +188,39 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 
 @media (prefers-reduced-motion: reduce) {
   .ch3 *, .ch3 *::before, .ch3 *::after { transition: none !important; animation: none !important; }
 }
+
+/* 7. Registre des preuves : trois colonnes typographiques, filets fins, année et type en mono, flèche de lien
+   Une ligne réelle est un lien ; une ligne gabarit (ev-ligne--gabarit) est inerte et dite comme telle, en mono */
+.ev-registre { display: grid; gap: 44px var(--gouttiere); margin-top: clamp(36px, 5vw, 64px); }
+.ev-colonne { min-width: 0; }
+.ev-colonne__tete { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--encre); }
+.ev-colonne__lettre { display: inline-grid; place-items: center; flex: 0 0 auto; width: 26px; height: 26px; border: 1px solid var(--ligne-forte); border-radius: 50%;
+  font-family: var(--mono); font-size: .6875rem; color: var(--acier-fonce); }
+.ev-colonne__titre { flex: 1 1 auto; font-size: 1.25rem; font-weight: 500; letter-spacing: -.012em; line-height: 1.2; }
+.ev-colonne__tete .icone { flex: 0 0 auto; width: 20px; height: 20px; color: var(--acier-fonce); }
+.ev-colonne__texte { min-height: 4.5em; margin: 14px 0 6px; max-width: 30em; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
+ol.ev-liste { display: grid; margin: 0; padding: 0; list-style: none; }
+.ev-ligne { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 6px 16px; align-items: start; padding: 18px 0 20px;
+  border-bottom: 1px solid var(--ligne); color: inherit; text-decoration: none; }
+.ev-ligne > * { grid-column: 1; margin: 0; }
+.ev-ligne__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.ev-ligne__meta span:first-child { min-width: 3.2em; color: var(--encre); font-variant-numeric: tabular-nums; }
+.ev-ligne__titre { font-size: 1.0625rem; font-weight: 500; line-height: 1.35; letter-spacing: -.008em; text-wrap: pretty; }
+.ev-ligne__detail { font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
+.ev-ligne > .ev-ligne__fleche { grid-column: 2; grid-row: 1 / span 3; align-self: start; width: 18px; height: 18px; margin-top: 1px; transition: transform .45s var(--courbe), color .3s; }
+a.ev-ligne::before { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--encre); transform: scaleX(0); transform-origin: left center;
+  transition: transform .6s var(--courbe); }
+a.ev-ligne:hover::before, a.ev-ligne:focus-visible::before { transform: none; }
+a.ev-ligne:hover .ev-ligne__fleche, a.ev-ligne:focus-visible .ev-ligne__fleche { transform: translateX(4px); color: var(--carmin); }
+.ev-ligne__reserve { display: inline-flex; align-items: center; gap: 7px; flex-basis: 100%; color: var(--acier-fonce); }
+.ev-ligne__reserve::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin); }
+.ev-ligne--gabarit { border-bottom-style: dashed; }
+.ev-ligne--gabarit .ev-ligne__meta span:first-child { color: var(--texte-doux); }
+.ev-ligne--gabarit .ev-ligne__titre { font-family: var(--mono); font-size: .75rem; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; line-height: 1.6; color: var(--acier-fonce); }
+.ev-ligne--gabarit .ev-ligne__fleche { color: var(--ligne-forte); }
+.ev-note { display: flex; align-items: baseline; gap: 12px; max-width: 62em; margin-top: 28px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em;
+  line-height: 1.7; text-transform: uppercase; color: var(--texte-doux); }
+.ev-note__marque { flex: 0 0 22px; align-self: center; height: 0; border-top: 1px dashed var(--ligne-forte); }
+@media (min-width: 700px) and (max-width: 1023px) { .ev-registre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .ev-registre { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(28px, 3.4vw, 56px); } }
+.capture .ev-ligne, .capture .ev-ligne * { transition: none !important; }
