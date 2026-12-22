@@ -71,6 +71,9 @@
     return b;
   }
 
+  /* format d'ouverture : le téléphone quand la place ne permet pas de lire la page entière */
+  C.appareilDepart = () => (innerWidth < 720 || (innerWidth > 959 && innerWidth < 1180) ? 'telephone' : 'ordinateur');
+
   /* o : { appareil, titre, sur(message), raccourcis: historique } */
   C.Cadre = function (o) {
     const b = boite(o);

@@ -28,7 +28,7 @@
 .ed-nom { padding-left: 6px; font-size: .9375rem; }
 .ed-etats { gap: 6px; }
 .ed-corps { display: grid; grid-template-columns: minmax(460px, 5fr) minmax(0, 7fr); min-height: 0; }
-.ed-form { min-width: 0; padding: 20px 24px 40px; overflow: hidden auto; border-right: 1px solid var(--ligne); background: var(--surface); scrollbar-gutter: stable; }
+.ed-form { container-type: inline-size; min-width: 0; padding: 20px 24px 40px; overflow: hidden auto; border-right: 1px solid var(--ligne); background: var(--surface); scrollbar-gutter: stable; }
 .ed-bloc { display: grid; gap: 18px; }
 .ed-bloc + .ed-bloc { margin-top: 30px; }
 .ed-deux { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px 14px; align-items: end; }
@@ -76,4 +76,6 @@
   .ed-apercu { padding: 12px; }
 }
 
-@media (min-width: 721px) { .co .outils .recherche { flex: 0 1 260px; min-width: 230px; } }
+@media (min-width: 721px) { .co-outils .recherche { flex: 0 1 260px; min-width: 240px; } }
+/* formulaire étroit : la date et le type l'un sous l'autre, pour lire le mois en entier */
+@container (max-width: 460px) { .ed-deux { grid-template-columns: 1fr; } }

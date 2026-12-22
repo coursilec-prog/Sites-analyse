@@ -69,7 +69,13 @@
       if (choix.selectedIndex < 0) choix.selectedIndex = 0;
       var premier = tous('input, textarea', form).filter(function (c) { return c.required && !c.value.trim(); })[0] || choix;
       /* motion.js donne le focus à la section à la fin du défilement : le premier champ à remplir le reçoit juste après */
-      var viser = function () { if (!form.contains(doc.activeElement)) premier.focus({ preventScroll: true }); };
+      var viser = function () {
+        if (form.contains(doc.activeElement)) return;
+        premier.focus({ preventScroll: true });
+        /* clic pendant le chargement ou en plein défilement : l'arrivée peut tomber à côté, on y ramène */
+        var r = premier.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) section.scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' });
+      };
       section.addEventListener('focus', function () { setTimeout(viser, 0); }, { once: true });
       setTimeout(viser, calme ? 50 : 2000);
     }, true);   /* en capture : le défilement doux de motion.js prend ensuite le lien vers la section */

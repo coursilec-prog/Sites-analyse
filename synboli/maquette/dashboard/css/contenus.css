@@ -16,6 +16,7 @@
 .ct-saisie:focus { border-color: var(--acier); box-shadow: 0 0 0 3px var(--acier-fond); }
 .ct-saisie::placeholder { color: var(--texte-pale); opacity: 1; }
 .ct-saisie--zone { resize: none; overflow: hidden; }
+.ct-saisie:is([aria-readonly='true'], :read-only:not([contenteditable])) { color: var(--texte-doux); cursor: default; }
 .ct-saisie[contenteditable] { white-space: pre-wrap; }
 .ct-saisie[contenteditable].est-vide::before { content: attr(data-exemple); color: var(--texte-pale); pointer-events: none; float: left; height: 0; }
 /* réserve la hauteur de l'exemple quand il tient sur plusieurs lignes */

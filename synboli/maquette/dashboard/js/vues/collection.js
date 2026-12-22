@@ -64,7 +64,7 @@
     c.monterListe = function (el) {
       let filtre = 'tout', texte = '', choix = '';
       el.appendChild(T.entete({ surtitre: 'Contenu', titre: o.mots.titre, texte: o.mots.texte, actions: [C.creer(`<a class="bt bt--plein" href="#/${o.cle}/${o.route}" data-droit="modifier" data-guide="${o.cle}-${o.route}">${I.plus}${o.mots.nouveau}</a>`)] }));
-      const barre = C.creer(`<div class="outils"><label class="recherche">${I.chercher}<input class="saisie" type="search" placeholder="${o.mots.cherche}" aria-label="${o.mots.cherche}"></label><div class="segments co-filtres" role="group" aria-label="Filtrer"></div>${o.choix ? `<select class="saisie co-choix" aria-label="${o.choix.nom}"><option value="">${o.choix.tous}</option>${o.choix.valeurs.map((v) => `<option value="${v[0]}">${ech(v[1])}</option>`).join('')}</select>` : ''}</div>`);
+      const barre = C.creer(`<div class="outils co-outils"><label class="recherche">${I.chercher}<input class="saisie" type="search" placeholder="${o.mots.cherche}" aria-label="${o.mots.cherche}"></label><div class="segments co-filtres" role="group" aria-label="Filtrer"></div>${o.choix ? `<select class="saisie co-choix" aria-label="${o.choix.nom}"><option value="">${o.choix.tous}</option>${o.choix.valeurs.map((v) => `<option value="${v[0]}">${ech(v[1])}</option>`).join('')}</select>` : ''}</div>`);
       const cadre = C.creer(`<div class="co co--${o.cle}"></div>`);
       el.appendChild(barre);
       el.appendChild(cadre);
@@ -145,7 +145,7 @@
         q('.ed-apercu__zone').appendChild(f);
         return ex;
       });
-      const pilote = { appareil: innerWidth < 720 ? 'telephone' : 'ordinateur', theme: extraits[0].theme, regler(a) { pilote.appareil = a; extraits.forEach((ex) => ex.regler(a)); }, poserTheme(t) { pilote.theme = t; extraits.forEach((ex) => ex.poserTheme(t)); } };
+      const pilote = { appareil: C.appareilDepart(), theme: extraits[0].theme, regler(a) { pilote.appareil = a; extraits.forEach((ex) => ex.regler(a)); }, poserTheme(t) { pilote.theme = t; extraits.forEach((ex) => ex.poserTheme(t)); } };
       pilote.regler(pilote.appareil);
       q('.pe-milieu').appendChild(C.commandesCadre(pilote));
       let minuteur = 0;

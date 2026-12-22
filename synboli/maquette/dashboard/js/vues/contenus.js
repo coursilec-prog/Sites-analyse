@@ -292,7 +292,9 @@
 
   /* Texte mis en forme : une phrase, passage en nuance, gras, lien. Maj Entrée pour une nouvelle ligne */
   function saisieRiche(o) {
-    const el = creer(`<div class="ct-saisie" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" lang="${o.langue}"></div>`);
+    const libre = T.peut('modifier');
+    const el = creer(`<div class="ct-saisie" contenteditable="${libre}" role="textbox" aria-multiline="true" spellcheck="${libre}" lang="${o.langue}"></div>`);
+    if (!libre) { el.tabIndex = 0; el.setAttribute('aria-readonly', 'true'); }
     el.setAttribute('aria-label', o.nom || o.libelle || 'Texte');
     if (o.exemple) el.dataset.exemple = o.exemple;
     el.innerHTML = M.nettoyer(o.valeur || '');
@@ -356,6 +358,7 @@
   function saisieSimple(o) {
     const el = o.lignes ? creer(`<textarea class="ct-saisie ct-saisie--zone" rows="${o.lignes}"></textarea>`) : creer(`<input class="ct-saisie" type="${o.type || 'text'}">`);
     el.lang = o.langue || 'fr';
+    el.readOnly = !T.peut('modifier');
     el.setAttribute('aria-label', o.nom || o.libelle || 'Texte');
     if (o.exemple) el.placeholder = o.exemple;
     if (o.max) el.maxLength = o.max;
@@ -402,7 +405,7 @@
       duo.appendChild(boite);
     });
     const bouton = (icone, titre, faire, classe) => {
-      const b = creer(`<button type="button" class="ct-outil ${classe || ''}" title="${ech(titre)}" aria-label="${ech(titre)}">${icone}</button>`);
+      const b = creer(`<button type="button" class="ct-outil ${classe || ''}" data-droit="modifier" title="${ech(titre)}" aria-label="${ech(titre)}">${icone}</button>`);
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', faire);
       outils.appendChild(b);
@@ -442,7 +445,7 @@
   /* Choix de puces : familles, propriétés. o : { libelle, choix:[{fr,en,cle}], valeur:[{fr,en}], sur(liste), exemple } */
   function champPuces(o) {
     const el = creer(`<div class="ct-champ ct-puces" role="group"><div class="ct-champ__tete"><span class="ct-champ__nom">${ech(o.libelle)}</span><span class="ct-champ__etat"></span></div>
-      <div class="ct-puces__zone"><ul class="ct-puces__liste"></ul><input class="ct-puces__saisie" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
+      <div class="ct-puces__zone"><ul class="ct-puces__liste"></ul><input class="ct-puces__saisie" data-droit="modifier" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>
       <ul class="ct-puces__choix" role="listbox" hidden></ul>${o.aide ? `<p class="ct-aide">${ech(o.aide)}</p>` : ''}</div>`);
     const liste = el.querySelector('.ct-puces__liste'), saisie = el.querySelector('input'), choix = el.querySelector('.ct-puces__choix');
     const idChoix = ID();
@@ -457,7 +460,7 @@
       liste.innerHTML = '';
       valeur.forEach((x, i) => {
         const memes = !x.en || x.en === x.fr;
-        const li = creer(`<li class="ct-puce"><span>${ech(x.fr || x.en)}</span>${memes ? '' : `<span class="ct-puce__en" lang="en">${ech(x.en)}</span>`}<button type="button" aria-label="Retirer ${ech(x.fr || x.en)}">${icones.croix}</button></li>`);
+        const li = creer(`<li class="ct-puce"><span>${ech(x.fr || x.en)}</span>${memes ? '' : `<span class="ct-puce__en" lang="en">${ech(x.en)}</span>`}<button type="button" data-droit="modifier" aria-label="Retirer ${ech(x.fr || x.en)}">${icones.croix}</button></li>`);
         li.querySelector('button').addEventListener('click', () => { valeur.splice(i, 1); changer(); saisie.focus(); });
         liste.appendChild(li);
       });
@@ -544,7 +547,7 @@
     const c = (M.valeur('pages', 'travail') || []).filter((x) => x.id === id)[0];
     return c && c.fr && c.fr.nom ? brut(c.fr.nom) : 'Page';
   }
-  const titreSection = (s) => brut((s.titre && (s.titre.fr || s.titre.en)) || 'Section').replace(/,(?=[^\s\d])/g, ', ');
+  const titreSection = (s) => brut((s.titre && (s.titre.fr || s.titre.en)) || 'Section');
   function libelleChamp(page, cle) {
     const c = champ(page, cle), p = donnees.parId[page];
     const s = c && p.sections.filter((x) => x.id === c.section)[0];
@@ -564,7 +567,7 @@
         .then(() => { fait++; if (suivi) suivi(fait, bons.length, f.name); });
     });
     return suite.then(() => {
-      if (refuses.length) T.message(refuses.length === 1 ? 'Fichier non repris : ' + refuses[0].name + ', les formats acceptés sont PNG, JPEG, WebP, AVIF, GIF et SVG' : refuses.length + ' fichiers non repris, les formats acceptés sont PNG, JPEG, WebP, AVIF, GIF et SVG');
+      if (refuses.length) T.message(refuses.length === 1 ? 'Fichier non repris : ' + refuses[0].name + ', les formats acceptés sont PNG, JPEG, WebP, AVIF, GIF et SVG' : refuses.length + ' fichiers non repris, les formats acceptés sont PNG, JPEG, WebP, AVIF, GIF et SVG', { ton: 'alerte' });
       return ajoutes;
     });
   }
@@ -577,7 +580,6 @@
     zone.addEventListener('dragleave', (e) => { if (!fichiers(e)) return; n = Math.max(0, n - 1); if (!n) zone.classList.remove('est-survolee'); });
     zone.addEventListener('drop', (e) => { if (!fichiers(e)) return; e.preventDefault(); n = 0; zone.classList.remove('est-survolee'); if (e.dataTransfer.files.length) sur(e.dataTransfer.files); });
   }
-  const poids = (o) => (o >= 1048576 ? T.nombre(Math.round(o / 1048576 * 10) / 10) + '\u00a0Mo' : T.nombre(Math.max(1, Math.round(o / 1024))) + '\u00a0Ko');
 
   /* 6. Liste à réordonner : glisser la poignée, ou flèches haut et bas sur la poignée
      o : { items: 'sélecteur', poignee: 'sélecteur', sur(de, vers), nom(li) } */
@@ -659,7 +661,7 @@
     traductions: traductions, aRevoir: aRevoir, lireSeo: lireSeo, origineSeo: origineSeo,
     pageChangee: pageChangee, pagePersonnalisee: pagePersonnalisee, titrePage: titrePage, titreSection: titreSection, libelleChamp: libelleChamp,
     saisieRiche: saisieRiche, saisieSimple: saisieSimple, champBilingue: champBilingue, champPuces: champPuces,
-    adresseImage: adresseImage, montrerImage: montrerImage, vignetteSite: vignetteSite, imageSite: imageSite, usages: usages, importer: importer, depot: depot, poids: poids,
+    adresseImage: adresseImage, montrerImage: montrerImage, vignetteSite: vignetteSite, imageSite: imageSite, usages: usages, importer: importer, depot: depot,
     reordonner: reordonner
   };
 })();

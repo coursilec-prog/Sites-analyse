@@ -203,7 +203,7 @@
     const q = (s) => vue.querySelector(s);
     const volet = q('.pe-page'), onglets = q('.pe-onglets');
 
-    const cadre = new C.Cadre({ appareil: innerWidth < 720 ? 'telephone' : 'ordinateur', titre: 'Page « ' + nom() + ' » en cours de modification', sur: recevoir, raccourcis: { annuler: () => defaire('annuler'), retablir: () => defaire('retablir') } });
+    const cadre = new C.Cadre({ appareil: C.appareilDepart(), titre: 'Page « ' + nom() + ' » en cours de modification', sur: recevoir, raccourcis: { annuler: () => defaire('annuler'), retablir: () => defaire('retablir') } });
     q('.pe-milieu').appendChild(C.commandesCadre(cadre));
     q('.pe-scene').appendChild(cadre.el);
     const ouvrir = () => cadre.charger(C.adressePage(fiche(), T.langue, 'edition'));
@@ -215,7 +215,14 @@
     const paire = (cle) => (site ? { fr: C.lireTexte(id, cle, 'fr'), en: C.lireTexte(id, cle, 'en') } : { fr: C.lire(chemin(cle, 'fr')) || '', en: C.lire(chemin(cle, 'en')) || '' });
     const depart = (cle) => (site ? C.champ(id, cle) : null);
 
+    /* sans le droit de modifier : la frappe est arrêtée dans la page, avant tout changement */
+    let refuse = 0;
+    function refuser(e) {
+      e.preventDefault();
+      if (Date.now() - refuse > 5000) { refuse = Date.now(); T.message('Votre rôle permet de lire cette page, pas de la modifier', { ton: 'alerte' }); }
+    }
     function ecrireTexte(cle, l, html, depuisCadre) {
+      if (!T.peut('modifier')) return;
       const o = depart(cle), v = C.normal(html);
       if (v === C.normal(paire(cle)[l])) return;
       C.traductions.avant(id, cle, l, paire(cle), o);
@@ -266,6 +273,7 @@
 
     function recevoir(m) {
       if (m.type === 'synboli:pret') {
+        if (!T.peut('modifier')) cadre.iframe.contentDocument.addEventListener('beforeinput', refuser, true);
         if (cleDepart) { const c = cleDepart; cleDepart = null; choisir(c, 'adresse'); }
         else if (choisie) cadre.envoyer({ type: 'synboli:aller', cle: choisie });
       } else if (m.type === 'synboli:texte' && m.cle) ecrireTexte(m.cle, langueCadre, m.html, true);
@@ -312,7 +320,9 @@
     }
     function defiler(cible) {
       const r = cible.getBoundingClientRect(), v = volet.getBoundingClientRect();
-      if (r.top < v.top + 60 || r.bottom > v.bottom - 20) volet.scrollTo({ top: volet.scrollTop + r.top - v.top - Math.max(70, (v.height - r.height) / 3), behavior: T.calme ? 'auto' : 'smooth' });
+      /* la recherche et le titre de section restent collés en haut du volet */
+      const tete = volet.querySelector('.pe-chercher'), haut = (tete ? tete.offsetHeight + 50 : 0) + 14;
+      if (r.top < v.top + haut || r.bottom > v.bottom - 20) volet.scrollTo({ top: volet.scrollTop + r.top - v.top - Math.max(haut, (v.height - r.height) / 3), behavior: T.calme ? 'auto' : 'smooth' });
     }
 
     /* onglets du volet */
@@ -345,6 +355,8 @@
       volet.innerHTML = '';
       Object.keys(champs).forEach((k) => delete champs[k]);
       const tete = C.creer(`<div class="pe-chercher"><label class="recherche">${I.chercher}<input class="saisie" type="search" placeholder="Rechercher dans la page" aria-label="Rechercher dans la page"></label><div class="pe-filtres" role="group" aria-label="Filtrer les textes"></div></div>`);
+      /* les titres de section se collent sous la recherche, dont la hauteur change avec les filtres */
+      new ResizeObserver(() => { if (tete.isConnected) tete.parentNode.style.setProperty('--haut-chercher', tete.offsetHeight + 'px'); }).observe(tete);
       const zone = C.creer('<div class="pe-sections"></div>');
       volet.appendChild(tete);
       volet.appendChild(zone);
@@ -370,7 +382,12 @@
           zone.appendChild(section(sec, l, actif && n <= 60));
         });
         if (!n) zone.appendChild(T.vide({ icone: t ? 'recherche' : 'texte', titre: t ? 'Aucun texte ne correspond' : filtre === 'revoir' ? 'Toutes les traductions sont à jour' : 'Aucun texte modifié sur cette page', texte: t ? 'La recherche porte sur le français et l’anglais' : '' }));
-        else if (!actif && !Object.keys(sections).some((k) => sections[k].ouverte)) ouvrirSection(site.sections[0].id, true);
+        else if (!actif && !Object.keys(sections).some((k) => sections[k].ouverte)) {
+          /* de retour sur toute la page : la section du champ en cours, sinon la première */
+          const c = choisie && C.champ(id, choisie);
+          ouvrirSection(c && sections[c.section] ? c.section : site.sections[0].id, true);
+          if (c && champs[choisie]) { marquerChoisie(choisie); requestAnimationFrame(() => { if (champs[choisie]) defiler(champs[choisie].el); }); }
+        }
         filtres();
       }
       tete.remplir = remplir;
@@ -567,7 +584,12 @@
       if (m && m.el) { m.el.classList.add('pe-menu'); const c = m.el.querySelector('[aria-checked=true]'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' }); } }
     });
     function montrerCote(c) { vue.dataset.cote = c; vue.querySelectorAll('[data-cote]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cote === c)); if (c === 'scene') requestAnimationFrame(cadre.ajuster); }
-    vue.querySelectorAll('.pe-bascule [data-cote]').forEach((b) => b.addEventListener('click', () => montrerCote(b.dataset.cote)));
+    vue.querySelectorAll('.pe-bascule [data-cote]').forEach((b) => b.addEventListener('click', () => {
+      montrerCote(b.dataset.cote);
+      /* au téléphone, l'autre côté s'ouvre sur l'élément en cours */
+      const c = b.dataset.cote === 'volet' && choisie && volet.querySelector('.est-choisi');
+      if (c) requestAnimationFrame(() => defiler(c));
+    }));
     vue.dataset.cote = cleDepart && innerWidth < 960 ? 'volet' : 'scene';
     montrerCote(vue.dataset.cote);
 

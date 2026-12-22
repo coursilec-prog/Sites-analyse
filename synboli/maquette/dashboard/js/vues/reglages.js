@@ -182,7 +182,14 @@
       onglets = h`<nav class="onglets" aria-label="Réglages">${ONGLETS.map(function (o) { return h`<a href="#/reglages/${o.id}" data-id="${o.id}">${T.icone(o.icone, 16)}${o.nom}</a>`; })}</nav>`;
       el.append(T.entete({ surtitre: 'Réglages', titre: 'Réglages du site', texte: 'Chaque changement se voit tout de suite dans l’aperçu, puis sur le site à la mise en ligne' }), onglets, zone);
       ouvrir(params[0] || 'theme');
-      T.ecouter(function (m) { if (m.sujet === 'travail' && cadre) cadre.suivre(); });
+      /* une valeur changée ailleurs (rétablie, annulée, reprise ou modifiée dans un autre onglet) se relit aussitôt dans les champs */
+      var ici = false, minuteur = 0, geste = function (e) { ici = volet.contains(e.target); };
+      ['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, geste, true); T.surQuitter(function () { document.removeEventListener(n, geste, true); }); });
+      T.ecouter(function (m) {
+        if (m.sujet !== 'travail' && m.sujet !== 'tout') return; if (cadre) cadre.suivre();
+        if (ici && document.hasFocus()) return;
+        clearTimeout(minuteur); minuteur = setTimeout(function () { if (volet.isConnected && !(volet.contains(document.activeElement) && document.hasFocus())) volet.replaceChildren(DESSIN[actif]()); }, 60);
+      });
     },
     params: function (p) { T.vider(); ouvrir(p[0] || 'theme'); },
     langue: function () { if (cadre) cadre.langue(); if (actif === 'referencement') referencement.redessiner(); },

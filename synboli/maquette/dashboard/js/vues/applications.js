@@ -414,7 +414,7 @@
       clearTimeout(minuteur);
       minuteur = setTimeout(() => cadre.appliquer(), 90);
     };
-    const cadre = new C.Cadre({ appareil: innerWidth < 720 ? 'telephone' : 'ordinateur', titre: 'Aperçu de la nouvelle page', sur: recevoir });
+    const cadre = new C.Cadre({ appareil: C.appareilDepart(), titre: 'Aperçu de la nouvelle page', sur: recevoir });
 
     const vue = C.creer(`<div class="as">
       <div class="as-tete"><a class="bt bt--nu as-retour" href="#/pages">${I.gauche}Pages</a><h1 class="as-titre">Nouvelle page Application</h1><button type="button" class="bt bt--nu as-abandon">Abandonner</button></div>
