@@ -18,7 +18,9 @@ curl -fsSL "https://codeload.github.com/$DEPOT/tar.gz/$VERSION" \
   | tar -xz -C public --strip-components=3 --wildcards "*/synboli/maquette/*"
 test -f public/index.html
 
-for page in public/*.html; do
+for page in public/*.html public/fr/*.html; do
+  [ -f "$page" ] || continue
+  sed -i "s#<meta property=\"og:image\" content=\"\.\./assets/#<meta property=\"og:image\" content=\"assets/#" "$page"
   grep -q '<meta name="robots"' "$page" \
     || sed -i "s#<meta charset=\"utf-8\">#<meta charset=\"utf-8\">\n<meta name=\"robots\" content=\"noindex, nofollow\">#" "$page"
   grep -q 'twitter:card' "$page" \
