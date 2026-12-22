@@ -19,7 +19,7 @@
 .langues__courant { color: var(--encre); font-weight: 500; }
 .langues__courant::after { content: ''; position: absolute; left: 7px; right: 7px; top: calc(50% + 9px); height: 1px; background: currentColor; }
 .langues__lien { color: var(--texte-doux); text-decoration: none; transition: color .25s; }
-.langues__lien::before { content: ''; position: absolute; left: -1px; top: 50%; width: 1px; height: 12px; margin-top: -6px; background: var(--ligne-forte); transform: rotate(18deg); }
+.langues > * + *::before { content: ''; position: absolute; left: -1px; top: 50%; width: 1px; height: 12px; margin-top: -6px; background: var(--ligne-forte); transform: rotate(18deg); }
 .langues__lien:hover { color: var(--encre); }
 .entete__langues { display: none; }
 /* tablette : la bascule reste visible à côté du bouton, le menu plein écran la reprend */

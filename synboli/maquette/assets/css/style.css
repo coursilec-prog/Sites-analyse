@@ -610,6 +610,8 @@ select.saisie { padding-right: 44px; cursor: pointer;
 .pastille-maquette:hover { background: var(--blanc); border-color: var(--encre); }
 .entete-cachee .pastille-maquette[data-maquette-pastille] { transform: translateY(calc(-1 * var(--entete-h) - env(safe-area-inset-top, 0px))); pointer-events: none; }
 @media (min-width: 1080px) { .pastille-maquette { left: calc(max(var(--marge), env(safe-area-inset-left, 0px)) + 112px); } }
+/* Très grand écran : la pastille suit le logo, dont le conteneur est centré */
+@media (min-width: 1553px) { .pastille-maquette { left: calc(max(var(--marge), 50% - 720px) + 112px); } }
 .capture .pastille-maquette, .capture .fenetre { display: none !important; }
 
 /* Impression : pas d'en tête collant ni de fenêtres */

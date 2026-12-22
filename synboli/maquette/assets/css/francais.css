@@ -20,3 +20,8 @@
 @media (max-width: 639px) {
   .tec-flacon__num { padding-inline: 4px; line-height: 1.45; white-space: normal; }
 }
+
+/* 4. Pastille « Maquette » sur très grand écran : elle suit le logo, dont le conteneur est centré (elle passait sur le symbole au delà de 1552 px) */
+@media (min-width: 1553px) {
+  .pastille-maquette { left: calc(max(var(--marge), 50% - 720px) + 112px); }
+}

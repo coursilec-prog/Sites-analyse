@@ -72,6 +72,7 @@ def typographie(t):
     t = re.sub(r'(?<=\d)[ \u00a0]+à[ \u00a0]+(?=\d)', NBSP + 'à' + NBSP, t)
     t = re.sub(r'(?<=\d)[ \u00a0]+' + UNITES + r'(?![\w²³])', NBSP + r'\1', t)
     t = re.sub(r'(?<=\d)[ \u00a0]+(?=°C)', NBSP, t)
+    t = re.sub(r'\b(Convergence|en|France|BIG|Slush)[ ](?=IA\b|20\d\d\b)', r'\1' + NBSP, t)
     return t
 
 
@@ -278,7 +279,10 @@ def traduire_donnees(valeur, dico, nom_cle=''):
     if isinstance(valeur, list):
         # les listes d'identifiants (industries, must…) ne portent que des mots minuscules sans espace
         return [traduire_donnees(v, dico, nom_cle + '[]') for v in valeur]
-    if not isinstance(valeur, str) or nom_cle in CLES_TECHNIQUES or not LETTRE.search(valeur):
+    if not isinstance(valeur, str) or not LETTRE.search(valeur):
+        return valeur
+    # une même clé (offer, also) porte tantôt un identifiant, tantôt un libellé affiché : la forme de la valeur tranche
+    if nom_cle in CLES_TECHNIQUES and re.fullmatch(r'[a-z0-9_]+(?:\.html)?', valeur):
         return valeur
     if nom_cle.endswith('[]') and re.fullmatch(r'[a-z0-9_]+', valeur):
         return valeur
