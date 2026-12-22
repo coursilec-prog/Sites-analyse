@@ -25,7 +25,7 @@
   }
   function legende(series, aplat) {
     if (series.length < 2) return null;
-    return h`<ul class="graphe__legende">${series.map(function (x, i) { return h`<li><span class="graphe__cle ${aplat ? 'graphe__cle--aplat' : ''}" style="--c:${couleur(x, i)}"></span>${x.nom}</li>`; })}</ul>`;
+    return h`<ul class="graphe__legende">${series.map(function (x, i) { return h`<li><span class="graphe__cle ${aplat ? 'graphe__cle--aplat' : x.tirets ? 'graphe__cle--tirets' : ''}" style="--c:${couleur(x, i)}"></span>${x.nom}</li>`; })}</ul>`;
   }
   function table(d, o) {
     return h`<div class="graphe__table" hidden><table class="table"><caption class="sr">${o.titre || 'Données du graphique'}</caption><thead><tr><th scope="col">${o.axe || 'Période'}</th>${d.series.map(function (x) { return h`<th scope="col" class="num">${x.nom}</th>`; })}</tr></thead>
@@ -107,7 +107,7 @@
       c.d.series.forEach(function (serie, k) {
         var p = serie.valeurs.map(function (v, i) { return [A.x(i), A.y(+v || 0)]; }), chemin = lisse(p, A.base);
         if (k === 0 && c.o.aire !== false) s('path', { d: chemin + 'L' + p[n - 1][0] + ' ' + A.base + 'L' + p[0][0] + ' ' + A.base + 'Z', style: 'fill:' + couleur(serie, k) + ';opacity:.1' }, g);
-        s('path', { d: chemin, class: 'graphe__trait', style: 'stroke:' + couleur(serie, k) }, g);
+        s('path', { d: chemin, class: 'graphe__trait' + (serie.tirets ? ' graphe__trait--tirets' : ''), style: 'stroke:' + couleur(serie, k) }, g);
         points.push(p);
       });
       if (c.premier) rc.animate([{ width: '0px' }, { width: (c.l - A.g + 6) + 'px' }], { duration: 900, easing: 'cubic-bezier(.3,.6,.2,1)' });

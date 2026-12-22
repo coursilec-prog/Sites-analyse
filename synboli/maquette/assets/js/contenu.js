@@ -54,8 +54,14 @@
     return net;
   }
   function ecrire(el, html) {
-    if (!el || el === api.enCours || el.innerHTML === html || (EDITION && M.nettoyer(el.innerHTML) === html)) return;
-    el.innerHTML = html;
+    if (!el) return;
+    if (el !== api.enCours && el.innerHTML !== html && !(EDITION && M.nettoyer(el.innerHTML) === html)) el.innerHTML = html;
+    marquer(el);
+  }
+  /* un texte différent de l'original peut passer à la ligne là où la mise en page d'origine tient sur une seule (architecture.css, data-modifie) */
+  function marquer(el) {
+    var change = origines.has(el) ? el.innerHTML !== origines.get(el) : !!window.SynboliApplication;
+    if (change !== el.hasAttribute('data-modifie')) { if (change) el.setAttribute('data-modifie', ''); else el.removeAttribute('data-modifie'); }
   }
   function selecteur(attribut, cle) { return '[' + attribut + '="' + cle + '"], [' + attribut + '-copie="' + cle + '"]'; }
 
@@ -667,7 +673,7 @@
     return el && origines.has(el) ? origines.get(el) : null;
   };
   api.appliquer = function () { tranquille(appliquer); doc.dispatchEvent(new CustomEvent('synboli:contenu')); };
-  api.poserTexte = ecrire; api.propre = propre; api.brut = brut; api.brutHtml = sansLien; api.champ = champ; api.remplacerImage = remplacerImage; api.rendreImage = rendreImage; api.creees = creees;
+  api.poserTexte = ecrire; api.marquer = marquer; api.propre = propre; api.brut = brut; api.brutHtml = sansLien; api.champ = champ; api.remplacerImage = remplacerImage; api.rendreImage = rendreImage; api.creees = creees;
   api.adressePage = adressePage; api.coordonnee = coordonnee; api.lienSur = lienSur;
 
   /* en aperçu et en édition, les liens internes gardent le mode */

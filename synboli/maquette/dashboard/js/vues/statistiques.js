@@ -1,7 +1,7 @@
 /* Synboli, tableau de bord : statistiques de visite (#/statistiques)
 
    1. Deux sources, jamais mélangées : visites d'exemple (js/exemples.js) ou visites réelles de ce navigateur (Magasin.visites)
-      Les deux sont ramenées à la même forme : { t, visiteur, langue, theme, appareil, source, pays, pages: [], temps: [], duree, defi, demande }
+      Les deux sont ramenées à la même forme : { t, visiteur, langue, theme, appareil, source, pays, pages: [], temps: [], duree, defi, demande, envois }
    2. Découpage en périodes et mesures
    3. Dessin : chiffres, courbe, parcours, pages, origine, audience, rythme
    4. Export CSV
@@ -56,7 +56,7 @@
     M.visites().slice().sort((a, b) => a.t - b.t).forEach((v) => {
       const vu = v.evenement === 'vue' || !v.evenement, debut = v.t - (vu ? (v.duree || 0) * 1000 : 0);
       if (!s || debut - s.fin > 30 * 60000) {
-        s = { t: debut, fin: v.t, visiteur: 'navigateur', langue: v.langue || 'fr', theme: v.theme || 'clair', appareil: v.appareil || 'ordinateur', source: v.source || 'direct', pays: v.pays || '', pages: [], temps: [], duree: 0, defi: false, demande: false, inscription: false };
+        s = { t: debut, fin: v.t, visiteur: 'navigateur', langue: v.langue || 'fr', theme: v.theme || 'clair', appareil: v.appareil || 'ordinateur', source: v.source || 'direct', pays: v.pays || '', pages: [], temps: [], duree: 0, defi: false, demande: false, envois: [], inscription: false };
         attente = ''; r.push(s);
       }
       if (vu) {
@@ -64,7 +64,7 @@
         const k = attente ? s.pages.lastIndexOf(attente) : -1;
         if (k >= 0 && attente === v.page) s.temps[k] = v.duree || 0; else { s.pages.push(v.page || 'index'); s.temps.push(v.duree || 0); }
         attente = ''; s.duree += v.duree || 0;
-      } else if (v.evenement === 'defi') s.defi = true; else if (v.evenement === 'demande') s.demande = true; else if (v.evenement === 'inscription') s.inscription = true;
+      } else if (v.evenement === 'defi') s.defi = true; else if (v.evenement === 'demande') { s.demande = true; s.envois.push(v.page); } else if (v.evenement === 'inscription') s.inscription = true;
       if (!vu && v.page && attente !== v.page) { s.pages.push(v.page); s.temps.push(0); attente = v.page; }
       s.fin = Math.max(s.fin, v.t);
     });
@@ -85,10 +85,12 @@
   }
   function vues(s) { return page ? s.pages.filter((p) => p === page).length : s.pages.length; }
   function temps(s) { return page ? s.temps.reduce((x, t, i) => x + (s.pages[i] === page ? t : 0), 0) : s.duree; }
+  /* les demandes d'une visite, chacune par la page qui l'a envoyée */
+  const envois = (s) => s.envois || (s.demande ? [s.defi ? 'challenge' : 'contact'] : []);
   function mesurer(l) {
-    const u = {}; let v = 0, d = 0, demandes = 0, defis = 0;
-    l.forEach((s) => { u[s.visiteur] = 1; v += vues(s); d += temps(s); if (s.demande) demandes++; if (s.defi) defis++; });
-    return { visites: l.length, visiteurs: Object.keys(u).length, vues: v, duree: l.length ? Math.round(d / l.length) : 0, demandes, defis };
+    const u = {}; let v = 0, d = 0, demandes = 0, abouties = 0, defis = 0;
+    l.forEach((s) => { u[s.visiteur] = 1; v += vues(s); d += temps(s); demandes += envois(s).length; if (s.demande) abouties++; if (s.defi) defis++; });
+    return { visites: l.length, visiteurs: Object.keys(u).length, vues: v, duree: l.length ? Math.round(d / l.length) : 0, demandes, abouties, defis };
   }
   const minuit = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
   function rang(t, debut) { return Math.round((minuit(t) - debut) / JOUR); }
@@ -161,7 +163,7 @@
       T.q('.fiche__titre', fc.el).textContent = m.nom + (jours > 30 ? ' par semaine' : ' par jour');
       const el = h`<div></div>`; fc.corps.replaceChildren(el);
       const series = [{ nom: compareOk ? 'Période en cours, ' + m.serie : m.serie.charAt(0).toUpperCase() + m.serie.slice(1), valeurs: cours.map((c) => c[mesure]) }];
-      if (compareOk) series.push({ nom: 'Période précédente', valeurs: prec.map((c) => c[mesure]), couleur: 'var(--serie-4)' });
+      if (compareOk) series.push({ nom: 'Période précédente', valeurs: prec.map((c) => c[mesure]), couleur: 'var(--serie-4)', tirets: true });
       T.graphe.courbe(el, { etiquettes: et.map((x) => x.court), titres: et.map((x, i) => x.long + (compareOk ? ', comparé à ' + etAvant[i].long : '')), series }, Object.assign({ hauteur: 268, titre: m.nom + (jours > 30 ? ' par semaine' : ' par jour') }, mesure !== 'duree' ? {} : {
         format: T.duree, formatAxe: (v) => (v ? v / 60 : 0) % 1 ? T.nombre(v) + '\u00a0s' : T.nombre(v / 60) + '\u00a0min',
         paliers: (max) => { const p = [5, 10, 15, 30, 60, 120, 300, 600, 1200].filter((x) => x * 5 >= max)[0] || 3600, l = []; for (let v = 0; v < max + p; v += p) l.push(v); return l; }
@@ -170,17 +172,17 @@
     courbe();
 
     /* parcours : trois paliers d'une même échelle */
-    const fp = fiche('Parcours de conversion', 'FIG 02', 'c-4'), viaDefi = l.filter((s) => s.demande && s.defi).length;
+    const fp = fiche('Parcours de conversion', 'FIG 02', 'c-4'), voies = [].concat(...l.map(envois)), par = (p, nom) => { const n = voies.filter((x) => x === p).length; return n ? T.nombre(n) + ' par ' + nom : ''; };
     const etapes = [
       { nom: page ? 'Visites de cette page' : 'Visites', v: a.visites, note: '' },
       { nom: 'Défi commencé', v: a.defis, note: '' },
-      { nom: 'Demande envoyée', v: a.demandes, note: a.demandes ? T.nombre(viaDefi) + ' par le défi, ' + T.nombre(a.demandes - viaDefi) + ' par la page Contact' : 'Défi ou page Contact' }
+      { nom: 'Demande envoyée', v: a.abouties, note: [par('challenge', 'le défi'), par('contact', 'la page Contact'), par('careers', 'la page Carrières')].filter(Boolean).join(', ') || 'Défi, page Contact ou candidature' }
     ];
     const taux = (n) => { const x = a.visites ? n / a.visites * 100 : 0; return T.nombre(x, x < 10 && x > 0 ? 1 : 0) + '\u00a0%'; };
     fp.corps.append(h`<ol class="st-parcours">${etapes.map((x, i) => h`<li><p class="st-parcours__tete"><span>${x.nom}</span><strong>${T.nombre(x.v)}</strong></p><span class="st-parcours__rail" aria-hidden="true"><span style="${'width:' + (a.visites ? Math.max(x.v ? .8 : 0, x.v / a.visites * 100) : 0).toFixed(2) + '%;--i:' + i}"></span></span><p class="st-parcours__note">${i ? h`<span><span class="mono">${taux(x.v)}</span> des visites</span>` : ''}${x.note ? h`<span class="pale">${x.note}</span>` : ''}</p></li>`)}</ol>`);
     if (a.demandes) {
       const un = Math.round(a.visites / a.demandes), hier = compareOk && b.demandes ? Math.round(b.visites / b.demandes) : 0;
-      fp.el.append(h`<footer class="fiche__pied">${'Une demande pour ' + pluriel(un, 'visite', 'visites') + (!hier ? '' : hier === un ? ', comme avant' : ', contre ' + T.nombre(hier) + ' avant')}</footer>`);
+      fp.el.append(h`<footer class="fiche__pied">${a.demandes >= a.visites ? pluriel(a.demandes, 'demande', 'demandes') + ' en ' + pluriel(a.visites, 'visite', 'visites') : 'Une demande pour ' + pluriel(un, 'visite', 'visites') + (!hier ? '' : hier === un ? ', comme avant' : ', contre ' + T.nombre(hier) + ' avant')}</footer>`);
     }
     g.append(fp.el);
 
@@ -189,12 +191,12 @@
     l.forEach((s) => s.pages.forEach((x, i) => { const o = pg[x] = pg[x] || { v: 0, t: 0 }; o.v++; o.t += s.temps[i] || 0; }));
     avant.forEach((s) => s.pages.forEach((x) => { pgAvant[x] = (pgAvant[x] || 0) + 1; }));
     const total = Object.keys(pg).reduce((x, k) => x + pg[k].v, 0), rangs = Object.keys(pg).sort((x, y) => pg[y].v - pg[x].v), max = pg[rangs[0]].v;
-    const tab = h`<div class="table-cadre"><table class="table st-pages"><thead><tr><th scope="col">Page</th><th scope="col" class="num">Vues</th><th scope="col" class="num st-large">Part</th><th scope="col" class="num">Durée</th>${compareOk ? h`<th scope="col" class="num">Évolution</th>` : ''}</tr></thead><tbody></tbody></table></div>`;
+    const tab = h`<div class="table-cadre"><table class="table st-pages"><thead><tr><th scope="col">Page</th><th scope="col" class="num">Vues</th><th scope="col" class="num st-large">Part</th><th scope="col" class="num st-large">Durée</th>${compareOk ? h`<th scope="col" class="num">Évolution</th>` : ''}</tr></thead><tbody></tbody></table></div>`;
     const remplir = () => {
       const corps = T.q('tbody', tab); corps.textContent = '';
       rangs.slice(0, toutesPages ? rangs.length : 7).forEach((k) => {
         const ev = evolution(pg[k].v, pgAvant[k]);
-        corps.append(h`<tr class="${k === page ? 'est-choisie' : ''}"><th scope="row"><button type="button" class="st-page" aria-pressed="${String(k === page)}" data-bulle="${k === page ? 'Revenir à toutes les pages' : 'Filtrer sur cette page'}" onclick=${() => { page = page === k ? '' : k; vue.filtres(); vue.maj(); }}><span class="coupe">${nomPage(k)}</span></button><span class="st-barre" aria-hidden="true"><span style="${'width:' + (pg[k].v / max * 100).toFixed(1) + '%'}"></span></span></th><td class="num">${T.nombre(pg[k].v)}</td><td class="num doux st-large">${T.nombre(pg[k].v / total * 100, 1)} %</td><td class="num doux">${T.duree(Math.round(pg[k].t / pg[k].v))}</td>${compareOk ? h`<td class="num">${tendance(ev)}</td>` : ''}</tr>`);
+        corps.append(h`<tr class="${k === page ? 'est-choisie' : ''}"><th scope="row"><button type="button" class="st-page" aria-pressed="${String(k === page)}" data-bulle="${k === page ? 'Revenir à toutes les pages' : 'Filtrer sur cette page'}" onclick=${() => { page = page === k ? '' : k; vue.filtres(); vue.maj(); }}><span class="coupe">${nomPage(k)}</span></button><span class="st-barre" aria-hidden="true"><span style="${'width:' + (pg[k].v / max * 100).toFixed(1) + '%'}"></span></span></th><td class="num">${T.nombre(pg[k].v)}</td><td class="num doux st-large">${T.nombre(pg[k].v / total * 100, 1)} %</td><td class="num doux st-large">${T.duree(Math.round(pg[k].t / pg[k].v))}</td>${compareOk ? h`<td class="num">${tendance(ev)}</td>` : ''}</tr>`);
       });
     };
     remplir();
@@ -230,7 +232,7 @@
   }
   /* une barre partagée ; la couleur suit la chose, pas son rang, et chaque part est nommée dessous */
   function partage(titre, l, ordre, total) {
-    const v = ordre.map((n) => ({ nom: n, valeur: (l.filter((x) => x.nom === n)[0] || { valeur: 0 }).valeur })), couleurs = ['var(--serie-1)', 'var(--serie-2)', 'var(--serie-4)'];
+    const v = ordre.map((n) => ({ nom: n, valeur: (l.filter((x) => x.nom === n)[0] || { valeur: 0 }).valeur })), couleurs = ['var(--serie-1)', 'var(--serie-2)', 'var(--serie-3)'];
     return h`<div class="st-partage"><h3 class="mono">${titre}</h3><div class="st-partage__barre" aria-hidden="true">${v.map((x, i) => (x.valeur ? h`<span style="${'flex-grow:' + x.valeur + ';--c:' + couleurs[i]}"></span>` : ''))}</div><ul>${v.map((x, i) => h`<li><span class="graphe__cle graphe__cle--aplat" style="${'--c:' + couleurs[i]}" aria-hidden="true"></span><span>${x.nom}</span><strong>${part(x.valeur, total)}</strong><span class="pale">${T.nombre(x.valeur)}</span></li>`)}</ul></div>`;
   }
   /* sept jours sur vingt quatre heures, une seule teinte, plus dense quand il y a plus de visites */

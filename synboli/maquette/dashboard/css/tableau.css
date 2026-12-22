@@ -457,11 +457,13 @@ dialog.sort::backdrop { opacity: 0; transition: opacity .2s; }
 .graphe__grille { stroke: var(--ligne); stroke-width: 1; shape-rendering: crispEdges; }
 .graphe__axe { stroke: var(--ligne-forte); stroke-width: 1; shape-rendering: crispEdges; }
 .graphe__trait { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.graphe__trait--tirets { stroke-width: 1.5; stroke-dasharray: 5 4; }
 .graphe__viseur { stroke: var(--texte-doux); stroke-width: 1; shape-rendering: crispEdges; }
 .graphe__tete { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; }
 .graphe__legende { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8125rem; color: var(--texte-doux); }
 .graphe__legende li { display: flex; align-items: center; gap: 7px; }
 .graphe__cle { width: 14px; height: 2px; border-radius: 1px; background: var(--c); }
+.graphe__cle--tirets { background: linear-gradient(90deg, var(--c) 38%, transparent 38% 62%, var(--c) 62%); }
 .graphe__cle--aplat { width: 9px; height: 9px; border-radius: 2px; }
 .graphe__voir { margin-left: auto; color: var(--texte-pale); font-size: .8125rem; text-decoration: underline; text-decoration-color: var(--ligne-forte); text-underline-offset: 3px; }
 .graphe__voir:hover { color: var(--texte); }

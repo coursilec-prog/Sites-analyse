@@ -16,7 +16,7 @@
 .ind-faits__familles { grid-column: 1 / -1; }
 .ind-faits__familles dd { padding-top: 2px; font-size: 1rem; }
 .ind-familles { gap: 6px; }
-.ind-familles .pastille { background: var(--blanc); }
+.ind-familles .pastille { background: var(--blanc); white-space: normal; }
 @media (min-width: 900px) {
   .ind-faits__familles { grid-column: span 2; }
 }
@@ -66,7 +66,7 @@
 .ind-panneau__specs .specs__ligne { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 0; }
 .ind-panneau__specs dd { color: var(--encre); }
 .ind-panneau__specs .pastilles { gap: 6px; }
-.ind-panneau__specs .pastille { white-space: normal; }
+.ind-panneau__specs .pastille, .specs__ligne .pastille { white-space: normal; }
 .ind-proprietes { display: grid; gap: 12px; }
 .ind-proprietes > li { position: relative; display: grid; gap: 2px; padding-left: 1.5rem; }
 .ind-proprietes > li::before { content: ''; position: absolute; left: 1px; top: .55em; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }

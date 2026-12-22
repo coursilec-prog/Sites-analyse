@@ -29,6 +29,7 @@
 .nl-table > .vide { padding: 56px 24px; }
 .nl-coche { width: 46px; }
 .nl-tab .coche { display: block; }
+.nl-tab td:not([data-nom='Adresse']) { white-space: nowrap; }
 .nl-adresse { margin-right: 10px; font-weight: 500; overflow-wrap: anywhere; }
 .nl-tab tr.est-parti td { color: var(--texte-pale); }
 .nl-tab tr.est-parti .nl-adresse { font-weight: 400; }
@@ -143,9 +144,6 @@
 .nl-entonnoir__val .mono { min-width: 5ch; color: var(--texte-doux); text-align: right; }
 
 /* 6. Petits écrans ---------------------------------------------------------------------------------------- */
-@media (max-width: 1180px) {
-  .nl-tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 960px) {
   .nl-atelier { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .nl-volets { display: flex; }
@@ -154,17 +152,19 @@
   .nl-atelier[data-volet='ecrire'] .nl-atelier__apercu, .nl-atelier[data-volet='voir'] .nl-atelier__saisie { display: none; }
 }
 @media (max-width: 720px) {
-  .nl-tuiles { gap: 10px; }
+  .nl-tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .nl-inscrits .recherche { flex: 1 1 100%; max-width: none; }
-  .nl-inscrits .outils > .saisie { flex: 1 1 calc(50% - 5px); min-height: 40px; }
+  .nl-inscrits .outils > .saisie { flex: 1 1 calc(50% - 5px); min-width: 0; min-height: 40px; }
   .nl-inscrits .outils__fin { margin-left: 0; width: 100%; }
   .nl-inscrits .outils__fin .bt { flex: 1; }
-  .table--cartes td.nl-coche { position: absolute; width: auto; min-height: 0; padding: 0 !important; margin-top: 7px; }
-  .table--cartes tr:has(.nl-coche) { position: relative; padding-left: 46px; }
-  .table--cartes td.nl-coche { left: 16px; top: 8px; }
-  .nl-tab td[data-nom='Adresse']::before { content: none; }
-  .nl-tab td[data-nom='Adresse'] { justify-content: flex-start; padding-right: 40px !important; text-align: left; }
-  .table--cartes td.nl-action { position: absolute; right: 6px; top: 6px; width: auto; }
+  /* une adresse par carte : l'adresse, puis langue, statut, origine et date sur une ligne */
+  .nl-tab tr { position: relative; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 10px 14px 12px 46px; }
+  .nl-tab tbody td { min-height: 0; padding: 0 !important; font-size: .8125rem; }
+  .nl-tab td[data-nom]::before { content: none; }
+  .nl-tab td.nl-coche { position: absolute; left: 16px; top: 14px; width: auto; }
+  .nl-tab td[data-nom='Adresse'] { grid-column: 1 / -1; justify-content: flex-start; min-height: 26px; padding-right: 40px !important; font-size: .875rem; text-align: left; }
+  .nl-tab td[data-nom='Origine'] { justify-content: flex-start; text-align: left; }
+  .nl-tab td.nl-action { position: absolute; right: 6px; top: 4px; width: auto; }
   .nl-pages { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .nl-lettre__vignette iframe { transition: none; } .nl-lettre:hover .nl-lettre__vignette iframe { translate: none; } }

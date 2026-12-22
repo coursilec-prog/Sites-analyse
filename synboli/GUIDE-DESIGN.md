@@ -19,14 +19,27 @@ Aperçu local : `python3 synboli/outils/serveur.py 87xx`, puis `http://localhost
 
 | Entrée du menu | Pages | Remarques |
 |---|---|---|
-| Offers (panneau) | `discover.html`, `perform.html` | Les deux offres. Elles remplacent `solutions.html`. Comparatif : `discover.html#compare` |
+| Offers (panneau) | `perform.html`, `discover.html` | Les deux offres, toujours dans cet ordre et sans numéro. Comparatif : `perform.html#compare` |
 | Technology | `technology.html` | |
 | Applications (panneau) | `energy.html`, `water.html`, `agriculture.html`, `construction.html`, `pharma.html`, `cosmetics.html` | Toujours dans cet ordre. Le mot « Industries » n'est plus employé |
 | Company | `company.html` | Équipe, investisseurs (`#investors`), partenaires (`#partners`), dernières actualités (`#news`) |
 | News | `news.html` | Registre daté (une entrée par fait public, `id` par entrée), filtre par type, inscription (`#newsletter`) |
-| Careers, Contact | `careers.html`, `contact.html` | Le formulaire porte le champ « I am interested in » (Discover, Perform, Other) |
-| Bouton | `challenge.html` | Constructeur de défi : Application, Use case, Properties, Constraints, puis offre conseillée (Discover ou Perform) |
+| Careers, Contact | `careers.html`, `contact.html` | Le formulaire porte le champ « I am interested in » (Perform, Discover, Other) |
+| Bouton | `challenge.html` | Constructeur de défi : Application, Use case, Properties, Constraints, puis offre conseillée : le point de départ `s=data` mène à Perform, `s=spec` à Discover |
 | Pied | `legal.html` (« Legal notice »), `privacy.html`, `404.html` | |
+
+**Les deux offres** (« Two ways to work with us ») : c'est le besoin du visiteur qui mène à l'offre
+
+| | Perform | Discover |
+|---|---|---|
+| Besoin | Améliorer un produit avec ses propres données de R&D | Une spécification qu'aucun matériau actuel n'atteint |
+| Ce que fait Synboli | Transforme les données en un modèle qui dit quels essais mener, et lesquels écarter | Conçoit, valide et livre le polymère qualifié |
+| Où | Données et essais restent chez le client, IA seule, aucun nouveau matériau | Conception, synthèse et essais au laboratoire de Synboli, chimie du bore brevetée quand elle aide |
+| Livré | Base de données, modèle entraîné, logiciel | Un polymère validé, jusqu'à 1 kg |
+| Durée | Aucune durée annoncée | Échantillons testés en 2 à 3 mois, polymère optimisé en 6 à 9 mois |
+
+N'attribue jamais à Perform des échantillons, une synthèse, une durée ou une montée en échelle.
+Couleurs et pictogrammes : pose `.ton-perform` ou `.ton-discover` sur le bloc, puis `.sceau` pour le pictogramme (`#i-perform`, `#i-discover`) ; les règles ne citent que `--offre` et ses dérivés.
 
 Vocabulaire : « Applications » pour les six domaines, « use cases » pour ce qu'une page Application détaille et pour l'étape 2 du constructeur.
 Bascule de langue « EN / FR » dans l'en tête et le menu mobile : FR pointe vers `fr/<même page>` (`construire.py` remplace `{page}`).
@@ -36,11 +49,11 @@ Bascule de langue « EN / FR » dans l'en tête et le menu mobile : FR pointe ve
 1. Ouverture : fil d'Ariane Home, Applications, nom ; surtitre numéroté ; h1 ; chapô ; ligne de repère `ind-priorite` (« Priority in 2026 », « Aim », « Open field ») ;
    boutons « Describe … challenge » (`challenge.html#i=<id>&e=2`) et « See the use cases » ; figure (photo ou `.plaque` du dossier de presse) ; faits (use cases, familles)
 2. Use cases (`#use-cases`) : liste et détail, quatre au moins, chacun avec familles de polymères, « Our approach » (ou « Open question » tant que rien n'est publié), propriétés visées, lien vers le constructeur
-3. Approche : les deux innovations, la note de laboratoire, puis « Two offers to start » (Discover et Perform appliquées à l'application)
+3. Approche : les deux innovations, la note de laboratoire, puis « Two ways to work with us » (Perform et Discover appliquées à l'application, bloc `ind-offre`)
 4. Galerie « In this application » : deux figures légendées
 5. Bandeau d'appel vers le constructeur, puis `nav.suite` « Previous application » et « Next application »
 
-Les pages d'offre (classes `sol-`) suivent aussi un modèle commun : pour qui, étapes et livrables, portées ou montée en échelle, comparatif, premiers pas, renvoi vers l'autre offre.
+Les pages d'offre (classes `sol-` et `off-`, styles dans `offres.css`, visuels dans `offres.js`) suivent aussi un modèle commun : ouverture avec le visuel propre à l'offre (plan d'essais `data-plan`, spécification `data-cible`), pour qui, étapes et livrables, calendrier (Discover seulement), qui fait quoi, comparatif, premiers pas, renvoi vers l'autre offre.
 Les données du constructeur (`assets/data/challenge.json`) portent les mêmes applications, use cases, familles et propriétés que les pages : modifie les deux ensemble.
 
 ---
@@ -215,7 +228,7 @@ Dans un grand titre, `<em>` passe la seconde moitié en gris doux, ou en acier c
     <div class="entete-section">
       <div class="entete-section__titre">
         <p class="surtitre"><span class="surtitre__num">02</span>Solutions</p>
-        <h2 class="titre-section" id="t-offres">Three ways <em>to work together</em></h2>
+        <h2 class="titre-section" id="t-offres">Two ways <em>to work with us</em></h2>
       </div>
       <div class="entete-section__texte"><p class="doux">Phrase d'introduction alignée en bas du titre</p></div>
     </div>
@@ -245,7 +258,7 @@ Dans un grand titre, `<em>` passe la seconde moitié en gris doux, ou en acier c
   <a class="bouton" href="challenge.html">Submit a material challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   <a class="bouton bouton--contour" href="technology.html">See the technology</a>
 </div>
-<a class="lien-fleche" href="perform.html">How sample synthesis works<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<a class="lien-fleche" href="perform.html">How Perform works<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 <a class="lien" href="mailto:contact@synboli.com">contact@synboli.com</a>
 ```
 
@@ -343,7 +356,7 @@ Ouverture de page type :
 
 L'ouverture de page apparaît d'elle même au chargement (montée douce). N'y ajoute pas `data-revele`.
 
-Ancres attendues par d'autres pages : `discover.html#compare` (panneau Offers), `discover.html#exploration` (technology.html),
+Ancres attendues par d'autres pages : `perform.html#compare` (panneau Offers),
 `index.html#offers` et `index.html#applications` (fils d'Ariane), `news.html#<id de l'entrée>` et `news.html#newsletter` (accueil, société).
 Le défilement vers une ancre tient compte de l'en tête collant (`scroll-padding-top` sur `html`).
 

@@ -274,9 +274,9 @@
     boite.textContent = '';
     [
       { libelle: 'Inscrits actifs', valeur: T.nombre(a.length), note: ex || 'depuis 12 semaines', serie: serie },
-      { libelle: 'Nouveaux en 30 jours', valeur: T.nombre(neufs), note: combien(precedents, 'inscription', 'inscriptions') + ' les 30 jours d’avant' },
-      { libelle: 'En français, en anglais', valeur: T.nombre(fr) + ' et ' + T.nombre(a.length - fr), note: 'chacun reçoit la lettre dans sa langue' },
-      { libelle: 'Désinscrits', valeur: T.nombre(l.length - a.length), note: 'gardés pour ne plus jamais leur écrire' }
+      { libelle: 'Nouveaux inscrits', valeur: T.nombre(neufs), note: 'en 30 jours, ' + T.nombre(precedents) + ' avant' },
+      { libelle: 'Langues', valeur: T.nombre(fr) + ' et ' + T.nombre(a.length - fr), note: 'français et anglais' },
+      { libelle: 'Désinscrits', valeur: T.nombre(l.length - a.length), note: 'plus aucun envoi' }
     ].forEach((x) => boite.append(T.chiffre(x)));
   }
 
@@ -598,7 +598,7 @@
     let c = campagne(id);
     if (!c) { el.append(T.entete({ retour: '#/newsletter', surtitre: 'Newsletter', titre: 'Lettre introuvable' }), T.vide({ icone: 'newsletter', titre: 'Cette lettre n’existe plus', texte: 'Elle a été supprimée de ce navigateur', action: h`<a class="bt" href="#/newsletter">Toutes les lettres</a>` })); return; }
     const fini = c.statut === 'envoyee';
-    let ecran = M.pref('newsletter.ecran') === 'telephone' ? 'telephone' : 'ordinateur', moi = false, minuteur = null, rendu = null, numero = 0;
+    let ecran = M.pref('newsletter.ecran') || (matchMedia('(max-width: 720px)').matches ? 'telephone' : 'ordinateur'), moi = false, minuteur = null, rendu = null, numero = 0;
     const l = () => (T.langue === 'en' ? 'en' : 'fr');
 
     const racine = h`<div class="nl nl--composeur"></div>`;

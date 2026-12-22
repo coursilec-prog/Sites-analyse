@@ -228,7 +228,7 @@
 
   function dialogueOuvert() { var l = qq('dialog[open]:not(.sort)'); return l[l.length - 1] || null; }
 
-  var zone = null;
+  var zone = null, annulable = null;
   function message(texte, o) {
     o = o || {};
     if (!zone) zone = h`<div class="avis-zone" role="status" aria-live="polite"></div>`;
@@ -248,6 +248,8 @@
     a.addEventListener('mouseenter', function () { clearTimeout(minuteur); a.classList.add('pause'); });
     a.addEventListener('mouseleave', lancer);
     a.addEventListener('focusin', function () { clearTimeout(minuteur); a.classList.add('pause'); });
+    /* une seule annulation proposée à la fois : la plus récente */
+    if (o.annuler) { if (annulable) annulable(); annulable = fermer; }
     zone.append(a); while (zone.children.length > 3) zone.firstElementChild.remove();
     lancer();
     return { fermer: fermer };

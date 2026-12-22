@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   var T = window.Tableau, M = window.Magasin, h = T.h;
+  /* une phrase par ligne */
+  function phrases(t) { return t.split('. ').map(function (x) { return h`<p>${x}</p>`; }); }
   function surPage() { var r = T.route(); return r.vue === 'pages' && r.params[0] && r.params[0] !== 'nouvelle'; }
   function vers(v, p) { return function () { var r = T.route(); return r.vue === v && (!p || r.params[0] === p); }; }
   var PUBLIER = { cible: ['#publier'], titre: 'Mettez en ligne', texte: 'Vos visiteurs ne voient rien avant ce bouton. Il ouvre d’abord la liste de vos changements, avant et après, que vous pouvez rétablir un à un' };
@@ -42,7 +44,7 @@
       if (n >= v.etapes.length) { terminer(); return; }
       var e = v.etapes[n], bouge = false; i = n; cible = null; depuis = performance.now(); dernier = '';
       if (e.route && !(e.si && e.si()) && (location.hash || '#/accueil').split('?')[0] !== e.route) { bouge = true; T.aller(e.route); }
-      carte.replaceChildren(h`<p class="mono guide__pas">${v.titre}<span>${T.nombre(n + 1)} sur ${T.nombre(v.etapes.length)}</span></p>`, h`<h2 class="t-m">${e.titre}</h2>`, h`<p class="guide__texte">${e.texte}</p>`,
+      carte.replaceChildren(h`<p class="mono guide__pas">${v.titre}<span>${T.nombre(n + 1)} sur ${T.nombre(v.etapes.length)}</span></p>`, h`<h2 class="t-m">${e.titre}</h2>`, h`<div class="guide__texte">${phrases(e.texte)}</div>`,
         h`<div class="guide__pied"><span class="guide__jauge" aria-hidden="true">${v.etapes.map(function (x, k) { return h`<i class="${k <= n ? 'plein' : ''}"></i>`; })}</span>${n ? h`<button type="button" class="bt bt--mini bt--nu" onclick=${function () { aller(n - 1); }}>Précédent</button>` : h`<button type="button" class="bt bt--mini bt--nu" onclick=${quitter}>Quitter</button>`}<button type="button" class="bt bt--mini bt--plein" data-suite onclick=${avancer}>${n + 1 < v.etapes.length ? 'Suivant' : 'Terminer'}</button></div>`,
         h`<button type="button" class="bt bt--icone bt--nu guide__fermer" aria-label="Quitter la visite" onclick=${quitter}>${T.icone('fermer', 16)}</button>`);
       T.annoncer(e.titre + '. ' + e.texte); setTimeout(function () { if (enCours) T.q('[data-suite]', carte).focus({ preventScroll: true }); }, bouge ? 420 : 60);
@@ -86,7 +88,7 @@
   var QUESTIONS = [
     { nom: 'Contenus', l: [
       ['Comment revenir sur une modification ?', 'Avant la mise en ligne, le bouton Mettre en ligne liste vos changements et chacun se rétablit. Après, ouvrez Versions et reprenez celle d’avant', '#/versions', 'Ouvrir Versions'],
-      ['Faut il écrire en français et en anglais ?', 'Chaque champ porte FR et EN. Un point orange signale la langue qui manque', '#/pages', 'Ouvrir Pages'],
+      ['Faut il écrire en français et en anglais ?', 'Chaque texte a ses deux versions, côte à côte dans l’éditeur. Les boutons FR et EN de la barre haute changent la langue de l’aperçu', '#/pages', 'Ouvrir Pages'],
       ['Comment remplacer une image ?', 'Dans l’éditeur, cliquez l’image puis choisissez un fichier. Il est réduit pour rester rapide, et reste disponible dans Médias', '#/medias', 'Ouvrir Médias'],
       ['Comment masquer une page ?', 'Dans Réglages, partie Pages visibles. Ses liens disparaissent des menus, son contenu reste intact', '#/reglages/pages', 'Pages visibles'],
       ['Comment annoncer un salon ou une levée ?', 'Le bandeau d’annonce s’affiche en haut de toutes les pages, avec un lien et une date de fin si vous le souhaitez', '#/reglages/annonce', 'Bandeau d’annonce']] },
@@ -108,7 +110,7 @@
       return h`<section class="fiche visite"><header><span class="visite__signe" aria-hidden="true">${T.icone(v.icone, 20)}</span><span class="mono pale">${T.nombre(v.etapes.length)} étapes</span>${ok ? T.badge('Suivie', 'vert') : null}</header><h2 class="t-m">${v.titre}</h2><p class="doux">${v.texte}</p>
         <ol class="visite__etapes">${v.etapes.map(function (e) { return h`<li>${e.titre}</li>`; })}</ol><button type="button" class="bt ${ok ? '' : 'bt--plein'}" data-droit="${v.droit}" onclick=${function () { lancer(v.id); }}>${T.icone('boussole', 16)}${ok ? 'Revoir la visite' : 'Commencer la visite'}</button></section>`;
     })}</div>`, h`<div class="grille aide__bas"><div class="c-8">${QUESTIONS.map(function (g) {
-      return h`<section class="questions"><h2 class="mono">${g.nom}</h2>${g.l.map(function (x) { return h`<details><summary>${x[0]}${T.icone('chevron-bas', 16)}</summary><div><p>${x[1]}</p>${x[2] ? h`<a class="bt bt--mini" href="${x[2]}">${x[3]}${T.icone('fleche-droite', 14)}</a>` : null}</div></details>`; })}</section>`;
+      return h`<section class="questions"><h2 class="mono">${g.nom}</h2>${g.l.map(function (x) { return h`<details><summary>${x[0]}${T.icone('chevron-bas', 16)}</summary><div>${phrases(x[1])}${x[2] ? h`<a class="bt bt--mini" href="${x[2]}">${x[3]}${T.icone('fleche-droite', 14)}</a>` : null}</div></details>`; })}</section>`;
     })}</div><section class="fiche c-4 aide__clavier"><header class="fiche__tete"><h2 class="fiche__titre">Au clavier</h2></header><div class="fiche__corps pile"><dl>${[['Rechercher, agir', ['Ctrl', 'K']], ['Mettre en ligne', ['Ctrl', 'Entrée']], ['Aller aux pages', ['G', 'P']], ['Aller aux demandes', ['G', 'D']], ['Changer de thème', ['T']]].map(function (x) { return h`<div><dt>${x[0]}</dt><dd>${x[1].map(function (k) { return h`<kbd class="touche">${k}</kbd>`; })}</dd></div>`; })}</dl><button type="button" class="bt bt--mini" onclick=${T.raccourcis}>${T.icone('clavier', 14)}Tous les raccourcis</button></div></section></div>`);
   }
   T.vue('aide', {

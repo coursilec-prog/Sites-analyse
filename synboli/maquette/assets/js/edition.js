@@ -179,7 +179,7 @@
     if (!enCours) return;
     frappe = Date.now();
     var html = lire(enCours), cle = cleDe(enCours);
-    pour(cle).forEach(function (x) { if (x !== enCours) x.innerHTML = api.propre(html, x); });
+    pour(cle).forEach(function (x) { if (x !== enCours) { api.retenir(x); x.innerHTML = api.propre(html, x); } api.marquer(x); });
     envoyer({ type: 'synboli:texte', cle: cle, html: html });
     replacer();
   }

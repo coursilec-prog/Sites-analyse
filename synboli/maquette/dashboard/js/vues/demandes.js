@@ -582,7 +582,8 @@
       ['Contexte réglementaire', noms('reglementation', x.reglementation).join(', ')],
       ['Échéance souhaitée', nom('horizon', x.horizon)],
       ['Essais disponibles', nom('essais', x.essais)],
-      ['Quantité souhaitée', nom('quantite', x.quantite)]
+      ['Quantité souhaitée', nom('quantite', x.quantite)],
+      ['Formulaire du client', /^https?:/.test(x.partage || '') ? h`<a class="dem-lien dem-lien--externe" href="${x.partage}" target="_blank" rel="noopener">Rouvrir le défi sur le site${T.icone('externe', 14)}</a>` : '']
     ]), reference(d)));
     var texte = d.message && d.message !== x.notes ? d.message : '';
     if (texte) r.append(bloc('Message', h`<blockquote class="dem-message" lang="${d.langue || 'fr'}" data-brut>${texte}</blockquote>`));
@@ -636,7 +637,7 @@
           <dl class="dem-identite">
             ${d.nom ? h`<div><dt>Contact</dt><dd>${d.nom}</dd></div>` : ''}
             ${d.societe ? h`<div><dt>Société</dt><dd>${d.societe}</dd></div>` : ''}
-            <div><dt>Adresse</dt><dd>${d.email ? h`<a class="dem-lien" href="${'mailto:' + d.email}" data-brut>${d.email}</a><button class="bt bt--icone bt--nu bt--mini" type="button" data-repere="copier" aria-label="Copier l'adresse">${T.icone('copie', 14)}</button>` : 'Non renseignée'}</dd></div>
+            <div class="dem-identite__adresse"><dt>Adresse</dt><dd>${d.email ? h`<a class="dem-lien" href="${'mailto:' + d.email}" data-brut>${d.email}</a><button class="bt bt--icone bt--nu bt--mini" type="button" data-repere="copier" aria-label="Copier l'adresse">${T.icone('copie', 14)}</button>` : 'Non renseignée'}</dd></div>
             <div><dt>Reçue</dt><dd>${T.date(d.date, 'complet')}</dd></div>
             <div><dt>Langue</dt><dd>${d.langue === 'en' ? 'Anglais' : 'Français'}</dd></div>
           </dl>
@@ -951,8 +952,10 @@
       if (m.sujet === 'tout') return;
       neuves = neuves.filter(function (d) { return !d.lue && !d.exemple; });
       if (!neuves.length || !T.peut('demandes')) return;
-      var d = neuves[0];
-      charge.then(function () { T.message((d.source === 'candidature' ? 'Nouvelle candidature : ' : d.source === 'defi' ? 'Nouveau défi : ' : 'Nouveau message : ') + qui(d), { ton: 'info', action: { texte: 'Ouvrir', faire: function () { T.aller('#/demandes/' + d.id); } } }); });
+      var d = neuves[0], gauche = R.vue && R.vue.isConnected && R.vue.querySelector('.dem-gauche');
+      /* la boîte ouverte à l'écran montre déjà la nouvelle ligne : l'avis ne sert qu'ailleurs, et part dès que la demande est ouverte */
+      if (gauche && gauche.offsetParent) return;
+      charge.then(function () { annonces[d.id] = T.message((d.source === 'candidature' ? 'Nouvelle candidature : ' : d.source === 'defi' ? 'Nouveau défi : ' : 'Nouveau message : ') + qui(d), { ton: 'info', action: { texte: 'Ouvrir', faire: function () { T.aller('#/demandes/' + d.id); } } }); });
     });
   }, { once: true });
 

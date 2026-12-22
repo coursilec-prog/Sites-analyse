@@ -86,7 +86,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 .off-noeud__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; }
 .off-noeud__titre { font-size: 1.0625rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
 .off-noeud__texte { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
-.off-couloirs__retour { z-index: 2; grid-area: 3 / 1 / 5 / 2; place-self: center; padding: 6px 10px; background: var(--papier); font-family: var(--mono); font-size: .6875rem; line-height: 1.5;
+.off-couloirs__retour { z-index: 2; grid-area: 3 / 1 / 5 / 2; place-self: center; margin: 0 6px; padding: 6px 2px; background: var(--papier); font-family: var(--mono); font-size: .6875rem; line-height: 1.5;
   letter-spacing: .08em; text-transform: uppercase; text-align: center; color: var(--offre-texte); }
 .off-couloirs--boucle .off-couloirs__retour { grid-area: 5 / 2; align-self: end; margin: 0 0 10px 5px; background: none; }
 .off-couloirs .legende { grid-column: 1 / -1; grid-row: 6; margin-top: 16px; }
@@ -102,7 +102,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
   .off-noeud { width: calc(100% - 24px); }
   .off-noeud--1 { grid-area: 1 / 1; } .off-noeud--2 { grid-area: 2 / 2; } .off-noeud--3 { grid-area: 2 / 3; } .off-noeud--4 { grid-area: 1 / 4; }
   .off-noeud:is(.off-noeud--1, .off-noeud--4) { transform: translateY(10px); }
-  .off-couloirs__retour { grid-area: 1 / 2 / 2 / 4; max-width: none; }
+  .off-couloirs__retour { grid-area: 1 / 2 / 2 / 4; max-width: none; margin: 0; padding: 6px 10px; }
   .off-couloirs--boucle .off-couloirs__retour { grid-area: 2 / 2 / 3 / 4; align-self: end; margin: 0; padding: 4px 10px; background: var(--offre-fond); }
   .off-couloirs .legende { grid-row: 3; }
 }
