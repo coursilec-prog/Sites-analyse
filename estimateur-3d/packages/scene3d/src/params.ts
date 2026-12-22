@@ -189,7 +189,7 @@ export function resolvePergola(p: PergolaParams): ResolvedPergola {
   return {
     family: 'frame',
     preset: 'pergola',
-    width: clamp(p.width, 2, 7),
+    width: clamp(p.width, 2, 8),
     depth: clamp(p.depth, 2, 6),
     height: clamp(p.height, 2.2, 3.2),
     roof,
@@ -219,7 +219,7 @@ export function resolveCarport(p: CarportParams): ResolvedCarport {
     family: 'frame',
     preset: 'carport',
     width: clamp(p.width, 2.5, 8),
-    depth: clamp(p.depth, 4.5, 7.5),
+    depth: clamp(p.depth, 4.5, 8),
     height: clamp(p.height, 2.1, 2.8),
     material,
     roof: p.roof ?? 'polycarbonate',

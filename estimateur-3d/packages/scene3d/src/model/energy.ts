@@ -65,6 +65,22 @@ export function buildHouseEnergy(p: ResolvedHouseEnergy): SceneModel {
     for (const z of spread(-D / 4, D / 2 - 1.2, 2)) parts.push(box('window', [-W / 2 + t / 2 + 0.005, windowY, z], [t + 0.02, 1.1, 1.0]));
   }
 
+  /* Rooms: low partitions between the windows of the back wall, with their doorways. */
+  if (p.housing === 'house') {
+    const xs = L.radiators.filter((r) => r.yaw === 0).map((r) => r.x).sort((a, b) => a - b);
+    const windows = xs.length > 1 ? xs : [-W / 4, W / 2 - 1.5];
+    const between = windows.slice(1).map((x, i) => (x + (windows[i] as number)) / 2);
+    const nearest = (target: number): number => between.reduce((best, x) => (Math.abs(x - target) < Math.abs(best - target) ? x : best));
+    const zMid = -D / 2 + D * 0.5;
+    const door = 0.9;
+    const splits = [...new Set([nearest(-W * 0.14), nearest(W * 0.2)])].filter((x) => x > -W / 2 + 2 && x < W / 2 - 1.8);
+    splits.forEach((x, i) => {
+      parts.push(...wall(x, -D / 2 + t / 2, x, zMid, HOUSE.cutHeight));
+      const end = splits[i + 1] ?? W / 2 - t / 2;
+      if (end - x > door + 0.6) parts.push(...wall(x + door + 0.2, zMid, end, zMid, HOUSE.cutHeight));
+    });
+  }
+
   /* Emitters. */
   for (const r of L.radiators) {
     const onBack = r.yaw === 0;

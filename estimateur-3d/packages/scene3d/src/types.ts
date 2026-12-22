@@ -36,7 +36,7 @@ export type SideClosure = 'none' | 'zip-screen' | 'glass' | 'slats';
 export interface PergolaParams {
   family: 'frame';
   preset: 'pergola';
-  /** Along the facade, 2–7 m. */
+  /** Along the facade, 2–8 m. */
   width: number;
   /** Projection from the facade ("avancée"), 2–6 m. */
   depth: number;
@@ -73,7 +73,7 @@ export interface CarportParams {
   preset: 'carport';
   /** Across the parking bays, 2.5–8 m. */
   width: number;
-  /** Along the vehicles, 4.5–7.5 m. */
+  /** Along the vehicles, 4.5–8 m. */
   depth: number;
   /** Clear height at the low (rear) edge, 2.1–2.8 m. */
   height: number;

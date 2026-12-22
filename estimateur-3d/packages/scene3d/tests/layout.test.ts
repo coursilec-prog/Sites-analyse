@@ -241,7 +241,7 @@ describe('sun', () => {
 describe('params', () => {
   it('clamps values and fills defaults', () => {
     const p = resolvePergola(pergola({ width: 50, height: 1, louverAngle: 500, color: 'red' as never }));
-    expect([p.width, p.height, p.louverAngle, p.color]).toEqual([7, 2.2, 135, '#383e42']);
+    expect([p.width, p.height, p.louverAngle, p.color]).toEqual([8, 2.2, 135, '#383e42']);
     expect(resolvePergola(pergola({ sides: { back: 'glass' } })).sides.back).toBe('none');
     expect(resolveCarport(carport({ mount: 'wall', sideWalls: { left: true, right: true } })).sideWalls).toEqual({ left: false, right: true, back: false });
     expect(resolveVeranda(veranda({ leaves: 20 })).leaves).toBe(8);
