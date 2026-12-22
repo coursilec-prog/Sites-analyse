@@ -113,7 +113,7 @@ const SUITE = ['nuit', 'sable', 'nuit', 'cuivre', 'nuit', 'blanc', 'nuit', 'carm
 
 function sceneSymbole(c, o = {}) {
   const { T, scene, camera } = c, g = new T.Group(), leger = c.tactile || petit();
-  const corps = new T.Mesh(symbole(T, o.pas || (leger ? 64 : 88)), c.matiere(c.teintes.acier)); corps.receiveShadow = true; doublure(c, corps, symbole(T, 30));
+  const corps = new T.Mesh(symbole(T, o.pas || (leger ? 58 : 88)), c.matiere(c.teintes.acier)); corps.receiveShadow = true; doublure(c, corps, symbole(T, 30));
   const fil = filSymbole(T, o.ampleur || 1); fil.arcLengthDivisions = 400;
   const L = fil.getLength(), P = new T.Vector3(), N = 2 * Math.round(L / .272), billes = chapelet(c, N, { ombres: true, l: leger ? 16 : 22, h: leger ? 11 : 15 });
   g.add(corps, billes.mesh); scene.add(g);
@@ -176,7 +176,7 @@ function sceneJalons(c) {
   const P = (i, v = new T.Vector3()) => v.set(i * 3.7, Math.sin(i * 1.9 + .6) * .28, -i * 1.35);
   const total = LIENS * NB + 4 + 35 + 100 + 65, PRES = LIENS * NB + 39;
   /* les liens et le premier défi passent près de l'œil ; les foules de cent et de soixante cinq se contentent de moins de facettes */
-  const proches = chapelet(c, PRES, { ombres: true, l: leger ? 14 : 20, h: leger ? 10 : 14 }), foule = chapelet(c, total - PRES, { ombres: true, l: leger ? 10 : 14, h: leger ? 7 : 10 });
+  const proches = chapelet(c, PRES, { ombres: true, l: leger ? 14 : 20, h: leger ? 10 : 14 }), foule = chapelet(c, total - PRES, { ombres: true, l: leger ? 9 : 14, h: leger ? 6 : 10 });
   const billes = { poser(i, x, y, z, r) { if (i < PRES) proches.poser(i, x, y, z, r); else foule.poser(i - PRES, x, y, z, r); }, teindre(i, k) { if (i < PRES) proches.teindre(i, k); else foule.teindre(i - PRES, k); }, envoyer() { proches.envoyer(); foule.envoyer(); } };
   scene.add(proches.mesh, foule.mesh);
   const plan = sol(c, -1.55, .15, 90), cibleCle = c.cle.target; scene.add(cibleCle);
@@ -288,7 +288,7 @@ function sceneJalons(c) {
 
 /* Unités qui passent de la bille au cube : la forme se calcule dans la matière, une valeur de 0 à 1 par unité */
 function metamorphes(c, n) {
-  const { T } = c, g = new T.BoxGeometry(2, 2, 2, 9, 9, 9), forme = new T.InstancedBufferAttribute(new Float32Array(n), 1), m = c.matiere(0xffffff), d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), bas = new T.BoxGeometry(2, 2, 2, 3, 3, 3);
+  const { T } = c, f = c.tactile || petit() ? 6 : 9, g = new T.BoxGeometry(2, 2, 2, f, f, f), forme = new T.InstancedBufferAttribute(new Float32Array(n), 1), m = c.matiere(0xffffff), d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), bas = new T.BoxGeometry(2, 2, 2, 3, 3, 3);
   forme.setUsage(T.DynamicDrawUsage); g.setAttribute('forme', forme); bas.setAttribute('forme', forme);
   const tete = 'attribute float forme;\nvec3 galbe(vec3 p, out vec3 nm) { vec3 d = normalize(p), a = abs(d) + 1e-4; float e = mix(2., 7., forme); vec3 q = pow(a, vec3(e)); float r = pow(q.x + q.y + q.z, -1. / e); nm = normalize(sign(d) * pow(a * r, vec3(e - 1.))); return d * r * mix(1., .84, forme); }\n';
   m.onBeforeCompile = (x) => { x.vertexShader = tete + x.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal; vec3 galbee = galbe(position, objectNormal);').replace('#include <begin_vertex>', 'vec3 transformed = galbee;'); };

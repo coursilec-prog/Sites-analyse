@@ -148,6 +148,10 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 .per-plan__curseur::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--offre); }
 .per-plan__curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border: 6px solid var(--blanc); border-radius: 50%; background: var(--encre); box-shadow: 0 0 0 1.5px var(--encre); }
 .per-plan__curseur::-moz-range-thumb { width: 12px; height: 12px; border: 6px solid var(--blanc); border-radius: 50%; background: var(--encre); box-shadow: 0 0 0 1.5px var(--encre); }
+/* le focus entoure la poignée, pas la piste */
+.per-plan__curseur:focus-visible { outline: none; }
+.per-plan__curseur:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1.5px var(--encre), 0 0 0 5px var(--blanc), 0 0 0 7px var(--acier-fonce); }
+.per-plan__curseur:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1.5px var(--encre), 0 0 0 5px var(--blanc), 0 0 0 7px var(--acier-fonce); }
 @media (max-width: 479px) {
   .per-plan__reglage { grid-template-columns: minmax(0, 1fr) auto; }
   .per-plan__reglage output { grid-area: 1 / 2; }

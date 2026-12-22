@@ -1,5 +1,6 @@
 /* Synboli, scènes en trois dimensions des deux offres et du défi matériau (offres3d.js), chargée après socle3d.css
-   1. Commun  2. Perform, casier d'essais  3. Discover, gabarit  4. Discover, bocal  5. Accueil, les deux offres  6. Polymère du défi */
+   1. Commun  2. Perform, casier d'essais  3. Discover, gabarit  4. Discover, bocal  5. Accueil, les deux offres
+   Le polymère du défi se place dans challenge.css et accueil.css */
 
 /* 1. Commun */
 [data-offre3d] { min-width: 0; }
@@ -82,3 +83,4 @@
 .voies-cadre [data-voie-objet] { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .voies-cadre [data-voie-objet].est-saisi { cursor: grabbing; }
 .voies-cadre[data-etat3d="pret"] .voie__figure { opacity: 0; }
+.voies-cadre[data-etat3d="repli"] .voie__objet { height: 160px; }
