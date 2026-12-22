@@ -23,7 +23,7 @@
 .pl-nom { display: grid; min-width: 0; padding: 7px 0; line-height: 1.35; text-decoration: none; }
 .pl-nom::after { content: ''; position: absolute; inset: 0; }
 .pl-nom:focus-visible { outline: none; } .pl-ligne:has(.pl-nom:focus-visible) { outline: 2px solid var(--anneau); outline-offset: -2px; }
-.pl-nom__texte { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-nom__texte { margin-right: -9px; padding-right: 9px; font-weight: 500; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, #000 calc(100% - 9px), transparent calc(100% - 1px)); }
 .pl-nom__adresse { color: var(--texte-pale); font: 400 .6875rem/1.5 var(--mono); }
 .pl-col { font-size: .8125rem; color: var(--texte-doux); }
 .pl-groupe__tete .pl-col { font-size: .6875rem; color: var(--texte-pale); white-space: nowrap; }
@@ -111,7 +111,7 @@
 .pe-partage { overflow: hidden; border: 1px solid var(--ligne); border-radius: var(--rayon); }
 .pe-partage img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; }
 .pe-partage__textes { display: grid; gap: 3px; padding: 12px 16px 14px; background: var(--surface-2); }
-.pe-partage__textes .mono { color: var(--texte-pale); text-transform: none; letter-spacing: 0; }
+.pe-partage__textes .mono { color: var(--texte-doux); text-transform: none; letter-spacing: 0; }
 .pe-partage__titre { font-weight: 600; line-height: 1.35; }
 .pe-partage__texte { max-height: 3em; overflow: hidden; color: var(--texte-doux); font-size: .8125rem; line-height: 1.5; }
 .pe-gestes { padding-top: 18px; border-top: 1px solid var(--ligne); }

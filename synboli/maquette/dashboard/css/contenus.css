@@ -48,9 +48,9 @@
 .ct-outil:hover { background: var(--surface-2); color: var(--texte); }
 .ct-outil .ic { width: 16px; height: 16px; }
 .ct-outil--forme { font: 500 .75rem/1 var(--police); }
-.ct-outil__nuance { opacity: .62; }
+.ct-outil__nuance { font-weight: 400; }
 .ct-outil--forme b { font-weight: 700; }
-.ct-champ:not(.est-active) .ct-outil--forme { opacity: .55; }
+.ct-champ.est-active .ct-outil--forme { color: var(--texte-doux); } .ct-champ.est-active .ct-outil--forme:hover { color: var(--texte); }
 .ct-etiquette { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 2px 7px; border-radius: 4px; background: var(--cuivre-fond); color: var(--cuivre-texte); font-size: .75rem; font-weight: 500; line-height: 1.35; white-space: nowrap; }
 .ct-etiquette--action { position: relative; transition: background-color .15s; }
 .ct-etiquette--action > span { display: none; }
@@ -234,7 +234,7 @@ button:hover > .ap-image__action { background: #1c1d28; opacity: 1; }
 .as-source__vue img { width: 100%; height: 100%; object-fit: cover; }
 .as-source__noms { display: grid; min-width: 0; line-height: 1.35; }
 .as-source__nom { font-weight: 500; }
-.as-source__detail { color: var(--texte-pale); font-size: .75rem; }
+.as-source__detail { color: var(--texte-doux); font-size: .75rem; }
 
 /* 6. Petits écrans ---------------------------------------------------------------------------------------- */
 @media (max-width: 1180px) {

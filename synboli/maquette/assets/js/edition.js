@@ -119,10 +119,21 @@
     o.cadre.hidden = o.etiquette.hidden = !r;
     if (r) { etiqueter(o, r); placer(o); }
   }
+  /* une photo agrandie dans son masque : le cadre suit ce qui se voit */
+  function partVisible(img) {
+    var r = img.getBoundingClientRect(), z = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    for (var p = img.parentElement; p && p !== doc.body; p = p.parentElement) {
+      if (!/hidden|clip/.test(getComputedStyle(p).overflow)) continue;
+      var m = p.getBoundingClientRect();
+      z = { left: Math.max(z.left, m.left), top: Math.max(z.top, m.top), right: Math.min(z.right, m.right), bottom: Math.min(z.bottom, m.bottom) };
+    }
+    z.width = Math.max(0, z.right - z.left); z.height = Math.max(0, z.bottom - z.top);
+    return z;
+  }
   function placer(o) {
     if (!o.el) return;
     if (!o.el.isConnected || !visible(o.el)) { o.cadre.hidden = o.etiquette.hidden = true; return; }
-    var b = o.el.getBoundingClientRect(), marge = o.el.matches(IMAGE) ? 0 : 5;
+    var b = o.el.matches(IMAGE) ? partVisible(o.el) : o.el.getBoundingClientRect(), marge = o.el.matches(IMAGE) ? 0 : 5;
     o.cadre.hidden = o.etiquette.hidden = false;
     o.cadre.style.transform = 'translate(' + (b.left - marge) + 'px,' + (b.top - marge) + 'px)';
     o.cadre.style.width = b.width + 2 * marge + 'px';

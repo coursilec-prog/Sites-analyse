@@ -3,8 +3,8 @@
    Tout le texte affiché vient de challenge.html ou de assets/data/challenge.json, jamais de ce fichier
 
    État : gardé dans le fragment de l'adresse (#i=pharma&a=patches&m=adhesion,biocompatibility&...)
-   Le fragment n'est jamais envoyé au serveur : la page n'enregistre et n'envoie rien tant qu'on n'a pas
-   choisi d'envoyer le brief (lien mailto), et un lien copié rouvre exactement le même défi
+   Le fragment n'est jamais envoyé au serveur : la page n'enregistre rien tant qu'on n'a pas envoyé le brief,
+   gardé alors dans ce navigateur seulement (magasin.js, lu par le tableau de bord) ; un lien copié rouvre exactement le même défi
      i application du menu (clé « industries » du JSON), a cas d'usage (ou autre), ao cas d'usage libre, m must have, n nice to have, s point de départ,
      r contraintes, h horizon, d essais déjà faits, q quantité, t notes, e étape affichée, res résultat construit, ref référence
 
