@@ -25,6 +25,7 @@ Ordre : construire.py travaille sur l'anglais (maquette/*.html), puis appelle tr
 française (maquette/fr/*.html et assets/data/challenge.fr.json) à partir des pages anglaises à jour et du dictionnaire
 outils/traductions/*.json ; verifier.py se lance en dernier. Ne rien modifier à la main dans maquette/fr/
 """
+import fcntl
 import hashlib
 import re
 import sys
@@ -95,6 +96,9 @@ def versionne(texte):
 
 if __name__ == '__main__':
     verifier = '--verifier' in sys.argv
+    # Une seule construction à la fois : la suivante attend que la précédente ait tout écrit
+    verrou = open(Path(__file__).resolve(), 'rb')
+    fcntl.flock(verrou, fcntl.LOCK_EX)
     choisies = [a for a in sys.argv[1:] if a.endswith('.html')]
     pas_a_jour = []
     cles = annoter.lire_registre()
