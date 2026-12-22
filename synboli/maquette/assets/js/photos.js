@@ -20,10 +20,12 @@
   var capture = racine.classList.contains('capture') || /[?&]capture=1/.test(window.location.search);
   var reduit = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var mouvement = window.SynboliMotion || null;
-  var anime = !capture && !reduit && !(mouvement && mouvement.actif === false);
   var gsap = window.gsap;
   var ST = window.ScrollTrigger;
   var avecGsap = !!(gsap && ST);
+  /* Si le moteur de l'agent G a renoncé alors que GSAP est là, on ne bouge pas non plus.
+     Sans GSAP, il rend la main aux révélations CSS de la version 1 : notre repli par observateur reste dans ce ton */
+  var anime = !capture && !reduit && !(avecGsap && mouvement && mouvement.actif === false);
   var avecObservateur = 'IntersectionObserver' in window;
   var survolFin = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   var etats = [];
@@ -45,6 +47,12 @@
       doc.addEventListener('motion:pret', va, { once: true });
       requestAnimationFrame(function () { requestAnimationFrame(va); });
     }
+  }
+
+  /* Avec le défilement doux de l'agent G (Lenis), le défilement est déjà lissé : on amortit moins les animations frottées */
+  function frotte(base) {
+    var m = window.SynboliMotion;
+    return m && m.lenis ? Math.min(base, .25) : base;
   }
 
   function dansEcran(el) {
@@ -100,7 +108,7 @@
   }
 
   /* La progression ne recule jamais ; passé la moitié, le tirage va seul jusqu'au bout */
-  function viser(e, cible, duree, retard) {
+  function viser(e, cible, duree, retard, courbe) {
     if (e.fini || cible <= e.cible) return;
     e.cible = cible >= .5 ? 1 : cible;
     if (!avecGsap) { e.p = 1; terminer(e); return; }
@@ -109,7 +117,7 @@
       p: e.cible,
       duration: duree || (e.cible === 1 ? 1.7 : .6),
       delay: retard || 0,
-      ease: 'power2.out',
+      ease: courbe || 'power2.out',
       onUpdate: function () { appliquer(e); }
     });
   }
@@ -122,7 +130,8 @@
     etats.push(e);
 
     if (!avecGsap) {
-      /* Repli sans GSAP : transitions CSS déclenchées à l'entrée dans l'écran */
+      /* Repli sans GSAP : transitions CSS déclenchées à l'entrée dans l'écran.
+         On observe la figure et non le cadre : un cadre encore masqué par son clip-path ne croise jamais l'écran pour l'observateur */
       fig.classList.add('plaque--css');
       if (!avecObservateur) { terminer(e); return e; }
       var obs = new IntersectionObserver(function (entrees) {
@@ -133,7 +142,7 @@
           setTimeout(function () { terminer(e); }, 2500);
         });
       }, { threshold: .18, rootMargin: '0px 0px -6% 0px' });
-      quandPret(function () { obs.observe(cadre); });
+      quandPret(function () { obs.observe(fig); });
       return e;
     }
 
@@ -154,7 +163,7 @@
     /* Recadrage interne : l'image, un peu plus grande que son cadre, glisse plus lentement que lui */
     gsap.fromTo(fig, { '--plaque-par': -2.2 }, {
       '--plaque-par': 2.2, ease: 'none',
-      scrollTrigger: { trigger: cadre, start: 'top bottom', end: 'bottom top', scrub: .4 }
+      scrollTrigger: { trigger: cadre, start: 'top bottom', end: 'bottom top', scrub: frotte(.4) }
     });
 
     /* Survol : l'image suit très légèrement le pointeur */
@@ -190,7 +199,7 @@
           if (en.isIntersecting) e.veille = setTimeout(function () { viser(e, 1); }, 1900);
         });
       }, { threshold: .3 });
-      garde.observe(cadre);
+      garde.observe(fig);
     }
     return e;
   }
@@ -205,7 +214,7 @@
       var rang = 0;
       etats.forEach(function (e) {
         if (!avecGsap || e.fini || e.cible >= .5 || !dansEcran(e.cadre)) return;
-        viser(e, 1, 2, .15 + rang * .14);
+        viser(e, 1, 2.4, .2 + rang * .14, 'sine.inOut');
         rang += 1;
       });
     });
@@ -282,7 +291,7 @@
       /* Entrée : le masque de la plaque s'ouvre et le titre monte pendant que la scène arrive */
       var entree = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: section, start: 'top 86%', end: 'top top', scrub: .5 }
+        scrollTrigger: { trigger: section, start: 'top 86%', end: 'top top', scrub: frotte(.5) }
       });
       entree.to(section, { '--tirage-o': 1, duration: .6, ease: 'power2.out' }, .1)
         .fromTo(surtitres, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 }, .2)
@@ -293,7 +302,7 @@
       /* Scène collée : la plaque passe au plein écran, les couleurs se développent, la fiche du laboratoire se pose */
       var suite = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: .6 }
+        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: frotte(.6) }
       });
       suite.to(section, { '--tirage-e': 1, duration: .5, ease: 'power2.inOut' }, .03)
         .to(section, { '--tirage-dev': 1, duration: .5, ease: 'power1.inOut' }, .1)
@@ -316,14 +325,14 @@
 
       gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: image, start: 'top 95%', end: 'top 18%', scrub: .4 }
+        scrollTrigger: { trigger: image, start: 'top 95%', end: 'top 18%', scrub: frotte(.4) }
       }).to(section, { '--tirage-e': 1, duration: .72, ease: 'power2.inOut' }, .16)
         .to(section, { '--tirage-dev': 1, duration: .7, ease: 'power1.inOut' }, .3);
 
       if (accroche) {
         gsap.timeline({
           defaults: { ease: 'none' },
-          scrollTrigger: { trigger: accroche, start: 'top 90%', end: 'top 54%', scrub: .4 }
+          scrollTrigger: { trigger: accroche, start: 'top 90%', end: 'top 54%', scrub: frotte(.4) }
         }).fromTo(surtitres, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, 0)
           .fromTo(premieres, { yPercent: 128 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, .1)
           .fromTo(secondes, { yPercent: 128 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, .3);
@@ -349,7 +358,7 @@
     var glisse = gsap.fromTo(piste, { x: function () { return course() * .22; } }, {
       x: function () { return -course(); },
       ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true }
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: frotte(.6), invalidateOnRefresh: true }
     });
     nettoyages.push(function () {
       if (glisse.scrollTrigger) glisse.scrollTrigger.kill();

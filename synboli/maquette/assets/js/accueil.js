@@ -118,6 +118,8 @@
       tl.fromTo(entrees, { y: 12 }, { y: 0, opacity: 1, duration: .75, stagger: .055, clearProps: 'transform' }, 1.15);
     }
 
+    /* dernier filet : si le signal n'arrive jamais (moteur bloqué), l'ouverture entre seule */
+    setTimeout(lancer, 6500);
     if (M && typeof M.surPret === 'function') M.surPret(lancer);
     else {
       /* sans moteur de mouvement : on part quand la police du titre est là, au plus tard après 900 ms */

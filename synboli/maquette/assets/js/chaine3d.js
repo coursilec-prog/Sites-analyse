@@ -891,12 +891,306 @@ class Visualiseur {
 }
 
 /* --------------------------------------------------------------------------
+   5. Récit au défilement de la page (GSAP et ScrollTrigger, chargés par le pied de page)
+   Rien ne tourne en capture ni en mouvement réduit : la page garde alors sa mise en page statique.
+   5.1 Ouverture : les trois piliers se posent comme une équation (01 plus 02 égale 03)
+   5.2 Démarche inversée (#ai) : la figure se construit au fil du défilement, des cibles à la recette
+   5.3 Méthode (#loop) : grand écran, la grille est épinglée, les quatre étapes se relaient au même endroit
+       pendant que la particule parcourt la boucle ; écran étroit, la figure reste collée et les étapes défilent
+   -------------------------------------------------------------------------- */
+
+function recitOuverture(gsap) {
+  const liste = document.querySelector('.tec-piliers');
+  if (!liste) return null;
+  const piliers = Array.from(liste.querySelectorAll('.tec-pilier'));
+  const contenus = piliers.map((p) => Array.from(p.querySelectorAll('.tec-pilier__num, .tec-pilier__nom, .tec-pilier__texte')));
+  const fleches = piliers.map((p) => p.querySelector('.tec-pilier__fleche'));
+  const resultat = liste.querySelector('.tec-pilier--egal .tec-pilier__lien');
+  liste.classList.add('ch3-entree');
+  gsap.set(piliers, { '--ch3-signe': 0 });
+  gsap.set(contenus.flat(), { opacity: 0, y: 14 });
+  gsap.set(fleches.filter(Boolean), { opacity: 0 });
+  if (resultat) gsap.set(resultat, { clipPath: 'inset(0% 100% 0% 0%)' });
+  /* le moteur de mouvement fait entrer les trois lignes après le titre et le chapo : le contenu se pose juste derrière */
+  const moteur = !!(window.SynboliMotion && window.SynboliMotion.actif);
+  quandPret(() => {
+    const tl = gsap.timeline({ delay: moteur ? .58 : .3, defaults: { ease: 'power3.out' } });
+    piliers.forEach((p, i) => {
+      const t = i * .26;
+      if (i) tl.to(p, { '--ch3-signe': 1, duration: .7, ease: 'back.out(2.2)' }, t - .08);
+      if (resultat && p.contains(resultat)) tl.to(resultat, { clipPath: 'inset(0% 0% 0% 0%)', duration: .9, ease: 'power3.inOut' }, t - .04);
+      tl.to(contenus[i], { opacity: 1, y: 0, duration: .8, stagger: .07 }, t + .08);
+      if (fleches[i]) tl.to(fleches[i], { opacity: 1, duration: .6 }, t + .34);
+    });
+    /* état final net : plus aucun style en ligne, la feuille de style reprend la main */
+    tl.add(() => {
+      gsap.set([...contenus.flat(), ...fleches.filter(Boolean), resultat].filter(Boolean), { clearProps: 'opacity,transform,clipPath' });
+      piliers.forEach((p) => p.style.removeProperty('--ch3-signe'));
+      liste.classList.remove('ch3-entree');
+    });
+  });
+}
+
+function recitInverse(gsap) {
+  const figure = document.querySelector('.tec-inverse');
+  if (!figure) return null;
+  const q = (sel, racine) => Array.from((racine || figure).querySelectorAll(sel));
+  const panneaux = q('.tec-inverse__panneau'), liaisons = q('.tec-inverse__liaison');
+  if (panneaux.length !== 3 || liaisons.length !== 2) return null;
+  figure.classList.add('ch3-pilote');
+  const monte = (tl, cibles, t, pas) => tl.fromTo(cibles, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .34, stagger: pas || .1 }, t);
+  const lien = (tl, l, t) => {
+    tl.fromTo(q('.tec-inverse__ligne', l), { scale: 0 }, { scale: 1, duration: .42, ease: 'power2.inOut' }, t);
+    tl.fromTo(q('.tec-inverse__mot', l), { opacity: 0 }, { opacity: 1, duration: .3 }, t + .1);
+  };
+  /* 01 les cibles, 03 la recette : la fiche se remplit ligne à ligne */
+  const fiche = (tl, panneau, t) => {
+    tl.fromTo(q('.tec-inverse__fiche', panneau), { opacity: 0 }, { opacity: 1, duration: .16 }, t);
+    monte(tl, q('.tec-inverse__tete, .tec-inverse__fiche > div', panneau), t);
+  };
+  /* 02 les modèles conçoivent et classent : les barres poussent jusqu'à leur score, puis le candidat retenu est marqué */
+  const modeles = (tl, t) => {
+    monte(tl, q('.tec-inverse__tete, .tec-inverse__picto, .tec-inverse__operations li, .tec-inverse__sous-titre', panneaux[1]), t, .08);
+    q('.tec-inverse__candidat', panneaux[1]).forEach((c, i) => {
+      const u = t + .44 + i * .09, barre = c.querySelector('.tec-inverse__barre span');
+      const f = parseFloat(getComputedStyle(c).getPropertyValue('--f')) || 1;
+      tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .2 }, u);
+      if (barre) tl.fromTo(barre, { scaleX: 0 }, { scaleX: f, duration: .5, ease: 'power3.out' }, u + .04);
+    });
+    const retenu = panneaux[1].querySelector('.tec-inverse__candidat--retenu');
+    if (retenu) tl.fromTo(retenu, { '--ch3-marque': 0 }, { '--ch3-marque': 1, duration: .2 }, t + 1);
+  };
+  const ligne = (declencheur, debut, fin) => gsap.timeline({
+    defaults: { ease: 'power2.out' },
+    scrollTrigger: { trigger: declencheur, start: debut, end: fin, scrub: .5 }
+  });
+  const mm = gsap.matchMedia();
+  /* trois panneaux côte à côte : une seule séquence, de gauche à droite */
+  mm.add('(min-width: 960px)', () => {
+    const tl = ligne(figure, 'top 80%', 'bottom 70%');
+    fiche(tl, panneaux[0], 0);
+    lien(tl, liaisons[0], .62);
+    modeles(tl, .9);
+    lien(tl, liaisons[1], 1.96);
+    fiche(tl, panneaux[2], 2.22);
+  });
+  /* panneaux empilés : chacun se construit quand il arrive à l'écran */
+  mm.add('(max-width: 959px)', () => {
+    fiche(ligne(panneaux[0], 'top 86%', 'top 42%'), panneaux[0], 0);
+    lien(ligne(liaisons[0], 'top 88%', 'top 64%'), liaisons[0], 0);
+    modeles(ligne(panneaux[1], 'top 86%', 'top 34%'), 0);
+    lien(ligne(liaisons[1], 'top 88%', 'top 64%'), liaisons[1], 0);
+    fiche(ligne(panneaux[2], 'top 86%', 'top 42%'), panneaux[2], 0);
+  });
+  return () => { mm.revert(); figure.classList.remove('ch3-pilote'); };
+}
+
+function recitBoucle(gsap, ST) {
+  const grille = document.querySelector('[data-tec-boucle]');
+  if (!grille) return;
+  const figure = grille.querySelector('.tec-boucle__figure'), liste = grille.querySelector('.tec-boucle__etapes');
+  const etapes = Array.from(grille.querySelectorAll('[data-tec-etape]'));
+  const visuel = grille.querySelector('[data-polymere="boucle"]');
+  if (!figure || !liste || etapes.length !== 4) return null;
+
+  /* la boucle de polymere.js tourne seule ; ici le défilement la conduit. On prend la main sur son instance
+     (sans modifier son fichier) en vérifiant d'abord que tout ce dont on se sert existe bien */
+  let boucle = null;
+  const prendre = () => {
+    if (boucle) return boucle;
+    const v = window.Polymere && visuel && typeof window.Polymere.monter === 'function' ? window.Polymere.monter(visuel) : null;
+    if (!v || typeof v.dessiner !== 'function' || typeof v.relancer !== 'function' || typeof v.activer !== 'function' ||
+      !('phase' in v) || !('sortieT' in v) || !v.noeuds) return null;
+    boucle = v;
+    v.anime = false; v.attente = 0;
+    v.relancer();
+    return v;
+  };
+  const rendre = () => {
+    if (parcours) { parcours.forEach((o) => o.p.remove()); parcours = null; }
+    if (!boucle) return;
+    boucle.anime = true; boucle.sortieT = -1;
+    boucle.relancer();
+    boucle = null;
+  };
+
+  /* chemin déjà parcouru : trois tracés clairs posés sur ceux de la boucle (01 vers 02, 02 vers 03, 03 vers 04),
+     remplis jusqu'à la particule. Leur dessin est recopié de la boucle, qui le recalcule à chaque changement de taille */
+  let parcours = null;
+  const tracer = (v) => {
+    if (parcours || !v.gTrace || !v.arcs || v.arcs.length < 2 || !v.ligneSortie) return;
+    parcours = [v.arcs[0], v.arcs[1], v.ligneSortie].map((source) => {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('class', 'ch3-parcours');
+      p.setAttribute('pathLength', '1');
+      v.gTrace.appendChild(p);
+      return { source, p, d: '' };
+    });
+  };
+  const remplir = (v, k, trajet) => {
+    if (!parcours) return;
+    const G = v.geo || {}, tiers = Math.PI * 2 / 3, gap = G.gap || 0;
+    /* même loi que la particule de polymere.js : accélération douce sur chaque tiers de tour */
+    const e = melange(trajet, entreeSortie(trajet), .7);
+    const arc = borne((e * tiers - gap) / Math.max(1e-4, tiers - 2 * gap));
+    let sortie = 0;
+    if (k === 2 && G.p && G.p[3]) {
+      const x3 = G.p[2][0], x4 = G.p[3][0], r = G.r || 0, debut = x3 + r + 11, fin = x4 - r - 11;
+      sortie = borne((melange(x3 + r * .4, x4, entreeSortie(borne(trajet * .9))) - debut) / Math.max(1e-4, fin - debut));
+    }
+    const parts = [k > 0 ? 1 : arc, k > 1 ? 1 : k === 1 ? arc : 0, k > 2 ? 1 : sortie];
+    parcours.forEach((o, i) => {
+      const d = o.source.getAttribute('d') || '';
+      if (d !== o.d) { o.d = d; o.p.setAttribute('d', d); }
+      o.p.style.strokeDashoffset = (1 - parts[i]).toFixed(4);
+      o.p.style.opacity = parts[i] > .002 ? '' : '0';
+    });
+  };
+
+  /* s parcourt l'histoire de 0 à 4 : étape k active sur [k - 1, k[. Chaque tronçon commence par un temps de lecture,
+     puis la particule part vers le nœud suivant. Au troisième, elle revient vers 01 par l'arc de retour pendant
+     qu'un résultat part vers 04 */
+  let courante = 0, rail = null;
+  const poser = (s, pile) => {
+    s = borne(s, 0, 4);
+    const k = Math.min(3, Math.floor(s)), trajet = borne((s - k - .42) / .58), active = k + 1;
+    /* le défilement fait foi : un survol (societe.js) ne garde pas la main sur l'étape allumée */
+    etapes.forEach((e, i) => { if (e.classList.contains('est-actif') !== (i === k)) e.classList.toggle('est-actif', i === k); });
+    if (active !== courante) {
+      courante = active;
+      if (rail) rail.crans.forEach((c, i) => { c.classList.toggle('est-actif', i === k); c.classList.toggle('est-passe', i < k); });
+    }
+    const v = prendre();
+    if (v) {
+      tracer(v);
+      v.activer(active);
+      v.phase = k < 3 ? (k + trajet * .9999) % 3 : 0;
+      v.sortieT = k === 2 ? trajet * .9 : k === 3 ? .9 : -1;
+      v.decalage = -s * 34;
+      v.dessiner();
+      remplir(v, k, trajet);
+    }
+    if (rail) rail.plein.style.transform = 'scaleY(' + borne(s / 3).toFixed(4) + ')';
+    if (!pile) return;
+    etapes.forEach((e, i) => {
+      const entree = i === 0 ? 1 : sortieCube(borne((s - i) / .16)), sortie = i === 3 ? 0 : entreeCube(borne((s - (i + .84)) / .16));
+      const o = entree * (1 - sortie);
+      e.style.opacity = o.toFixed(3);
+      e.style.transform = 'translate3d(0,' + ((1 - entree) * 30 - sortie * 30).toFixed(1) + 'px,0)';
+      e.style.pointerEvents = o > .5 ? '' : 'none';
+    });
+  };
+  const nettoyer = () => {
+    etapes.forEach((e, i) => { e.style.opacity = ''; e.style.transform = ''; e.style.pointerEvents = ''; e.classList.toggle('est-actif', i === 0); });
+    courante = 0;
+    rendre();
+  };
+  const barres = () => {
+    const sommaire = document.querySelector('.tec-sommaire'), entete = document.querySelector('[data-entete]');
+    const colle = sommaire && getComputedStyle(sommaire).position === 'sticky';
+    return (entete ? entete.offsetHeight : 0) + (colle ? sommaire.offsetHeight : 0);
+  };
+
+  const mm = gsap.matchMedia();
+  /* grand écran : la grille est épinglée au centre de la zone libre, sous l'en tête et le sommaire */
+  mm.add('(min-width: 1180px) and (min-height: 700px)', () => {
+    grille.classList.add('ch3-epingle');
+    const el = document.createElement('div');
+    el.className = 'ch3-rail';
+    el.setAttribute('aria-hidden', 'true');
+    const trait = document.createElement('span'), plein = document.createElement('span');
+    trait.className = 'ch3-rail__trait';
+    trait.appendChild(plein);
+    el.appendChild(trait);
+    const crans = [0, 1, 2, 3].map((i) => {
+      const c = document.createElement('span');
+      c.className = 'ch3-rail__cran';
+      c.style.setProperty('--p', (i / 3).toFixed(4));
+      c.textContent = '0' + (i + 1);
+      el.appendChild(c);
+      return c;
+    });
+    grille.insertBefore(el, liste);
+    rail = { el, plein, crans };
+    const etat = { s: 0 };
+    gsap.to(etat, {
+      s: 4, ease: 'none', onUpdate: () => poser(etat.s, true),
+      scrollTrigger: {
+        trigger: grille, pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
+        start: () => 'center ' + Math.round((window.innerHeight + barres()) / 2) + 'px',
+        end: () => '+=' + Math.round(window.innerHeight * 2.5)
+      }
+    });
+    poser(0, true);
+    return () => {
+      grille.classList.remove('ch3-epingle');
+      el.remove();
+      rail = null;
+      nettoyer();
+    };
+  });
+  /* écran étroit ou bas : pas d'épinglage. La figure reste collée en haut (CSS), les étapes défilent dessous
+     et la particule suit l'étape lue */
+  mm.add('(max-width: 1179px), (max-height: 699px)', () => {
+    grille.classList.add('ch3-suivi');
+    let bornes = [0, .25, .5, .75, 1];
+    const mesurer = () => {
+      const h = liste.offsetHeight || 1, haut = liste.getBoundingClientRect().top;
+      bornes = etapes.map((e) => (e.getBoundingClientRect().top - haut) / h).concat(1);
+    };
+    const histoire = (p) => {
+      let k = 0;
+      while (k < 3 && p >= bornes[k + 1]) k++;
+      return k + borne((p - bornes[k]) / Math.max(1e-4, bornes[k + 1] - bornes[k]));
+    };
+    const etat = { p: 0 };
+    gsap.to(etat, {
+      p: 1, ease: 'none', onUpdate: () => poser(histoire(etat.p), false),
+      scrollTrigger: {
+        trigger: liste, scrub: .4, invalidateOnRefresh: true, onRefresh: mesurer,
+        /* une étape s'allume quand elle arrive au milieu de la zone de lecture : sous la figure collée sur
+           téléphone, à mi hauteur d'écran quand la figure est à côté */
+        start: () => 'top ' + (window.matchMedia('(min-width: 900px)').matches ? 50 : 70) + '%',
+        end: () => 'bottom ' + (window.matchMedia('(min-width: 900px)').matches ? 50 : 70) + '%'
+      }
+    });
+    mesurer();
+    poser(0, false);
+    return () => {
+      grille.classList.remove('ch3-suivi');
+      nettoyer();
+    };
+  });
+  return () => mm.revert();
+}
+
+function recit() {
+  const gsap = window.gsap, ST = window.ScrollTrigger;
+  if (!gsap || !ST || !mouvement()) return;
+  gsap.registerPlugin(ST);
+  const defaire = [];
+  const essayer = (fn) => {
+    try { const d = fn(gsap, ST); if (typeof d === 'function') defaire.push(d); }
+    catch (e) { /* une séquence en moins ne doit jamais casser la page */ }
+  };
+  essayer(recitOuverture);
+  essayer(recitInverse);
+  essayer(recitBoucle);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh(), () => {});
+  /* à l'impression, la page retrouve sa mise en page statique, complète */
+  window.addEventListener('beforeprint', () => {
+    defaire.splice(0).forEach((d) => { try { d(); } catch (e) { /* état du HTML et du CSS */ } });
+  }, { once: true });
+}
+
+/* --------------------------------------------------------------------------
    6. Démarrage
    -------------------------------------------------------------------------- */
 if (NAVIGATEUR) {
   const demarrer = () => {
     const visualiseurs = Array.from(document.querySelectorAll('[data-chaine3d]')).map((el) => new Visualiseur(el));
     window.Chaine3D = { visualiseurs, mesures, Geometrie };
+    recit();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer, { once: true });
   else demarrer();

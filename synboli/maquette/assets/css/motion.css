@@ -9,7 +9,7 @@
    .rideau-entree    arrivée par le rideau (navigateur sans View Transitions)
    .mouvement-arme   motion.js a posé ses états de départ : les masques CSS d'attente sont levés
    .mouvement-pret   préchargeur et rideau finis
-   .entete-cachee, .pastille-repliee, .curseur-actif   états pilotés par le défilement et le pointeur
+   .entete-cachee, .curseur-actif   états pilotés par le défilement et le pointeur (la pastille de la maquette suit .entete-cachee, voir style.css)
 
    Règle de sécurité : tout ce qui est masqué ici dépend de .mouvement ou de .prechargement, que le script en ligne de l'en tête
    retire au bout de 4,5 s si le moteur n'a pas répondu ; le préchargeur et le rideau ont en plus une sortie CSS autonome */
@@ -129,7 +129,7 @@ html.mouvement:not(.mouvement-arme) :is(main, .appel) :is(.titre-section, .bande
 .capture .entete__progression { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .prechargeur, .rideau, .curseur, .curseur-etiquette { display: none !important; }
-  .entete { transform: none !important; }
+  .entete, .pastille-maquette { transform: none !important; }
 }
 @media print {
   .prechargeur, .rideau, .curseur, .curseur-etiquette, .entete__progression { display: none !important; }

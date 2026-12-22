@@ -2,7 +2,7 @@
    Chargée après societe.css. Classes préfixées ch3- ; les rares surcharges de classes tec- sont regroupées et signalées.
 
    1. Visualiseur : sélecteur de familles en onglets  2. Scène, lecture, légende des atomes  3. Repli SVG
-   4. États du visualiseur  5. Capture et mouvement réduit */
+   4. États du visualiseur  5. Récit au défilement : ouverture, démarche inversée, méthode  6. Capture et mouvement réduit */
 
 /* 1. Sélecteur : les trois monomères sont des boutons ; celui qui est enfoncé se prolonge dans la scène, comme un onglet */
 .ch3 { --ch3-fond: var(--givre); overflow: hidden; }
@@ -132,7 +132,57 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 
 /* sans WebGL sur petit écran, la scène prend les proportions du dessin */
 @media (max-width: 639px) { .ch3[data-ch3-etat="repli"] .ch3-toile, html:not(.js) .ch3-toile { aspect-ratio: 16 / 9; } }
 
-/* 5. Capture et mouvement réduit : état final, aucune transition */
+/* 5. Récit au défilement : ces classes ne sont posées par chaine3d.js que si le mouvement est actif
+   5.1 Ouverture : les signes « plus » et « égal » des piliers se posent en tournant (variable animée par le script) */
+.tec-piliers.ch3-entree :is(.tec-pilier--plus, .tec-pilier--egal)::before { transform: scale(var(--ch3-signe, 1)) rotate(calc((1 - var(--ch3-signe, 1)) * -90deg)); }
+
+/* 5.2 Démarche inversée : le script conduit barres et filets, les transitions de la version 1 se taisent */
+.tec-inverse.ch3-pilote .tec-inverse__barre span, .tec-inverse.ch3-pilote .tec-inverse__ligne { transition: none !important; }
+.js .tec-inverse.ch3-pilote .tec-inverse__candidat--retenu .tec-inverse__barre::after { opacity: var(--ch3-marque, 0); transition: none; }
+
+/* 5.3 Méthode, grand écran : grille épinglée, les quatre étapes sont superposées dans la même case, un rail donne la position */
+.ch3-epingle .tec-boucle__etapes { grid-column: 8 / span 5; grid-row: 1; grid-template-columns: minmax(0, 1fr); border: 0; }
+.ch3-epingle .tec-boucle__cadre { width: min(100%, calc(100svh - var(--entete-h) - 57px - 132px)); }
+.ch3-epingle .tec-boucle__etape { grid-area: 1 / 1; align-content: center; gap: 14px; padding: 0; border: 0; will-change: transform, opacity; }
+.ch3-epingle .tec-boucle__tete { justify-content: flex-start; gap: 18px; margin-bottom: 6px; }
+.ch3-epingle .tec-boucle__etape h3 { font-size: clamp(1.875rem, 2.7vw, 2.5rem); line-height: 1.1; letter-spacing: -.022em; }
+.ch3-epingle .tec-boucle__texte { max-width: 27em; font-size: 1.0625rem; line-height: 1.55; }
+.ch3-epingle .tec-boucle__sortie { justify-self: start; min-width: min(100%, 22em); margin-top: 14px; padding-top: 16px; font-size: 1.0625rem; }
+.ch3-rail { position: relative; grid-column: 7 / span 1; grid-row: 1; justify-self: start; align-self: center; width: 48px; height: min(300px, 46svh);
+  font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; color: var(--nuit-doux); }
+.ch3-rail__trait { position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--nuit-ligne); }
+.ch3-rail__trait span { position: absolute; inset: 0; background: var(--nuit-texte); transform: scaleY(0); transform-origin: center top; }
+.ch3-rail__cran { position: absolute; left: 0; top: calc(var(--p, 0) * 100%); display: flex; align-items: center; gap: 12px; margin-top: -.75em; line-height: 1.5;
+  transition: color .4s var(--courbe); }
+.ch3-rail__cran::before { content: ''; flex: 0 0 auto; width: 9px; height: 9px; border: 1px solid rgba(233, 239, 242, .4); border-radius: 50%; background: var(--nuit);
+  transition: background-color .4s var(--courbe), border-color .4s var(--courbe), transform .5s var(--courbe); }
+.ch3-rail__cran.est-passe::before { background: var(--nuit-texte); border-color: var(--nuit-texte); }
+.ch3-rail__cran.est-actif { color: var(--nuit-texte); }
+.ch3-rail__cran.est-actif::before { background: var(--carmin); border-color: var(--carmin); transform: scale(1.2); }
+
+/* chemin déjà parcouru sur la boucle, rempli par le défilement */
+.polymere--boucle .ch3-parcours { fill: none; stroke: var(--nuit-texte); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+/* Méthode, écran étroit ou bas : la figure reste collée, les étapes défilent dessous, sans épinglage */
+.ch3-suivi.tec-boucle__grille { align-items: start; }
+.ch3-suivi .tec-boucle__figure { position: sticky; top: var(--entete-h); z-index: 2; margin-inline: calc(-1 * var(--marge)); padding: 10px var(--marge) 12px; background: var(--nuit); }
+.ch3-suivi .tec-boucle__figure::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 40px; pointer-events: none;
+  background: linear-gradient(var(--nuit), rgba(15, 23, 27, 0)); }
+.ch3-suivi .tec-boucle__cadre { width: min(100%, 36svh); }
+.ch3-suivi .tec-boucle__figure .legende { margin-top: 2px; }
+.ch3-suivi .tec-boucle__etapes { grid-template-columns: minmax(0, 1fr); }
+.ch3-suivi .tec-boucle__etape { align-content: center; min-height: 36svh; }
+@media (min-width: 900px) {
+  .ch3-suivi.tec-boucle__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 clamp(32px, 5vw, 72px); }
+  .ch3-suivi .tec-boucle__figure { grid-column: auto; top: calc(var(--entete-h) + 57px + 3svh); margin: 0; padding: 0; background: none; }
+  .ch3-suivi .tec-boucle__figure::after { display: none; }
+  .ch3-suivi .tec-boucle__cadre { width: min(100%, calc(100svh - var(--entete-h) - 57px - 6svh - 60px)); }
+  .ch3-suivi .tec-boucle__figure .legende { margin-top: 10px; }
+  .ch3-suivi .tec-boucle__etapes { grid-column: auto; }
+  .ch3-suivi .tec-boucle__etape { min-height: 56svh; }
+}
+
+/* 6. Capture et mouvement réduit : état final, aucune transition */
 .capture .ch3 *, .capture .ch3 *::before, .capture .ch3 *::after { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .ch3 *, .ch3 *::before, .ch3 *::after { transition: none !important; animation: none !important; }

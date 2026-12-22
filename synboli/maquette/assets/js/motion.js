@@ -193,6 +193,7 @@
 
   function veiller() {
     var h = window.innerHeight;
+    var l = window.innerWidth;
     var maintenant = Date.now();
     items.forEach(function (item) {
       if (item.etat === 2) return;
@@ -201,10 +202,26 @@
       var r = item.el.getBoundingClientRect();
       if (!r.width && !r.height) return;
       if (r.bottom < 0) { poser(item); return; }
-      if (r.top < h * .96 && r.bottom > 0) {
+      /* à l'écran dans les deux sens : un élément encore hors champ dans une galerie horizontale attend d'y entrer */
+      if (r.top < h * .96 && r.bottom > 0 && r.right > 0 && r.left < l) {
         item.vu += 1;
         if (item.vu >= 2) lancer(item, 0);
       } else item.vu = 0;
+    });
+  }
+
+  /* Tout en bas de la page, les derniers éléments ne franchissent jamais la ligne de l'observateur : on les lance à l'arrivée */
+  var dernierBout = 0;
+  function auBout() {
+    var maintenant = Date.now();
+    if (!M.pret || maintenant - dernierBout < 400) return;
+    dernierBout = maintenant;
+    var h = window.innerHeight;
+    var rang = 0;
+    items.forEach(function (item) {
+      if (item.etat !== 0) return;
+      var r = item.el.getBoundingClientRect();
+      if ((r.width || r.height) && r.top < h && r.bottom > 0 && r.right > 0 && r.left < window.innerWidth) { lancer(item, rang * .06); rang += 1; }
     });
   }
 
@@ -816,8 +833,15 @@
     });
     M.attendre = function (promesse) { if (!leve && promesse && typeof promesse.then === 'function') suivre(promesse); };
 
-    var MINI = .62;
-    var MAXI = .82;
+    /* le préchargeur est à l'écran depuis le premier rendu : le temps déjà passé avant ce script est retiré de la durée du compteur,
+       pour rester autour de 1,5 s du premier rendu à la fin du lever */
+    var dejaVu = 0;
+    try {
+      var peint = window.performance.getEntriesByType('paint')[0];
+      if (peint) dejaVu = borne((window.performance.now() - peint.startTime) / 1000, 0, 2);
+    } catch (err) { dejaVu = 0; }
+    var MINI = Math.max(.3, .62 - dejaVu);
+    var MAXI = Math.max(.42, .82 - dejaVu);
     var debut = window.performance.now();
     var avance = 0;
     var leve = false;
@@ -928,22 +952,18 @@
     var poserBarre = barre && !doc.querySelector('[data-tec-progression]') ? gsap.quickSetter(barre, 'scaleX') : null;
     var dernier = window.scrollY;
     var cumul = 0;
+    var pastille = doc.querySelector('[data-maquette-pastille]');
     var cachee = false;
-    var repliee = false;
-    var arret = 0;
     var limite = Math.max(1, racine.scrollHeight - window.innerHeight);
     var cacher = function (v) {
       if (v === cachee) return;
       cachee = v;
       racine.classList.toggle('entete-cachee', v);
     };
-    var replier = function (v) {
-      if (v === repliee) return;
-      repliee = v;
-      racine.classList.toggle('pastille-repliee', v);
-    };
+    /* la pastille de la maquette vit dans la barre : elle suit .entete-cachee (style.css), sans état à elle */
     var retenue = function () {
-      return fixe || !!verrous.menu || !!verrous.mega || !!verrous.dialogue || (entete && entete.contains(doc.activeElement));
+      var actif = doc.activeElement;
+      return fixe || !!verrous.menu || !!verrous.mega || !!verrous.dialogue || (entete && entete.contains(actif)) || (pastille && actif === pastille);
     };
     var suivre = function () {
       var y = window.scrollY;
@@ -951,13 +971,12 @@
       dernier = y;
       if (lenis) limite = Math.max(1, lenis.limit);
       if (poserBarre) poserBarre(borne(y / limite, 0, 1));
+      if (y >= limite - 3) auBout();
       if (Math.abs(d) < .5) return;
       cumul = (d > 0) === (cumul > 0) ? cumul + d : d;
-      if (y < 96) { cacher(false); replier(false); }
-      else if (cumul > 64) { if (!retenue()) cacher(true); replier(true); }
-      else if (cumul < -20) { cacher(false); replier(false); }
-      window.clearTimeout(arret);
-      arret = window.setTimeout(function () { replier(false); }, 900);
+      if (y < 96) cacher(false);
+      else if (cumul > 64) { if (!retenue()) cacher(true); }
+      else if (cumul < -20) cacher(false);
     };
     if (lenis) lenis.on('scroll', suivre);
     else {
@@ -965,6 +984,7 @@
       window.addEventListener('resize', function () { limite = Math.max(1, racine.scrollHeight - window.innerHeight); });
     }
     if (entete) entete.addEventListener('focusin', function () { cacher(false); });
+    if (pastille) pastille.addEventListener('focus', function () { cacher(false); });
     ['synboli:menu', 'synboli:mega'].forEach(function (nom) { doc.addEventListener(nom, function () { cacher(false); }); });
     suivre();
   }
@@ -1039,7 +1059,7 @@
 
   function secours(err) {
     try { poserTout(); if (hero) hero.poser(); } catch (e) { /* rien */ }
-    racine.classList.remove('mouvement', 'prechargement', 'rideau-entree', 'entete-cachee', 'pastille-repliee');
+    racine.classList.remove('mouvement', 'prechargement', 'rideau-entree', 'entete-cachee');
     racine.classList.add('mouvement-arme', 'secours');
     if (lenis) { try { lenis.start(); } catch (e) { /* rien */ } }
     if (window.Synboli && window.Synboli.secours) window.Synboli.secours();

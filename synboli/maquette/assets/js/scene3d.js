@@ -103,16 +103,18 @@ const INSTANT_FIGE = 16.4;                /* image fixe : les finalistes annoté
 
 /* Emprise du volume à l'écran en pose de base, en côtés de cube autour de son centre (y vers le bas) :
    elle sert à cadrer la scène dans la place disponible, quelle que soit la fenêtre */
-function ecranBase(x, y, z) {
-  const cl = Math.cos(LACET), sl = Math.sin(LACET), ct = Math.cos(TANGAGE), st = Math.sin(TANGAGE);
+function ecran(x, y, z, lacet, tangage) {
+  const cl = Math.cos(lacet), sl = Math.sin(lacet), ct = Math.cos(tangage), st = Math.sin(tangage);
   const xa = x * cl + z * sl, za = -x * sl + z * cl;
   const ya = y * ct - za * st, zb = y * st + za * ct, k = DIST / (DIST - zb);
   return [xa * k, -ya * k];
 }
-function emprise() {
+function ecranBase(x, y, z) { return ecran(x, y, z, LACET, TANGAGE); }
+/* emprise à l'écran du volume pour une pose donnée (la pose de base par défaut) */
+function emprise(lacet = LACET, tangage = TANGAGE) {
   const e = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
   for (let c = 0; c < 8; c++) {
-    const [x, y] = ecranBase(c & 1 ? .54 : -.5, c & 2 ? .54 : -.5, c & 4 ? .54 : -.5);
+    const [x, y] = ecran(c & 1 ? .54 : -.5, c & 2 ? .54 : -.5, c & 4 ? .54 : -.5, lacet, tangage);
     e.x0 = Math.min(e.x0, x); e.x1 = Math.max(e.x1, x);
     e.y0 = Math.min(e.y0, y); e.y1 = Math.max(e.y1, y);
   }
@@ -615,6 +617,7 @@ class Scene {
     this.defile = 0;
     this.pointeur = { x: 0, y: 0, lx: 0, ly: 0 };
     this.saisie = { actif: false, id: -1, x: 0, y: 0, lacet: 0, tangage: 0, vl: 0, vt: 0, repos: 9 };
+    this.echelle = 1;
     this.ouvert = -1;
     this.decodes = [];
     this.cache = {};
@@ -835,12 +838,13 @@ class Scene {
     return this.lot({ aA: [A, 3], aB: [B, 3], aStyle: [S, 4] }, n);
   }
 
-  /* Taille : densité de pixels plafonnée à 2 (1,5 sur téléphone), cadrage du volume, échelles en px */
+  /* Taille : densité de pixels plafonnée, cadrage du volume dans la place libre, échelles en px */
   taille() {
     const l = this.hote.clientWidth, h = this.hote.clientHeight;
     if (!l || !h) return false;
     const compact = this.compact = l < 900;
-    const px = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 2);
+    /* densité : 2 au plus, 1,5 sur téléphone, et jamais plus de 7 millions de pixels à remplir (très grands écrans) */
+    const px = Math.max(1, Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 2, Math.sqrt(7e6 / (l * h))));
     if (l === this.l && h === this.h && px === this.px) return false;
     this.l = l; this.h = h; this.px = px;
     this.rendu.setPixelRatio(px);
@@ -868,6 +872,7 @@ class Scene {
       this.yLibre = Math.min(legende ? legende.y : h - 110, phases ? phases.y : h);
       zone = { x0: Math.max(l * .458, chapo ? chapo.x + chapo.l + 26 : 0), x1: Math.min(l - 84, l - bord + 84), y0: entete + 42, y1: this.yLibre - 22 };
     }
+    this.cadre = zone;
     const U = this.U = Math.min((zone.x1 - zone.x0) / (E.x1 - E.x0), (zone.y1 - zone.y0) / (E.y1 - E.y0));
     this.cx = (zone.x0 + zone.x1) / 2 - (E.x0 + E.x1) / 2 * U;
     this.cy = (zone.y0 + zone.y1) / 2 - (E.y0 + E.y1) / 2 * U;
@@ -1001,6 +1006,18 @@ class Scene {
     const tangage = TANGAGE + .028 * Math.sin(t * TAU / 31 + 1) + q.ly * .07 + s.tangage;
     this.volume.rotation.set(tangage, lacet, 0, 'XYZ');
     this.volume.position.set(q.lx * .018, -q.ly * .012, 0);
+    /* cadrage vivant : tourné à la main, le volume recule juste assez pour rester dans sa place libre
+       (ses noms d'axes ne passent ni sous l'en-tête ni sur la légende), puis revient avec la pose de base */
+    const ecart = Math.abs(Math.atan2(Math.sin(s.lacet), Math.cos(s.lacet))) + Math.abs(s.tangage) * 1.5;
+    const tour = lisse((ecart - .1) / .35) * (1 - borne(p / .2));
+    let e = 1;
+    if (tour > 0 && this.cadre) {
+      const E = emprise(lacet, tangage), U = this.U, z = this.cadre, bas = this.compact ? 8 : 26;
+      e = Math.min(1, (z.x1 - this.cx) / (E.x1 * U), (this.cx - z.x0) / (-E.x0 * U), (z.y1 - bas - this.cy) / (E.y1 * U), (this.cy - z.y0) / (-E.y0 * U));
+      e = melange(1, Math.max(.6, e), tour);
+    }
+    this.echelle += (e - this.echelle) * (this.fige ? 1 : 1 - Math.exp(-dt * 7));
+    this.volume.scale.setScalar(this.echelle);
   }
 
   projeter(x, y, z, sortieP) {
@@ -1409,6 +1426,14 @@ function creerContexte(toile, fige) {
 async function demarrer() {
   const hote = doc.querySelector('[data-scene3d]');
   if (!hote || API.scene) return;
+  /* le préchargeur du moteur de mouvement, s'il tourne, attend que la scène soit montée (il a son propre plafond) */
+  let pret = () => {};
+  const M = window.SynboliMotion;
+  if (M && typeof M.attendre === 'function') M.attendre(new Promise((resoudre) => { pret = resoudre; }));
+  try { await monter(hote); } finally { pret(); }
+}
+
+async function monter(hote) {
   const toile = doc.createElement('canvas');
   toile.className = 'scene3d__toile';
   toile.setAttribute('aria-hidden', 'true');
