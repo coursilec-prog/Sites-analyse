@@ -21,6 +21,8 @@ const sortieCube = (t) => 1 - Math.pow(1 - t, 3);
 const entreeCube = (t) => t * t * t;
 const entreeSortie = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const rebond = (t) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
+/* écart d'angle ramené entre un demi tour dans un sens et un demi tour dans l'autre */
+const auPlusCourt = (a) => { a %= 2 * Math.PI; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
 
 /* --------------------------------------------------------------------------
    1. Géométrie de manuel
@@ -101,12 +103,13 @@ const GROUPES = {
   }
 };
 
-/* rayon : encombrement autour de l'axe (pour le cadrage) ; roulis et lacet : vue de repos, en radians ;
+/* rayon : encombrement autour de l'axe (pour le cadrage) ; roulis et lacet : vue de repos, en radians, choisie pour que
+   les groupes latéraux s'ouvrent de part et d'autre du squelette ; bascule : amplitude du balancement autour de cette vue ;
    torsion : rotation du groupe B autour de sa liaison avec le squelette, en degrés (0 : plan perpendiculaire à l'axe) */
 const FAMILLES = {
-  pmma: { A: 'methyle', B: 'ester', tactique: true, torsion: 0, rayon: 4.5, roulis: .5, lacet: -31 * RAD },
-  pvdf: { A: 'fluor', B: 'fluor', tactique: false, torsion: 0, rayon: 1.7, roulis: .62, lacet: -27 * RAD },
-  ps: { A: 'hydrogene', B: 'phenyle', tactique: true, torsion: 0, rayon: 5.65, roulis: .5, lacet: -42 * RAD }
+  pmma: { A: 'methyle', B: 'ester', tactique: true, torsion: 0, rayon: 4.5, roulis: 1.1, bascule: .4, lacet: -29 * RAD },
+  pvdf: { A: 'fluor', B: 'fluor', tactique: false, torsion: 0, rayon: 1.7, roulis: .62, bascule: .33, lacet: -27 * RAD },
+  ps: { A: 'hydrogene', B: 'phenyle', tactique: true, torsion: 0, rayon: 5.65, roulis: 1.45, bascule: .32, lacet: -34 * RAD }
 };
 
 /* Construit n motifs. Chaque atome porte sa position dans la chaîne (pos) et dans le monomère libre et plan,
@@ -384,7 +387,10 @@ const ELEMENTS = {
   F: { rayon: .325, couleur: [.459, .604, .671] }
 };
 const MAX_ATOMES = 340, MAX_LIENS = 460, MAX_CYCLES = 24;
-const CHAMP = 24, LACET = -29 * RAD, ELEVATION = 11 * RAD, VITESSE_ROULIS = .13;
+const CHAMP = 24, LACET = -29 * RAD, ELEVATION = 11 * RAD;
+/* la chaîne ne fait pas de tour complet : vue par la tranche, elle devient illisible. Elle se balance lentement
+   autour de son axe, de part et d'autre de sa vue de repos (amplitude par famille), et reste ainsi toujours lisible */
+const VITESSE_BASCULE = .39;
 
 const GLSL_COMMUN = `
 uniform float uCoque; uniform float uPixel;
@@ -514,7 +520,7 @@ class Scene {
     maille(cycles.g, matiere(GLSL_CYCLE, GLSL_TRAIT, 0, 0, false));
 
     this.nA = 0; this.nL = 0; this.nC = 0;
-    this.lacetRepos = LACET; this.lacet = LACET; this.vLacet = 0; this.roulis = .5; this.vRoulis = VITESSE_ROULIS;
+    this.lacetRepos = LACET; this.lacet = LACET; this.vLacet = 0; this.roulis = .5; this.vRoulis = 0;
     this.distance = 40; this.centre = 0; this.haut = 0; this.cadrePret = false;
     this.largeur = 1; this.hauteur = 1; this.densite = 1; this.marge = 0;
   }
@@ -646,6 +652,7 @@ class Visualiseur {
     this.scene = null; this.chaine = null; this.file = []; this.programme = null; this.temps = 0;
     this.visible = false; this.proche = false; this.entre = false; this.trame = 0; this.avant = 0;
     this.saisie = null; this.repos = 0; this.compte = -1; this.rayon = FAMILLES[this.famille].rayon;
+    this.bascule = 0; this.ecart = 0;
     this.n = 8;
     this.choix.forEach((b) => b.addEventListener('click', () => this.choisir(b.getAttribute('data-ch3-choix'))));
     if (this.rejouer) this.rejouer.addEventListener('click', () => this.repolymeriser());
@@ -679,6 +686,9 @@ class Visualiseur {
   choisir(nom) {
     if (!FAMILLES[nom] || nom === this.famille) return;
     const avant = this.chaine;
+    /* la vue de repos change avec la famille : l'écart est repris pour que la chaîne ne saute pas */
+    const tangage = Math.sin(this.bascule);
+    this.ecart += FAMILLES[this.famille].roulis + FAMILLES[this.famille].bascule * tangage - FAMILLES[nom].roulis - FAMILLES[nom].bascule * tangage;
     this.famille = nom;
     this.afficher(nom);
     if (!this.scene) return;
@@ -789,7 +799,7 @@ class Visualiseur {
   restaurer() {
     const ancienne = this.scene;
     if (!ancienne) return;
-    const T = ancienne.T, vue = { lacet: ancienne.lacet, roulis: ancienne.roulis };
+    const T = ancienne.T, lacet = ancienne.lacet;
     this.arreter();
     try { ancienne.rendu.dispose(); } catch (e) { /* rien */ }
     ancienne.toile.remove();
@@ -798,7 +808,7 @@ class Visualiseur {
       const s = this.creer(T);
       this.chaine = construire(this.famille, this.n);
       this.rayon = FAMILLES[this.famille].rayon;
-      if (this.anime) { s.lacet = vue.lacet; s.roulis = vue.roulis; }
+      if (this.anime) s.lacet = lacet;
       if (this.entre || !this.anime) this.poser(true);
       else { s.debut(); s.fin(); s.cadrer(1.6, this.rayon, 0); s.rendre(); }
       this.etat(this.anime ? 'pret' : 'fige');
@@ -860,7 +870,7 @@ class Visualiseur {
       const maintenant = performance.now(), dt = Math.max(.008, (maintenant - g.t) / 1000), k = 3.6 / Math.max(320, s.largeur);
       const dx = (e.clientX - g.x) * k, dy = (e.clientY - g.y) * k;
       s.lacet += dx; s.vLacet = melange(s.vLacet, dx / dt, .5);
-      if (!g.doigt) { s.roulis += dy; s.vRoulis = melange(s.vRoulis, dy / dt, .5); }
+      if (!g.doigt) { this.ecart += dy; s.vRoulis = melange(s.vRoulis, dy / dt, .5); }
       g.x = e.clientX; g.y = e.clientY; g.t = maintenant;
       this.repos = 0;
     });
@@ -903,13 +913,16 @@ class Visualiseur {
     } else {
       this.repos += dt;
       s.lacet += s.vLacet * dt; s.vLacet *= Math.exp(-dt * 2.6);
-      s.roulis += s.vRoulis * dt; s.vRoulis += (VITESSE_ROULIS - s.vRoulis) * (1 - Math.exp(-dt * 1.5));
+      this.ecart += s.vRoulis * dt; s.vRoulis *= Math.exp(-dt * 2.6);
+      this.bascule += dt * VITESSE_BASCULE;
       if (this.repos > 2.4) {
-        let ecart = (s.lacetRepos - s.lacet) % TAU;
-        if (ecart > Math.PI) ecart -= TAU; else if (ecart < -Math.PI) ecart += TAU;
-        s.lacet += ecart * (1 - Math.exp(-dt * 1.3));
+        const retour = 1 - Math.exp(-dt * 1.3);
+        s.lacet += auPlusCourt(s.lacetRepos - s.lacet) * retour;
+        this.ecart = auPlusCourt(this.ecart) * (1 - retour);
       }
     }
+    /* roulis : balancement lent, plus ce que la main a ajouté (qui s'efface après un temps de repos) */
+    s.roulis = FAMILLES[this.famille].roulis + FAMILLES[this.famille].bascule * Math.sin(this.bascule) + this.ecart;
     s.cadrer(m, this.rayon, dt);
     s.rendre();
     const ms = performance.now() - t0;

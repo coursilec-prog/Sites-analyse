@@ -102,6 +102,8 @@
   var SEL_TEXTES = '.surtitre, .chapo, .entete-section__texte > *, .legende, .pied__marque, .pied__contact > *, .pied__soutiens > .pied__titre, .pied__bas';
   var SEL_CASCADES = '.liste-reperes, .liste-coches, .liste-filets, .specs, .postes, .pastilles, .faits, .etapes, .pied__logos, .pied__nav, [data-cascade]';
   var SEL_DECODE = '.legende__num, .carte__num, .specs__titre > *, [data-decode]';
+  /* compteurs : l'attribut, et les deux décomptes réels du premier écran des pages industrie (applications, familles de polymères) */
+  var SEL_COMPTEURS = '[data-compteur], .ind-compte';
 
   var racineCurseur = doc.querySelector('[data-curseur-racine]');
   var GLYPHES = (racineCurseur && racineCurseur.getAttribute('data-glyphes')) || 'upperCase';
@@ -500,8 +502,8 @@
   }
 
   function armerCompteurs(ctx) {
-    tous('[data-compteur]', ctx).forEach(function (el) {
-      if (parElement.has(el) || el.closest(HORS) || el.children.length) return;
+    tous(SEL_COMPTEURS, ctx).forEach(function (el) {
+      if (parElement.has(el) || el.closest(HORS) || el.children.length || el.hasAttribute('data-sans-mouvement')) return;
       var texte = el.textContent;
       if (!/\d/.test(texte)) return;
       var morceaux = texte.split(/(\d[\d,]*)/);
@@ -840,8 +842,8 @@
       var peint = window.performance.getEntriesByType('paint')[0];
       if (peint) dejaVu = borne((window.performance.now() - peint.startTime) / 1000, 0, 2);
     } catch (err) { dejaVu = 0; }
-    var MINI = Math.max(.3, .62 - dejaVu);
-    var MAXI = Math.max(.42, .82 - dejaVu);
+    var MINI = Math.max(.3, .52 - dejaVu);
+    var MAXI = Math.max(.42, .7 - dejaVu);
     var debut = window.performance.now();
     var avance = 0;
     var leve = false;
@@ -877,12 +879,12 @@
       var t = (window.performance.now() - debut) / 1000;
       var cible = Math.min(total ? faits / total : 1, t / MINI);
       if (t >= MAXI) cible = 1;
-      avance += (cible - avance) * .22;
-      if (cible - avance < .006) avance = cible;
+      avance += (cible - avance) * (t >= MAXI ? .34 : .22);
+      if (cible - avance < .008) avance = cible;
       rendre(avance);
       if (avance >= 1) lever();
     };
-    var garde = window.setTimeout(lever, 1900);
+    var garde = window.setTimeout(lever, 1500);
     gsap.ticker.add(tic);
   }
 
