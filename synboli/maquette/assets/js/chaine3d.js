@@ -742,7 +742,8 @@ class Visualiseur {
     try { this.monter(T); } catch (e) { this.demonter(); this.etat('repli'); }
   }
 
-  monter(T) {
+  /* scène neuve : couleurs lues dans la feuille de style, toile ajoutée à la page, écoute de la perte de contexte */
+  creer(T) {
     const style = getComputedStyle(this.hote), racine = getComputedStyle(RACINE);
     const fond = couleurCss(style.backgroundColor, [.953, .965, .969]);
     const encre = couleurCss(racine.getPropertyValue('--encre'), [.082, .098, .11]);
@@ -751,22 +752,27 @@ class Visualiseur {
     ELEMENTS.F.couleur = couleurCss(racine.getPropertyValue('--acier'), ELEMENTS.F.couleur);
     const s = this.scene = new Scene(T, this.hote, fond, encre);
     this.hote.appendChild(s.toile);
-    s.toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.perdu = true; this.arreter(); this.etat('repli'); });
-    s.toile.addEventListener('webglcontextrestored', () => {
-      this.perdu = false;
-      this.mesurer(true);
-      if (!this.programme && (this.entre || !this.anime)) this.poser(true);
-      this.etat(this.anime ? 'pret' : 'fige');
-      this.relancer();
+    s.toile.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.perdu = true; this.saisie = null;
+      this.el.classList.remove('est-saisi');
+      this.arreter();
+      this.etat('repli');
     });
-    if ('ResizeObserver' in window) new ResizeObserver(() => this.mesurer()).observe(this.hote);
-    else window.addEventListener('resize', () => this.mesurer());
-    this.mesurer(true);
-    this.chaine = construire(this.famille, this.n);
+    s.toile.addEventListener('webglcontextrestored', () => this.restaurer());
     s.roulis = FAMILLES[this.famille].roulis;
     s.lacetRepos = s.lacet = FAMILLES[this.famille].lacet;
+    if (this.anime) this.gestes();
+    this.mesurer(true);
+    return s;
+  }
+
+  monter(T) {
+    const s = this.creer(T);
+    if ('ResizeObserver' in window) new ResizeObserver(() => this.mesurer()).observe(this.hote);
+    else window.addEventListener('resize', () => this.mesurer());
+    this.chaine = construire(this.famille, this.n);
     if (this.anime) {
-      this.gestes();
       s.debut(); s.fin();
       s.cadrer(1.6, this.rayon, 0);
       s.rendre();
@@ -776,6 +782,29 @@ class Visualiseur {
       this.poser(true);
       this.etat('fige');
     }
+  }
+
+  /* contexte rendu par le navigateur : plutôt que de réparer l'ancienne scène, on en reconstruit une neuve
+     (nouvelle toile, mêmes réglages de vue) et on y repose la chaîne complète */
+  restaurer() {
+    const ancienne = this.scene;
+    if (!ancienne) return;
+    const T = ancienne.T, vue = { lacet: ancienne.lacet, roulis: ancienne.roulis };
+    this.arreter();
+    try { ancienne.rendu.dispose(); } catch (e) { /* rien */ }
+    ancienne.toile.remove();
+    this.scene = null; this.perdu = false; this.file = []; this.programme = null;
+    try {
+      const s = this.creer(T);
+      this.chaine = construire(this.famille, this.n);
+      this.rayon = FAMILLES[this.famille].rayon;
+      if (this.anime) { s.lacet = vue.lacet; s.roulis = vue.roulis; }
+      if (this.entre || !this.anime) this.poser(true);
+      else { s.debut(); s.fin(); s.cadrer(1.6, this.rayon, 0); s.rendre(); }
+      this.etat(this.anime ? 'pret' : 'fige');
+      if (this.entreeDue && !this.entre) this.entrer();
+      this.relancer();
+    } catch (e) { this.demonter(); this.etat('repli'); }
   }
   demonter() {
     this.arreter();
