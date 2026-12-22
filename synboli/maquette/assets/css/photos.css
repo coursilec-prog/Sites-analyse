@@ -85,8 +85,7 @@
 
 /* 5. Lecture mono au survol (posée par photos.js à partir de la légende) */
 .plaque__lecture { position: absolute; left: 10px; bottom: 10px; z-index: 4; display: flex; align-items: center; padding: 5px 9px 4px; border-radius: 1px;
-  background: rgba(var(--voile-rgb), .8); color: var(--nuit-texte); font-family: var(--mono); font-size: .625rem; line-height: 1.5; letter-spacing: .1em;
-  text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(6px);
+  background: rgba(var(--voile-rgb), .8); color: var(--nuit-texte); font-family: var(--police); font-size: .75rem; line-height: 1.5; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(6px);
   transition: opacity .35s var(--courbe), transform .5s var(--courbe); }
 .plaque__lecture span + span::before { content: ''; display: inline-block; width: 16px; height: 1px; margin: 0 8px; background: currentColor; opacity: .5; vertical-align: middle; }
 @media (hover: hover) and (pointer: fine) {

@@ -124,16 +124,25 @@
     </div>
   </div>
 </footer>
-<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
+<dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
     <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
-    <p class="mono fenetre__surtitre">Redesign proposal</p>
-    <h2 class="titre-l" id="maquette-titre">Demonstration mockup</h2>
-    <p>This site is a redesign proposal prepared for Synboli, with its logo, colours and typefaces</p>
-    <p>Texts reuse public information from synboli.com and remain to be reviewed, visualisations are illustrations</p>
-    <p>Forms send nothing: what you enter stays in this browser and shows up in the <a href="dashboard/">dashboard</a>, where the content of this site can also be edited</p>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-    <p class="mono fenetre__signature">Mockup designed by Levan Olhesashvili</p>
+    <h2 class="titre-section" id="maquette-titre">This site is a mockup</h2>
+    <p class="fenetre__chapo">A redesign proposal prepared for Synboli, with its logo, colours and typeface: it is not the official site, which remains <span class="insecable">synboli.com</span></p>
+    <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
+      <p id="maquette-theme">Choose the look, the button at the top right switches at any time</p>
+      <div class="fenetre__themes">
+        <button class="theme-carte theme-carte--clair" type="button" data-theme-choix="clair" aria-pressed="true"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Light</span></button>
+        <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Dark</span></button>
+      </div>
+    </div>
+    <ul class="fenetre__notes">
+      <li>Texts reuse public information from synboli.com and remain to be reviewed</li>
+      <li>Visualisations are illustrations</li>
+      <li>Forms send nothing, what you enter stays in this browser and shows up in the dashboard</li>
+    </ul>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="dashboard/">Open the dashboard</a></div>
+    <p class="fenetre__signature">Mockup designed by Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Close"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>

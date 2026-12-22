@@ -15,7 +15,7 @@
    <ul class="con-reperes"><li><svg class="icone">…</svg>Texte</li></ul>, ou un lien par ligne */
 .con-reperes { display: grid; border-top: 1px solid var(--ligne-forte); }
 .con-reperes > li { display: flex; align-items: center; gap: 14px; min-height: 52px; padding-block: 4px; border-bottom: 1px solid var(--ligne);
-  font-family: var(--mono); font-size: .75rem; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+  font-family: var(--police); font-size: .875rem; line-height: 1.4; color: var(--encre); }
 .con-reperes .icone { width: 20px; height: 20px; color: var(--acier-fonce); }
 .con-reperes > li > a { display: flex; align-items: center; gap: 14px; flex: 1; min-height: 44px; color: inherit; text-decoration: none;
   font-size: .8125rem; letter-spacing: .02em; text-transform: none; transition: color .25s var(--courbe); }
@@ -71,8 +71,7 @@
 .car-noeud--ia .car-noeud__coeur { fill: var(--acier); stroke: var(--acier); }
 .car-noeud--business .car-noeud__coeur, .car-noeud--business .car-noeud__pendant { stroke-dasharray: 3 3.3; }
 .car-noeud--business path { stroke-dasharray: 2 3; }
-.car-legende { display: flex; flex-wrap: wrap; gap: 10px 28px; font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--texte-doux); }
+.car-legende { display: flex; flex-wrap: wrap; gap: 10px 28px; font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--texte-doux); }
 .car-legende li { display: inline-flex; align-items: center; gap: 10px; transition: opacity .45s var(--courbe); }
 .car-legende__marque { flex: 0 0 auto; width: 12px; height: 12px; border: 1.5px solid var(--acier-fonce); border-radius: 50%; }
 .car-legende [data-equipe="ia"] .car-legende__marque { border-color: var(--acier); background: var(--acier); }
@@ -182,7 +181,7 @@
 .con-voie .boutons { margin-top: auto; padding-top: 14px; }
 .con-voie__sujets { display: flex; flex-wrap: wrap; gap: 8px; }
 .con-voie__sujets a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px 0 30px; border: 1px solid var(--ligne-forte);
-  border-radius: var(--pilule); color: var(--encre); font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  border-radius: var(--pilule); color: var(--encre); font-family: var(--police); font-size: .8125rem; text-decoration: none;
   transition: border-color .25s var(--courbe), background-color .25s var(--courbe); }
 .con-voie__sujets a::before { content: ''; position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border: 1.5px solid var(--acier);
   border-radius: 50%; transition: background-color .3s var(--courbe), border-color .3s var(--courbe), transform .45s var(--courbe); }

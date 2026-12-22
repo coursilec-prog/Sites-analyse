@@ -33,7 +33,7 @@
 .tec-pilier__num::after { content: ''; position: absolute; left: 1px; top: calc(100% + 8px); width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point);
   opacity: 0; transform: scale(.3); transition: opacity .3s, transform .45s var(--courbe); }
 .tec-pilier__corps { display: grid; gap: 6px; min-width: 0; }
-.tec-pilier__nom { font-family: var(--mono); font-size: .75rem; font-weight: 500; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.tec-pilier__nom { font-family: var(--police); font-size: .875rem; font-weight: 500; line-height: 1.4; color: var(--encre); }
 .tec-pilier__texte { max-width: 30em; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
 .tec-pilier__fleche { width: 18px; height: 18px; margin-top: 1px; color: var(--texte-doux); transition: transform .45s var(--courbe), color .3s; }
 .tec-pilier__lien:hover { background: var(--givre); }
@@ -69,12 +69,11 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
   .tec-sommaire { position: sticky; top: var(--entete-h); transition: border-color .3s; }
   .tec-sommaire.est-colle { border-top-color: transparent; }
   .tec-sommaire__barre { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gouttiere); align-items: center; }
-  .tec-sommaire__titre { display: flex; align-items: center; gap: 10px; grid-column: 1 / span 2; font-family: var(--mono); font-size: .6875rem;
-    letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+  .tec-sommaire__titre { display: flex; align-items: center; gap: 10px; grid-column: 1 / span 2; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
   .tec-sommaire__titre::before { content: ''; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
   ol.tec-sommaire__liste { grid-column: 3 / -1; justify-content: space-between; gap: 0 24px; margin: 0; padding: 0; overflow: visible; }
   .tec-sommaire__liste a { position: relative; gap: 10px; min-height: 56px; padding: 0; border: 0; border-radius: 0; color: var(--texte-doux);
-    font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
+    font-family: var(--police); font-size: .875rem;
     background: linear-gradient(var(--encre), var(--encre)) 0 100% / 0 1px no-repeat; transition: color .3s, background-size .5s var(--courbe); }
   .tec-sommaire__num { position: relative; }
   .tec-sommaire__num::before { content: ''; position: absolute; left: -12px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%;
@@ -98,8 +97,8 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 }
 .tec-monomeres { min-width: 0; }
 .tec-monomeres__plaque { background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
-.tec-monomeres__tete { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--ligne); font-family: var(--mono);
-  font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-monomeres__tete { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--ligne); font-family: var(--police);
+  font-size: .8125rem; color: var(--texte-doux); }
 .tec-monomeres__liste { display: grid; }
 .tec-monomere { display: grid; grid-template-columns: 136px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 4px 18px; align-items: start; align-content: start; padding: 18px 20px;
   border-top: 1px solid var(--ligne); transition: background-color .4s var(--courbe); }
@@ -110,14 +109,14 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 .tec-monomere__dessin .tec-monomere__vinyle { stroke: var(--acier-fonce); stroke-width: 1.9; transition: stroke .4s var(--courbe); }
 .tec-monomere__halo { fill: var(--brume); stroke: none; transition: fill .4s var(--courbe); }
 .tec-monomere__atome { fill: var(--encre); stroke: none; font-family: var(--mono); font-size: 9.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
-.tec-monomere__num { padding-top: 2px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.tec-monomere__num { padding-top: 2px; font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
 .tec-monomere__nom { font-size: 1.1875rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
 .tec-monomere__exemple { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
 .tec-monomere:hover { background: var(--givre); }
 .tec-monomere:hover .tec-monomere__halo { fill: rgba(var(--acier-rgb), .3); }
 .tec-monomere:hover .tec-monomere__vinyle { stroke: var(--encre); }
 .tec-monomeres__chaine { display: grid; gap: 6px; padding: 16px 20px 14px; border-top: 1px solid var(--ligne); }
-.tec-monomeres__etiquette { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase;
+.tec-monomeres__etiquette { display: flex; align-items: center; gap: 10px; font-family: var(--police); font-size: .8125rem;
   color: var(--texte-doux); white-space: nowrap; }
 .tec-monomeres__fleche { position: relative; flex: 0 0 auto; width: 26px; height: 1px; background: currentColor; }
 .tec-monomeres__fleche::after { content: ''; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid currentColor;
@@ -138,12 +137,12 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 .tec-inverse { min-width: 0; }
 .tec-inverse__plaque { display: grid; background: var(--blanc); border: 1px solid rgba(var(--encre-rgb), .08); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .tec-inverse__panneau { display: grid; gap: 18px; align-content: start; min-width: 0; padding: clamp(22px, 2.4vw, 32px); }
-.tec-inverse__tete { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.tec-inverse__tete { display: flex; align-items: center; gap: 12px; font-family: var(--police); font-size: .8125rem; color: var(--encre); }
 .tec-inverse__num { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--ligne-forte); border-radius: 50%; color: var(--acier-fonce);
   font-size: .625rem; letter-spacing: .04em; }
 .tec-inverse__fiche { display: grid; border-top: 1px solid var(--encre); }
 .tec-inverse__fiche > div { display: grid; gap: 4px; padding: 11px 0 12px; border-bottom: 1px solid var(--ligne); }
-.tec-inverse__fiche dt { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-inverse__fiche dt { font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 .tec-inverse__fiche dd { font-size: .9375rem; line-height: 1.45; }
 .tec-inverse__fiche .pastilles { gap: 6px; margin-top: 2px; }
 .tec-inverse__modele { display: flex; align-items: center; gap: 16px; }
@@ -152,11 +151,9 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 ul.tec-inverse__operations { display: grid; gap: 4px; font-size: .9375rem; line-height: 1.4; }
 .tec-inverse__operations li { position: relative; padding-left: 18px; }
 .tec-inverse__operations li::before { content: ''; position: absolute; left: 1px; top: .55em; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
-.tec-inverse__sous-titre { display: flex; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--encre); font-family: var(--mono); font-size: .65625rem;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-inverse__sous-titre { display: flex; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--encre); font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 .tec-inverse__classement { display: grid; gap: 11px; margin-top: -4px; }
-.tec-inverse__candidat { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; align-items: center; font-family: var(--mono); font-size: .6875rem;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--texte-doux); }
+.tec-inverse__candidat { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; align-items: center; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 .tec-inverse__barre { position: relative; height: 6px; border-radius: 1px; background: var(--givre); }
 .tec-inverse__barre span { position: absolute; inset: 0; border-radius: 1px; background: var(--acier); transform: scaleX(var(--f)); transform-origin: left center; }
 .tec-inverse__candidat--retenu { color: var(--encre); }
@@ -169,7 +166,7 @@ ul.tec-inverse__operations { display: grid; gap: 4px; font-size: .9375rem; line-
 .tec-inverse__ligne { position: relative; width: 1px; height: 100%; background: var(--encre); transform-origin: top center; }
 .tec-inverse__ligne::after { content: ''; position: absolute; left: -3px; bottom: 0; width: 7px; height: 7px; border-right: 1px solid var(--encre); border-bottom: 1px solid var(--encre);
   transform: rotate(45deg); }
-.tec-inverse__mot { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.tec-inverse__mot { font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
 @media (max-width: 959px) { .tec-inverse__panneau--recette { border-radius: 0 0 var(--rayon) var(--rayon); } }
 @media (min-width: 960px) {
   .tec-inverse__plaque { grid-template-columns: minmax(0, 1fr) clamp(56px, 5.8vw, 84px) minmax(0, 1.08fr) clamp(56px, 5.8vw, 84px) minmax(0, 1fr); }
@@ -226,16 +223,15 @@ ul.tec-inverse__operations { display: grid; gap: 4px; font-size: .9375rem; line-
 .tec-espace__etape + .tec-espace__etape { border-top: 1px solid var(--ligne); }
 .tec-espace__etape > * { transition: opacity .5s var(--courbe); }
 .js:not(.capture) .tec-espace__etape:not(.est-actif) > * { opacity: .34; }
-.tec-espace__num { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-family: var(--mono); font-size: .75rem;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.tec-espace__num { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-family: var(--police); font-size: .875rem; color: var(--acier-fonce); }
 .tec-espace__num > span:first-child { color: var(--encre); font-weight: 500; }
 .tec-espace__lieu { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
   font-size: .625rem; color: var(--texte-doux); }
 [data-iso] > .tec-espace__lieu { margin-left: 14px; }
 .tec-espace__texte { max-width: 30em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.55; color: var(--texte-doux); }
 /* clé de lecture de la figure, signes dessinés en CSS */
-ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; border-top: 1px dashed var(--ligne-forte); font-family: var(--mono); font-size: .6875rem;
-  line-height: 1.4; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-doux); }
+ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; border-top: 1px dashed var(--ligne-forte); font-family: var(--police); font-size: .8125rem;
+  line-height: 1.4; color: var(--texte-doux); }
 .tec-cle li { display: inline-flex; align-items: center; gap: 10px; }
 .tec-cle__signe { position: relative; flex: 0 0 auto; display: inline-block; }
 .tec-cle__signe--point { width: 6px; height: 6px; border-radius: 50%; background: var(--acier); }
@@ -283,8 +279,7 @@ ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; b
 .tec-boucle__etapes { display: grid; border-top: 1px solid var(--nuit-ligne); }
 .tec-boucle__etape { position: relative; display: grid; gap: 10px; align-content: start; padding: 26px 0 28px; border-bottom: 1px solid var(--nuit-ligne); cursor: default; }
 .tec-boucle__tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
-.tec-boucle__num { position: relative; display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: .75rem; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--acier-clair); }
+.tec-boucle__num { position: relative; display: inline-flex; align-items: center; gap: 10px; font-family: var(--police); font-size: .875rem; color: var(--acier-clair); }
 .tec-boucle__num .icone { width: 20px; height: 20px; }
 .tec-boucle__num::after { content: ''; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--carmin-point); opacity: 0; transform: scale(.3);
   transition: opacity .35s, transform .45s var(--courbe); }
@@ -293,7 +288,7 @@ ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; b
 .tec-boucle__texte { max-width: 30em; font-size: .9375rem; line-height: 1.55; color: var(--nuit-doux); transition: color .45s var(--courbe); }
 .tec-boucle__sortie { display: grid; gap: 3px; margin-top: 8px; padding-top: 12px; border-top: 1px dashed rgba(var(--nuit-texte-rgb), .18); font-size: .9375rem; line-height: 1.45;
   color: var(--nuit-texte); }
-.tec-boucle__sortie span { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-clair); }
+.tec-boucle__sortie span { font-family: var(--police); font-size: .8125rem; color: var(--acier-clair); }
 .js:not(.capture) .tec-boucle__etape:not(.est-actif) h3 { color: rgba(var(--nuit-texte-rgb), .74); }
 .js:not(.capture) .tec-boucle__etape:not(.est-actif) .tec-boucle__texte { color: rgba(var(--nuit-texte-rgb), .56); }
 .tec-boucle__retour { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--nuit-ligne); }
@@ -348,13 +343,13 @@ ol.tec-flacons__rangee { display: grid; grid-template-columns: repeat(5, minmax(
 .tec-flacon__etiquette { fill: var(--flacon-etiquette); stroke: var(--flacon-trait); stroke-width: .75; }
 .tec-flacon__graduation { fill: none; stroke: var(--flacon-graduation); stroke-width: .75; opacity: .45; }
 #tec-poudre circle { fill: var(--flacon-grain); }
-.tec-flacon__num { width: calc(100% + 12px); padding-top: 12px; border-top: 1px solid var(--encre); font-family: var(--mono); font-size: .625rem; letter-spacing: .08em;
-  text-align: center; text-transform: uppercase; color: var(--texte-doux); white-space: nowrap; }
+.tec-flacon__num { width: calc(100% + 12px); padding-top: 12px; border-top: 1px solid var(--encre); font-family: var(--police); font-size: .75rem;
+  text-align: center; color: var(--texte-doux); white-space: nowrap; }
 .tec-flacon__masse { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .tec-flacon:hover .tec-flacon__dessin { transform: translateY(-6px); }
 ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--ligne); font-size: .9375rem; line-height: 1.45; }
 .tec-flacons__parcours li { position: relative; display: grid; gap: 2px; }
-.tec-flacons__etape { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.tec-flacons__etape { font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
 @media (min-width: 640px) {
   ol.tec-flacons__parcours { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gouttiere); }
   .tec-flacons__parcours li + li::before { content: ''; position: absolute; left: calc(-1 * var(--gouttiere) + 4px); top: 5px; width: 8px; height: 8px;
@@ -419,10 +414,10 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 .soc-fondateur:hover .soc-monogramme__satellite { transform: rotate(82deg); }
 .soc-fondateur:hover .soc-monogramme__disque { fill: var(--acier-fonce); }
 .soc-fondateur__nom { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.022em; }
-.soc-fondateur__role { font-family: var(--mono); font-size: .6875rem; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.soc-fondateur__role { font-family: var(--police); font-size: .8125rem; line-height: 1.5; color: var(--acier-fonce); }
 .soc-fondateur__texte { max-width: 30em; margin-bottom: 18px; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
-.soc-fondateur__domaine { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--ligne); font-family: var(--mono);
-  font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.soc-fondateur__domaine { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--ligne); font-family: var(--police);
+  font-size: .8125rem; color: var(--encre); }
 .soc-fondateur__domaine .icone { width: 18px; height: 18px; color: var(--acier-fonce); }
 @media (min-width: 640px) and (max-width: 899px) {
   .soc-fondateur { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 24px; }
@@ -453,11 +448,11 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 .soc-jalon__noeud { position: absolute; left: 0; top: 3px; width: 15px; height: 15px; border: 1.5px solid var(--acier-fonce); border-radius: 50%; background: var(--papier); }
 .soc-jalon--retenu .soc-jalon__noeud { border-color: var(--carmin-point); background: var(--carmin-point); box-shadow: 0 0 0 4px rgba(var(--carmin-rgb), .12); }
 .soc-jalon--futur .soc-jalon__noeud { border-style: dashed; border-color: var(--texte-doux); }
-.soc-jalon__date { font-family: var(--mono); font-size: .75rem; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.soc-jalon__date { font-family: var(--police); font-size: .875rem; line-height: 1.5; color: var(--acier-fonce); }
 .soc-jalon__titre { margin-top: 2px; font-size: clamp(1.1875rem, 1.45vw, 1.375rem); font-weight: 500; line-height: 1.22; letter-spacing: -.014em; }
 .soc-jalon__texte { max-width: 24em; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
 .soc-jalon__type { display: inline-flex; align-items: center; min-height: 24px; margin-top: 8px; padding: 2px 10px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
-  font-family: var(--mono); font-size: .625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+  font-family: var(--police); font-size: .75rem; color: var(--texte-doux); }
 .soc-jalon--retenu .soc-jalon__type { border-color: transparent; background: var(--brume); color: var(--encre); }
 .soc-frise__commandes { display: none; }
 @media (min-width: 900px) {
@@ -499,23 +494,23 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 /* 13. Investisseurs et écosystème : plaque de la levée (texte, aucun faux logo), logos des partenaires, mentions en texte */
 .soc-levee { position: relative; display: grid; background: var(--blanc); border: 1px solid rgba(var(--encre-rgb), .08); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .soc-levee__montant { display: grid; gap: 10px; align-content: start; padding: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--ligne); }
-.soc-levee__etiquette { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.soc-levee__etiquette { font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
 .soc-levee__chiffre { font-size: clamp(2.5rem, 4.6vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.soc-levee__date { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.soc-levee__date { font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 .soc-levee__fonds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .soc-fonds { display: grid; gap: 8px; align-content: space-between; min-width: 0; padding: clamp(24px, 3vw, 40px); }
 .soc-fonds + .soc-fonds { border-left: 1px solid var(--ligne); }
-.soc-fonds__role { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.soc-fonds__role { display: inline-flex; align-items: center; gap: 8px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 .soc-fonds__role::before { content: ''; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
 .soc-fonds__nom { margin-top: clamp(16px, 3vw, 40px); font-size: clamp(2.25rem, 4.2vw, 4rem); font-weight: 600; line-height: .95; letter-spacing: -.045em; transition: color .35s; }
-.soc-fonds__fonds { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
+.soc-fonds__fonds { font-family: var(--police); font-size: .875rem; color: var(--encre); }
 .soc-fonds:hover .soc-fonds__nom { color: var(--acier-fonce); }
 @media (min-width: 900px) {
   .soc-levee { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .soc-levee__montant { grid-column: 1 / span 5; align-content: space-between; border-bottom: 0; border-right: 1px solid var(--ligne); }
   .soc-levee__fonds { grid-column: 6 / -1; }
 }
-.soc-soutiens__titre { margin: clamp(64px, 7vw, 104px) 0 18px; font-family: var(--mono); font-size: .75rem; font-weight: 400; letter-spacing: .1em; text-transform: uppercase;
+.soc-soutiens__titre { margin: clamp(64px, 7vw, 104px) 0 18px; font-family: var(--police); font-size: .875rem; font-weight: 400;
   color: var(--texte-doux); }
 .soc-partenaires { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ligne); border-left: 1px solid var(--ligne); }
 .soc-partenaire { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; aspect-ratio: 4 / 3; padding: 16px; border-right: 1px solid var(--ligne);
@@ -524,7 +519,7 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 .soc-partenaire__logo img { width: auto; height: auto; max-width: 74%; max-height: 50px; object-fit: contain; filter: grayscale(1); opacity: .7; mix-blend-mode: multiply;
   transition: filter .45s var(--courbe), opacity .45s var(--courbe); }
 .soc-partenaire__logo .soc-partenaire__img--carre { max-height: 66px; }
-.soc-partenaire__role { font-family: var(--mono); font-size: .625rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
+.soc-partenaire__role { font-family: var(--police); font-size: .75rem; color: var(--texte-doux); }
 .soc-partenaire:hover { background: var(--blanc); }
 .soc-partenaire:hover img { filter: none; opacity: 1; mix-blend-mode: normal; }
 @media (min-width: 640px) { .soc-partenaires { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -537,7 +532,7 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 .soc-mentions { display: grid; gap: 0 var(--gouttiere); margin-top: 40px; }
 .soc-mention { display: grid; gap: 6px; align-content: start; padding-block: 18px 22px; border-top: 1px solid var(--encre); }
 .soc-mention__nom { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
-.soc-mention__texte { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.soc-mention__texte { font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 @media (min-width: 640px) { .soc-mentions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1080px) { .soc-mentions { grid-template-columns: repeat(6, minmax(0, 1fr)); } .soc-mention { grid-column: span 3; } }
 
@@ -573,7 +568,7 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 .js:not(.capture) .soc-plan__onde--2 { animation-delay: 1.6s; }
 @keyframes soc-onde { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(3.6); } }
 .soc-plan__renvoi { fill: none; stroke: var(--encre); stroke-width: 1; }
-.soc-plan__etiquette { fill: var(--texte-doux); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.soc-plan__etiquette { fill: var(--texte-doux); font-family: var(--police); font-size: 13px; }
 .soc-plan__etiquette--forte { fill: var(--encre); font-size: 14px; font-weight: 500; }
 .soc-plan__etiquette--fleuve { fill: var(--acier-fonce); font-size: 11px; }
 .soc-plan__nord circle { fill: var(--blanc); stroke: var(--ligne-forte); stroke-width: 1; }
@@ -590,7 +585,7 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 .soc-suite__liste { display: grid; border-top: 1px solid var(--encre); }
 .soc-suite__lien { position: relative; display: grid; gap: 10px; align-content: start; padding: 30px 72px 34px 0; border-bottom: 1px solid var(--ligne); color: inherit;
   text-decoration: none; }
-.soc-suite__etiquette { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.soc-suite__etiquette { font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
 .soc-suite__titre { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -.034em; transition: transform .6s var(--courbe), color .3s; }
 .soc-suite__titre em { font-style: normal; color: var(--texte-doux); }
 .soc-suite__texte { max-width: 28em; color: var(--texte-doux); }

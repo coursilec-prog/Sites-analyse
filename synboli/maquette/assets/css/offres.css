@@ -69,7 +69,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
    Sur ordinateur les bandes sont horizontales, sur téléphone elles sont côte à côte et la lecture descend */
 .off-couloirs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto repeat(4, minmax(148px, auto)); margin-top: clamp(32px, 4vw, 52px); }
 .off-couloirs__liste { display: contents; }
-.off-couloirs__nom { z-index: 1; align-self: start; padding: 14px 14px 0; font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; }
+.off-couloirs__nom { z-index: 1; align-self: start; padding: 14px 14px 0; font-family: var(--police); font-size: .8125rem; line-height: 1.4; }
 .off-couloirs__nom--vous { grid-area: 1 / 1; color: var(--texte-doux); }
 .off-couloirs__nom--nous { grid-area: 1 / 2; color: var(--offre-texte); }
 .off-couloirs::before, .off-couloirs::after { content: ''; grid-row: 1 / 6; border-radius: var(--rayon); }
@@ -86,8 +86,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 .off-noeud__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; }
 .off-noeud__titre { font-size: 1.0625rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
 .off-noeud__texte { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
-.off-couloirs__retour { z-index: 2; grid-area: 3 / 1 / 5 / 2; place-self: center; margin: 0 6px; padding: 6px 2px; background: var(--papier); font-family: var(--mono); font-size: .6875rem; line-height: 1.5;
-  letter-spacing: .08em; text-transform: uppercase; text-align: center; color: var(--offre-texte); }
+.off-couloirs__retour { z-index: 2; grid-area: 3 / 1 / 5 / 2; place-self: center; margin: 0 6px; padding: 6px 2px; background: var(--papier); font-family: var(--police); font-size: .8125rem; line-height: 1.5; text-align: center; color: var(--offre-texte); }
 .off-couloirs--boucle .off-couloirs__retour { grid-area: 5 / 2; align-self: end; margin: 0 0 10px 5px; background: none; }
 .off-couloirs .legende { grid-column: 1 / -1; grid-row: 6; margin-top: 16px; }
 @media (min-width: 720px) {
@@ -123,7 +122,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 .per-plan__chiffre { min-width: 1.2em; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 500; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .per-plan__mot { font-size: .9375rem; color: var(--texte-doux); }
 .per-plan__zone { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; }
-.per-plan__axe { font-family: var(--mono); font-size: .625rem; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
+.per-plan__axe { font-family: var(--police); font-size: .75rem; line-height: 1.4; color: var(--texte-doux); }
 .per-plan__axe--y { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; }
 .per-plan__axe--x { grid-column: 2; }
 .per-plan__grille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding: 5px; border-left: 1px solid var(--ligne-forte); border-bottom: 1px solid var(--ligne-forte); min-height: 178px; touch-action: manipulation; }

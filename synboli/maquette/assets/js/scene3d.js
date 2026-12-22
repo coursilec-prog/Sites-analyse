@@ -832,7 +832,7 @@ class Scene {
   lirePalette() {
     return {
       nuit: racine.getAttribute('data-theme') === 'sombre' ? 1 : 0,
-      papier: couleur('--papier', '#f9f9f9'), encre: couleur('--galaxie-encre', '#272836'), acier: couleur('--galaxie-acier', '#759aab'),
+      papier: couleur('--papier', '#ffffff'), encre: couleur('--galaxie-encre', '#272836'), acier: couleur('--galaxie-acier', '#759aab'),
       vif: couleur('--galaxie-vif', '#a9c3cf'), sable: couleur('--galaxie-sable', '#e4d7c5'), cuivre: couleur('--galaxie-cuivre', '#d49c6a'),
       noeud: couleur('--galaxie-noeud', '#4a6d7d'), retenu: couleur('--galaxie-retenu', '#9f2436'), repere: couleur('--galaxie-repere', '#272836'),
       limbe: couleur('--galaxie-limbe', '#272836'), mire: couleur('--galaxie-mire', '#4a6d7d'), voile: couleur('--galaxie-voile', '#a9c3cf')

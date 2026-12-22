@@ -12,10 +12,10 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:image" content="assets/img/partage.jpg">
 <!-- tete -->
-<meta name="theme-color" content="#f9f9f9">
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
-<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.theme',t);g=w.localStorage.getItem('synboli.theme')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
+<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.ambiance',t);g=w.localStorage.getItem('synboli.ambiance')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
 <meta property="og:site_name" content="Synboli">
 <link rel="alternate" hreflang="en" href="water.html">
 <link rel="alternate" hreflang="fr" href="fr/water.html">
@@ -24,18 +24,18 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=cc681772">
-<link rel="stylesheet" href="assets/css/motion.css?v=dafb9eee">
-<link rel="stylesheet" href="assets/css/photos.css?v=3146cb31">
-<link rel="stylesheet" href="assets/css/architecture.css?v=b138fadb">
+<link rel="stylesheet" href="assets/css/style.css?v=a931b0d4">
+<link rel="stylesheet" href="assets/css/motion.css?v=decf335d">
+<link rel="stylesheet" href="assets/css/photos.css?v=4c8a02bc">
+<link rel="stylesheet" href="assets/css/architecture.css?v=94f3e524">
 <link rel="stylesheet" href="assets/css/sombre.css?v=db070219">
-<script src="assets/js/theme.js?v=e2bb21c7" defer></script>
+<script src="assets/js/theme.js?v=576b2e10" defer></script>
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=16e391c3">
-<link rel="stylesheet" href="assets/css/polymere.css?v=631263d7">
-<link rel="stylesheet" href="assets/css/industries.css?v=bdeed34d">
+<link rel="stylesheet" href="assets/css/pages.css?v=09de72e7">
+<link rel="stylesheet" href="assets/css/polymere.css?v=c057c855">
+<link rel="stylesheet" href="assets/css/industries.css?v=a441a58c">
 </head>
 <body data-sans-appel>
 <!-- entete -->
@@ -102,8 +102,8 @@
         <span class="langues__courant" lang="en" aria-current="true">EN</span>
         <a class="langues__lien" href="fr/water.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
       </div>
-      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Dark theme"><span class="theme-bascule__disque" aria-hidden="true"></span></button>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Dark theme"><span class="theme-bascule__piste" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16"><path d="M13.2 9.9A5.8 5.8 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><span class="theme-bascule__disque"></span></span></button>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
   </div>
@@ -169,7 +169,7 @@
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre"><span class="surtitre__num">02</span><span data-iso data-e="k4">Water treatment</span></p>
+        <p class="surtitre"><span data-iso data-e="k4">Water treatment</span></p>
         <h1 class="titre-page" id="titre-page" data-e="k5">Water treatment runs <em>on polymers</em></h1>
         <p class="chapo" data-e="k6">Filtration membranes, flocculants and ion exchange resins are all polymers, and each one sets a material question: more flux, less fouling, a lower dose, or the same performance without persistent fluorinated compounds</p>
         <p class="ind-priorite"><span class="pastille pastille--point" data-e="k7">Open field</span><span data-e="k8">Synboli has published no result in water treatment yet: the use cases below are established uses of polymers</span></p>
@@ -184,7 +184,7 @@
               <img src="assets/img/presse/labo-tubes-1440.webp" srcset="assets/img/presse/labo-tubes-800.webp 800w, assets/img/presse/labo-tubes-1440.webp 1440w, assets/img/presse/labo-tubes-2400.webp 2400w"
                    sizes="(max-width: 899px) 92vw, 42vw" width="1440" height="810" alt="Glass tubes filled with a luminous green liquid and small bubbles, crossing a dark background" decoding="async" data-ei="i1">
             </div>
-            <figcaption class="legende"><span class="legende__num">FIG 01</span><span data-e="k11">In the lab, June 2025</span></figcaption>
+            <figcaption class="legende"><span data-e="k11">In the lab, June 2025</span></figcaption>
           </figure>
       </div>
     </div>
@@ -205,7 +205,7 @@
       </div>
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">01</span><span data-iso data-e="k22">Use cases</span></p>
+          <p class="surtitre"><span data-iso data-e="k22">Use cases</span></p>
           <h2 class="titre-section" id="titre-applications" data-e="k23">Four use cases, <em>four material questions</em></h2>
         </div>
         <div class="entete-section__texte">
@@ -315,7 +315,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">02</span><span data-iso data-e="k96">Approach</span></p>
+          <p class="surtitre"><span data-iso data-e="k96">Approach</span></p>
           <h2 class="titre-section" id="titre-apport" data-e="k97">What Synboli can bring <em>to water treatment</em></h2>
         </div>
         <div class="entete-section__texte">
@@ -368,7 +368,7 @@
   <section class="section section--serree ind-section-galerie" aria-labelledby="titre-galerie">
     <div class="conteneur conteneur--large ind-galerie">
       <div class="ind-galerie__tete">
-        <p class="surtitre"><span class="surtitre__num">03</span><span data-iso data-e="k114">In this application</span></p>
+        <p class="surtitre"><span data-iso data-e="k114">In this application</span></p>
         <h2 class="titre-l" id="titre-galerie" data-e="k115">From the pore <em>to the lab bench</em></h2>
         <p class="doux petit" data-e="k116">A porous polymer structure, and the lab where new structures are made</p>
       </div>
@@ -376,14 +376,14 @@
         <ul class="ind-galerie__liste" style="--n:2">
         <li><figure class="figure ind-galerie__figure">
           <div class="photo photo--4-3 photo--zoom"><img src="assets/img/photos/mousse-poreuse.webp" width="640" height="319" alt="Microscope style view of a porous polymer network made of open cells" loading="lazy" decoding="async" data-ei="i2"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 02</span><span data-e="k117">Porous polymer structure</span></figcaption>
+          <figcaption class="legende"><span data-e="k117">Porous polymer structure</span></figcaption>
         </figure></li>
         <li><figure class="plaque ind-galerie__figure" data-plaque style="--plaque-ratio: 4 / 3">
             <div class="plaque__cadre">
               <img src="assets/img/presse/labo-flacon-bleu-1440.webp" srcset="assets/img/presse/labo-flacon-bleu-800.webp 800w, assets/img/presse/labo-flacon-bleu-1440.webp 1440w, assets/img/presse/labo-flacon-bleu-2400.webp 2400w"
                    sizes="(max-width: 899px) 78vw, 30vw" width="1440" height="810" alt="Close view of an Erlenmeyer flask marked 250 ml, its liquid glowing under intense blue light" loading="lazy" decoding="async" data-ei="i3">
             </div>
-            <figcaption class="legende"><span class="legende__num">FIG 03</span><span data-e="k118">In the lab, June 2025</span></figcaption>
+            <figcaption class="legende"><span data-e="k118">In the lab, June 2025</span></figcaption>
           </figure></li>
         </ul>
       </div>
@@ -537,16 +537,25 @@
     </div>
   </div>
 </footer>
-<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
+<dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
     <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
-    <p class="mono fenetre__surtitre">Redesign proposal</p>
-    <h2 class="titre-l" id="maquette-titre">Demonstration mockup</h2>
-    <p>This site is a redesign proposal prepared for Synboli, with its logo, colours and typefaces</p>
-    <p>Texts reuse public information from synboli.com and remain to be reviewed, visualisations are illustrations</p>
-    <p>Forms send nothing: what you enter stays in this browser and shows up in the <a href="dashboard/">dashboard</a>, where the content of this site can also be edited</p>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-    <p class="mono fenetre__signature">Mockup designed by Levan Olhesashvili</p>
+    <h2 class="titre-section" id="maquette-titre">This site is a mockup</h2>
+    <p class="fenetre__chapo">A redesign proposal prepared for Synboli, with its logo, colours and typeface: it is not the official site, which remains <span class="insecable">synboli.com</span></p>
+    <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
+      <p id="maquette-theme">Choose the look, the button at the top right switches at any time</p>
+      <div class="fenetre__themes">
+        <button class="theme-carte theme-carte--clair" type="button" data-theme-choix="clair" aria-pressed="true"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Light</span></button>
+        <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Dark</span></button>
+      </div>
+    </div>
+    <ul class="fenetre__notes">
+      <li>Texts reuse public information from synboli.com and remain to be reviewed</li>
+      <li>Visualisations are illustrations</li>
+      <li>Forms send nothing, what you enter stays in this browser and shows up in the dashboard</li>
+    </ul>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="dashboard/">Open the dashboard</a></div>
+    <p class="fenetre__signature">Mockup designed by Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Close"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
@@ -620,7 +629,7 @@
 <script src="assets/js/photos.js?v=733d3108" defer></script>
 <script src="assets/js/architecture.js?v=8ff35772" defer></script>
 <!-- /pied -->
-<script src="assets/js/polymere.js?v=355aad03" defer></script>
+<script src="assets/js/polymere.js?v=e86d71a9" defer></script>
 <script src="assets/js/industries.js?v=3a39bea0" defer></script>
 </body>
 </html>

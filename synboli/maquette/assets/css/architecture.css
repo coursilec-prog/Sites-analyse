@@ -15,7 +15,7 @@
 /* 1. En tête
    La pastille « Mockup » vit à droite du logo (position fixe, environ 72 px de large) : la colonne de gauche lui garde sa place
    Entre 1080 et 1279 px la navigation se resserre pour tenir avec la pastille, le sélecteur de langue et le bouton */
-.langues { display: inline-flex; align-items: center; font-family: var(--mono); font-size: .6875rem; line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
+.langues { display: inline-flex; align-items: center; font-family: var(--police); font-size: .8125rem; line-height: 1; }
 .langues__courant, .langues__lien { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 44px; padding: 0 7px; }
 .langues__courant { color: var(--encre); font-weight: 500; }
 .langues__courant::after { content: ''; position: absolute; left: 7px; right: 7px; top: calc(50% + 9px); height: 1px; background: currentColor; }
@@ -40,17 +40,17 @@
 @media (min-width: 1280px) { .entete__barre { gap: 24px; } .entete__actions { gap: 12px; } }
 
 /* Thème : le disque de la marque, à moitié plein ; il se retourne quand on change de thème */
-.theme-bascule { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-  background: none; color: var(--encre); cursor: pointer; }
-.theme-bascule__disque { position: relative; width: 18px; height: 18px; overflow: hidden; border: 1.5px solid currentColor; border-radius: 50%; transition: transform .7s var(--mv-sortie, var(--courbe)); }
-.theme-bascule__disque::before { content: ''; position: absolute; inset: 0 50% 0 0; background: currentColor; }
-.theme-bascule[aria-pressed="true"] .theme-bascule__disque { transform: rotate(180deg); }
-.theme-bascule::after { content: ''; position: absolute; inset: 5px; border: 1px solid var(--ligne-forte); border-radius: 50%; opacity: 0; transform: scale(.7);
-  transition: opacity .3s, transform .5s var(--courbe); }
-.theme-bascule:hover::after { opacity: 1; transform: none; }
+.theme-bascule { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 64px; height: 44px; padding: 0; border: 0; background: none; color: var(--encre); cursor: pointer; }
+.theme-bascule__piste { position: relative; display: grid; grid-template-columns: 1fr 1fr; place-items: center; width: 60px; height: 32px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
+  background: var(--givre); transition: border-color .25s, background-color .4s; }
+.theme-bascule__piste svg { position: relative; z-index: 1; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: opacity .3s; }
+.theme-bascule__disque { position: absolute; top: 3px; left: 3px; width: 26px; height: 24px; border-radius: var(--pilule); background: var(--blanc); box-shadow: 0 1px 2px rgba(var(--voile-rgb), .16), 0 0 0 1px var(--ligne);
+  transition: transform .6s var(--mv-sortie, var(--courbe)); }
+.theme-bascule[aria-pressed="false"] svg:nth-of-type(2), .theme-bascule[aria-pressed="true"] svg:nth-of-type(1) { opacity: .5; }
+.theme-bascule[aria-pressed="true"] .theme-bascule__disque { transform: translateX(26px); background: var(--surface-2); }
+.theme-bascule:hover .theme-bascule__piste { border-color: var(--encre); }
 [data-theme-fixe] :is(.theme-bascule, .menu-mobile__theme) { display: none; }
 @media (max-width: 1079.98px) { .entete__actions { gap: 8px; } }
-@media (min-width: 1080px) { .theme-bascule { margin-inline: -10px -6px; } }
 
 /* 2. Les deux offres
    .ton-perform ou .ton-discover, sur un bloc ou sur une page entière, pose --offre et ses dérivés : les composants ne citent jamais une offre
@@ -70,11 +70,11 @@
 .mega__offre { grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: 18px; padding: 16px 14px; }
 .mega__offre .sceau { --cote: 56px; transition: transform .5s var(--courbe); }
 .mega__offre:hover .sceau { transform: translateY(-3px); }
-.mega__num { display: block; margin-bottom: 4px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.mega__num { display: block; margin-bottom: 4px; font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
 .mega__offre .mega__num { color: var(--offre-texte); }
 .mega__offre .mega__nom { font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.15; }
 .mega__offre .mega__resume { max-width: 26em; margin-top: 6px; font-size: .9375rem; }
-.mega__livre { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--encre); }
+.mega__livre { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-family: var(--police); font-size: .8125rem; color: var(--encre); }
 .mega__livre::before { content: ''; flex: 0 0 auto; width: 18px; height: 2px; background: var(--offre); }
 
 /* Panneau Applications : noms plus longs que les anciens secteurs ; entre 1080 et 1279 px, deux colonnes de trois lignes */
@@ -170,23 +170,22 @@
    a. Registre daté (news.html) : une ligne par fait public, groupée par année ; filtre par type (architecture.js)
    b. Bandeau des trois dernières (accueil, société) : mêmes lignes en trois colonnes */
 .actus-filtre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.actus-filtre__titre { margin-right: 8px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.actus-filtre__titre { margin-right: 8px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 .actus-filtre__bouton { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
   background: transparent; color: var(--encre); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; transition: background-color .25s, border-color .25s, color .25s; }
 .actus-filtre__bouton:hover { border-color: var(--encre); }
 .actus-filtre__bouton[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
 .actus-filtre__compte { font-family: var(--mono); font-size: .6875rem; letter-spacing: .04em; opacity: .62; font-variant-numeric: tabular-nums; }
-.actus-etat { margin-top: 14px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.actus-etat { margin-top: 14px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 
 .actus-annee { display: grid; gap: 0 var(--gouttiere); padding-top: clamp(40px, 5vw, 72px); }
 .actus-annee__titre { font-family: var(--mono); font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 400; line-height: 1; letter-spacing: -.05em; color: var(--encre);
   font-variant-numeric: tabular-nums; }
-.actus-annee__compte { display: block; margin-top: 10px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
+.actus-annee__compte { display: block; margin-top: 10px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 .actus-annee__tete { padding-bottom: 20px; }
 .actus-liste { border-top: 1px solid var(--encre); }
 .actu { position: relative; display: grid; gap: 10px var(--gouttiere); padding-block: 24px 28px; border-bottom: 1px solid var(--ligne); }
-.actu__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--texte-doux); }
+.actu__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--texte-doux); }
 .actu__date { color: var(--acier-fonce); font-variant-numeric: tabular-nums; }
 .actu__type { display: inline-flex; align-items: center; gap: 7px; }
 .actu__type::before { content: ''; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
@@ -253,7 +252,7 @@
 
 /* 7. Passages à compléter par Synboli (privacy.html) : étiquette mono à filet pointillé, jamais prise pour un fait */
 .a-completer { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 2px; border: 1px dashed var(--ligne-forte); border-radius: 3px; background: var(--givre);
-  font-family: var(--mono); font-size: .6875rem; line-height: 1.6; letter-spacing: .08em; text-transform: uppercase; color: var(--encre); white-space: nowrap; }
+  font-family: var(--police); font-size: .8125rem; line-height: 1.6; color: var(--encre); white-space: nowrap; }
 .a-completer::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); }
 @media (max-width: 479px) { .a-completer { white-space: normal; } }
 

@@ -32,8 +32,7 @@
 
 /* 2. Étiquettes. Amas de la galaxie : un nom en mono, un point d'ancrage, un filet (tracés dans le svg du calque) ;
    l'amas survolé s'encre */
-.scene3d__amas { opacity: 0; white-space: nowrap; font-family: var(--mono); font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--texte-doux); transition: color .3s var(--courbe); }
+.scene3d__amas { opacity: 0; white-space: nowrap; font-family: var(--police); font-size: 10px; font-weight: 500; line-height: 1; color: var(--texte-doux); transition: color .3s var(--courbe); }
 .scene3d__amas.est-survole { color: var(--encre); }
 /* réserve couleur papier sous le nom, aux bords fondus : l'anneau gradué et les points s'interrompent sous l'étiquette, comme sur une carte */
 .scene3d__amas::before { content: ''; position: absolute; z-index: -1; inset: -5px -5px; border-radius: 6px; background: var(--papier); filter: blur(2.5px); }
@@ -44,7 +43,7 @@
 .scene3d.est-compact .scene3d__amas { font-size: 9px; letter-spacing: .08em; }
 
 /* Axes, chiffres de graduation, repères de la mire, du plan et de la zone */
-.scene3d__axe, .scene3d__chiffre, .scene3d__repere { opacity: 0; white-space: nowrap; font-family: var(--mono); line-height: 1; text-transform: uppercase;
+.scene3d__axe, .scene3d__chiffre, .scene3d__repere { opacity: 0; white-space: nowrap; font-family: var(--police); line-height: 1;
   font-variant-numeric: tabular-nums; color: var(--texte-doux); }
 /* liseré couleur papier autour des lettres, comme sur une carte : les étiquettes restent lisibles devant les candidats */
 .scene3d__amas, .scene3d__axe, .scene3d__chiffre, .scene3d__nom { text-shadow: 0 0 2px var(--papier), 0 0 2px var(--papier), 0 0 4px var(--papier), 0 0 4px var(--papier); }
@@ -71,7 +70,7 @@
   background: linear-gradient(to bottom, currentColor 6px, transparent 6px, transparent calc(100% - 6px), currentColor calc(100% - 6px)); }
 .scene3d__mire.est-visible, .scene3d__finaliste.est-visible { pointer-events: auto; cursor: default; }
 .scene3d__mire.est-ouvert::before, .scene3d__mire.est-ouvert::after { transform: rotate(45deg); }
-.scene3d__finaliste { opacity: 0; font-family: var(--mono); text-transform: uppercase; color: var(--encre); }
+.scene3d__finaliste { opacity: 0; font-family: var(--police); color: var(--encre); }
 .scene3d__nom { position: relative; display: block; padding: 9px 12px 9px 0; white-space: nowrap; font-size: 10px; font-weight: 500; line-height: 1;
   letter-spacing: .1em; font-variant-numeric: tabular-nums; transition: color .3s var(--courbe); }
 .scene3d__nom::before { content: ''; position: absolute; left: -7px; top: 50%; width: 1px; height: 9px; margin-top: -4.5px; background: currentColor; }
@@ -124,7 +123,7 @@
 
 /* 5. Témoin de phase : l'étape du récit en cours, comme un voyant d'instrument (seulement avec la scène 3D) */
 .ouverture--3d .ouverture__phases { position: absolute; top: 12px; left: 0; z-index: 2; display: grid; margin: 0; padding: 0; list-style: none; pointer-events: none;
-  font-family: var(--mono); font-size: 10px; font-weight: 400; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux);
+  font-family: var(--police); font-size: 10px; font-weight: 400; line-height: 1.5; color: var(--texte-doux);
   font-variant-numeric: tabular-nums; }
 .ouverture__phases li { grid-area: 1 / 1; display: flex; align-items: center; white-space: nowrap; opacity: 0; transform: translateY(5px);
   transition: opacity .5s var(--courbe), transform .6s var(--courbe); }
@@ -142,8 +141,8 @@
 .ouverture__explorer { display: none; }
 .ouverture--3d.est-explorable .ouverture__explorer { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 12px; }
 .ouverture__explorer button { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 32px; margin: 0; padding: 0;
-  border: 1px solid var(--ligne-forte); border-radius: var(--pilule); background: var(--papier); color: var(--encre); font-family: var(--mono); font-size: 10px;
-  font-weight: 500; line-height: 1; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  border: 1px solid var(--ligne-forte); border-radius: var(--pilule); background: var(--papier); color: var(--encre); font-family: var(--police); font-size: 10px;
+  font-weight: 500; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: border-color .25s var(--courbe), background-color .25s var(--courbe), color .25s var(--courbe); }
 /* au doigt, la cible dépasse le bouton */
 .ouverture__explorer button::after { content: ''; position: absolute; inset: -7px -3px; }

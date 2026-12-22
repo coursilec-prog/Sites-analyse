@@ -73,7 +73,7 @@
       acierFonce: lire('--acier-fonce', '#4a6d7d'),
       acierClair: lire('--acier-clair', '#a9c3cf'),
       brume: lire('--brume', '#e8eef1'),
-      papier: lire('--papier', '#f9f9f9'),
+      papier: lire('--papier', '#ffffff'),
       carmin: lire('--carmin', '#9f2436'),
       texteDoux: lire('--texte-doux', '#625d5d'),
       mono: lire('--mono', "'Plex Mono', ui-monospace, monospace")

@@ -13,10 +13,10 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:image" content="../assets/img/partage.jpg">
 <!-- tete -->
-<meta name="theme-color" content="#f9f9f9">
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
-<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.theme',t);g=w.localStorage.getItem('synboli.theme')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
+<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.ambiance',t);g=w.localStorage.getItem('synboli.ambiance')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
 <meta property="og:site_name" content="Synboli">
 <link rel="alternate" hreflang="en" href="../technology.html">
 <link rel="alternate" hreflang="fr" href="technology.html">
@@ -25,19 +25,19 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=cc681772">
-<link rel="stylesheet" href="../assets/css/motion.css?v=dafb9eee">
-<link rel="stylesheet" href="../assets/css/photos.css?v=3146cb31">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=b138fadb">
+<link rel="stylesheet" href="../assets/css/style.css?v=a931b0d4">
+<link rel="stylesheet" href="../assets/css/motion.css?v=decf335d">
+<link rel="stylesheet" href="../assets/css/photos.css?v=4c8a02bc">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=94f3e524">
 <link rel="stylesheet" href="../assets/css/sombre.css?v=db070219">
-<script src="../assets/js/theme.js?v=e2bb21c7" defer></script>
+<script src="../assets/js/theme.js?v=576b2e10" defer></script>
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/pages.css?v=16e391c3">
-<link rel="stylesheet" href="../assets/css/polymere.css?v=631263d7">
-<link rel="stylesheet" href="../assets/css/societe.css?v=31d0b044">
-<link rel="stylesheet" href="../assets/css/chaine3d.css?v=5dae2780">
+<link rel="stylesheet" href="../assets/css/pages.css?v=09de72e7">
+<link rel="stylesheet" href="../assets/css/polymere.css?v=c057c855">
+<link rel="stylesheet" href="../assets/css/societe.css?v=25771b46">
+<link rel="stylesheet" href="../assets/css/chaine3d.css?v=daf41c18">
 <link rel="stylesheet" href="../assets/css/francais.css?v=d24b291f">
 </head>
 <body class="page-technologie" data-sans-appel>
@@ -105,8 +105,8 @@
         <a class="langues__lien" href="../technology.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
       </div>
-      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__disque" aria-hidden="true"></span></button>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__piste" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16"><path d="M13.2 9.9A5.8 5.8 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><span class="theme-bascule__disque"></span></span></button>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
   </div>
@@ -238,7 +238,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">01</span><span data-iso data-e="k21">Chimie brevetée</span></p>
+          <p class="surtitre"><span data-iso data-e="k21">Chimie brevetée</span></p>
           <h2 class="titre-section" id="t-chimie" data-e="k22">Une chimie du bore <em>faite pour les polymères vinyliques</em></h2>
         </div>
         <div class="entete-section__texte">
@@ -332,7 +332,7 @@
               <p class="visuellement-cache" aria-live="polite" data-ch3-description>Modèle boules et bâtonnets d’une chaîne de poly(méthacrylate de méthyle), un carbone sur deux du squelette porte un groupe méthyle et un groupe ester méthylique</p>
             </div>
           </div>
-          <figcaption class="legende"><span class="legende__num">FIG 01</span><span data-e="k46">Trois monomères vinyliques et la chaîne que chacun forme, modèle boules et bâtonnets, illustration</span></figcaption>
+          <figcaption class="legende"><span data-e="k46">Trois monomères vinyliques et la chaîne que chacun forme, modèle boules et bâtonnets, illustration</span></figcaption>
         </figure>
 
         <div class="tec-chimie__fiche" data-revele style="--d:.1s">
@@ -359,7 +359,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">02</span><span data-iso data-e="k63">Modèles d’IA</span></p>
+          <p class="surtitre"><span data-iso data-e="k63">Modèles d’IA</span></p>
           <h2 class="titre-section" id="t-ia" data-e="k64">Partir des propriétés, <em>obtenir la recette</em></h2>
         </div>
         <div class="entete-section__texte">
@@ -408,7 +408,7 @@
             </dl>
           </div>
         </div>
-        <figcaption class="legende"><span class="legende__num">FIG 02</span><span data-e="k94">La conception inverse sur un exemple de défi, illustration</span></figcaption>
+        <figcaption class="legende"><span data-e="k94">La conception inverse sur un exemple de défi, illustration</span></figcaption>
       </figure>
 
       <ul class="tec-capacites">
@@ -442,7 +442,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">03</span><span data-iso data-e="k104">Criblage</span></p>
+          <p class="surtitre"><span data-iso data-e="k104">Criblage</span></p>
           <h2 class="titre-section" id="t-criblage" data-e="k105">D’un vaste espace virtuel <em>à quelques échantillons</em></h2>
         </div>
         <div class="entete-section__texte">
@@ -460,7 +460,7 @@
                 <span data-repere="legende" data-e="k258">Illustration</span>
               </div>
             </div>
-            <figcaption class="legende tec-espace__legende"><span class="legende__num">FIG 03</span><span data-e="k107">Criblage vers deux propriétés cibles, illustration</span></figcaption>
+            <figcaption class="legende tec-espace__legende"><span data-e="k107">Criblage vers deux propriétés cibles, illustration</span></figcaption>
           </figure>
         </div>
         <ol class="tec-espace__etapes">
@@ -513,7 +513,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">04</span><span data-iso data-e="k129">Méthode</span></p>
+          <p class="surtitre"><span data-iso data-e="k129">Méthode</span></p>
           <h2 class="titre-section" id="t-boucle" data-e="k130">Une boucle, <em>des données à l’industrie</em></h2>
         </div>
         <div class="entete-section__texte">
@@ -526,7 +526,7 @@
           <div class="tec-boucle__cadre reperes">
             <div class="polymere polymere--boucle" data-polymere="boucle" aria-hidden="true"></div>
           </div>
-          <figcaption class="legende"><span class="legende__num">FIG 04</span><span data-e="k132">La boucle de découverte, illustration</span></figcaption>
+          <figcaption class="legende"><span data-e="k132">La boucle de découverte, illustration</span></figcaption>
         </figure>
         <ol class="tec-boucle__etapes">
           <li class="tec-boucle__etape est-actif" data-tec-etape="1">
@@ -567,7 +567,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">05</span><span data-iso data-e="k154">Preuve</span></p>
+          <p class="surtitre"><span data-iso data-e="k154">Preuve</span></p>
           <h2 class="titre-section" id="t-preuve" data-e="k155">Cinq polymères conçus par l’IA, <em>fabriqués en quelques semaines</em></h2>
         </div>
         <div class="entete-section__texte">
@@ -592,7 +592,7 @@
               <li data-e="k171"><span class="tec-flacons__etape">Tests</span>Chez un client</li>
             </ol>
           </div>
-          <figcaption class="legende"><span class="legende__num">FIG 05</span><span data-e="k172">Cinq polymères conçus par l’IA, 50 g de chacun, illustration</span></figcaption>
+          <figcaption class="legende"><span data-e="k172">Cinq polymères conçus par l’IA, 50 g de chacun, illustration</span></figcaption>
         </figure>
 
         <div class="tec-labo" data-revele style="--d:.1s">
@@ -603,7 +603,7 @@
                    srcset="../assets/img/presse/labo-flacon-violet-800.webp 800w, ../assets/img/presse/labo-flacon-violet-1440.webp 1440w, ../assets/img/presse/labo-flacon-violet-2400.webp 2400w"
                    sizes="(max-width: 899px) 480px, 40vw" width="1440" height="810" alt="Erlenmeyer de liquide lumineux posé sur un agitateur, éclairé en violet, devant une potence de laboratoire" loading="lazy" decoding="async" data-ei="i1">
             </div>
-            <figcaption class="legende"><span class="legende__num">PLANCHE 01</span><span data-e="k173">Au laboratoire, juin 2025</span></figcaption>
+            <figcaption class="legende"><span data-e="k173">Au laboratoire, juin 2025</span></figcaption>
           </figure>
           <h3 class="titre-l" data-e="k174">Notre laboratoire <em>à Mérignac</em></h3>
           <p class="doux" data-e="k175">Le laboratoire a ouvert en novembre 2025 au 10 rue Joule, sur le même site que nos bureaux : chimistes et chercheurs en IA y travaillent côte à côte</p>
@@ -618,7 +618,7 @@
                srcset="../assets/img/presse/labo-tubes-800.webp 800w, ../assets/img/presse/labo-tubes-1440.webp 1440w, ../assets/img/presse/labo-tubes-2400.webp 2400w"
                sizes="(max-width: 899px) 480px, (min-width: 1552px) 1440px, 92vw" width="1440" height="810" alt="Tubes à essai remplis d’un liquide vert fluorescent, sur fond sombre" loading="lazy" decoding="async" data-ei="i2">
         </div>
-        <figcaption class="legende"><span class="legende__num">PLANCHE 02</span><span data-e="k177">Au laboratoire, juin 2025</span></figcaption>
+        <figcaption class="legende"><span data-e="k177">Au laboratoire, juin 2025</span></figcaption>
       </figure>
     </div>
   </section>
@@ -630,7 +630,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">06</span><span data-iso data-e="k178">Références</span></p>
+          <p class="surtitre"><span data-iso data-e="k178">Références</span></p>
           <h2 class="titre-section" id="t-registre" data-e="k179">Publications, brevets <em>et études de cas</em></h2>
         </div>
         <div class="entete-section__texte">
@@ -736,7 +736,7 @@
   <section class="section section--givre tec-questions" id="questions" aria-labelledby="t-questions">
     <div class="conteneur conteneur--large tec-questions__grille">
       <div class="tec-questions__tete">
-        <p class="surtitre"><span class="surtitre__num">07</span><span data-iso data-e="k226">Questions</span></p>
+        <p class="surtitre"><span data-iso data-e="k226">Questions</span></p>
         <h2 class="titre-section" id="t-questions" data-e="k227">Les questions <em>des équipes de R&amp;D</em></h2>
         <p class="doux" data-e="k228">Une autre question sur la chimie ou les modèles ? Écrivez à <a class="lien" href="mailto:contact@synboli.com">contact@synboli.com</a></p>
       </div>
@@ -953,16 +953,25 @@
     </div>
   </div>
 </footer>
-<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
+<dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
     <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
-    <p class="mono fenetre__surtitre">Proposition de refonte</p>
-    <h2 class="titre-l" id="maquette-titre">Maquette de démonstration</h2>
-    <p>Ce site est une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et ses polices de caractères</p>
-    <p>Les textes reprennent les informations publiques de synboli.com et restent à valider, les visualisations sont des illustrations</p>
-    <p>Les formulaires n’envoient rien : ce que vous saisissez reste dans ce navigateur et s’affiche dans le <a href="../dashboard/">tableau de bord</a>, où le contenu de ce site se modifie aussi</p>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-    <p class="mono fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
+    <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
+    <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
+    <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
+      <p id="maquette-theme">Choisissez l’ambiance, le bouton en haut à droite permet d’en changer à tout moment</p>
+      <div class="fenetre__themes">
+        <button class="theme-carte theme-carte--clair" type="button" data-theme-choix="clair" aria-pressed="true"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Clair</span></button>
+        <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
+      </div>
+    </div>
+    <ul class="fenetre__notes">
+      <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
+      <li>Les visualisations sont des illustrations</li>
+      <li>Les formulaires n’envoient rien, ce que vous saisissez reste dans ce navigateur et s’affiche dans le tableau de bord</li>
+    </ul>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
+    <p class="fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
@@ -1036,7 +1045,7 @@
 <script src="../assets/js/photos.js?v=733d3108" defer></script>
 <script src="../assets/js/architecture.js?v=8ff35772" defer></script>
 <!-- /pied -->
-<script src="../assets/js/polymere.js?v=355aad03" defer></script>
+<script src="../assets/js/polymere.js?v=e86d71a9" defer></script>
 <script src="../assets/js/societe.js?v=852e3608" defer></script>
 <script type="module" src="../assets/js/chaine3d.js?v=b06d7ef0"></script>
 </body>

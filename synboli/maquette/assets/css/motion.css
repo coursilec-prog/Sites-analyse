@@ -36,7 +36,7 @@ html.lenis, html.lenis body { height: auto; }
 .prechargeur__plein { fill: var(--acier-clair); opacity: 0; }
 .prechargeur__mesure { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin: 0;
   padding: 0 max(var(--marge), env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(var(--marge), env(safe-area-inset-left, 0px));
-  font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--nuit-doux); }
+  font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--nuit-doux); }
 .prechargeur__filet { height: 1px; overflow: hidden; background: var(--nuit-ligne); }
 .prechargeur__filet > span { display: block; height: 100%; background: var(--nuit-texte); transform: scaleX(0); transform-origin: left center; }
 .prechargeur__compte { min-width: 3ch; color: var(--nuit-texte); font-variant-numeric: tabular-nums; text-align: right; }
@@ -120,7 +120,7 @@ html.mouvement:not(.mouvement-arme) :is(main, .appel) :is(.titre-section, .bande
 .curseur.est-etiquete .curseur__reticule::after { transform: rotate(45deg); }
 .curseur.est-appuye .curseur__reticule { transform: scale(.8); }
 .curseur-actif .curseur-etiquette { z-index: 191; margin: 16px 0 0 16px; padding: 5px 9px 4px; border-radius: var(--pilule); background: var(--encre); color: var(--blanc);
-  font-family: var(--mono); font-size: .625rem; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  font-family: var(--police); font-size: .75rem; line-height: 1.2; white-space: nowrap;
   clip-path: inset(0 100% 0 0 round 999px); transition: opacity .2s, clip-path .5s var(--mv-sortie); }
 .curseur-actif .curseur-etiquette.est-visible { opacity: 1; clip-path: inset(0 0 0 0 round 999px); }
 
