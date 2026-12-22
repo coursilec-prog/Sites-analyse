@@ -1221,5 +1221,6 @@
     publier: publier, voirSite: voirSite, sauvegarder: sauvegarder, reprendre: reprendre, remanier: remanier, origine: origine, poserValeur: poserValeur, toutRemettre: toutRemettre, palette: palette, raccourcis: raccourcis, action: function (a) { actions.push(a); }, annoncer: annoncer, calme: CALME, nav: NAV
   });
 
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+  /* DOMContentLoaded attend tous les scripts différés : aucune vue ne manque au départ, même sur un réseau lent */
+  if (D.readyState !== 'complete') D.addEventListener('DOMContentLoaded', demarrer, { once: true }); else demarrer();
 })();
