@@ -37,12 +37,15 @@
     }
   });
 
+  /* textes de la page hors de toute section (sommaire d'une page) : la première zone de l'amorce, sous l'identifiant de main */
+  function horsSection() { return tous('main [data-e], main [data-ei]').filter(function (x) { return !x.closest('section') && visible(x); })[0]; }
   function sections() {
-    return tous('main section').filter(function (s) { return !s.parentNode.closest('section') && !s.hidden; }).map(function (s, i) {
+    var libre = horsSection() ? [{ id: un('main').id, titre: 'Page' }] : [];
+    return libre.concat(tous('main section').filter(function (s) { return !s.parentNode.closest('section') && !s.hidden; }).map(function (s, i) {
       var titre = tous('h1, h2, h3, h4', s).filter(function (t) { return t.textContent.trim(); })[0];
       return { id: s.id || s.getAttribute('aria-labelledby') || 's' + (tous('main section').filter(function (x) { return !x.parentNode.closest('section'); }).indexOf(s) + 1),
         titre: titre ? titre.textContent.replace(/\s+/g, ' ').trim() : s.getAttribute('aria-label') || '' };
-    });
+    }));
   }
 
   /* 2. Repérage */
@@ -288,6 +291,7 @@
       var i = /^s(\d+)$/.exec(cle), s = doc.getElementById(cle);
       s = s && s.closest('section') || (i && tous('main section').filter(function (x) { return !x.parentNode.closest('section'); })[i[1] - 1]) || un('section[aria-labelledby="' + cle.replace(/["\\]/g, '') + '"]');
       if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      else if (cle === un('main').id && horsSection()) horsSection().scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
     devoiler(el);
