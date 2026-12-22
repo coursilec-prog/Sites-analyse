@@ -101,11 +101,12 @@ const GROUPES = {
   }
 };
 
-/* rayon : encombrement autour de l'axe (pour le cadrage) ; roulis : angle de repos autour de l'axe */
+/* rayon : encombrement autour de l'axe (pour le cadrage) ; roulis et lacet : vue de repos, en radians ;
+   torsion : rotation du groupe B autour de sa liaison avec le squelette, en degrés (0 : plan perpendiculaire à l'axe) */
 const FAMILLES = {
-  pmma: { A: 'methyle', B: 'ester', tactique: true, rayon: 4.5, roulis: .5 },
-  pvdf: { A: 'fluor', B: 'fluor', tactique: false, rayon: 1.7, roulis: .62 },
-  ps: { A: 'hydrogene', B: 'phenyle', tactique: true, rayon: 5.65, roulis: .5 }
+  pmma: { A: 'methyle', B: 'ester', tactique: true, torsion: 0, rayon: 4.5, roulis: .5, lacet: -31 * RAD },
+  pvdf: { A: 'fluor', B: 'fluor', tactique: false, torsion: 0, rayon: 1.7, roulis: .62, lacet: -27 * RAD },
+  ps: { A: 'hydrogene', B: 'phenyle', tactique: true, torsion: 0, rayon: 5.65, roulis: .5, lacet: -42 * RAD }
 };
 
 /* Construit n motifs. Chaque atome porte sa position dans la chaîne (pos) et dans le monomère libre et plan,
@@ -134,14 +135,18 @@ function construire(nom, n) {
       const f = cadre(AXE_Y, [0, 0, sens], PHI), g = cadre(AXE_U, [0, 0, sens], 60 * RAD);
       const groupe = GROUPES[fam[fente]]();
       const base = j + '.' + fente, cle = (suf) => (suf === '' ? base : base + '.' + suf);
+      /* torsion autour de la liaison qui porte le groupe ; son signe suit le côté, pour que deux motifs voisins restent images l'un de l'autre */
+      const w = (fente === 'B' ? fam.torsion || 0 : 0) * sens * RAD, cw = Math.cos(w), sw = Math.sin(w);
+      const tourne = (p) => dansCadre(c2, f, p[0], p[1] * cw - p[2] * sw, p[1] * sw + p[2] * cw);
       groupe.atomes.forEach(([suf, el, p, parent]) => {
-        ajoute(cle(suf), el, dansCadre(c2, f, p[0], p[1], p[2]), dansCadre(m2, g, p[0], p[1], p[2]), parent === null ? k2 : cle(parent), j);
+        ajoute(cle(suf), el, tourne(p), dansCadre(m2, g, p[0], p[1], p[2]), parent === null ? k2 : cle(parent), j);
       });
       liaisons.push({ a: k2, b: base, ordre: 1, unite: j });
       groupe.liaisons.forEach(([a, b, ordre]) => liaisons.push({ a: cle(a), b: cle(b), ordre, ref: ordre === 2 ? k2 : null, unite: j }));
       groupe.cycles.forEach((c) => cycles.push({
         cle: base + '.o', unite: j, parent: base,
-        pos: dansCadre(c2, f, c[0], c[1], c[2]), mono: dansCadre(m2, g, c[0], c[1], c[2]), normale: f.q, normaleMono: g.q
+        pos: tourne(c), mono: dansCadre(m2, g, c[0], c[1], c[2]),
+        normale: [f.q[0] * cw - f.p[0] * sw, f.q[1] * cw - f.p[1] * sw, f.q[2] * cw - f.p[2] * sw], normaleMono: g.q
       }));
     });
   }
@@ -159,7 +164,7 @@ const RAYON_LIAISON = .068, RAYON_DOUBLE = .05, ECART_DOUBLE = .105;
 const CADENCE = .46, T_APPROCHE = .62, T_REACTION = .5;       /* polymérisation : un monomère toutes les 0,46 s */
 const DEPART = [3.3, -1.2, 1.5], ATTENTE = [BOUTS.droite[0] * .95, BOUTS.droite[1] * .95, 0];
 const AXE_VRILLE = (() => { const a = [.35, .25, 1], n = Math.hypot(a[0], a[1], a[2]); return [a[0] / n, a[1] / n, a[2] / n]; })();
-const ONDE = .075;                                             /* mue : décalage d'un motif au suivant */
+const ONDE = .1;                                             /* mue : décalage d'un motif au suivant */
 
 function lierActeurs(chaine, index) {
   const liens = chaine.liaisons.map((l) => ({
@@ -245,7 +250,8 @@ function programmeCroissance(chaine) {
         if (e2[j] > .5) compte++;
         presents += e1[j];
       }
-      this.compte = compte; this.presents = presents;
+      /* le cadrage garde un peu d'avance sur la chaîne tant qu'un monomère arrive encore */
+      this.compte = compte; this.presents = presents + .7 * (1 - e2[n - 1]);
       for (let i = 0; i < N; i++) {
         const a = atomes[i], j = a.unite, el = elements[i], k = i * 3;
         if (s[j] <= 0) { E[i] = 0; P[k] = a.mono[0]; P[k + 1] = a.mono[1]; P[k + 2] = a.mono[2]; continue; }
@@ -304,25 +310,25 @@ function programmeMue(X, Y) {
   let profArrivee = 1;
   acteurs.forEach((a) => { if (a.sorte === 1) profArrivee = Math.max(profArrivee, a.prof); });
   return {
-    duree: (n - 1) * ONDE + .24 + profArrivee * .05 + .46, compte: 0, presents: n, n,
+    duree: (n - 1) * ONDE + .3 + profArrivee * .06 + .52, compte: 0, presents: n, n,
     evaluer(t, scene) {
       let compte = 0;
-      for (let j = 0; j < n; j++) if (t >= j * ONDE + .42) compte++;
+      for (let j = 0; j < n; j++) if (t >= j * ONDE + .5) compte++;
       this.compte = compte;
       for (let i = 0; i < N; i++) {
         const a = acteurs[i], t0 = a.unite * ONDE, k = i * 3;
         let e, ech, ray, c = a.e0.couleur;
         if (a.sorte === 0) {
-          e = entreeSortie(borne((t - t0 - .08) / .46)); ech = 1;
+          e = entreeSortie(borne((t - t0 - .08) / .52)); ech = 1;
           ray = melange(a.e0.rayon, a.e1.rayon, e);
           if (a.e0 !== a.e1) {
             teinte[0] = melange(a.e0.couleur[0], a.e1.couleur[0], e); teinte[1] = melange(a.e0.couleur[1], a.e1.couleur[1], e);
             teinte[2] = melange(a.e0.couleur[2], a.e1.couleur[2], e); c = teinte;
           }
         } else if (a.sorte < 0) {
-          e = entreeCube(borne((t - t0 - (profMax - a.prof) * .028) / .3)); ech = 1 - e; ray = a.e0.rayon * ech;
+          e = entreeCube(borne((t - t0 - (profMax - a.prof) * .03) / .34)); ech = 1 - e; ray = a.e0.rayon * ech;
         } else {
-          const u = borne((t - t0 - .2 - a.prof * .05) / .44);
+          const u = borne((t - t0 - .26 - a.prof * .06) / .5);
           e = sortieCube(u); ech = u <= 0 ? 0 : rebond(u); ray = a.e0.rayon * ech;
         }
         const x = melange(a.p0[0], a.p1[0], e), y = melange(a.p0[1], a.p1[1], e), z = melange(a.p0[2], a.p1[2], e);
@@ -402,7 +408,7 @@ void main() {
   vec3 axe = b - a; float lg = length(axe);
   vec3 d = lg > 0.00001 ? axe / lg : vec3(0.0, 1.0, 0.0);
   vec3 ref = abs(d.z) < 0.95 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
-  vec3 u = normalize(cross(d, ref)), w = cross(d, u);
+  vec3 u = normalize(cross(d, ref)), w = cross(u, d);
   vec3 c = mix(a, b, position.y + 0.5);
   float r = iRad > 0.0005 ? iRad + uCoque * uPixel * -c.z : 0.0;
   vec3 p = c + (u * position.x + w * position.z) * r;
@@ -508,8 +514,8 @@ class Scene {
     maille(cycles.g, matiere(GLSL_CYCLE, GLSL_TRAIT, 0, 0, false));
 
     this.nA = 0; this.nL = 0; this.nC = 0;
-    this.lacet = LACET; this.vLacet = 0; this.roulis = .5; this.vRoulis = VITESSE_ROULIS;
-    this.distance = 40; this.centre = 0; this.cadrePret = false;
+    this.lacetRepos = LACET; this.lacet = LACET; this.vLacet = 0; this.roulis = .5; this.vRoulis = VITESSE_ROULIS;
+    this.distance = 40; this.centre = 0; this.haut = 0; this.cadrePret = false;
     this.largeur = 1; this.hauteur = 1; this.densite = 1; this.marge = 0;
   }
 
@@ -555,20 +561,34 @@ class Scene {
     this.coques[2].material.uniforms.uCoque.value = (this.lisere - .6) * densite;
   }
 
-  /* cadrage : distance et centre pour m motifs en place et un encombrement latéral donné */
+  /* cadrage : la chaîne fuit vers le fond (lacet) et plonge un peu (élévation), son bout proche paraît donc plus grand
+     et plus bas. On cherche la distance, le décalage le long de l'axe et le décalage vertical qui centrent et remplissent
+     la scène pour m motifs en place et un encombrement latéral donné, marges comprises */
   viser(m, rayon) {
-    const demi = (Math.max(1, 2 * m - 1) * PAS + 2.5) / 2, c = Math.cos(LACET), s = Math.abs(Math.sin(LACET));
-    const tanV = Math.tan(CHAMP * RAD / 2), utile = Math.max(.3, 1 - 2 * this.marge / this.hauteur);
-    const demiX = demi * c + rayon * s * .55 + .7, demiY = rayon + .55 + demi * s * Math.sin(ELEVATION);
-    const d = Math.max(demiY / (tanV * utile), demiX / (tanV * this.camera.aspect)) * 1.04 + demi * s * .92;
-    return { d, centre: Math.max(1, 2 * m - 1) * PAS / 2, portee: demi * s + rayon };
+    const demi = Math.max(1, 2 * m - 1) * PAS / 2 + 1.25, c = Math.cos(this.lacetRepos), s = Math.abs(Math.sin(this.lacetRepos));
+    const se = Math.sin(ELEVATION), ce = Math.cos(ELEVATION), R = rayon + .45, lat = rayon * s * .6 + .5;
+    const tanV = Math.tan(CHAMP * RAD / 2), tanH = tanV * this.camera.aspect;
+    const fy = Math.max(.3, 1 - 2 * this.marge / this.hauteur), fx = Math.max(.5, 1 - 44 / this.largeur);
+    let d = 40, glisse = 0, haut = 0;
+    for (let i = 0; i < 5; i++) {
+      glisse = -(Math.sqrt(d * d + 4 * s * s * demi * demi) - d) / (2 * s || 1);
+      const tp = demi + glisse, tl = demi - glisse, zp = d - tp * s * ce, zl = d + tl * s * ce;
+      const x = (tp * c + lat) / zp;
+      const y1 = (-tp * s * se + R) / zp, y2 = (-tp * s * se - R) / zp, y3 = (tl * s * se + R) / zl, y4 = (tl * s * se - R) / zl;
+      const yh = Math.max(y1, y3), yb = Math.min(y2, y4);
+      haut = -(yh + yb) / 2;
+      d *= Math.max(x / (tanH * fx), (yh - yb) / 2 / (tanV * fy));
+    }
+    return { d, centre: Math.max(1, 2 * m - 1) * PAS / 2 - glisse, haut: haut * d, portee: demi * s + rayon };
   }
   cadrer(m, rayon, dt) {
     const v = this.viser(m, rayon), k = this.cadrePret && dt > 0 ? 1 - Math.exp(-dt * 2.6) : 1;
     this.distance += (v.d - this.distance) * k;
     this.centre += (v.centre - this.centre) * k;
+    this.haut += (v.haut - this.haut) * k;
     this.cadrePret = true;
     this.camera.position.set(0, 0, this.distance);
+    this.pivot.position.y = this.haut;
     this.corps.position.x = -this.centre;
     this.uniformes.uBrume.value.set(this.distance - v.portee * .55, this.distance + v.portee * 1.25);
   }
@@ -631,7 +651,7 @@ class Visualiseur {
     if (this.rejouer) this.rejouer.addEventListener('click', () => this.repolymeriser());
     this.afficher(this.famille);
     if (!this.hote || !webglDisponible()) { this.etat('repli'); return; }
-    this.etat(this.anime ? 'attente' : 'repli');
+    this.etat(this.anime ? 'attente' : 'provisoire');
     this.observer();
   }
 
@@ -645,7 +665,8 @@ class Visualiseur {
       b.setAttribute('aria-pressed', oui ? 'true' : 'false');
       if (oui && this.description && b.getAttribute('data-texte')) this.description.textContent = b.getAttribute('data-texte');
     });
-    this.el.querySelectorAll('[data-ch3-pour]').forEach((e) => { e.hidden = e.getAttribute('data-ch3-pour') !== nom; });
+    /* toggleAttribute : la propriété hidden n'existe pas sur les éléments SVG */
+    this.el.querySelectorAll('[data-ch3-pour]').forEach((e) => e.toggleAttribute('hidden', e.getAttribute('data-ch3-pour') !== nom));
     const presents = new Set(Geometrie.construire(nom, 1).atomes.map((a) => a.el));
     this.el.querySelectorAll('[data-ch3-atome]').forEach((e) => e.classList.toggle('est-absent', !presents.has(e.getAttribute('data-ch3-atome'))));
   }
@@ -662,7 +683,9 @@ class Visualiseur {
     this.afficher(nom);
     if (!this.scene) return;
     this.chaine = construire(nom, this.n);
-    if (!this.anime) { this.poser(); return; }
+    this.scene.lacetRepos = FAMILLES[nom].lacet;
+    if (!this.saisie) this.repos = 3;
+    if (!this.anime) { this.poser(true); return; }
     if (!this.entre) { this.entrer(); return; }
     const enCroissance = this.programme && this.programme.sorte === 'croissance';
     if (enCroissance || !avant || avant.n !== this.n) {
@@ -684,16 +707,19 @@ class Visualiseur {
     this.relancer();
   }
 
-  /* pose fixe de la chaîne complète */
-  poser() {
+  /* pose de la chaîne complète ; fige : vue de repos, cadrage immédiat et rendu d'une seule image */
+  poser(fige) {
     const s = this.scene;
     this.file = []; this.programme = null;
-    this.rayon = FAMILLES[this.famille].rayon;
     s.debut();
     programmeCroissance(this.chaine).evaluer(Infinity, s);
     s.fin();
     this.compter(this.n);
-    if (!this.anime || !this.trame) { s.roulis = this.anime ? s.roulis : FAMILLES[this.famille].roulis; s.cadrer(this.n, this.rayon, 0); s.rendre(); }
+    if (!fige) return;
+    this.rayon = FAMILLES[this.famille].rayon;
+    if (!this.anime) { s.roulis = FAMILLES[this.famille].roulis; s.lacet = s.lacetRepos; }
+    s.cadrer(this.n, this.rayon, 0);
+    s.rendre();
   }
 
   observer() {
@@ -729,7 +755,7 @@ class Visualiseur {
     s.toile.addEventListener('webglcontextrestored', () => {
       this.perdu = false;
       this.mesurer(true);
-      if (this.programme) this.relancer(); else this.poser();
+      if (!this.programme && (this.entre || !this.anime)) this.poser(true);
       this.etat(this.anime ? 'pret' : 'fige');
       this.relancer();
     });
@@ -738,6 +764,7 @@ class Visualiseur {
     this.mesurer(true);
     this.chaine = construire(this.famille, this.n);
     s.roulis = FAMILLES[this.famille].roulis;
+    s.lacetRepos = s.lacet = FAMILLES[this.famille].lacet;
     if (this.anime) {
       this.gestes();
       s.debut(); s.fin();
@@ -746,7 +773,7 @@ class Visualiseur {
       this.etat('pret');
       if (this.entreeDue) this.entrer();
     } else {
-      this.poser();
+      this.poser(true);
       this.etat('fige');
     }
   }
@@ -767,7 +794,7 @@ class Visualiseur {
     const a = l / h, n = a > 1.72 ? 8 : a > 1.42 ? 6 : a > 1.16 ? 5 : 4;
     if (n !== this.n) {
       this.n = n;
-      if (this.chaine) { this.chaine = construire(this.famille, n); if (this.entre || !this.anime) this.poser(); }
+      if (this.chaine) { this.chaine = construire(this.famille, n); if (this.entre || !this.anime) this.poser(!this.trame); }
     } else if (!this.anime && this.chaine) { s.cadrer(this.n, this.rayon, 0); s.rendre(); }
     else if (!this.trame && this.chaine) { s.cadrer(this.programme ? this.programme.presents : this.entre ? this.n : 1.6, this.rayon, 0); s.rendre(); }
   }
@@ -838,7 +865,7 @@ class Visualiseur {
       if (this.temps >= p.duree) {
         this.programme = this.file.shift() || null;
         this.temps = 0;
-        if (!this.programme) { this.poser(); }
+        if (!this.programme) this.poser(false);
       }
     }
     /* inertie : le lacet s'amortit puis revient vers la vue de repos, le roulis retrouve sa rotation lente */
@@ -849,7 +876,7 @@ class Visualiseur {
       s.lacet += s.vLacet * dt; s.vLacet *= Math.exp(-dt * 2.6);
       s.roulis += s.vRoulis * dt; s.vRoulis += (VITESSE_ROULIS - s.vRoulis) * (1 - Math.exp(-dt * 1.5));
       if (this.repos > 2.4) {
-        let ecart = (LACET - s.lacet) % TAU;
+        let ecart = (s.lacetRepos - s.lacet) % TAU;
         if (ecart > Math.PI) ecart -= TAU; else if (ecart < -Math.PI) ecart += TAU;
         s.lacet += ecart * (1 - Math.exp(-dt * 1.3));
       }

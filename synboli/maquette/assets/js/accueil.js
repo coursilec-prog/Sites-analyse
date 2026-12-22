@@ -140,21 +140,32 @@
           trigger: large ? ouverture : visuel, start: large ? 'top top' : 'center 46%', end: large ? 'bottom top' : 'bottom 8%',
           scrub: large ? .6 : .35, onUpdate: noter, onRefresh: noter
         });
-        var depart = gs.timeline({ defaults: { ease: 'none' },
-          scrollTrigger: { trigger: ouverture, start: 'top top', end: large ? '+=62%' : '+=48%', scrub: large ? .5 : true } });
         var blocs = tous('.ouverture__titre .ligne');
+        if (!large) {
+          /* téléphone : le texte défile naturellement, les lignes du titre se dissolvent en passant sous l'en-tête */
+          var fonte = gs.timeline({ defaults: { ease: 'none' },
+            scrollTrigger: { trigger: un('.ouverture__titre'), start: 'top 84px', end: 'bottom 44px', scrub: true } });
+          blocs.forEach(function (bloc, i) {
+            fonte.fromTo(bloc, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: .5, immediateRender: false }, i * .25);
+          });
+          return function () { O.defile = 0; };
+        }
+        /* ordinateur : le texte part du bas vers le haut, boutons et chapo d'abord (la chaîne passera là), le titre en dernier */
+        var depart = gs.timeline({ defaults: { ease: 'none' },
+          scrollTrigger: { trigger: ouverture, start: 'top top', end: '+=46%', scrub: .4 } });
         /* départ et arrivée explicites, rendus seulement au défilement : l'entrée peut encore être en cours */
         var vers = function (cible, de, a, position) {
           a.immediateRender = false;
           if (cible) depart.fromTo(cible, de, a, position);
         };
-        vers(un('.ouverture__etiquette'), { y: 0, autoAlpha: 1 }, { y: large ? -36 : -14, autoAlpha: 0, duration: .5 }, 0);
+        vers(un('.ouverture__boutons'), { y: 0, autoAlpha: 1 }, { y: -26, autoAlpha: 0, duration: .42 }, 0);
+        vers(un('.ouverture__chapo'), { y: 0, opacity: 1 }, { y: -40, opacity: 0, duration: .5 }, .06);
         blocs.forEach(function (bloc, i) {
-          vers(bloc, { y: 0 }, { y: (large ? -96 : -34) + i * (large ? 26 : 10), duration: 1 }, 0);
-          vers(bloc, { opacity: 1 }, { opacity: 0, duration: .55 }, .12 + i * .09);
+          var rang = blocs.length - 1 - i;
+          vers(bloc, { y: 0 }, { y: -52 - rang * 22, duration: 1 }, 0);
+          vers(bloc, { opacity: 1 }, { opacity: 0, duration: .5 }, .22 + rang * .12);
         });
-        vers(un('.ouverture__chapo'), { y: 0, opacity: 1 }, { y: large ? -44 : -14, opacity: 0, duration: .6 }, .2);
-        vers(un('.ouverture__boutons'), { y: 0, autoAlpha: 1 }, { y: large ? -30 : -8, autoAlpha: 0, duration: .55 }, .32);
+        vers(un('.ouverture__etiquette'), { y: 0, autoAlpha: 1 }, { y: -30, autoAlpha: 0, duration: .5 }, .4);
         return function () { O.defile = 0; };
       });
     } else {

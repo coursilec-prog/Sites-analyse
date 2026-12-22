@@ -19,17 +19,25 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=be5eb900">
-<link rel="stylesheet" href="assets/css/motion.css?v=aa3be7d8">
-<link rel="stylesheet" href="assets/css/photos.css?v=cf64a035">
-<script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
+<link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=1098729d">
+<link rel="stylesheet" href="assets/css/motion.css?v=e66a0dd5">
+<link rel="stylesheet" href="assets/css/photos.css?v=8f091cc3">
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
 <link rel="stylesheet" href="assets/css/polymere.css?v=8ec3beb0">
-<link rel="stylesheet" href="assets/css/accueil.css?v=b0d8bc77">
-<link rel="stylesheet" href="assets/css/scene3d.css">
+<link rel="stylesheet" href="assets/css/accueil.css?v=21269453">
+<link rel="stylesheet" href="assets/css/scene3d.css?v=490a6f73">
 </head>
 <body class="page-accueil">
 <!-- entete -->
+<div class="prechargeur" data-prechargeur aria-hidden="true">
+  <div class="prechargeur__scene">
+    <svg class="prechargeur__symbole" viewBox="-14 -14 784 784" focusable="false"><use class="prechargeur__piste" href="#logo-marque"/></svg>
+  </div>
+  <p class="prechargeur__mesure"><span>Loading</span><span class="prechargeur__filet"><span data-prechargeur-filet></span></span><span class="prechargeur__compte" data-prechargeur-compte>000</span></p>
+</div>
+<div class="rideau" data-rideau aria-hidden="true"></div>
 <a class="evitement" href="#content">Skip to content</a>
 <header class="entete" data-entete>
   <div class="conteneur conteneur--large entete__barre">
@@ -44,18 +52,18 @@
           <button class="nav__lien" type="button" data-mega aria-expanded="false" aria-controls="panneau-industries">Industries<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <div class="mega" id="panneau-industries" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
-              <div class="mega__intro">
+              <div class="mega__intro" style="--i:0">
                 <p class="surtitre">Industries</p>
                 <p class="mega__titre">Six application domains, one discovery platform</p>
                 <a class="lien-fleche" href="solutions.html">Ways to work together<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
-              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
-              <li><a class="mega__lien" href="transportation.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Battery electrolytes and binders, lightweight structures, coatings</span></span></a></li>
-              <li><a class="mega__lien" href="defense.html"><span class="mega__vignette"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Structural, protective and signature management materials</span></span></a></li>
-              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
-              <li><a class="mega__lien" href="electronics.html"><span class="mega__vignette"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span></span></a></li>
+              <li style="--i:1"><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
+              <li style="--i:2"><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
+              <li style="--i:3"><a class="mega__lien" href="transportation.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Battery electrolytes and binders, lightweight structures, coatings</span></span></a></li>
+              <li style="--i:4"><a class="mega__lien" href="defense.html"><span class="mega__vignette"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Structural, protective and signature management materials</span></span></a></li>
+              <li style="--i:5"><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
+              <li style="--i:6"><a class="mega__lien" href="electronics.html"><span class="mega__vignette"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -70,17 +78,18 @@
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
   </div>
+  <span class="entete__progression" aria-hidden="true"><span data-progression></span></span>
 </header>
-<div class="menu-mobile" id="menu-mobile" data-menu-mobile hidden>
+<div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li><a href="technology.html">Technology<span class="mono">01</span></a></li>
-      <li><a href="solutions.html">Solutions<span class="mono">02</span></a></li>
-      <li><a href="company.html">Company<span class="mono">03</span></a></li>
-      <li><a href="careers.html">Careers<span class="mono">04</span></a></li>
-      <li><a href="contact.html">Contact<span class="mono">05</span></a></li>
+      <li style="--i:0"><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">01</span></a></li>
+      <li style="--i:1"><a href="solutions.html"><span class="menu-mobile__mot"><span>Solutions</span></span><span class="mono">02</span></a></li>
+      <li style="--i:2"><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">03</span></a></li>
+      <li style="--i:3"><a href="careers.html"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">04</span></a></li>
+      <li style="--i:4"><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">05</span></a></li>
     </ul>
-    <div class="menu-mobile__bloc">
+    <div class="menu-mobile__bloc" style="--i:0">
       <p class="surtitre">Industries</p>
       <ul class="menu-mobile__industries">
           <li><a href="pharma.html">Pharma</a></li>
@@ -91,10 +100,10 @@
           <li><a href="electronics.html">Electronics</a></li>
       </ul>
     </div>
-    <div class="menu-mobile__bloc">
+    <div class="menu-mobile__bloc" style="--i:1">
       <a class="bouton bouton--bloc" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="menu-mobile__contact menu-mobile__bloc">
+    <div class="menu-mobile__contact menu-mobile__bloc" style="--i:2">
       <p class="mono">Lab and offices</p>
       <p>10 Rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
@@ -131,12 +140,14 @@
           </div>
           <!-- scène 3D (scene3d.js) : la toile est créée par le script, tous les libellés sont ici -->
           <div class="scene3d" data-scene3d aria-hidden="true" hidden>
+            <!-- prise : la zone du volume où l'on glisse pour tourner ; son étiquette de curseur vient de l'attribut -->
+            <div class="scene3d__prise" data-curseur="Drag to rotate"></div>
             <div class="scene3d__calque">
               <svg class="scene3d__traits" focusable="false"></svg>
               <span class="scene3d__axe" data-axe="x">Glass transition</span>
               <span class="scene3d__axe" data-axe="y">Tensile modulus</span>
               <span class="scene3d__axe" data-axe="z">Ionic conductivity</span>
-              <span class="scene3d__repere" data-repere3d="plan">AI screening</span>
+              <span class="scene3d__repere" data-repere3d="plan">Screening front</span>
               <span class="scene3d__repere" data-repere3d="zone">Target properties</span>
               <div class="scene3d__finaliste" data-finaliste>
                 <span class="scene3d__nom">Candidate 01</span>
@@ -280,23 +291,7 @@
         </div>
         <figcaption class="legende"><span class="legende__num">FIG 02</span><span>Durations announced for Synboli’s offers, conventional route not to scale</span></figcaption>
       </figure>
-
-      <div class="grille preuve">
-        <div class="col-5 preuve__texte" data-revele>
-          <p class="surtitre">Proof in the lab</p>
-          <h3 class="titre-l">AI predicts, <em>our lab delivers</em></h3>
-          <p class="doux">In 2026, five polymers designed by our AI models were synthesised within a few weeks, then sent to a client for testing</p>
-        </div>
-        <div class="col-6 debut-7 preuve__fiche" data-revele style="--d:.1s">
-          <p class="specs__titre"><span>Lab note</span><span>2026</span></p>
-          <dl class="specs">
-            <div class="specs__ligne"><dt>Polymers</dt><dd class="preuve__nombre"><span class="echantillons" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>5, designed by AI</dd></div>
-            <div class="specs__ligne"><dt>Quantity</dt><dd>50 g of each polymer</dd></div>
-            <div class="specs__ligne"><dt>Synthesis</dt><dd>A few weeks</dd></div>
-            <div class="specs__ligne"><dt>Next step</dt><dd>Testing by a client</dd></div>
-          </dl>
-        </div>
-      </div>
+      <!-- La preuve au laboratoire (cinq polymères conçus par IA, 50 g de chacun) a quitté cette section : elle est portée par la séquence photo « tirage », juste après les innovations -->
     </div>
   </section>
 
@@ -351,6 +346,41 @@
           <a class="lien-fleche" href="technology.html">How the technology works<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- d bis) Tirage : la preuve au laboratoire, une vraie photo qui passe de la plaque cadrée au plein écran (photos.css, photos.js) -->
+  <section class="tirage" data-tirage aria-labelledby="tirage-titre">
+    <div class="tirage__scene">
+      <div class="tirage__trame" aria-hidden="true"></div>
+      <div class="tirage__accroche tirage__accroche--encre" aria-hidden="true">
+        <p class="surtitre">Proof in the lab</p>
+        <p class="tirage__titre"><span class="tirage__ligne"><span>AI predicts,</span></span><span class="tirage__ligne"><span><em>our lab delivers</em></span></span></p>
+      </div>
+      <div class="tirage__vitre">
+        <div class="tirage__image">
+          <img src="assets/img/presse/labo-tubes-1440.webp"
+               srcset="assets/img/presse/labo-tubes-800.webp 800w, assets/img/presse/labo-tubes-1440.webp 1440w, assets/img/presse/labo-tubes-2400.webp 2400w"
+               sizes="(max-width: 899px) 480px, 100vw" width="1440" height="810" alt="Test tubes filled with a fluorescent green liquid against a dark background" loading="lazy" decoding="async">
+        </div>
+        <div class="tirage__voile" aria-hidden="true"></div>
+        <div class="tirage__accroche">
+          <p class="surtitre">Proof in the lab</p>
+          <h2 class="tirage__titre" id="tirage-titre" data-sans-split><span class="tirage__ligne"><span>AI predicts,</span></span><span class="tirage__ligne"><span><em>our lab delivers</em></span></span></h2>
+        </div>
+        <div class="tirage__note">
+          <p class="tirage__texte">In 2026, five polymers designed by our AI models were synthesised within a few weeks, then sent to a client for testing</p>
+          <p class="specs__titre"><span>Lab note</span><span>2026</span></p>
+          <dl class="specs">
+            <div class="specs__ligne"><dt>Polymers</dt><dd><span class="echantillons" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>5, designed by AI</dd></div>
+            <div class="specs__ligne"><dt>Quantity</dt><dd>50&nbsp;g of each polymer</dd></div>
+            <div class="specs__ligne"><dt>Synthesis</dt><dd>A few weeks</dd></div>
+            <div class="specs__ligne"><dt>Next step</dt><dd>Testing by a client</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="legende tirage__legende"><span class="legende__num">PLATE 01</span><span>In the lab, June 2025</span></p>
+      <div class="tirage__reperes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
   </section>
 
@@ -600,6 +630,42 @@
         <li class="jalon" data-revele style="--d:.24s"><span class="mono jalon__date">Support</span><p>Backed by Bpifrance</p></li>
       </ul>
     </div>
+
+    <!-- Bande : trois plaques du laboratoire qui glissent avec le défilement (photos.css, photos.js) -->
+    <div class="bande" data-bande>
+      <ul class="bande__piste">
+        <li>
+          <figure class="plaque" data-plaque>
+            <div class="plaque__cadre">
+              <img src="assets/img/presse/labo-flacon-violet-1440.webp"
+                   srcset="assets/img/presse/labo-flacon-violet-800.webp 800w, assets/img/presse/labo-flacon-violet-1440.webp 1440w, assets/img/presse/labo-flacon-violet-2400.webp 2400w"
+                   sizes="(max-width: 899px) 480px, 60vw" width="1440" height="810" alt="Erlenmeyer flask of glowing liquid on a stirring plate, lit in violet, with a lab stand behind it" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="legende"><span class="legende__num">PLATE 02</span><span>In the lab, June 2025</span></figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="plaque" data-plaque style="--plaque-pos: 56% 50%">
+            <div class="plaque__cadre">
+              <img src="assets/img/presse/labo-flacon-blanc-1440.webp"
+                   srcset="assets/img/presse/labo-flacon-blanc-800.webp 800w, assets/img/presse/labo-flacon-blanc-1440.webp 1440w, assets/img/presse/labo-flacon-blanc-2400.webp 2400w"
+                   sizes="(max-width: 899px) 480px, 60vw" width="1440" height="810" alt="Close view of an Erlenmeyer flask holding a milky white liquid on a stirring plate, under blue light" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="legende"><span class="legende__num">PLATE 03</span><span>In the lab, June 2025</span></figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="plaque" data-plaque>
+            <div class="plaque__cadre">
+              <img src="assets/img/presse/labo-flacon-bleu-1440.webp"
+                   srcset="assets/img/presse/labo-flacon-bleu-800.webp 800w, assets/img/presse/labo-flacon-bleu-1440.webp 1440w, assets/img/presse/labo-flacon-bleu-2400.webp 2400w"
+                   sizes="(max-width: 899px) 480px, 60vw" width="1440" height="810" alt="Close view of an Erlenmeyer flask marked 250 ml, its liquid glowing under intense blue light" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="legende"><span class="legende__num">PLATE 04</span><span>In the lab, June 2025</span></figcaption>
+          </figure>
+        </li>
+      </ul>
+    </div>
   </section>
 
   <!-- j) Carrières -->
@@ -635,7 +701,7 @@
 <footer class="pied">
   <section class="appel" aria-labelledby="appel-titre">
     <div class="conteneur conteneur--large appel__grille">
-      <h2 class="appel__titre" id="appel-titre" data-revele>Have a material challenge?</h2>
+      <h2 class="appel__titre" id="appel-titre">Have a material challenge?</h2>
       <div class="appel__suite" data-revele style="--d:.1s">
         <p>Tell us about the application and the properties you need, our chemists and AI team will get back to you</p>
         <div class="boutons">
@@ -734,7 +800,7 @@
     </div>
   </div>
 </footer>
-<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette>
+<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
     <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
     <p class="mono fenetre__surtitre">Redesign proposal</p>
@@ -747,6 +813,8 @@
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
+<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6.5 17.5l11-11M8.5 6.5h9v9"/></symbol>
@@ -782,12 +850,12 @@
 <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="assets/vendor/lenis/lenis.min.js" defer></script>
-<script src="assets/js/main.js?v=04a00be3" defer></script>
-<script src="assets/js/motion.js?v=e2dbf2b6" defer></script>
-<script src="assets/js/photos.js?v=32cd3904" defer></script>
+<script src="assets/js/main.js?v=2328b5cd" defer></script>
+<script src="assets/js/motion.js?v=d22fd0b9" defer></script>
+<script src="assets/js/photos.js?v=87a5603a" defer></script>
 <!-- /pied -->
 <script src="assets/js/polymere.js?v=a543fc96" defer></script>
-<script src="assets/js/accueil.js?v=ffa03749" defer></script>
-<script type="module" src="assets/js/scene3d.js"></script>
+<script src="assets/js/accueil.js?v=ff692df9" defer></script>
+<script type="module" src="assets/js/scene3d.js?v=5ce6bb21"></script>
 </body>
 </html>

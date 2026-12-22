@@ -13,7 +13,7 @@ ul.ch3-familles { position: relative; z-index: 1; display: grid; grid-template-c
 .ch3-famille { position: relative; display: grid; align-content: start; justify-items: start; gap: 3px; min-width: 0; margin: 0 0 -1px; padding: 12px 12px 16px;
   border: 0; border-radius: 0; background: var(--blanc); color: var(--encre); text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: background-color .45s var(--courbe); }
-.ch3-famille .tec-monomere__dessin { grid-row: auto; width: 100%; max-width: 220px; margin: 0 auto 8px; }
+.ch3-famille .tec-monomere__dessin { grid-row: auto; width: 100%; max-width: 200px; margin: 0 auto 8px; }
 .ch3-famille .tec-monomere__num { display: inline-flex; align-items: center; gap: 8px; padding-top: 0; color: var(--texte-doux); transition: color .3s; }
 .ch3-famille .tec-monomere__num::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin); opacity: 0; transform: scale(.3);
   transition: opacity .3s, transform .45s var(--courbe); }
@@ -33,8 +33,8 @@ ul.ch3-familles { position: relative; z-index: 1; display: grid; grid-template-c
   transition: transform .6s var(--courbe); }
 .ch3-famille[aria-pressed="true"]::before { transform: none; }
 @media (min-width: 640px) {
-  .ch3-famille { gap: 4px; padding: 20px 22px 24px; }
-  .ch3-famille .tec-monomere__dessin { margin: 6px auto 16px; }
+  .ch3-famille { gap: 4px; padding: 18px 22px 22px; }
+  .ch3-famille .tec-monomere__dessin { margin: 2px auto 12px; }
   .ch3-famille .tec-monomere__nom { font-size: 1.1875rem; }
   .ch3-famille .tec-monomere__exemple { display: block; }
 }
@@ -51,13 +51,14 @@ ul.ch3-familles { position: relative; z-index: 1; display: grid; grid-template-c
 .ch3-lecture__nom[hidden] { display: none; }
 .ch3-lecture__sigle { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 8px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
   font-family: var(--mono); font-size: .625rem; font-weight: 400; letter-spacing: .1em; color: var(--texte-doux); }
-.ch3-lecture__motif { flex: 1 0 100%; font-family: var(--mono); font-size: .6875rem; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
+.ch3-lecture__nom > span:first-child { flex: 1 0 100%; }
+.ch3-lecture__motif { flex: 0 1 auto; font-family: var(--mono); font-size: .6875rem; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
 .ch3-lecture__motif sub { font-size: .8em; line-height: 0; vertical-align: -.25em; }
 .ch3-compte { display: flex; align-items: baseline; gap: 8px; margin-left: auto; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--encre); }
 .ch3-compte__n { font-size: .75rem; letter-spacing: .06em; color: var(--texte-doux); }
 .ch3-compte__nombre { min-width: 2ch; font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
-.ch3-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 52px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--ligne); }
-ul.ch3-atomes { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
+.ch3-pied { display: flex; align-items: center; gap: 8px 16px; min-height: 52px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--ligne); }
+ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 6px 16px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
 .ch3-atomes li { display: inline-flex; align-items: center; gap: 7px; transition: opacity .5s var(--courbe); }
 .ch3-atomes li.est-absent { opacity: .32; }
 .ch3-atome { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--encre); }
@@ -81,37 +82,45 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(
 @media (min-width: 640px) {
   .ch3-toile { aspect-ratio: 16 / 10; }
   .ch3-lecture { gap: 8px 22px; padding: 16px 22px 14px; }
-  .ch3-lecture__etape { flex: 0 0 auto; }
-  .ch3-lecture__nom { flex: 0 1 auto; font-size: 1.0625rem; }
-  .ch3-lecture__motif { flex: 0 0 auto; }
+  .ch3-lecture__nom { font-size: 1.0625rem; }
+  .ch3-lecture__nom > span:first-child { flex: 0 1 auto; }
   .ch3-pied { padding: 8px 12px 8px 22px; }
+}
+@media (max-width: 639px) {
+  .ch3 .tec-monomeres__tete { flex-direction: column; gap: 2px; padding: 12px 16px; }
 }
 /* grand écran : lecture et légende posées sur la scène, la toile prend toute la plaque */
 @media (min-width: 900px) {
-  .ch3-toile { aspect-ratio: 2 / 1; border-radius: 0 0 var(--rayon) var(--rayon); --ch3-marge: 56px; }
+  .ch3-toile { aspect-ratio: 16 / 9; border-radius: 0 0 var(--rayon) var(--rayon); --ch3-marge: 46px; }
   .ch3-lecture, .ch3-pied { position: absolute; left: 0; right: 0; z-index: 2; border: 0; pointer-events: none; }
   .ch3-lecture { top: 0; flex-wrap: nowrap; padding: 18px 22px 0; }
-  .ch3-lecture__nom { flex-wrap: nowrap; white-space: nowrap; }
+  .ch3-lecture__etape { flex: 0 0 auto; }
+  .ch3-lecture__nom { flex: 0 1 auto; flex-wrap: nowrap; white-space: nowrap; }
   .ch3-pied { bottom: 0; padding: 0 12px 8px 22px; }
   .ch3-pied :is(button, a) { pointer-events: auto; }
 }
 
-/* 3. Repli SVG : même chaîne, dessinée à plat ; affiché sans script, sans WebGL, ou tant que l'image fixe n'est pas rendue */
+/* 3. Repli SVG : même chaîne, mêmes angles de vue, dessinée à plat (motif double réutilisé avec <use>)
+   Affiché sans script, sans WebGL, ou tant que l'image fixe n'est pas rendue. Les sélecteurs partent de .ch3-m,
+   la racine de chaque groupe réutilisé : c'est ce que voient les copies créées par <use> */
 .ch3-repli { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 6px 4%; overflow: visible; transition: opacity .5s var(--courbe); }
 .ch3-repli[hidden] { display: none; }
-.ch3-repli path { fill: none; stroke: var(--encre); stroke-width: 2.3; stroke-linecap: round; }
-.ch3-repli .ch3-r-lisere { stroke: var(--ch3-fond); stroke-width: 6.5; stroke-linecap: butt; }
-.ch3-repli .ch3-r-fin { stroke-width: 1.5; }
-.ch3-repli .ch3-r-t2 { opacity: .55; }
-.ch3-repli .ch3-r-t3 { opacity: .28; }
-.ch3-repli circle { stroke: var(--ch3-fond); stroke-width: 2.2; fill: var(--encre); paint-order: stroke; }
-.ch3-repli .ch3-r-h { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.15; }
-.ch3-repli .ch3-r-o { fill: var(--carmin); stroke: var(--encre); stroke-width: 1.15; }
-.ch3-repli .ch3-r-f { fill: var(--acier); stroke: var(--encre); stroke-width: 1.15; }
-.ch3-repli .ch3-r-cycle { fill: none; stroke: var(--encre); stroke-width: 1.3; }
+.ch3-repli path, .ch3-m path, path.ch3-m { fill: none; stroke: var(--encre); stroke-width: 5.4; stroke-linecap: round; }
+.ch3-m .d { stroke-width: 3.6; }
+.ch3-repli .t2 { opacity: .55; }
+.ch3-repli .t3 { opacity: .3; }
+.ch3-repli .v { fill: var(--ch3-fond); stroke: none; opacity: .1; }
+.ch3-m circle { fill: var(--encre); stroke: var(--ch3-fond); stroke-width: 4.8; paint-order: stroke; }
+.ch3-m .h { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.5; }
+.ch3-m .o { fill: var(--carmin); stroke: var(--encre); stroke-width: 1.5; }
+.ch3-m .f { fill: var(--acier); stroke: var(--encre); stroke-width: 1.5; }
+.ch3-m ellipse { fill: none; stroke: var(--encre); stroke-width: 1.8; }
 @media (min-width: 900px) { .ch3-repli { padding: 58px 4%; } }
 
-/* 4. États posés par le script sur [data-chaine3d] : attente (WebGL répond, three se charge), pret (animé), fige (image fixe), repli (SVG) */
+/* 4. États posés par le script sur [data-chaine3d]
+   attente : WebGL répond, three se charge, la scène est vide avant la polymérisation
+   provisoire : capture ou mouvement réduit, le dessin SVG tient la place jusqu'à l'image fixe
+   pret : scène animée   fige : image fixe   repli : pas de WebGL, le dessin SVG reste */
 .ch3[data-ch3-etat="attente"] .ch3-repli, .ch3[data-ch3-etat="pret"] .ch3-repli, .ch3[data-ch3-etat="fige"] .ch3-repli { opacity: 0; visibility: hidden; }
 .ch3[data-ch3-etat="pret"] .ch3-toile__gl, .ch3[data-ch3-etat="fige"] .ch3-toile__gl { opacity: 1; }
 .ch3[data-ch3-etat="pret"] .ch3-toile { cursor: grab; }
@@ -120,6 +129,8 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(
 .ch3[data-ch3-etat="pret"] .ch3-rejouer { display: grid; }
 .ch3[data-ch3-etat="pret"].est-tourne .ch3-geste { opacity: .45; }
 @media (max-width: 479px) { .ch3[data-ch3-etat="pret"] .ch3-geste { display: none; } }
+/* sans WebGL sur petit écran, la scène prend les proportions du dessin */
+@media (max-width: 639px) { .ch3[data-ch3-etat="repli"] .ch3-toile, html:not(.js) .ch3-toile { aspect-ratio: 16 / 9; } }
 
 /* 5. Capture et mouvement réduit : état final, aucune transition */
 .capture .ch3 *, .capture .ch3 *::before, .capture .ch3 *::after { transition: none !important; animation: none !important; }

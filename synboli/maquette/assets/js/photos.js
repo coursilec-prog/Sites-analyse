@@ -260,7 +260,7 @@
     });
 
     /* Ordinateur : la scène reste collée (position sticky, aucun épinglage ScrollTrigger), la plaque grandit jusqu'au plein écran */
-    mm.add('(min-width: 900px) and (min-height: 560px)', function () {
+    mm.add('(min-width: 900px) and (min-height: 620px)', function () {
       section.classList.add('tirage--epingle');
 
       /* L'image a la taille de la scène ; on calcule l'échelle et le décalage qui la logent exactement dans le cadre de départ */
@@ -286,8 +286,8 @@
       });
       entree.to(section, { '--tirage-o': 1, duration: .6, ease: 'power2.out' }, .1)
         .fromTo(surtitres, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 }, .2)
-        .fromTo(premieres, { yPercent: 112 }, { yPercent: 0, duration: .5, ease: 'power3.out' }, .26)
-        .fromTo(secondes, { yPercent: 112 }, { yPercent: 0, duration: .5, ease: 'power3.out' }, .38)
+        .fromTo(premieres, { yPercent: 128 }, { yPercent: 0, duration: .5, ease: 'power3.out' }, .26)
+        .fromTo(secondes, { yPercent: 128 }, { yPercent: 0, duration: .5, ease: 'power3.out' }, .38)
         .to({}, { duration: .1 });
 
       /* Scène collée : la plaque passe au plein écran, les couleurs se développent, la fiche du laboratoire se pose */
@@ -299,6 +299,7 @@
         .to(section, { '--tirage-dev': 1, duration: .5, ease: 'power1.inOut' }, .1)
         .to(section, { '--tirage-z': 1, duration: .47 }, .53);
       if (voile) suite.fromTo(voile, { opacity: 0 }, { opacity: 1, duration: .26 }, .3);
+      if (note) suite.fromTo(note, { autoAlpha: 0 }, { autoAlpha: 1, duration: .08 }, .52);
       if (fiche.length) suite.fromTo(fiche, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .11, stagger: .035, ease: 'power2.out' }, .56);
 
       return function () {
@@ -309,23 +310,23 @@
     });
 
     /* Téléphone et petits écrans : aucun épinglage, la plaque passe du cadre à la pleine largeur en traversant l'écran */
-    mm.add('(max-width: 899px), (max-height: 559px)', function () {
+    mm.add('(max-width: 899px), (max-height: 619px)', function () {
       section.classList.add('tirage--mobile');
       gsap.set(section, { '--tirage-e': 0, '--tirage-dev': 0 });
 
       gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: image, start: 'top 92%', end: 'top 14%', scrub: .4 }
-      }).to(section, { '--tirage-e': 1, duration: .62, ease: 'power2.inOut' }, .12)
-        .to(section, { '--tirage-dev': 1, duration: .7, ease: 'power1.inOut' }, .28);
+        scrollTrigger: { trigger: image, start: 'top 95%', end: 'top 18%', scrub: .4 }
+      }).to(section, { '--tirage-e': 1, duration: .72, ease: 'power2.inOut' }, .16)
+        .to(section, { '--tirage-dev': 1, duration: .7, ease: 'power1.inOut' }, .3);
 
       if (accroche) {
         gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: { trigger: accroche, start: 'top 90%', end: 'top 54%', scrub: .4 }
         }).fromTo(surtitres, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, 0)
-          .fromTo(premieres, { yPercent: 112 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, .1)
-          .fromTo(secondes, { yPercent: 112 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, .3);
+          .fromTo(premieres, { yPercent: 128 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, .1)
+          .fromTo(secondes, { yPercent: 128 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, .3);
       }
       if (note && fiche.length) {
         gsap.fromTo(fiche, { autoAlpha: 0, y: 16 }, {
@@ -343,8 +344,10 @@
     var piste = el.querySelector('.bande__piste');
     if (!piste || !anime || !avecGsap) return;
     el.classList.add('bande--defile');
-    var glisse = gsap.fromTo(piste, { x: 0 }, {
-      x: function () { return -Math.max(0, piste.scrollWidth - el.clientWidth); },
+    /* La piste part un peu en retrait à droite : la première plaque est alignée sur la marge quand la bande entre dans l'écran */
+    function course() { return Math.max(0, piste.scrollWidth - el.clientWidth); }
+    var glisse = gsap.fromTo(piste, { x: function () { return course() * .22; } }, {
+      x: function () { return -course(); },
       ease: 'none',
       scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true }
     });

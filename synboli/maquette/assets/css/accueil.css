@@ -58,8 +58,11 @@
 
 /* Avec la scène 3D : le repli statique et le champ 2D s'effacent, le cadre garde ses croix de plan sur téléphone */
 .ouverture--3d [data-polymere-repli] { display: none; }
-.ouverture--3d .ouverture__visuel { height: clamp(330px, 56svh, 500px); background: none; }
+.ouverture--3d .ouverture__visuel { height: clamp(320px, 52svh, 470px); background: none; }
 .ouverture--3d .ouverture__visuel::before { display: none; }
+@media (min-width: 600px) and (max-width: 899px) {
+  .ouverture--3d .ouverture__visuel { height: clamp(420px, 56svh, 620px); }
+}
 
 @media (max-width: 559px) {
   .ouverture__boutons .bouton { flex: 1 1 100%; }
@@ -90,6 +93,11 @@
 @media (min-width: 900px) and (max-width: 1179px) {
   .ouverture__rangee { grid-template-columns: auto 1fr; }
   .ouverture__origine { grid-column: 1 / -1; padding-bottom: 16px; }
+}
+@media (min-width: 900px) and (max-width: 1339px) {
+  /* colonne plus étroite : la légende garde toute sa largeur, le témoin de phase passe au dessus */
+  .ouverture--3d .ouverture__figure { grid-template-rows: minmax(0, 1fr) auto auto; }
+  .ouverture--3d .ouverture__figure .legende { grid-column: 1 / -1; grid-row: 3; margin-top: 10px; }
 }
 
 /* Entrée de l'ouverture : chorégraphiée par accueil.js avec GSAP après SynboliMotion.surPret.

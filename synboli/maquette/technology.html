@@ -19,18 +19,26 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=be5eb900">
-<link rel="stylesheet" href="assets/css/motion.css?v=aa3be7d8">
-<link rel="stylesheet" href="assets/css/photos.css?v=cf64a035">
-<script>document.documentElement.classList.add('js');if(/[?&]capture=1/.test(location.search))document.documentElement.classList.add('capture')</script>
+<link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=1098729d">
+<link rel="stylesheet" href="assets/css/motion.css?v=e66a0dd5">
+<link rel="stylesheet" href="assets/css/photos.css?v=8f091cc3">
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
 <link rel="stylesheet" href="assets/css/pages.css?v=58370b19">
 <link rel="stylesheet" href="assets/css/polymere.css?v=8ec3beb0">
 <link rel="stylesheet" href="assets/css/societe.css?v=531517ba">
-<link rel="stylesheet" href="assets/css/chaine3d.css">
+<link rel="stylesheet" href="assets/css/chaine3d.css?v=359d8173">
 </head>
 <body class="page-technologie" data-sans-appel>
 <!-- entete -->
+<div class="prechargeur" data-prechargeur aria-hidden="true">
+  <div class="prechargeur__scene">
+    <svg class="prechargeur__symbole" viewBox="-14 -14 784 784" focusable="false"><use class="prechargeur__piste" href="#logo-marque"/></svg>
+  </div>
+  <p class="prechargeur__mesure"><span>Loading</span><span class="prechargeur__filet"><span data-prechargeur-filet></span></span><span class="prechargeur__compte" data-prechargeur-compte>000</span></p>
+</div>
+<div class="rideau" data-rideau aria-hidden="true"></div>
 <a class="evitement" href="#content">Skip to content</a>
 <header class="entete" data-entete>
   <div class="conteneur conteneur--large entete__barre">
@@ -45,18 +53,18 @@
           <button class="nav__lien" type="button" data-mega aria-expanded="false" aria-controls="panneau-industries">Industries<svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></button>
           <div class="mega" id="panneau-industries" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
-              <div class="mega__intro">
+              <div class="mega__intro" style="--i:0">
                 <p class="surtitre">Industries</p>
                 <p class="mega__titre">Six application domains, one discovery platform</p>
                 <a class="lien-fleche" href="solutions.html">Ways to work together<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
-              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
-              <li><a class="mega__lien" href="transportation.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Battery electrolytes and binders, lightweight structures, coatings</span></span></a></li>
-              <li><a class="mega__lien" href="defense.html"><span class="mega__vignette"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Structural, protective and signature management materials</span></span></a></li>
-              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
-              <li><a class="mega__lien" href="electronics.html"><span class="mega__vignette"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span></span></a></li>
+              <li style="--i:1"><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
+              <li style="--i:2"><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
+              <li style="--i:3"><a class="mega__lien" href="transportation.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Transportation<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Battery electrolytes and binders, lightweight structures, coatings</span></span></a></li>
+              <li style="--i:4"><a class="mega__lien" href="defense.html"><span class="mega__vignette"><img src="assets/img/photos/avion-furtif.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Defense<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Structural, protective and signature management materials</span></span></a></li>
+              <li style="--i:5"><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
+              <li style="--i:6"><a class="mega__lien" href="electronics.html"><span class="mega__vignette"><img src="assets/img/photos/circuit-flexible.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Electronics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Electrolytes, encapsulants and substrates for batteries, LEDs and solar cells</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -71,17 +79,18 @@
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
   </div>
+  <span class="entete__progression" aria-hidden="true"><span data-progression></span></span>
 </header>
-<div class="menu-mobile" id="menu-mobile" data-menu-mobile hidden>
+<div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li><a href="technology.html" aria-current="page">Technology<span class="mono">01</span></a></li>
-      <li><a href="solutions.html">Solutions<span class="mono">02</span></a></li>
-      <li><a href="company.html">Company<span class="mono">03</span></a></li>
-      <li><a href="careers.html">Careers<span class="mono">04</span></a></li>
-      <li><a href="contact.html">Contact<span class="mono">05</span></a></li>
+      <li style="--i:0"><a href="technology.html" aria-current="page"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">01</span></a></li>
+      <li style="--i:1"><a href="solutions.html"><span class="menu-mobile__mot"><span>Solutions</span></span><span class="mono">02</span></a></li>
+      <li style="--i:2"><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">03</span></a></li>
+      <li style="--i:3"><a href="careers.html"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">04</span></a></li>
+      <li style="--i:4"><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">05</span></a></li>
     </ul>
-    <div class="menu-mobile__bloc">
+    <div class="menu-mobile__bloc" style="--i:0">
       <p class="surtitre">Industries</p>
       <ul class="menu-mobile__industries">
           <li><a href="pharma.html">Pharma</a></li>
@@ -92,10 +101,10 @@
           <li><a href="electronics.html">Electronics</a></li>
       </ul>
     </div>
-    <div class="menu-mobile__bloc">
+    <div class="menu-mobile__bloc" style="--i:1">
       <a class="bouton bouton--bloc" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="menu-mobile__contact menu-mobile__bloc">
+    <div class="menu-mobile__contact menu-mobile__bloc" style="--i:2">
       <p class="mono">Lab and offices</p>
       <p>10 Rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
@@ -261,9 +270,9 @@
                 <p class="ch3-compte"><span class="ch3-compte__n">n =</span><span class="ch3-compte__nombre" data-ch3-n>08</span></p>
               </div>
               <div class="ch3-toile" data-ch3-toile>
-                <svg class="ch3-repli" data-ch3-pour="pmma" viewBox="0 0 880 440" aria-hidden="true" focusable="false"></svg>
-                <svg class="ch3-repli" data-ch3-pour="pvdf" viewBox="0 0 880 440" aria-hidden="true" focusable="false" hidden></svg>
-                <svg class="ch3-repli" data-ch3-pour="ps" viewBox="0 0 880 440" aria-hidden="true" focusable="false" hidden></svg>
+                <svg class="ch3-repli" data-ch3-pour="pmma" viewBox="0 0 849 337" aria-hidden="true" focusable="false"><defs><g id="ch3-pmma-0" class="ch3-m"><circle class="h" cx="120" cy="173" r="9.8"/><path d="M116 173L98 175"/><circle class="h" cx="299" cy="47" r="9.8"/><circle class="h" cx="169" cy="91" r="9.8"/><circle cx="98" cy="175" r="16.3"/><path d="M95 187L88 216M295 47L277 46"/><circle class="h" cx="88" cy="216" r="9.8"/><circle class="h" cx="208" cy="183" r="9.8"/><path d="M165 92L147 94"/><circle class="h" cx="241" cy="22" r="9.8"/><path d="M248 27L277 46M106 170L133 153"/><circle cx="277" cy="46" r="16.3"/><circle class="h" cx="110" cy="71" r="9.8"/><path d="M117 75L147 94M273 59L262 100M204 183L186 185"/><circle cx="147" cy="94" r="16.3"/><path d="M144 107L133 153"/><circle class="o" cx="262" cy="100" r="14.4"/><path d="M285 41L302 29"/><circle cx="133" cy="153" r="16.3"/><path d="M145 160L186 185M154 89L171 78"/><circle cx="186" cy="185" r="16.3"/><path d="M183 198L176 227"/><circle class="h" cx="302" cy="29" r="9.8"/><circle class="h" cx="176" cy="227" r="9.8"/><path d="M256 101L234 105"/></g><g id="ch3-pmma-1" class="ch3-m"><circle class="h" cx="171" cy="78" r="9.8"/><path d="M127 153L102 155M193 180L221 163"/><circle cx="234" cy="105" r="16.3"/><path d="M231 117L221 163"/><circle cx="221" cy="163" r="16.3"/><circle cx="102" cy="155" r="16.3"/><path class="d" d="M229 97L220 70M233 92L224 65"/><path d="M99 168L89 205"/><circle class="o" cx="89" cy="205" r="14.4"/><path class="d" d="M101 142L93 114M97 147L89 119"/><circle class="o" cx="222" cy="67" r="14.4"/><path d="M214 163L190 165"/><circle class="o" cx="91" cy="117" r="14.4"/><path d="M83 207L60 213"/><circle class="h" cx="153" cy="142" r="9.8"/><path d="M160 146L190 165"/><circle cx="190" cy="165" r="16.3"/><path d="M187 178L180 206"/><circle class="h" cx="22" cy="191" r="9.8"/><path d="M29 195L60 213"/><circle class="h" cx="180" cy="206" r="9.8"/><circle cx="60" cy="213" r="16.3"/><path d="M57 226L51 255"/><circle class="h" cx="51" cy="255" r="9.8"/><path d="M197 160L214 149"/></g><g id="ch3-pmma-2" class="ch3-m"><path d="M67 208L83 198"/><circle class="h" cx="214" cy="149" r="9.8"/><circle class="h" cx="83" cy="198" r="9.8"/></g><path id="ch3-pmma-p" class="ch3-m" d="M57 150L98 175"/></defs><path class="t1" d="M91 171L76 161"/><path class="t2" d="M72 159L66 155"/><path class="t3" d="M62 153L59 151"/><use href="#ch3-pmma-0"/><use href="#ch3-pmma-1"/><use href="#ch3-pmma-p" x="175" y="20"/><use href="#ch3-pmma-0" x="175" y="20"/><path class="v" d="M0 0H849V337H0z"/><use href="#ch3-pmma-2"/><use href="#ch3-pmma-1" x="175" y="20"/><use href="#ch3-pmma-p" x="350" y="40"/><use href="#ch3-pmma-0" x="350" y="40"/><use href="#ch3-pmma-2" x="175" y="20"/><use href="#ch3-pmma-1" x="350" y="40"/><use href="#ch3-pmma-p" x="525" y="60"/><use href="#ch3-pmma-0" x="525" y="60"/><path class="v" d="M0 0H849V337H0z"/><use href="#ch3-pmma-2" x="350" y="40"/><use href="#ch3-pmma-1" x="525" y="60"/><use href="#ch3-pmma-2" x="525" y="60"/><path class="t1" d="M753 227L768 236"/><path class="t2" d="M773 239L778 243"/><path class="t3" d="M782 245L785 247"/></svg>
+                <svg class="ch3-repli" data-ch3-pour="pvdf" viewBox="0 0 799 222" aria-hidden="true" focusable="false" hidden><defs><g id="ch3-pvdf-0" class="ch3-m"><circle class="h" cx="83" cy="88" r="9.8"/><path d="M79 89L63 95"/><circle cx="63" cy="95" r="16.3"/><path d="M61 108L56 138"/><circle class="h" cx="56" cy="138" r="9.8"/><circle class="h" cx="174" cy="97" r="9.8"/><path d="M71 91L99 75M170 98L154 104"/><circle class="f" cx="107" cy="22" r="13.8"/><path d="M105 34L99 75"/><circle cx="154" cy="104" r="16.3"/><path d="M142 98L99 75"/><circle cx="99" cy="75" r="16.3"/><path d="M152 117L147 147"/><circle class="h" cx="147" cy="147" r="9.8"/></g><g id="ch3-pvdf-1" class="ch3-m"><path d="M162 99L190 84M93 77L75 84"/><circle class="f" cx="198" cy="31" r="13.8"/><path d="M196 42L190 84"/><circle cx="190" cy="84" r="16.3"/><circle class="f" cx="75" cy="84" r="13.8"/><path d="M184 86L166 93"/><circle class="f" cx="166" cy="93" r="13.8"/></g><path id="ch3-pvdf-p" class="ch3-m" d="M51 89L8 66"/></defs><path class="t1" d="M56 91L40 83"/><path class="t2" d="M35 80L29 77"/><path class="t3" d="M25 75L22 74"/><use href="#ch3-pvdf-0"/><use href="#ch3-pvdf-1"/><use href="#ch3-pvdf-p" x="182" y="18"/><use href="#ch3-pvdf-0" x="182" y="18"/><path class="v" d="M0 0H799V222H0z"/><use href="#ch3-pvdf-1" x="182" y="18"/><use href="#ch3-pvdf-p" x="364" y="35"/><use href="#ch3-pvdf-0" x="364" y="35"/><use href="#ch3-pvdf-1" x="364" y="35"/><use href="#ch3-pvdf-p" x="546" y="53"/><use href="#ch3-pvdf-0" x="546" y="53"/><path class="v" d="M0 0H799V222H0z"/><use href="#ch3-pvdf-1" x="546" y="53"/><path class="t1" d="M743 141L759 149"/><path class="t2" d="M764 152L770 155"/><path class="t3" d="M774 157L777 158"/></svg>
+                <svg class="ch3-repli" data-ch3-pour="ps" viewBox="0 0 817 400" aria-hidden="true" focusable="false" hidden><defs><g id="ch3-ps-0" class="ch3-m"><circle class="h" cx="167" cy="233" r="9.8"/><path d="M161 233L138 233"/><circle cx="138" cy="233" r="16.3"/><path d="M134 246L125 275"/><circle class="h" cx="125" cy="275" r="9.8"/><path d="M143 229L165 213"/><circle class="h" cx="340" cy="94" r="9.8"/><circle class="h" cx="242" cy="246" r="9.8"/><circle class="h" cx="177" cy="171" r="9.8"/><circle class="h" cx="311" cy="187" r="9.8"/><path d="M334 96L311 103M175 179L165 213M237 246L214 246"/><circle cx="165" cy="213" r="16.3"/><path d="M308 182L295 156M175 220L214 246"/><circle cx="311" cy="103" r="16.3"/><path d="M307 116L295 156"/><circle cx="214" cy="246" r="16.3"/><path d="M210 259L201 288"/><circle cx="295" cy="156" r="16.3"/><circle class="h" cx="201" cy="288" r="9.8"/><path d="M156 213L124 213M306 94L290 63"/><circle class="h" cx="302" cy="22" r="9.8"/><path d="M286 159L258 168M300 30L290 63M219 242L240 226"/><circle class="h" cx="113" cy="298" r="9.8"/><circle cx="290" cy="63" r="16.3"/><circle cx="124" cy="213" r="16.3"/></g><g id="ch3-ps-1" class="ch3-m"><ellipse cx="274" cy="116" rx="31" ry="20" transform="rotate(-80 274 116)"/><path d="M111 292L102 262M119 225L102 262M121 202L110 166"/><circle class="h" cx="128" cy="129" r="9.8"/><circle cx="258" cy="168" r="16.3"/><circle cx="102" cy="262" r="16.3"/><path d="M281 66L253 75M254 181L240 226M124 136L110 166"/><circle cx="240" cy="226" r="16.3"/><circle cx="110" cy="166" r="16.3"/><path d="M253 159L237 128M93 262L65 262"/><circle cx="253" cy="75" r="16.3"/><path d="M232 226L212 226M249 88L237 128"/><ellipse cx="88" cy="214" rx="31" ry="20" transform="rotate(-80 88 214)"/><circle cx="237" cy="128" r="16.3"/><path d="M101 166L73 167M247 66L236 44"/><circle class="h" cx="212" cy="226" r="9.8"/><circle cx="65" cy="262" r="16.3"/><path d="M228 131L208 137"/><circle class="h" cx="236" cy="44" r="9.8"/><path d="M60 274L47 300"/><circle cx="73" cy="167" r="16.3"/><circle class="h" cx="47" cy="300" r="9.8"/><path d="M62 251L51 215M68 178L51 215"/><circle class="h" cx="208" cy="137" r="9.8"/><path d="M70 156L62 130"/><circle cx="51" cy="215" r="16.3"/><circle class="h" cx="62" cy="130" r="9.8"/><path d="M42 215L22 216"/><circle class="h" cx="22" cy="216" r="9.8"/></g><path id="ch3-ps-p" class="ch3-m" d="M99 207L138 233"/></defs><path class="t1" d="M131 229L117 219"/><path class="t2" d="M113 216L107 212"/><path class="t3" d="M104 210L101 208"/><use href="#ch3-ps-0"/><use href="#ch3-ps-1"/><use href="#ch3-ps-p" x="152" y="26"/><use href="#ch3-ps-0" x="152" y="26"/><path class="v" d="M0 0H817V400H0z"/><use href="#ch3-ps-1" x="152" y="26"/><use href="#ch3-ps-p" x="304" y="52"/><use href="#ch3-ps-0" x="304" y="52"/><use href="#ch3-ps-1" x="304" y="52"/><use href="#ch3-ps-p" x="455" y="78"/><use href="#ch3-ps-0" x="455" y="78"/><path class="v" d="M0 0H817V400H0z"/><use href="#ch3-ps-1" x="455" y="78"/><path class="t1" d="M702 308L716 318"/><path class="t2" d="M721 321L726 325"/><path class="t3" d="M730 327L732 329"/></svg>
               </div>
               <div class="ch3-pied">
                 <ul class="ch3-atomes" aria-label="Atom colours">
@@ -542,15 +551,30 @@
         </figure>
 
         <div class="tec-labo" data-revele style="--d:.1s">
-          <figure class="figure">
-            <div class="photo photo--4-3"><img src="assets/img/photos/laboratoire-equipe.webp" width="596" height="596" alt="Three chemists in lab coats around a condenser and a flask of red solution, a screen shows polymer structures" loading="lazy" decoding="async"></div>
-            <figcaption class="legende"><span class="legende__num">FIG 06</span><span>Synthesis and testing in the laboratory</span></figcaption>
+          <!-- Vraie photo du kit presse, datée : elle ne prétend pas montrer le laboratoire de Mérignac (photos.css, photos.js) -->
+          <figure class="plaque figure" data-plaque style="--plaque-ratio: 4 / 3; --plaque-pos: 64% 50%">
+            <div class="plaque__cadre">
+              <img src="assets/img/presse/labo-flacon-violet-1440.webp"
+                   srcset="assets/img/presse/labo-flacon-violet-800.webp 800w, assets/img/presse/labo-flacon-violet-1440.webp 1440w, assets/img/presse/labo-flacon-violet-2400.webp 2400w"
+                   sizes="(max-width: 899px) 480px, 40vw" width="1440" height="810" alt="Erlenmeyer flask of glowing liquid on a stirring plate, lit in violet, with a lab stand behind it" loading="lazy" decoding="async">
+            </div>
+            <figcaption class="legende"><span class="legende__num">PLATE 01</span><span>In the lab, June 2025</span></figcaption>
           </figure>
           <h3 class="titre-l">Our laboratory <em>in Mérignac</em></h3>
           <p class="doux">The lab opened in November 2025 at 10 Rue Joule, on the same site as our offices, so chemists and AI researchers work side by side</p>
           <a class="lien-fleche" href="company.html#location">Where we are<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
+
+      <!-- Grande plaque qui ferme la preuve : vraie photo du kit presse, datée, sans dire qu'elle montre cette synthèse (photos.css, photos.js) -->
+      <figure class="plaque ph-preuve" data-plaque>
+        <div class="plaque__cadre">
+          <img src="assets/img/presse/labo-tubes-1440.webp"
+               srcset="assets/img/presse/labo-tubes-800.webp 800w, assets/img/presse/labo-tubes-1440.webp 1440w, assets/img/presse/labo-tubes-2400.webp 2400w"
+               sizes="(max-width: 899px) 480px, (min-width: 1552px) 1440px, 92vw" width="1440" height="810" alt="Test tubes filled with a fluorescent green liquid against a dark background" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="legende"><span class="legende__num">PLATE 02</span><span>In the lab, June 2025</span></figcaption>
+      </figure>
     </div>
   </section>
 
@@ -653,7 +677,7 @@
 <footer class="pied">
   <section class="appel" aria-labelledby="appel-titre">
     <div class="conteneur conteneur--large appel__grille">
-      <h2 class="appel__titre" id="appel-titre" data-revele>Have a material challenge?</h2>
+      <h2 class="appel__titre" id="appel-titre">Have a material challenge?</h2>
       <div class="appel__suite" data-revele style="--d:.1s">
         <p>Tell us about the application and the properties you need, our chemists and AI team will get back to you</p>
         <div class="boutons">
@@ -752,7 +776,7 @@
     </div>
   </div>
 </footer>
-<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette>
+<dialog class="fenetre" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
     <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
     <p class="mono fenetre__surtitre">Redesign proposal</p>
@@ -765,6 +789,8 @@
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
+<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6.5 17.5l11-11M8.5 6.5h9v9"/></symbol>
@@ -800,12 +826,12 @@
 <script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="assets/vendor/lenis/lenis.min.js" defer></script>
-<script src="assets/js/main.js?v=04a00be3" defer></script>
-<script src="assets/js/motion.js?v=e2dbf2b6" defer></script>
-<script src="assets/js/photos.js?v=32cd3904" defer></script>
+<script src="assets/js/main.js?v=2328b5cd" defer></script>
+<script src="assets/js/motion.js?v=d22fd0b9" defer></script>
+<script src="assets/js/photos.js?v=87a5603a" defer></script>
 <!-- /pied -->
 <script src="assets/js/polymere.js?v=a543fc96" defer></script>
 <script src="assets/js/societe.js?v=852e3608" defer></script>
-<script type="module" src="assets/js/chaine3d.js"></script>
+<script type="module" src="assets/js/chaine3d.js?v=f7cea47f"></script>
 </body>
 </html>

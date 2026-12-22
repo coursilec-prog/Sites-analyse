@@ -93,22 +93,28 @@ function estFige() {
 
 const ZONE = { c: [.10, .19, .15], r: [.215, .148, .165], axe: [1, .42, .22] };
 const LACET = -.38, TANGAGE = .2;         /* pose de base : de trois quarts, un peu d'en haut, l'origine au fond à gauche */
-const VERS = [[0, -1, 0], [-1, 0, 0], [-1, 0, 0]];   /* sens des graduations de chaque axe */
+const VERS = [[0, -1, 0], [1, 0, 0], [-1, 0, 0]];    /* sens des graduations de chaque axe, vers l'extérieur du volume */
+/* départ de chaque axe : les deux axes du sol partent de l'origine, au fond ; l'échelle verticale se dresse au bout
+   de la transition vitreuse, sur l'arête du fond à droite, pour que ses chiffres restent hors du nuage */
+const BASES = [[-.5, -.5, -.5], [.5, -.5, -.5], [-.5, -.5, -.5]];
 const DIST = 3.4;                         /* distance de la caméra, en côtés de cube : la perspective est la même partout */
 const DUREE = 22;                         /* durée de la boucle du récit, en secondes */
 const INSTANT_FIGE = 16.4;                /* image fixe : les finalistes annotés */
 
 /* Emprise du volume à l'écran en pose de base, en côtés de cube autour de son centre (y vers le bas) :
    elle sert à cadrer la scène dans la place disponible, quelle que soit la fenêtre */
-function emprise() {
+function ecranBase(x, y, z) {
   const cl = Math.cos(LACET), sl = Math.sin(LACET), ct = Math.cos(TANGAGE), st = Math.sin(TANGAGE);
+  const xa = x * cl + z * sl, za = -x * sl + z * cl;
+  const ya = y * ct - za * st, zb = y * st + za * ct, k = DIST / (DIST - zb);
+  return [xa * k, -ya * k];
+}
+function emprise() {
   const e = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
   for (let c = 0; c < 8; c++) {
-    const x = c & 1 ? .54 : -.5, y = c & 2 ? .54 : -.5, z = c & 4 ? .54 : -.5;
-    const xa = x * cl + z * sl, za = -x * sl + z * cl;
-    const ya = y * ct - za * st, zb = y * st + za * ct, k = DIST / (DIST - zb);
-    e.x0 = Math.min(e.x0, xa * k); e.x1 = Math.max(e.x1, xa * k);
-    e.y0 = Math.min(e.y0, -ya * k); e.y1 = Math.max(e.y1, -ya * k);
+    const [x, y] = ecranBase(c & 1 ? .54 : -.5, c & 2 ? .54 : -.5, c & 4 ? .54 : -.5);
+    e.x0 = Math.min(e.x0, x); e.x1 = Math.max(e.x1, x);
+    e.y0 = Math.min(e.y0, y); e.y1 = Math.max(e.y1, y);
   }
   return e;
 }
@@ -403,7 +409,7 @@ void main() {
   float trait = .85;
 
   /* formation depuis le bruit, puis profondeur */
-  alpha *= mix(.2, 1., forme) * mix(1., .46, brume);
+  alpha *= mix(.3, 1., forme) * mix(1., .46, brume);
   r *= mix(.62, 1., forme);
 
   /* criblage : derrière le plan, ce qui n'est pas dans la cible s'estompe ; dans la cible, les retenus restent
@@ -412,7 +418,7 @@ void main() {
   float poids = aLien.x > .5 ? 1. : mix(.16, .5, aVar.z);
   float dim = derriere * (1. - m * poids) * uRetour;
   alpha *= 1. - uEstompe * dim;
-  r *= 1. - .18 * dim;
+  r *= 1. - .26 * dim;
   float ecart = (p.x - uBalX) / .02;
   float tranche = exp(-ecart * ecart) * uBalA;
   col = mix(col, uAcierFonce, tranche * .9);
@@ -597,6 +603,7 @@ class Scene {
     this.hote = hote;
     this.toile = toile;
     this.section = hote.closest('section') || hote;
+    this.prise = hote.querySelector('.scene3d__prise');
     this.fige = estFige();
     this.l = 0; this.h = 0; this.px = 1;
     this.visible = true;
@@ -685,7 +692,7 @@ class Scene {
     this.uPoints = {
       uAcier: { value: new T.Vector3(...P.acier) }, uAcierFonce: { value: new T.Vector3(...P.acierFonce) }, uEncre: { value: new T.Vector3(...P.encre) },
       uCarmin: { value: new T.Vector3(...P.carmin) }, uPapier: { value: new T.Vector3(...P.papier) },
-      uBalX: { value: -.7 }, uBalA: { value: 0 }, uFinale: { value: 0 }, uTaille: { value: 1 }, uEstompe: { value: this.fige ? .6 : .7 }
+      uBalX: { value: -.7 }, uBalA: { value: 0 }, uFinale: { value: 0 }, uTaille: { value: 1 }, uEstompe: { value: .56 }
     };
     const points = this.points = new T.Points(g, this.matiere(VERT_POINTS, FRAG_POINTS, this.uPoints));
     points.frustumCulled = false;
@@ -709,7 +716,7 @@ class Scene {
       A.aLiaison[0][2 * e] = delai; A.aLiaison[0][2 * e + 1] = genre;
     });
     const liaisons = this.maillesLiaisons = new T.Mesh(this.lot(A, nl), this.matiere(VERT_LIAISONS, FRAG_TRAIT, {
-      uCouleur: { value: new T.Vector3(...P.acierFonce) }, uEpais: { value: 1 }
+      uCouleur: { value: new T.Vector3(...P.acierFonce) }, uEpais: { value: 1.25 }
     }));
     liaisons.frustumCulled = false;
     liaisons.renderOrder = 5;
@@ -721,17 +728,20 @@ class Scene {
     const o = -.5, r = alea(4242);
     const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     const vers = VERS;                                        /* sens des graduations, vers l'extérieur du cube */
+    const departs = [.04, .34, .08];                          /* les axes du sol se tracent depuis l'origine, la verticale ensuite */
     this.axes3d = [];
     axes.forEach((d, k) => {
-      const fin = [o + d[0] * 1.04, o + d[1] * 1.04, o + d[2] * 1.04];
-      trait([o, o, o], fin, 1, .5, .04 + k * .07, .42);
-      this.axes3d.push({ bout: [o + d[0] * 1.04, o + d[1] * 1.04, o + d[2] * 1.04], dir: d });
+      const b = BASES[k], fin = [b[0] + d[0] * 1.04, b[1] + d[1] * 1.04, b[2] + d[2] * 1.04];
+      trait(b, fin, 1, .5, departs[k], .42);
+      this.axes3d.push({ base: b, bout: fin, dir: d, depart: departs[k] });
       for (let i = 0; i <= 25; i++) {
         const maj = i % 5 === 0, lg = maj ? .024 : .011, s = i / 25;
-        const a = [o + d[0] * s, o + d[1] * s, o + d[2] * s], v = vers[k];
-        trait(a, [a[0] + v[0] * lg, a[1] + v[1] * lg, a[2] + v[2] * lg], 1, maj ? .46 : .3, .06 + k * .07 + s * .38, .1);
+        const a = [b[0] + d[0] * s, b[1] + d[1] * s, b[2] + d[2] * s], v = vers[k];
+        trait(a, [a[0] + v[0] * lg, a[1] + v[1] * lg, a[2] + v[2] * lg], 1, maj ? .46 : .3, departs[k] + .02 + s * .38, .1);
       }
     });
+    /* la verticale de l'origine : un filet, sans graduation */
+    trait([o, o, o], [o, .5, o], 1, .3, .16, .42);
     /* croix du sol (elles débordent largement du cube et s'effacent avec la distance) puis des deux murs du fond */
     const bras = .013;
     for (let i = -3; i <= 8; i++) {
@@ -754,9 +764,10 @@ class Scene {
         trait([o, y - bras, s], [o, y + bras, s], 1, .2, d0, .12);
       }
     }
-    /* les neuf autres arêtes du cube, en filets très légers : elles donnent le volume sans l'enfermer */
+    /* les autres arêtes du cube, en filets très légers : elles donnent le volume sans l'enfermer */
     for (let k = 0; k < 3; k++) {
       for (let c = 1; c < 4; c++) {
+        if (k === 1 && c === 2) continue;                     /* cette arête porte l'échelle verticale */
         const a = [o, o, o], k1 = (k + 1) % 3, k2 = (k + 2) % 3;
         if (c & 1) a[k1] = .5;
         if (c & 2) a[k2] = .5;
@@ -838,12 +849,34 @@ class Scene {
        l'en-tête et la légende, avec un léger débord dans la marge. Téléphone : toute la largeur de la figure */
     const E = this.emprise || (this.emprise = emprise());
     const conteneur = Math.min(l, 1440), bord = (l - conteneur) / 2;
-    const zone = compact
-      ? { x0: Math.max(26, l * .07), x1: l - Math.max(26, l * .07), y0: 36 + 40, y1: h - 36 - 34 }
-      : { x0: l * .458, x1: Math.min(l - 60, l - bord + 96), y0: 76 + 42, y1: h - 68 - 58 };
+    let zone;
+    if (compact) {
+      zone = { x0: Math.max(20, l * .05), x1: l - Math.max(44, l * .1), y0: 36 + 40, y1: h - 36 - 34 };
+      this.yLibre = h - 36;
+    } else {
+      /* la place libre est lue dans la page (sans tenir compte des transformations en cours) :
+         à droite du chapo, sous l'en-tête, au dessus de la légende et du témoin de phase */
+      const section = this.section;
+      const place = (el) => {
+        const r = { x: 0, y: 0, l: el.offsetWidth };
+        while (el && el !== section) { r.x += el.offsetLeft; r.y += el.offsetTop; el = el.offsetParent; }
+        return r;
+      };
+      const lire = (sel) => { const el = section.querySelector(sel); return el && el.offsetParent ? place(el) : null; };
+      const chapo = lire('.ouverture__chapo'), legende = lire('.ouverture__figure .legende'), phases = lire('.ouverture__phases');
+      const entete = parseFloat(getComputedStyle(racine).getPropertyValue('--entete-h')) || 76;
+      this.yLibre = Math.min(legende ? legende.y : h - 110, phases ? phases.y : h);
+      zone = { x0: Math.max(l * .458, chapo ? chapo.x + chapo.l + 26 : 0), x1: Math.min(l - 84, l - bord + 84), y0: entete + 42, y1: this.yLibre - 22 };
+    }
     const U = this.U = Math.min((zone.x1 - zone.x0) / (E.x1 - E.x0), (zone.y1 - zone.y0) / (E.y1 - E.y0));
     this.cx = (zone.x0 + zone.x1) / 2 - (E.x0 + E.x1) / 2 * U;
     this.cy = (zone.y0 + zone.y1) / 2 - (E.y0 + E.y1) / 2 * U;
+    /* la prise couvre le volume : c'est là, et seulement là, que l'on glisse pour tourner */
+    if (this.prise) {
+      const ps = this.prise.style;
+      ps.left = Math.round(this.cx + E.x0 * U) + 'px'; ps.top = Math.round(this.cy + E.y0 * U) + 'px';
+      ps.width = Math.round((E.x1 - E.x0) * U) + 'px'; ps.height = Math.round((E.y1 - E.y0) * U) + 'px';
+    }
     const cam = this.camera;
     cam.aspect = l / h;
     cam.fov = 2 * Math.atan(h / (2 * U * DIST)) * 180 / Math.PI;
@@ -855,13 +888,19 @@ class Scene {
     c.uPx.value = px;
     c.uRes.value.set(l * px, h * px);
     c.uProfRef.value = this.D;
-    c.uRNoeud.value = compact ? 2.5 : 3.1;
+    c.uRNoeud.value = compact ? 3 : 3.8;
     c.uChainePas.value = Math.max(compact ? 17 : 19, l / 66) * px;
     this.uPoints.uTaille.value = compact ? .88 : 1;
     /* sous le texte (ordinateur) : le nuage s'efface entre 38 % et 55 % de la largeur */
     c.uLisible.value.set(l * .36 * px, l * .5 * px, .12, compact ? 0 : 1);
     this.hote.classList.toggle('est-compact', compact);
-    this.cache = {};
+    this.mesurer();
+    /* côté des étiquettes des finalistes, choisi une fois pour la taille en cours : à droite de la zone
+       s'il reste la place avant l'échelle verticale, à gauche sinon (téléphone, fenêtres étroites) */
+    const zc = ecranBase(ZONE.c[0], ZONE.c[1], ZONE.c[2]), arete = ecranBase(.5, ZONE.c[1], -.5);
+    const large = Math.max(80, ...this.finalistes.map((f) => (f.el && f.el._w) || 0));
+    const debut = this.cx + zc[0] * U + U * ZONE.r[0] * 1.12 + 28 + 7;
+    this.cote = !compact && debut + large + 22 < this.cx + arete[0] * U ? 1 : -1;
     return true;
   }
 
@@ -897,11 +936,11 @@ class Scene {
     const u = this.t % DUREE, R = this.recit(u, this.t < DUREE);
     this.R = R;
 
-    /* défilement : progression lissée, la chaîne est formée à mi course */
+    /* défilement : progression lissée, la chaîne est formée aux deux cinquièmes de la course */
     const cible = fige ? 0 : borne(O.defile || 0);
     this.defile += (cible - this.defile) * (fige ? 1 : 1 - Math.exp(-dt * 12));
     if (Math.abs(cible - this.defile) < .0004) this.defile = cible;
-    const p = this.defile, pc = borne(p / .5), efface = 1 - plage(0, .2, p);
+    const p = this.defile, pc = borne(p / .42), efface = 1 - plage(0, .16, p);
     this.efface = efface;
 
     c.uTemps.value = fige ? 0 : this.horloge;
@@ -924,8 +963,8 @@ class Scene {
     c.uLisible.value.w = this.compact ? 0 : 1;
 
     /* la ligne de la chaîne : elle part du cœur du nuage et descend vers le bas de l'ouverture */
-    const yBas = this.compact ? this.h - 64 : this.h - 188;
-    const yLigne = melange(this.cy, yBas, lisse(p / .55));
+    const yBas = this.yLibre - 76;
+    const yLigne = melange(this.cy, yBas, lisse(p / .44));
     c.uChaineO.value.set(this.l * .5 * this.px, (this.h - yLigne) * this.px);
 
     this.tourner(dt, p);
@@ -987,6 +1026,7 @@ class Scene {
     this.chiffres = [];
     if (calque) {
       const o = -.5, vers = VERS, dirs = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+      this.etiquettes = [];
       const ajouter = (texte, p, v) => {
         const el = doc.createElement('span');
         el.className = 'scene3d__chiffre';
@@ -995,7 +1035,8 @@ class Scene {
         this.chiffres.push({ el, p, v });
       };
       dirs.forEach((d, k) => {
-        for (let i = 1; i <= 5; i++) ajouter(String(i * 20), [o + d[0] * i / 5, o + d[1] * i / 5, o + d[2] * i / 5], vers[k]);
+        const b = BASES[k];
+        for (let i = 1; i <= 5; i++) ajouter(String(i * 20), [b[0] + d[0] * i / 5, b[1] + d[1] * i / 5, b[2] + d[2] * i / 5], vers[k]);
       });
       ajouter('0', [o, o, o], [-.6, -.8, 0]);
     }
@@ -1025,10 +1066,28 @@ class Scene {
     });
     this.P = { x: 0, y: 0 };
     this.P2 = { x: 0, y: 0 };
+    this.mesurer();
+    /* la police mono arrive après coup : les largeurs sont relues */
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { this.mesurer(); if (this.fige || !this.boucle) this.image(); });
   }
 
+  /* tailles des étiquettes, lues une fois (et à chaque changement de taille) : aucune lecture de mise en page par image */
+  mesurer() {
+    const lire = (el) => { if (el) { el._w = el.offsetWidth; el._h = el.offsetHeight; } };
+    (this.axesEl || []).forEach(lire);
+    (this.chiffres || []).forEach((c) => lire(c.el));
+    lire(this.repPlan); lire(this.repZone);
+    (this.finalistes || []).forEach((f) => { lire(f.el); lire(f.mire); });
+    this.q = window.devicePixelRatio || 1;
+    this.cache = {};
+  }
+
+  /* pose une étiquette : (x, y) est son ancre, (ax, ay) son alignement en % de sa taille.
+     La position finale est calée sur le pixel de l'écran, pour que le texte reste net pendant le mouvement */
   poser(el, cle, x, y, ax, ay) {
-    const v = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(' + ax + '%,' + ay + '%)';
+    const q = this.q || 1;
+    const X = Math.round((x + (el._w || 0) * ax / 100) * q) / q, Y = Math.round((y + (el._h || 0) * ay / 100) * q) / q;
+    const v = 'translate3d(' + X + 'px,' + Y + 'px,0)';
     if (this.cache[cle] !== v) { this.cache[cle] = v; el.style.transform = v; }
   }
   opacite(el, cle, a) {
@@ -1046,20 +1105,20 @@ class Scene {
       const el = this.axesEl[k];
       if (!el) return;
       this.projeter(a.bout[0], a.bout[1], a.bout[2], P);
-      this.projeter(o, o, o, Q);
+      this.projeter(a.base[0], a.base[1], a.base[2], Q);
       const dx = P.x - Q.x, dy = P.y - Q.y, d = Math.hypot(dx, dy) || 1;
       /* l'axe de la transition vitreuse porte ses chiffres en dessous : son nom passe sous eux */
       const ux = dx / d, uy = dy / d, ecart = (compact ? 10 : 14) + (k === 0 ? (compact ? 18 : 24) : 0);
       /* sous le bout des axes du sol, au dessus du bout de l'axe vertical ; le texte revient vers le volume */
       let x = P.x, y = P.y + (uy > 0 ? ecart : -ecart);
       const ax = -50 - 50 * borne(ux * 1.8, -1, 1), ay = uy > 0 ? 0 : -100;
-      const larg = el.offsetWidth || 120;
+      const larg = el._w || 120;
       /* jamais hors de la scène */
       const gauche = x + larg * ax / 100;
       if (gauche < marge) x += marge - gauche;
       if (gauche + larg > this.l - marge) x -= gauche + larg - (this.l - marge);
       this.poser(el, 'a' + k, x, y, Math.round(ax), Math.round(ay));
-      this.opacite(el, 'ao' + k, plage(.42 + k * .07, .72 + k * .07, e) * efface);
+      this.opacite(el, 'ao' + k, plage(a.depart + .36, a.depart + .62, e) * efface);
     });
 
     /* chiffres de graduation, au bout des grandes graduations */
@@ -1074,8 +1133,11 @@ class Scene {
     /* repère du plan de balayage : accroché à son coin haut, côté observateur */
     if (this.repPlan) {
       this.projeter(R.balX, .58, .56, P);
-      this.poser(this.repPlan, 'rp', P.x, P.y - 8, -50, -100);
-      this.opacite(this.repPlan, 'rpo', R.balA * efface);
+      /* sur téléphone il s'aligne à droite du coin, pour ne pas recouvrir le nom de l'axe vertical ; jamais hors de la scène */
+      const lp = this.repPlan._w || 110, ap = compact ? -100 : -50;
+      const xp = borne(P.x, marge - lp * ap / 100, this.l - marge - lp * (1 + ap / 100));
+      this.poser(this.repPlan, 'rp', xp, P.y - 8, ap, -100);
+      this.opacite(this.repPlan, 'rpo', R.balA * plage(-.62, -.5, R.balX) * (1 - plage(.3, .46, R.balX)) * efface);
     }
     /* repère de la zone cible : au dessus de l'ellipsoïde, tant que les chaînes ne sont pas tracées */
     const zc = ZONE.c;
@@ -1087,7 +1149,7 @@ class Scene {
     }
 
     /* finalistes */
-    const cote = Q.x + rz * 1.2 + (compact ? 96 : 150) < this.l - 8 ? 1 : -1;
+    const cote = this.cote || 1;
     const colX = Q.x + cote * (this.U * ZONE.r[0] * 1.12 + (compact ? 14 : 28));
     const pasY = compact ? 18 : 22;
     let yPrec = -Infinity;
@@ -1105,7 +1167,9 @@ class Scene {
       const serre = sortie(R.finale).toFixed(2);
       if (this.cache['fs' + k] !== serre) { this.cache['fs' + k] = serre; f.mire.style.setProperty('--f', serre); }
       if (f.filet) {
-        const pts = sx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + mx.toFixed(1) + ',' + my.toFixed(1) + ' ' + colX.toFixed(1) + ',' + f.ey.toFixed(1);
+        /* le palier du filet est calé sur le pixel : un trait net d'un pixel */
+        const q = this.q || 1, yp = (Math.round(f.ey * q) + .5) / q;
+        const pts = sx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + mx.toFixed(1) + ',' + yp + ' ' + colX.toFixed(1) + ',' + yp;
         if (this.cache['fp' + k] !== pts) { this.cache['fp' + k] = pts; f.filet.setAttribute('points', pts); }
         const dash = (1 - R.note).toFixed(3);
         if (this.cache['fd' + k] !== dash) { this.cache['fd' + k] = dash; f.filet.style.strokeDashoffset = dash; }
@@ -1175,7 +1239,7 @@ class Scene {
      ------------------------------------------------------------------------ */
 
   ecouter() {
-    const s = this.saisie, toile = this.toile, section = this.section;
+    const s = this.saisie, toile = this.toile, section = this.section, prise = this.prise || toile;
     this.surTaille = () => { if (this.taille()) { if (this.fige || !this.boucle) this.image(); } };
     if ('ResizeObserver' in window) { this.obsTaille = new ResizeObserver(this.surTaille); this.obsTaille.observe(this.hote); }
     window.addEventListener('resize', this.surTaille);
@@ -1232,28 +1296,32 @@ class Scene {
       s.actif = false;
       s.repos = 0;
       this.hote.classList.remove('est-saisie');
-      try { toile.releasePointerCapture(s.id); } catch (err) { /* capture déjà rendue */ }
+      try { prise.releasePointerCapture(s.id); } catch (err) { /* capture déjà rendue */ }
+      /* le geste est appris : l'étiquette du curseur ne revient plus */
+      if (s.parcouru > 24) prise.removeAttribute('data-curseur');
     };
-    toile.addEventListener('pointerdown', (e) => {
+    prise.addEventListener('pointerdown', (e) => {
       if (e.button > 0 || s.actif) return;
       s.actif = true; s.id = e.pointerId; s.x = e.clientX; s.y = e.clientY; s.vl = 0; s.vt = 0; s.tm = performance.now();
       s.tactile = e.pointerType === 'touch';
+      s.parcouru = 0;
       this.hote.classList.add('est-saisie');
-      try { toile.setPointerCapture(e.pointerId); } catch (err) { /* pas de capture : le glissement reste suivi sur la toile */ }
+      try { prise.setPointerCapture(e.pointerId); } catch (err) { /* pas de capture : le glissement reste suivi sur la prise */ }
     });
-    toile.addEventListener('pointermove', (e) => {
+    prise.addEventListener('pointermove', (e) => {
       if (!s.actif || e.pointerId !== s.id) return;
       const maintenant = performance.now(), dt = Math.max(.008, (maintenant - s.tm) / 1000);
       const dl = (e.clientX - s.x) * .0062, dtg = s.tactile ? 0 : (e.clientY - s.y) * .0042;
+      s.parcouru += Math.abs(e.clientX - s.x);
       s.x = e.clientX; s.y = e.clientY; s.tm = maintenant;
       s.lacet += dl;
       s.tangage = borne(s.tangage + dtg, -.34, .5);
       s.vl = melange(s.vl, borne(dl / dt, -5, 5), .5);
       s.vt = melange(s.vt, borne(dtg / dt, -3, 3), .5);
     });
-    toile.addEventListener('pointerup', fin);
-    toile.addEventListener('pointercancel', fin);
-    toile.addEventListener('lostpointercapture', fin);
+    prise.addEventListener('pointerup', fin);
+    prise.addEventListener('pointercancel', fin);
+    prise.addEventListener('lostpointercapture', fin);
   }
 
   /* une image, sans boucle (image fixe, redimensionnement à l'arrêt) */

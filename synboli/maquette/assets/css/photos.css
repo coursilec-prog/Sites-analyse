@@ -102,7 +102,7 @@
 .photo.photo--tirage.est-developpee img { filter: saturate(.82) contrast(1.04); }
 
 /* 7. Tirage (accueil)
-   Par défaut : état final, la photo en grand et le texte posé dessus (téléphone : photo puis texte)
+   Par défaut : état final, la photo en grand et le texte posé dessus (téléphone : photo, titre à cheval, fiche dessous)
    photos.js pose tirage--anime, et tirage--epingle sur ordinateur (scène collante, plaque qui grandit) ou tirage--mobile sur téléphone
    Trois nombres pilotent tout : --tirage-o (masque d'entrée), --tirage-e (agrandissement), --tirage-dev (développement) */
 .tirage { --tirage-o: 1; --tirage-e: 1; --tirage-dev: 1; --tirage-bord: max(var(--marge), calc((100% - var(--conteneur-large)) / 2));
@@ -113,22 +113,24 @@
 .tirage__image { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; overflow: hidden; background: var(--nuit); isolation: isolate; }
 .tirage__image img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 44% 50%;
   filter: saturate(.82) contrast(1.04); }
-.tirage__voile { position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(to top, var(--nuit) 0%, rgba(15, 23, 27, .78) 20%, rgba(15, 23, 27, 0) 56%); }
+.tirage__voile { position: absolute; top: 0; left: 0; z-index: 2; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; pointer-events: none;
+  background:
+    linear-gradient(to top, var(--nuit) 0%, rgba(15, 23, 27, .86) 16%, rgba(15, 23, 27, .5) 34%, rgba(15, 23, 27, 0) 60%),
+    radial-gradient(90% 40% at 100% 0%, rgba(15, 23, 27, .7) 0%, rgba(15, 23, 27, 0) 100%); }
 .tirage__accroche { position: relative; z-index: 3; margin-top: calc(-1 * clamp(92px, 27vw, 132px)); padding-inline: var(--marge); }
 .tirage__accroche .surtitre { margin-bottom: 1rem; color: var(--acier-clair); }
 .tirage__titre { margin: 0; font-size: clamp(2.5rem, 11vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.036em; text-wrap: wrap; }
 .tirage__titre em { font-style: normal; color: var(--acier-clair); }
 .tirage__ligne { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
 .tirage__ligne > span { display: block; }
-.tirage__note { position: relative; z-index: 3; margin-top: 30px; padding-inline: var(--marge); }
+.tirage__note { position: relative; z-index: 3; margin-top: 30px; padding: 0 var(--marge) clamp(56px, 13vw, 88px); }
 .tirage__texte { max-width: 30em; margin-bottom: 28px; color: var(--nuit-doux); }
 .tirage .specs { border-top-color: var(--nuit-texte); }
 .tirage .specs__titre { border-top-color: var(--nuit-texte); color: var(--nuit-doux); }
 .tirage :is(.specs__ligne, .specs__titre) { border-bottom-color: var(--nuit-ligne); }
 .tirage .specs dt { color: var(--nuit-doux); }
 .tirage .echantillons i { border-color: var(--acier-clair); background: rgba(169, 195, 207, .22); }
-.tirage__legende { position: relative; z-index: 3; margin: 0; padding: 26px var(--marge) clamp(56px, 13vw, 88px); color: var(--nuit-doux); }
+.tirage__legende { position: absolute; top: 18px; right: var(--marge); z-index: 3; margin: 0; color: var(--nuit-doux); }
 .tirage__legende .legende__num { color: var(--nuit-texte); }
 
 @media (min-width: 900px) {
@@ -136,16 +138,21 @@
   .tirage__vitre { position: absolute; inset: 0; background: var(--nuit); }
   .tirage__image { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; }
   .tirage__image img { object-position: 50% 50%; }
-  .tirage__voile { background:
+  .tirage__voile { inset: 0; width: auto; aspect-ratio: auto; max-height: none; background:
     radial-gradient(120% 100% at 0% 100%, rgba(15, 23, 27, .86) 0%, rgba(15, 23, 27, .58) 36%, rgba(15, 23, 27, 0) 66%),
     radial-gradient(100% 90% at 100% 0%, rgba(15, 23, 27, .84) 0%, rgba(15, 23, 27, .5) 42%, rgba(15, 23, 27, 0) 70%),
     linear-gradient(to top, var(--nuit) 0%, rgba(15, 23, 27, 0) 20%); }
   .tirage__accroche { position: absolute; left: var(--tirage-bord); bottom: clamp(44px, 8.5vh, 96px); width: min(52%, 760px); margin: 0; padding: 0; }
   .tirage__accroche .surtitre { margin-bottom: 1.5rem; }
-  .tirage__titre { font-size: clamp(3.25rem, 6.2vw, 6.5rem); line-height: .98; }
+  .tirage__titre { font-size: clamp(3.25rem, 5.6vw, 6rem); line-height: .98; }
   .tirage__ligne { white-space: nowrap; }
-  .tirage__note { position: absolute; top: calc(var(--entete-h) + clamp(64px, 10.5vh, 116px)); right: var(--tirage-bord); width: min(35%, 468px); margin: 0; padding: 0; }
-  .tirage__legende { position: absolute; top: calc(var(--entete-h) + clamp(18px, 3.2vh, 34px)); right: var(--tirage-bord); padding: 0; }
+  /* la fiche du laboratoire : un carton sombre et net, lisible même si un tube clair passe dessous */
+  .tirage__note { position: absolute; top: calc(var(--entete-h) + clamp(60px, 9.5vh, 108px)); right: calc(var(--tirage-bord) - 24px);
+    width: calc(min(35%, 468px) + 48px); margin: 0; padding: 22px 24px 8px; border-radius: 2px;
+    background: rgba(15, 23, 27, .84); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  .tirage__note .specs__ligne:last-child { border-bottom: 0; }
+  .tirage__texte { margin-bottom: 22px; }
+  .tirage__legende { top: calc(var(--entete-h) + clamp(18px, 3.2vh, 34px)); right: var(--tirage-bord); }
 }
 
 /* Séquence animée : bichromie pilotée par --tirage-dev, sur ordinateur comme sur téléphone */
@@ -161,23 +168,27 @@
 /* Téléphone : pas d'épinglage, la plaque passe du cadre à la pleine largeur pendant qu'elle traverse l'écran */
 .tirage--mobile .tirage__image { clip-path: inset(calc(12% * (1 - var(--tirage-e))) calc(10% * (1 - var(--tirage-e))) round 2px); }
 .tirage--mobile .tirage__image img { transform: scale(calc(1 + .24 * (1 - var(--tirage-e)))); }
-.tirage--mobile .tirage__voile { opacity: var(--tirage-e); }
-.tirage--mobile .tirage__reperes { --repere: rgba(233, 239, 242, .4); display: block; position: absolute; top: 0; left: 0; z-index: 4; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh;
-  pointer-events: none; opacity: calc(1 - var(--tirage-e) * 2.4); }
-.tirage--mobile .tirage__reperes i:nth-child(1) { top: calc(12% - 7px); left: calc(10% - 7px); }
-.tirage--mobile .tirage__reperes i:nth-child(2) { top: calc(12% - 7px); right: calc(10% - 7px); }
-.tirage--mobile .tirage__reperes i:nth-child(3) { bottom: calc(12% - 7px); left: calc(10% - 7px); }
-.tirage--mobile .tirage__reperes i:nth-child(4) { bottom: calc(12% - 7px); right: calc(10% - 7px); }
+.tirage--mobile :is(.tirage__voile, .tirage__legende) { opacity: var(--tirage-e); }
+@media (max-width: 899px) {
+  .tirage--mobile .tirage__reperes { --repere: rgba(233, 239, 242, .4); display: block; position: absolute; top: 0; left: 0; z-index: 4; width: 100%; aspect-ratio: 4 / 5;
+    max-height: 78svh; pointer-events: none; opacity: calc(1 - var(--tirage-e) * 2.4); }
+  .tirage--mobile .tirage__reperes i:nth-child(1) { top: calc(12% - 7px); left: calc(10% - 7px); }
+  .tirage--mobile .tirage__reperes i:nth-child(2) { top: calc(12% - 7px); right: calc(10% - 7px); }
+  .tirage--mobile .tirage__reperes i:nth-child(3) { bottom: calc(12% - 7px); left: calc(10% - 7px); }
+  .tirage--mobile .tirage__reperes i:nth-child(4) { bottom: calc(12% - 7px); right: calc(10% - 7px); }
+}
 
 /* Ordinateur : la scène reste collée pendant que l'on défile (--tirage-course), la plaque grandit jusqu'au plein écran
-   Le titre existe en deux couches identiques : encre sous la photo, blanc dans la photo, la plaque le retourne en passant */
-@media (min-width: 900px) and (min-height: 560px) {
+   Le titre existe en deux couches identiques : encre sous la photo, blanc dans la photo, la plaque le retourne en passant
+   La scène est un conteneur de taille : --il --it --ir --ib sont les marges du cadre de départ, colonnes 6 à 12 de la grille */
+@media (min-width: 900px) and (min-height: 620px) {
   .tirage--epingle { height: calc(100vh + var(--tirage-course, 190vh)); background: var(--givre); }
   .tirage--epingle .tirage__scene { position: sticky; top: 0; height: 100vh; min-height: 0; max-height: none; background: var(--givre); container-type: size;
     --repere: var(--ligne-forte);
-    --il: calc(50cqw + 12px); --ir: max(var(--marge), calc((100cqw - var(--conteneur-large)) / 2));
+    --bord: max(var(--marge), calc((100cqw - var(--conteneur-large)) / 2));
+    --il: calc(var(--bord) + (100cqw - 2 * var(--bord)) * 5 / 12 + 10px); --ir: var(--bord);
     --fw: calc(100cqw - var(--il) - var(--ir)); --fh: calc(var(--fw) * 9 / 16);
-    --it: calc((100cqh + var(--entete-h) - var(--fh)) / 2); --ib: calc(100cqh - var(--it) - var(--fh));
+    --it: calc(var(--entete-h) + clamp(28px, 6cqh, 72px)); --ib: calc(100cqh - var(--it) - var(--fh));
     --lt: calc(var(--entete-h) + clamp(18px, 3.2vh, 34px)); }
   .tirage--epingle .tirage__trame { display: block; position: absolute; top: 0; bottom: 0; left: var(--tirage-bord); right: var(--tirage-bord);
     border-right: 1px solid var(--ligne-tres);
@@ -192,7 +203,7 @@
   .tirage--epingle .tirage__image img {
     transform: translate3d(calc(var(--tirage-tx, 0px) * (1 - var(--tirage-e))), calc(var(--tirage-ty, 0px) * (1 - var(--tirage-e))), 0)
       scale(calc((var(--tirage-s0, .5) + (1 - var(--tirage-s0, .5)) * var(--tirage-e)) * (1.04 + .1 * (1 - var(--tirage-e)) - .04 * var(--tirage-z, 0)))); }
-  .tirage--epingle .tirage__legende { z-index: 4;
+  .tirage--epingle .tirage__legende { z-index: 4; opacity: var(--tirage-o);
     transform: translate3d(calc(-14px * (1 - var(--tirage-e))), calc((var(--it) + 14px - var(--lt)) * (1 - var(--tirage-e))), 0); }
   .tirage--epingle .tirage__reperes { display: block; position: absolute; top: var(--it); right: var(--ir); bottom: var(--ib); left: var(--il); z-index: 3;
     pointer-events: none; opacity: calc((1 - var(--tirage-e)) * 2.6); }
@@ -223,20 +234,22 @@
 
 /* 9. Mises en page propres aux pages */
 
-/* company.html : la photo d'équipe dans l'ouverture, sous le titre */
-.ph-ouverture { position: relative; margin-top: clamp(36px, 4.6vw, 68px); }
-.ph-equipe { --plaque-ratio: 2.1 / 1; --plaque-ratio-m: 4 / 3; }
+/* company.html : la photo d'équipe en grand dans la section des fondateurs, cadrée large sur ordinateur, serrée sur téléphone
+   (le zoom et son centre gardent les visages loin des bords, y compris pendant la révélation) */
+.ph-equipe { --plaque-ratio: 2.2 / 1; --plaque-pos: 50% 55%; --plaque-zoom: 1.14; --plaque-origine: 50% 45%;
+  --plaque-ratio-m: 4 / 3; --plaque-pos-m: 50% 50%; --plaque-zoom-m: 1; margin-top: clamp(40px, 5vw, 72px); }
 
 /* company.html : deux plaques décalées dans la section origine */
 .ph-paire { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 36px var(--gouttiere); align-items: start; margin-top: clamp(64px, 8vw, 120px); }
 .ph-paire__grande { grid-column: 1 / -1; }
-.ph-paire__petite { grid-column: 4 / -1; }
+.ph-paire__petite { grid-column: 5 / -1; }
 @media (min-width: 900px) {
   .ph-paire__grande { grid-column: 1 / span 8; }
   .ph-paire__petite { grid-column: 10 / span 3; margin-top: clamp(96px, 13vw, 200px); }
 }
 
 /* careers.html : ouverture en deux colonnes, la photo d'équipe à droite, les repères en rangée dessous */
+.ph-equipe-serree { --plaque-ratio: 4 / 3; --plaque-origine: 50% 45%; }
 @media (min-width: 900px) {
   .ph-ouverture-duo .ouverture-page__texte { grid-column: 1 / span 7; }
   .ph-ouverture-duo .ouverture-page__aside { grid-column: 8 / span 5; }
@@ -244,17 +257,11 @@
   .ph-reperes-rangee > li { border-top: 1px solid var(--ligne-forte); }
 }
 
-/* careers.html : la paillasse en grand, une plaque du laboratoire décalée à côté */
-.ph-paillasse { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px var(--gouttiere); align-items: start; width: 100%; }
-.ph-paillasse__une { grid-column: 1 / span 8; }
-.ph-paillasse__deux { grid-column: 5 / -1; }
-@media (min-width: 640px) {
-  .ph-paillasse__une { grid-column: 1 / span 7; }
-  .ph-paillasse__deux { grid-column: 8 / -1; margin-top: clamp(72px, 15vw, 220px); }
-}
+/* careers.html : la paillasse en grand, une plaque du laboratoire décalée à côté (grille .car-photos de contact.css) */
+.ph-paillasse { --plaque-origine: 85% 45%; }
 
-/* technology.html#proof : une grande plaque sous l'en tête de section */
-.ph-preuve { margin-bottom: clamp(56px, 7vw, 104px); }
+/* technology.html#proof : une grande plaque en bandeau qui ferme la section */
+.ph-preuve { --plaque-ratio: 2.4 / 1; --plaque-ratio-m: 4 / 3; --plaque-pos: 50% 46%; --plaque-pos-m: 46% 50%; margin-top: clamp(64px, 8vw, 120px); }
 
 /* 10. Impression : tout à l'état final */
 @media print {
