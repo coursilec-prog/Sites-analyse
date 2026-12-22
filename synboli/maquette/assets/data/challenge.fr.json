@@ -1,0 +1,746 @@
+{
+  "steps": [
+    "Application",
+    "Cas d’usage",
+    "Propriétés",
+    "Contraintes"
+  ],
+  "industries": [
+    {
+      "id": "energy",
+      "name": "Énergie et batteries",
+      "applications": [
+        {
+          "id": "electrolytes",
+          "name": "Électrolytes polymères solides et gels",
+          "detail": "Électrolytes polymères pour la prochaine génération de cellules, à partir du PEO et du PVDF",
+          "families": [
+            "PEO",
+            "PVDF"
+          ],
+          "tag": "Priorité 2026"
+        },
+        {
+          "id": "binders",
+          "name": "Liants d’électrode",
+          "detail": "Des liants PVDF et PTFE plus fiables pour les batteries à hautes performances",
+          "families": [
+            "PVDF",
+            "PTFE"
+          ],
+          "tag": "Priorité 2026"
+        },
+        {
+          "id": "membranes",
+          "name": "Membranes et gestion thermique",
+          "detail": "Membranes et matériaux de gestion thermique autour de la cellule",
+          "families": []
+        },
+        {
+          "id": "solar",
+          "name": "Cellules solaires organiques",
+          "detail": "Substrats et couches actives légers et souples",
+          "families": [
+            "PEEK",
+            "PVDF"
+          ]
+        }
+      ],
+      "properties": [
+        "ionic_conductivity",
+        "electrochemical_stability",
+        "binding",
+        "thermal_stability",
+        "mechanical_strength",
+        "thermal_management",
+        "fire_resistance",
+        "flexibility",
+        "lightweight",
+        "barrier"
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Traitement de l’eau",
+      "applications": [
+        {
+          "id": "membranes",
+          "name": "Membranes de filtration",
+          "detail": "Membranes d’ultrafiltration, de nanofiltration et d’osmose inverse",
+          "families": [
+            "PVDF",
+            "Polyéthersulfone",
+            "Polyamides"
+          ]
+        },
+        {
+          "id": "flocculants",
+          "name": "Floculants et coagulants",
+          "detail": "Polymères hydrosolubles qui agrègent les particules en suspension pour les faire décanter ou les filtrer",
+          "families": [
+            "Polyacrylamides",
+            "PolyDADMAC"
+          ]
+        },
+        {
+          "id": "resins",
+          "name": "Résines échangeuses d’ions",
+          "detail": "Billes de polymère réticulé qui captent les ions dissous",
+          "families": [
+            "Copolymères de styrène et de divinylbenzène",
+            "Résines acryliques"
+          ]
+        },
+        {
+          "id": "fluorine_free",
+          "name": "Alternatives aux composés fluorés persistants",
+          "detail": "Matériaux de membrane et de revêtement conçus sans chimie fluorée persistante",
+          "families": []
+        }
+      ],
+      "properties": [
+        "permeability",
+        "selectivity",
+        "fouling_resistance",
+        "chemical_resistance",
+        "mechanical_strength",
+        "flocculation",
+        "exchange_capacity",
+        "fluorine_free",
+        "biodegradability"
+      ]
+    },
+    {
+      "id": "agriculture",
+      "name": "Agriculture",
+      "applications": [
+        {
+          "id": "fertiliser",
+          "name": "Enrobage d’engrais",
+          "detail": "Enrobages qui préservent l’efficacité de l’engrais, puis se biodégradent au lieu de laisser des microplastiques au champ",
+          "families": [
+            "Polymères biodégradables"
+          ]
+        },
+        {
+          "id": "seed",
+          "name": "Enrobage de semences",
+          "detail": "Pelliculages qui protègent la semence, puis se dégradent entièrement dans le sol",
+          "families": [
+            "Polymères biosourcés",
+            "Polymères biodégradables"
+          ]
+        },
+        {
+          "id": "mulch",
+          "name": "Films de paillage biodégradables",
+          "detail": "Films qui protègent la culture toute la saison, puis se décomposent dans le sol sans résidu",
+          "families": [
+            "Polymères biosourcés",
+            "Polymères biodégradables"
+          ]
+        },
+        {
+          "id": "agrochemicals",
+          "name": "Produits agrochimiques durables",
+          "detail": "Ingrédients polymères pour les produits de protection des cultures, sans microplastiques persistants",
+          "families": []
+        }
+      ],
+      "properties": [
+        "soil_biodegradation",
+        "nutrient_release",
+        "crop_protection",
+        "coating_adhesion",
+        "film_forming",
+        "mechanical_strength",
+        "weathering",
+        "uv_resistance",
+        "biobased"
+      ]
+    },
+    {
+      "id": "construction",
+      "name": "Construction",
+      "applications": [
+        {
+          "id": "cement",
+          "name": "Adjuvants pour ciment et béton",
+          "detail": "Adjuvants polymères biodégradables pour la mise en œuvre, la souplesse, l’adhérence et la durabilité",
+          "families": [
+            "Polymères acryliques",
+            "Polyesters"
+          ]
+        },
+        {
+          "id": "coatings",
+          "name": "Revêtements et mastics",
+          "detail": "Revêtements et mastics durables, résistants aux intempéries, pour protéger le bâtiment",
+          "families": [
+            "PU",
+            "Silicones",
+            "Polymères acryliques"
+          ]
+        },
+        {
+          "id": "insulation",
+          "name": "Matériaux isolants",
+          "detail": "Polymères résistants au feu et à moindre impact, pour l’isolation et les vitrages alvéolaires",
+          "families": [
+            "Mousses PU",
+            "Polycarbonate"
+          ]
+        },
+        {
+          "id": "flooring",
+          "name": "Revêtements de sol",
+          "detail": "Polymères durables pour des sols résistants à l’usure et à faibles émissions",
+          "families": [
+            "Polyamides"
+          ]
+        }
+      ],
+      "properties": [
+        "durability",
+        "bonding",
+        "flexibility",
+        "weathering",
+        "uv_resistance",
+        "fire_resistance",
+        "thermal_insulation",
+        "wear_resistance",
+        "low_emission",
+        "biodegradability",
+        "processability"
+      ]
+    },
+    {
+      "id": "pharma",
+      "name": "Pharmaceutique",
+      "applications": [
+        {
+          "id": "patches",
+          "name": "Patchs transdermiques et films mucoadhésifs",
+          "detail": "Adhésifs sensibles à la pression qui tiennent sur la peau ou les muqueuses et règlent la libération du principe actif",
+          "families": [
+            "Polymères d’acrylates",
+            "PVP",
+            "Polyuréthanes aliphatiques"
+          ]
+        },
+        {
+          "id": "nanoparticles",
+          "name": "Nanoparticules, micelles et conjugués polymères",
+          "detail": "PEG fonctionnalisé pour des conjugués plus stables, qui circulent plus longtemps in vivo",
+          "families": [
+            "PEG"
+          ]
+        },
+        {
+          "id": "hydrogels",
+          "name": "Hydrogels injectables pour l’administration de médicaments",
+          "detail": "Gels injectés sur place, pour une libération locale et prolongée",
+          "families": [
+            "PEG",
+            "Acide hyaluronique",
+            "Polymères thermosensibles"
+          ]
+        },
+        {
+          "id": "oral",
+          "name": "Excipients oraux à libération contrôlée",
+          "detail": "Enrobages et matrices qui déterminent où et quand le principe actif est libéré",
+          "families": [
+            "Copolymères de méthacrylates",
+            "HPMC",
+            "Éthers de cellulose",
+            "PVP"
+          ]
+        },
+        {
+          "id": "implants",
+          "name": "Injectables et implants à action prolongée",
+          "detail": "Dégradation contrôlée pour une libération prévisible à long terme",
+          "families": [
+            "PLA",
+            "PLGA",
+            "PCL"
+          ]
+        }
+      ],
+      "properties": [
+        "biocompatibility",
+        "controlled_release",
+        "adhesion",
+        "degradation",
+        "film_forming",
+        "flexibility",
+        "thermoresponsive",
+        "viscosity",
+        "circulation"
+      ]
+    },
+    {
+      "id": "cosmetics",
+      "name": "Cosmétique",
+      "applications": [
+        {
+          "id": "sunscreen",
+          "name": "Spray solaire",
+          "detail": "Polymères filmogènes résistants à l’eau, solubles dans l’éthanol et biodégradables, dans une formule stable",
+          "families": [
+            "Polymères réticulés d’acrylates d’alkyle",
+            "Polyacrylamides"
+          ]
+        },
+        {
+          "id": "lipstick",
+          "name": "Rouge à lèvres longue tenue",
+          "detail": "Des polymères filmogènes biodégradables, très adhérents et confortables, qui ne dessèchent pas les lèvres",
+          "families": []
+        },
+        {
+          "id": "hairspray",
+          "name": "Laque pour cheveux",
+          "detail": "Polymères biodégradables au fort pouvoir fixant, résistants à l’humidité",
+          "families": [
+            "Copolymères d’acrylates"
+          ]
+        },
+        {
+          "id": "serum",
+          "name": "Sérum hydratant",
+          "detail": "Hydrogels biodégradables pour l’hydratation, un effet fraîcheur et une libération ciblée des actifs",
+          "families": [
+            "Dérivés de diméthicone",
+            "Hydrogels"
+          ]
+        }
+      ],
+      "properties": [
+        "film_forming",
+        "water_resistance",
+        "biodegradability",
+        "adhesion_cosmetic",
+        "humidity_resistance",
+        "sensory",
+        "viscosity",
+        "solubility",
+        "active_delivery",
+        "stability",
+        "biobased"
+      ]
+    }
+  ],
+  "crossApplications": [
+    {
+      "id": "pfas",
+      "name": "Revêtements antiadhésifs sans PFAS",
+      "detail": "Alternatives à la chimie du fluor pour les revêtements antiadhésifs et de démoulage",
+      "families": [],
+      "industries": [
+        "construction"
+      ],
+      "tag": "Application transverse"
+    }
+  ],
+  "other": {
+    "name": "Autre cas d’usage",
+    "detail": "À décrire en quelques mots",
+    "label": "Votre cas d’usage",
+    "placeholder": "Par exemple un protecteur pelable pour pansement"
+  },
+  "properties": {
+    "active_delivery": {
+      "name": "Vectorisation des actifs",
+      "hint": "Transporte les actifs et les libère là où ils sont utiles"
+    },
+    "adhesion": {
+      "name": "Adhérence",
+      "hint": "Tient sur la peau ou les muqueuses pendant la durée de port"
+    },
+    "adhesion_cosmetic": {
+      "name": "Adhérence",
+      "hint": "Tient sur la peau, les lèvres ou les cheveux toute la journée"
+    },
+    "barrier": {
+      "name": "Propriétés barrière",
+      "hint": "Bloque l’humidité et l’oxygène"
+    },
+    "binding": {
+      "name": "Force de liaison",
+      "hint": "Maintient les particules actives entre elles et sur le collecteur de courant"
+    },
+    "biobased": {
+      "name": "Teneur en matière biosourcée",
+      "hint": "Part de matières premières renouvelables"
+    },
+    "biocompatibility": {
+      "name": "Biocompatibilité",
+      "hint": "Innocuité au contact des tissus et des fluides corporels"
+    },
+    "biodegradability": {
+      "name": "Biodégradabilité",
+      "hint": "Se dégrade après usage"
+    },
+    "bonding": {
+      "name": "Force d’adhérence",
+      "hint": "Adhérence au béton, à la maçonnerie ou au métal"
+    },
+    "chemical_resistance": {
+      "name": "Résistance chimique",
+      "hint": "Supporte le chlore et les agents de nettoyage"
+    },
+    "circulation": {
+      "name": "Temps de circulation in vivo",
+      "hint": "Stabilité du vecteur dans la circulation sanguine"
+    },
+    "coating_adhesion": {
+      "name": "Adhérence de l’enrobage",
+      "hint": "Tient sur la semence ou le granulé pendant la manutention et le semis"
+    },
+    "controlled_release": {
+      "name": "Libération contrôlée",
+      "hint": "Vitesse et profil de libération du principe actif"
+    },
+    "crop_protection": {
+      "name": "Protection pendant la saison",
+      "hint": "Protège la semence ou la culture aussi longtemps que nécessaire"
+    },
+    "degradation": {
+      "name": "Dégradation contrôlée",
+      "hint": "Dégradation prévisible sur la durée visée"
+    },
+    "durability": {
+      "name": "Durabilité",
+      "hint": "Performances conservées pendant toute la vie du bâtiment"
+    },
+    "electrochemical_stability": {
+      "name": "Stabilité électrochimique",
+      "hint": "Aucune dégradation dans la plage de tension de la cellule"
+    },
+    "exchange_capacity": {
+      "name": "Capacité d’échange",
+      "hint": "Quantité d’ions captés par volume de résine"
+    },
+    "film_forming": {
+      "name": "Pouvoir filmogène",
+      "hint": "Film continu au séchage ou à la réticulation"
+    },
+    "fire_resistance": {
+      "name": "Résistance au feu",
+      "hint": "Retarde l’inflammation et la propagation des flammes"
+    },
+    "flexibility": {
+      "name": "Souplesse",
+      "hint": "Se plie et épouse les formes sans se fissurer"
+    },
+    "flocculation": {
+      "name": "Efficacité de floculation",
+      "hint": "Agrège les particules en suspension à faible dose"
+    },
+    "fluorine_free": {
+      "name": "Composition sans fluor",
+      "hint": "Aucun composé fluoré persistant dans le matériau"
+    },
+    "fouling_resistance": {
+      "name": "Résistance au colmatage",
+      "hint": "Garde son flux malgré l’accumulation des dépôts"
+    },
+    "humidity_resistance": {
+      "name": "Résistance à l’humidité",
+      "hint": "Garde sa tenue en atmosphère humide"
+    },
+    "ionic_conductivity": {
+      "name": "Conductivité ionique",
+      "hint": "Transport des ions dans les électrolytes et les membranes"
+    },
+    "lightweight": {
+      "name": "Faible densité",
+      "hint": "Mêmes performances pour une masse réduite"
+    },
+    "low_emission": {
+      "name": "Faibles émissions",
+      "hint": "Peu de composés volatils libérés dans l’air intérieur"
+    },
+    "mechanical_strength": {
+      "name": "Résistance mécanique",
+      "hint": "Rigidité, résistance en traction et en flexion"
+    },
+    "nutrient_release": {
+      "name": "Libération contrôlée des nutriments",
+      "hint": "Nourrit la culture au rythme de ses besoins"
+    },
+    "permeability": {
+      "name": "Perméabilité",
+      "hint": "Flux d’eau à travers la membrane"
+    },
+    "processability": {
+      "name": "Facilité de mise en œuvre",
+      "hint": "Malaxage, pompage et prise sur chantier"
+    },
+    "selectivity": {
+      "name": "Sélectivité",
+      "hint": "Retient les particules, les sels ou les molécules visés"
+    },
+    "sensory": {
+      "name": "Qualités sensorielles",
+      "hint": "Texture, fini et confort sur la peau ou les cheveux"
+    },
+    "soil_biodegradation": {
+      "name": "Biodégradation dans le sol",
+      "hint": "Se dégrade entièrement au champ, sans résidu"
+    },
+    "solubility": {
+      "name": "Compatibilité avec les solvants",
+      "hint": "Soluble dans l’éthanol, l’eau ou le solvant visé"
+    },
+    "stability": {
+      "name": "Stabilité de la formule",
+      "hint": "Ni déphasage ni dérive pendant la durée de conservation"
+    },
+    "thermal_insulation": {
+      "name": "Isolation thermique",
+      "hint": "Faible conductivité thermique pour des bâtiments économes en énergie"
+    },
+    "thermal_management": {
+      "name": "Gestion thermique",
+      "hint": "Évacue la chaleur de la cellule ou des parties actives"
+    },
+    "thermal_stability": {
+      "name": "Stabilité thermique",
+      "hint": "Propriétés conservées à haute température"
+    },
+    "thermoresponsive": {
+      "name": "Gélification thermosensible",
+      "hint": "Forme un gel à la température du corps"
+    },
+    "uv_resistance": {
+      "name": "Résistance aux UV",
+      "hint": "Propriétés conservées en plein soleil"
+    },
+    "viscosity": {
+      "name": "Contrôle de la viscosité",
+      "hint": "Écoulement, épaississement, pulvérisation ou injection"
+    },
+    "water_resistance": {
+      "name": "Résistance à l’eau",
+      "hint": "Résiste à l’eau et à la transpiration"
+    },
+    "wear_resistance": {
+      "name": "Résistance à l’usure",
+      "hint": "Résiste à l’abrasion du passage"
+    },
+    "weathering": {
+      "name": "Tenue aux intempéries",
+      "hint": "Résiste à la pluie, au gel et aux cycles de température"
+    }
+  },
+  "levels": [
+    "Non requis",
+    "Souhaité",
+    "Indispensable"
+  ],
+  "mustLimit": 6,
+  "starts": [
+    {
+      "id": "replace",
+      "name": "Remplacer ou améliorer un polymère existant",
+      "detail": "Vous avez un matériau de référence et cherchez de meilleures performances, un profil plus sûr ou une alternative biosourcée"
+    },
+    {
+      "id": "design",
+      "name": "Concevoir une nouvelle structure pour une cible définie",
+      "detail": "Vous connaissez les propriétés à réunir et avez besoin d’un polymère qui n’existe pas encore"
+    },
+    {
+      "id": "explore",
+      "name": "Explorer le potentiel des polymères dans notre domaine",
+      "detail": "Vous voulez une vue plus large de ce que de nouvelles structures apporteraient à votre portefeuille"
+    }
+  ],
+  "regulations": [
+    {
+      "id": "reach",
+      "name": "Conformité REACH"
+    },
+    {
+      "id": "pfas",
+      "name": "Sans PFAS"
+    },
+    {
+      "id": "battery",
+      "name": "Règlement sur les batteries"
+    },
+    {
+      "id": "water",
+      "name": "Contact avec l’eau potable"
+    },
+    {
+      "id": "fertiliser",
+      "name": "Règlement sur les fertilisants"
+    },
+    {
+      "id": "cosmetics",
+      "name": "Règlement cosmétique"
+    },
+    {
+      "id": "pharma",
+      "name": "Qualité pharmaceutique"
+    },
+    {
+      "id": "food",
+      "name": "Contact alimentaire"
+    },
+    {
+      "id": "none",
+      "name": "Aucune à ce stade"
+    }
+  ],
+  "horizons": [
+    {
+      "id": "short",
+      "name": "Moins de 6 mois"
+    },
+    {
+      "id": "mid",
+      "name": "6 à 12 mois"
+    },
+    {
+      "id": "open",
+      "name": "Exploratoire"
+    }
+  ],
+  "quantities": [
+    {
+      "id": "grams",
+      "name": "Quelques grammes"
+    },
+    {
+      "id": "tens",
+      "name": "Quelques dizaines de grammes"
+    },
+    {
+      "id": "pilot",
+      "name": "Échelle pilote"
+    }
+  ],
+  "notesMax": 400,
+  "offers": [
+    {
+      "id": "discover",
+      "href": "discover.html",
+      "number": "01",
+      "name": "Discover",
+      "duration": "Résultats optimaux en 6 à 9 mois",
+      "short": "6 à 9 mois",
+      "summary": "Nous partons de vos propriétés cibles : nos modèles d’IA proposent de nouvelles structures de polymères, le laboratoire synthétise et teste les candidats retenus, et chaque résultat affine les modèles",
+      "range": [
+        6,
+        9
+      ]
+    },
+    {
+      "id": "perform",
+      "href": "perform.html",
+      "number": "02",
+      "name": "Perform",
+      "duration": "Résultats en 2 à 3 mois",
+      "short": "2 à 3 mois",
+      "summary": "Notre chimie brevetée permet de synthétiser des échantillons de nouvelles structures et de les tester selon vos exigences, puis nous préparons le passage à l’échelle avec des partenaires",
+      "range": [
+        2,
+        3
+      ]
+    }
+  ],
+  "rules": {
+    "explore": {
+      "offer": "discover",
+      "why": "Vous voulez savoir ce que de nouveaux polymères apporteraient à tout un domaine : Discover commence par des modèles d’IA ajustés à votre portefeuille, puis conçoit les structures les plus prometteuses",
+      "also": "perform",
+      "alsoWhy": "quand un candidat mérite de devenir un échantillon testé"
+    },
+    "design": {
+      "offer": "discover",
+      "why": "Il vous faut une structure qui n’existe pas encore, pour une cible que vous savez définir : avec la conception inverse, Discover enchaîne des cycles entre les modèles d’IA et le laboratoire pour atteindre vos propriétés",
+      "also": "perform",
+      "alsoWhy": "pour comparer de premiers échantillons à vos exigences en 2 à 3 mois"
+    },
+    "replace": {
+      "offer": "perform",
+      "why": "Vous partez d’un polymère connu et d’une liste d’exigences : Perform synthétise des échantillons de nouvelles structures et les teste face à votre référence, la voie la plus rapide pour comparer",
+      "also": "discover",
+      "alsoWhy": "si les premiers échantillons montrent que la cible demande une conception guidée par l’IA"
+    }
+  },
+  "proof": "Preuve publique, 2026 : cinq polymères conçus par notre IA, 50 g chacun, synthétisés en quelques semaines et envoyés en test chez un client",
+  "ui": {
+    "refPrefix": "SYN CH",
+    "continue": "Continuer",
+    "build": "Établir le cahier des charges",
+    "view": "Voir le cahier des charges",
+    "status": {
+      "draft": "Brouillon",
+      "ready": "Prêt à envoyer"
+    },
+    "fieldsCount": "{n} sur {total} champs",
+    "mustCount": "{n} sur {max}",
+    "mustOver": "{n}, maximum conseillé {max}",
+    "mustOverNote": "Exiger plus de six propriétés indispensables restreint beaucoup le champ : vous pouvez en passer certaines en Souhaité",
+    "familiesNone": "À définir avec l’équipe",
+    "notesCount": "{n} sur {max} caractères",
+    "startOverConfirm": "Cliquer encore pour effacer",
+    "copied": "Copié",
+    "linkCopied": "Lien copié",
+    "copyFailed": "Copie bloquée par le navigateur : sélectionnez le texte pour le copier",
+    "invalid": {
+      "1": "Choisissez une application pour continuer",
+      "2": "Choisissez un cas d’usage, ou décrivez le vôtre dans Autre cas d’usage",
+      "3": "Classez au moins une propriété en Souhaité ou Indispensable",
+      "4": "Choisissez un point de départ pour établir le cahier des charges"
+    },
+    "missing": "Pour établir le cahier des charges, complétez :",
+    "announce": {
+      "set": "Fiche mise à jour, {field} : {value}",
+      "cleared": "Fiche mise à jour, {field} : effacé",
+      "step": "Étape {n} sur 4, {name}",
+      "offer": "Recommended starting point: {offer}, {duration}",
+      "reset": "Défi effacé, nouvelle référence {ref}"
+    }
+  },
+  "fields": {
+    "industry": "Application",
+    "application": "Cas d’usage",
+    "families": "Familles de polymères concernées",
+    "must": "Indispensable",
+    "nice": "Souhaité",
+    "start": "Point de départ",
+    "regulatory": "Contexte réglementaire",
+    "horizon": "Échéance souhaitée",
+    "quantity": "Premiers essais",
+    "notes": "Notes",
+    "offer": "Recommended offer"
+  },
+  "brief": {
+    "subject": "Défi matériau {ref}, {industry}, {application}",
+    "subjectEmpty": "Défi matériau {ref}",
+    "greeting": "Bonjour,",
+    "intro": "Voici notre défi matériau, préparé avec le formulaire guidé de synboli.com",
+    "reference": "Référence",
+    "date": "Date",
+    "empty": "Non précisé",
+    "offerTitle": "Point de départ recommandé",
+    "why": "Pourquoi cette offre",
+    "also": "Also worth discussing",
+    "link": "Lien vers ce cahier des charges",
+    "contactTitle": "Nos coordonnées",
+    "contactFields": [
+      "Nom",
+      "Société",
+      "Poste",
+      "Téléphone"
+    ],
+    "notesTitle": "Autres précisions utiles"
+  }
+}

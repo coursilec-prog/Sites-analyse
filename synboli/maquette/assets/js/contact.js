@@ -13,6 +13,7 @@
   /* 1. Outils */
 
   var doc = document;
+  var DEUX_POINTS = doc.documentElement.lang === 'fr' ? '\u00a0: ' : ': ';
   function tous(selecteur, racine) { return Array.prototype.slice.call((racine || doc).querySelectorAll(selecteur)); }
   function remplir(modele, valeurs) {
     return String(modele || '').replace(/\{(\w+)\}/g, function (m, cle) { return valeurs[cle] != null ? valeurs[cle] : ''; });
@@ -281,7 +282,7 @@
       var societe = valeurDe(form.querySelector('#c-societe'));
       var titre = remplir(form.getAttribute(societe ? 'data-sujet-societe' : 'data-sujet'), { topic: valeurDe(sujet), name: nom, company: societe });
       var details = tous('[data-libelle]', form).filter(function (c) { return c !== message && valeurDe(c); }).map(function (c) {
-        return c.getAttribute('data-libelle') + ': ' + valeurDe(c);
+        return c.getAttribute('data-libelle') + DEUX_POINTS + valeurDe(c);
       });
       var lignes = [form.getAttribute('data-salutation'), '', message.value.trim(), '', details.join('\r\n'), '', form.getAttribute('data-signature')];
       var corps = lignes.join('\r\n');
@@ -328,7 +329,7 @@
         if (!dernier) return;
         var cleA = envoye.querySelector('[data-envoye-cle="a"]').textContent.trim();
         var cleSujet = envoye.querySelector('[data-envoye-cle="sujet"]').textContent.trim();
-        var texte = cleA + ': ' + dernier.a + '\r\n' + cleSujet + ': ' + dernier.sujet + '\r\n\r\n' + dernier.corps;
+        var texte = cleA + DEUX_POINTS + dernier.a + '\r\n' + cleSujet + DEUX_POINTS + dernier.sujet + '\r\n\r\n' + dernier.corps;
         function reussi() { etatCopie(true); setTimeout(function () { etatCopie(false); }, 2400); }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(texte).then(reussi, function () { copieDeSecours(texte) && reussi(); });

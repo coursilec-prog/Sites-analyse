@@ -506,8 +506,9 @@
       if (parElement.has(el) || el.closest(HORS) || el.children.length || el.hasAttribute('data-sans-mouvement')) return;
       var texte = el.textContent;
       if (!/\d/.test(texte)) return;
-      var morceaux = texte.split(/(\d[\d,]*)/);
-      var cibles = morceaux.map(function (m, i) { return i % 2 ? parseInt(m.replace(/,/g, ''), 10) || 0 : 0; });
+      /* milliers séparés par une virgule en anglais, par une espace insécable en français */
+      var morceaux = texte.split(/(\d(?:[\d,]|\u00a0(?=\d{3}))*)/);
+      var cibles = morceaux.map(function (m, i) { return i % 2 ? parseInt(m.replace(/[,\u00a0]/g, ''), 10) || 0 : 0; });
       var d = doubler(el);
       var ecrire = function (p) {
         d.jeu.textContent = morceaux.map(function (m, i) { return i % 2 ? formater(cibles[i] * p, m) : m; }).join('');

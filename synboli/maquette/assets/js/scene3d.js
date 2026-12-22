@@ -1052,8 +1052,8 @@ class Scene {
     this.uPoints.uTaille.value = compact ? .88 : 1;
     /* les points de la galaxie suivent un peu sa taille à l'écran : fins sur une petite galaxie, plus pleins sur une grande */
     this.tailleGal = (compact ? .5 : .56) * borne(Math.sqrt(this.rayon / 310), .82, 1.12);
-    /* sous le texte (ordinateur) : le nuage s'efface à l'approche du bord droit du chapo */
-    c.uLisible.value.set((this.texteDroit - 20) * px, (this.texteDroit + 120) * px, .12, compact ? 0 : 1);
+    /* derrière le bloc de texte (ordinateur) : le nuage est presque effacé, et ne revient qu'à droite de la ligne la plus longue */
+    c.uLisible.value.set((this.texteDroit + 4) * px, (this.texteDroit + 104) * px, .05, compact ? 0 : 1);
     this.hote.classList.toggle('est-compact', compact);
     this.mesurer();
     /* côté des étiquettes des finalistes, choisi une fois pour la taille en cours : à droite de la zone
@@ -1093,17 +1093,23 @@ class Scene {
       const entete = parseFloat(getComputedStyle(racine).getPropertyValue('--entete-h')) || 76;
       this.yLibre = Math.min(legende ? legende.y : h - 110, phases ? phases.y : h);
       zone = { x0: Math.max(l * .458, chapo ? chapo.x + chapo.l + 26 : 0), x1: Math.min(l - 84, l - bord + 84), y0: entete + 42, y1: this.yLibre - 22 };
-      /* bord droit réel du texte du chapo (sa ligne la plus longue) : la galaxie s'efface avant lui */
-      let droit = chapo ? chapo.x + chapo.l - 24 : l * .42;
-      const el = section.querySelector('.ouverture__chapo');
-      if (el && el.offsetParent && doc.createRange) {
-        const champ = doc.createRange();
-        champ.selectNodeContents(el);
-        const lignes = champ.getClientRects(), x0 = this.hote.getBoundingClientRect().left;
-        let m = 0;
-        for (let i = 0; i < lignes.length; i++) m = Math.max(m, lignes[i].right - x0);
-        if (m > l * .2 && m < l * .6) droit = m;
+      /* bord droit réel du bloc de texte (la ligne la plus longue du titre et du chapo) : la galaxie s'efface avant lui */
+      let droit = 0;
+      if (doc.createRange) {
+        const x0 = this.hote.getBoundingClientRect().left, champ = doc.createRange();
+        section.querySelectorAll('.ouverture__titre, .ouverture__chapo').forEach((el) => {
+          if (!el.offsetParent) return;
+          /* les nœuds de texte seulement : les boîtes des lignes du titre occupent toute la colonne */
+          const marche = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+            if (!n.nodeValue.trim()) continue;
+            champ.selectNodeContents(n);
+            const lignes = champ.getClientRects();
+            for (let i = 0; i < lignes.length; i++) droit = Math.max(droit, lignes[i].right - x0);
+          }
+        });
       }
+      if (!(droit > l * .2 && droit < l * .6)) droit = chapo ? chapo.x + chapo.l - 24 : l * .42;
       this.texteDroit = droit;
     }
     this.cadre = zone;
@@ -1854,7 +1860,8 @@ async function monter(hote) {
   const gl = window.WebGL2RenderingContext ? creerContexte(toile, estFige()) : null;
   if (!gl) { repli('webgl'); return; }
   let T;
-  try { T = await import('../vendor/three/three.module.min.js'); }
+  /* chemin relatif à ce module, quelle que soit la page qui le charge (accueil, version française dans un sous-dossier) */
+  try { T = await import(new URL('../vendor/three/three.module.min.js', import.meta.url).href); }
   catch (e) { repli('import'); return; }
   if (API.etat === '2d' || O.scene === '2d') return;       /* le délai de secours d'accueil.js a déjà monté le champ 2D : il reste */
   let scene;

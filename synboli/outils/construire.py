@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Assemble les pages de la maquette Synboli (site en anglais)
+"""Assemble les pages anglaises de la maquette Synboli, puis relance la traduction française
 
 Les parties communes sont tenues dans outils/fragments/ et recopiées dans chaque page de maquette/ :
 
-    <!-- tete -->    <!-- /tete -->      icône, polices préchargées, feuille de style commune
+    <!-- tete -->    <!-- /tete -->      icône, polices préchargées, feuille de style commune, adresses des deux langues
     <!-- entete -->  <!-- /entete -->    en tête, navigation, panneaux Offers et Applications, sélecteur de langue, menu mobile
     <!-- pied -->    <!-- /pied -->      appel final, pied de page, pictogrammes et script commun
 
@@ -18,6 +18,10 @@ de son contenu (?v=...) pour que le navigateur reprenne toujours la dernière ve
     python3 outils/construire.py              met à jour toutes les pages de maquette/
     python3 outils/construire.py index.html   met à jour seulement les pages nommées
     python3 outils/construire.py --verifier   signale les pages qui ne sont pas à jour, sans rien écrire
+
+Ordre : construire.py travaille sur l'anglais (maquette/*.html), puis appelle traduire.py, qui recalcule toute la version
+française (maquette/fr/*.html et assets/data/challenge.fr.json) à partir des pages anglaises à jour et du dictionnaire
+outils/traductions/*.json ; verifier.py se lance en dernier. Ne rien modifier à la main dans maquette/fr/
 """
 import hashlib
 import re
@@ -38,9 +42,9 @@ def commun(texte, page):
         if not chemin.exists():
             continue
         fragment = chemin.read_text(encoding='utf-8').rstrip()
+        fragment = fragment.replace('{page}', page)
         if nom != 'tete':
             fragment = re.sub(rf'<a ([^>]*?)href="{re.escape(page)}"', rf'<a \1href="{page}" aria-current="page"', fragment)
-            fragment = fragment.replace('href="fr/{page}"', f'href="fr/{page}"')
             if page in PAGES_OFFRES:
                 fragment = fragment.replace('data-mega="offres" ', 'data-mega="offres" data-courant ')
             if page in PAGES_APPLICATIONS:
@@ -106,3 +110,10 @@ if __name__ == '__main__':
         print('Pages à mettre à jour :', ', '.join(pas_a_jour) if pas_a_jour else 'aucune')
         sys.exit(1 if pas_a_jour else 0)
     print('Pages mises à jour :', ', '.join(pas_a_jour) if pas_a_jour else 'aucune, tout était à jour')
+
+    import traduire
+    changes, manques, orphelines = traduire.executer()
+    print('Version française :', ', '.join(changes) if changes else 'aucun changement')
+    if manques or orphelines:
+        print(f'{len(manques)} chaînes sans traduction, {len(orphelines)} traductions orphelines : détail avec python3 outils/traduire.py')
+        sys.exit(1)

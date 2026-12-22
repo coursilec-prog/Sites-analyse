@@ -25,9 +25,13 @@
   var calme = html.classList.contains('capture') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var mobile = window.matchMedia('(max-width: 959.98px)');
   var etroit = window.matchMedia('(max-width: 639.98px)');
-  var version = (function () {
-    try { return new URL(document.currentScript.src).searchParams.get('v') || ''; } catch (e) { return ''; }
-  })();
+  /* pages françaises (fr/challenge.html) : données challenge.fr.json, deux points précédés d'une espace, dates en français.
+     L'adresse des données part de celle de ce script, car la page peut être à la racine ou dans fr/ */
+  var francais = html.lang === 'fr';
+  var DEUX_POINTS = francais ? '\u00a0: ' : ': ';
+  var source = (document.currentScript && document.currentScript.src) || new URL('assets/js/challenge.js', document.baseURI).href;
+  var version = new URL(source).searchParams.get('v') || '';
+  var donnees = new URL('../data/challenge' + (francais ? '.fr' : '') + '.json' + (version ? '?v=' + version : ''), source).href;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -95,7 +99,8 @@
   }
   function refTexte() { return D.ui.refPrefix + ' ' + etat.ref.slice(0, 4) + ' ' + etat.ref.slice(4); }
   function dateTexte(longue) {
-    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: longue ? 'long' : 'short', year: 'numeric' }).format(new Date());
+    /* en français, le mois abrégé porte un point (déc.) : il est toujours écrit en entier */
+    return new Intl.DateTimeFormat(francais ? 'fr-FR' : 'en-GB', { day: 'numeric', month: longue || francais ? 'long' : 'short', year: 'numeric' }).format(new Date());
   }
 
   /* ---------- Validation et recommandation ---------- */
@@ -416,21 +421,21 @@
 
   function texteBrief(v) {
     var B = D.brief, F = D.fields, L = [];
-    var ligne = function (cle, val) { L.push(F[cle] + ': ' + (Array.isArray(val) ? (val.join(', ') || B.empty) : (val || B.empty))); };
+    var ligne = function (cle, val) { L.push(F[cle] + DEUX_POINTS + (Array.isArray(val) ? (val.join(', ') || B.empty) : (val || B.empty))); };
     L.push(B.greeting, '', B.intro, '');
-    L.push(B.reference + ': ' + refTexte(), B.date + ': ' + dateTexte(true), '');
+    L.push(B.reference + DEUX_POINTS + refTexte(), B.date + DEUX_POINTS + dateTexte(true), '');
     ligne('industry', v.industry); ligne('application', v.application); ligne('families', v.families); L.push('');
     ligne('must', v.must); ligne('nice', v.nice); L.push('');
     ligne('start', v.start); ligne('regulatory', v.regulatory); ligne('horizon', v.horizon); ligne('quantity', v.quantity); L.push('');
-    if (v.notes) L.push(B.notesTitle + ':', v.notes, '');
+    if (v.notes) L.push(B.notesTitle + DEUX_POINTS.trimEnd(), v.notes, '');
     if (etat.res && reco) {
-      L.push(B.offerTitle + ': ' + reco.offre.name, reco.offre.duration);
-      L.push(B.why + ': ' + reco.pourquoi);
-      L.push(B.also + ': ' + reco.aussi.name + ', ' + reco.aussiPourquoi, '');
+      L.push(B.offerTitle + DEUX_POINTS + reco.offre.name, reco.offre.duration);
+      L.push(B.why + DEUX_POINTS + reco.pourquoi);
+      L.push(B.also + DEUX_POINTS + reco.aussi.name + ', ' + reco.aussiPourquoi, '');
     }
-    L.push(B.link + ': ' + lienPartage(), '');
-    L.push(B.contactTitle + ':');
-    B.contactFields.forEach(function (c) { L.push(c + ': '); });
+    L.push(B.link + DEUX_POINTS + lienPartage(), '');
+    L.push(B.contactTitle + DEUX_POINTS.trimEnd());
+    B.contactFields.forEach(function (c) { L.push(c + DEUX_POINTS); });
     return L.join('\r\n');
   }
 
@@ -1056,7 +1061,7 @@
     }
   }
 
-  fetch('assets/data/challenge.json' + (version ? '?v=' + version : ''), { cache: 'no-cache' })
+  fetch(donnees, { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(demarrer)
     .catch(function () {

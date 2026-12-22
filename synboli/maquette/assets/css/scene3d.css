@@ -35,6 +35,8 @@
 .scene3d__amas { opacity: 0; white-space: nowrap; font-family: var(--mono); font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: .1em;
   text-transform: uppercase; color: var(--texte-doux); transition: color .3s var(--courbe); }
 .scene3d__amas.est-survole { color: var(--encre); }
+/* réserve couleur papier sous le nom, aux bords fondus : l'anneau gradué et les points s'interrompent sous l'étiquette, comme sur une carte */
+.scene3d__amas::before { content: ''; position: absolute; z-index: -1; inset: -5px -5px; border-radius: 6px; background: var(--papier); filter: blur(2.5px); }
 .scene3d__traits .scene3d__filet-amas { stroke-dasharray: none; stroke-dashoffset: 0; stroke-opacity: .4; transition: stroke-opacity .3s var(--courbe); }
 .scene3d__traits .scene3d__filet-amas.est-survole { stroke-opacity: .95; }
 .scene3d__point-amas { fill: var(--papier); stroke: var(--encre); stroke-opacity: .62; stroke-width: 1; opacity: 0; transition: fill .3s var(--courbe); }
@@ -146,7 +148,7 @@
 /* au doigt, la cible dépasse le bouton */
 .ouverture__explorer button::after { content: ''; position: absolute; inset: -7px -3px; }
 .ouverture__explorer button:hover { border-color: var(--encre); }
-.ouverture__explorer-bouton { gap: 9px; padding: 0 15px 0 12px; white-space: nowrap; }
+.ouverture__explorer .ouverture__explorer-bouton { gap: 10px; padding: 0 18px 0 15px; white-space: nowrap; }
 .ouverture__explorer-voyant { position: relative; width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 50%; }
 .ouverture__explorer-voyant::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: currentColor; transform: scale(0);
   transition: transform .35s var(--courbe); }
@@ -154,12 +156,21 @@
 .ouverture__explorer-bouton[aria-pressed="true"] .ouverture__explorer-voyant::before { transform: none; }
 .ouverture__zoom { display: inline-flex; gap: 6px; }
 .ouverture__zoom[hidden] { display: none; }
-.ouverture__zoom-bouton { width: 32px; }
+.ouverture__zoom-bouton { width: 32px; flex: none; }
 /* plus et moins dessinés : aucun signe typographique */
 .ouverture__zoom-bouton::before { content: ''; width: 10px; height: 10px;
   background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1px no-repeat; }
 .ouverture__zoom-bouton[data-zoom="plus"]::before { background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1px no-repeat,
   linear-gradient(currentColor, currentColor) 50% 50% / 1px 100% no-repeat; }
+/* téléphone et tablette : pilules de 40 px, cible tactile de 44 px */
+@media (max-width: 899px) {
+  .ouverture--3d.est-explorable .ouverture__explorer { min-height: 44px; gap: 10px; }
+  .ouverture__explorer button { height: 40px; font-size: 11px; }
+  .ouverture__explorer button::after { inset: -2px; }
+  .ouverture__explorer .ouverture__explorer-bouton { padding: 0 20px 0 16px; }
+  .ouverture__zoom { gap: 8px; }
+  .ouverture__zoom-bouton { width: 40px; }
+}
 @media (min-width: 900px) {
   .ouverture--3d.est-explorable .ouverture__explorer { grid-column: 1; grid-row: 2; margin-top: 0; }
   .ouverture__explorer button { font-size: 11px; }

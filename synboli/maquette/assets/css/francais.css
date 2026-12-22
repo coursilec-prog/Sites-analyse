@@ -1,0 +1,22 @@
+/* Synboli, ajustements de la version française (chargé seulement par les pages de fr/, après toutes les autres feuilles)
+   Les mots français sont plus longs : tailles, coupes et largeurs reprises ici, sans toucher aux styles anglais */
+
+/* 1. Accueil, titre d'ouverture : trois lignes, jamais quatre (« Créer un polymère » mesure 7,8 fois la taille du texte) */
+.ouverture__titre { font-size: min(2.875rem, calc((100vw - 2 * var(--marge)) / 7.9)); }
+.ouverture__titre .ligne { white-space: nowrap; }
+@media (min-width: 900px) {
+  .ouverture__titre { font-size: min(5.68vw, 5.6rem); }
+}
+
+/* 2. Accueil, « L'IA prédit, notre laboratoire produit » : la deuxième ligne mesure 10,2 fois la taille du texte */
+@media (min-width: 640px) {
+  .tirage__titre { font-size: min(4.25rem, calc((100vw - 2 * var(--marge)) / 10.3)); }
+}
+@media (min-width: 900px) {
+  .tirage__titre { font-size: min(5.05vw, 4.6rem); }
+}
+
+/* 3. Technologie, étiquettes des cinq flacons sur téléphone : « Polymère 01 » sur deux lignes plutôt que collé au voisin */
+@media (max-width: 639px) {
+  .tec-flacon__num { padding-inline: 4px; line-height: 1.45; white-space: normal; }
+}

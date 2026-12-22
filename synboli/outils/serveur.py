@@ -4,7 +4,7 @@
     python3 outils/serveur.py          puis ouvrir http://localhost:8790
     python3 outils/serveur.py 8000     pour choisir le port
 
-Les pages inconnues reçoivent 404.html, comme sur le lien de démonstration
+Les pages inconnues reçoivent 404.html, comme sur le lien de démonstration, et fr/404.html sous fr/
 """
 import http.server
 import sys
@@ -23,7 +23,9 @@ class Serveur(http.server.SimpleHTTPRequestHandler):
 
     def send_error(self, code, message=None, explain=None):
         if code == 404 and (RACINE / '404.html').exists():
-            corps = (RACINE / '404.html').read_bytes()
+            francaise = RACINE / 'fr' / '404.html'
+            page = francaise if self.path.startswith('/fr/') and francaise.exists() else RACINE / '404.html'
+            corps = page.read_bytes()
             self.send_response(404)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(corps)))
