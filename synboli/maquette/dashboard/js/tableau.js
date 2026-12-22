@@ -11,7 +11,7 @@
 
   var M = window.Magasin, D = document, R = D.documentElement;
   var T = window.Tableau = {};
-  var CALME = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var A = window.Ambiance, CALME = A.calme();
 
   /* 1. Outils et gabarit ------------------------------------------------------------------------------------ */
 
@@ -248,8 +248,8 @@
     if (!zone) zone = h`<div class="avis-zone" role="status" aria-live="polite"></div>`;
     var hote = dialogueOuvert() || D.body; if (zone.parentNode !== hote) hote.append(zone);
     var ton = o.ton || 'ok', minuteur = null, fini = false;
-    function fermer() { if (fini) return; fini = true; clearTimeout(minuteur); a.classList.add('sort'); setTimeout(function () { a.remove(); }, CALME ? 0 : 220); }
-    var a = h`<div class="avis avis--${ton}">
+    function fermer() { if (fini) return; fini = true; clearTimeout(minuteur); a.classList.add('sort'); setTimeout(function () { a.remove(); if (o.surFermer) o.surFermer(); }, CALME ? 0 : 220); }
+    var a = h`<div class="avis avis--${ton} ${o.scene ? 'avis--scene' : ''}">${o.scene || null}
       <span class="avis__signe">${icone(ton === 'alerte' ? 'alerte' : ton === 'info' ? 'info' : 'coche', 16)}</span>
       <span class="avis__mots"><span class="avis__texte">${texte}</span>${o.annuler || o.action ? h`<span class="avis__actions">
       ${o.annuler ? h`<button type="button" class="avis__action" onclick=${function () { fermer(); o.annuler(); }}>Annuler</button>` : null}
@@ -301,7 +301,7 @@
     if (o.contenu) corps.append(o.contenu instanceof Node ? o.contenu : h(o.contenu));
     var boite = h`<div class="fenetre__boite">
       <header class="fenetre__tete">
-        <div>${o.surtitre ? h`<p class="mono fenetre__surtitre">${o.surtitre}</p>` : null}<h2 class="fenetre__titre" id="${ident}">${o.titre}</h2></div>
+        <div>${o.surtitre ? h`<p class="fenetre__surtitre">${o.surtitre}</p>` : null}<h2 class="fenetre__titre" id="${ident}">${o.titre}</h2></div>
         <button type="button" class="bt bt--icone bt--nu" aria-label="Fermer" onclick=${function () { f.fermer(); }}>${icone('fermer')}</button>
       </header>
       ${o.texte ? h`<p class="fenetre__texte">${o.texte}</p>` : null}
@@ -343,7 +343,7 @@
     if (o.contenu) corps.append(o.contenu instanceof Node ? o.contenu : h(o.contenu));
     if (o.pied) pied.append(o.pied instanceof Node ? o.pied : h(o.pied));
     var boite = h`<div class="volet__boite">
-      <header class="volet__tete"><div class="volet__noms">${o.surtitre ? h`<p class="mono volet__surtitre">${o.surtitre}</p>` : null}<h2 class="volet__titre" id="${ident}">${o.titre || ''}</h2></div>
+      <header class="volet__tete"><div class="volet__noms">${o.surtitre ? h`<p class="volet__surtitre">${o.surtitre}</p>` : null}<h2 class="volet__titre" id="${ident}">${o.titre || ''}</h2></div>
       <button type="button" class="bt bt--icone bt--nu" aria-label="Fermer le panneau" onclick=${function () { f.fermer(); }}>${icone('fermer')}</button></header></div>`;
     boite.append(corps); if (o.pied) boite.append(pied);
     var f = dialogue('volet' + (o.large ? ' volet--large' : '') + (o.classe ? ' ' + o.classe : ''), boite, o);
@@ -361,7 +361,7 @@
     items.forEach(function (i) {
       if (!i) return;
       if (i === '-') { el.append(h`<div class="menu__filet" role="separator"></div>`); return; }
-      if (i.entete) { el.append(h`<p class="menu__entete mono">${i.entete}</p>`); return; }
+      if (i.entete) { el.append(h`<p class="menu__entete">${i.entete}</p>`); return; }
       var coche = i.coche !== undefined;
       el.append(h`<button type="button" class="menu__item ${i.danger ? 'menu__item--danger' : ''}" role="${coche ? 'menuitemradio' : 'menuitem'}" ${coche ? 'aria-checked=' + (i.coche ? 'true' : 'false') : ''} tabindex="-1" ${i.droit ? 'data-droit=' + i.droit : ''} ${i.inactif ? 'disabled' : ''}
         onclick=${function () { m.fermer(true); i.faire && i.faire(); }}>
@@ -550,7 +550,7 @@
     return h`<header class="vue-tete">
       <div class="vue-tete__noms">
         ${o.retour ? h`<a class="vue-tete__retour" href="${o.retour}">${icone('fleche-gauche', 16)}${o.retourTexte || 'Retour'}</a>` : null}
-        ${o.surtitre ? h`<p class="mono vue-tete__surtitre">${o.surtitre}</p>` : null}
+        ${o.surtitre && !NAV.some(function (g) { return g.nom === o.surtitre; }) ? h`<p class="vue-tete__surtitre">${o.surtitre}</p>` : null}
         <h1 class="vue-tete__titre">${o.titre}</h1>
         ${o.texte ? h`<p class="vue-tete__texte">${o.texte}</p>` : null}
       </div>
@@ -559,15 +559,30 @@
   function vide(o) {
     return h`<div class="vide"><span class="vide__signe" aria-hidden="true">${icone(o.icone || 'molecule', 22)}</span><p class="vide__titre">${o.titre}</p>${o.texte ? h`<p class="vide__texte">${o.texte}</p>` : null}${o.action || null}</div>`;
   }
+  /* chaque chiffre glisse de l'ancienne valeur à la nouvelle ; le texte complet est posé d'emblée pour les lecteurs d'écran */
+  function rouler(el, texte, avant) {
+    el.textContent = texte;
+    if (CALME || !avant || avant === texte || !/\d/.test(texte)) return;
+    var f = h`<span class="roule" aria-hidden="true"></span>`, pistes = [], d = avant.replace(/\D/g, ''), n = texte.replace(/\D/g, ''), k = 0;
+    texte.split('').forEach(function (c) {
+      if (!/\d/.test(c)) { f.append(h`<span>${c}</span>`); return; }
+      var de = +(d.charAt(d.length - n.length + k) || 0), vers = +c; k++;
+      var s = h`<span>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (x) { return h`<i>${x}</i>`; })}</span>`; s.style.transform = 'translateY(-' + de + 'em)'; f.append(s); pistes.push([s, de, vers]);
+    });
+    el.replaceChildren(h`<span class="sr">${texte}</span>`, f);
+    requestAnimationFrame(function () { Promise.all(pistes.map(function (x, i) { return x[0].animate([{ transform: 'translateY(-' + x[1] + 'em)' }, { transform: 'translateY(-' + x[2] + 'em)' }], { duration: 420 + i * 60, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).finished; })).then(function () { if (el.contains(f)) el.textContent = texte; }, function () {}); });
+  }
+  var chiffresLus = {};
   function chiffre(o) {
     var ev = o.evolution, serie = h`<div class="cle__serie"></div>`;
     var signe = ev === undefined || ev === null || isNaN(ev) ? null : h`<span class="cle__evolution cle__evolution--${ev > 0 ? 'hausse' : ev < 0 ? 'baisse' : 'stable'}">${icone(ev > 0 ? 'fleche-haut' : ev < 0 ? 'fleche-bas' : 'moins', 12)}<span class="sr">${ev > 0 ? 'en hausse de' : ev < 0 ? 'en baisse de' : 'stable,'} </span>${nombre(Math.abs(ev))} %</span>`;
     var el = h`<${brut(o.lien ? 'a href="' + e(o.lien) + '"' : 'div')} class="cle">
-      <span class="cle__tete"><span class="mono cle__nom">${o.libelle}</span>${o.icone ? icone(o.icone, 16) : null}</span>
+      <span class="cle__tete"><span class="cle__nom">${o.libelle}</span>${o.icone ? icone(o.icone, 16) : null}</span>
       <span class="cle__valeur"><span class="cle__nombre">${typeof o.valeur === 'number' ? nombre(o.valeur) : o.valeur}</span>${o.unite ? h`<span class="cle__unite">${o.unite}</span>` : null}</span>
       ${o.serie ? serie : null}
       <span class="cle__pied">${signe}<span class="cle__note">${o.note || ''}</span></span>
     </${brut(o.lien ? 'a' : 'div')}>`;
+    var ecrit = q('.cle__nombre', el), cleVue = (courante ? courante.nom : '') + '/' + o.libelle; rouler(ecrit, ecrit.textContent, chiffresLus[cleVue]); chiffresLus[cleVue] = typeof o.valeur === 'number' ? nombre(o.valeur) : String(o.valeur);
     if (o.serie) requestAnimationFrame(function () { if (T.graphe) T.graphe.etincelle(serie, o.serie, { titre: o.libelle }); });
     return el;
   }
@@ -850,7 +865,7 @@
     var c = compteurs(), actif = courante ? courante.nom : route().vue;
     nav.replaceChildren.apply(nav, NAV.map(function (g, n) {
       var items = g.items.filter(function (i) { return peut(DROIT_VUE[i.id]); }); if (!items.length) return '';
-      return h`<div class="nav__groupe">${g.nom ? h`<p class="nav__nom mono" id="nav${n}">${g.nom}</p>` : null}<ul ${g.nom ? 'aria-labelledby=nav' + n : ''}>${items.map(function (i) {
+      return h`<div class="nav__groupe">${g.nom ? h`<p class="nav__nom" id="nav${n}">${g.nom}</p>` : null}<ul ${g.nom ? 'aria-labelledby=nav' + n : ''}>${items.map(function (i) {
         var k = c[i.id], vif = k && typeof k === 'object', v = vif ? k.n : k;
         return h`<li><a class="nav__lien" href="#/${i.id}" data-vue="${i.id}" ${i.id === actif ? 'aria-current=page' : ''}>${icone(i.id)}<span class="nav__texte">${i.nom}</span>${v ? h`<span class="nav__compte ${vif ? 'nav__compte--vif' : ''}">${nombre(v)}${vif ? h`<span class="sr"> ${k.mot}</span>` : null}</span>` : null}</a></li>`;
       })}</ul></div>`;
@@ -876,10 +891,9 @@
       menu(ev.currentTarget, [{ entete: 'Voir comme' }].concat(Object.keys(ROLES).map(function (k) { return { texte: ROLES[k].nom, note: ROLES[k].texte, coche: k === r, faire: function () { if (k !== role()) voirComme(k); } }; }), ['-', { texte: 'Écran de connexion', icone: 'deconnexion', faire: function () { location.href = 'connexion.html'; } }]));
     }}><span class="compte-role__signe" aria-hidden="true">${icone(r === 'administrateur' ? 'bouclier' : r === 'editeur' ? 'crayon' : 'oeil', 16)}</span><span class="compte-role__noms"><strong>${ROLES[r].nom}</strong><small>${r === 'administrateur' ? 'Accès complet' : 'Aperçu du rôle'}</small></span>${icone('chevron-haut', 16)}</button>`);
     R.classList.toggle('role-apercu', r !== 'administrateur'); appliquerDroits(D.body);
-    var d = q('.demo'), autre = r !== 'administrateur'; if (!d) return;
-    if (d.dataset.role === r) return; d.dataset.role = r; d.classList.toggle('demo--role', autre);
-    q('p', d).replaceChildren(autre ? h`<strong>Vu comme ${ROLES[r].nom}</strong><span class="demo__long"> : l'interface se limite à ses droits</span>` : h`<strong>Démonstration</strong><span class="demo__long"> : vos modifications restent dans ce navigateur</span>`);
-    q('#zero').textContent = autre ? 'Quitter cet aperçu' : 'Tout remettre à zéro';
+    var d = q('#vu-comme'), autre = r !== 'administrateur'; if (!d || d.dataset.role === r) return;
+    d.dataset.role = r; d.hidden = !autre;
+    d.replaceChildren(autre ? h`<p>${icone('oeil', 16)}<span><strong>Vu comme ${ROLES[r].nom}</strong><span class="vu-comme__long"> : l'interface se limite à ses droits</span></span></p><button type="button" class="bt bt--mini" onclick=${function () { voirComme('administrateur'); }}>Quitter cet aperçu</button>` : '');
   }
 
   /* 8. Barre haute, publication ----------------------------------------------------------------------------- */
@@ -888,17 +902,16 @@
   function etatEnregistrement(e2) {
     var z = q('#enregistre'); if (!z) return; clearTimeout(minEnregistre);
     if (e2 === 'cours') { z.dataset.etat = 'cours'; z.lastElementChild.textContent = 'Enregistrement'; return; }
-    minEnregistre = setTimeout(function () { z.dataset.etat = 'ok'; z.lastElementChild.textContent = 'Enregistré à ' + date(new Date().toISOString(), 'heure'); }, 260);
+    minEnregistre = setTimeout(function () { z.dataset.etat = 'ok'; z.lastElementChild.textContent = 'Enregistré à ' + date(new Date().toISOString(), 'heure'); z.dataset.bulle = z.lastElementChild.textContent + ' dans ce navigateur'; }, 260);
   }
   var nbDiff = 0;
   function etatBarre() {
     var modif = M.modifie(), l = modif ? differences(M.contenu('enligne'), M.contenu('travail')) : [];
     nbDiff = l.length;
-    var z = q('#modifs'), b = q('#publier'); if (!z) return;
-    z.dataset.n = nbDiff;
-    z.replaceChildren(h`<span class="pastille ${nbDiff ? 'pastille--cuivre' : 'pastille--vert'}" aria-hidden="true"></span><span class="modifs__long">${nbDiff ? nombre(nbDiff) + (nbDiff > 1 ? ' modifications non publiées' : ' modification non publiée') : 'Site à jour'}</span><span class="modifs__court" aria-hidden="true">${nbDiff ? nombre(nbDiff) : ''}</span>`);
-    b.classList.toggle('bt--cuivre', nbDiff > 0);
-    b.setAttribute('aria-label', nbDiff ? 'Mettre en ligne, ' + z.textContent : 'Mettre en ligne');
+    var b = q('#publier'), k = q('#compte-modifs'), avant = +b.dataset.n || 0, mots = nbDiff ? nombre(nbDiff) + (nbDiff > 1 ? ' modifications non publiées' : ' modification non publiée') : 'Site à jour';
+    b.dataset.n = nbDiff; k.hidden = !nbDiff; k.textContent = nbDiff > 99 ? '99+' : nbDiff; b.dataset.bulle = mots;
+    b.classList.toggle('bt--cuivre', nbDiff > 0); b.setAttribute('aria-label', nbDiff ? 'Mettre en ligne, ' + mots : 'Mettre en ligne');
+    if (demarree && nbDiff > avant && !CALME) { k.classList.remove('vient'); void k.offsetWidth; k.classList.add('vient'); }
     D.dispatchEvent(new CustomEvent('tableau:modifs', { detail: nbDiff }));
   }
 
@@ -916,23 +929,28 @@
       l = differences(M.contenu('enligne'), M.contenu('travail'));
       if (!l.length) { f.fermer(); message('Toutes les modifications ont été rétablies', { ton: 'info' }); return; }
       var pages = {}; l.forEach(function (d) { pages[d.groupe] = 1; });
-      zoneListe.replaceChildren(h`<p class="publication__resume"><strong class="chiffre-l">${nombre(l.length)}</strong><span>${l.length > 1 ? 'modifications' : 'modification'} dans ${nombre(Object.keys(pages).length)} ${Object.keys(pages).length > 1 ? 'parties' : 'partie'} du site</span></p>`,
-        listeDifferences(l, { defaire: function (d) { defaire(d); dessiner(); } }));
+      if (scene && nScene !== Math.min(6, l.length)) { scene.detruire(); toile.remove(); scene = null; }
+      if (!scene) { nScene = Math.min(6, l.length); toile = h`<div class="publication__scene" aria-hidden="true"></div>`; scene = window.Matiere.assemblage(toile, nScene); }
+      resume.replaceChildren(h`<p class="publication__resume"><strong class="chiffre-l">${nombre(l.length)}</strong><span>${l.length > 1 ? 'modifications' : 'modification'} dans ${nombre(Object.keys(pages).length)} ${Object.keys(pages).length > 1 ? 'parties' : 'partie'} du site</span></p>`); resume.append(toile);
+      zoneListe.replaceChildren(listeDifferences(l, { defaire: function (d) { defaire(d); dessiner(); } }));
     }
-    var zoneListe = h`<div class="publication__liste"></div>`;
-    corps.append(zoneListe, nom);
+    var zoneListe = h`<div class="publication__liste"></div>`, resume = h`<div class="publication__tete"></div>`, scene = null, toile = null, nScene = 0, partie = false;
+    corps.append(resume, zoneListe, nom);
     var f = modale({
       surtitre: 'Mise en ligne', titre: 'Vérifier puis publier', contenu: corps, large: true, classe: 'publication',
-      actions: [{ texte: 'Aperçu du site', icone: 'oeil', ferme: false, faire: function () { voirSite(true); } }, { texte: 'Mettre en ligne', icone: 'publier', cuivre: true, principal: true, faire: function () { mettreEnLigne(nom.valeur().trim() || resumer(l)); } }]
+      actions: [{ texte: 'Aperçu du site', icone: 'oeil', ferme: false, faire: function () { voirSite(true); } }, { texte: 'Mettre en ligne', icone: 'publier', cuivre: true, principal: true, faire: function () { var titre = nom.valeur().trim() || resumer(l), place = toile && toile.getBoundingClientRect(); partie = true; f.fermer(); mettreEnLigne(titre, scene && { scene: scene, toile: toile, place: place }); } }],
+      surFermer: function () { if (!partie && scene) setTimeout(function () { scene.detruire(); }, 220); }
     });
     dessiner();
     var b = q('[data-principal]', f.el); if (b) b.focus();
   }
-  function mettreEnLigne(titre) {
+  /* les billes en attente quittent la fenêtre, rejoignent la chaîne dans l'avis et passent au vert ; rien n'attend la fin du mouvement */
+  function mettreEnLigne(titre, matiere) {
     var avant = M.contenu('enligne');
-    if (!M.publier(titre)) { message('Le navigateur refuse d’enregistrer, son espace est peut être plein', { ton: 'alerte' }); return; }
+    if (!M.publier(titre)) { if (matiere) matiere.scene.detruire(); message('Le navigateur refuse d’enregistrer, son espace est peut être plein', { ton: 'alerte' }); return; }
     q('#publier').classList.add('bt--parti'); setTimeout(function () { q('#publier').classList.remove('bt--parti'); }, 900);
     message('Le site est en ligne avec vos modifications', {
+      scene: matiere ? matiere.toile : null, surFermer: function () { if (matiere) matiere.scene.detruire(); },
       action: { texte: 'Voir le site', faire: voirSite },
       annuler: function () {
         var d = M.lire(); d.enligne = avant; d.versions.shift();
@@ -941,6 +959,10 @@
         message('Mise en ligne annulée, vos modifications restent à publier', { ton: 'info' });
       }
     });
+    if (!matiere) return;
+    var t = matiere.toile, p = matiere.place, n = t.getBoundingClientRect();
+    if (!CALME && p && p.width && n.width) t.animate([{ transform: 'translate(' + (p.left - n.left) + 'px,' + (p.top - n.top) + 'px) scale(' + p.width / n.width + ')' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    matiere.scene.partir();
   }
   function adressePage(apercu) {
     var r = route(), p = r.vue === 'pages' && r.params[0] ? contenus.page(r.params[0]) : null, c = p ? p.chemin || p.id + '.html' : { actualites: 'news.html', postes: 'careers.html', demandes: 'contact.html', newsletter: 'news.html' }[r.vue] || 'index.html';
@@ -950,16 +972,8 @@
   }
   function voirSite(apercu) { vider(); window.open(adressePage(apercu === true), '_blank'); }
 
-  function themeTableau(t) {
-    R.dataset.theme = t; T.theme = t; try { localStorage.setItem('synboli.tableau.theme', t); } catch (x) { /* refusé */ }
-    var m = q('meta[name=theme-color]'); if (m) m.content = t === 'sombre' ? '#191a24' : '#f7f7f8';
-    var b = q('#theme'); if (b) { b.replaceChildren(h`<span>${icone(t === 'sombre' ? 'soleil' : 'lune')}</span>`); b.setAttribute('aria-label', t === 'sombre' ? 'Passer le tableau de bord en clair' : 'Passer le tableau de bord en sombre'); b.setAttribute('data-bulle', t === 'sombre' ? 'Tableau de bord clair' : 'Tableau de bord sombre'); }
-    D.dispatchEvent(new CustomEvent('tableau:theme', { detail: t }));
-  }
-  function basculerTheme() {
-    var t = T.theme === 'sombre' ? 'clair' : 'sombre';
-    if (D.startViewTransition && !CALME) D.startViewTransition(function () { themeTableau(t); }); else themeTableau(t);
-  }
+  function basculerTheme() { A.basculer(); }
+  D.addEventListener('tableau:theme', function (ev) { T.theme = ev.detail; });
   function changerLangue(l) {
     if (l !== 'fr' && l !== 'en' || l === T.langue) return;
     vider(); T.langue = l; try { localStorage.setItem('synboli.tableau.langue', l); } catch (x) { /* refusé */ }
@@ -993,6 +1007,7 @@
     { id: 'theme', titre: 'Changer le thème du tableau de bord', icone: 'lune', mots: 'sombre clair nuit jour', touche: 'T', faire: function () { basculerTheme(); } },
     { id: 'langue', titre: 'Changer la langue du contenu', icone: 'langue', mots: 'français anglais', faire: function () { changerLangue(T.langue === 'fr' ? 'en' : 'fr'); } },
     { id: 'sauver', titre: 'Télécharger une sauvegarde', icone: 'sauvegarde', mots: 'exporter fichier', droit: 'exporter', faire: function () { sauvegarder(); } },
+    { id: 'maquette', titre: 'À propos de cette maquette', icone: 'info', mots: 'proposition démonstration', faire: function () { A.maquette(); } },
     { id: 'raccourcis', titre: 'Raccourcis clavier', icone: 'clavier', mots: 'touches aide', touche: '?', faire: function () { raccourcis(); } },
     { id: 'exemples', titre: 'Retirer les données d’exemple', icone: 'corbeille', mots: 'démonstration vider', droit: 'reglages', si: exemples, faire: function () { retirerExemples(); } },
     { id: 'zero', titre: 'Tout remettre à zéro', icone: 'recharger', mots: 'démonstration effacer réinitialiser', droit: 'reglages', faire: function () { toutRemettre(); } }
@@ -1092,7 +1107,7 @@
     var saisie = h`<input class="palette__saisie" type="text" role="combobox" aria-expanded="true" aria-controls="palette-liste" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Rechercher une page, un texte, une demande, une action" aria-label="Rechercher dans le tableau de bord" autofocus>`;
     var liste = h`<div class="palette__liste" id="palette-liste" role="listbox" aria-label="Résultats"></div>`;
     var boite = h`<div class="palette__boite"><div class="palette__tete">${icone('recherche', 20)}${saisie}<button type="button" class="touche palette__echap" aria-label="Fermer la recherche" onclick=${function () { f.fermer(); }}>Échap</button></div>${liste}
-      <footer class="palette__pied"><span><kbd class="touche">↑</kbd><kbd class="touche">↓</kbd> choisir</span><span><kbd class="touche">Entrée</kbd> ouvrir</span><span class="palette__compte mono" aria-live="polite"></span></footer></div>`;
+      <footer class="palette__pied"><span><kbd class="touche">↑</kbd><kbd class="touche">↓</kbd> choisir</span><span><kbd class="touche">Entrée</kbd> ouvrir</span><span class="palette__compte" aria-live="polite"></span></footer></div>`;
     var plats = [], actif = 0;
     function marquer(i, defiler) {
       actif = Math.max(0, Math.min(i, plats.length - 1));
@@ -1102,7 +1117,7 @@
     function dessiner() {
       var r = chercher(saisie.value); plats = [];
       liste.replaceChildren.apply(liste, r.groupes.map(function (g) {
-        return h`<div class="palette__groupe" role="group" aria-label="${g.nom}"><p class="palette__nom mono" aria-hidden="true">${g.nom}</p>${g.items.map(function (x) {
+        return h`<div class="palette__groupe" role="group" aria-label="${g.nom}"><p class="palette__nom" aria-hidden="true">${g.nom}</p>${g.items.map(function (x) {
           var i = plats.push(x) - 1;
           return h`<div class="palette__item" role="option" id="po${i}" aria-selected="false" onpointermove=${function () { if (actif !== i) marquer(i); }} onclick=${function () { choisir(i); }}>${icone(x.icone, 18)}<span class="palette__titre">${surligner(x.titre, r.requete)}</span>${x.detail ? h`<span class="palette__detail">${x.detail}</span>` : null}${x.touche ? h`<kbd class="touche">${x.touche}</kbd>` : null}${icone('entree', 16)}</div>`;
         })}</div>`;
@@ -1127,8 +1142,8 @@
     var l = [['Rechercher ou lancer une commande', ['Ctrl', 'K']], ['Rechercher', ['/']], ['Mettre en ligne', ['Ctrl', 'Entrée']], ['Changer de thème', ['T']], ['Replier la barre latérale', ['B']], ['Fermer une fenêtre', ['Échap']], ['Cette aide', ['?']]];
     modale({
       surtitre: 'Aide', titre: 'Raccourcis clavier', large: true,
-      contenu: h`<div class="raccourcis"><div><h3 class="mono">Partout</h3><dl>${l.map(function (x) { return h`<div><dt>${x[0]}</dt><dd>${x[1].map(function (k) { return h`<kbd class="touche">${k}</kbd>`; })}</dd></div>`; })}</dl></div>
-        <div><h3 class="mono">Aller à, touche G puis</h3><dl>${itemsNav().filter(function (i) { return peut(DROIT_VUE[i.id]); }).map(function (i) { return h`<div><dt>${i.nom}</dt><dd><kbd class="touche">G</kbd><kbd class="touche">${i.touche}</kbd></dd></div>`; })}</dl></div></div>`
+      contenu: h`<div class="raccourcis"><div><h3>Partout</h3><dl>${l.map(function (x) { return h`<div><dt>${x[0]}</dt><dd>${x[1].map(function (k) { return h`<kbd class="touche">${k}</kbd>`; })}</dd></div>`; })}</dl></div>
+        <div><h3>Aller à, touche G puis</h3><dl>${itemsNav().filter(function (i) { return peut(DROIT_VUE[i.id]); }).map(function (i) { return h`<div><dt>${i.nom}</dt><dd><kbd class="touche">G</kbd><kbd class="touche">${i.touche}</kbd></dd></div>`; })}</dl></div></div>`
     });
   }
   var attendG = 0;
@@ -1172,24 +1187,22 @@
     q('#recherche').addEventListener('click', function () { palette(); });
     q('#recherche-mobile').addEventListener('click', function () { palette(); });
     q('#publier').addEventListener('click', publier);
-    q('#modifs').addEventListener('click', publier);
     q('#site').addEventListener('click', function (ev) {
       menu(ev.currentTarget, [
         { texte: 'Site en ligne', note: 'Ce que voient vos visiteurs', icone: 'globe', faire: function () { voirSite(); } },
         { texte: 'Aperçu', note: 'Avec les modifications non publiées', icone: 'oeil', faire: function () { voirSite(true); } }
       ]);
     });
-    q('#theme').addEventListener('click', basculerTheme);
     qq('#langue button').forEach(function (b) { b.addEventListener('click', function () { changerLangue(b.dataset.l); }); });
     q('#replier').addEventListener('click', function () { replier(!R.classList.contains('cote-replie')); });
     q('#tiroir').addEventListener('click', function () { if (R.classList.contains('tiroir')) fermerTiroir(true); else ouvrirTiroir(); });
     q('#voile').addEventListener('click', function () { fermerTiroir(true); });
-    q('#zero').addEventListener('click', function () { if (role() !== 'administrateur') voirComme('administrateur'); else toutRemettre(); });
+    q('#zero').addEventListener('click', toutRemettre);
     q('#plus').addEventListener('click', function (ev) {
       menu(ev.currentTarget, [
         { texte: 'Site en ligne', icone: 'globe', faire: function () { voirSite(); } }, { texte: 'Aperçu des modifications', icone: 'oeil', faire: function () { voirSite(true); } }, '-',
         { entete: 'Langue du contenu' }, { texte: 'Français', coche: T.langue === 'fr', faire: function () { changerLangue('fr'); } }, { texte: 'Anglais', coche: T.langue === 'en', faire: function () { changerLangue('en'); } }, '-',
-        { texte: T.theme === 'sombre' ? 'Tableau de bord clair' : 'Tableau de bord sombre', icone: T.theme === 'sombre' ? 'soleil' : 'lune', faire: basculerTheme }
+        { texte: 'À propos de cette maquette', icone: 'info', faire: A.maquette }
       ]);
     });
     addEventListener('resize', largeurCote); largeurCote();
@@ -1204,19 +1217,19 @@
     elVue = q('#contenu');
     try { T.langue = localStorage.getItem('synboli.tableau.langue') === 'en' ? 'en' : 'fr'; } catch (x) { T.langue = 'fr'; }
     try { if (localStorage.getItem('synboli.tableau.cote') === 'replie') replier(true); } catch (x) { /* refusé */ }
-    brancher(); themeTableau(R.dataset.theme === 'clair' ? 'clair' : 'sombre'); marquerLangue(); dessinerNav();
+    brancher(); marquerLangue(); dessinerNav();
     Promise.all([T.amorce, amorcerExemples()]).then(function () {
       pret = true; dessinerNav(); etatBarre(); afficher(true); demarree = true; R.classList.add('pret');
-      D.dispatchEvent(new Event('tableau:pret'));
+      D.dispatchEvent(new Event('tableau:pret')); A.premiere();
     });
   }
 
   Object.assign(T, {
     vue: vue, aller: aller, route: route, rafraichir: rafraichir, h: h, brut: brut, e: e, typo: typo, texteDe: texteDe, sansAccent: sansAccent, q: q, qq: qq, icone: icone,
     message: message, confirmer: confirmer, panneau: panneau, modale: modale, menu: menu, date: date, nombre: nombre, octets: octets, duree: duree, telecharger: telecharger, csv: csv, copier: copier, badge: badge,
-    langue: 'fr', theme: R.dataset.theme || 'sombre', changerLangue: changerLangue, basculerTheme: basculerTheme, contenus: contenus, ecrire: ecrire, vider: vider,
+    langue: 'fr', theme: A.valeur(), changerLangue: changerLangue, basculerTheme: basculerTheme, contenus: contenus, ecrire: ecrire, vider: vider,
     ecouter: function (f) { var s = M.ecouter(f); T._quitter.push(s); return s; }, surQuitter: function (f) { T._quitter.push(f); },
-    peut: peut, role: role, voirComme: voirComme, roles: ROLES, droits: DROITS, droitsDe: droitsDe, champ: champ, entete: entete, vide: vide, chiffre: chiffre,
+    peut: peut, role: role, voirComme: voirComme, roles: ROLES, droits: DROITS, droitsDe: droitsDe, champ: champ, entete: entete, vide: vide, chiffre: chiffre, rouler: rouler,
     visites: visites, exemples: exemples, avecExemples: avecExemples, retirerExemples: retirerExemples, differences: differences, listeDifferences: listeDifferences, motsCompares: motsCompares, defaire: defaire, resumer: resumer,
     publier: publier, voirSite: voirSite, sauvegarder: sauvegarder, reprendre: reprendre, remanier: remanier, origine: origine, poserValeur: poserValeur, toutRemettre: toutRemettre, palette: palette, raccourcis: raccourcis, action: function (a) { actions.push(a); }, annoncer: annoncer, calme: CALME, nav: NAV
   });

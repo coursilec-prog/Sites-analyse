@@ -602,6 +602,20 @@
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       l.forEach((x, i) => { const d = avant[i] - x.getBoundingClientRect().top; if (d) x.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' }); });
     }
+    /* la ligne lâchée rejoint sa place sur un ressort, avec l'élan de la main ; si la liste est redessinée entre temps, le mouvement continue sur la nouvelle ligne */
+    function lancer(li, rang, ecart, vitesse) {
+      if (window.Ambiance.calme() || (!ecart && !vitesse)) return;
+      let x = ecart, v = Math.max(-2600, Math.min(2600, vitesse)), avant = performance.now(), el = li;
+      const pas = (t) => {
+        if (!el.isConnected) { el = items()[rang]; if (!el) return; }
+        for (let r = Math.min(.05, (t - avant) / 1000); r > 0; r -= .008) { const d = Math.min(.008, r); v += (-x * 420 - v * 27) * d; x += v * d; }
+        avant = t;
+        if (Math.abs(x) < .4 && Math.abs(v) < 12) { el.style.transform = ''; el.classList.remove('se-pose'); return; }
+        el.classList.add('se-pose'); el.style.transform = `translateY(${x.toFixed(2)}px)`;
+        requestAnimationFrame(pas);
+      };
+      el.classList.add('se-pose'); el.style.transform = `translateY(${x}px)`; requestAnimationFrame(pas);
+    }
     liste.addEventListener('keydown', (e) => {
       const p = e.target.closest && e.target.closest(o.poignee);
       if (!p || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
@@ -616,18 +630,20 @@
       p.focus();
       const li = p.closest(o.items), l = items(), de = l.indexOf(li), y0 = e.clientY;
       const rects = l.map((x) => x.getBoundingClientRect()), h = rects[de].height;
-      let vers = de;
+      let vers = de, dernier = e.clientY, quand = e.timeStamp, vitesse = 0;
       li.classList.add('est-portee');
       liste.classList.add('est-en-ordre');
       try { p.setPointerCapture(e.pointerId); } catch (err) { /* pointeur déjà relâché */ }
       const bouger = (ev) => {
+        const dt = ev.timeStamp - quand; if (dt > 0) { vitesse = vitesse * .6 + (ev.clientY - dernier) / dt * 1000 * .4; quand = ev.timeStamp; dernier = ev.clientY; }
         const dy = ev.clientY - y0, centre = rects[de].top + h / 2 + dy;
         li.style.transform = `translateY(${dy}px)`;
         vers = de;
         rects.forEach((r, i) => { if (i < de && centre < r.top + r.height / 2) vers = Math.min(vers, i); if (i > de && centre > r.top + r.height / 2) vers = Math.max(vers, i); });
         l.forEach((x, i) => { if (i !== de) x.style.transform = i > de && i <= vers ? `translateY(${-h}px)` : i < de && i >= vers ? `translateY(${h}px)` : ''; });
       };
-      const fin = () => {
+      const fin = (ev) => {
+        if (ev && ev.timeStamp - quand > 90) vitesse = 0;
         p.removeEventListener('pointermove', bouger); p.removeEventListener('pointerup', fin); p.removeEventListener('pointercancel', fin);
         liste.classList.remove('est-en-ordre');
         li.classList.remove('est-portee');
@@ -638,7 +654,9 @@
           annonce.textContent = (o.nom ? o.nom(li) : 'Élément') + ', position ' + (vers + 1) + ' sur ' + l.length;
           o.sur(de, vers);
         }
-        glisser(l, avant);
+        const autres = l.filter((x) => x !== li);
+        if (li.isConnected) lancer(li, vers, avant[de] - li.getBoundingClientRect().top, vitesse); else { const neuf = items()[vers]; if (neuf) lancer(neuf, vers, avant[de] - neuf.getBoundingClientRect().top, vitesse); }
+        glisser(autres.filter((x) => x.isConnected), avant.filter((x, i) => l[i] !== li && l[i].isConnected));
       };
       p.addEventListener('pointermove', bouger); p.addEventListener('pointerup', fin); p.addEventListener('pointercancel', fin);
     });

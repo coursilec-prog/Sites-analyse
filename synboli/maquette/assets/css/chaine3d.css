@@ -1,111 +1,82 @@
-/* Synboli, page Technologie : visualiseur 3D de chaîne de polymère et récit au défilement
-   Chargée après societe.css. Classes préfixées ch3- ; les rares surcharges de classes tec- sont regroupées et signalées.
+/* Synboli, page Technologie : la chaîne qu'on fait pousser (chaine3d.js) et le registre des preuves
+   Chargée après societe.css et atelier3d.css
 
-   1. Visualiseur : sélecteur de familles en onglets  2. Scène, lecture, légende des atomes  3. Repli SVG
-   4. États du visualiseur  5. Récit au défilement : ouverture, démarche inversée, méthode  6. Capture et mouvement réduit
-   7. Registre des preuves (#evidence) : publications, brevets, études de cas */
+   1. Scène et textes posés dessus  2. Choix de la famille  3. Dessin de secours  4. Ouverture  5. Criblage (criblage3d.js)  6. Conception inverse (recette3d.js)
+   7. Flacons (flacons3d.js)  8. Registre des preuves (#evidence) */
 
-/* 1. Sélecteur : les trois monomères sont des boutons ; celui qui est enfoncé se prolonge dans la scène, comme un onglet */
-.ch3 { --ch3-fond: var(--givre); overflow: hidden; }
-.ch3.reperes { overflow: visible; }
-ul.ch3-familles { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--ligne); }
-.ch3-familles > li { display: grid; min-width: 0; }
-.ch3-familles > li + li { border-left: 1px solid var(--ligne); }
-.ch3-famille { position: relative; display: grid; align-content: start; justify-items: start; gap: 3px; min-width: 0; margin: 0 0 -1px; padding: 12px 12px 16px;
-  border: 0; border-radius: 0; background: var(--blanc); color: var(--encre); text-align: left; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: background-color .45s var(--courbe); }
-.ch3-famille .tec-monomere__dessin { grid-row: auto; width: 100%; max-width: 200px; margin: 0 auto 8px; }
-.ch3-famille .tec-monomere__num { display: inline-flex; align-items: center; gap: 8px; padding-top: 0; color: var(--texte-doux); transition: color .3s; }
-.ch3-famille .tec-monomere__num::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); opacity: 0; transform: scale(.3);
-  transition: opacity .3s, transform .45s var(--courbe); }
-.ch3-famille .tec-monomere__nom { font-size: 1rem; }
-.ch3-famille .tec-monomere__exemple { display: none; }
-.ch3-famille .tec-monomere__halo { transition: fill .4s var(--courbe); }
-.ch3-famille:hover { background: var(--papier); }
-.ch3-famille:hover .tec-monomere__halo { fill: rgba(var(--acier-rgb), .3); }
-.ch3-famille:focus-visible { outline-offset: -4px; z-index: 1; }
-.ch3-famille[aria-pressed="true"] { background: var(--ch3-fond); cursor: default; }
-.ch3-famille[aria-pressed="true"] .tec-monomere__num { color: var(--acier-fonce); }
-.ch3-famille[aria-pressed="true"] .tec-monomere__num::after { opacity: 1; transform: none; }
-.ch3-famille[aria-pressed="true"] .tec-monomere__halo { fill: rgba(var(--acier-rgb), .34); }
-.ch3-famille[aria-pressed="true"] .tec-monomere__vinyle { stroke: var(--encre); }
-/* filet d'encre sous l'onglet actif : il se trace depuis la gauche */
-.ch3-famille::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--encre); transform: scaleX(0); transform-origin: left center;
-  transition: transform .6s var(--courbe); }
-.ch3-famille[aria-pressed="true"]::before { transform: none; }
-@media (min-width: 640px) {
-  .ch3-famille { gap: 4px; padding: 18px 22px 22px; }
-  .ch3-famille .tec-monomere__dessin { margin: 2px auto 12px; }
-  .ch3-famille .tec-monomere__nom { font-size: 1.1875rem; }
-  .ch3-famille .tec-monomere__exemple { display: block; }
-}
-
-/* 2. Scène : la toile, la lecture en haut (nom du motif, n), la légende des atomes en bas */
-.ch3-scene { position: relative; background: var(--ch3-fond); border-radius: 0 0 var(--rayon) var(--rayon); }
-.ch3-toile { position: relative; aspect-ratio: 1 / .92; overflow: hidden; background: var(--ch3-fond); --ch3-marge: 6px;
-  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
-.ch3-toile__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .7s var(--courbe); touch-action: pan-y; }
-.ch3-lecture { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 14px 16px 12px; border-bottom: 1px solid var(--ligne); }
-.ch3-lecture__etape { display: flex; align-items: center; gap: 10px; flex: 1 0 100%; font-family: var(--police); font-size: .8125rem;
-  color: var(--texte-doux); white-space: nowrap; }
-.ch3-lecture__nom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 0; min-width: 0; font-size: 1rem; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; }
+/* 1. Scène : toute la largeur de la page, sans cadre ; nom, familles et commandes sont posés sur le blanc */
+.ch3 { --ch3-fond: var(--papier); position: relative; }
+.ch3-scene { height: clamp(420px, 62svh, 560px); overflow: hidden; outline-offset: -4px; }
+.ch3-scene > .toile3d { -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); }
+.ch3-secours { position: absolute; inset: 0; }
+.ch3-cadre { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.ch3-lecture { display: grid; gap: 14px; align-content: start; }
+.ch3-lecture__nom { display: grid; gap: 6px; }
 .ch3-lecture__nom[hidden] { display: none; }
-.ch3-lecture__sigle { display: inline-flex; align-items: center; min-height: 22px; padding: 1px 8px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
-  font-family: var(--mono); font-size: .625rem; font-weight: 400; letter-spacing: .1em; color: var(--texte-doux); }
-.ch3-lecture__nom > span:first-child { flex: 1 0 100%; }
-.ch3-lecture__motif { flex: 0 1 auto; font-family: var(--police); font-size: .8125rem; font-weight: 400; color: var(--texte-doux); }
-.ch3-lecture__motif sub { font-size: .8em; line-height: 0; vertical-align: -.25em; }
-.ch3-compte { display: flex; align-items: baseline; gap: 8px; margin-left: auto; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--encre); }
-.ch3-compte__n { font-size: .75rem; letter-spacing: .06em; color: var(--texte-doux); }
-.ch3-compte__nombre { min-width: 2ch; font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
-.ch3-pied { display: flex; align-items: center; gap: 8px 16px; min-height: 52px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--ligne); }
-ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 6px 16px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
-.ch3-atomes li { display: inline-flex; align-items: center; gap: 7px; transition: color .5s var(--courbe); }
-.ch3-atomes li.est-absent { color: var(--texte-pale); }
-.ch3-atomes li.est-absent .ch3-atome { opacity: .25; }
-.ch3-atome { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--mol-carbone); transition: opacity .5s var(--courbe); }
-.ch3-atome--h { background: var(--mol-hydrogene); box-shadow: inset 0 0 0 1px var(--mol-trait); }
+.ch3-lecture__nom > span:first-child { font-size: clamp(1.5rem, 2.1vw, 2rem); font-weight: 500; line-height: 1.12; letter-spacing: -.022em; }
+.ch3-lecture__sigle { display: none; }
+.ch3-lecture__motif { font-size: 1rem; line-height: 1.5; color: var(--texte-doux); }
+.ch3-lecture__motif sub { font-size: .75em; line-height: 0; vertical-align: -.25em; }
+ul.ch3-atomes { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9375rem; color: var(--texte-doux); }
+.ch3-atomes li { display: inline-flex; align-items: center; gap: 8px; }
+.ch3-atomes li.est-absent { display: none; }
+.ch3-atome { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; background: var(--mol-carbone); }
+.ch3-atome--h { background: var(--mol-hydrogene); box-shadow: inset 0 0 0 1px var(--ligne-forte); }
 .ch3-atome--o { background: var(--mol-oxygene); }
 .ch3-atome--f { background: var(--mol-fluor); }
-.ch3-geste { display: none; align-items: center; gap: 10px; margin-left: auto; font-family: var(--police); font-size: .8125rem;
-  color: var(--texte-doux); white-space: nowrap; transition: opacity .6s var(--courbe); }
-/* signe du geste : un petit arc fléché, dessiné en CSS */
-.ch3-geste__signe { position: relative; width: 18px; height: 9px; border: 1px solid currentColor; border-bottom: 0; border-radius: 9px 9px 0 0; }
-.ch3-geste__signe::after { content: ''; position: absolute; right: -3.5px; bottom: -1px; width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor;
-  transform: rotate(45deg); }
-.ch3-rejouer { display: none; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--texte-doux);
-  cursor: pointer; transition: color .3s; }
-.ch3-rejouer::before { content: ''; grid-area: 1 / 1; width: 34px; height: 34px; border: 1px solid var(--ligne-forte); border-radius: 50%; transition: border-color .3s, background-color .3s; }
-.ch3-rejouer .icone { grid-area: 1 / 1; width: 16px; height: 16px; transition: transform .7s var(--courbe); }
-.ch3-rejouer:hover { color: var(--encre); }
-.ch3-rejouer:hover::before { border-color: var(--encre); background: var(--blanc); }
+.ch3-actions { display: flex; align-items: center; gap: 12px; }
+.ch3-compte { display: flex; align-items: baseline; gap: 10px; margin-right: auto; font-variant-numeric: tabular-nums; }
+.ch3-compte__n { font-size: 1.125rem; color: var(--texte-doux); }
+.ch3-compte__nombre { min-width: 1.2ch; font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; }
+.ch3-ajouter { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.ch3-rejouer { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; padding: 0; border: 1px solid var(--ligne-forte); border-radius: 50%; background: var(--papier); color: var(--encre);
+  cursor: pointer; transition: border-color .3s; }
+.ch3-rejouer .icone { width: 18px; height: 18px; transition: transform .7s var(--courbe); }
+.ch3-rejouer:hover { border-color: var(--encre); }
 .ch3-rejouer:hover .icone { transform: rotate(-200deg); }
-.ch3-geste + .ch3-rejouer { margin-left: 0; }
-@media (min-width: 640px) {
-  .ch3-toile { aspect-ratio: 16 / 10; }
-  .ch3-lecture { gap: 8px 22px; padding: 16px 22px 14px; }
-  .ch3-lecture__nom { font-size: 1.0625rem; }
-  .ch3-lecture__nom > span:first-child { flex: 0 1 auto; }
-  .ch3-pied { padding: 8px 12px 8px 22px; }
-}
-@media (max-width: 639px) {
-  .ch3 .tec-monomeres__tete { flex-direction: column; gap: 2px; padding: 12px 16px; }
-}
-/* grand écran : lecture et légende posées sur la scène, la toile prend toute la plaque */
+@media (max-width: 639px) { .ch3-actions { flex-wrap: wrap; } .ch3-ajouter { order: 3; flex: 1 1 100%; justify-content: center; } }
+[data-etat3d="repli"] ~ .ch3-cadre .ch3-actions, html:not(.js) .ch3-actions { display: none; }
+.ch3 > .legende { margin-top: 24px; }
+
+/* 2. Familles : trois monomères dessinés, la famille choisie passe à l'encre pleine */
+ul.ch3-familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(10px, 1.4vw, 24px); }
+.ch3-familles > li { display: grid; min-width: 0; }
+.ch3-famille { position: relative; display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 44px; padding: 12px 0 0; border: 0; border-top: 2px solid var(--ligne); background: none; color: var(--texte-doux); text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .35s var(--courbe); }
+.ch3-famille::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--encre); transform: scaleX(0); transform-origin: left center; transition: transform .6s var(--courbe); }
+.ch3-famille[aria-pressed="true"]::before { transform: none; }
+.ch3-famille:hover, .ch3-famille[aria-pressed="true"] { color: var(--encre); }
+.ch3-famille .tec-monomere__dessin { grid-row: auto; width: 100%; max-width: 132px; margin: 0 0 6px -6px; stroke: currentColor; stroke-width: 1.6; }
+.ch3-famille .tec-monomere__dessin .tec-monomere__vinyle { stroke: var(--carmin-point); stroke-width: 2; }
+.ch3-famille .tec-monomere__halo { display: none; }
+.ch3-famille .tec-monomere__atome { fill: currentColor; font-family: var(--police); font-size: 11px; }
+.ch3-famille .tec-monomere__nom { font-size: 1rem; }
+.ch3-famille .tec-monomere__exemple { display: none; font-size: .875rem; color: var(--texte-doux); }
+.ch3-famille:focus-visible { outline-offset: 4px; }
+@media (min-width: 640px) { .ch3-famille .tec-monomere__exemple { display: block; } .ch3-famille .tec-monomere__nom { font-size: 1.0625rem; } }
 @media (min-width: 900px) {
-  .ch3-toile { aspect-ratio: 16 / 9; border-radius: 0 0 var(--rayon) var(--rayon); --ch3-marge: 46px; }
-  .ch3-lecture, .ch3-pied { position: absolute; left: 0; right: 0; z-index: 2; border: 0; pointer-events: none; }
-  .ch3-lecture { top: 0; flex-wrap: nowrap; padding: 18px 22px 0; }
-  .ch3-lecture__etape { flex: 0 0 auto; }
-  .ch3-lecture__nom { flex: 0 1 auto; flex-wrap: nowrap; white-space: nowrap; }
-  .ch3-pied { bottom: 0; padding: 0 12px 8px 22px; }
-  .ch3-pied :is(button, a) { pointer-events: auto; }
+  .ch3-scene > .toile3d { -webkit-mask-image: linear-gradient(#000 70%, transparent 86%); mask-image: linear-gradient(#000 70%, transparent 86%); }
+  .ch3-scene { height: clamp(620px, 84svh, 880px); margin-top: calc(-1 * clamp(24px, 3vw, 48px)); }
+  .ch3-cadre { position: absolute; left: 0; right: 0; top: 0; height: calc(clamp(620px, 84svh, 880px) - clamp(24px, 3vw, 48px)); z-index: 2; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: end; gap: 0 48px; padding-block: 8px 8px; pointer-events: none; }
+  .ch3-cadre :is(button, a) { pointer-events: auto; }
+  .ch3-lecture { grid-column: 1 / -1; align-self: start; max-width: 30rem; }
+  .ch3-familles { grid-column: 1; grid-row: 2; max-width: 620px; }
+  .ch3-actions { grid-column: 2; grid-row: 2; }
+  .ch3-compte { margin-right: 16px; }
 }
 
-/* 3. Repli SVG : même chaîne, mêmes angles de vue, dessinée à plat (motif double réutilisé avec <use>)
-   Affiché sans script, sans WebGL, ou tant que l'image fixe n'est pas rendue. Les sélecteurs partent de .ch3-m,
-   la racine de chaque groupe réutilisé : c'est ce que voient les copies créées par <use> */
-.ch3-repli { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 6px 4%; overflow: visible; transition: opacity .5s var(--courbe); }
+/* fiche : la spécification en deux colonnes, la note à côté */
+.tec-chimie__fiche { display: grid; gap: 40px var(--gouttiere); margin-top: clamp(56px, 7vw, 104px); }
+.tec-chimie__note { margin-top: 0; align-self: start; }
+@media (min-width: 900px) {
+  .tec-chimie__fiche { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .tec-chimie__specs { grid-column: 1 / span 7; }
+  .tec-chimie__note { grid-column: 9 / span 4; }
+}
+
+/* 3. Dessin de secours : même chaîne, mêmes angles de vue, à plat (motif double réutilisé avec <use>)
+   Les sélecteurs partent de .ch3-m, la racine de chaque groupe réutilisé : c'est ce que voient les copies créées par <use> */
+.ch3-repli { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 6px 4%; overflow: visible; }
 .ch3-repli[hidden] { display: none; }
 .ch3-repli path, .ch3-m path, path.ch3-m { fill: none; stroke: var(--mol-trait); stroke-width: 5.4; stroke-linecap: round; }
 .ch3-m .d { stroke-width: 3.6; }
@@ -117,80 +88,146 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 
 .ch3-m .o { fill: var(--mol-oxygene); stroke: var(--mol-trait); stroke-width: 1.5; }
 .ch3-m .f { fill: var(--mol-fluor); stroke: var(--mol-trait); stroke-width: 1.5; }
 .ch3-m ellipse { fill: none; stroke: var(--mol-trait); stroke-width: 1.8; }
-@media (min-width: 900px) { .ch3-repli { padding: 58px 4%; } }
+@media (min-width: 900px) { .ch3-repli { padding: 120px 4% 150px; } }
 
-/* 4. États posés par le script sur [data-chaine3d]
-   attente : WebGL répond, three se charge, la scène est vide avant la polymérisation
-   provisoire : capture ou mouvement réduit, le dessin SVG tient la place jusqu'à l'image fixe
-   pret : scène animée   fige : image fixe   repli : pas de WebGL, le dessin SVG reste */
-.ch3[data-ch3-etat="attente"] .ch3-repli, .ch3[data-ch3-etat="pret"] .ch3-repli, .ch3[data-ch3-etat="fige"] .ch3-repli { opacity: 0; visibility: hidden; }
-.ch3[data-ch3-etat="pret"] .ch3-toile__gl, .ch3[data-ch3-etat="fige"] .ch3-toile__gl { opacity: 1; }
-.ch3[data-ch3-etat="pret"] .ch3-toile { cursor: grab; }
-.ch3[data-ch3-etat="pret"].est-saisi .ch3-toile { cursor: grabbing; }
-.ch3[data-ch3-etat="pret"] .ch3-geste { display: flex; }
-.ch3[data-ch3-etat="pret"] .ch3-rejouer { display: grid; }
-.ch3[data-ch3-etat="pret"].est-tourne .ch3-geste { opacity: .45; }
-@media (max-width: 479px) { .ch3[data-ch3-etat="pret"] .ch3-geste { display: none; } }
-/* sans WebGL sur petit écran, la scène prend les proportions du dessin */
-@media (max-width: 639px) { .ch3[data-ch3-etat="repli"] .ch3-toile, html:not(.js) .ch3-toile { aspect-ratio: 16 / 9; } }
-
-/* 5. Récit au défilement : ces classes ne sont posées par chaine3d.js que si le mouvement est actif
-   5.1 Ouverture : les signes « plus » et « égal » des piliers se posent en tournant (variable animée par le script) */
+/* 4. Ouverture : les signes « plus » et « égal » des piliers se posent en tournant (variable animée par le script) */
 .tec-piliers.ch3-entree :is(.tec-pilier--plus, .tec-pilier--egal)::before { transform: scale(var(--ch3-signe, 1)) rotate(calc((1 - var(--ch3-signe, 1)) * -90deg)); }
 
-/* 5.2 Démarche inversée : le script conduit barres et filets, les transitions de la version 1 se taisent */
-.tec-inverse.ch3-pilote .tec-inverse__barre span, .tec-inverse.ch3-pilote .tec-inverse__ligne { transition: none !important; }
-.js .tec-inverse.ch3-pilote .tec-inverse__candidat--retenu .tec-inverse__barre::after { opacity: var(--ch3-marque, 0); transition: none; }
-
-/* 5.3 Méthode, grand écran : grille épinglée, les quatre étapes sont superposées dans la même case, un rail donne la position */
-.ch3-epingle .tec-boucle__etapes { grid-column: 8 / span 5; grid-row: 1; grid-template-columns: minmax(0, 1fr); border: 0; }
-.ch3-epingle .tec-boucle__cadre { width: min(100%, calc(100svh - var(--entete-h) - 57px - 132px)); }
-.ch3-epingle .tec-boucle__etape { grid-area: 1 / 1; align-content: center; gap: 14px; padding: 0; border: 0; will-change: transform, opacity; }
-.ch3-epingle .tec-boucle__tete { justify-content: flex-start; gap: 18px; margin-bottom: 6px; }
-.ch3-epingle .tec-boucle__etape h3 { font-size: clamp(1.875rem, 2.7vw, 2.5rem); line-height: 1.1; letter-spacing: -.022em; }
-.ch3-epingle .tec-boucle__texte { max-width: 27em; font-size: 1.0625rem; line-height: 1.55; }
-.ch3-epingle .tec-boucle__sortie { justify-self: start; min-width: min(100%, 22em); margin-top: 14px; padding-top: 16px; font-size: 1.0625rem; }
-.ch3-rail { position: relative; grid-column: 7 / span 1; grid-row: 1; justify-self: start; align-self: center; width: 48px; height: min(300px, 46svh);
-  font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; color: var(--nuit-doux); }
-.ch3-rail__trait { position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--nuit-ligne); }
-.ch3-rail__trait span { position: absolute; inset: 0; background: var(--nuit-texte); transform: scaleY(0); transform-origin: center top; }
-.ch3-rail__cran { position: absolute; left: 0; top: calc(var(--p, 0) * 100%); display: flex; align-items: center; gap: 12px; margin-top: -.75em; line-height: 1.5;
-  transition: color .4s var(--courbe); }
-.ch3-rail__cran::before { content: ''; flex: 0 0 auto; width: 9px; height: 9px; border: 1px solid rgba(var(--nuit-texte-rgb), .4); border-radius: 50%; background: var(--nuit);
-  transition: background-color .4s var(--courbe), border-color .4s var(--courbe), transform .5s var(--courbe); }
-.ch3-rail__cran.est-passe::before { background: var(--nuit-texte); border-color: var(--nuit-texte); }
-.ch3-rail__cran.est-actif { color: var(--nuit-texte); }
-.ch3-rail__cran.est-actif::before { background: var(--carmin-point); border-color: var(--carmin-point); transform: scale(1.2); }
-
-/* chemin déjà parcouru sur la boucle, rempli par le défilement */
-.polymere--boucle .ch3-parcours { fill: none; stroke: var(--nuit-texte); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; }
-
-/* Méthode, écran étroit ou bas : la figure reste collée, les étapes défilent dessous, sans épinglage */
-.ch3-suivi.tec-boucle__grille { align-items: start; }
-.ch3-suivi .tec-boucle__figure { position: sticky; top: var(--entete-h); z-index: 2; margin-inline: calc(-1 * var(--marge)); padding: 10px var(--marge) 12px; background: var(--nuit); }
-.ch3-suivi .tec-boucle__figure::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 40px; pointer-events: none;
-  background: linear-gradient(var(--nuit), rgba(var(--nuit-rgb), 0)); }
-.ch3-suivi .tec-boucle__cadre { width: min(100%, 36svh); }
-.ch3-suivi .tec-boucle__figure .legende { margin-top: 2px; }
-.ch3-suivi .tec-boucle__etapes { grid-template-columns: minmax(0, 1fr); }
-.ch3-suivi .tec-boucle__etape { align-content: center; min-height: 36svh; }
+/* 5. Criblage en volume (criblage3d.js) : même mise en page que la boucle, scène collée et étapes à droite */
+.cr3 { position: relative; display: grid; --nuit: var(--papier); --nuit-rgb: var(--papier-rgb); --nuit-doux: var(--texte-doux); --acier-clair: var(--acier-fonce); }
+.cr3__scene { position: sticky; top: var(--entete-h); z-index: 1; height: 50svh; min-height: 340px; background: var(--papier); }
+.cr3__scene::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none; background: linear-gradient(var(--papier), rgba(var(--papier-rgb), 0)); }
+.cr3__boite { width: 100%; height: 100%; overflow: hidden; outline-offset: -4px; }
+.cr3__axe { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; pointer-events: none; white-space: nowrap; font-size: .875rem; line-height: 1.2; color: var(--texte-doux); }
+.cr3__axe > span { display: block; padding: 4px 8px; border-radius: 6px; background: rgba(var(--papier-rgb), .8); transform: translate(-50%, -50%); }
+[data-cr-axe="y"] > span { transform: translate(-50%, -100%); }
+.cr3__coin { visibility: hidden; opacity: 0 !important; transition: opacity .4s, visibility .4s; }
+.cr3__coin.est-la { visibility: visible; opacity: 1 !important; }
+.cr3__haut { position: absolute; left: 0; right: 0; top: 16px; z-index: 2; pointer-events: none; }
+.cr3__compte { display: grid; justify-items: start; gap: 4px; max-width: 12.5em; font-size: .9375rem; line-height: 1.35; color: var(--texte-doux); }
+.cr3__nombre { min-width: 1.9ch; font-size: clamp(2.25rem, 5vw, 4.5rem); font-weight: 500; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--encre); }
+.cr-avant .cr3__mot--gardes, .cr3:not(.cr-avant) .cr3__mot--tous { display: none; }
+[data-etat3d="repli"] ~ .cr3__haut .cr3__compte, html:not(.js) .cr3__compte { display: none; }
+@media (min-width: 900px) { .cr3__haut { top: 30px; } }
+@media (max-width: 899px) { .cr3__compte { grid-template-columns: auto minmax(0, 11em); justify-content: start; align-items: center; gap: 12px; max-width: none; font-size: .875rem; } .cr3__axe { font-size: .75rem; } }
+ol.cr3__liste { margin: 0; padding: 0; list-style: none; }
+.b3__num .pastille { margin-left: 12px; vertical-align: 1px; }
+.cr3__etape { display: grid; align-content: center; justify-items: start; gap: 14px; min-height: 58svh; padding-block: 48px; }
+.cr3__etape :is(h3, p) { max-width: 26em; }
+.cr3__etape h3 { max-width: 13em; font-size: clamp(1.75rem, 2.6vw, 2.375rem); font-weight: 500; line-height: 1.1; letter-spacing: -.024em; text-wrap: balance; }
+ul.cr3__cles { display: grid; gap: 8px; margin-top: 6px; font-size: .9375rem; line-height: 1.4; color: var(--texte-doux); }
+.cr3__cles li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: center; }
+.cr3__signe { justify-self: center; width: 14px; height: 14px; border-radius: 50%; background: var(--acier); }
+.cr3__signe--rouge { background: var(--carmin-point); }
+.cr3__signe--familles { width: 30px; border-radius: 0; background: radial-gradient(circle at 7px 7px, var(--acier) 6.5px, transparent 7px), radial-gradient(circle at 15px 7px, var(--cuivre) 6.5px, transparent 7px), radial-gradient(circle at 23px 7px, var(--sable) 6.5px, transparent 7px); }
+.cr3__signe--verre { width: 18px; height: 18px; border: 1.5px solid var(--encre); border-radius: 2px; background: rgba(var(--acier-rgb), .32); }
+.cr3__reglages { display: grid; gap: 4px; width: min(100%, 24rem); margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.cr3__reglages legend { margin-bottom: 10px; padding: 0; font-size: 1.0625rem; font-weight: 500; }
+.cr3:has([data-etat3d="repli"]) .cr3__reglages, html:not(.js) .cr3__reglages { display: none; }
 @media (min-width: 900px) {
-  .ch3-suivi.tec-boucle__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 clamp(32px, 5vw, 72px); }
-  .ch3-suivi .tec-boucle__figure { grid-column: auto; top: calc(var(--entete-h) + 57px + 3svh); margin: 0; padding: 0; background: none; }
-  .ch3-suivi .tec-boucle__figure::after { display: none; }
-  .ch3-suivi .tec-boucle__cadre { width: min(100%, calc(100svh - var(--entete-h) - 57px - 6svh - 60px)); }
-  .ch3-suivi .tec-boucle__figure .legende { margin-top: 10px; }
-  .ch3-suivi .tec-boucle__etapes { grid-column: auto; }
-  .ch3-suivi .tec-boucle__etape { min-height: 56svh; }
+  .cr3__scene { grid-area: 1 / 1; top: calc(var(--entete-h) + 57px); height: calc(100svh - var(--entete-h) - 57px); min-height: 540px; background: none; }
+  .cr3__scene::after { display: none; }
+  .cr3__boite > .toile3d { -webkit-mask-image: linear-gradient(to right, #000 54%, transparent 64%); mask-image: linear-gradient(to right, #000 54%, transparent 64%); }
+  .cr3__etapes { grid-area: 1 / 1; z-index: 2; pointer-events: none; }
+  .cr3__liste { margin-left: calc((100% + var(--gouttiere)) / 12 * 7.4) !important; }
+  .cr3__etape { min-height: 96svh; padding-block: 56px; }
+  .cr3__etape > * { pointer-events: auto; transition: opacity .5s var(--courbe); }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) { .js:not(.capture) .cr3__etape:not(.est-actif) > * { opacity: .3; } }
+.capture .cr3__scene { position: relative; top: 0; height: 620px; grid-area: auto; z-index: 0; }
+.capture .cr3__boite > .toile3d { -webkit-mask-image: none; mask-image: none; }
+.capture .cr3__etapes { grid-area: auto; }
+.capture .cr3__liste { display: grid; gap: 40px var(--gouttiere); margin: 32px 0 0 !important; }
+.capture .cr3__etape { min-height: 0; padding: 0; align-content: start; }
+@media (min-width: 900px) { .capture .cr3__liste { grid-template-columns: repeat(4, minmax(0, 1fr)); } .capture .cr3__etape h3 { font-size: 1.375rem; } .capture .cr3__etape .b3__texte { font-size: .9375rem; } }
+@media (max-width: 899px) { .capture .cr3__scene { height: 400px; } }
+
+/* 6. Conception inverse (recette3d.js) : les cibles et les candidats à gauche, la chaîne et sa recette à droite */
+.rc { display: grid; gap: 40px var(--gouttiere); min-width: 0; margin: 0; --t-base: var(--acier); --t-0: #272836; --t-1: #d49c6a; --t-2: #005348; }
+:root[data-theme="sombre"] .rc { --t-0: #6d7388; --t-2: #1f8a78; }
+.rc__reglages, .rc__sortie { display: grid; align-content: start; gap: 40px; min-width: 0; }
+.rc__sortie { gap: 16px; }
+.rc__titre { font-size: 1.25rem; font-weight: 500; line-height: 1.3; letter-spacing: -.012em; }
+.rc__cas { margin-top: 4px; font-size: .9375rem; color: var(--texte-doux); }
+.rc__teinte { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: var(--t, var(--t-base)); }
+.rc__propriete--0, [data-rc-part="0"] { --t: var(--t-0); } .rc__propriete--1, [data-rc-part="1"] { --t: var(--t-1); } .rc__propriete--2, [data-rc-part="2"] { --t: var(--t-2); }
+.rc__proprietes { display: grid; gap: 8px; justify-items: start; margin-top: 18px; }
+.rc__propriete { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px 0 16px; border: 1.5px solid var(--ligne-forte); border-radius: 24px; background: none; color: var(--texte-doux); font: 500 1rem/1.2 var(--police); cursor: pointer; transition: color .3s, border-color .3s, transform .4s var(--courbe); }
+.rc__propriete .rc__teinte { transform: scale(.55); opacity: .5; transition: transform .5s cubic-bezier(.3, 1.9, .5, 1), opacity .3s; }
+.rc__propriete[aria-pressed="true"] { color: var(--encre); border-color: var(--encre); }
+.rc__propriete[aria-pressed="true"] .rc__teinte { transform: none; opacity: 1; }
+.rc__propriete:hover { border-color: var(--encre); color: var(--encre); }
+.rc__propriete:active { transform: scale(.97); }
+.rc__propriete.refuse { animation: rc-refuse .34s; }
+@keyframes rc-refuse { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+ol.rc__classement { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+.rc__candidat { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 16px; align-items: center; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; color: var(--texte-doux); font: 400 .9375rem/1.2 var(--police); text-align: left; cursor: pointer; transition: color .3s; }
+.rc__barre { position: relative; height: 8px; border-radius: 4px; background: var(--ligne); overflow: hidden; transition: height .4s var(--courbe); }
+.rc__barre > span { position: absolute; inset: 0; border-radius: 4px; background: var(--acier); transform: translateX(calc((var(--f) - 1) * 100%)); transition: transform .7s cubic-bezier(.3, 1.3, .5, 1), background-color .3s; }
+.rc__candidat:hover, .rc__candidat[aria-pressed="true"] { color: var(--encre); }
+.rc__candidat[aria-pressed="true"] { font-weight: 500; }
+.rc__candidat[aria-pressed="true"] .rc__barre { height: 14px; border-radius: 7px; }
+.rc__candidat[aria-pressed="true"] .rc__barre > span { background: var(--encre); border-radius: 7px; }
+.rc__scene { width: 100%; height: clamp(340px, 42vw, 520px); outline-offset: -4px; }
+.rc__secours { position: absolute; inset: 0; display: grid; place-items: center; }
+.rc__secours svg { width: min(92%, 760px); height: auto; }
+ul.rc__parts { display: flex; margin: 0; padding: 0; list-style: none; }
+.rc__parts li { display: grid; gap: 4px; align-content: start; flex: var(--w) 1 0; min-width: 0; padding-top: 24px; position: relative; font-size: .9375rem; line-height: 1.3; transition: flex-grow .8s cubic-bezier(.3, 1.2, .5, 1), opacity .3s; }
+.rc__parts li::before { content: ''; position: absolute; left: 0; right: 3px; top: 0; height: 14px; border-radius: 2px; background: var(--t, var(--t-base)); }
+.rc__parts li > :nth-child(2), .rc__pc { white-space: nowrap; }
+.rc__parts .rc__teinte { display: none; }
+.rc__pc { font-variant-numeric: tabular-nums; color: var(--texte-doux); }
+@media (min-width: 640px) { .rc__parts li:not(.est-vide) { min-width: 7.4em; } .rc__parts .est-vide { overflow: hidden; } }
+.rc__parts .est-vide { opacity: 0; }
+.rc__fiche { display: grid; gap: 14px var(--gouttiere); margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--ligne); }
+.rc__fiche dt { font-size: .875rem; color: var(--texte-doux); }
+.rc__fiche dd { margin: 2px 0 0; font-size: 1rem; line-height: 1.4; }
+.rc .legende { margin-top: 0; }
+@media (min-width: 640px) { .rc__fiche { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  .rc { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .rc__reglages { grid-column: 1 / span 4; }
+  .rc__sortie { grid-column: 5 / span 8; }
+  .rc .legende { grid-column: 5 / span 8; }
+  .rc__scene { margin-top: -48px; }
+}
+@media (max-width: 639px) {
+  /* téléphone : les cibles, la chaîne, les candidats, puis la recette ; chaque commande touche la scène */
+  .rc { display: flex; flex-direction: column; gap: 16px; } .rc__reglages, .rc__sortie { display: contents; }
+  .rc__scene { order: 1; height: 380px; } .rc__groupe + .rc__groupe { order: 2; margin-bottom: 24px; } .rc__sortie > .rc__titre { order: 3; } ul.rc__parts { order: 4; } .rc__fiche { order: 5; } .rc .legende { order: 6; }
+  .rc__proprietes { display: flex; flex-wrap: wrap; } .rc__propriete { min-height: 44px; padding: 0 16px 0 12px; gap: 9px; font-size: .9375rem; }
+  /* étroit : la recette se lit en lignes, la barre devient une pastille */
+  ul.rc__parts { display: grid; gap: 0; }
+  .rc__parts li { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0; border-bottom: 1px solid var(--ligne); }
+  .rc__parts li::before { display: none; } .rc__parts .rc__teinte { display: block; } .rc__pc { margin-left: auto; }
+  .rc__parts .est-vide { opacity: .4; }
 }
 
-/* 6. Capture et mouvement réduit : état final, aucune transition */
-.capture .ch3 *, .capture .ch3 *::before, .capture .ch3 *::after { transition: none !important; animation: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  .ch3 *, .ch3 *::before, .ch3 *::after { transition: none !important; animation: none !important; }
+/* 7. Cinq flacons de 50 g (flacons3d.js) : une scène pleine largeur, cinq colonnes d'étiquettes dessous */
+.fl { margin: 0 0 clamp(64px, 7vw, 104px); }
+.fl__scene { height: clamp(230px, 38vw, 500px); margin-inline: calc(var(--marge) * -1); touch-action: pan-y; }
+.fl__scene.sur-objet { cursor: grab; } .fl__scene.est-saisi { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.fl__secours { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; justify-items: center; padding: 0 var(--marge) 24px; }
+.fl__secours svg { width: min(58%, 130px); height: auto; }
+ol.fl__noms { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; text-align: center; }
+.fl__noms li { display: grid; gap: 2px; }
+.fl__nom { font-size: clamp(.75rem, 1.15vw, 1rem); color: var(--texte-doux); }
+.fl__masse { font-size: clamp(1rem, 1.7vw, 1.5rem); font-weight: 500; letter-spacing: -.02em; }
+.fl__bas { display: grid; gap: 18px var(--gouttiere); margin-top: 32px; }
+.fl__pente { grid-template-columns: minmax(0, 1fr); }
+.fl__bas .legende { margin: 0; }
+[data-etat3d="repli"] ~ .fl__bas .fl__pente, html:not(.js) .fl__pente, .capture .fl__pente { display: none; }
+ol.fl__parcours { display: grid; align-content: start; margin: 0; padding: 0; list-style: none; }
+.fl__parcours li { display: grid; gap: 4px; padding: 20px 0; border-top: 1px solid var(--ligne); font-size: 1.0625rem; line-height: 1.45; color: var(--texte-doux); }
+.fl__parcours li:first-child { border-top-color: var(--encre); }
+.fl__etape { font-size: 1.5rem; font-weight: 500; line-height: 1.2; letter-spacing: -.018em; color: var(--encre); }
+@media (min-width: 900px) {
+  .fl__bas { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+  .fl__pente { grid-column: 5 / span 4; } .fl__bas .legende { grid-column: 9 / span 4; justify-content: flex-end; }
+  .fl__parcours { grid-column: 1 / span 5; }
 }
 
-/* 7. Registre des preuves : trois colonnes typographiques, filets fins, année et type en mono, flèche de lien
+/* 8. Registre des preuves : trois colonnes typographiques, filets fins, année et type en mono, flèche de lien
    Une ligne réelle est un lien ; une ligne gabarit (ev-ligne--gabarit) est inerte et dite comme telle, en mono */
 .ev-registre { display: grid; gap: 44px var(--gouttiere); margin-top: clamp(36px, 5vw, 64px); }
 .ev-colonne { min-width: 0; }

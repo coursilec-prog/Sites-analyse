@@ -3,8 +3,9 @@
    1. Outils
    2. Perform : plan d'essais (data-plan). Une petite régression par processus gaussien, calculée ici, apprend les essais déjà connus,
       prédit tous les autres, puis choisit un par un ceux qui promettent un bon résultat ou qui apprennent le plus
-      Choisir une case lance l'essai : son résultat rejoint les données et le plan est recalculé
-   3. Discover : de la spécification au kilogramme (data-cible), quatre étapes, avancée automatique une seule fois
+      Choisir un essai le mène : son résultat rejoint les données et le plan est recalculé
+      Le plan se montre en trois dimensions (offres3d.js, qui lit racine.synboliPlan) ; la grille de boutons reste pour le clavier,
+      et redevient visible quand WebGL manque
 
    Les essais et leurs résultats sont inventés : le visuel montre un principe, jamais une performance
    Aucun texte visible n'est écrit ici : tout vient du HTML. Avec ?capture=1 ou en mouvement réduit, l'état final est posé tout de suite */
@@ -129,10 +130,31 @@
       budget.style.setProperty('--rempli', (k - budget.min) / (budget.max - budget.min) * 100 + '%');
     }
 
+    /* ce que lit la scène en trois dimensions : 0 à écarter, 1 à mener, 2 déjà connu ; force de 0 à 1 selon le résultat attendu */
+    var abonnes = [], lue = null;
+    function prevenir(quoi, i) { abonnes.forEach(function (f) { f(quoi, i); }); }
+    racine.synboliPlan = {
+      etat: function () {
+        var k = +budget.value, choisis = ordre.slice(0, k).map(function (n) { return moyenne[n]; });
+        var min = Math.min.apply(null, choisis), max = Math.max.apply(null, choisis);
+        return {
+          etats: cases.map(function (_, n) { var r = ordre.indexOf(n); return connus.indexOf(n) >= 0 ? 2 : r >= 0 && r < k ? 1 : 0; }),
+          forces: moyenne.map(function (m) { return Math.max(0, Math.min(1, (m - min) / (max - min || 1))); })
+        };
+      },
+      rang: function (n) { return ordre.indexOf(n); },
+      lire: lire,
+      lancer: function (n) { focaliser(n, false); lancer(n); },
+      ecouter: function (f) { abonnes.push(f); return function () { abonnes = abonnes.filter(function (x) { return x !== f; }); }; }
+    };
+
     function dire(nom) { lecture.textContent = textes[nom]; }
     function lire(i) {
+      if (i === lue) return;
+      lue = i;
       cases.forEach(function (c, n) { c.classList.toggle('est-lue', n === i); });
       dire(i == null ? 'repos' : cas(i));
+      prevenir('lue', i);
     }
     function focaliser(i, bouger) {
       cases[active].tabIndex = -1;
@@ -153,7 +175,7 @@
       dire('ajoute');
       reprise.hidden = false;
       /* il reste toujours assez d'essais possibles pour le curseur */
-      if (N - connus.length <= MAX) reprendre();
+      if (N - connus.length <= MAX) reprendre(); else prevenir('lance', i);
     }
     function reprendre() {
       connus = DEPART.slice();
@@ -163,7 +185,9 @@
       apprendre();
       dessiner(null);
       lire(null);
+      dire('repos');
       reprise.hidden = true;
+      prevenir('budget');
     }
 
     grille.addEventListener('click', function (e) {
@@ -191,7 +215,7 @@
       e.preventDefault();
       focaliser(l * COLS + c, true);
     });
-    budget.addEventListener('input', function () { finir(); dessiner(null); });
+    budget.addEventListener('input', function () { finir(); dessiner(null); prevenir('budget'); });
     reprise.addEventListener('click', function () { reprendre(); budget.focus({ preventScroll: true }); });
 
     /* Entrée : les données seules, puis la prédiction qui se propage, puis la décision */
@@ -217,45 +241,5 @@
     });
   }
 
-  /* 3. De la spécification au kilogramme */
-
-  function cible(racine) {
-    var boutons = tous('[data-cible-aller]', racine);
-    var blocs = tous('[data-cible-texte]', racine);
-    var zone = racine.querySelector('[data-cible-zone]');
-    var minuterie = null;
-    function aller(n) {
-      racine.setAttribute('data-etape', n);
-      boutons.forEach(function (b, i) {
-        if (i + 1 === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-        b.classList.toggle('est-passee', i + 1 < n);
-      });
-      blocs.forEach(function (b) { b.hidden = b.getAttribute('data-cible-texte') !== String(n); });
-    }
-    function arreter() { clearTimeout(minuterie); minuterie = null; }
-    boutons.forEach(function (b, i) {
-      b.addEventListener('click', function () {
-        arreter();
-        if (zone) zone.setAttribute('aria-live', 'polite');
-        aller(i + 1);
-      });
-    });
-    if (calme) { aller(4); return; }
-    aller(1);
-    quandVisible(racine, function () {
-      var n = 1;
-      (function suivre() {
-        minuterie = setTimeout(function () {
-          n += 1;
-          aller(n);
-          if (n < 4) suivre();
-        }, n === 1 ? 2200 : 1900);
-      })();
-      racine.addEventListener('pointerenter', arreter, { once: true });
-      racine.addEventListener('focusin', arreter, { once: true });
-    });
-  }
-
   tous('[data-plan]').forEach(plan);
-  tous('[data-cible]').forEach(cible);
 })();

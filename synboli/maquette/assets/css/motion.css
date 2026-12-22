@@ -24,42 +24,49 @@
 html.lenis, html.lenis body { height: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 
-/* 3. Préchargeur d'entrée : le symbole se trace, le compteur suit le chargement réel, puis le rideau se lève
-   Sans JavaScript il n'existe pas ; si le script échoue, la sortie CSS le retire après 4 s */
-.prechargeur, .rideau { display: none; }
-.prechargement .prechargeur { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--nuit);
-  color: var(--nuit-texte); animation: mv-sortie-secours .6s linear 4s both; }
-.prechargeur__scene { display: grid; place-items: center; min-height: 0; }
-.prechargeur__symbole { width: clamp(76px, 9vw, 116px); height: auto; overflow: visible; }
-.prechargeur__piste { --logo-marque: rgba(var(--nuit-texte-rgb), .07); }
-.prechargeur__trace { fill: none; stroke: var(--acier-clair); stroke-width: 9; stroke-linejoin: round; }
-.prechargeur__plein { fill: var(--acier-clair); opacity: 0; }
-.prechargeur__mesure { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin: 0;
-  padding: 0 max(var(--marge), env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(var(--marge), env(safe-area-inset-left, 0px));
-  font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--nuit-doux); }
-.prechargeur__filet { height: 1px; overflow: hidden; background: var(--nuit-ligne); }
-.prechargeur__filet > span { display: block; height: 100%; background: var(--nuit-texte); transform: scaleX(0); transform-origin: left center; }
-.prechargeur__compte { min-width: 3ch; color: var(--nuit-texte); font-variant-numeric: tabular-nums; text-align: right; }
+/* 3. Préchargeur d'entrée : le symbole en matière, un collier de billes se forme avec le chargement réel, puis s'ouvre et laisse voir la page
+   Fond du thème, jamais une bande sombre en thème clair ; sans JavaScript il n'existe pas ; si le script échoue, la sortie CSS le retire après 4 s */
+.prechargeur, .prechargeur__anneau, .rideau { display: none; }
+.prechargement .prechargeur, .rideau.est-actif, .rideau-entree .rideau {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--trou, 0px) - 1px), #000 var(--trou, 0px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--trou, 0px) - 1px), #000 var(--trou, 0px)); }
+.prechargement .prechargeur { position: fixed; inset: 0; z-index: 200; display: block; background: var(--papier); animation: mv-sortie-secours .6s linear 4s both; }
+.prechargement .prechargeur__anneau { display: block; position: fixed; left: 50%; top: 50%; z-index: 201; width: 208px; height: 208px; margin: -104px 0 0 -104px; pointer-events: none; animation: mv-sortie-secours .6s linear 4s both; }
+.prechargement .prechargeur__symbole { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; background: url("../img/matiere/symbole-relief-264.webp") center / contain no-repeat; animation: mv-symbole .5s var(--mv-sortie) both; }
+@keyframes mv-symbole { from { transform: scale(.7) rotate(-24deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.prechargeur__anneau i { --a: calc(var(--i) * 360deg / 16); --t: 26px; position: absolute; left: 50%; top: 50%; width: var(--t); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2);
+  background: url("../img/matiere/bille-nuit.webp") center / contain no-repeat; translate: calc(cos(var(--a)) * 91px) calc(sin(var(--a)) * 91px); transform: scale(0); }
+.prechargeur__anneau i:nth-child(odd) { --t: 40px; }
+.prechargeur__anneau i:nth-child(8n+1) { background-image: url("../img/matiere/bille-carmin.webp"); }
+.prechargeur__anneau i:nth-child(8n+3) { background-image: url("../img/matiere/bille-sable.webp"); }
+.prechargeur__anneau i:nth-child(8n+5) { background-image: url("../img/matiere/bille-cuivre.webp"); }
+.prechargeur__anneau i:nth-child(8n+7) { background-image: url("../img/matiere/bille-acier.webp"); }
 @keyframes mv-sortie-secours { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
 
 /* 4. Rideau de changement de page, pour les navigateurs sans View Transitions entre documents
-   À la sortie, motion.js le fait monter depuis le bas ; à l'arrivée il couvre la page dès le premier rendu puis se lève */
-.rideau.est-actif, .rideau-entree .rideau { position: fixed; inset: 0; z-index: 195; display: block; background: var(--nuit); }
+   À la sortie, une bille naît sous le pointeur et couvre l'écran ; à l'arrivée il couvre la page dès le premier rendu puis s'ouvre en son centre */
+.rideau.est-actif, .rideau-entree .rideau { position: fixed; inset: 0; z-index: 195; display: block; background: var(--papier); }
 .rideau-entree .rideau { animation: mv-sortie-secours .6s linear 3.5s both; }
 
-/* 5. Transitions de page : l'ancienne page s'efface en montant, la nouvelle se dévoile par le bas ; l'en tête, la pastille et le curseur restent en place */
+/* 5. Transitions de page : une bille de matière naît sous le pointeur, grandit et devient la page suivante (point de départ --pt-x, --pt-y, --pt-r
+   posé par le script en ligne de l'en tête à l'arrivée) ; l'en tête, la pastille et le curseur restent en place */
+.bille-passage { position: fixed; z-index: 120; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; background: var(--papier) url("../img/matiere/bille-blanc.webp") center / cover no-repeat; }
+[data-theme="sombre"] .bille-passage { background-image: url("../img/matiere/bille-nuit.webp"); }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   .entete { view-transition-name: entete; }
   .pastille-maquette { view-transition-name: pastille-maquette; }
-  ::view-transition-group(root) { animation-duration: .9s; }
+  .bille-passage { view-transition-name: bille; }
+  ::view-transition-group(root) { animation-duration: .6s; }
   ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
-  ::view-transition-old(root) { animation: mv-page-sort .42s cubic-bezier(.5, 0, .9, .5) both; }
-  ::view-transition-new(root) { animation: mv-page-entre .9s var(--mv-sortie) both; }
-  ::view-transition-group(entete), ::view-transition-group(pastille-maquette) { animation-duration: .5s; animation-timing-function: var(--mv-sortie); }
+  ::view-transition-old(root) { animation: none; z-index: 0; }
+  ::view-transition-new(root) { z-index: 1; animation: mv-page-entre .6s cubic-bezier(.6, 0, .25, 1) both; }
+  ::view-transition-group(bille) { z-index: 2; animation-duration: .6s; }
+  ::view-transition-old(bille) { animation: mv-bille .6s cubic-bezier(.6, 0, .25, 1) both; mix-blend-mode: normal; }
+  ::view-transition-group(entete), ::view-transition-group(pastille-maquette) { z-index: 3; animation-duration: .5s; animation-timing-function: var(--mv-sortie); }
 }
-@keyframes mv-page-sort { to { opacity: 0; transform: translateY(-36px); } }
-@keyframes mv-page-entre { from { clip-path: inset(100% 0 0 0); transform: translateY(64px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes mv-page-entre { from { clip-path: circle(0px at var(--pt-x, 50vw) var(--pt-y, 50vh)); } to { clip-path: circle(var(--pt-r, 120vmax) at var(--pt-x, 50vw) var(--pt-y, 50vh)); } }
+@keyframes mv-bille { 0% { opacity: 1; transform: none; } 30% { opacity: 1; } 78% { opacity: 0; } 100% { opacity: 0; transform: scale(var(--pt-e, 40)); } }
 
 /* Changement de thème (theme.js) : le nouveau thème s'ouvre en disque depuis le bouton, comme le symbole de la marque
    L'en tête et la pastille rejoignent l'image de la page le temps du passage, pour que tout change d'un seul geste

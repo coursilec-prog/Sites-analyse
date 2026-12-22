@@ -414,6 +414,26 @@
     statut.textContent = pret ? D.ui.status.ready : D.ui.status.draft;
     statut.classList.toggle('est-pret', pret);
     majDoc(v);
+    direEtat(pret);
+  }
+
+  /* réponses utiles au polymère en relief de la fiche (offres3d.js) ; sans lui, rien ne change */
+  function direEtat(pret) {
+    var ind = industrie(), app = application();
+    var rangs = function (ids) { return ids.map(function (id) { return ind ? ind.properties.indexOf(id) : -1; }).filter(function (k) { return k >= 0; }); };
+    var ampleur = etat.s === 'data' ? D.records : D.quantities, choix = etat.s === 'data' ? etat.d : etat.q, n = 0;
+    ampleur.forEach(function (x, k) { if (x.id === choix) n = k + 1; });
+    window.synboliDefi = {
+      application: etat.i,
+      rang: !app ? -1 : app.autre ? 1 : applicationsDe(ind).indexOf(app),
+      familles: app ? app.families.length : 0,
+      proprietes: ind ? ind.properties.length : 0,
+      indispensables: rangs(etat.m), souhaitees: rangs(etat.n),
+      cadres: etat.r.length,
+      offre: etat.s ? D.rules[etat.s].offer : '',
+      ampleur: n, pret: pret, annonce: !!(etat.res && reco)
+    };
+    document.dispatchEvent(new CustomEvent('synboli:defi'));
   }
 
   /* ---------- Brief : document imprimable, texte du courriel ---------- */
@@ -776,7 +796,7 @@
       liste.textContent = '';
       manquants.forEach(function (k) {
         var li = el('li');
-        var b = el('button', 'defi-lien-bouton', String(k).padStart(2, '0') + ' ' + D.steps[k - 1]);
+        var b = el('button', 'defi-lien-bouton', D.steps[k - 1]);
         b.type = 'button';
         b.setAttribute('data-aller', String(k));
         li.appendChild(b);

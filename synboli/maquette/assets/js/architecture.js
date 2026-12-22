@@ -55,7 +55,7 @@
       var types = lignes().map(function (l) { return l.getAttribute('data-actu-type'); });
       boutons().forEach(function (b) {
         var type = b.getAttribute('data-actus-filtre'), compte = b.querySelector('[data-actus-compte]');
-        if (compte) compte.textContent = String(type === 'all' ? types.length : types.filter(function (t) { return t === type; }).length).padStart(2, '0');
+        if (compte) compte.textContent = String(type === 'all' ? types.length : types.filter(function (t) { return t === type; }).length);
       });
     };
 
@@ -81,7 +81,9 @@
 
     registre.addEventListener('click', function (e) {
       var b = e.target.closest('[data-actus-filtre]');
-      if (b) filtrer(b.getAttribute('data-actus-filtre'));
+      if (!b) return;
+      registre.parentNode.classList.add('est-filtre');
+      filtrer(b.getAttribute('data-actus-filtre'));
     });
     compter();
     filtrer('all');

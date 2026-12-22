@@ -2,7 +2,7 @@
    0. Contrat public : window.SynboliMotion et évènement « motion:pret »
    1. Contexte, courbes, outils
    2. Registre des apparitions : chaque élément masqué au départ a son filet de sécurité (observateur, veille, mise à l'état final)
-   3. Familles animées : blocs data-revele, titres découpés, textes, cascades, filets, décodage mono, compteurs, parallaxe, chaîne du pied
+   3. Familles animées : blocs data-revele, titres découpés, textes, cascades, filets, compteurs, parallaxe, chaîne du pied
    4. Premier écran des pages intérieures
    5. Défilement doux (Lenis), ancres internes, verrous (menu, panneau Industries, fenêtres)
    6. Préchargeur d'entrée, rideau et transitions de page
@@ -19,7 +19,7 @@
    data-sans-split        titre qu'on ne découpe pas en lignes ; data-split découpe un titre hors de la liste automatique
    data-parallaxe="0.12"  parallaxe verticale légère (fraction de la hauteur d'écran)
    data-compteur          nombre réel qui défile jusqu'à la valeur écrite dans le HTML
-   data-decode            petit texte mono qui se décode ; data-cascade : les enfants directs entrent l'un après l'autre
+   data-cascade           les enfants directs entrent l'un après l'autre
    data-curseur="Texte"   étiquette du curseur au survol (le texte vient de l'attribut)
    data-sans-mouvement    zone que le moteur n'anime jamais ; data-sans-aimant : bouton non aimanté
    data-entete-fixe       sur n'importe quel élément : l'en tête ne se replie pas sur cette page ; data-lenis-prevent : zone à défilement propre
@@ -74,7 +74,6 @@
 
   M.actif = true;
   var SplitText = window.SplitText;
-  var avecDecode = !!window.ScrambleTextPlugin;
   var avecTrace = !!window.DrawSVGPlugin;
   var survolFin = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   var avecVT = 'CSSViewTransitionRule' in window;
@@ -101,12 +100,10 @@
   var SEL_TITRES = '.titre-page, .titre-section, .bandeau__titre, .appel__titre, [data-split]';
   var SEL_TEXTES = '.surtitre, .chapo, .entete-section__texte > *, .legende, .pied__marque, .pied__contact > *, .pied__soutiens > .pied__titre, .pied__bas';
   var SEL_CASCADES = '.liste-reperes, .liste-coches, .liste-filets, .specs, .postes, .pastilles, .faits, .etapes, .pied__logos, .pied__nav, [data-cascade]';
-  var SEL_DECODE = '.legende__num, .carte__num, .specs__titre > *, [data-decode]';
   /* compteurs : l'attribut, et les deux décomptes réels du premier écran des pages industrie (applications, familles de polymères) */
   var SEL_COMPTEURS = '[data-compteur], .ind-compte';
 
   var racineCurseur = doc.querySelector('[data-curseur-racine]');
-  var GLYPHES = (racineCurseur && racineCurseur.getAttribute('data-glyphes')) || 'upperCase';
 
   function tous(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
   function rendu(el) { return el.getClientRects().length > 0; }
@@ -251,7 +248,7 @@
 
   /* 3. Familles animées */
 
-  /* 3.1 Décodage mono : le vrai texte garde sa place (opacité nulle, toujours lu), un double aria-hidden joue par dessus */
+  /* 3.1 Double animé des compteurs : le vrai texte garde sa place (opacité nulle, toujours lu), un double aria-hidden joue par dessus */
   function doubler(el) {
     var texte = el.textContent;
     var reel = doc.createElement('span');
@@ -277,40 +274,6 @@
     };
   }
 
-  function decoderTexte(el, delai) {
-    if (!avecDecode || el.classList.contains('mv-double') || !rendu(el)) return;
-    var texte = el.textContent;
-    if (!texte.trim() || texte.length > 64) return;
-    var hauteurLigne = parseFloat(window.getComputedStyle(el).lineHeight) || 18;
-    if (el.getBoundingClientRect().height > hauteurLigne * 1.9) return;
-    var d = doubler(el);
-    gsap.to(d.jeu, {
-      duration: borne(.4 + texte.length * .028, .5, 1.15), delay: delai || 0, ease: 'none',
-      scrambleText: { text: texte, chars: GLYPHES, speed: .55, tweenLength: false },
-      onComplete: d.defaire
-    });
-    setTimeout(d.defaire, ((delai || 0) + 2.4) * 1000);
-  }
-
-  /* Décode un élément : lui même s'il ne contient que du texte, sinon ses morceaux de texte (les nœuds nus sont emballés une fois) */
-  function decoder(el, delai) {
-    if (!avecDecode || !el) return;
-    var cibles = [];
-    if (!el.children.length) cibles.push(el);
-    else {
-      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
-        if (n.nodeType === 3 && n.nodeValue.trim()) {
-          var s = doc.createElement('span');
-          s.className = 'mv-texte';
-          el.replaceChild(s, n);
-          s.appendChild(n);
-          cibles.push(s);
-        } else if (n.nodeType === 1 && !n.children.length && n.textContent.trim() && !n.closest('svg')) cibles.push(n);
-      });
-    }
-    cibles.forEach(function (c, i) { decoderTexte(c, (delai || 0) + i * .1); });
-  }
-
   /* 3.2 Blocs data-revele */
   function armerBlocs(ctx) {
     tous('[data-revele]', ctx).forEach(function (el) {
@@ -329,7 +292,6 @@
           var simple = mode === '' || mode === 'fondu' || mode === 'trait';
           var dejaVisible = !simple && parseFloat(window.getComputedStyle(el).opacity) > .99;
           el.classList.add('est-visible');
-          tous('.surtitre, .legende__num, .carte__num, [data-decode]', el).forEach(function (t) { if (!t.closest(PROTEGE)) decoder(t, .15); });
           if (dejaVisible) { fin(); return; }
           if (mode === 'trait') {
             gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: courbeDouble, clearProps: 'transform', onComplete: fin });
@@ -404,7 +366,7 @@
     });
   }
 
-  /* 3.4 Textes : surtitres (qui se décodent), chapos, légendes, blocs du pied */
+  /* 3.4 Textes : surtitres, chapos, légendes, blocs du pied */
   function armerTextes(ctx) {
     tous(SEL_TEXTES, ctx).forEach(function (el) {
       if (parElement.has(el) || el.closest(HORS) || el.closest(SEL_HEROS) || el.matches(SEL_TITRES)) return;
@@ -414,8 +376,6 @@
       gsap.set(el, { opacity: 0, y: mono ? 10 : 22 });
       inscrire(el, function (delai, fin) {
         monter([el], { delai: delai, y: mono ? 10 : 22, duree: mono ? .7 : .95, fin: fin });
-        if (el.matches('.surtitre')) decoder(el, delai);
-        else if (el.matches('.legende')) decoder(el.querySelector('.legende__num'), delai + .1);
       }, function () { relacher([el]); });
     });
   }
@@ -473,17 +433,6 @@
       inscrire(el, function (delai, fin) {
         gsap.to(el, { scaleX: 1, duration: 1.4, delay: delai, ease: courbeDouble, clearProps: 'transform,transformOrigin', onComplete: fin });
       }, function () { gsap.killTweensOf(el); gsap.set(el, { clearProps: 'transform,transformOrigin' }); });
-    });
-  }
-
-  /* 3.7 Petits textes mono qui se décodent sans être masqués : numéros de figure, de carte, lignes d'en tête de fiche */
-  function armerDecodages(ctx) {
-    if (!avecDecode) return;
-    tous(SEL_DECODE, ctx).forEach(function (el) {
-      if (parElement.has(el) || el.closest(HORS) || el.closest(SEL_HEROS) || el.closest('[data-revele]')) return;
-      var legende = el.closest('.legende');
-      if (legende && parElement.has(legende)) return;   /* la légende décode déjà son numéro en entrant */
-      inscrire(el, function (delai, fin) { decoder(el, delai + .1); fin(); }, function () { /* rien n'est masqué */ });
     });
   }
 
@@ -572,14 +521,13 @@
     armerTextes(ctx);
     armerCascades(ctx);
     armerFilets(ctx);
-    armerDecodages(ctx);
     armerCompteurs(ctx);
     armerParallaxes(ctx);
     if (!ctx) armerChaine();
   }
 
   /* 4. Premier écran des pages intérieures : une seule séquence, jouée quand le préchargeur ou le rideau a fini
-     trame, fil d'Ariane, surtitre décodé, titre ligne par ligne, chapo, boutons, visuel ou repères, pied de l'ouverture */
+     trame, fil d'Ariane, surtitre, titre ligne par ligne, chapo, boutons, visuel ou repères, pied de l'ouverture */
 
   var hero = null;
   var decalageDepart = .1;
@@ -631,7 +579,6 @@
       if (el.matches('.surtitre')) {
         gsap.set(el, { opacity: 0, y: 10 });
         tl.to(el, { opacity: 1, y: 0, duration: .7, ease: courbe }, t);
-        tl.add(function () { decoder(el, 0); }, t);
         nettoyages.push(function () { relacher([el]); });
         t += .08;
         return;
@@ -793,26 +740,10 @@
   function precharger(fin) {
     var boite = doc.querySelector('[data-prechargeur]');
     if (!boite) { racine.classList.remove('prechargement'); fin(); return; }
-    var compte = boite.querySelector('[data-prechargeur-compte]');
-    var filet = boite.querySelector('[data-prechargeur-filet]');
-    var scene = boite.querySelector('.prechargeur__scene');
-    var mesure = boite.querySelector('.prechargeur__mesure');
-    var svg = boite.querySelector('svg');
-    var source = doc.getElementById('logo-marque');
-    var trace = null;
-    var plein = null;
-    if (svg && source && source.getAttribute('d')) {
-      var NS = 'http://www.w3.org/2000/svg';
-      plein = doc.createElementNS(NS, 'path');
-      plein.setAttribute('class', 'prechargeur__plein');
-      plein.setAttribute('d', source.getAttribute('d'));
-      trace = doc.createElementNS(NS, 'path');
-      trace.setAttribute('class', 'prechargeur__trace');
-      trace.setAttribute('d', source.getAttribute('d'));
-      svg.appendChild(plein);
-      svg.appendChild(trace);
-      if (avecTrace) gsap.set(trace, { drawSVG: '0% 0%' }); else gsap.set(trace, { opacity: 0 });
-    }
+    var anneau = doc.querySelector('[data-prechargeur-anneau]');
+    var billes = anneau ? Array.prototype.slice.call(anneau.children) : [];
+    var symbole = boite.querySelector('.prechargeur__symbole');
+    var posees = 0;
     try { window.sessionStorage.setItem('synboli-entree', '1'); } catch (err) { /* stockage indisponible */ }
 
     /* chargement réel : polices, images du premier écran, promesses confiées par attendre() */
@@ -837,14 +768,14 @@
     M.attendre = function (promesse) { if (!leve && promesse && typeof promesse.then === 'function') suivre(promesse); };
 
     /* le préchargeur est à l'écran depuis le premier rendu : le temps déjà passé avant ce script est retiré de la durée du compteur,
-       pour rester autour de 1,5 s du premier rendu à la fin du lever */
+       pour ne jamais retenir la page plus de 700 ms */
     var dejaVu = 0;
     try {
       var peint = window.performance.getEntriesByType('paint')[0];
       if (peint) dejaVu = borne((window.performance.now() - peint.startTime) / 1000, 0, 2);
     } catch (err) { dejaVu = 0; }
-    var MINI = Math.max(.3, .52 - dejaVu);
-    var MAXI = Math.max(.42, .7 - dejaVu);
+    var MINI = Math.max(.26, .5 - dejaVu);
+    var MAXI = Math.max(.34, .64 - dejaVu);
     var debut = window.performance.now();
     var avance = 0;
     var leve = false;
@@ -852,15 +783,17 @@
     window.addEventListener('touchmove', bloquerTactile, { passive: false });
     verrouiller('prechargeur', true);
 
+    /* une bille du collier par palier de chargement */
     var rendre = function (v) {
-      if (compte) compte.textContent = ('00' + Math.round(v * 100)).slice(-3);
-      if (filet) gsap.set(filet, { scaleX: v });
-      if (trace && avecTrace) gsap.set(trace, { drawSVG: '0% ' + (v * 100) + '%' });
+      var n = Math.round(v * billes.length);
+      while (posees < n) { gsap.to(billes[posees], { scale: 1, duration: .32, ease: 'back.out(2.4)' }); posees += 1; }
     };
     var retirer = function () {
       racine.classList.remove('prechargement');
-      gsap.set([boite, scene, mesure], { clearProps: 'all' });
+      gsap.set([boite, anneau, symbole].concat(billes).filter(Boolean), { clearProps: 'transform,opacity' });
+      boite.style.removeProperty('--trou');
     };
+    /* le collier s'ouvre : la page apparaît à l'intérieur, les billes sortent de l'écran */
     var lever = function () {
       if (leve) return;
       leve = true;
@@ -868,13 +801,18 @@
       window.clearTimeout(garde);
       rendre(1);
       window.removeEventListener('touchmove', bloquerTactile);
+      verrouiller('prechargeur', false);
       var tl = gsap.timeline({ onComplete: retirer });
-      if (plein) tl.to(plein, { opacity: 1, duration: .2, ease: 'power1.out' }, 0);
-      tl.fromTo(boite, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: .62, ease: courbeDouble }, .08);
-      tl.to(scene, { y: -window.innerHeight * .16, opacity: 0, duration: .5, ease: 'power2.in' }, .08);
-      tl.to(mesure, { opacity: 0, duration: .22, ease: 'none' }, .06);
-      tl.add(function () { verrouiller('prechargeur', false); fin(); }, .3);
-      window.setTimeout(function () { verrouiller('prechargeur', false); fin(); retirer(); }, 1400);
+      var rayon = anneau ? anneau.offsetWidth / 2 : 90;
+      var loin = Math.hypot(window.innerWidth, window.innerHeight) / 2 + rayon * .4;
+      tl.to(symbole, { scale: .5, opacity: 0, duration: .2, ease: 'power2.in' }, .06);
+      if (anneau) tl.to(anneau, { scale: loin / rayon, rotation: 40, duration: .6, ease: 'power3.in' }, .06);
+      var ouvert = { k: 0 };
+      tl.to(ouvert, { k: 1, duration: .6, ease: 'none', onUpdate: function () {
+        boite.style.setProperty('--trou', (rayon * .88 * (anneau ? gsap.getProperty(anneau, 'scaleX') : 1 + ouvert.k * loin / rayon) * Math.min(1, ouvert.k / .4)).toFixed(1) + 'px');
+      } }, .06);
+      tl.add(fin, .3);
+      window.setTimeout(function () { fin(); retirer(); }, 1300);
     };
     var tic = function () {
       var t = (window.performance.now() - debut) / 1000;
@@ -885,7 +823,7 @@
       rendre(avance);
       if (avance >= 1) lever();
     };
-    var garde = window.setTimeout(lever, 1500);
+    var garde = window.setTimeout(lever, 1200);
     gsap.ticker.add(tic);
   }
 
@@ -893,15 +831,17 @@
     var r = doc.querySelector('[data-rideau]');
     var nettoyer = function () {
       racine.classList.remove('rideau-entree');
-      if (r) { r.classList.remove('est-actif'); gsap.set(r, { clearProps: 'all' }); }
+      if (r) { r.classList.remove('est-actif'); gsap.set(r, { clearProps: 'all' }); r.style.removeProperty('--trou'); }
     };
     if (!r) { nettoyer(); fin(); return; }
-    gsap.fromTo(r, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: .7, delay: .06, ease: courbeDouble, onComplete: nettoyer });
-    gsap.delayedCall(.26, fin);
+    var loin = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 20;
+    gsap.fromTo(r, { '--trou': '0px' }, { '--trou': loin + 'px', duration: .5, delay: .04, ease: 'power2.inOut', onComplete: nettoyer });
+    gsap.delayedCall(.2, fin);
     window.setTimeout(function () { fin(); nettoyer(); }, 1600);
   }
 
-  /* Repli sans View Transitions entre documents : le rideau monte (450 ms), la page suivante le lève à son arrivée */
+  /* Passage d'une page à l'autre : une bille naît sous le pointeur, grandit et devient la page suivante (motion.css, partie 5)
+     Repli sans View Transitions entre documents : la même bille couvre l'écran (380 ms), la page suivante s'ouvre en son centre */
   function armerTransitions() {
     var r = doc.querySelector('[data-rideau]');
     var enRoute = false;
@@ -927,7 +867,7 @@
       if (lenis) lenis.resize();
     });
     if (rideauForce) window.addEventListener('pageswap', ecarter);
-    if (avecVT && !rideauForce) return;
+    var direct = avecVT && !rideauForce;
     if (rideauForce) window.addEventListener('pagereveal', ecarter);
 
     doc.addEventListener('click', function (e) {
@@ -939,6 +879,20 @@
       if (url.origin !== window.location.origin || !/^https?:$/.test(url.protocol)) return;
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
       if (!/(\.html?|\/)$/.test(url.pathname)) return;
+      var x = e.clientX, y = e.clientY, b = a.getBoundingClientRect();
+      if (!x && !y) { x = b.left + b.width / 2; y = b.top + b.height / 2; }
+      x = Math.round(borne(x, 0, window.innerWidth)); y = Math.round(borne(y, 0, window.innerHeight));
+      if (direct) {
+        try { window.sessionStorage.setItem('synboli-bille', x + ',' + y); } catch (err) { return; }
+        var bille = doc.createElement('span');
+        bille.className = 'bille-passage';
+        bille.setAttribute('aria-hidden', 'true');
+        bille.style.left = x + 'px';
+        bille.style.top = y + 'px';
+        doc.body.appendChild(bille);
+        window.setTimeout(function () { bille.remove(); }, 2500);
+        return;
+      }
       e.preventDefault();
       enRoute = true;
       verrouiller('sortie', true);
@@ -947,8 +901,8 @@
       var aller = function () { if (parti) return; parti = true; window.location.href = url.href; };
       if (!r) { aller(); return; }
       r.classList.add('est-actif');
-      gsap.fromTo(r, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .45, ease: courbeDouble, onComplete: aller });
-      window.setTimeout(aller, 700);
+      gsap.fromTo(r, { clipPath: 'circle(24px at ' + x + 'px ' + y + 'px)' }, { clipPath: 'circle(' + Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))) + 'px at ' + x + 'px ' + y + 'px)', duration: .38, ease: courbeDouble, onComplete: aller });
+      window.setTimeout(aller, 600);
       window.setTimeout(function () { if (doc.visibilityState === 'visible') retablir(); }, 5000);
     });
   }

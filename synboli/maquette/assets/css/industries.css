@@ -2,12 +2,12 @@
    Chargée après pages.css : <link rel="stylesheet" href="assets/css/industries.css">
    Préfixes : ind- pour les pages d'application, sol- pour les pages d'offre ; interactions dans assets/js/industries.js
 
-   1. Ouverture d'application  2. Chaîne signature  3. Use cases en liste et détail  4. Use case transverse (PFAS)
+   1. Ouverture d'application  3. Use cases en liste et détail  4. Use case transverse (PFAS)
    5. Ce que Synboli apporte  6. Galerie « In this application »  7. Fin de page
    8. Offre et durées  9. Comparatif  10. Premiers pas et carte en pointillés  11. Portées, comparatif à deux colonnes
    12. Capture et mouvement réduit */
 
-/* 1. Ouverture d'application : repères mono (use cases, familles) et ligne de repère (« Priority in 2026 », « Aim », « Open field ») */
+/* 1. Ouverture d'application : repères (use cases, familles) et ligne de repère (« Priority in 2026 », « Aim », « Open field ») */
 .ind-priorite { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px;
   font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
 .ind-priorite .pastille { flex: 0 0 auto; background: var(--blanc); }
@@ -21,28 +21,21 @@
   .ind-faits__familles { grid-column: span 2; }
 }
 
-/* 2. Chaîne signature : polymère décoratif en tête de la section des applications, graine propre à chaque page */
-.ind-chaine { position: relative; margin: calc(-1 * var(--section-y) + 8px) 0 clamp(40px, 5vw, 72px); }
-.ind-chaine .polymere--chaine { height: 56px; }
-@media (max-width: 639px) { .ind-chaine .polymere--chaine { height: 48px; } }
-
 /* 3. Applications : accordéon sur téléphone, liste et détail dès 900 px (classe .est-pret posée par industries.js)
    sans script, toutes les fiches restent ouvertes sous leur titre */
 .ind-consigne { max-width: 30em; }
 .ind-apps { border-bottom: 1px solid var(--ligne); }
 .ind-app__tete { margin: 0; font: inherit; letter-spacing: 0; }
 .ind-app__tete:first-child .ind-app__bouton { border-top-color: var(--encre); }
-.ind-app__bouton { position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 44px; align-items: center; gap: 4px 12px; width: 100%;
+.ind-app__bouton { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 4px 12px; width: 100%;
   min-height: 76px; padding: 18px 0; border: 0; border-top: 1px solid var(--ligne); background: none; color: var(--encre); text-align: left; cursor: pointer;
   transition: padding .45s var(--courbe), color .3s; -webkit-tap-highlight-color: transparent; }
 .ind-app__bouton:focus-visible { outline-offset: -2px; }
-.ind-app__num { grid-row: 1 / span 2; align-self: start; padding-top: .45em; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; color: var(--texte-doux);
-  font-variant-numeric: tabular-nums; transition: color .3s; }
 .ind-app__nom { font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -.016em; text-wrap: balance; }
-.ind-app__meta { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-family: var(--police); font-size: .8125rem;
+.ind-app__meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-family: var(--police); font-size: .8125rem;
   line-height: 1.4; color: var(--texte-doux); }
 .ind-app__meta .pastille { min-height: 22px; padding: 2px 8px; font-size: .625rem; }
-.ind-app__signe { grid-column: 3; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ligne-forte);
+.ind-app__signe { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ligne-forte);
   border-radius: 50%; transition: background-color .3s, border-color .3s, color .3s; }
 .ind-app__signe .icone { display: none; width: 18px; height: 18px; transition: transform .45s var(--courbe); }
 /* signe plus et moins dessiné en CSS (accordéon) */
@@ -51,12 +44,10 @@
 .ind-app__bouton[aria-expanded="true"] .ind-app__signe { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
 .ind-app__bouton[aria-expanded="true"] .ind-app__signe::before { background-size: 14px 1.5px, 1.5px 0; transform: rotate(180deg); }
 @media (hover: hover) { .ind-app__bouton:hover .ind-app__nom { color: var(--acier-fonce); } }
-.ind-app__bouton[aria-expanded="true"] .ind-app__num { color: var(--carmin); }
 
 /* Fiche d'une application */
 .ind-app__panneau { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 4px 0 36px; }
 .ind-panneau__haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
-.ind-panneau__ref { font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--acier-fonce); }
 .ind-panneau__titre { display: none; }
 .ind-panneau__besoin { max-width: 32em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.5; letter-spacing: -.006em; }
 .ind-panneau__note { position: relative; max-width: 34em; padding: 12px 16px 12px 34px; border-radius: var(--rayon); background: var(--givre);
@@ -75,9 +66,6 @@
 .ind-panneau__pied { margin-top: auto; padding-top: 6px; }
 @media (min-width: 560px) {
   .ind-panneau__specs .specs__ligne { grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1.25rem; }
-}
-@media (min-width: 640px) and (max-width: 899px) {
-  .ind-app__panneau { padding-left: calc(2.75rem + 12px); }
 }
 
 /* Avec le script : accordéon (une seule fiche ouverte, fermeture possible) */
@@ -114,7 +102,7 @@
     text-wrap: balance; }
   .ind-apps.est-pret .ind-panneau__pied { padding-top: 8px; }
   /* sans script sur ordinateur : la fiche reprend son titre */
-  .ind-apps:not(.est-pret) .ind-app__panneau { max-width: 920px; padding-left: calc(2.75rem + 12px); }
+  .ind-apps:not(.est-pret) .ind-app__panneau { max-width: 920px; }
 }
 @media (min-width: 1200px) {
   .ind-apps.est-pret .ind-app__panneau { grid-column: 7 / span 6; }

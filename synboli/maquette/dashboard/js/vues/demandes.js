@@ -687,9 +687,17 @@
   }
   var finNote = null, silenceLecture = '';
 
+  /* la fiche se déplie depuis la ligne choisie ; elle répond au clic et au clavier dès la première image */
+  function deplier(depart) {
+    var el = R.fiche.firstElementChild; if (!depart || !depart.height || !el || !el.animate || window.Ambiance.calme()) return;
+    var f = el.getBoundingClientRect(), haut = Math.max(0, Math.min(f.height - 40, depart.top - f.top)), bas = Math.max(0, f.height - haut - depart.height);
+    if (!f.height) return;
+    el.animate([{ clipPath: 'inset(' + haut + 'px 0 ' + bas + 'px 0 round 10px)', opacity: .4 }, { opacity: 1, offset: .35 }, { clipPath: 'inset(0 0 0 0 round 0px)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+
   function ouvrir(id) {
     if (finNote) { finNote(); finNote = null; }
-    var avant = ouverte;
+    var avant = ouverte, ligne = id && id !== avant ? T.q('[data-id="' + id + '"]', R.liste) : null, depart = ligne && ligne.getBoundingClientRect();
     ouverte = id || '';
     var d = ouverte && une(ouverte);
     if (ouverte && annonces[ouverte]) { annonces[ouverte].fermer(); delete annonces[ouverte]; }
@@ -699,6 +707,7 @@
     dessinerListe();
     dessinerFiche();
     if (d) {
+      deplier(depart);
       var l = T.q('[data-id="' + d.id + '"]', R.liste);
       if (l && l.scrollIntoView) l.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       if (!avant && window.matchMedia('(max-width: 960px)').matches) T.q('h2', R.fiche).focus({ preventScroll: true });

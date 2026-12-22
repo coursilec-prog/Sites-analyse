@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="fr" data-theme="sombre">
+<html lang="fr" data-theme="clair">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tableau de bord Synboli</title>
 <meta name="description" content="Gestion du site de Synboli : contenus, demandes, newsletter, statistiques et réglages">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#191a24">
+<meta name="theme-color" content="#f4f7f8">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){try{var t=localStorage.getItem('synboli.tableau.theme');if(t==='clair'||t==='sombre')d.dataset.theme=t;if(localStorage.getItem('synboli.tableau.cote')==='replie')d.classList.add('cote-replie')}catch(e){}})(document.documentElement)</script>
+<script>(function(d){if(/[?&]capture=1/.test(location.search))d.classList.add('capture');try{if(localStorage.getItem('synboli.tableau.ambiance')==='sombre')d.dataset.theme='sombre';if(localStorage.getItem('synboli.tableau.cote')==='replie')d.classList.add('cote-replie')}catch(e){}})(document.documentElement)</script>
+<link rel="stylesheet" href="../assets/css/socle3d.css">
 <link rel="stylesheet" href="css/tableau.css">
 <link rel="stylesheet" href="css/accueil.css">
 <link rel="stylesheet" href="css/contenus.css">
@@ -26,11 +27,12 @@
 <link rel="stylesheet" href="css/equipe.css">
 <link rel="stylesheet" href="css/aide.css">
 <script src="../assets/js/magasin.js" defer></script>
+<script src="js/ambiance.js" defer></script>
 <script src="js/icones.js" defer></script>
 <script src="js/exemples.js" defer></script>
 <script src="js/tableau.js" defer></script>
 <script src="js/graphes.js" defer></script>
-<script src="js/galaxie.js" defer></script>
+<script src="js/matiere.js" defer></script>
 <script src="js/vues/accueil.js" defer></script>
 <script src="js/vues/contenus.js" defer></script>
 <script src="js/vues/cadre.js" defer></script>
@@ -63,16 +65,15 @@
       </button>
     </div>
     <nav class="nav" id="nav" aria-label="Vues"></nav>
-    <div class="cote__pied" id="role"></div>
+    <div class="cote__pied">
+      <div class="cote__note"><p>Vos modifications restent dans ce navigateur</p><button type="button" id="zero">Tout remettre à zéro</button></div>
+      <div id="role"></div>
+    </div>
   </aside>
   <div class="voile" id="voile" aria-hidden="true"></div>
 
   <div class="plan">
-    <div class="demo" role="note">
-      <span class="demo__point" aria-hidden="true"></span>
-      <p><strong>Démonstration</strong><span class="demo__long">&nbsp;: vos modifications restent dans ce navigateur</span></p>
-      <button type="button" class="demo__zero" id="zero">Tout remettre à zéro</button>
-    </div>
+    <div class="vu-comme" id="vu-comme" role="status" hidden></div>
     <header class="barre">
       <button type="button" class="bt bt--icone bt--nu barre__tiroir" id="tiroir" aria-label="Ouvrir la navigation" aria-expanded="false" aria-controls="cote">
         <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
@@ -83,24 +84,24 @@
         <span>Rechercher</span><kbd class="touche">Ctrl K</kbd>
       </button>
       <div class="barre__fin">
-        <span class="enregistre" id="enregistre" role="status" data-etat="ok"><span class="enregistre__signe" aria-hidden="true"></span><span>Tout est enregistré</span></span>
+        <span class="enregistre" id="enregistre" role="status" data-etat="ok" data-bulle="Tout est enregistré dans ce navigateur"><span class="enregistre__signe" aria-hidden="true"></span><span>Tout est enregistré</span></span>
         <button type="button" class="bt bt--icone bt--nu barre__loupe" id="recherche-mobile" aria-label="Rechercher">
           <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
         </button>
         <div class="barre__langue" id="langue" role="group" aria-label="Langue du contenu">
           <button type="button" data-l="fr" aria-pressed="true" aria-label="Contenu en français">FR</button><button type="button" data-l="en" aria-pressed="false" aria-label="Contenu en anglais">EN</button>
         </div>
-        <button type="button" class="bt bt--icone bt--nu barre__theme" id="theme" aria-label="Changer le thème du tableau de bord"></button>
         <button type="button" class="bt barre__site" id="site" aria-haspopup="menu" aria-expanded="false">Voir le site
           <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg>
         </button>
         <button type="button" class="bt bt--icone bt--nu barre__plus" id="plus" aria-label="Autres options" aria-haspopup="menu" aria-expanded="false">
           <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.250" stroke-linecap="round" aria-hidden="true"><path d="M6 12v.01M12 12v.01M18 12v.01"/></svg>
         </button>
-        <button type="button" class="modifs" id="modifs" data-droit="publier"></button>
         <button type="button" class="bt barre__publier" id="publier" data-droit="publier">
-          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 4.500h15M12 20V8.500M7 13.500l5-5 5 5"/></svg><span>Mettre en ligne</span>
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 4.500h15M12 20V8.500M7 13.500l5-5 5 5"/></svg><span>Mettre en ligne</span><b class="barre__compte" id="compte-modifs" aria-hidden="true" hidden></b>
         </button>
+        <button type="button" class="barre__maquette" data-maquette-ouvrir aria-haspopup="dialog">Maquette</button>
+        <button class="theme-bascule" type="button" id="theme" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__piste" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16"><path d="M13.2 9.9A5.8 5.8 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><span class="theme-bascule__disque"></span></span></button>
       </div>
     </header>
     <main class="contenu" id="contenu" tabindex="-1"><div class="chargement" role="progressbar" aria-label="Chargement"></div></main>

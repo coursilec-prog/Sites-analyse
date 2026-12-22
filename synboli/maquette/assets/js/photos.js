@@ -6,7 +6,9 @@
    3. Cadres photo existants (.photo) : développement sobre, sans masque
    4. Tirage [data-tirage] : la grande séquence de l'accueil, de la plaque cadrée au plein écran
    5. Bande [data-bande] : trois plaques qui glissent avec le défilement
-   6. Filets de sécurité et interface publique window.SynboliPhotos
+   6. Profondeur : sur les photos du laboratoire, chaque point se déplace selon sa distance (cartes dans img/presse/profondeur),
+      au pointeur et au défilement ; jamais sur un portrait ni sur la photo d'équipe
+   7. Filets de sécurité et interface publique window.SynboliPhotos
 
    Avec ?capture=1 ou si l'on réduit les animations : rien n'est armé, tout reste à l'état final de photos.css
    Sans GSAP : repli par IntersectionObserver et transitions CSS ; la séquence et la bande gardent leur mise en page statique
@@ -175,7 +177,7 @@
       };
       cadre.addEventListener('pointerenter', function () { boite = cadre.getBoundingClientRect(); });
       cadre.addEventListener('pointermove', function (ev) {
-        if (!e.fini) return;
+        if (!e.fini || cadre.querySelector('.photo-relief')) return;
         if (!boite) boite = cadre.getBoundingClientRect();
         var ax = Math.min(6, boite.width * .01), ay = Math.min(6, boite.height * .01);
         gsap.to(e.souris, {
@@ -355,11 +357,22 @@
     el.classList.add('bande--defile');
     /* La piste part un peu en retrait à droite : la première plaque est alignée sur la marge quand la bande entre dans l'écran */
     function course() { return Math.max(0, piste.scrollWidth - el.clientWidth); }
+    /* d'une photo à l'autre : chaque plaque pivote vers le centre de l'écran, comme des panneaux le long d'une galerie */
+    var panneaux = tous('[data-plaque]', piste);
+    function orienter() {
+      var x = parseFloat(gsap.getProperty(piste, 'x')) || 0, w = el.clientWidth;
+      panneaux.forEach(function (p) {
+        var c = (p.offsetLeft + p.offsetWidth / 2 + x) / w - .5, k = Math.max(-1, Math.min(1, c));
+        p.style.setProperty('--plaque-ry', (k * -16).toFixed(2) + 'deg'); p.style.setProperty('--plaque-tz', (-Math.abs(k) * 90).toFixed(1) + 'px');
+      });
+    }
     var glisse = gsap.fromTo(piste, { x: function () { return course() * .22; } }, {
       x: function () { return -course(); },
       ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: frotte(.6), invalidateOnRefresh: true }
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: frotte(.6), invalidateOnRefresh: true },
+      onUpdate: orienter
     });
+    orienter();
     nettoyages.push(function () {
       if (glisse.scrollTrigger) glisse.scrollTrigger.kill();
       glisse.kill();
@@ -368,7 +381,129 @@
     });
   }
 
-  /* 6. Filets de sécurité */
+  /* 6. Profondeur : un seul contexte WebGL pour toute la page, son image est recopiée dans la toile posée sur chaque photo */
+  var SOMMETS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+  var COULEURS = 'precision mediump float;varying vec2 v;uniform sampler2D photo,carte;uniform vec4 cadre;uniform vec2 oeil;' +
+    'float p(vec2 u){return texture2D(carte,u).r;}' +
+    'void main(){vec2 u=cadre.xy+vec2(v.x,1.-v.y)*cadre.zw,q=u;for(int i=0;i<7;i++){q=u-oeil*(p(q)-.34);}' +
+    'vec2 e=vec2(.006,0.);vec2 g=vec2(p(q+e.xy)-p(q-e.xy),p(q+e.yx)-p(q-e.yx));' +
+    'vec3 c=texture2D(photo,clamp(q,.001,.999)).rgb;gl_FragColor=vec4(c*(1.+clamp(dot(g,oeil)*42.,-.22,.3)),1.);}';
+  function profondeur() {
+    if (!anime) return;
+    var cibles = tous('.plaque__cadre img, .tirage__image img').filter(function (i) { return /labo-(tubes|flacon-[a-z]+)-\d+\.webp/.test(i.getAttribute('src') || ''); });
+    if (!cibles.length || !avecObservateur) return;
+    var toile = doc.createElement('canvas');
+    var gl = null;
+    try { gl = toile.getContext('webgl', { alpha: false, antialias: false, depth: false }); } catch (e) { gl = null; }
+    if (!gl) return;
+    var compiler = function (type, code) { var s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return s; };
+    var prog = gl.createProgram();
+    gl.attachShader(prog, compiler(gl.VERTEX_SHADER, SOMMETS));
+    gl.attachShader(prog, compiler(gl.FRAGMENT_SHADER, COULEURS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.bindAttribLocation(prog, 0, 'a');
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    var u = { cadre: gl.getUniformLocation(prog, 'cadre'), oeil: gl.getUniformLocation(prog, 'oeil') };
+    gl.uniform1i(gl.getUniformLocation(prog, 'photo'), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, 'carte'), 1);
+    var texture = function (source) {
+      var t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (r) { gl.texParameteri(gl.TEXTURE_2D, r[0], r[1]); });
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+      return t;
+    };
+    var scenes = [];
+    var image = 0;
+    var avant = 0;
+
+    function charger(e) {
+      if (e.charge) return;
+      e.charge = true;
+      var nom = /labo-(tubes|flacon-[a-z]+)-/.exec(e.img.getAttribute('src'))[0];
+      var carte = new Image();
+      var photo = new Image();
+      var pret = function (i) { return i.decode ? i.decode() : new Promise(function (ok, non) { i.onload = ok; i.onerror = non; }); };
+      var base = e.img.getAttribute('src').replace(/labo-[^/]+$/, '');
+      carte.src = base + 'profondeur/' + nom.slice(0, -1) + '.webp';
+      photo.src = base + nom + (e.grand ? '2400' : '1440') + '.webp';
+      if (e.grand && window.innerWidth * (window.devicePixelRatio || 1) < 1700) photo.src = base + nom + '1440.webp';
+      Promise.all([pret(carte), pret(photo)]).then(function () {
+        if (gl.isContextLost()) return;
+        e.carte = texture(carte);
+        e.photo = texture(photo);
+        e.ratio = photo.naturalWidth / photo.naturalHeight;
+        e.img.parentNode.insertBefore(e.toile, e.img.nextSibling);
+        e.sale = true;
+        lancer();
+      }).catch(function () { /* la photo simple reste en place */ });
+    }
+
+    function peindre(e) {
+      var l = e.img.offsetWidth, h = e.img.offsetHeight;
+      if (!l || !h || !e.photo) return;
+      var d = Math.min(window.devicePixelRatio || 1, e.grand ? 1.25 : 1.75), L = Math.round(l * d), H = Math.round(h * d);
+      if (e.toile.width !== L || e.toile.height !== H) { e.toile.width = L; e.toile.height = H; }
+      if (toile.width < L || toile.height < H) { toile.width = Math.max(toile.width, L); toile.height = Math.max(toile.height, H); }
+      var r = L / H, pos = window.getComputedStyle(e.img).objectPosition.split(' ').map(parseFloat);
+      var w = r > e.ratio ? 1 : r / e.ratio, k = r > e.ratio ? e.ratio / r : 1, marge = .955;
+      var x = (1 - w) * (pos[0] || 0) / 100, y = (1 - k) * (pos[1] || 0) / 100;
+      gl.viewport(0, 0, L, H);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.photo);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, e.carte);
+      gl.uniform4f(u.cadre, x + w * (1 - marge) / 2, y + k * (1 - marge) / 2, w * marge, k * marge);
+      gl.uniform2f(u.oeil, e.x * .036, e.y * .036);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      e.trait.drawImage(toile, 0, toile.height - H, L, H, 0, 0, L, H);
+    }
+    function boucle(t) {
+      image = 0;
+      var dt = Math.min(.05, (t - (avant || t)) / 1000); avant = t;
+      var actif = false;
+      scenes.forEach(function (e) {
+        if (!e.visible || !e.photo) return;
+        var b = e.zone.getBoundingClientRect(), h = window.innerHeight;
+        var cx = e.px, cy = e.py - ((b.top + b.height / 2) / h - .5) * .9;
+        var ax = (cx - e.x) * 70 - e.vx * 13, ay = (cy - e.y) * 70 - e.vy * 13;
+        e.vx += ax * dt; e.vy += ay * dt;
+        var nx = e.x + e.vx * dt, ny = e.y + e.vy * dt;
+        if (e.sale || Math.abs(nx - e.x) + Math.abs(ny - e.y) > .0004) { e.x = nx; e.y = ny; peindre(e); e.sale = false; }
+        if (Math.abs(cx - nx) + Math.abs(cy - ny) + Math.abs(e.vx) + Math.abs(e.vy) > .002) actif = true;
+      });
+      if (actif) image = requestAnimationFrame(boucle); else avant = 0;
+    }
+    function lancer() { if (!image) image = requestAnimationFrame(boucle); }
+
+    cibles.forEach(function (img) {
+      var zone = img.closest('.plaque, .tirage__scene') || img.parentNode;
+      var e = { img: img, zone: zone, grand: !!img.closest('.tirage'), toile: doc.createElement('canvas'), x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, visible: false, charge: false, photo: null, sale: true };
+      e.toile.className = 'photo-relief';
+      e.toile.setAttribute('aria-hidden', 'true');
+      e.trait = e.toile.getContext('2d', { alpha: false });
+      scenes.push(e);
+      if (survolFin) {
+        zone.addEventListener('pointermove', function (ev) {
+          var b = zone.getBoundingClientRect();
+          e.px = -((ev.clientX - b.left) / b.width - .5) * 2; e.py = -((ev.clientY - b.top) / b.height - .5) * 2; lancer();
+        });
+        zone.addEventListener('pointerleave', function () { e.px = e.py = 0; lancer(); });
+      }
+      new IntersectionObserver(function (l) { e.visible = l[l.length - 1].isIntersecting; if (e.visible) { charger(e); lancer(); } }, { rootMargin: '30% 0px' }).observe(zone);
+      if ('ResizeObserver' in window) new ResizeObserver(function () { e.sale = true; lancer(); }).observe(img);
+    });
+    window.addEventListener('scroll', lancer, { passive: true });
+    toile.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); scenes.forEach(function (e) { e.toile.remove(); e.photo = null; }); });
+    nettoyages.push(function () { scenes.forEach(function (e) { e.toile.remove(); e.photo = null; }); });
+  }
+
+  /* 7. Filets de sécurité */
 
   /* Tout remettre à l'état final : rien ne reste masqué si quelque chose se passe mal */
   function secours() {
@@ -395,6 +530,7 @@
       tous('[data-tirage]').forEach(tirage);
       plaques();
       cadresExistants();
+      profondeur();
       if (avecGsap && anime) {
         if (doc.readyState === 'complete') actualiser(); else window.addEventListener('load', actualiser, { once: true });
         if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(actualiser);

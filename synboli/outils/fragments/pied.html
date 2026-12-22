@@ -9,7 +9,9 @@
           <a class="bouton bouton--contour" href="contact.html">Contact us</a>
         </div>
       </div>
-      <svg class="appel__chaine" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
+    </div>
+    <div class="appel__scene" data-relief="relance" data-sans-mouvement>
+      <svg class="appel__chaine boite3d__secours" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
         <path class="liaison" fill="none" d="M8 28L72 12L136 28L200 12L264 28L328 12L392 28L456 12L512 28"/>
         <circle class="maillon" cx="8" cy="28" r="6"/><circle class="maillon" cx="72" cy="12" r="6"/><circle class="maillon" cx="136" cy="28" r="6"/>
         <circle class="maillon" cx="200" cy="12" r="6"/><circle class="maillon" cx="264" cy="28" r="6"/><circle class="maillon" cx="328" cy="12" r="6"/>
@@ -21,7 +23,6 @@
     <div class="conteneur conteneur--large">
       <div class="pied__haut">
         <div class="pied__marque">
-          <a class="pied__logo" href="index.html" aria-label="Synboli, home"><svg class="logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg></a>
           <p class="pied__promesse">Accelerating polymer discovery for a sustainable world of performance materials</p>
         </div>
         <nav class="pied__nav" aria-label="Footer">
@@ -112,6 +113,7 @@
           <li><img src="assets/img/partenaires/france-2030.webp" width="322" height="316" alt="France 2030" loading="lazy" decoding="async"></li>
         </ul>
       </div>
+      <a class="pied__grand" href="index.html" aria-label="Synboli, home"><img src="assets/img/matiere/symbole-relief.webp" alt="" width="720" height="720" loading="lazy" decoding="async"><svg viewBox="756 0 1804 756" aria-hidden="true" focusable="false"><use href="#logo-mot"/></svg></a>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
         <ul class="pied__legal">
@@ -126,7 +128,7 @@
 </footer>
 <dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
-    <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
+    <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">This site is a mockup</h2>
     <p class="fenetre__chapo">A redesign proposal prepared for Synboli, with its logo, colours and typeface: it is not the official site, which remains <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
@@ -136,18 +138,18 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Dark</span></button>
       </div>
     </div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="dashboard/">Open the dashboard</a></div>
     <ul class="fenetre__notes">
       <li>Texts reuse public information from synboli.com and remain to be reviewed</li>
       <li>Visualisations are illustrations</li>
       <li>Forms send nothing, what you enter stays in this browser and shows up in the dashboard</li>
     </ul>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="dashboard/">Open the dashboard</a></div>
     <p class="fenetre__signature">Mockup designed by Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Close"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
-<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
@@ -215,3 +217,4 @@
 <script src="assets/js/motion.js" defer></script>
 <script src="assets/js/photos.js" defer></script>
 <script src="assets/js/architecture.js" defer></script>
+<script type="module" src="assets/js/relief3d.js"></script>

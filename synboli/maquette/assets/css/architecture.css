@@ -92,11 +92,10 @@
 .menu-mobile__corps { gap: 30px; }
 .menu-mobile__principal a { padding: 12px 0 10px; font-size: clamp(1.75rem, 8.2vw, 2.5rem); }
 .menu-mobile__mot { flex: 0 0 auto; }
-.menu-mobile__principal a .mono { min-width: 0; line-height: 1.35; text-align: right; }
+.menu-mobile__note { min-width: 0; line-height: 1.35; text-align: right; }
 .menu-mobile__industries a { padding-block: 6px; font-size: 1rem; line-height: 1.25; }
 .menu-mobile__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
 .menu-mobile__theme { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.menu-mobile__theme > .mono { color: var(--texte-doux); }
 .theme-choix { display: inline-flex; padding: 3px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule); }
 .theme-choix__bouton { min-width: 92px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--pilule); background: none; color: var(--texte-doux); font-size: .9375rem;
   font-weight: 500; line-height: 1; cursor: pointer; transition: background-color .3s, color .3s; }
@@ -175,11 +174,11 @@
   background: transparent; color: var(--encre); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; transition: background-color .25s, border-color .25s, color .25s; }
 .actus-filtre__bouton:hover { border-color: var(--encre); }
 .actus-filtre__bouton[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
-.actus-filtre__compte { font-family: var(--mono); font-size: .6875rem; letter-spacing: .04em; opacity: .62; font-variant-numeric: tabular-nums; }
+.actus-filtre__compte { font-size: .8125rem; font-weight: 400; opacity: .7; font-variant-numeric: tabular-nums; }
 .actus-etat { margin-top: 14px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 
 .actus-annee { display: grid; gap: 0 var(--gouttiere); padding-top: clamp(40px, 5vw, 72px); }
-.actus-annee__titre { font-family: var(--mono); font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 400; line-height: 1; letter-spacing: -.05em; color: var(--encre);
+.actus-annee__titre { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; color: var(--encre);
   font-variant-numeric: tabular-nums; }
 .actus-annee__compte { display: block; margin-top: 10px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
 .actus-annee__tete { padding-bottom: 20px; }
@@ -230,7 +229,7 @@
 }
 
 /* 6 bis. news.html : compteurs de l'ouverture, barre de filtre, bloc d'inscription */
-.actus-compte { font-family: var(--mono); font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 400; line-height: 1.15; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.actus-compte { font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .actus-ouverture .titre-page { max-width: 12em; }
 .actus-barre { display: grid; gap: 4px; padding-bottom: 4px; }
 .actus-registre .actus-annee:first-of-type { padding-top: clamp(28px, 3vw, 44px); }
@@ -250,7 +249,7 @@
 @media (min-width: 900px) { .industrie__nom { font-size: clamp(2.25rem, 4.4vw, 4.25rem); text-wrap: balance; } }
 .soc-levee__suite { margin-top: clamp(24px, 3vw, 36px); }
 
-/* 7. Passages à compléter par Synboli (privacy.html) : étiquette mono à filet pointillé, jamais prise pour un fait */
+/* 7. Passages à compléter par Synboli (privacy.html) : étiquette à filet pointillé, jamais prise pour un fait */
 .a-completer { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 2px; border: 1px dashed var(--ligne-forte); border-radius: 3px; background: var(--givre);
   font-family: var(--police); font-size: .8125rem; line-height: 1.6; color: var(--encre); white-space: nowrap; }
 .a-completer::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); }

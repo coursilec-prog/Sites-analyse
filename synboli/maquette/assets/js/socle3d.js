@@ -79,6 +79,15 @@ function studio(T, rendu, nuit) {
 }
 
 let vivantes = 0;
+/* trois toiles vivantes au plus par page : quand une de plus naît, la plus éloignée de l'écran se libère, elle renaîtra à l'approche */
+const PLAFOND = 3, registre = new Set();
+const eloignement = (b) => { const r = b.getBoundingClientRect(); return r.top > innerHeight ? r.top - innerHeight : r.bottom < 0 ? -r.bottom : 0; };
+function faireDeLaPlace(sauf) {
+  while (vivantes > PLAFOND && !calme()) {
+    let loin = null, d = 1; registre.forEach((x) => { const e = x === sauf ? 0 : eloignement(x.boite); if (e > d) { d = e; loin = x; } });
+    if (!loin) return; loin.liberer();
+  }
+}
 
 export function monter3D(boite, fabrique, options = {}) {
   if (!boite || boite.dataset.etat3d) return null;
@@ -91,6 +100,8 @@ export function monter3D(boite, fabrique, options = {}) {
   async function naitre() {
     if (vie || enCours) return; enCours = true;
     let T; try { T = await three(); } catch (e) { etat('repli'); return; }
+    /* la première image d'une scène occupe le fil principal : elle attend que le préchargeur se soit ouvert, il reste fluide */
+    while (racine.classList.contains('prechargement')) await new Promise((r) => setTimeout(r, 40));
     const toile = doc.createElement('canvas'); toile.className = 'toile3d'; toile.setAttribute('aria-hidden', 'true');
     let rendu; try { rendu = new T.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { etat('repli'); return; }
     vivantes++;
@@ -146,20 +157,27 @@ export function monter3D(boite, fabrique, options = {}) {
     }
     function poserFixe() { if (!objet || fini) return; if (objet.fixe) objet.fixe(); else if (objet.image) objet.image(0, 0); rendu.render(scene, camera); }
 
-    function boucle(maintenant) {
-      image = 0; if (fini || !visible || doc.hidden || !objet) return;
-      image = requestAnimationFrame(boucle);
-      const ecart = avant ? maintenant - avant : 16; avant = maintenant;
-      const dt = Math.min(ecart, 50) / 1000; temps += dt;
+    function avancer(dt) {
+      temps += dt;
       const p = c.pointeur, q = c.tour;
       const nx = vers(p.x, p.dedans ? p.brutX : 0, p.dedans ? 9 : 2.5, dt), ny = vers(p.y, p.dedans ? p.brutY : 0, p.dedans ? 9 : 2.5, dt);
       if (dt > 0) { p.vx = vers(p.vx, (nx - p.x) / dt, 12, dt); p.vy = vers(p.vy, (ny - p.y) / dt, 12, dt); } p.x = nx; p.y = ny;
       if (!q.saisi) { q.x += q.vx * dt; q.y += q.vy * dt; const f = Math.exp(-2.2 * dt); q.vx *= f; q.vy *= f; q.y = vers(q.y, 0, .8, dt); }
-      objet.image(dt, temps); rendu.render(scene, camera);
+      objet.image(dt, temps);
+    }
+    function boucle(maintenant) {
+      image = 0; if (fini || !visible || doc.hidden || !objet) return;
+      image = requestAnimationFrame(boucle);
+      const ecart = avant ? maintenant - avant : 16; avant = maintenant;
+      /* image longue : le temps qui manque est rattrapé par petits pas, un assemblage dure pareil sur tous les appareils */
+      for (let reste = Math.min(ecart, 240); reste > .5; reste -= 50) avancer(Math.min(reste, 50) / 1000);
+      rendu.render(scene, camera);
       /* appareil lent : on baisse d'abord la densité de pixels, puis on prévient la scène */
       if (!QUALITE_FIXE && temps > 1 && ecart < 400) { mesure++; lent += ecart; if (mesure >= 45) { const moyenne = lent / mesure; mesure = lent = 0;
         if (moyenne > 27 && niveau < 3) { niveau++; if (niveau === 1 || niveau === 3) { densite = niveau === 1 ? .75 : .55; mesurer(); } else if (objet.allege) objet.allege(1); if (niveau === 3 && objet.allege) objet.allege(2); } } }
     }
+    /* mouvement réduit : la scène suit la main ou les flèches, sans élan */
+    function tournerCalme(pas) { c.tour.x += pas; c.tour.vx = c.tour.vy = 0; poserFixe(); }
     function relancer() { if (c.calme) { poserFixe(); return; } if (!image && visible && !fini && !doc.hidden) { avant = 0; image = requestAnimationFrame(boucle); } }
 
     const situer = (e) => { const r = toile.getBoundingClientRect(); c.pointeur.brutX = ((e.clientX - r.left) / r.width) * 2 - 1; c.pointeur.brutY = 1 - ((e.clientY - r.top) / r.height) * 2; };
@@ -167,13 +185,13 @@ export function monter3D(boite, fabrique, options = {}) {
     const ecoutes = [
       [boite, 'pointermove', (e) => { situer(e); c.pointeur.dedans = true;
         if (c.tour.saisi) { const dx = e.clientX - px, dy = e.clientY - py, n = performance.now(), d = Math.max(8, n - pt) / 1000; px = e.clientX; py = e.clientY; pt = n;
-          c.tour.x += dx * .008; c.tour.y = borne(c.tour.y + dy * .006, -.9, .9); c.tour.vx = melange(c.tour.vx, dx * .008 / d, .5); c.tour.vy = melange(c.tour.vy, dy * .006 / d, .5); } }],
+          c.tour.x += dx * .008; c.tour.y = borne(c.tour.y + dy * .006, -.9, .9); c.tour.vx = melange(c.tour.vx, dx * .008 / d, .5); c.tour.vy = melange(c.tour.vy, dy * .006 / d, .5); if (c.calme) tournerCalme(0); } }],
       [boite, 'pointerleave', () => { if (!c.tour.saisi) c.pointeur.dedans = false; }],
       [boite, 'pointerdown', (e) => { situer(e); c.pointeur.dedans = c.pointeur.bas = true; if (!o.tournable || e.button || e.target.closest('a,button,input,select,label')) return;
         c.tour.saisi = true; c.tour.vx = c.tour.vy = 0; px = e.clientX; py = e.clientY; pt = performance.now(); boite.classList.add('est-saisi'); }],
       [window, 'pointerup', () => { c.pointeur.bas = false; if (c.tour.saisi) { c.tour.saisi = false; boite.classList.remove('est-saisi'); if (performance.now() - pt > 90) c.tour.vx = c.tour.vy = 0; if (tactile) c.pointeur.dedans = false; } }],
       [window, 'pointercancel', () => { c.pointeur.bas = c.pointeur.dedans = c.tour.saisi = false; boite.classList.remove('est-saisi'); }],
-      [boite, 'keydown', (e) => { if (!o.clavier) return; const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); c.tour.vx += k * 1.6; }],
+      [boite, 'keydown', (e) => { if (!o.clavier) return; const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); if (c.calme) tournerCalme(k * .35); else c.tour.vx += k * 1.6; }],
       [doc, 'visibilitychange', () => relancer()],
       [doc, 'synboli:theme', () => { peindre(); if (c.calme) poserFixe(); }],
       [toile, 'webglcontextlost', (e) => { e.preventDefault(); if (!fini) { mourir(); etat('repli'); veille.disconnect(); } }]
@@ -186,9 +204,10 @@ export function monter3D(boite, fabrique, options = {}) {
       if (fini) return; fini = true; cancelAnimationFrame(image); tailleur.disconnect(); ecoutes.forEach(([n, t, f]) => n.removeEventListener(t, f));
       if (objet && objet.detruire) objet.detruire();
       scene.traverse((x) => { if (x.geometry) x.geometry.dispose(); [].concat(x.material || []).forEach((m) => m.dispose()); if (x.isInstancedMesh) x.dispose(); });
-      jeter.forEach((x) => x.dispose()); if (carte) carte.dispose(); rendu.dispose(); rendu.forceContextLoss(); toile.remove(); vivantes--; vie = null;
+      jeter.forEach((x) => x.dispose()); if (carte) carte.dispose(); rendu.dispose(); rendu.forceContextLoss(); toile.remove(); vivantes--; registre.delete(vie); vie = null;
     }
-    vie = { mourir, relancer, c };
+    vie = { boite, mourir, relancer, c, liberer() { mourir(); etat('attente'); } };
+    registre.add(vie); faireDeLaPlace(vie);
     peindre(); boite.appendChild(toile); mesurer();
     try { objet = await fabrique(c) || {}; } catch (e) { mourir(); etat('repli'); console.warn('Scène 3D', e); return; } finally { enCours = false; }
     if (fini) return;
@@ -198,7 +217,7 @@ export function monter3D(boite, fabrique, options = {}) {
     etat('pret'); relancer();
   }
 
-  const veille = new IntersectionObserver((l) => { visible = l[l.length - 1].isIntersecting; if (vie) vie.relancer(); }, { rootMargin: '4% 0px' });
+  const veille = new IntersectionObserver((l) => { visible = l[l.length - 1].isIntersecting; if (vie) vie.relancer(); else if (visible && boite.dataset.etat3d === 'attente') naitre(); }, { rootMargin: '4% 0px' });
   const approche = new IntersectionObserver((l) => {
     if (l[l.length - 1].isIntersecting) naitre();
     else if (vie && vivantes > 2 && !calme()) { const r = boite.getBoundingClientRect(); if (r.top > innerHeight * 3 || r.bottom < -innerHeight * 2) { vie.mourir(); etat('attente'); } }

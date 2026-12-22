@@ -25,29 +25,27 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=a931b0d4">
-<link rel="stylesheet" href="../assets/css/motion.css?v=decf335d">
-<link rel="stylesheet" href="../assets/css/photos.css?v=4c8a02bc">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=94f3e524">
+<link rel="stylesheet" href="../assets/css/style.css?v=38a0226c">
+<link rel="stylesheet" href="../assets/css/motion.css?v=e8679ee0">
+<link rel="stylesheet" href="../assets/css/photos.css?v=30de2601">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=9eee1273">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
-<link rel="stylesheet" href="../assets/css/sombre.css?v=db070219">
+<link rel="stylesheet" href="../assets/css/relief3d.css?v=2120659d">
+<link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
 <script src="../assets/js/theme.js?v=576b2e10" defer></script>
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/pages.css?v=09de72e7">
-<link rel="stylesheet" href="../assets/css/industries.css?v=a441a58c">
-<link rel="stylesheet" href="../assets/css/offres.css?v=f0cf2de9">
-<link rel="stylesheet" href="../assets/css/francais.css?v=d24b291f">
+<link rel="stylesheet" href="../assets/css/pages.css?v=a3904bed">
+<link rel="stylesheet" href="../assets/css/industries.css?v=2ac24617">
+<link rel="stylesheet" href="../assets/css/offres3d.css?v=ebc0fc65">
+<link rel="stylesheet" href="../assets/css/offres.css?v=1f3a7b38">
+<link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
 </head>
 <body data-sans-appel>
 <!-- entete -->
-<div class="prechargeur" data-prechargeur aria-hidden="true">
-  <div class="prechargeur__scene">
-    <svg class="prechargeur__symbole" viewBox="-14 -14 784 784" focusable="false"><use class="prechargeur__piste" href="#logo-marque"/></svg>
-  </div>
-  <p class="prechargeur__mesure"><span>Chargement</span><span class="prechargeur__filet"><span data-prechargeur-filet></span></span><span class="prechargeur__compte" data-prechargeur-compte>000</span></p>
-</div>
+<div class="prechargeur" data-prechargeur aria-hidden="true"><span class="prechargeur__symbole"></span></div>
+<div class="prechargeur__anneau" data-prechargeur-anneau aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
 <div class="rideau" data-rideau aria-hidden="true"></div>
 <a class="evitement" href="#content">Aller au contenu</a>
 <header class="entete" data-entete>
@@ -115,13 +113,13 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
     <ul class="menu-mobile__principal">
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Améliorer un produit</span></a></li>
-      <li><a href="discover.html" aria-current="page"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Répondre à une spécification</span></a></li>
-      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span><span class="mono">03</span></a></li>
-      <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span><span class="mono">04</span></a></li>
-      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span><span class="mono">05</span></a></li>
-      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span><span class="mono">06</span></a></li>
-      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="menu-mobile__note">Améliorer un produit</span></a></li>
+      <li><a href="discover.html" aria-current="page"><span class="menu-mobile__mot"><span>Discover</span></span><span class="menu-mobile__note">Répondre à une spécification</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span></a></li>
+      <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span></a></li>
+      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
       <p class="surtitre">Applications</p>
@@ -142,14 +140,14 @@
       </div>
     </div>
     <div class="menu-mobile__bloc menu-mobile__theme">
-      <p class="mono" id="theme-libelle">Thème</p>
+      <p class="menu-mobile__titre" id="theme-libelle">Thème</p>
       <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
         <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Clair</button>
         <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre</button>
       </div>
     </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
-      <p class="mono">Laboratoire et bureaux</p>
+      <p class="menu-mobile__titre">Laboratoire et bureaux</p>
       <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
@@ -162,7 +160,6 @@
 
   <!-- 1. Ouverture -->
   <section class="ouverture-page ouverture-page--visuel off-ouverture" aria-labelledby="titre-page">
-    <div class="trame" aria-hidden="true"></div>
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Fil d’Ariane">
         <ol>
@@ -182,15 +179,10 @@
         <ul class="liste-coches off-reperes"><li data-e="k123">Conception, synthèse et essais ont lieu dans notre laboratoire</li><li data-e="k124">Notre chimie du bore brevetée, quand elle aide</li></ul>
       </div>
       <div class="ouverture-page__aside">
-        <figure class="dis-cible reperes" data-cible data-etape="4" data-sans-mouvement>
-          <ol class="dis-cible__etapes" aria-label="Étapes d’un projet Discover">
-            <li><button class="dis-cible__etape" type="button" data-cible-aller="1"><span class="dis-cible__num">01</span><span class="dis-cible__mot" data-e="k125">Spécification</span></button></li>
-            <li><button class="dis-cible__etape" type="button" data-cible-aller="2"><span class="dis-cible__num">02</span><span class="dis-cible__mot" data-e="k126">Conception</span></button></li>
-            <li><button class="dis-cible__etape" type="button" data-cible-aller="3"><span class="dis-cible__num">03</span><span class="dis-cible__mot" data-e="k40">Synthèse et tests</span></button></li>
-            <li><button class="dis-cible__etape" type="button" data-cible-aller="4" aria-current="step"><span class="dis-cible__num">04</span><span class="dis-cible__mot" data-e="k127">Livraison</span></button></li>
-          </ol>
-          <div class="dis-cible__dessin">
-            <svg viewBox="0 16 560 268" role="img" aria-label="Cinq propriétés, chacune avec la fenêtre fixée par la spécification : les matériaux actuels manquent au moins une fenêtre, le polymère livré passe dans les cinq" focusable="false">
+        <figure class="dis-spec" data-specification data-sans-mouvement>
+          <div class="dis-spec__scene"><div class="dis-spec__toile" data-offre3d="gabarit" role="img" aria-label="Une plaque percée d’une ouverture par propriété : les matériaux actuels n’y entrent pas, le polymère conçu pour elle s’y ajuste">
+            <div class="dis-cible boite3d__secours" data-etape="4">
+              <svg viewBox="0 16 560 268" role="img" aria-label="Cinq propriétés, chacune avec la fenêtre fixée par la spécification : les matériaux actuels manquent au moins une fenêtre, le polymère livré passe dans les cinq" focusable="false">
               <g><path class="dis-axe" d="M56 28V272"/><path class="dis-axe" d="M52 28h8M52 272h8"/><path class="dis-axe" d="M168 28V272"/><path class="dis-axe" d="M164 28h8M164 272h8"/><path class="dis-axe" d="M280 28V272"/><path class="dis-axe" d="M276 28h8M276 272h8"/><path class="dis-axe" d="M392 28V272"/><path class="dis-axe" d="M388 28h8M388 272h8"/><path class="dis-axe" d="M504 28V272"/><path class="dis-axe" d="M500 28h8M500 272h8"/></g>
               <g><rect class="dis-fenetre" style="--i:0" x="41" y="47.5" width="30" height="58.6" rx="3"/><rect class="dis-fenetre" style="--i:1" x="153" y="118.3" width="30" height="56.1" rx="3"/><rect class="dis-fenetre" style="--i:2" x="265" y="42.6" width="30" height="58.6" rx="3"/><rect class="dis-fenetre" style="--i:3" x="377" y="172.0" width="30" height="56.1" rx="3"/><rect class="dis-fenetre" style="--i:4" x="489" y="71.9" width="30" height="58.6" rx="3"/></g>
               <g class="dis-couche dis-couche--actuels"><g class="dis-actuel" style="--i:0"><path class="dis-ligne" pathLength="1" d="M56 74.4C106 74.4 118 223.2 168 223.2C218 223.2 230 64.6 280 64.6C330 64.6 342 111.0 392 111.0C442 111.0 454 98.8 504 98.8"/><circle class="dis-point" cx="56" cy="74.4" r="3"/><path class="dis-rate" d="M164 219.2l8 8M172 219.2l-8 8"/><circle class="dis-point" cx="280" cy="64.6" r="3"/><path class="dis-rate" d="M388 107.0l8 8M396 107.0l-8 8"/><circle class="dis-point" cx="504" cy="98.8" r="3"/></g><g class="dis-actuel" style="--i:1"><path class="dis-ligne" pathLength="1" d="M56 189.0C106 189.0 118 142.7 168 142.7C218 142.7 230 150.0 280 150.0C330 150.0 342 198.8 392 198.8C442 198.8 454 184.2 504 184.2"/><path class="dis-rate" d="M52 185.0l8 8M60 185.0l-8 8"/><circle class="dis-point" cx="168" cy="142.7" r="3"/><path class="dis-rate" d="M276 146.0l8 8M284 146.0l-8 8"/><circle class="dis-point" cx="392" cy="198.8" r="3"/><path class="dis-rate" d="M500 180.2l8 8M508 180.2l-8 8"/></g><g class="dis-actuel" style="--i:2"><path class="dis-ligne" pathLength="1" d="M56 59.7C106 59.7 118 150.0 168 150.0C218 150.0 230 184.2 280 184.2C330 184.2 342 206.1 392 206.1C442 206.1 454 86.6 504 86.6"/><circle class="dis-point" cx="56" cy="59.7" r="3"/><circle class="dis-point" cx="168" cy="150.0" r="3"/><path class="dis-rate" d="M276 180.2l8 8M284 180.2l-8 8"/><circle class="dis-point" cx="392" cy="206.1" r="3"/><circle class="dis-point" cx="504" cy="86.6" r="3"/></g></g>
@@ -198,21 +190,45 @@
               <g class="dis-couche dis-couche--candidats"><g class="dis-candidat" style="--i:0"><path class="dis-ligne" pathLength="1" d="M56 89.0C106 89.0 118 128.0 168 128.0C218 128.0 230 118.3 280 118.3C330 118.3 342 186.6 392 186.6C442 186.6 454 79.2 504 79.2"/><circle class="dis-point" cx="56" cy="89.0" r="3.5"/><circle class="dis-point" cx="168" cy="128.0" r="3.5"/><path class="dis-rate" d="M276 114.3l8 8M284 114.3l-8 8"/><circle class="dis-point" cx="392" cy="186.6" r="3.5"/><circle class="dis-point" cx="504" cy="79.2" r="3.5"/></g><g class="dis-candidat" style="--i:1"><path class="dis-ligne" pathLength="1" d="M56 52.4C106 52.4 118 162.2 168 162.2C218 162.2 230 79.2 280 79.2C330 79.2 342 152.4 392 152.4C442 152.4 454 118.3 504 118.3"/><circle class="dis-point" cx="56" cy="52.4" r="3.5"/><circle class="dis-point" cx="168" cy="162.2" r="3.5"/><circle class="dis-point" cx="280" cy="79.2" r="3.5"/><path class="dis-rate" d="M388 148.4l8 8M396 148.4l-8 8"/><circle class="dis-point" cx="504" cy="118.3" r="3.5"/></g><g class="dis-candidat" style="--i:2"><path class="dis-ligne" pathLength="1" d="M56 76.8C106 76.8 118 145.1 168 145.1C218 145.1 230 69.5 280 69.5C330 69.5 342 201.2 392 201.2C442 201.2 454 98.8 504 98.8"/><circle class="dis-point" cx="56" cy="76.8" r="3.5"/><circle class="dis-point" cx="168" cy="145.1" r="3.5"/><circle class="dis-point" cx="280" cy="69.5" r="3.5"/><circle class="dis-point" cx="392" cy="201.2" r="3.5"/><circle class="dis-point" cx="504" cy="98.8" r="3.5"/></g></g>
               <g class="dis-retenu"><path class="dis-ligne" pathLength="1" d="M56 76.8C106 76.8 118 145.1 168 145.1C218 145.1 230 69.5 280 69.5C330 69.5 342 201.2 392 201.2C442 201.2 454 98.8 504 98.8"/><circle class="dis-point" style="--i:0" cx="56" cy="76.8" r="6"/><path class="dis-coche" style="--i:0" d="M53.4 76.8l1.9 2 3.4-3.8"/><circle class="dis-point" style="--i:1" cx="168" cy="145.1" r="6"/><path class="dis-coche" style="--i:1" d="M165.4 145.1l1.9 2 3.4-3.8"/><circle class="dis-point" style="--i:2" cx="280" cy="69.5" r="6"/><path class="dis-coche" style="--i:2" d="M277.4 69.5l1.9 2 3.4-3.8"/><circle class="dis-point" style="--i:3" cx="392" cy="201.2" r="6"/><path class="dis-coche" style="--i:3" d="M389.4 201.2l1.9 2 3.4-3.8"/><circle class="dis-point" style="--i:4" cx="504" cy="98.8" r="6"/><path class="dis-coche" style="--i:4" d="M501.4 98.8l1.9 2 3.4-3.8"/></g>
             </svg>
-            <ul class="dis-cible__axes"><li data-e="k128">Résistance</li><li data-e="k129">Souplesse</li><li data-e="k130">Stabilité</li><li data-e="k131">Prise d’eau</li><li data-e="k132">Adhérence</li></ul>
+            </div>
+          </div></div>
+          <div class="dis-spec__pupitre">
+            <div class="dis-spec__reglages" role="group" aria-label="Votre spécification, une cible par propriété">
+              <div class="dis-spec__reglage"><label for="spec-strength" data-e="k128">Résistance</label><input class="per-plan__curseur" id="spec-strength" type="range" min="0" max="10" step="1" value="7" data-spec></div>
+              <div class="dis-spec__reglage"><label for="spec-flexibility" data-e="k129">Souplesse</label><input class="per-plan__curseur" id="spec-flexibility" type="range" min="0" max="10" step="1" value="3" data-spec></div>
+              <div class="dis-spec__reglage"><label for="spec-stability" data-e="k130">Stabilité</label><input class="per-plan__curseur" id="spec-stability" type="range" min="0" max="10" step="1" value="8" data-spec></div>
+              <div class="dis-spec__reglage"><label for="spec-water" data-e="k131">Prise d’eau</label><input class="per-plan__curseur" id="spec-water" type="range" min="0" max="10" step="1" value="2" data-spec></div>
+              <div class="dis-spec__reglage"><label for="spec-adhesion" data-e="k132">Adhérence</label><input class="per-plan__curseur" id="spec-adhesion" type="range" min="0" max="10" step="1" value="6" data-spec></div>
+            </div>
+            <div class="dis-spec__texte" data-spec-zone>
+              <p data-spec-texte="1" hidden>Vous fixez une cible par propriété, et aucun matériau actuel ne les atteint toutes</p>
+              <p data-spec-texte="2" hidden>Nos modèles d’IA proposent une structure pour ces cibles, avant toute synthèse</p>
+              <p data-spec-texte="4" data-e="k133">Un polymère atteint toutes les cibles : nous le fabriquons, le testons et vous le livrons, jusqu’à 1 kg</p>
+            </div>
+            <figcaption class="legende"><span data-e="k136">Illustration, valeurs inventées</span></figcaption>
           </div>
-          <div class="dis-cible__texte" data-cible-zone>
-            <p data-cible-texte="1" hidden>Vous fixez une fenêtre pour chaque propriété, et aucun matériau actuel ne passe dans toutes</p>
-            <p data-cible-texte="2" hidden>Nos modèles d’IA proposent des structures qui visent ces fenêtres, avant toute synthèse</p>
-            <p data-cible-texte="3" hidden>Les meilleurs candidats sont synthétisés et mesurés dans notre laboratoire, et chaque résultat oriente le suivant</p>
-            <p data-cible-texte="4" data-e="k133">Un polymère passe dans toutes les fenêtres : nous vous le livrons, jusqu’à 1 kg</p>
-          </div>
-          <div class="dis-cible__masse">
-            <p class="dis-cible__masse-nom" data-e="k134">Matière produite</p>
-            <div class="dis-cible__jauge" aria-hidden="true"><span></span></div>
-            <p class="dis-cible__masse-valeur"><span data-cible-texte="1" hidden>Aucune pour l’instant</span><span data-cible-texte="2" hidden>Aucune pour l’instant</span><span data-cible-texte="3" hidden>Premiers échantillons</span><span data-cible-texte="4" data-e="k135">Jusqu’à 1 kg</span></p>
-          </div>
-          <figcaption class="legende"><span data-e="k136">Illustration, valeurs inventées</span></figcaption>
         </figure>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 1 bis. Le livrable : un kilogramme, versé au défilement et pesé -->
+  <section class="dis-kilo" data-kilo aria-labelledby="titre-kilo">
+    <div class="dis-kilo__scene">
+      <div class="dis-kilo__toile" data-offre3d="bocal" role="img" aria-label="Un bocal de verre sur une balance, rempli de granulés de polymère verts jusqu’à 1 kg">
+        <svg class="dis-kilo__secours boite3d__secours" viewBox="0 0 300 420" aria-hidden="true" focusable="false"><path class="dis-bocal__plein" d="M58 120h184v236a22 22 0 0 1-22 22H80a22 22 0 0 1-22-22z"/><path class="dis-bocal__verre" d="M70 62h160v18c0 10 20 12 20 32v246a30 30 0 0 1-30 30H80a30 30 0 0 1-30-30V112c0-20 20-22 20-32z"/><path class="dis-bocal__couvercle" d="M64 24h172a6 6 0 0 1 6 6v32H58V30a6 6 0 0 1 6-6z"/></svg>
+      </div>
+      <div class="conteneur conteneur--large dis-kilo__grille">
+        <div class="dis-kilo__texte">
+          <h2 class="titre-section" id="titre-kilo" data-sans-split data-e="k210">Jusqu’à 1 kg <em>entre vos mains</em></h2>
+          <p class="chapo" data-e="k211">Quand un polymère répond à la spécification, nous le produisons et vous le livrons</p>
+        </div>
+        <div class="dis-kilo__pesee">
+          <p class="dis-kilo__masse" aria-hidden="true"><span data-kilo-masse data-e="k214">1000</span> <span data-iso data-e="k215">g</span></p>
+          <button class="bouton bouton--contour" type="button" data-kilo-secouer data-e="k212">Secouer le bocal</button>
+          <p class="legende" data-e="k213">Illustration</p>
+        </div>
       </div>
     </div>
   </section>
@@ -225,12 +241,12 @@
         <nav class="sommaire" aria-label="Sur cette page" data-sommaire>
           <p class="sommaire__titre" aria-hidden="true" data-e="k119">Sur cette page</p>
           <ol class="sommaire__liste">
-            <li><a href="#for-whom"><span class="sommaire__num">01</span><span data-iso data-e="k11">Pour qui</span></a></li>
-            <li><a href="#steps"><span class="sommaire__num">02</span><span data-iso data-e="k12">Étapes et livrables</span></a></li>
-            <li><a href="#timeline"><span class="sommaire__num">03</span><span data-iso data-e="k86">Calendrier</span></a></li>
-            <li><a href="#who-does-what"><span class="sommaire__num">04</span><span data-iso data-e="k137">Qui fait quoi</span></a></li>
-            <li><a href="#compare"><span class="sommaire__num">05</span><span data-iso data-e="k14">Comparer les offres</span></a></li>
-            <li><a href="#start"><span class="sommaire__num">06</span><span data-iso data-e="k15">Démarrer un projet</span></a></li>
+            <li><a href="#for-whom"><span data-iso data-e="k11">Pour qui</span></a></li>
+            <li><a href="#steps"><span data-iso data-e="k12">Étapes et livrables</span></a></li>
+            <li><a href="#timeline"><span data-iso data-e="k86">Calendrier</span></a></li>
+            <li><a href="#who-does-what"><span data-iso data-e="k137">Qui fait quoi</span></a></li>
+            <li><a href="#compare"><span data-iso data-e="k14">Comparer les offres</span></a></li>
+            <li><a href="#start"><span data-iso data-e="k15">Démarrer un projet</span></a></li>
           </ol>
         </nav>
         <div class="avec-sommaire__corps">
@@ -252,10 +268,10 @@
               <div class="sol-offre__etapes">
                 <h3 class="sol-etiquette" data-e="k35">Ce que nous faisons</h3>
                 <ol class="etapes sol-etapes">
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Étape 01</p><h4 class="etape__titre" data-e="k145">Spécification</h4><p class="etape__texte" data-e="k146">La conception inverse part des propriétés dont vous avez besoin, pas d’un polymère connu</p></li>
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Étape 02</p><h4 class="etape__titre" data-e="k147">Conception</h4><p class="etape__texte" data-e="k148">Nos modèles d’IA proposent des structures, prédisent leurs propriétés et classent les candidats in silico</p></li>
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Étape 03</p><h4 class="etape__titre" data-e="k149">Synthèse et tests</h4><p class="etape__texte" data-e="k150">Nous synthétisons les meilleurs candidats et les testons dans notre laboratoire, et chaque résultat affine les modèles pour le cycle suivant</p></li>
-                  <li class="etape etape--retenue"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Étape 04</p><h4 class="etape__titre" data-e="k151">Livraison</h4><p class="etape__texte" data-e="k152">Dès qu’un polymère répond à la spécification, nous le produisons et vous le livrons, jusqu’à 1 kg</p></li>
+                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k216">Étape 1</p><h4 class="etape__titre" data-e="k145">Spécification</h4><p class="etape__texte" data-e="k146">La conception inverse part des propriétés dont vous avez besoin, pas d’un polymère connu</p></li>
+                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k217">Étape 2</p><h4 class="etape__titre" data-e="k147">Conception</h4><p class="etape__texte" data-e="k148">Nos modèles d’IA proposent des structures, prédisent leurs propriétés et classent les candidats in silico</p></li>
+                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k218">Étape 3</p><h4 class="etape__titre" data-e="k149">Synthèse et tests</h4><p class="etape__texte" data-e="k150">Nous synthétisons les meilleurs candidats et les testons dans notre laboratoire, et chaque résultat affine les modèles pour le cycle suivant</p></li>
+                  <li class="etape etape--retenue"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k219">Étape 4</p><h4 class="etape__titre" data-e="k151">Livraison</h4><p class="etape__texte" data-e="k152">Dès qu’un polymère répond à la spécification, nous le produisons et vous le livrons, jusqu’à 1 kg</p></li>
                 </ol>
               </div>
               <div class="sol-offre__cote">
@@ -301,10 +317,10 @@
               <svg class="off-couloirs__traits off-couloirs__traits--large" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="off-trait" d="M50 50V150H350V50"/><path class="off-trait off-trait--retour" d="M250 150V192H150V150"/></svg>
               <svg class="off-couloirs__traits off-couloirs__traits--etroit" viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="off-trait" d="M50 50H150V350H50"/><path class="off-trait off-trait--retour" d="M150 250H196V150H150"/></svg>
               <ol class="off-couloirs__liste">
-                <li class="off-noeud off-noeud--1"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-sheet"/></svg><span class="off-noeud__num">01</span></span><h3 class="off-noeud__titre" data-e="k169">Spécification</h3><p class="off-noeud__texte" data-e="k170">Les propriétés et les contraintes à respecter</p></li>
-                <li class="off-noeud off-noeud--2"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg><span class="off-noeud__num">02</span></span><h3 class="off-noeud__titre" data-e="k171">Conception</h3><p class="off-noeud__texte" data-e="k172">Structures proposées et classées par l’IA</p></li>
-                <li class="off-noeud off-noeud--3"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg><span class="off-noeud__num">03</span></span><h3 class="off-noeud__titre" data-e="k173">Synthèse et tests</h3><p class="off-noeud__texte" data-e="k174">Candidats synthétisés et mesurés</p></li>
-                <li class="off-noeud off-noeud--4"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-molecule"/></svg><span class="off-noeud__num">04</span></span><h3 class="off-noeud__titre" data-e="k175">Polymère validé</h3><p class="off-noeud__texte" data-e="k176">Jusqu’à 1 kg, livré chez vous</p></li>
+                <li class="off-noeud off-noeud--1"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-sheet"/></svg></span><h3 class="off-noeud__titre" data-e="k169">Spécification</h3><p class="off-noeud__texte" data-e="k170">Les propriétés et les contraintes à respecter</p></li>
+                <li class="off-noeud off-noeud--2"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><h3 class="off-noeud__titre" data-e="k171">Conception</h3><p class="off-noeud__texte" data-e="k172">Structures proposées et classées par l’IA</p></li>
+                <li class="off-noeud off-noeud--3"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><h3 class="off-noeud__titre" data-e="k173">Synthèse et tests</h3><p class="off-noeud__texte" data-e="k174">Candidats synthétisés et mesurés</p></li>
+                <li class="off-noeud off-noeud--4"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-molecule"/></svg></span><h3 class="off-noeud__titre" data-e="k175">Polymère validé</h3><p class="off-noeud__texte" data-e="k176">Jusqu’à 1 kg, livré chez vous</p></li>
               </ol>
               <p class="off-couloirs__retour" data-e="k177">Chaque résultat affine les modèles</p>
               <figcaption class="legende"><span data-e="k178">Répartition du travail dans un projet Discover</span></figcaption>
@@ -334,9 +350,9 @@
             <p class="surtitre"><span data-iso data-e="k98">Premiers pas</span></p>
             <h2 class="titre-section" id="titre-start" data-e="k99">Comment <em>démarre un projet</em></h2>
             <ol class="etapes sol-debut__etapes" style="--n:3" data-revele>
-                  <li class="etape" style="--i:0"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Étape 01</p><h3 class="etape__titre" data-e="k101">Décrire le défi</h3><p class="etape__texte" data-e="k198">Remplissez le formulaire guidé, ou écrivez à notre équipe en précisant les propriétés à atteindre et les contraintes</p></li>
-                  <li class="etape" style="--i:1"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Étape 02</p><h3 class="etape__titre" data-e="k103">Définir le périmètre ensemble</h3><p class="etape__texte" data-e="k199">Nos chimistes et notre équipe IA étudient votre demande avec vous et confirment l’offre adaptée</p></li>
-                  <li class="etape etape--retenue" style="--i:2"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num">Étape 03</p><h3 class="etape__titre" data-e="k105">Lancer les travaux</h3><p class="etape__texte" data-e="k200">La conception commence sur la spécification arrêtée ensemble</p></li>
+                  <li class="etape" style="--i:0"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k220">Étape 1</p><h3 class="etape__titre" data-e="k101">Décrire le défi</h3><p class="etape__texte" data-e="k198">Remplissez le formulaire guidé, ou écrivez à notre équipe en précisant les propriétés à atteindre et les contraintes</p></li>
+                  <li class="etape" style="--i:1"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k221">Étape 2</p><h3 class="etape__titre" data-e="k103">Définir le périmètre ensemble</h3><p class="etape__texte" data-e="k199">Nos chimistes et notre équipe IA étudient votre demande avec vous et confirment l’offre adaptée</p></li>
+                  <li class="etape etape--retenue" style="--i:2"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k222">Étape 3</p><h3 class="etape__titre" data-e="k105">Lancer les travaux</h3><p class="etape__texte" data-e="k200">La conception commence sur la spécification arrêtée ensemble</p></li>
             </ol>
             <div class="boutons sol-debut__boutons">
               <a class="bouton" href="challenge.html"><span data-iso data-e="k107">Décrire mon défi</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -384,7 +400,9 @@
           <a class="bouton bouton--contour" href="contact.html">Nous contacter</a>
         </div>
       </div>
-      <svg class="appel__chaine" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
+    </div>
+    <div class="appel__scene" data-relief="relance" data-sans-mouvement>
+      <svg class="appel__chaine boite3d__secours" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
         <path class="liaison" fill="none" d="M8 28L72 12L136 28L200 12L264 28L328 12L392 28L456 12L512 28"/>
         <circle class="maillon" cx="8" cy="28" r="6"/><circle class="maillon" cx="72" cy="12" r="6"/><circle class="maillon" cx="136" cy="28" r="6"/>
         <circle class="maillon" cx="200" cy="12" r="6"/><circle class="maillon" cx="264" cy="28" r="6"/><circle class="maillon" cx="328" cy="12" r="6"/>
@@ -396,7 +414,6 @@
     <div class="conteneur conteneur--large">
       <div class="pied__haut">
         <div class="pied__marque">
-          <a class="pied__logo" href="index.html" aria-label="Synboli, accueil"><svg class="logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg></a>
           <p class="pied__promesse">Accélérer la découverte de polymères pour des matériaux performants et durables</p>
         </div>
         <nav class="pied__nav" aria-label="Pied de page">
@@ -487,6 +504,7 @@
           <li><img src="../assets/img/partenaires/france-2030.webp" width="322" height="316" alt="France 2030" loading="lazy" decoding="async"></li>
         </ul>
       </div>
+      <a class="pied__grand" href="index.html" aria-label="Synboli, accueil"><img src="../assets/img/matiere/symbole-relief.webp" alt="" width="720" height="720" loading="lazy" decoding="async"><svg viewBox="756 0 1804 756" aria-hidden="true" focusable="false"><use href="#logo-mot"/></svg></a>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
         <ul class="pied__legal">
@@ -501,7 +519,7 @@
 </footer>
 <dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
-    <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
+    <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="../assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
     <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
@@ -511,18 +529,18 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
       </div>
     </div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <ul class="fenetre__notes">
       <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
       <li>Les visualisations sont des illustrations</li>
       <li>Les formulaires n’envoient rien, ce que vous saisissez reste dans ce navigateur et s’affiche dans le tableau de bord</li>
     </ul>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <p class="fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
-<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
@@ -578,7 +596,7 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="../assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="../assets/js/contenu.js?v=3469a8ed" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="../assets/js/contenu.js?v=061791b1" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -587,10 +605,12 @@
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=97fe86f9" defer></script>
-<script src="../assets/js/photos.js?v=733d3108" defer></script>
-<script src="../assets/js/architecture.js?v=8ff35772" defer></script>
+<script src="../assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="../assets/js/photos.js?v=6d683fb2" defer></script>
+<script src="../assets/js/architecture.js?v=8895bfac" defer></script>
+<script type="module" src="../assets/js/relief3d.js?v=ed128235"></script>
 <!-- /pied -->
-<script src="../assets/js/offres.js?v=b1907c9a" defer></script>
+<script src="../assets/js/offres.js?v=42aa40de" defer></script>
+<script type="module" src="../assets/js/offres3d.js?v=d700eeb2"></script>
 </body>
 </html>

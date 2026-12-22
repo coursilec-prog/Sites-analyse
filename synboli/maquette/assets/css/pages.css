@@ -86,7 +86,7 @@
 .sommaire__liste a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid var(--ligne-forte);
   border-radius: var(--pilule); color: var(--encre); font-size: .9375rem; text-decoration: none; white-space: nowrap;
   transition: background-color .3s, border-color .3s, color .3s; }
-.sommaire__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; color: var(--texte-doux); transition: color .3s; }
+.sommaire__num { font-size: .8125rem; color: var(--texte-doux); transition: color .3s; }
 .sommaire__liste a[aria-current="true"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
 .sommaire__liste a[aria-current="true"] .sommaire__num { color: var(--sur-encre); }
 @media (min-width: 900px) {
@@ -336,7 +336,7 @@
 /* 17. Page d'erreur (404.html) : code en grands chiffres au trait, texte et retours */
 .erreur { position: relative; display: grid; align-items: center; min-height: calc(100svh - var(--entete-h)); padding-block: clamp(48px, 8vw, 120px); overflow: hidden; }
 .erreur__grille { position: relative; display: grid; gap: 32px var(--gouttiere); align-items: end; }
-.erreur__code { font-family: var(--mono); font-size: clamp(6rem, 19vw, 15rem); font-weight: 400; line-height: .82; letter-spacing: -.06em;
+.erreur__code { font-size: clamp(6rem, 19vw, 15rem); font-weight: 400; line-height: .82; letter-spacing: -.06em;
   color: transparent; -webkit-text-stroke: 1px var(--acier-fonce); font-variant-numeric: tabular-nums; }
 .erreur__texte { display: grid; justify-items: start; gap: 0; }
 .erreur__texte .chapo { margin-top: 20px; }

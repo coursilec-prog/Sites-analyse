@@ -1,27 +1,55 @@
 /* Synboli, tableau de bord : vue d'ensemble
-   Galaxie des contenus, raccourcis, chiffres clés sur la période choisie, courbe des visites, demandes, modifications, activité, état du site.
+   Le site en molécule, raccourcis, chiffres clés sur la période choisie, courbe des visites, demandes, modifications, activité, état du site.
    Les chiffres d'exemple et les visites réelles de ce navigateur ne sont jamais additionnés : l'un ou l'autre, avec sa mention. */
 (function () {
   'use strict';
   var T = window.Tableau, M = window.Magasin, h = T.h;
   var ORDRE = ['Accueil', 'Offres', 'Technologie', 'Applications', 'Entreprise', 'Pages légales'];
-  var galaxie = null, zones = {}, jours = 30, direct = null;
+  var molecule = null, zones = {}, jours = 30, precedents = {};
 
-  /* Contenus en points, avec ce qui attend d'être publié ------------------------------------------------- */
-  function groupes() {
-    var a = M.contenu('enligne'), b = M.contenu('travail'), g = {}; ORDRE.forEach(function (n) { g[n] = []; });
-    function change(o, p, k) { return JSON.stringify(((a[o] || {})[p] || {})[k]) !== JSON.stringify(((b[o] || {})[p] || {})[k]); }
-    T.contenus.amorce().pages.forEach(function (p) {
-      var l = g[p.groupe] = g[p.groupe] || [];
-      (p.sections || []).forEach(function (s) { (s.champs || []).forEach(function (c) { var im = c.type === 'image'; l.push({ page: p.id, cle: c.cle, image: im, modifie: change(im ? 'images' : 'textes', p.id, c.cle), nom: p.titre.fr, texte: c.fr, type: c.type }); }); });
+  /* Une bille par page, avec ce qui attend d'être publié ------------------------------------------------- */
+  function pagesDuSite() {
+    var a = M.contenu('enligne'), b = M.contenu('travail'), enligne = JSON.stringify(a.pages || []);
+    function changes(o, p) { var x = (a[o] || {})[p] || {}, y = (b[o] || {})[p] || {}, n = 0; Object.keys(Object.assign({}, x, y)).forEach(function (k) { if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) n++; }); return n; }
+    var l = T.contenus.amorce().pages.map(function (p) {
+      var t = 0, i = 0; (p.sections || []).forEach(function (s) { (s.champs || []).forEach(function (c) { if (c.type === 'image') i++; else t++; }); });
+      return { id: p.id, nom: p.titre.fr, rubrique: p.groupe, textes: t, images: i, attente: changes('textes', p.id) + changes('images', p.id) + changes('seo', p.id) };
     });
-    var enligne = JSON.stringify(a.pages || []);
     (b.pages || []).forEach(function (p) {
-      var neuf = enligne.indexOf(JSON.stringify(p)) < 0, f = p.fr || {}, l = [f.nom, f.accroche, f.titre, f.chapo];
-      (f.usages || []).forEach(function (u) { l.push(u.titre, u.texte); (u.proprietes || []).forEach(function (x) { l.push(x.nom, x.texte); }); });
-      l.filter(Boolean).forEach(function (t, i) { g.Applications.push({ page: p.id, cle: '', modifie: neuf && i < 6, nom: f.nom || 'Page créée', texte: t }); });
+      var f = p.fr || {}, t = [f.nom, f.accroche, f.titre, f.chapo].filter(Boolean).length; (f.usages || []).forEach(function (u) { t += 2 + 2 * (u.proprietes || []).length; });
+      l.push({ id: p.id, nom: f.nom || 'Page créée', rubrique: 'Applications', textes: t, images: 0, brouillon: p.statut !== 'publie', attente: enligne.indexOf(JSON.stringify(p)) < 0 ? 1 : 0 });
     });
-    return Object.keys(g).map(function (n) { return { nom: n, points: g[n], lien: '#/pages' }; });
+    return l.sort(function (x, y) { return ORDRE.indexOf(x.rubrique) - ORDRE.indexOf(y.rubrique); });
+  }
+  function etatPage(p) { return p.brouillon ? ['cuivre', 'Brouillon'] : p.attente ? ['cuivre', p.attente > 1 ? T.nombre(p.attente) + ' changements à publier' : 'Un changement à publier'] : ['vert', 'En ligne']; }
+  function contenuPage(p) { return T.nombre(p.textes) + (p.textes > 1 ? ' textes' : ' texte') + (p.images ? ', ' + T.nombre(p.images) + (p.images > 1 ? ' images' : ' image') : ''); }
+
+  /* étiquette de la bille visée, à la souris comme au clavier */
+  function etiqueter(p, x, y, rayon) {
+    var z = zones.info; if (!p) { z.hidden = true; z.dataset.page = ''; return; }
+    if (z.dataset.page !== p.id) {
+      var e = etatPage(p); z.dataset.page = p.id; z.href = '#/pages/' + p.id; z.hidden = false;
+      z.replaceChildren(h`<strong>${p.nom}</strong><span>${contenuPage(p)}</span><span class="molecule__etat"><i class="pastille pastille--${e[0]}"></i>${e[1]}</span>`);
+    }
+    var l = z.offsetWidth, H = z.offsetHeight, W = zones.molecule.clientWidth, droite = x + rayon + 14 + l < W;
+    z.style.transform = 'translate(' + (droite ? x + rayon + 12 : Math.max(4, x - rayon - 12 - l)).toFixed(1) + 'px,' + borner(y - H / 2, 4, zones.molecule.clientHeight - H - 4).toFixed(1) + 'px)';
+  }
+  function borner(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function dessinerRubriques(l) {
+    var n = {}, attente = l.filter(function (p) { return p.attente; }).length; l.forEach(function (p) { n[p.rubrique] = (n[p.rubrique] || 0) + 1; });
+    var fixe = null;
+    zones.rubriques.replaceChildren.apply(zones.rubriques, ORDRE.filter(function (r) { return n[r]; }).map(function (r) {
+      var b = h`<button type="button" class="rubrique rubrique--${Matiere.teintes[r]}" aria-pressed="false"><i aria-hidden="true"></i>${r}<span>${n[r]}</span></button>`;
+      b.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') molecule.rubrique(r); });
+      b.addEventListener('pointerleave', function () { molecule.rubrique(fixe); });
+      b.addEventListener('click', function () { fixe = fixe === r ? null : r; T.qq('.rubrique', zones.rubriques).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b && !!fixe)); }); molecule.rubrique(fixe); });
+      return b;
+    }).concat(attente ? [h`<span class="rubrique rubrique--attente"><i aria-hidden="true"></i>${attente > 1 ? T.nombre(attente) + ' pages à publier' : 'Une page à publier'}</span>`] : []));
+    zones.pages.replaceChildren.apply(zones.pages, l.map(function (p) {
+      var a = h`<a href="#/pages/${p.id}">${p.nom}, ${contenuPage(p)}, ${etatPage(p)[1].toLowerCase()}</a>`;
+      a.addEventListener('focus', function () { molecule.viser(p.id); zones.info.classList.add('au-clavier'); }); a.addEventListener('blur', function () { molecule.viser(null); zones.info.classList.remove('au-clavier'); });
+      return h`<li>${a}</li>`;
+    }));
   }
 
   /* Chiffres sur la période ------------------------------------------------------------------------------- */
@@ -85,7 +113,7 @@
     var l = T.differences(M.contenu('enligne'), M.contenu('travail')), v = M.liste('versions')[0];
     zones.nbModifs.textContent = l.length ? T.nombre(l.length) : ''; zones.nbModifs.hidden = !l.length;
     if (!l.length) {
-      zones.modifs.replaceChildren(h`<div class="accueil__calme"><span class="accueil__calme-signe">${T.icone('coche', 20)}</span><div><p class="t-s">Le site est à jour</p><p class="doux petit">${v ? 'Dernière mise en ligne ' + T.date(v.date, 'relatif') : 'Aucune mise en ligne depuis ce navigateur'}</p></div></div><ol class="chaine">${[['Modifier', 'Rien ne change pour vos visiteurs'], ['Vérifier', 'Avant et après, côte à côte'], ['Mettre en ligne', 'En un geste, réversible']].map(function (x, i) { return h`<li><span>${'0' + (i + 1)}</span><span><strong>${x[0]}</strong><small>${x[1]}</small></span></li>`; })}</ol>`);
+      zones.modifs.replaceChildren(h`<div class="accueil__calme"><span class="accueil__calme-signe">${T.icone('coche', 20)}</span><div><p class="t-s">Le site est à jour</p><p class="doux petit">${v ? 'Dernière mise en ligne ' + T.date(v.date, 'relatif') : 'Aucune mise en ligne depuis ce navigateur'}</p></div></div><ol class="chaine">${[['Modifier', 'Rien ne change pour vos visiteurs', 'crayon'], ['Vérifier', 'Avant et après, côte à côte', 'comparer'], ['Mettre en ligne', 'En un geste, réversible', 'publier']].map(function (x) { return h`<li><span aria-hidden="true">${T.icone(x[2], 14)}</span><span><strong>${x[0]}</strong><small>${x[1]}</small></span></li>`; })}</ol>`);
       return;
     }
     var g = {}; l.forEach(function (d) { (g[d.groupe] = g[d.groupe] || []).push(d); });
@@ -158,23 +186,23 @@
     monter: function (el) {
       jours = T.route().requete.jours ? Math.max(7, +T.route().requete.jours || 30) : (M.pref('accueil.jours') || 30);
       zones = {
-        titre: h`<h1 class="poste__titre"></h1>`, boutons: h`<div class="rang"></div>`, galaxie: h`<div class="galaxie"></div>`, info: h`<div class="galaxie__info" aria-hidden="true" hidden></div>`,
+        titre: h`<h1 class="poste__titre"></h1>`, boutons: h`<div class="rang"></div>`, molecule: h`<div class="molecule"></div>`, info: h`<a class="molecule__info" href="#/pages" tabindex="-1" aria-hidden="true" hidden></a>`,
+        rubriques: h`<div class="poste__rubriques" role="group" aria-label="Mettre une rubrique du site en avant"></div>`, pages: h`<ul class="sr" aria-label="Ouvrir une page du site"></ul>`,
         source: h`<div></div>`, chiffres: h`<div class="accueil__chiffres"></div>`, courbe: h`<div></div>`, exempleCourbe: h`<span>${T.badge('Exemple', 'exemple')}</span>`,
         demandes: h`<div></div>`, nbDemandes: h`<span class="badge badge--carmin"></span>`, modifs: h`<div class="fiche__corps accueil__bloc"></div>`, nbModifs: h`<span class="compte"></span>`, activite: h`<div class="fiche__corps"></div>`, etat: h`<div></div>`
       };
-      var g = groupes(), nT = 0, nI = 0; g.forEach(function (x) { x.points.forEach(function (p) { if (p.image) nI++; else nT++; }); });
+      var l = pagesDuSite();
       var periode = h`<div class="segments" role="group" aria-label="Période">${[7, 30, 90].map(function (n) { return h`<button type="button" aria-pressed="${String(n === jours)}" onclick=${function (ev) { jours = n; M.pref('accueil.jours', n); T.qq('button', periode).forEach(function (b) { b.setAttribute('aria-pressed', String(b === ev.currentTarget)); }); dessinerChiffres(); }}>${n} jours</button>`; })}</div>`;
       el.append(h`
-        <section class="poste fiche--repere" aria-label="Aujourd’hui">
-          <div class="poste__mots"><p class="mono poste__date">${T.date(new Date().toISOString(), 'long')}</p>${zones.titre}${zones.boutons}</div>
-          ${zones.galaxie}${zones.info}
-          <p class="poste__legende mono"><strong>FIG 01</strong><span>${T.nombre(nT)} textes</span><span>${T.nombre(nI)} images</span></p>
+        <section class="poste" aria-label="Aujourd’hui">
+          <div class="poste__mots"><p class="poste__date">${T.date(new Date().toISOString(), 'long')}</p>${zones.titre}${zones.boutons}</div>
+          ${zones.molecule}${zones.rubriques}${zones.pages}
         </section>
         <nav class="raccourcis-ligne" aria-label="Raccourcis">${RACCOURCIS.map(function (r) { return h`<a href="${r.lien}" ${r.droit ? 'data-droit=' + r.droit : ''}>${T.icone(r.icone, 20)}<span><strong>${r.nom}</strong><small>${r.texte}</small></span></a>`; })}</nav>
         <div class="accueil__periode"><h2 class="t-l">Audience et demandes</h2>${zones.source}${periode}</div>
         ${zones.chiffres}
         <div class="grille accueil__grille">
-          <section class="fiche c-8"><header class="fiche__tete"><h2 class="fiche__titre">Visites par jour</h2><span class="fiche__num">FIG 02</span>${zones.exempleCourbe}<div class="fiche__outils"><a class="bt bt--mini bt--nu" href="#/statistiques" data-droit="statistiques">Statistiques${T.icone('fleche-droite', 14)}</a></div></header><div class="fiche__corps">${zones.courbe}</div></section>
+          <section class="fiche c-8"><header class="fiche__tete"><h2 class="fiche__titre">Visites par jour</h2>${zones.exempleCourbe}<div class="fiche__outils"><a class="bt bt--mini bt--nu" href="#/statistiques" data-droit="statistiques">Statistiques${T.icone('fleche-droite', 14)}</a></div></header><div class="fiche__corps">${zones.courbe}</div></section>
           <section class="fiche c-4"><header class="fiche__tete"><h2 class="fiche__titre">Dernières demandes</h2>${zones.nbDemandes}<div class="fiche__outils"><a class="bt bt--mini bt--nu" href="#/demandes" data-droit="demandes">Tout voir</a></div></header>${zones.demandes}</section>
           <section class="fiche c-4"><header class="fiche__tete"><h2 class="fiche__titre">Modifications en attente</h2>${zones.nbModifs}</header>${zones.modifs}</section>
           <section class="fiche c-4"><header class="fiche__tete"><h2 class="fiche__titre">Activité</h2><div class="fiche__outils"><a class="bt bt--mini bt--nu" href="#/versions">Historique</a></div></header>${zones.activite}</section>
@@ -182,25 +210,17 @@
         </div>`);
       dessinerTitre(); dessinerChiffres(); dessinerDemandes(); dessinerModifs(); dessinerActivite(); dessinerEtat();
 
-      galaxie = window.Galaxie(zones.galaxie, {
-        groupes: g,
-        surPoint: function (p, x, y) {
-          zones.info.hidden = !p; if (!p) return;
-          var t = T.texteDe(p.texte); zones.info.replaceChildren(h`<p class="mono">${p.nom}${p.modifie ? ', à publier' : ''}</p>`, h`<p>${p.image ? 'Image' + (t ? ' : ' + t : '') : t}</p>`);
-          var bx = zones.galaxie.offsetLeft + x, by = zones.galaxie.offsetTop + y, l = zones.info.offsetWidth, W = zones.galaxie.parentNode.clientWidth;
-          zones.info.style.transform = 'translate(' + Math.round(bx + l + 24 > W ? bx - l - 16 : bx + 16) + 'px,' + Math.round(Math.max(8, by - 20)) + 'px)';
-        },
-        surChoix: function (p) { T.aller('#/pages/' + p.page + (p.cle ? '/' + p.cle : '')); }
-      });
-      T.surQuitter(function () { if (galaxie) galaxie.detruire(); galaxie = null; clearTimeout(direct); });
+      molecule = Matiere.molecule(zones.molecule, { pages: l, surVue: etiqueter, surChoix: function (p) { T.aller('#/pages/' + p.id); } });
+      zones.molecule.append(zones.info); dessinerRubriques(l);
+      T.surQuitter(function () { if (molecule) molecule.detruire(); molecule = null; });
 
       var min = null;
       T.ecouter(function (m) {
-        if (m.sujet === 'visites') { galaxie && galaxie.pulser((M.visites().slice(-1)[0] || {}).page); if (T.avecExemples()) return; }
+        if (m.sujet === 'visites') { molecule && molecule.pulser((M.visites().slice(-1)[0] || {}).page); if (T.avecExemples()) return; }
         clearTimeout(min); min = setTimeout(function () {
           if (!el.isConnected) return; dessinerTitre(); dessinerDemandes(); dessinerModifs(); dessinerActivite(); dessinerEtat();
           if (/^(tout|demandes|inscrits|visites)$/.test(m.sujet)) dessinerChiffres();
-          if (/^(tout|travail|enligne)$/.test(m.sujet) && galaxie) galaxie.maj(groupes());
+          if (/^(tout|travail|enligne)$/.test(m.sujet) && molecule) { var n = pagesDuSite(); molecule.maj(n); dessinerRubriques(n); }
         }, 120);
       });
     },

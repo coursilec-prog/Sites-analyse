@@ -25,28 +25,25 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=a931b0d4">
-<link rel="stylesheet" href="../assets/css/motion.css?v=decf335d">
-<link rel="stylesheet" href="../assets/css/photos.css?v=4c8a02bc">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=94f3e524">
+<link rel="stylesheet" href="../assets/css/style.css?v=38a0226c">
+<link rel="stylesheet" href="../assets/css/motion.css?v=e8679ee0">
+<link rel="stylesheet" href="../assets/css/photos.css?v=30de2601">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=9eee1273">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
-<link rel="stylesheet" href="../assets/css/sombre.css?v=db070219">
+<link rel="stylesheet" href="../assets/css/relief3d.css?v=2120659d">
+<link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
 <script src="../assets/js/theme.js?v=576b2e10" defer></script>
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/pages.css?v=09de72e7">
-<link rel="stylesheet" href="../assets/css/contact.css?v=23a5df4f">
-<link rel="stylesheet" href="../assets/css/francais.css?v=d24b291f">
+<link rel="stylesheet" href="../assets/css/pages.css?v=a3904bed">
+<link rel="stylesheet" href="../assets/css/contact.css?v=5e7d3b93">
+<link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
 </head>
 <body>
 <!-- entete -->
-<div class="prechargeur" data-prechargeur aria-hidden="true">
-  <div class="prechargeur__scene">
-    <svg class="prechargeur__symbole" viewBox="-14 -14 784 784" focusable="false"><use class="prechargeur__piste" href="#logo-marque"/></svg>
-  </div>
-  <p class="prechargeur__mesure"><span>Chargement</span><span class="prechargeur__filet"><span data-prechargeur-filet></span></span><span class="prechargeur__compte" data-prechargeur-compte>000</span></p>
-</div>
+<div class="prechargeur" data-prechargeur aria-hidden="true"><span class="prechargeur__symbole"></span></div>
+<div class="prechargeur__anneau" data-prechargeur-anneau aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
 <div class="rideau" data-rideau aria-hidden="true"></div>
 <a class="evitement" href="#content">Aller au contenu</a>
 <header class="entete" data-entete>
@@ -114,13 +111,13 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
     <ul class="menu-mobile__principal">
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Améliorer un produit</span></a></li>
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Répondre à une spécification</span></a></li>
-      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span><span class="mono">03</span></a></li>
-      <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span><span class="mono">04</span></a></li>
-      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span><span class="mono">05</span></a></li>
-      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span><span class="mono">06</span></a></li>
-      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="menu-mobile__note">Améliorer un produit</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="menu-mobile__note">Répondre à une spécification</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span></a></li>
+      <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span></a></li>
+      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
       <p class="surtitre">Applications</p>
@@ -141,14 +138,14 @@
       </div>
     </div>
     <div class="menu-mobile__bloc menu-mobile__theme">
-      <p class="mono" id="theme-libelle">Thème</p>
+      <p class="menu-mobile__titre" id="theme-libelle">Thème</p>
       <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
         <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Clair</button>
         <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre</button>
       </div>
     </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
-      <p class="mono">Laboratoire et bureaux</p>
+      <p class="menu-mobile__titre">Laboratoire et bureaux</p>
       <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
@@ -189,21 +186,21 @@
         <nav class="sommaire leg-sommaire" aria-label="Sur cette page" data-sommaire>
           <p class="sommaire__titre" aria-hidden="true" data-e="k94">Sur cette page</p>
           <ol class="sommaire__liste">
-            <li><a href="#controller"><span class="sommaire__num">01</span><span data-iso data-e="k12">Responsable du traitement</span></a></li>
-            <li><a href="#data"><span class="sommaire__num">02</span><span data-iso data-e="k13">Données traitées</span></a></li>
-            <li><a href="#purposes"><span class="sommaire__num">03</span><span data-iso data-e="k14">Finalités et bases légales</span></a></li>
-            <li><a href="#retention"><span class="sommaire__num">04</span><span data-iso data-e="k15">Durées de conservation</span></a></li>
-            <li><a href="#recipients"><span class="sommaire__num">05</span><span data-iso data-e="k16">Destinataires et hébergement</span></a></li>
-            <li><a href="#rights"><span class="sommaire__num">06</span><span data-iso data-e="k17">Vos droits</span></a></li>
-            <li><a href="#cookies"><span class="sommaire__num">07</span><span data-iso data-e="k18">Cookies et mesure d’audience</span></a></li>
-            <li><a href="#mockup"><span class="sommaire__num">08</span><span data-iso data-e="k19">Ce que fait cette maquette</span></a></li>
-            <li><a href="#updates"><span class="sommaire__num">09</span><span data-iso data-e="k20">Mises à jour</span></a></li>
+            <li><a href="#controller"><span data-iso data-e="k12">Responsable du traitement</span></a></li>
+            <li><a href="#data"><span data-iso data-e="k13">Données traitées</span></a></li>
+            <li><a href="#purposes"><span data-iso data-e="k14">Finalités et bases légales</span></a></li>
+            <li><a href="#retention"><span data-iso data-e="k15">Durées de conservation</span></a></li>
+            <li><a href="#recipients"><span data-iso data-e="k16">Destinataires et hébergement</span></a></li>
+            <li><a href="#rights"><span data-iso data-e="k17">Vos droits</span></a></li>
+            <li><a href="#cookies"><span data-iso data-e="k18">Cookies et mesure d’audience</span></a></li>
+            <li><a href="#mockup"><span data-iso data-e="k19">Ce que fait cette maquette</span></a></li>
+            <li><a href="#updates"><span data-iso data-e="k20">Mises à jour</span></a></li>
           </ol>
         </nav>
         <div class="avec-sommaire__corps">
           <div class="prose leg-prose">
 
-            <h2 id="controller"><span class="leg-num" aria-hidden="true">01</span><span data-iso data-e="k21">Responsable du traitement</span></h2>
+            <h2 id="controller"><span data-iso data-e="k21">Responsable du traitement</span></h2>
             <p data-e="k22">Le responsable du traitement des données personnelles recueillies par ce site est Synboli SAS</p>
             <dl>
               <div><dt data-e="k23">Responsable du traitement</dt><dd data-e="k24">Synboli SAS</dd></div>
@@ -213,7 +210,7 @@
             </dl>
             <p data-e="k31">L’identité complète de la société figure dans les <a href="legal.html">mentions légales</a></p>
 
-            <h2 id="data"><span class="leg-num" aria-hidden="true">02</span><span data-iso data-e="k32">Données traitées</span></h2>
+            <h2 id="data"><span data-iso data-e="k32">Données traitées</span></h2>
             <p data-e="k33">Synboli traite uniquement les données que vous choisissez d’envoyer</p>
             <h3 data-e="k34">Formulaire de contact</h3>
             <ul>
@@ -236,7 +233,7 @@
             </ul>
             <p data-e="k45">Merci de ne pas transmettre de données sensibles ni de formulations confidentielles par ces formulaires</p>
 
-            <h2 id="purposes"><span class="leg-num" aria-hidden="true">03</span><span data-iso data-e="k46">Finalités et bases légales</span></h2>
+            <h2 id="purposes"><span data-iso data-e="k46">Finalités et bases légales</span></h2>
             <dl>
               <div><dt data-e="k47">Répondre à votre demande</dt><dd data-e="k48">Formulaire de contact et formulaire guidé, sur la base des mesures précontractuelles prises à votre demande, ou de notre intérêt légitime à vous répondre</dd></div>
               <div><dt data-e="k49">Envoyer la lettre d’information</dt><dd data-e="k50">Les nouvelles du laboratoire et de l’entreprise, sur la base de votre consentement, que vous pouvez retirer à tout moment</dd></div>
@@ -244,7 +241,7 @@
             </dl>
             <p data-e="k53">Vos données ne servent à aucune décision automatisée ni à aucun profilage, et ne sont jamais vendues</p>
 
-            <h2 id="retention"><span class="leg-num" aria-hidden="true">04</span><span data-iso data-e="k54">Durées de conservation</span></h2>
+            <h2 id="retention"><span data-iso data-e="k54">Durées de conservation</span></h2>
             <p data-e="k55">Les données sont conservées le temps strictement nécessaire à leur finalité</p>
             <dl>
               <div><dt data-e="k56">Demandes de contact et défis</dt><dd data-e="k57">Le temps de vous répondre, puis jusqu’à trois ans après notre dernier échange <span class="a-completer">À compléter par Synboli</span></dd></div>
@@ -252,7 +249,7 @@
               <div><dt data-e="k60">Candidatures</dt><dd data-e="k61">Pendant la durée du recrutement, puis jusqu’à deux ans avec votre accord <span class="a-completer">À compléter par Synboli</span></dd></div>
             </dl>
 
-            <h2 id="recipients"><span class="leg-num" aria-hidden="true">05</span><span data-iso data-e="k62">Destinataires et hébergement</span></h2>
+            <h2 id="recipients"><span data-iso data-e="k62">Destinataires et hébergement</span></h2>
             <p data-e="k63">Vos données sont lues par les seuls membres de l’équipe Synboli chargés de votre demande</p>
             <dl>
               <div><dt data-e="k64">Hébergement du site</dt><dd><span class="a-completer" data-e="k65">À compléter par Synboli</span></dd></div>
@@ -261,7 +258,7 @@
             </dl>
             <p data-e="k70">Les prestataires agissent sur les instructions de Synboli, dans le cadre d’un contrat qui protège vos données</p>
 
-            <h2 id="rights"><span class="leg-num" aria-hidden="true">06</span><span data-iso data-e="k71">Vos droits</span></h2>
+            <h2 id="rights"><span data-iso data-e="k71">Vos droits</span></h2>
             <p data-e="k72">Selon le Règlement général sur la protection des données et la loi Informatique et Libertés, vous pouvez</p>
             <ul>
               <li data-e="k73">Accéder aux données qui vous concernent et en recevoir une copie</li>
@@ -274,11 +271,11 @@
             <p data-e="k79">Pour exercer ces droits, écrivez à <a href="mailto:contact@synboli.com">contact@synboli.com</a> : nous répondons sous un mois</p>
             <p data-e="k80">Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL, l’autorité française de protection des données</p>
 
-            <h2 id="cookies"><span class="leg-num" aria-hidden="true">07</span><span data-iso data-e="k81">Cookies et mesure d’audience</span></h2>
+            <h2 id="cookies"><span data-iso data-e="k81">Cookies et mesure d’audience</span></h2>
             <p data-e="k82">Ce site ne dépose aucun cookie et ne charge aucun outil tiers de mesure d’audience ou de publicité</p>
             <p data-e="k83">Si un outil de mesure d’audience est ajouté au lancement, cette rubrique le nommera, avec sa finalité et la façon de le refuser <span class="a-completer">À compléter par Synboli</span></p>
 
-            <h2 id="mockup"><span class="leg-num" aria-hidden="true">08</span><span data-iso data-e="k84">Ce que fait cette maquette</span></h2>
+            <h2 id="mockup"><span data-iso data-e="k84">Ce que fait cette maquette</span></h2>
             <p data-e="k85">Cette page est un modèle rédigé pour la maquette de refonte : la maquette n’envoie rien à un serveur, tout ce qu’elle garde reste dans ce navigateur</p>
             <ul>
               <li data-e="k86">Les messages, les cahiers des charges et les candidatures sont gardés dans ce navigateur seulement, pour montrer comment ils arrivent dans le <a href="../dashboard/">tableau de bord</a> : Synboli ne reçoit rien, sauf si vous choisissez d’ouvrir le texte en courriel et de l’envoyer</li>
@@ -289,7 +286,7 @@
             </ul>
             <p data-e="k89">Le détail figure dans les <a href="legal.html#personal-data">mentions légales</a></p>
 
-            <h2 id="updates"><span class="leg-num" aria-hidden="true">09</span><span data-iso data-e="k90">Mises à jour</span></h2>
+            <h2 id="updates"><span data-iso data-e="k90">Mises à jour</span></h2>
             <p data-e="k91">Cette politique est mise à jour à chaque changement dans le traitement des données</p>
             <dl>
               <div><dt data-e="k92">Dernière mise à jour</dt><dd><span class="a-completer" data-e="k93">À compléter par Synboli</span></dd></div>
@@ -315,7 +312,9 @@
           <a class="bouton bouton--contour" href="contact.html">Nous contacter</a>
         </div>
       </div>
-      <svg class="appel__chaine" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
+    </div>
+    <div class="appel__scene" data-relief="relance" data-sans-mouvement>
+      <svg class="appel__chaine boite3d__secours" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
         <path class="liaison" fill="none" d="M8 28L72 12L136 28L200 12L264 28L328 12L392 28L456 12L512 28"/>
         <circle class="maillon" cx="8" cy="28" r="6"/><circle class="maillon" cx="72" cy="12" r="6"/><circle class="maillon" cx="136" cy="28" r="6"/>
         <circle class="maillon" cx="200" cy="12" r="6"/><circle class="maillon" cx="264" cy="28" r="6"/><circle class="maillon" cx="328" cy="12" r="6"/>
@@ -327,7 +326,6 @@
     <div class="conteneur conteneur--large">
       <div class="pied__haut">
         <div class="pied__marque">
-          <a class="pied__logo" href="index.html" aria-label="Synboli, accueil"><svg class="logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg></a>
           <p class="pied__promesse">Accélérer la découverte de polymères pour des matériaux performants et durables</p>
         </div>
         <nav class="pied__nav" aria-label="Pied de page">
@@ -418,6 +416,7 @@
           <li><img src="../assets/img/partenaires/france-2030.webp" width="322" height="316" alt="France 2030" loading="lazy" decoding="async"></li>
         </ul>
       </div>
+      <a class="pied__grand" href="index.html" aria-label="Synboli, accueil"><img src="../assets/img/matiere/symbole-relief.webp" alt="" width="720" height="720" loading="lazy" decoding="async"><svg viewBox="756 0 1804 756" aria-hidden="true" focusable="false"><use href="#logo-mot"/></svg></a>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
         <ul class="pied__legal">
@@ -432,7 +431,7 @@
 </footer>
 <dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
-    <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
+    <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="../assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
     <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
@@ -442,18 +441,18 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
       </div>
     </div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <ul class="fenetre__notes">
       <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
       <li>Les visualisations sont des illustrations</li>
       <li>Les formulaires n’envoient rien, ce que vous saisissez reste dans ce navigateur et s’affiche dans le tableau de bord</li>
     </ul>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <p class="fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
-<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
@@ -509,7 +508,7 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="../assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="../assets/js/contenu.js?v=3469a8ed" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="../assets/js/contenu.js?v=061791b1" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -518,9 +517,10 @@
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=97fe86f9" defer></script>
-<script src="../assets/js/photos.js?v=733d3108" defer></script>
-<script src="../assets/js/architecture.js?v=8ff35772" defer></script>
+<script src="../assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="../assets/js/photos.js?v=6d683fb2" defer></script>
+<script src="../assets/js/architecture.js?v=8895bfac" defer></script>
+<script type="module" src="../assets/js/relief3d.js?v=ed128235"></script>
 <!-- /pied -->
 </body>
 </html>

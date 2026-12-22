@@ -3,7 +3,7 @@
 .md-outils { margin: 0; }
 .md-outils .recherche { width: 260px; }
 .md-filtres { display: flex; flex-wrap: wrap; gap: 4px; }
-.md-filtre { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 4px; color: var(--texte-doux); font-size: .8125rem; font-weight: 500; transition: color .15s, background-color .15s; }
+.md-filtre { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--pilule); color: var(--texte-doux); font-size: .8125rem; font-weight: 500; transition: color .15s, background-color .15s; }
 .md-filtre:hover { color: var(--texte); background: var(--surface-2); }
 .md-filtre[aria-pressed='true'] { border-color: var(--ligne-forte); color: var(--texte); background: var(--surface-2); }
 
@@ -31,7 +31,7 @@
 .md-carte__cadre--clair img { object-fit: contain; padding: 18%; }
 .md-carte__bouton:hover .md-carte__cadre--clair img { transform: none; }
 .md-carte__nom { padding: 0 12px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
-.md-carte__detail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; white-space: nowrap; padding: 2px 12px 0; color: var(--texte-pale); font: 400 .6875rem/1.5 var(--mono); }
+.md-carte__detail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; white-space: nowrap; padding: 2px 12px 0; color: var(--texte-pale); font-size: .75rem; }
 .md-carte__marque { position: absolute; left: 8px; top: 8px; height: 21px; padding: 0 8px; border-radius: 4px; background: rgba(28, 29, 40, .84); color: #fff; font-size: .75rem; line-height: 21px; }
 .md-carte__marque + .md-carte__marque { top: 33px; }
 .md-carte__marque--manque { background: #e0b084; color: #1c1d28; font-weight: 500; }
@@ -65,7 +65,7 @@
 .md-fiche__titre { margin-bottom: 4px; color: var(--texte-pale); }
 .md-fiche__alt { display: grid; gap: 8px; }
 .md-fiche__alt > div { display: grid; grid-template-columns: 28px 1fr; }
-.md-fiche__alt dt { font: 500 .6875rem/1.9 var(--mono); color: var(--texte-pale); }
+.md-fiche__alt dt { font-size: .75rem; font-weight: 600; line-height: 1.75; color: var(--texte-pale); }
 .md-usages li { border-bottom: 1px solid var(--ligne); }
 .md-usages li:last-child { border-bottom: 0; }
 .md-usages a { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 0 12px; padding: 9px 2px; text-decoration: none; }

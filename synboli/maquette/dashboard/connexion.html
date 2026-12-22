@@ -1,24 +1,26 @@
 <!doctype html>
-<html lang="fr" data-theme="sombre">
+<html lang="fr" data-theme="clair">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Connexion, tableau de bord Synboli</title>
 <meta name="description" content="Connexion au tableau de bord du site de Synboli">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#191a24">
+<meta name="theme-color" content="#f4f7f8">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){try{var t=localStorage.getItem('synboli.tableau.theme');if(t==='clair'||t==='sombre')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<script>(function(d){if(/[?&]capture=1/.test(location.search))d.classList.add('capture');try{if(localStorage.getItem('synboli.tableau.ambiance')==='sombre')d.dataset.theme='sombre'}catch(e){}})(document.documentElement)</script>
+<link rel="stylesheet" href="../assets/css/socle3d.css">
 <link rel="stylesheet" href="css/tableau.css">
 <link rel="stylesheet" href="css/connexion.css">
 <script src="../assets/js/magasin.js" defer></script>
-<script src="js/galaxie.js" defer></script>
+<script src="js/ambiance.js" defer></script>
+<script src="js/matiere.js" defer></script>
 <script src="js/connexion.js" defer></script>
 </head>
 <body class="connexion">
-<div class="connexion__galaxie" id="galaxie" aria-hidden="true"></div>
+<div class="connexion__collier" id="collier" aria-hidden="true"></div>
 <header class="connexion__tete">
   <a class="connexion__marque" href="../fr/index.html" aria-label="Synboli, retour au site">
     <img src="../assets/img/symbole-synboli.svg" width="34" height="34" alt="">
@@ -26,17 +28,18 @@
   </a>
   <div class="connexion__outils">
     <a class="bt bt--nu" href="../fr/index.html">Retour au site</a>
-    <button type="button" class="bt bt--icone bt--nu" id="theme" aria-label="Changer de thème"></button>
+    <button type="button" class="barre__maquette" data-maquette-ouvrir aria-haspopup="dialog">Maquette</button>
+    <button class="theme-bascule" type="button" id="theme" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__piste" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16"><path d="M13.2 9.9A5.8 5.8 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><span class="theme-bascule__disque"></span></span></button>
   </div>
 </header>
 
 <main class="connexion__plan">
   <div class="connexion__accroche">
     <h1>Le site entier,<br><em>au même endroit</em></h1>
-    <dl class="connexion__mesures mono" id="mesures"></dl>
+    <dl class="connexion__mesures" id="mesures"></dl>
   </div>
 
-  <section class="connexion__carte fiche--repere" aria-labelledby="titre-connexion">
+  <section class="connexion__carte" aria-labelledby="titre-connexion">
     <h2 id="titre-connexion">Se connecter</h2>
     <p class="doux">Tableau de bord du site de Synboli</p>
 
@@ -45,7 +48,7 @@
       Continuer avec Google
     </button>
 
-    <p class="connexion__ou mono"><span>ou</span></p>
+    <p class="connexion__ou"><span>ou</span></p>
 
     <div class="connexion__champs">
       <div class="champ"><span class="champ__nom" id="n-mail">Adresse e-mail</span><div class="saisie connexion__faux" role="textbox" aria-readonly="true" aria-labelledby="n-mail">prenom@exemple.fr</div></div>
@@ -55,7 +58,7 @@
     <button type="button" class="bt bt--plein connexion__entrer" data-entrer>Se connecter</button>
 
     <div class="connexion__demo" role="note">
-      <p><strong>Démonstration</strong>&nbsp;: aucun compte, aucun mot de passe à donner</p>
+      <p><strong>Démonstration</strong>&nbsp;: aucun compte ni mot de passe à donner</p>
       <p>Les deux boutons ouvrent directement le tableau de bord</p>
       <fieldset><legend>Entrer comme</legend>
         <div class="segments" role="radiogroup" aria-label="Rôle" id="role">

@@ -15,7 +15,7 @@
       { route: '#/pages', cible: ['[data-guide=pages-liste]'], titre: 'Choisissez une page', texte: 'Toutes les pages du site sont ici. Ouvrez celle que vous voulez, ou continuez avec la page Énergie', fait: surPage, suite: '#/pages/energy' },
       { si: surPage, route: '#/pages/energy', cible: ['[data-guide=pages-editeur]'], titre: 'Cliquez un texte dans la page', texte: 'La page s’affiche comme pour vos visiteurs, et chaque texte s’écrit sur place' },
       { si: surPage, route: '#/pages/energy', cible: ['[data-guide=pages-champs]'], titre: 'Ou écrivez dans le volet', texte: 'Français et anglais, partie par partie. La page change pendant que vous écrivez' },
-      { cible: ['#enregistre', '#modifs'], titre: 'Rien à enregistrer', texte: 'Chaque frappe est gardée. Vous pouvez fermer le tableau de bord et reprendre plus tard' },
+      { cible: ['#enregistre', '#publier'], titre: 'Rien à enregistrer', texte: 'Chaque frappe est gardée. Vous pouvez fermer le tableau de bord et reprendre plus tard' },
       PUBLIER,
       { route: '#/versions', cible: ['.versions__cote'], titre: 'Et si vous changez d’avis', texte: 'Chaque mise en ligne devient une version. Vous comparez, puis vous reprenez celle que vous voulez' }] },
     { id: 'actualite', titre: 'Publier une actualité', texte: 'Écrire, choisir la date, puis la rendre visible', icone: 'actualites', droit: 'modifier', etapes: [

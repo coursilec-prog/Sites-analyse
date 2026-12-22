@@ -1,7 +1,6 @@
 /* Synboli, pages Technologie (technology.html) et Société (company.html)
    1. Sommaire de technology : état collé et progression de lecture (main.js marque déjà la partie lue)
-   2. Méthode de technology : survoler, toucher ou parcourir au clavier une étape allume son nœud dans la boucle
-   3. Frise chronologique de company : boutons, glisser à la souris, curseur de progression, bords estompés
+   2. Frise chronologique de company : boutons, glisser à la souris, curseur de progression, bords estompés
    Aucun texte visible n'est écrit ici. */
 (function () {
   'use strict';
@@ -41,27 +40,7 @@
       mesurer();
     }
 
-    /* 2. Étapes de la méthode : l'étape survolée ou touchée s'allume, ainsi que son nœud dans la boucle */
-    var grille = doc.querySelector('[data-tec-boucle]');
-    if (grille) {
-      var etapes = Array.prototype.slice.call(grille.querySelectorAll('[data-tec-etape]'));
-      var visuel = grille.querySelector('[data-polymere="boucle"]');
-      var courant = 1;
-      var allumer = function (n) {
-        if (n === courant) return;
-        courant = n;
-        etapes.forEach(function (e) { e.classList.toggle('est-actif', Number(e.getAttribute('data-tec-etape')) === n); });
-        var instance = window.Polymere && visuel ? window.Polymere.monter(visuel) : null;
-        if (instance && instance.noeuds && typeof instance.activer === 'function') instance.activer(n);
-      };
-      etapes.forEach(function (e) {
-        var n = Number(e.getAttribute('data-tec-etape'));
-        e.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') allumer(n); });
-        e.addEventListener('click', function () { allumer(n); });
-      });
-    }
-
-    /* 3. Frise chronologique (défilement horizontal dès 900 px, liste verticale en dessous) */
+    /* 2. Frise chronologique (défilement horizontal dès 900 px, liste verticale en dessous) */
     doc.querySelectorAll('[data-soc-frise]').forEach(function (frise) {
       var fenetre = frise.querySelector('[data-soc-fenetre]');
       if (!fenetre) return;

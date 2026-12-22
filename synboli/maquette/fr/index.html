@@ -25,29 +25,31 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=a931b0d4">
-<link rel="stylesheet" href="../assets/css/motion.css?v=decf335d">
-<link rel="stylesheet" href="../assets/css/photos.css?v=4c8a02bc">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=94f3e524">
+<link rel="stylesheet" href="../assets/css/style.css?v=38a0226c">
+<link rel="stylesheet" href="../assets/css/motion.css?v=e8679ee0">
+<link rel="stylesheet" href="../assets/css/photos.css?v=30de2601">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=9eee1273">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
-<link rel="stylesheet" href="../assets/css/sombre.css?v=db070219">
+<link rel="stylesheet" href="../assets/css/relief3d.css?v=2120659d">
+<link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
 <script src="../assets/js/theme.js?v=576b2e10" defer></script>
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/polymere.css?v=c057c855">
-<link rel="stylesheet" href="../assets/css/accueil.css?v=f1b6b238">
-<link rel="stylesheet" href="../assets/css/scene3d.css?v=4cb1d6b9">
-<link rel="stylesheet" href="../assets/css/francais.css?v=d24b291f">
+<link rel="stylesheet" href="../assets/css/offres3d.css?v=ebc0fc65">
+<link rel="stylesheet" href="../assets/css/polymere.css?v=89d827e3">
+<link rel="stylesheet" href="../assets/css/accueil.css?v=4558df68">
+<link rel="stylesheet" href="../assets/css/matiere3d.css?v=f4877fd1">
+<link rel="stylesheet" href="../assets/css/scene3d.css?v=813be98c">
+<link rel="stylesheet" href="../assets/css/atelier3d.css?v=e7035ea8">
+<link rel="stylesheet" href="../assets/css/boucle3d.css?v=6c08e9d3">
+<link rel="stylesheet" href="../assets/css/union3d.css?v=abce62f0">
+<link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
 </head>
 <body class="page-accueil">
 <!-- entete -->
-<div class="prechargeur" data-prechargeur aria-hidden="true">
-  <div class="prechargeur__scene">
-    <svg class="prechargeur__symbole" viewBox="-14 -14 784 784" focusable="false"><use class="prechargeur__piste" href="#logo-marque"/></svg>
-  </div>
-  <p class="prechargeur__mesure"><span>Chargement</span><span class="prechargeur__filet"><span data-prechargeur-filet></span></span><span class="prechargeur__compte" data-prechargeur-compte>000</span></p>
-</div>
+<div class="prechargeur" data-prechargeur aria-hidden="true"><span class="prechargeur__symbole"></span></div>
+<div class="prechargeur__anneau" data-prechargeur-anneau aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
 <div class="rideau" data-rideau aria-hidden="true"></div>
 <a class="evitement" href="#content">Aller au contenu</a>
 <header class="entete" data-entete>
@@ -115,13 +117,13 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
     <ul class="menu-mobile__principal">
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Améliorer un produit</span></a></li>
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Répondre à une spécification</span></a></li>
-      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span><span class="mono">03</span></a></li>
-      <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span><span class="mono">04</span></a></li>
-      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span><span class="mono">05</span></a></li>
-      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span><span class="mono">06</span></a></li>
-      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="menu-mobile__note">Améliorer un produit</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="menu-mobile__note">Répondre à une spécification</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span></a></li>
+      <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span></a></li>
+      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
       <p class="surtitre">Applications</p>
@@ -142,14 +144,14 @@
       </div>
     </div>
     <div class="menu-mobile__bloc menu-mobile__theme">
-      <p class="mono" id="theme-libelle">Thème</p>
+      <p class="menu-mobile__titre" id="theme-libelle">Thème</p>
       <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
         <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Clair</button>
         <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre</button>
       </div>
     </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
-      <p class="mono">Laboratoire et bureaux</p>
+      <p class="menu-mobile__titre">Laboratoire et bureaux</p>
       <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
@@ -159,9 +161,16 @@
 <!-- /entete -->
 <main id="content">
 
+  <!-- Plongée : la scène 3D (scene3d.js) reste collée à l'écran derrière l'ouverture et le contexte, le défilement est sa caméra -->
+  <div class="plongee" data-plongee>
+  <div class="plongee__scene" data-scene3d data-curseur="Glisser pour tourner">
+    <!-- secours sans WebGL : la même galaxie, en image -->
+    <img class="plongee__secours plongee__secours--clair" src="../assets/img/galaxie-clair.webp" width="1295" height="1127" alt="" loading="lazy" decoding="async" data-sans-edition>
+    <img class="plongee__secours plongee__secours--sombre" src="../assets/img/galaxie-sombre.webp" width="1295" height="1127" alt="" loading="lazy" decoding="async" data-sans-edition>
+  </div>
+
   <!-- a) Ouverture -->
   <section class="ouverture" aria-labelledby="ouverture-titre" data-ouverture>
-    <div class="conteneur conteneur--large ouverture__grille" aria-hidden="true"><span></span></div>
     <div class="conteneur conteneur--large ouverture__corps">
       <div class="ouverture__texte">
         <p class="ouverture__etiquette mono"><span data-decode data-e="k1">IA + chimie brevetée</span><span class="ouverture__filet" aria-hidden="true"></span><span data-decode data-e="k2">Bordeaux, France</span></p>
@@ -174,94 +183,21 @@
         </div>
       </div>
       <figure class="ouverture__figure">
-        <div class="ouverture__visuel reperes">
-          <!-- repli sans WebGL : le champ 2D de polymere.js, monté par accueil.js -->
-          <div class="polymere polymere--champ" data-polymere-repli="champ" aria-hidden="true">
-            <span data-repere="x" data-e="k225">Transition vitreuse</span>
-            <span data-repere="y" data-e="k226">Module de traction</span>
-          </div>
-          <!-- scène 3D (scene3d.js) : la toile est créée par le script, tous les libellés sont ici -->
-          <div class="scene3d" data-scene3d aria-hidden="true" hidden>
-            <!-- prise : la place de la galaxie, où l'on glisse pour tourner ; son étiquette de curseur vient de l'attribut -->
-            <div class="scene3d__prise" data-curseur="Glisser pour tourner"></div>
-            <div class="scene3d__calque">
-              <svg class="scene3d__traits" focusable="false"></svg>
-              <!-- amas de la galaxie : une étiquette par famille de polymères, dans l'ordre des amas de scene3d.js -->
-              <span class="scene3d__amas" data-amas data-e="k227">Acryliques</span>
-              <span class="scene3d__amas" data-amas data-e="k228">Polymères fluorés</span>
-              <span class="scene3d__amas" data-amas data-e="k229">Styréniques</span>
-              <span class="scene3d__amas" data-amas data-e="k230">Polyuréthanes</span>
-              <span class="scene3d__amas" data-amas data-e="k231">Polyesters</span>
-              <span class="scene3d__amas" data-amas data-e="k232">Polyamides</span>
-              <span class="scene3d__amas" data-amas data-e="k233">Silicones</span>
-              <span class="scene3d__repere" data-repere3d="vise" data-e="k234">Zone cible</span>
-              <span class="scene3d__axe" data-axe="x" data-e-copie="k225">Transition vitreuse</span>
-              <span class="scene3d__axe" data-axe="y" data-e-copie="k226">Module de traction</span>
-              <span class="scene3d__axe" data-axe="z" data-e="k235">Conductivité ionique</span>
-              <span class="scene3d__repere" data-repere3d="plan" data-e="k236">Front de criblage</span>
-              <span class="scene3d__repere" data-repere3d="zone" data-e="k237">Propriétés cibles</span>
-              <div class="scene3d__finaliste" data-finaliste>
-                <span class="scene3d__nom">Candidat 01</span>
-                <div class="scene3d__fiche">
-                  <p class="scene3d__fiche-tete"><span>Candidat 01</span><span data-e="k238">Retenu</span></p>
-                  <dl class="scene3d__fiche-lignes">
-                    <div><dt data-e="k239">Famille</dt><dd data-e="k240">Copolymère acrylique</dd></div>
-                    <div><dt data-e-copie="k225">Transition vitreuse</dt><dd><span class="scene3d__jauge" data-jauge="x"></span></dd></div>
-                    <div><dt data-e-copie="k226">Module de traction</dt><dd><span class="scene3d__jauge" data-jauge="y"></span></dd></div>
-                    <div><dt data-e-copie="k235">Conductivité ionique</dt><dd><span class="scene3d__jauge" data-jauge="z"></span></dd></div>
-                    <div><dt data-e="k241">Prochaine étape</dt><dd data-e="k242">Synthèse et tests</dd></div>
-                  </dl>
-                  <p class="scene3d__fiche-pied" data-e="k243">Position prédite, illustration</p>
-                </div>
-              </div>
-              <div class="scene3d__finaliste" data-finaliste>
-                <span class="scene3d__nom">Candidat 02</span>
-                <div class="scene3d__fiche">
-                  <p class="scene3d__fiche-tete"><span>Candidat 02</span><span data-e-copie="k238">Retenu</span></p>
-                  <dl class="scene3d__fiche-lignes">
-                    <div><dt data-e-copie="k239">Famille</dt><dd data-e="k244">Copolymère fluoré</dd></div>
-                    <div><dt data-e-copie="k225">Transition vitreuse</dt><dd><span class="scene3d__jauge" data-jauge="x"></span></dd></div>
-                    <div><dt data-e-copie="k226">Module de traction</dt><dd><span class="scene3d__jauge" data-jauge="y"></span></dd></div>
-                    <div><dt data-e-copie="k235">Conductivité ionique</dt><dd><span class="scene3d__jauge" data-jauge="z"></span></dd></div>
-                    <div><dt data-e-copie="k241">Prochaine étape</dt><dd data-e-copie="k242">Synthèse et tests</dd></div>
-                  </dl>
-                  <p class="scene3d__fiche-pied" data-e-copie="k243">Position prédite, illustration</p>
-                </div>
-              </div>
-              <div class="scene3d__finaliste" data-finaliste>
-                <span class="scene3d__nom">Candidat 03</span>
-                <div class="scene3d__fiche">
-                  <p class="scene3d__fiche-tete"><span>Candidat 03</span><span data-e-copie="k238">Retenu</span></p>
-                  <dl class="scene3d__fiche-lignes">
-                    <div><dt data-e-copie="k239">Famille</dt><dd data-e="k245">Copolymère styrénique</dd></div>
-                    <div><dt data-e-copie="k225">Transition vitreuse</dt><dd><span class="scene3d__jauge" data-jauge="x"></span></dd></div>
-                    <div><dt data-e-copie="k226">Module de traction</dt><dd><span class="scene3d__jauge" data-jauge="y"></span></dd></div>
-                    <div><dt data-e-copie="k235">Conductivité ionique</dt><dd><span class="scene3d__jauge" data-jauge="z"></span></dd></div>
-                    <div><dt data-e-copie="k241">Prochaine étape</dt><dd data-e-copie="k242">Synthèse et tests</dd></div>
-                  </dl>
-                  <p class="scene3d__fiche-pied" data-e-copie="k243">Position prédite, illustration</p>
-                </div>
-              </div>
-            </div>
-          </div>
+        <!-- place de la galaxie : la scène lit la position de ce cadre -->
+        <div class="ouverture__visuel" data-galaxie aria-hidden="true"></div>
+        <div class="ouverture__commandes" data-commandes3d>
+          <button type="button" class="ouverture__explorer" data-base-ouvrir aria-haspopup="dialog" aria-controls="base3d"><span data-iso data-e="k9">Explorer la base</span><svg class="icone icone--diagonale" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+          <ul class="familles3d" aria-label="Familles">
+          <li><button type="button" data-famille3d="0" aria-pressed="false"><span class="grain grain--acier" aria-hidden="true"></span><span data-iso data-e="k227">Acryliques</span></button></li>
+          <li><button type="button" data-famille3d="1" aria-pressed="false"><span class="grain grain--vert" aria-hidden="true"></span><span data-iso data-e="k228">Polymères fluorés</span></button></li>
+          <li><button type="button" data-famille3d="2" aria-pressed="false"><span class="grain grain--nuit" aria-hidden="true"></span><span data-iso data-e="k229">Styréniques</span></button></li>
+          <li><button type="button" data-famille3d="3" aria-pressed="false"><span class="grain grain--cuivre" aria-hidden="true"></span><span data-iso data-e="k230">Polyuréthanes</span></button></li>
+          <li><button type="button" data-famille3d="4" aria-pressed="false"><span class="grain grain--sable" aria-hidden="true"></span><span data-iso data-e="k231">Polyesters</span></button></li>
+          <li><button type="button" data-famille3d="5" aria-pressed="false"><span class="grain grain--gris" aria-hidden="true"></span><span data-iso data-e="k232">Polyamides</span></button></li>
+          <li><button type="button" data-famille3d="6" aria-pressed="false"><span class="grain grain--carmin" aria-hidden="true"></span><span data-iso data-e="k233">Silicones</span></button></li>
+          </ul>
         </div>
-        <ol class="ouverture__phases" aria-hidden="true">
-          <li data-phase="1"><span>01</span><span data-iso data-e="k246">Base de polymères</span></li>
-          <li data-phase="2"><span>02</span><span data-iso data-e="k247">Ciblage par l’IA</span></li>
-          <li data-phase="3"><span>03</span><span data-iso data-e="k248">Criblage par l’IA</span></li>
-          <li data-phase="4"><span>04</span><span data-iso data-e="k249">Chaînes de polymère</span></li>
-          <li data-phase="5"><span>05</span><span data-iso data-e="k250">Sélection</span></li>
-          <li data-phase="6" data-e="k251"><span>Pause</span>Exploration libre</li>
-        </ol>
-        <!-- exploration libre de la galaxie (scene3d.js) : montrée seulement avec la scène 3D animée -->
-        <div class="ouverture__explorer" data-explorer>
-          <button type="button" class="ouverture__explorer-bouton" data-explorer-bouton aria-pressed="false"><span class="ouverture__explorer-voyant" aria-hidden="true"></span><span data-iso data-e="k9">Explorer la base</span></button>
-          <span class="ouverture__zoom" data-explorer-zoom hidden>
-            <button type="button" class="ouverture__zoom-bouton" data-zoom="moins" aria-label="Zoom arrière"></button>
-            <button type="button" class="ouverture__zoom-bouton" data-zoom="plus" aria-label="Zoom avant"></button>
-          </span>
-        </div>
-        <figcaption class="legende"><span data-e="k10">Base de données de polymères, un point par polymère, illustration</span></figcaption>
+        <figcaption class="legende"><span data-e="k10">Base de polymères, une bille par polymère, illustration</span></figcaption>
       </figure>
     </div>
     <div class="ouverture__pied">
@@ -282,8 +218,10 @@
 
   <!-- b) Polymers are everywhere -->
   <section class="section contexte" aria-labelledby="contexte-titre">
+    <!-- la chaîne née de la galaxie : elle traverse ce vide, longe le texte et tient les trois besoins -->
+    <div class="contexte__passage" data-chaine-passage aria-hidden="true"></div>
     <div class="conteneur conteneur--large grille">
-      <div class="col-3 contexte__tete">
+      <div class="col-9 debut-4 contexte__tete">
         <p class="surtitre"><span data-iso data-e="k19">Contexte</span></p>
         <h2 class="titre-m" id="contexte-titre" data-e="k20">Les polymères sont partout</h2>
       </div>
@@ -294,23 +232,77 @@
       </div>
       <ul class="col-9 debut-4 besoins">
         <li class="besoin" data-revele>
-          <span class="besoin__lettre mono">A</span>
+          <span class="besoin__bille" data-chaine-besoin="0" aria-hidden="true"></span>
           <h3 class="titre-m" data-e="k28">Santé humaine</h3>
           <p class="doux" data-e="k29">Des systèmes d’administration de médicaments à la libération précise et à la biocompatibilité démontrée</p>
         </li>
         <li class="besoin" data-revele style="--d:.08s">
-          <span class="besoin__lettre mono">B</span>
+          <span class="besoin__bille" data-chaine-besoin="1" aria-hidden="true"></span>
           <h3 class="titre-m" data-e="k30">Environnement</h3>
           <p class="doux" data-e="k31">Des alternatives biosourcées, recyclables et biodégradables aux matériaux actuels</p>
         </li>
         <li class="besoin" data-revele style="--d:.16s">
-          <span class="besoin__lettre mono">C</span>
+          <span class="besoin__bille" data-chaine-besoin="2" aria-hidden="true"></span>
           <h3 class="titre-m" data-e="k32">Technologie</h3>
           <p class="doux" data-e="k33">Des structures plus légères, des batteries plus sûres et une électronique plus durable</p>
         </li>
       </ul>
     </div>
   </section>
+
+  <!-- Fiche de la bille survolée ou de la famille assemblée, remplie par scene3d.js -->
+  <div class="fiche3d" data-fiche3d hidden>
+    <span class="fiche3d__fil" data-fiche-fil aria-hidden="true"></span>
+    <div class="fiche3d__carte" data-fiche-carte>
+      <p class="fiche3d__nom"><span class="grain" aria-hidden="true"></span><span data-fiche-nom></span></p>
+      <dl class="fiche3d__lignes">
+        <div><dt data-e="k226">Module de traction</dt><dd data-fiche-valeur="0"></dd><dd class="jauge3d" aria-hidden="true"><i></i></dd></div>
+        <div><dt data-e="k225">Transition vitreuse</dt><dd data-fiche-valeur="1"></dd><dd class="jauge3d" aria-hidden="true"><i></i></dd></div>
+        <div><dt data-e="k235">Conductivité ionique</dt><dd data-fiche-valeur="2"></dd><dd class="jauge3d" aria-hidden="true"><i></i></dd></div>
+      </dl>
+      <p class="fiche3d__pied" data-e="k284">Valeurs illustratives</p>
+    </div>
+  </div>
+
+  <!-- Explorer la base : la galaxie en plein écran, trois propriétés cibles, sept familles -->
+  <div class="base3d" id="base3d" data-base3d role="dialog" aria-modal="true" aria-labelledby="base3d-titre" data-sans-mouvement hidden>
+    <div class="base3d__scene" data-base-scene aria-hidden="true"></div>
+    <div class="base3d__volet" data-base-volet data-lenis-prevent>
+      <div class="base3d__tete">
+        <h2 class="titre-m" id="base3d-titre" tabindex="-1" data-e="k285">Base de polymères</h2>
+        <p class="base3d__compte"><span class="base3d__nombre" data-base-nombre aria-hidden="true"></span><span data-base-mot data-un="candidat dans la cible" data-plusieurs="candidats dans la cible" data-sans-famille="Aucun candidat, baissez l’une des cibles"></span></p>
+      </div>
+      <fieldset class="base3d__cibles">
+        <legend data-e="k286">Propriétés cibles</legend>
+        <label class="reglage3d"><span class="reglage3d__nom" data-e="k287">Module de traction</span><output data-base-valeur data-modele="{valeur} MPa ou plus" data-libelle="Indifférent"></output><input type="range" min="0" max="100" step="1" value="0" data-base-cible="0"></label>
+        <label class="reglage3d"><span class="reglage3d__nom" data-e="k288">Transition vitreuse</span><output data-base-valeur data-modele="{valeur} K ou plus" data-libelle="Indifférent"></output><input type="range" min="0" max="100" step="1" value="0" data-base-cible="1"></label>
+        <label class="reglage3d"><span class="reglage3d__nom" data-e="k289">Conductivité ionique</span><output data-base-valeur data-modele="{valeur} µS/cm ou plus" data-libelle="Indifférent"></output><input type="range" min="0" max="100" step="1" value="0" data-base-cible="2"></label>
+      </fieldset>
+      <fieldset class="base3d__familles">
+        <legend data-e="k290">Familles</legend>
+        <label><input type="checkbox" checked data-base-famille="0"><span class="grain grain--acier" aria-hidden="true"></span><span data-base-famille-nom data-e="k291">Acryliques</span></label>
+        <label><input type="checkbox" checked data-base-famille="1"><span class="grain grain--vert" aria-hidden="true"></span><span data-base-famille-nom data-e="k292">Polymères fluorés</span></label>
+        <label><input type="checkbox" checked data-base-famille="2"><span class="grain grain--nuit" aria-hidden="true"></span><span data-base-famille-nom data-e="k293">Styréniques</span></label>
+        <label><input type="checkbox" checked data-base-famille="3"><span class="grain grain--cuivre" aria-hidden="true"></span><span data-base-famille-nom data-e="k294">Polyuréthanes</span></label>
+        <label><input type="checkbox" checked data-base-famille="4"><span class="grain grain--sable" aria-hidden="true"></span><span data-base-famille-nom data-e="k295">Polyesters</span></label>
+        <label><input type="checkbox" checked data-base-famille="5"><span class="grain grain--gris" aria-hidden="true"></span><span data-base-famille-nom data-e="k296">Polyamides</span></label>
+        <label><input type="checkbox" checked data-base-famille="6"><span class="grain grain--carmin" aria-hidden="true"></span><span data-base-famille-nom data-e="k297">Silicones</span></label>
+      </fieldset>
+      <div class="base3d__actions">
+        <a class="bouton" href="challenge.html" data-base-defi><span data-iso data-e="k298">Soumettre un défi matériau</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <button type="button" class="lien base3d__zero" data-base-zero data-e="k299">Réinitialiser les cibles</button>
+      </div>
+      <p class="legende" data-e="k300">Données illustratives, une bille par polymère</p>
+    </div>
+    <ol class="base3d__retenus" data-base-retenus aria-label="Meilleurs candidats">
+      <li hidden><span class="base3d__bille" aria-hidden="true"></span><p><strong data-retenu-nom></strong><span data-retenu-valeur="0"></span><span data-retenu-valeur="1"></span><span data-retenu-valeur="2"></span></p></li>
+      <li hidden><span class="base3d__bille" aria-hidden="true"></span><p><strong data-retenu-nom></strong><span data-retenu-valeur="0"></span><span data-retenu-valeur="1"></span><span data-retenu-valeur="2"></span></p></li>
+      <li hidden><span class="base3d__bille" aria-hidden="true"></span><p><strong data-retenu-nom></strong><span data-retenu-valeur="0"></span><span data-retenu-valeur="1"></span><span data-retenu-valeur="2"></span></p></li>
+    </ol>
+    <button type="button" class="base3d__fermer" data-base-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <p class="visuellement-cache" role="status" data-base-annonce></p>
+  </div>
+  </div>
 
   <!-- c) Le problème et la réponse -->
   <section class="section section--filet delais" aria-labelledby="delais-titre">
@@ -327,6 +319,8 @@
       </div>
 
       <figure class="frise" data-revele="frise">
+        <!-- une bille par mois (delais3d.js) ; sans WebGL, les barres de la frise -->
+        <div class="frise__scene" data-delais3d aria-hidden="true"></div>
         <div class="frise__axe" aria-hidden="true">
           <span class="frise__axe-nom mono" data-e="k252">Mois</span>
           <div class="frise__graduations mono">
@@ -357,7 +351,7 @@
   </section>
 
   <!-- d) Deux innovations combinées -->
-  <section class="section section--givre innovations" aria-labelledby="innovations-titre">
+  <section class="section innovations" aria-labelledby="innovations-titre">
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
@@ -369,12 +363,25 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- La chaîne entre dans le réseau (union3d.js) : au défilement, à la main ou au bouton -->
+    <div class="union" data-union data-sans-mouvement>
+      <div class="union__scene boite3d" data-union-boite tabindex="0" role="group" aria-label="Chaîne de polymère qui s’emboîte dans un réseau de neurones, à faire tourner avec les flèches du clavier">
+        <div class="boite3d__secours union__secours"><svg viewBox="0 0 640 300" aria-hidden="true" focusable="false"><g stroke="#272836" stroke-width="3" fill="none"><path d="M330 92l70-32 74 20 62 52-10 72-66 48-82-8-54-54z"/><path d="M330 92l-6 98M400 60l-10 60 84-40M474 80l-20 62 82-10M526 204l-72-62M460 252l-30-54-52 46M324 190l106 8 24-56"/></g><g fill="#759aab"><circle cx="330" cy="92" r="15"/><circle cx="400" cy="60" r="17"/><circle cx="474" cy="80" r="14"/><circle cx="536" cy="132" r="16"/><circle cx="526" cy="204" r="15"/><circle cx="460" cy="252" r="17"/><circle cx="378" cy="244" r="14"/><circle cx="324" cy="190" r="16"/></g><path d="M60 170c30-60 70-60 96-14s64 48 96 0 70-48 100-10 66 34 98 0" fill="none" stroke="#272836" stroke-width="7"/><g><circle cx="62" cy="166" r="17" fill="#9f2436"/><circle cx="104" cy="126" r="17" fill="#d49c6a"/><circle cx="154" cy="152" r="17" fill="#e4d7c5"/><circle cx="204" cy="190" r="17" fill="#d49c6a"/><circle cx="252" cy="156" r="17" fill="#9f2436"/><circle cx="302" cy="122" r="17" fill="#e4d7c5"/><circle cx="352" cy="146" r="17" fill="#d49c6a"/><circle cx="402" cy="170" r="17" fill="#9f2436"/><circle cx="450" cy="146" r="17" fill="#d49c6a"/></g></svg></div>
+        <span class="union__nom" data-union-nom="chimie" aria-hidden="true"><span data-e="k312">Chimie</span></span>
+        <span class="union__nom" data-union-nom="modele" aria-hidden="true"><span data-e="k313">Modèles d’IA</span></span>
+        <button class="poignee3d" type="button" data-union-tirer aria-label="Pousser ou tirer la chaîne, avec les flèches du clavier"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="union__bas conteneur conteneur--large">
+        <button class="bouton bouton--contour bouton--petit" type="button" data-union-bouton data-sans-aimant><span class="union__assembler" data-e="k309">Les assembler</span><span class="union__separer" data-e="k310">Les séparer</span></button>
+        <p class="legende"><span data-e="k311">Une chaîne qui s’emboîte dans un réseau, illustration</span></p>
+      </div>
+    </div>
+
+    <div class="conteneur conteneur--large">
       <div class="innovations__duo">
-        <article class="innovation" data-revele>
-          <div class="innovation__tete">
-            <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span>
-            <span class="mono innovation__num">01</span>
-          </div>
+        <article class="innovation">
           <h3 class="titre-l" data-e="k51">Chimie brevetée</h3>
           <p class="innovation__texte" data-e="k52">Une chimie du bore exclusive, protégée par brevet, qui accélère la synthèse et les tests d’échantillons de polymères</p>
           <ul class="liste-reperes">
@@ -383,12 +390,7 @@
             <li data-e="k55">Chaque synthèse apporte des données de qualité aux modèles</li>
           </ul>
         </article>
-        <div class="innovations__plus" aria-hidden="true"><span class="innovations__signe"></span></div>
-        <article class="innovation" data-revele style="--d:.12s">
-          <div class="innovation__tete">
-            <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span>
-            <span class="mono innovation__num">02</span>
-          </div>
+        <article class="innovation">
           <h3 class="titre-l" data-e="k56">Modèles d’IA spécialisés</h3>
           <p class="innovation__texte" data-e="k57">Des modèles dédiés aux polymères conçoivent de nouvelles structures et prédisent leurs propriétés avant toute synthèse</p>
           <ul class="liste-reperes">
@@ -400,7 +402,7 @@
       </div>
 
       <div class="innovations__resultat" data-revele>
-        <p class="mono innovations__egal"><span aria-hidden="true" class="innovations__egal-signe"></span><span data-iso data-e="k61">Ensemble</span></p>
+        <p class="surtitre innovations__egal"><span data-iso data-e="k61">Ensemble</span></p>
         <p class="titre-l innovations__phrase" data-e="k62">Vous fixez les propriétés, l’IA propose la recette, notre laboratoire la réalise</p>
         <div class="innovations__suite">
           <p class="doux" data-e="k63">Les candidats sont criblés in silico, puis synthétisés et testés dans notre laboratoire, ce qui ouvre l’accès à des structures inédites</p>
@@ -458,48 +460,47 @@
         </div>
       </div>
 
-      <div class="boucle__bloc" data-boucle-bloc data-actif="1">
-        <div class="boucle__visuel">
-          <figure class="boucle__figure">
-            <div class="boucle__cadre reperes">
-              <svg class="boucle__repli" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-                <circle class="boucle__anneau" cx="200" cy="200" r="132"/>
-                <circle class="boucle__anneau boucle__anneau--fin" cx="200" cy="200" r="172"/>
-                <path class="boucle__axe" d="M200 40v320M40 200h320"/>
-                <g class="boucle__noeud" data-n="1"><circle cx="200" cy="68" r="7"/><text x="214" y="56">01</text></g>
-                <g class="boucle__noeud" data-n="2"><circle cx="332" cy="200" r="7"/><text x="344" y="188">02</text></g>
-                <g class="boucle__noeud" data-n="3"><circle cx="200" cy="332" r="7"/><text x="214" y="356">03</text></g>
-                <g class="boucle__noeud" data-n="4"><circle cx="68" cy="200" r="7"/><text x="34" y="188">04</text></g>
-              </svg>
-              <div class="polymere polymere--boucle" data-polymere="boucle" aria-hidden="true"></div>
-            </div>
-            <figcaption class="legende"><span data-e="k83">La boucle de découverte, illustration</span></figcaption>
-          </figure>
+    </div>
+
+    <!-- Maquette d'atelier (boucle3d.js, partagée avec la page Technologie) : la scène reste collée, les étapes défilent -->
+    <div class="b3" data-boucle3d>
+      <div class="b3__scene" data-colle data-sans-mouvement>
+        <div class="b3__boite boite3d" data-b3-boite tabindex="0" role="group" aria-label="Maquette de la boucle de découverte, à faire tourner avec les flèches du clavier">
+          <div class="boite3d__secours b3__secours"><svg viewBox="0 0 420 300" aria-hidden="true" focusable="false"><g fill="none" stroke="#d6d5d7" stroke-width="10" stroke-linecap="round"><ellipse cx="210" cy="160" rx="150" ry="78"/><path d="M60 160h300"/></g><g><ellipse cx="60" cy="160" rx="42" ry="22" fill="#e4d7c5"/><ellipse cx="210" cy="82" rx="38" ry="20" fill="#d6d5d7"/><ellipse cx="360" cy="160" rx="42" ry="22" fill="#e4d7c5"/><ellipse cx="210" cy="238" rx="48" ry="25" fill="#d6d5d7"/></g><g fill="#759aab"><circle cx="198" cy="222" r="9"/><circle cx="198" cy="205" r="9"/><circle cx="198" cy="188" r="9"/><circle cx="216" cy="222" r="9"/><circle cx="216" cy="205" r="9"/><circle cx="234" cy="222" r="9"/></g><g fill="#272836"><circle cx="46" cy="142" r="7"/><circle cx="60" cy="124" r="7"/><circle cx="60" cy="148" r="7"/><circle cx="76" cy="136" r="7"/></g><path d="M200 48h20v14l14 22h-48l14-22z" fill="#9f2436"/><path d="M340 112h40v36h-40z" fill="#d49c6a"/></svg></div>
+          <button class="etiquette3d" type="button" data-b3-station="1"><span data-e="k301">Données</span></button>
+          <button class="etiquette3d" type="button" data-b3-station="2"><span data-e="k302">Modèles d’IA</span></button>
+          <button class="etiquette3d" type="button" data-b3-station="3"><span data-e="k303">Laboratoire</span></button>
+          <button class="etiquette3d" type="button" data-b3-station="4"><span data-e="k304">Mise à l’échelle</span></button>
         </div>
-        <ol class="boucle__etapes">
-          <li class="boucle__etape" data-boucle-etape="1">
-            <p class="boucle__num mono"><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg>Étape 01</p>
-            <h3 class="titre-l" data-e="k84">Des données de qualité</h3>
-            <p class="boucle__texte" data-e="k85">Nous constituons une base de données de polymères pour chaque application, à partir de nos résultats de synthèse, complétés par des sources tierces fiables</p>
-          </li>
-          <li class="boucle__etape" data-boucle-etape="2">
-            <p class="boucle__num mono"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg>Étape 02</p>
-            <h3 class="titre-l" data-e="k86">La découverte accélérée par l’IA</h3>
-            <p class="boucle__texte" data-e="k87">Nos modèles prédisent les propriétés des polymères et orientent la recherche vers les structures les plus susceptibles de répondre à votre cahier des charges</p>
-          </li>
-          <li class="boucle__etape" data-boucle-etape="3">
-            <p class="boucle__num mono"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg>Étape 03</p>
-            <h3 class="titre-l" data-e="k88">La production d’échantillons</h3>
-            <p class="boucle__texte" data-e="k89">Nous synthétisons à l’échelle du laboratoire les candidats les plus prometteurs, pour les tests, la validation par le client et des itérations rapides</p>
-          </li>
-          <li class="boucle__etape" data-boucle-etape="4">
-            <p class="boucle__num mono"><svg class="icone" aria-hidden="true"><use href="#i-factory"/></svg>Étape 04</p>
-            <h3 class="titre-l" data-e="k90">Le passage à l’échelle industrielle avec nos partenaires</h3>
-            <p class="boucle__texte" data-e="k91">Avec des partenaires experts, le polymère retenu passe du laboratoire aux essais industriels, puis à la production commerciale</p>
-          </li>
-        </ol>
+        <p class="legende b3__legende conteneur conteneur--large"><span data-e="k83">La boucle de découverte, illustration</span></p>
       </div>
-      <p class="boucle__retour"><span class="boucle__retour-icone"><svg class="icone" aria-hidden="true"><use href="#i-loop"/></svg></span><span class="mono" data-e="k92">Retour à l’étape 01</span><span class="boucle__retour-texte" data-e="k93">Les résultats du laboratoire alimentent les modèles du cycle suivant</span></p>
+      <div class="b3__etapes conteneur conteneur--large">
+        <div class="b3__liste">
+          <ol>
+            <li class="b3__etape" data-b3-etape="1">
+              <p class="b3__num" data-e="k305">Étape 1</p>
+              <h3 data-e="k84">Des données de qualité</h3>
+              <p class="b3__texte" data-e="k85">Nous constituons une base de données de polymères pour chaque application, à partir de nos résultats de synthèse, complétés par des sources tierces fiables</p>
+            </li>
+            <li class="b3__etape" data-b3-etape="2">
+              <p class="b3__num" data-e="k306">Étape 2</p>
+              <h3 data-e="k86">La découverte accélérée par l’IA</h3>
+              <p class="b3__texte" data-e="k87">Nos modèles prédisent les propriétés des polymères et orientent la recherche vers les structures les plus susceptibles de répondre à votre cahier des charges</p>
+            </li>
+            <li class="b3__etape" data-b3-etape="3">
+              <p class="b3__num" data-e="k307">Étape 3</p>
+              <h3 data-e="k88">La production d’échantillons</h3>
+              <p class="b3__texte" data-e="k89">Nous synthétisons à l’échelle du laboratoire les candidats les plus prometteurs, pour les tests, la validation par le client et des itérations rapides</p>
+            </li>
+            <li class="b3__etape" data-b3-etape="4">
+              <p class="b3__num" data-e="k308">Étape 4</p>
+              <h3 data-e="k90">Le passage à l’échelle industrielle avec nos partenaires</h3>
+              <p class="b3__texte" data-e="k91">Avec des partenaires experts, le polymère retenu passe du laboratoire aux essais industriels, puis à la production commerciale</p>
+            </li>
+          </ol>
+          <div class="b3__fin"><p data-e="k92">Retour à l’étape 1</p><p data-e="k93">Les résultats du laboratoire alimentent les modèles du cycle suivant</p></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -515,14 +516,14 @@
           <p class="chapo" data-e="k269">Votre point de départ mène à l’offre : des données à exploiter, ou une spécification à atteindre</p>
         </div>
       </div>
+      <div class="voies-cadre" data-offre3d="duo">
       <ol class="voies">
         <li class="voie ton-perform" data-revele="voie">
+          <div class="voie__objet" data-voie-objet aria-hidden="true"><svg class="voie__figure" viewBox="0 0 528 88" aria-hidden="true" focusable="false"><rect class="voie-passer" x="9.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="31.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="53.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="75.5" y="9.5" width="5" height="5"/><circle class="voie-connu" cx="100" cy="12" r="3.5"/><rect class="voie-passer" x="119.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="141.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="163.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="185.5" y="9.5" width="5" height="5"/><rect class="voie-lancer" style="--i:9" x="202" y="4" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="229.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="251.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="273.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="295.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="317.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="339.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="361.5" y="9.5" width="5" height="5"/><circle class="voie-connu" cx="386" cy="12" r="3.5"/><rect class="voie-passer" x="405.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="427.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="449.5" y="9.5" width="5" height="5"/><rect class="voie-lancer" style="--i:21" x="466" y="4" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="493.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="515.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="9.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="31.5" y="31.5" width="5" height="5"/><rect class="voie-lancer" style="--i:2" x="48" y="26" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="75.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="97.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="119.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="141.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="163.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="185.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="207.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="229.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="251.5" y="31.5" width="5" height="5"/><circle class="voie-connu" cx="276" cy="34" r="3.5"/><rect class="voie-passer" x="295.5" y="31.5" width="5" height="5"/><rect class="voie-lancer" style="--i:14" x="312" y="26" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="339.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="361.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="383.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="405.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="427.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="449.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="471.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="493.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="515.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="9.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="31.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="53.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="75.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="97.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="119.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="141.5" y="53.5" width="5" height="5"/><circle class="voie-connu" cx="166" cy="56" r="3.5"/><rect class="voie-passer" x="185.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="207.5" y="53.5" width="5" height="5"/><rect class="voie-lancer" style="--i:10" x="224" y="48" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="251.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="273.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="295.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="317.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="339.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="361.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="383.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="405.5" y="53.5" width="5" height="5"/><rect class="voie-lancer" style="--i:19" x="422" y="48" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="449.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="471.5" y="53.5" width="5" height="5"/><circle class="voie-connu" cx="496" cy="56" r="3.5"/><rect class="voie-passer" x="515.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="9.5" y="75.5" width="5" height="5"/><circle class="voie-connu" cx="34" cy="78" r="3.5"/><rect class="voie-passer" x="53.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="75.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="97.5" y="75.5" width="5" height="5"/><rect class="voie-lancer" style="--i:5" x="114" y="70" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="141.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="163.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="185.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="207.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="229.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="251.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="273.5" y="75.5" width="5" height="5"/><circle class="voie-connu" cx="298" cy="78" r="3.5"/><rect class="voie-passer" x="317.5" y="75.5" width="5" height="5"/><rect class="voie-lancer" style="--i:15" x="334" y="70" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="361.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="383.5" y="75.5" width="5" height="5"/><circle class="voie-connu" cx="408" cy="78" r="3.5"/><rect class="voie-passer" x="427.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="449.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="471.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="493.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="515.5" y="75.5" width="5" height="5"/></svg></div>
           <p class="voie__besoin" data-e="k270">Vous voulez <strong>améliorer un produit</strong> avec vos propres données de R&amp;D</p>
-          <svg class="voie__fil" viewBox="0 0 24 64" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 0V61"/><path class="voie__pointe" d="M5 54l7 7.5 7-7.5"/></svg>
           <div class="voie__offre">
             <div class="voie__tete"><span class="sceau sceau--grand"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><h3 class="titre-l" data-e="k271">Synboli Perform</h3></div>
             <p class="voie__promesse" data-e="k272">Nous <strong>transformons vos données en un modèle</strong> qui vous dit quels essais mener, et lesquels écarter</p>
-            <svg class="voie__figure" viewBox="0 0 528 88" aria-hidden="true" focusable="false"><rect class="voie-passer" x="9.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="31.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="53.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="75.5" y="9.5" width="5" height="5"/><circle class="voie-connu" cx="100" cy="12" r="3.5"/><rect class="voie-passer" x="119.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="141.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="163.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="185.5" y="9.5" width="5" height="5"/><rect class="voie-lancer" style="--i:9" x="202" y="4" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="229.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="251.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="273.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="295.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="317.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="339.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="361.5" y="9.5" width="5" height="5"/><circle class="voie-connu" cx="386" cy="12" r="3.5"/><rect class="voie-passer" x="405.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="427.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="449.5" y="9.5" width="5" height="5"/><rect class="voie-lancer" style="--i:21" x="466" y="4" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="493.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="515.5" y="9.5" width="5" height="5"/><rect class="voie-passer" x="9.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="31.5" y="31.5" width="5" height="5"/><rect class="voie-lancer" style="--i:2" x="48" y="26" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="75.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="97.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="119.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="141.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="163.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="185.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="207.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="229.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="251.5" y="31.5" width="5" height="5"/><circle class="voie-connu" cx="276" cy="34" r="3.5"/><rect class="voie-passer" x="295.5" y="31.5" width="5" height="5"/><rect class="voie-lancer" style="--i:14" x="312" y="26" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="339.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="361.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="383.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="405.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="427.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="449.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="471.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="493.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="515.5" y="31.5" width="5" height="5"/><rect class="voie-passer" x="9.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="31.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="53.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="75.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="97.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="119.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="141.5" y="53.5" width="5" height="5"/><circle class="voie-connu" cx="166" cy="56" r="3.5"/><rect class="voie-passer" x="185.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="207.5" y="53.5" width="5" height="5"/><rect class="voie-lancer" style="--i:10" x="224" y="48" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="251.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="273.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="295.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="317.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="339.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="361.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="383.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="405.5" y="53.5" width="5" height="5"/><rect class="voie-lancer" style="--i:19" x="422" y="48" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="449.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="471.5" y="53.5" width="5" height="5"/><circle class="voie-connu" cx="496" cy="56" r="3.5"/><rect class="voie-passer" x="515.5" y="53.5" width="5" height="5"/><rect class="voie-passer" x="9.5" y="75.5" width="5" height="5"/><circle class="voie-connu" cx="34" cy="78" r="3.5"/><rect class="voie-passer" x="53.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="75.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="97.5" y="75.5" width="5" height="5"/><rect class="voie-lancer" style="--i:5" x="114" y="70" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="141.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="163.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="185.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="207.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="229.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="251.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="273.5" y="75.5" width="5" height="5"/><circle class="voie-connu" cx="298" cy="78" r="3.5"/><rect class="voie-passer" x="317.5" y="75.5" width="5" height="5"/><rect class="voie-lancer" style="--i:15" x="334" y="70" width="16" height="16" rx="1.5"/><rect class="voie-passer" x="361.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="383.5" y="75.5" width="5" height="5"/><circle class="voie-connu" cx="408" cy="78" r="3.5"/><rect class="voie-passer" x="427.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="449.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="471.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="493.5" y="75.5" width="5" height="5"/><rect class="voie-passer" x="515.5" y="75.5" width="5" height="5"/></svg>
             <ul class="liste-coches voie__points"><li data-e="k273">Vos données et vos essais restent chez vous</li><li data-e="k274">IA seule, aucun nouveau matériau nécessaire</li><li data-e="k275">Livrés : base de données, modèle entraîné, logiciel</li></ul>
             <div class="voie__liens">
               <a class="lien-fleche voie__lien" href="perform.html"><span data-iso data-e="k110">Comprendre Perform</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -531,12 +532,11 @@
           </div>
         </li>
         <li class="voie ton-discover" data-revele="voie" style="--d:.12s">
+          <div class="voie__objet" data-voie-objet aria-hidden="true"><svg class="voie__figure" viewBox="0 0 528 88" aria-hidden="true" focusable="false"><path class="voie-axe" d="M44 2V86"/><rect class="voie-fenetre" x="35" y="10" width="18" height="30" rx="2"/><path class="voie-axe" d="M154 2V86"/><rect class="voie-fenetre" x="145" y="40" width="18" height="28" rx="2"/><path class="voie-axe" d="M264 2V86"/><rect class="voie-fenetre" x="255" y="8" width="18" height="28" rx="2"/><path class="voie-axe" d="M374 2V86"/><rect class="voie-fenetre" x="365" y="50" width="18" height="28" rx="2"/><path class="voie-axe" d="M484 2V86"/><rect class="voie-fenetre" x="475" y="18" width="18" height="28" rx="2"/><path class="voie-rate" d="M0 66C16 66 24 56 44 56C92 56 106 50 154 50C202 50 216 58 264 58C312 58 326 62 374 62C422 62 436 72 484 72C504 72 512 80 528 80"/><path class="voie-rate" d="M0 40C16 40 24 30 44 30C92 30 106 16 154 16C202 16 216 48 264 48C312 48 326 34 374 34C422 34 436 24 484 24C504 24 512 32 528 32"/><path class="voie-passe" pathLength="1" d="M0 34C16 34 24 24 44 24C92 24 106 55 154 55C202 55 216 20 264 20C312 20 326 66 374 66C422 66 436 30 484 30C504 30 512 38 528 38"/><circle class="voie-point" cx="44" cy="24" r="4.5"/><circle class="voie-point" cx="154" cy="55" r="4.5"/><circle class="voie-point" cx="264" cy="20" r="4.5"/><circle class="voie-point" cx="374" cy="66" r="4.5"/><circle class="voie-point" cx="484" cy="30" r="4.5"/></svg></div>
           <p class="voie__besoin" data-e="k277">Vous avez <strong>une spécification</strong> qu’aucun matériau actuel n’atteint</p>
-          <svg class="voie__fil" viewBox="0 0 24 64" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 0V61"/><path class="voie__pointe" d="M5 54l7 7.5 7-7.5"/></svg>
           <div class="voie__offre">
             <div class="voie__tete"><span class="sceau sceau--grand"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><h3 class="titre-l" data-e="k278">Synboli Discover</h3></div>
             <p class="voie__promesse" data-e="k279">Nous <strong>concevons, validons et livrons</strong> 1 kg du polymère qualifié</p>
-            <svg class="voie__figure" viewBox="0 0 528 88" aria-hidden="true" focusable="false"><path class="voie-axe" d="M44 2V86"/><rect class="voie-fenetre" x="35" y="10" width="18" height="30" rx="2"/><path class="voie-axe" d="M154 2V86"/><rect class="voie-fenetre" x="145" y="40" width="18" height="28" rx="2"/><path class="voie-axe" d="M264 2V86"/><rect class="voie-fenetre" x="255" y="8" width="18" height="28" rx="2"/><path class="voie-axe" d="M374 2V86"/><rect class="voie-fenetre" x="365" y="50" width="18" height="28" rx="2"/><path class="voie-axe" d="M484 2V86"/><rect class="voie-fenetre" x="475" y="18" width="18" height="28" rx="2"/><path class="voie-rate" d="M0 66C16 66 24 56 44 56C92 56 106 50 154 50C202 50 216 58 264 58C312 58 326 62 374 62C422 62 436 72 484 72C504 72 512 80 528 80"/><path class="voie-rate" d="M0 40C16 40 24 30 44 30C92 30 106 16 154 16C202 16 216 48 264 48C312 48 326 34 374 34C422 34 436 24 484 24C504 24 512 32 528 32"/><path class="voie-passe" pathLength="1" d="M0 34C16 34 24 24 44 24C92 24 106 55 154 55C202 55 216 20 264 20C312 20 326 66 374 66C422 66 436 30 484 30C504 30 512 38 528 38"/><circle class="voie-point" cx="44" cy="24" r="4.5"/><circle class="voie-point" cx="154" cy="55" r="4.5"/><circle class="voie-point" cx="264" cy="20" r="4.5"/><circle class="voie-point" cx="374" cy="66" r="4.5"/><circle class="voie-point" cx="484" cy="30" r="4.5"/></svg>
             <ul class="liste-coches voie__points"><li data-e="k280">Conception, synthèse et essais ont lieu dans notre laboratoire</li><li data-e="k281">Notre chimie du bore brevetée, quand elle aide</li><li data-e="k282">Livré : un polymère validé, jusqu’à 1 kg</li></ul>
             <div class="voie__liens">
               <a class="lien-fleche voie__lien" href="discover.html"><span data-iso data-e="k103">Comprendre Discover</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -545,6 +545,7 @@
           </div>
         </li>
       </ol>
+      </div>
     </div>
   </section>
 
@@ -560,84 +561,73 @@
           <p class="chapo" data-e="k115">Chaque application a ses familles de polymères et son cahier des charges, les modèles et la chimie s’y adaptent</p>
         </div>
       </div>
-      <div class="industries__bloc" data-industries>
+      <div class="industries__bloc" data-matiere-liste>
+        <div class="industries__scene" data-colle>
+          <div class="mat-boite" data-matiere-boite tabindex="0" role="group" aria-label="L’objet de l’application choisie, en billes de polymère, les flèches du clavier le font tourner" data-curseur="Glisser pour tourner"></div>
+        </div>
         <ul class="industries__liste">
           <li><a class="industrie" href="energy.html" data-industrie="0">
-            <span class="industrie__num mono">01</span>
             <span class="industrie__vignette"><img src="../assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei="i6"></span>
             <span class="industrie__nom" data-e="k116">Énergie et batteries</span>
-            <span class="industrie__apps mono"><span class="pastille pastille--point" data-e="k117">Priorité 2026</span><span data-e="k118">Électrolytes solides et gels</span><span data-e="k119">Liants PVDF</span><span data-e="k120">Cellules solaires organiques</span></span>
+            <span class="industrie__apps"><span class="pastille pastille--point" data-e="k117">Priorité 2026</span><span data-e="k118">Électrolytes solides et gels</span><span data-e="k119">Liants PVDF</span><span data-e="k120">Cellules solaires organiques</span></span>
             <span class="industrie__fleche"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
           <li><a class="industrie" href="water.html" data-industrie="1">
-            <span class="industrie__num mono">02</span>
             <span class="industrie__vignette"><img src="../assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async" data-ei="i7"></span>
             <span class="industrie__nom" data-e="k121">Traitement de l’eau</span>
-            <span class="industrie__apps mono"><span data-e="k122">Membranes de filtration</span><span data-e="k123">Floculants</span><span data-e="k124">Résines échangeuses d’ions</span></span>
+            <span class="industrie__apps"><span data-e="k122">Membranes de filtration</span><span data-e="k123">Floculants</span><span data-e="k124">Résines échangeuses d’ions</span></span>
             <span class="industrie__fleche"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
           <li><a class="industrie" href="agriculture.html" data-industrie="2">
-            <span class="industrie__num mono">03</span>
             <span class="industrie__vignette"><img src="../assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei="i8"></span>
             <span class="industrie__nom" data-e="k125">Agriculture</span>
-            <span class="industrie__apps mono"><span data-e="k126">Enrobage d’engrais</span><span data-e="k127">Enrobage de semences</span><span data-e="k128">Films de paillage biodégradables</span></span>
+            <span class="industrie__apps"><span data-e="k126">Enrobage d’engrais</span><span data-e="k127">Enrobage de semences</span><span data-e="k128">Films de paillage biodégradables</span></span>
             <span class="industrie__fleche"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
           <li><a class="industrie" href="construction.html" data-industrie="3">
-            <span class="industrie__num mono">04</span>
             <span class="industrie__vignette"><img src="../assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei="i9"></span>
             <span class="industrie__nom" data-e="k129">Construction</span>
-            <span class="industrie__apps mono"><span data-e="k130">Adjuvants pour béton</span><span data-e="k131">Mastics</span><span data-e="k132">Mousses isolantes</span></span>
+            <span class="industrie__apps"><span data-e="k130">Adjuvants pour béton</span><span data-e="k131">Mastics</span><span data-e="k132">Mousses isolantes</span></span>
             <span class="industrie__fleche"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
           <li><a class="industrie" href="pharma.html" data-industrie="4">
-            <span class="industrie__num mono">05</span>
             <span class="industrie__vignette"><img src="../assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei="i10"></span>
             <span class="industrie__nom" data-e="k133">Pharmaceutique</span>
-            <span class="industrie__apps mono"><span data-e="k134">Patchs transdermiques</span><span data-e="k135">Hydrogels injectables</span><span data-e="k136">Excipients à libération contrôlée</span></span>
+            <span class="industrie__apps"><span data-e="k134">Patchs transdermiques</span><span data-e="k135">Hydrogels injectables</span><span data-e="k136">Excipients à libération contrôlée</span></span>
             <span class="industrie__fleche"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
           <li><a class="industrie" href="cosmetics.html" data-industrie="5">
-            <span class="industrie__num mono">06</span>
             <span class="industrie__vignette"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei="i11"></span>
             <span class="industrie__nom" data-e="k137">Cosmétique</span>
-            <span class="industrie__apps mono"><span data-e="k138">Sprays solaires</span><span data-e="k139">Rouges à lèvres longue tenue</span><span data-e="k140">Sérums hydratants</span></span>
+            <span class="industrie__apps"><span data-e="k138">Sprays solaires</span><span data-e="k139">Rouges à lèvres longue tenue</span><span data-e="k140">Sérums hydratants</span></span>
             <span class="industrie__fleche"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
         </ul>
-        <div class="industries__suiveur" data-industries-suiveur aria-hidden="true">
-          <figure class="industries__photo" data-industrie-photo="0"><div class="photo photo--4-3"><img src="../assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei-copie="i6"></div><figcaption class="legende"><span class="legende__num" data-e="k255">Énergie</span><span data-e="k256">Module de batterie</span></figcaption></figure>
-          <figure class="industries__photo" data-industrie-photo="1"><div class="photo photo--4-3"><img src="../assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async" data-ei-copie="i7"></div><figcaption class="legende"><span class="legende__num" data-e="k257">Eau</span><span data-e="k258">Au laboratoire, juin 2025</span></figcaption></figure>
-          <figure class="industries__photo" data-industrie-photo="2"><div class="photo photo--4-3"><img src="../assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei-copie="i8"></div><figcaption class="legende"><span class="legende__num" data-e-copie="k125">Agriculture</span><span data-e="k259">Film polymère</span></figcaption></figure>
-          <figure class="industries__photo" data-industrie-photo="3"><div class="photo photo--4-3"><img src="../assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei-copie="i9"></div><figcaption class="legende"><span class="legende__num" data-e-copie="k129">Construction</span><span data-e="k260">Matériaux isolants</span></figcaption></figure>
-          <figure class="industries__photo" data-industrie-photo="4"><div class="photo photo--4-3"><img src="../assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei-copie="i10"></div><figcaption class="legende"><span class="legende__num" data-e-copie="k133">Pharmaceutique</span><span data-e="k261">Patch transdermique</span></figcaption></figure>
-          <figure class="industries__photo" data-industrie-photo="5"><div class="photo photo--4-3"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async" data-ei-copie="i11"></div><figcaption class="legende"><span class="legende__num" data-e-copie="k137">Cosmétique</span><span data-e="k262">Rouge à lèvres longue tenue</span></figcaption></figure>
-        </div>
       </div>
     </div>
   </section>
 
   <!-- h) Constructeur de défi -->
-  <section class="section section--brume defi" aria-labelledby="defi-titre">
+  <section class="section section--filet defi" aria-labelledby="defi-titre">
     <div class="conteneur conteneur--large grille defi__grille">
       <div class="col-5 defi__texte">
         <p class="surtitre"><span data-iso data-e="k141">Votre défi</span></p>
         <h2 class="titre-section" id="defi-titre" data-e="k142">Décrivez votre défi matériau <em>en deux minutes</em></h2>
         <p class="chapo" data-e="k143">Choisissez l’application et le cas d’usage, fixez les propriétés cibles et les contraintes, puis envoyez la fiche à notre équipe</p>
         <ol class="defi__etapes">
-          <li><span class="mono">01</span><span data-iso data-e="k144">Application et cas d’usage</span></li>
-          <li><span class="mono">02</span><span data-iso data-e="k145">Propriétés cibles</span></li>
-          <li><span class="mono">03</span><span data-iso data-e="k146">Contraintes et calendrier</span></li>
+          <li><span data-iso data-e="k144">Application et cas d’usage</span></li>
+          <li><span data-iso data-e="k145">Propriétés cibles</span></li>
+          <li><span data-iso data-e="k146">Contraintes et calendrier</span></li>
         </ol>
         <a class="bouton" href="challenge.html"><span data-iso data-e="k147">Décrire mon défi</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
       <figure class="col-6 debut-7 defi__figure">
-        <div class="fiche reperes" data-revele="fiche">
+        <div class="fiche" data-revele="fiche">
           <div class="fiche__tete">
             <p class="mono fiche__nom"><svg class="icone" aria-hidden="true"><use href="#i-target"/></svg><span data-iso data-e="k148">Défi matériau</span></p>
             <p class="mono fiche__ref" data-e="k149">Brouillon</p>
           </div>
-          <div class="fiche__progression" aria-hidden="true"><span></span></div>
+          <div class="fiche__scene" data-offre3d="exemple" aria-hidden="true"></div>
           <dl class="specs fiche__specs">
             <div class="specs__ligne" style="--i:0"><dt data-e="k150">Application</dt><dd><span class="fiche__valeur" data-e="k151">Cosmétique</span></dd></div>
             <div class="specs__ligne" style="--i:1"><dt data-e="k152">Cas d’usage</dt><dd><span class="fiche__valeur" data-e="k153">Spray solaire</span></dd></div>
@@ -737,19 +727,19 @@
         </div>
       </div>
       <ul class="actus-bandeau" data-liste="actualites">
-        <li><a class="actu-carte" href="news.html#slush-2026" data-revele>
+        <li data-actu-type="events"><a class="actu-carte" href="news.html#slush-2026" data-revele>
           <span class="actu__meta"><span class="actu__date">17 novembre 2026</span><span class="actu__type">Événement</span></span>
           <span class="actu__titre">Synboli sera à Slush 2026, à Helsinki</span>
           <span class="actu__texte">L’équipe annonce sa participation à ce salon des jeunes entreprises technologiques</span>
           <span class="actu-carte__suite">Lire l’article<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
         </a></li>
-        <li><a class="actu-carte" href="news.html#podcast-ia-sans-filtre" data-revele style="--d:.08s">
+        <li data-actu-type="events"><a class="actu-carte" href="news.html#podcast-ia-sans-filtre" data-revele style="--d:.08s">
           <span class="actu__meta"><span class="actu__date">12 novembre 2026</span><span class="actu__type">Médias</span></span>
           <span class="actu__titre">Invité du podcast L’IA sans Filtre</span>
           <span class="actu__texte">Mathieu Pucheault est l’invité du podcast de FeuilleBlanche et Bpifrance, enregistré à BIG 2026</span>
           <span class="actu-carte__suite">Lire l’article<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
         </a></li>
-        <li><a class="actu-carte" href="news.html#six-positions" data-revele style="--d:.16s">
+        <li data-actu-type="company"><a class="actu-carte" href="news.html#six-positions" data-revele style="--d:.16s">
           <span class="actu__meta"><span class="actu__date">13 octobre 2026</span><span class="actu__type">Équipe</span></span>
           <span class="actu__titre">Six postes ouverts à Mérignac</span>
           <span class="actu__texte">Quatre en chimie des polymères et deux en IA : l’équipe accélère</span>
@@ -804,7 +794,9 @@
           <a class="bouton bouton--contour" href="contact.html">Nous contacter</a>
         </div>
       </div>
-      <svg class="appel__chaine" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
+    </div>
+    <div class="appel__scene" data-relief="relance" data-sans-mouvement>
+      <svg class="appel__chaine boite3d__secours" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
         <path class="liaison" fill="none" d="M8 28L72 12L136 28L200 12L264 28L328 12L392 28L456 12L512 28"/>
         <circle class="maillon" cx="8" cy="28" r="6"/><circle class="maillon" cx="72" cy="12" r="6"/><circle class="maillon" cx="136" cy="28" r="6"/>
         <circle class="maillon" cx="200" cy="12" r="6"/><circle class="maillon" cx="264" cy="28" r="6"/><circle class="maillon" cx="328" cy="12" r="6"/>
@@ -816,7 +808,6 @@
     <div class="conteneur conteneur--large">
       <div class="pied__haut">
         <div class="pied__marque">
-          <a class="pied__logo" href="index.html" aria-current="page" aria-label="Synboli, accueil"><svg class="logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg></a>
           <p class="pied__promesse">Accélérer la découverte de polymères pour des matériaux performants et durables</p>
         </div>
         <nav class="pied__nav" aria-label="Pied de page">
@@ -907,6 +898,7 @@
           <li><img src="../assets/img/partenaires/france-2030.webp" width="322" height="316" alt="France 2030" loading="lazy" decoding="async"></li>
         </ul>
       </div>
+      <a class="pied__grand" href="index.html" aria-current="page" aria-label="Synboli, accueil"><img src="../assets/img/matiere/symbole-relief.webp" alt="" width="720" height="720" loading="lazy" decoding="async"><svg viewBox="756 0 1804 756" aria-hidden="true" focusable="false"><use href="#logo-mot"/></svg></a>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
         <ul class="pied__legal">
@@ -921,7 +913,7 @@
 </footer>
 <dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
-    <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
+    <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="../assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
     <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
@@ -931,18 +923,18 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
       </div>
     </div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <ul class="fenetre__notes">
       <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
       <li>Les visualisations sont des illustrations</li>
       <li>Les formulaires n’envoient rien, ce que vous saisissez reste dans ce navigateur et s’affiche dans le tableau de bord</li>
     </ul>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <p class="fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
-<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
@@ -998,7 +990,7 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="../assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="../assets/js/contenu.js?v=3469a8ed" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="../assets/js/contenu.js?v=061791b1" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -1007,12 +999,18 @@
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=97fe86f9" defer></script>
-<script src="../assets/js/photos.js?v=733d3108" defer></script>
-<script src="../assets/js/architecture.js?v=8ff35772" defer></script>
+<script src="../assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="../assets/js/photos.js?v=6d683fb2" defer></script>
+<script src="../assets/js/architecture.js?v=8895bfac" defer></script>
+<script type="module" src="../assets/js/relief3d.js?v=ed128235"></script>
 <!-- /pied -->
-<script src="../assets/js/polymere.js?v=e86d71a9" defer></script>
-<script src="../assets/js/accueil.js?v=a66411ed" defer></script>
-<script type="module" src="../assets/js/scene3d.js?v=f4d0e2ed"></script>
+<script type="module" src="../assets/js/offres3d.js?v=d700eeb2"></script>
+<script src="../assets/js/polymere.js?v=7f77550d" defer></script>
+<script src="../assets/js/accueil.js?v=18f38595" defer></script>
+<script type="module" src="../assets/js/matiere3d.js?v=167c6504"></script>
+<script type="module" src="../assets/js/scene3d.js?v=edb7c7ff"></script>
+<script type="module" src="../assets/js/delais3d.js?v=89abd25b"></script>
+<script type="module" src="../assets/js/union3d.js?v=891628cc"></script>
+<script type="module" src="../assets/js/boucle3d.js?v=c8b9dcb9"></script>
 </body>
 </html>

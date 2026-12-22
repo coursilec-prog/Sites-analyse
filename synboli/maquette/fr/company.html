@@ -25,29 +25,25 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=a931b0d4">
-<link rel="stylesheet" href="../assets/css/motion.css?v=decf335d">
-<link rel="stylesheet" href="../assets/css/photos.css?v=4c8a02bc">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=94f3e524">
+<link rel="stylesheet" href="../assets/css/style.css?v=38a0226c">
+<link rel="stylesheet" href="../assets/css/motion.css?v=e8679ee0">
+<link rel="stylesheet" href="../assets/css/photos.css?v=30de2601">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=9eee1273">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
-<link rel="stylesheet" href="../assets/css/sombre.css?v=db070219">
+<link rel="stylesheet" href="../assets/css/relief3d.css?v=2120659d">
+<link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
 <script src="../assets/js/theme.js?v=576b2e10" defer></script>
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/pages.css?v=09de72e7">
-<link rel="stylesheet" href="../assets/css/polymere.css?v=c057c855">
-<link rel="stylesheet" href="../assets/css/societe.css?v=25771b46">
-<link rel="stylesheet" href="../assets/css/francais.css?v=d24b291f">
+<link rel="stylesheet" href="../assets/css/pages.css?v=a3904bed">
+<link rel="stylesheet" href="../assets/css/societe.css?v=288c1ec6">
+<link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
 </head>
 <body class="page-societe" data-sans-appel>
 <!-- entete -->
-<div class="prechargeur" data-prechargeur aria-hidden="true">
-  <div class="prechargeur__scene">
-    <svg class="prechargeur__symbole" viewBox="-14 -14 784 784" focusable="false"><use class="prechargeur__piste" href="#logo-marque"/></svg>
-  </div>
-  <p class="prechargeur__mesure"><span>Chargement</span><span class="prechargeur__filet"><span data-prechargeur-filet></span></span><span class="prechargeur__compte" data-prechargeur-compte>000</span></p>
-</div>
+<div class="prechargeur" data-prechargeur aria-hidden="true"><span class="prechargeur__symbole"></span></div>
+<div class="prechargeur__anneau" data-prechargeur-anneau aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
 <div class="rideau" data-rideau aria-hidden="true"></div>
 <a class="evitement" href="#content">Aller au contenu</a>
 <header class="entete" data-entete>
@@ -115,13 +111,13 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
     <ul class="menu-mobile__principal">
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Améliorer un produit</span></a></li>
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Répondre à une spécification</span></a></li>
-      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span><span class="mono">03</span></a></li>
-      <li><a href="company.html" aria-current="page"><span class="menu-mobile__mot"><span>Société</span></span><span class="mono">04</span></a></li>
-      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span><span class="mono">05</span></a></li>
-      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span><span class="mono">06</span></a></li>
-      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="menu-mobile__note">Améliorer un produit</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="menu-mobile__note">Répondre à une spécification</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span></a></li>
+      <li><a href="company.html" aria-current="page"><span class="menu-mobile__mot"><span>Société</span></span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span></a></li>
+      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
       <p class="surtitre">Applications</p>
@@ -142,14 +138,14 @@
       </div>
     </div>
     <div class="menu-mobile__bloc menu-mobile__theme">
-      <p class="mono" id="theme-libelle">Thème</p>
+      <p class="menu-mobile__titre" id="theme-libelle">Thème</p>
       <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
         <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Clair</button>
         <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre</button>
       </div>
     </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
-      <p class="mono">Laboratoire et bureaux</p>
+      <p class="menu-mobile__titre">Laboratoire et bureaux</p>
       <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
@@ -176,10 +172,8 @@
         <p class="chapo" data-e="k5">Synboli est née d’une innovation du CNRS et de l’Université de Bordeaux, et a été fondée par des chercheurs du CNRS et des experts en génie logiciel</p>
       </div>
     </div>
-    <div class="conteneur conteneur--large soc-ouverture__chaine">
-      <div class="cadre-visuel cadre-visuel--chaine">
-        <div class="polymere polymere--chaine" data-polymere="chaine" data-maillons="34" data-graine="9" data-accent="1" data-alignement="gauche" aria-hidden="true"></div>
-      </div>
+    <div class="soc-ouverture__scene" data-relief="symbole" tabindex="0" role="img" aria-label="Le symbole Synboli en relief, traversé par une chaîne de polymère, à tourner avec les flèches du clavier">
+      <img class="boite3d__secours soc-ouverture__symbole" src="../assets/img/matiere/symbole-relief.webp" alt="" width="720" height="720" data-ei="i9">
     </div>
     <div class="conteneur conteneur--large ouverture-page__pied soc-ouverture__pied">
       <dl class="faits" style="--colonnes:4">
@@ -256,7 +250,6 @@
               <circle class="soc-monogramme__disque" cx="56" cy="56" r="42"/>
               <text class="soc-monogramme__initiales" x="56" y="57">MP</text>
             </svg>
-            <span class="soc-fondateur__num">01</span>
           </div>
           <h3 class="soc-fondateur__nom" data-e="k36">Mathieu Pucheault</h3>
           <p class="soc-fondateur__role" data-e="k37">Président</p>
@@ -271,7 +264,6 @@
               <circle class="soc-monogramme__disque" cx="56" cy="56" r="42"/>
               <text class="soc-monogramme__initiales" x="56" y="57">EK</text>
             </svg>
-            <span class="soc-fondateur__num">02</span>
           </div>
           <h3 class="soc-fondateur__nom" data-e="k40">Erwan Keraudy</h3>
           <p class="soc-fondateur__role" data-e="k41">Cofondateur</p>
@@ -286,7 +278,6 @@
               <circle class="soc-monogramme__disque" cx="56" cy="56" r="42"/>
               <text class="soc-monogramme__initiales" x="56" y="57">VS</text>
             </svg>
-            <span class="soc-fondateur__num">03</span>
           </div>
           <h3 class="soc-fondateur__nom" data-e="k44">Vincent Simonet</h3>
           <p class="soc-fondateur__role" data-e="k45">Cofondateur</p>
@@ -318,9 +309,12 @@
     </div>
   </section>
 
-  <!-- 4. La chronologie : frise horizontale qui défile sur ordinateur, verticale sur téléphone -->
-  <section class="section soc-chronologie" id="timeline" aria-labelledby="t-chrono">
-    <div class="conteneur conteneur--large">
+  <!-- 4. La chronologie : sept jalons sur une chaîne en relief que l'on parcourt (relief3d.js) ; sans WebGL, la frise de societe.js -->
+  <section class="section soc-chronologie voyage" id="timeline" aria-labelledby="t-chrono" data-voyage>
+    <div class="voyage__course" data-voyage-course>
+    <div class="voyage__vue">
+    <div class="voyage__scene" data-relief="jalons" data-sans-mouvement></div>
+    <div class="conteneur conteneur--large voyage__texte">
       <div class="entete-section">
         <div class="entete-section__titre">
           <p class="surtitre"><span data-iso data-e="k52">Chronologie</span></p>
@@ -334,49 +328,49 @@
       <div class="soc-frise" data-soc-frise>
         <div class="soc-frise__fenetre" id="soc-frise-fenetre" data-soc-fenetre tabindex="0" role="region" aria-label="Chronologie de Synboli, faites défiler sur le côté pour tout lire">
           <ol class="soc-frise__piste">
-            <li class="soc-jalon">
+            <li class="soc-jalon" data-jalon>
               <span class="soc-jalon__noeud" aria-hidden="true"></span>
               <p class="soc-jalon__date"><time datetime="2024-10" data-e="k55">Octobre 2024</time></p>
               <h3 class="soc-jalon__titre" data-e="k56">Création de l’entreprise</h3>
               <p class="soc-jalon__texte" data-e="k57">Synboli SAS est créée à Bordeaux par des chercheurs du CNRS et des experts en génie logiciel</p>
               <p class="soc-jalon__type" data-e="k58">Société</p>
             </li>
-            <li class="soc-jalon">
+            <li class="soc-jalon" data-jalon>
               <span class="soc-jalon__noeud" aria-hidden="true"></span>
               <p class="soc-jalon__date"><time datetime="2025-02" data-e="k59">Février 2025</time></p>
               <h3 class="soc-jalon__titre" data-e="k60">France 2030, Convergence IA</h3>
               <p class="soc-jalon__texte" data-e="k61">L’un des 35 défis Convergence IA de France 2030</p>
               <p class="soc-jalon__type" data-e="k62">Distinctions</p>
             </li>
-            <li class="soc-jalon">
+            <li class="soc-jalon" data-jalon>
               <span class="soc-jalon__noeud" aria-hidden="true"></span>
               <p class="soc-jalon__date"><time datetime="2025-09" data-e="k63">Septembre 2025</time></p>
               <h3 class="soc-jalon__titre" data-e="k64">Levée d’amorçage de 3 500 000 €</h3>
               <p class="soc-jalon__texte" data-e="k65">Menée conjointement par Aquiti, avec son fonds AVA 1, et Wind, avec son fonds Wind II</p>
               <p class="soc-jalon__type" data-e="k66">Financement</p>
             </li>
-            <li class="soc-jalon">
+            <li class="soc-jalon" data-jalon>
               <span class="soc-jalon__noeud" aria-hidden="true"></span>
               <p class="soc-jalon__date"><time datetime="2025-11" data-e="k67">Novembre 2025</time></p>
               <h3 class="soc-jalon__titre" data-e="k68">Ouverture du laboratoire de Mérignac</h3>
               <p class="soc-jalon__texte" data-e="k69">Laboratoire et bureaux sur un même site, au 10 rue Joule</p>
               <p class="soc-jalon__type" data-e="k70">Laboratoire</p>
             </li>
-            <li class="soc-jalon">
+            <li class="soc-jalon" data-jalon>
               <span class="soc-jalon__noeud" aria-hidden="true"></span>
               <p class="soc-jalon__date"><time datetime="2026" data-e="k71">2026</time></p>
               <h3 class="soc-jalon__titre" data-e="k72">Falling Walls Venture</h3>
               <p class="soc-jalon__texte" data-e="k73">Dans le Top 100 Science Start ups to Watch, sur proposition du CNRS</p>
               <p class="soc-jalon__type" data-e="k74">Distinctions</p>
             </li>
-            <li class="soc-jalon soc-jalon--retenu">
+            <li class="soc-jalon soc-jalon--retenu" data-jalon>
               <span class="soc-jalon__noeud" aria-hidden="true"></span>
               <p class="soc-jalon__date"><time datetime="2026" data-e="k75">2026</time></p>
               <h3 class="soc-jalon__titre" data-e="k76">Cinq polymères conçus par l’IA</h3>
               <p class="soc-jalon__texte" data-e="k77">Synthétisés en quelques semaines, 50 g de chacun, puis envoyés en test chez un client</p>
               <p class="soc-jalon__type" data-e="k78">Science</p>
             </li>
-            <li class="soc-jalon soc-jalon--futur">
+            <li class="soc-jalon soc-jalon--futur" data-jalon>
               <span class="soc-jalon__noeud" aria-hidden="true"></span>
               <p class="soc-jalon__date"><time datetime="2030" data-e="k79">2030</time></p>
               <h3 class="soc-jalon__titre" data-e="k80">Objectif de 65 emplois</h3>
@@ -386,11 +380,13 @@
           </ol>
         </div>
         <div class="soc-frise__commandes">
-          <span class="soc-frise__progression" aria-hidden="true"><span data-soc-progression></span></span>
+          <div class="voyage__reperes" data-voyage-reperes><span class="soc-frise__progression" aria-hidden="true"><span data-soc-progression></span></span></div>
           <button class="soc-frise__bouton" type="button" data-soc-sens="-1" aria-label="Étapes précédentes" aria-controls="soc-frise-fenetre" disabled><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <button class="soc-frise__bouton" type="button" data-soc-sens="1" aria-label="Étapes suivantes" aria-controls="soc-frise-fenetre"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
       </div>
+    </div>
+    </div>
     </div>
   </section>
 
@@ -513,9 +509,9 @@
         </dl>
       </div>
       <figure class="soc-plan" data-revele="fondu">
-        <div class="soc-plan__cadre reperes">
-          <svg class="soc-plan__dessin" viewBox="0 0 640 480" role="img" aria-labelledby="soc-plan-titre" focusable="false">
-            <title id="soc-plan-titre">Plan schématique : Synboli au 10 rue Joule à Mérignac, entre l’aéroport de Bordeaux Mérignac et le centre de Mérignac, à l’ouest de Bordeaux</title>
+        <div class="soc-plan__cadre" data-scene data-sans-mouvement>
+          <div class="soc-plan__scene" data-relief="lieu" tabindex="0" role="img" aria-label="Plan schématique : Synboli au 10 rue Joule à Mérignac, entre l’aéroport de Bordeaux Mérignac et le centre de Mérignac, à l’ouest de Bordeaux">
+          <svg class="soc-plan__dessin boite3d__secours" viewBox="0 0 640 480" aria-hidden="true" focusable="false">
             <defs>
               <pattern id="soc-trame" width="32" height="32" patternUnits="userSpaceOnUse"><path class="soc-plan__croix" d="M13 16h6M16 13v6"/></pattern>
             </defs>
@@ -566,6 +562,12 @@
               <text x="0" y="-26" text-anchor="middle">N</text>
             </g>
           </svg>
+          </div>
+          <span class="repere3d repere3d--fort" data-repere="synboli" aria-hidden="true" data-e="k149">Synboli</span>
+          <span class="repere3d" data-repere="bordeaux" aria-hidden="true" data-e="k150">Bordeaux</span>
+          <span class="repere3d" data-repere="merignac" aria-hidden="true" data-e="k151">Mérignac</span>
+          <span class="repere3d" data-repere="aeroport" aria-hidden="true" data-e="k152">Aéroport</span>
+          <span class="repere3d" data-repere="garonne" aria-hidden="true" data-e="k153">Garonne</span>
         </div>
         <figcaption class="legende"><span data-e="k141">Laboratoire et bureaux à l’ouest de Bordeaux, plan schématique, sans échelle</span></figcaption>
       </figure>
@@ -611,7 +613,9 @@
           <a class="bouton bouton--contour" href="contact.html">Nous contacter</a>
         </div>
       </div>
-      <svg class="appel__chaine" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
+    </div>
+    <div class="appel__scene" data-relief="relance" data-sans-mouvement>
+      <svg class="appel__chaine boite3d__secours" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
         <path class="liaison" fill="none" d="M8 28L72 12L136 28L200 12L264 28L328 12L392 28L456 12L512 28"/>
         <circle class="maillon" cx="8" cy="28" r="6"/><circle class="maillon" cx="72" cy="12" r="6"/><circle class="maillon" cx="136" cy="28" r="6"/>
         <circle class="maillon" cx="200" cy="12" r="6"/><circle class="maillon" cx="264" cy="28" r="6"/><circle class="maillon" cx="328" cy="12" r="6"/>
@@ -623,7 +627,6 @@
     <div class="conteneur conteneur--large">
       <div class="pied__haut">
         <div class="pied__marque">
-          <a class="pied__logo" href="index.html" aria-label="Synboli, accueil"><svg class="logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg></a>
           <p class="pied__promesse">Accélérer la découverte de polymères pour des matériaux performants et durables</p>
         </div>
         <nav class="pied__nav" aria-label="Pied de page">
@@ -714,6 +717,7 @@
           <li><img src="../assets/img/partenaires/france-2030.webp" width="322" height="316" alt="France 2030" loading="lazy" decoding="async"></li>
         </ul>
       </div>
+      <a class="pied__grand" href="index.html" aria-label="Synboli, accueil"><img src="../assets/img/matiere/symbole-relief.webp" alt="" width="720" height="720" loading="lazy" decoding="async"><svg viewBox="756 0 1804 756" aria-hidden="true" focusable="false"><use href="#logo-mot"/></svg></a>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
         <ul class="pied__legal">
@@ -728,7 +732,7 @@
 </footer>
 <dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
-    <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
+    <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="../assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
     <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
@@ -738,18 +742,18 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
       </div>
     </div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <ul class="fenetre__notes">
       <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
       <li>Les visualisations sont des illustrations</li>
       <li>Les formulaires n’envoient rien, ce que vous saisissez reste dans ce navigateur et s’affiche dans le tableau de bord</li>
     </ul>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <p class="fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
-<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
@@ -805,7 +809,7 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="../assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="../assets/js/contenu.js?v=3469a8ed" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="../assets/js/contenu.js?v=061791b1" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -814,11 +818,11 @@
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=97fe86f9" defer></script>
-<script src="../assets/js/photos.js?v=733d3108" defer></script>
-<script src="../assets/js/architecture.js?v=8ff35772" defer></script>
+<script src="../assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="../assets/js/photos.js?v=6d683fb2" defer></script>
+<script src="../assets/js/architecture.js?v=8895bfac" defer></script>
+<script type="module" src="../assets/js/relief3d.js?v=ed128235"></script>
 <!-- /pied -->
-<script src="../assets/js/polymere.js?v=e86d71a9" defer></script>
-<script src="../assets/js/societe.js?v=852e3608" defer></script>
+<script src="../assets/js/societe.js?v=6cff9bdb" defer></script>
 </body>
 </html>

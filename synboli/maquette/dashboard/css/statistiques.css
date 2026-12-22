@@ -5,7 +5,6 @@
 .st-filtres { margin-bottom: 18px; }
 .st-choix-page { width: auto; min-width: 200px; max-width: 280px; }
 .st-compare { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--texte-doux); cursor: pointer; }
-.st-num { display: inline-block; }
 
 .st-cles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gouttiere); margin-bottom: var(--gouttiere); }
 .st-cle { position: relative; cursor: pointer; text-align: left; transition: border-color .15s, background-color .15s; }
@@ -16,7 +15,7 @@
 /* parcours : trois barres sur une même échelle */
 .st-parcours { display: grid; gap: 20px; }
 .st-parcours__tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.st-parcours__tete strong { font: 400 1.25rem/1.1 var(--mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.st-parcours__tete strong { font-size: 1.375rem; font-weight: 500; line-height: 1.1; letter-spacing: -.025em; }
 .st-parcours__rail { display: block; height: 14px; margin: 8px 0 6px; background: var(--fond-creux); border-radius: 0 3px 3px 0; box-shadow: inset 0 0 0 1px var(--ligne); }
 .st-parcours__rail > span { display: block; height: 100%; min-width: 2px; background: var(--serie-1); border-radius: 0 3px 3px 0; transform-origin: 0 50%; animation: st-pousse .7s var(--courbe) both; animation-delay: calc(var(--i) * 90ms); }
 @keyframes st-pousse { from { transform: scaleX(0); } }
@@ -69,13 +68,14 @@
   .st-cles > :nth-child(n + 4) { grid-column: span 3; }
 }
 @media (max-width: 720px) {
-  .st-origine .segments { width: 100%; flex-direction: column; }
-  .st-origine .segments button { min-height: 36px; }
+  .st-origine .segments { width: 100%; flex-direction: column; border-radius: 16px; }
+  .st-origine .segments button { min-height: 40px; border-radius: 12px; }
   .st-filtres .segments, .st-choix-page { width: 100%; max-width: none; }
   .st-compare { margin-left: 0; min-height: 36px; }
   .st-cles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .st-cles > *, .st-cles > :nth-child(n + 4) { grid-column: auto; }
   .st-cles > :last-child { grid-column: 1 / -1; }
+  .st-cles .cle__nombre { font-size: 1.5rem; white-space: nowrap; }
   .st-large { display: none; }
   .st-pages tbody th { min-width: 0; }
   .st-rythme__case { height: 20px; }

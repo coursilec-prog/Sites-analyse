@@ -415,6 +415,7 @@
       ul.replaceChildren.apply(ul, liste.map(function (a, i) {
         var li = o[i].cloneNode(true), carte = un('.actu-carte', li);
         carte.setAttribute('href', 'news.html#' + ancre(a.id));
+        li.setAttribute('data-actu-type', a.type || 'company');
         un('.actu__date', li).textContent = dateDe(a.date);
         un('.actu__type', li).textContent = etiquette(a);
         poserTitre(un('.actu__titre', li), sansLien(champ(a, 'titre')));
@@ -542,7 +543,7 @@
     if (!liste.length) return;
     var mega = un('#panneau-applications .mega__liste'), mobile = un('.menu-mobile__industries');
     var ancreePied = un('.pied__nav a[href^="cosmetics"]'), pied = ancreePied && ancreePied.closest('ul');
-    var accueil = un('.industries__liste'), suiveur = un('[data-industries-suiveur]');
+    var accueil = un('.industries__liste');
     liste.forEach(function (p) {
       var t = p[langue], courante = page === 'application' && api.creee === (p.id || p.slug), n;
       if (mega) {
@@ -562,22 +563,11 @@
         var rang = tous(':scope > li', accueil).length;
         n = cloner(dernier(accueil), p);
         un('a', n).setAttribute('data-industrie', rang);
-        un('.industrie__num', n).textContent = String(rang + 1).padStart(2, '0');
         un('.industrie__nom', n).textContent = brut(t.nom);
         var apps = un('.industrie__apps', n), noms = (t.usages || []).map(function (u) { return brut(u.titre); }).filter(Boolean).slice(0, 3);
         if (!noms.length) noms = (p.familles || t.familles || []).slice(0, 3);
         apps.replaceChildren.apply(apps, noms.map(function (x) { var s = doc.createElement('span'); s.textContent = x; return s; }));
         image(n, p);
-        if (suiveur) {
-          var figures = tous(':scope > [data-industrie-photo]:not([data-creee])', suiveur), f = figures[figures.length - 1].cloneNode(true);
-          f.setAttribute('data-creee', p.id || p.slug);
-          f.setAttribute('data-industrie-photo', rang);
-          f.classList.remove('est-actif');
-          var l = tous('figcaption > *', f);
-          l.forEach(function (x, i) { x.removeAttribute('data-e'); x.removeAttribute('data-e-copie'); x.textContent = i ? noms[0] || '' : brut(t.nom); });
-          image(f, p);
-          suiveur.appendChild(f);
-        }
       }
     });
   }

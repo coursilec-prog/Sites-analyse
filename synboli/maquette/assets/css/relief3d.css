@@ -1,0 +1,202 @@
+/* Synboli, scènes en relief (relief3d.js) : cadres, repères posés sur les objets, mise en page des moments qui se parcourent */
+
+/* 1. Société, ouverture : le symbole sculpté occupe la droite, sa chaîne traverse toute la largeur */
+.soc-ouverture__scene { position: relative; height: clamp(300px, 84vw, 420px); margin-top: 8px; }
+.soc-ouverture__symbole { position: absolute; left: 50%; top: 50%; width: min(56%, 300px); height: auto; transform: translate(-50%, -50%); }
+@media (min-width: 900px) {
+  .soc-ouverture__scene { position: absolute; inset: 0 0 auto; height: calc(100% - 150px); margin: 0; }
+  .soc-ouverture__symbole { left: 77%; width: 25%; }
+  .soc-ouverture .ouverture-page__grille { pointer-events: none; }
+  .soc-ouverture .ouverture-page__grille > * { pointer-events: auto; }
+  .soc-ouverture .soc-ouverture__texte { grid-column: 1 / span 7; }
+  .soc-ouverture .soc-ouverture__titre { max-width: 13.2em; font-size: clamp(2.5rem, 4.3vw, 4.125rem); }
+  .soc-ouverture__texte .chapo { max-width: 27em; }
+  .soc-ouverture .soc-ouverture__pied { margin-top: clamp(150px, 15vw, 220px); }
+}
+
+/* 2. Société, chronologie : la scène tient l'écran, le défilement avance d'un jalon à l'autre */
+.voyage__scene { display: none; }
+.est-voyage .voyage__vue { position: relative; overflow: hidden; }
+.est-voyage .voyage__scene { display: block; position: relative; height: min(96vw, 460px); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.est-voyage .voyage__scene.est-saisi { cursor: grabbing; }
+.est-voyage .voyage__reperes { position: relative; display: grid; flex: 1 1 auto; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-right: 16px; }
+.voyage__puce { position: relative; min-height: 48px; padding: 16px 8px 4px 0; border: 0; background: none; color: var(--texte-doux); font: 400 .875rem/1.4 var(--police); text-align: left; white-space: nowrap; cursor: pointer; transition: color .3s var(--courbe); }
+.voyage__puce::before { content: ''; position: absolute; left: 0; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--ligne-pleine, #c9cbd1); transition: background .3s var(--courbe), transform .5s var(--courbe); }
+.voyage__puce.est-passe::before { background: var(--encre); }
+.voyage__puce:hover, .voyage__puce.est-actif { color: var(--encre); }
+.voyage__puce.est-actif { font-weight: 500; }
+.voyage__puce.est-actif::before { background: var(--carmin-point); transform: scale(1.5); }
+.est-voyage .soc-frise__fenetre { margin: 0; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.est-voyage .soc-frise__piste { display: grid; width: auto; }
+.est-voyage .soc-jalon { grid-area: 1 / 1; display: grid; align-content: start; justify-items: start; gap: 0; padding: 0; opacity: 0; transform: translateY(18px); transition: opacity .28s var(--courbe), transform .6s var(--courbe); pointer-events: none; }
+.est-voyage .soc-jalon.est-passe { transform: translateY(-18px); }
+.est-voyage .soc-jalon.est-actif { opacity: 1; transform: none; transition-delay: .12s; pointer-events: auto; }
+.est-voyage .soc-jalon::before, .est-voyage .soc-jalon::after, .est-voyage .soc-jalon__noeud { display: none !important; }
+.est-voyage .soc-jalon__date { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; color: var(--encre); }
+.est-voyage .soc-jalon__titre { margin-top: clamp(16px, 1.6vw, 24px); font-size: clamp(1.375rem, 1.9vw, 1.75rem); line-height: 1.16; letter-spacing: -.022em; }
+.est-voyage .soc-jalon__texte { max-width: 24em; margin: 10px 0 0; font-size: 1.0625rem; }
+.est-voyage .soc-jalon__type { margin-top: 18px; }
+.voyage.est-voyage .soc-frise .soc-frise__commandes { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
+.est-voyage .soc-frise__progression { position: absolute; left: 0; right: calc(100% / 7 - 12px); top: 0; height: 2px; margin: 0; background: var(--ligne); }
+.est-voyage .soc-frise__progression span { position: absolute; inset: 0; width: auto; height: 2px; left: 0; top: 0; background: var(--encre); transform-origin: 0 50%; }
+.est-voyage .soc-frise__bouton { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--ligne-forte); border-radius: 50%; background: var(--papier); color: var(--encre); cursor: pointer; }
+.est-voyage .soc-frise__bouton .icone { width: 18px; height: 18px; }
+.est-voyage .soc-frise__bouton:first-of-type .icone { transform: scaleX(-1); }
+@media (max-width: 899px) {
+  .est-voyage .voyage__vue { display: flex; flex-direction: column; }
+  .est-voyage .voyage__texte { display: contents; }
+  .est-voyage .voyage__texte > * { margin-inline: var(--marge); }
+  .est-voyage .voyage__texte > .entete-section { order: -1; margin-bottom: 0; }
+  .est-voyage .soc-frise { margin-top: 8px; }
+  .est-voyage .voyage__puce { min-height: 44px; font-size: 0; }
+  .voyage.est-voyage .soc-frise .soc-frise__commandes { align-items: flex-start; }
+  .est-voyage .voyage__reperes { margin-top: 24px; }
+}
+@media (min-width: 900px) {
+  .est-voyage { padding-block: 0; }
+  .est-voyage .voyage__vue { height: max(600px, min(100vh, 1000px)); }
+  .est-voyage .voyage__scene { position: absolute; inset: 0; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent 33%, #000 47%); mask-image: linear-gradient(to right, transparent 33%, #000 47%); }
+  .est-voyage .voyage__texte { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding-top: calc(var(--entete-h) + clamp(28px, 6vh, 64px)); padding-bottom: clamp(28px, 6vh, 64px); pointer-events: none; }
+  .est-voyage .entete-section { display: block; margin: 0; }
+  .est-voyage .entete-section__texte { display: none; }
+  .est-voyage .voyage__texte .titre-section { font-size: clamp(1.5rem, 2vw, 1.875rem); }
+  .est-voyage .soc-frise__fenetre { width: min(38%, 500px); }
+  .voyage.est-voyage .soc-frise .soc-frise__commandes { align-items: flex-start; margin-top: clamp(32px, 6vh, 64px); }
+  .est-voyage .voyage__reperes { margin-top: 24px; }
+  .est-voyage .soc-frise__commandes { pointer-events: auto; }
+  .voyage--colle .voyage__course { height: calc(100vh + 6 * 62vh); }
+  .voyage--colle .voyage__vue { position: sticky; top: 0; }
+}
+
+/* 3. Étiquettes tenues par les objets d'une scène */
+.repere3d { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; color: var(--encre); font: 500 .9375rem/1.3 var(--police); white-space: nowrap; pointer-events: none; }
+[data-scene] { position: relative; }
+
+/* 4. Carrières : la boucle de la chimie et de l'IA */
+.car-boucle { margin: 0 0 clamp(48px, 6vw, 88px); }
+.car-boucle__scene { height: clamp(260px, 38vw, 520px); }
+.car-boucle { margin-top: clamp(-48px, -2vw, 0px) !important; }
+.car-boucle__secours { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--acier); stroke-width: 6; }
+.car-boucle .repere3d { font-size: clamp(.9375rem, 1.3vw, 1.125rem); }
+
+/* 5. Lieu : le plan schématique en plateau */
+.con-plan__scene, .soc-plan__scene { position: relative; width: 100%; }
+.con-plan .con-plan__cadre { aspect-ratio: 1; border: 0; background: none; }
+.con-plan__scene { position: absolute; inset: 0; }
+[data-etat3d="pret"] ~ .repere3d { left: 0; right: auto; top: 0; bottom: auto; padding: 0; background: none; font: 500 .9375rem/1.3 var(--police); letter-spacing: 0; color: var(--encre); }
+.con-plan__cadre .con-plan__etiquette { text-align: center; }
+.con-plan__cadre .con-plan__etiquette b { font-weight: 500; }
+.con-plan__cadre .con-plan__etiquette span { color: var(--texte-doux); font-size: .875rem; font-weight: 400; }
+/* sans scène : les étiquettes reprennent leur place sur le plan dessiné, et la consigne de geste s'efface */
+[data-etat3d="repli"] ~ :is(.con-plan__etiquette, .con-plan__ville, .con-plan__nord) { top: auto; right: auto; opacity: 1; background: none; }
+[data-etat3d="repli"] ~ .con-plan__etiquette { left: 14%; bottom: calc(68% + 6px); text-align: left; }
+[data-etat3d="repli"] ~ .con-plan__ville { left: auto; right: 15%; bottom: calc(50% + 8px); }
+[data-etat3d="repli"] ~ .con-plan__nord { left: calc(50% + 8px); top: 10px; }
+:is(.car-boucle, .err-visuel):has([data-etat3d="repli"]) .legende { display: none; }
+.soc-plan .soc-plan__cadre { border: 0; background: none; }
+.soc-plan__scene { aspect-ratio: 1.32; }
+.soc-plan__cadre .repere3d { color: var(--texte-doux); font-weight: 400; }
+.soc-plan__cadre .repere3d--fort { color: var(--encre); font-weight: 500; }
+@media (min-width: 900px) { .soc-plan__scene { margin-right: calc(-1 * var(--marge) / 2); } }
+
+/* 6. Page 404 : le nombre en billes, il manque une unité à l'anneau */
+.err-page .err-visuel { position: relative; gap: 12px; }
+.err-scene { height: clamp(280px, 80vw, 420px); }
+.err-secours { display: grid; gap: 22px; align-content: center; height: 100%; }
+.err-bille { position: absolute; left: 0; top: 0; z-index: 2; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; }
+.err-bille::after { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--carmin-point); border-radius: 50%; opacity: 0; }
+.js:not(.capture) .err-bille:not(.est-saisie)::after { animation: err-appel 2.6s var(--courbe) 2s infinite; }
+@keyframes err-appel { 0% { opacity: 0; transform: scale(.55); } 25% { opacity: .7; } 70%, 100% { opacity: 0; transform: scale(1.15); } }
+.err-bille.est-saisie { cursor: grabbing; }
+[data-reliee] .err-bille { pointer-events: none; }
+[data-reliee] .err-bille::after { animation: none !important; }
+[data-etat3d="repli"] .err-bille, [data-etat3d="attente"] .err-bille { display: none; }
+.err-reliee { min-height: 1.5em; color: var(--encre); font-weight: 500; }
+[data-reliee] .legende { position: absolute; visibility: hidden; }
+@media (min-width: 900px) { .err-page .err-visuel { grid-column: 1 / span 7; margin-left: calc(-1 * var(--marge) / 2); } .err-page .err-visuel > :not(.err-scene) { margin-left: calc(var(--marge) / 2); } .err-scene { height: clamp(420px, 40vw, 600px); } .err-page .erreur__texte { grid-column: 8 / span 5; } }
+
+/* 7. Appel final : une chaîne suspendue sur toute la largeur, on la pousse et on la tire */
+.appel { padding-bottom: 0; overflow: hidden; }
+.appel__scene { position: relative; height: clamp(220px, 27vw, 400px); margin-top: clamp(-12px, 0vw, 0px); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.appel__scene.est-saisi { cursor: grabbing; }
+.appel__scene .appel__chaine { display: block; margin: 40px auto 0; }
+
+/* 8. Grande signature du pied */
+.pied__grand { position: relative; display: grid; grid-template-columns: 756fr 1804fr; align-items: center; margin-block: clamp(8px, 2vw, 32px) clamp(28px, 3vw, 48px); }
+.pied__grand img { display: block; width: 100%; height: auto; }
+.pied__grand svg { display: block; width: 100%; height: auto; fill: var(--nuit-texte); --logo-mot: var(--nuit-texte); }
+
+/* 9. Fenêtre de maquette : le symbole sous la lampe, la lumière tourne avec le choix clair ou sombre */
+.fenetre--maquette .titre-section { font-size: clamp(1.625rem, 4vw, 2.375rem); }
+.fenetre__scene { position: relative; height: clamp(116px, 17vh, 168px); margin: calc(-1 * clamp(28px, 5vw, 44px)) calc(-1 * clamp(28px, 5vw, 44px)) 0; overflow: hidden; border-radius: var(--rayon) var(--rayon) 0 0; }
+.fenetre__scene > img { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; }
+@media (max-width: 699px) { .fenetre__scene { height: 116px; margin: -22px -20px 0; } }
+
+/* 10. Registres et listes : chaque entrée est une unité de la chaîne, sa matière dit de quel type elle est */
+[data-actu-type], [data-actus-filtre] { --unite: url(../img/matiere/bille-acier.webp); }
+[data-actu-type="funding"], [data-actus-filtre="funding"] { --unite: url(../img/matiere/bille-cuivre.webp); }
+[data-actu-type="recognition"], [data-actus-filtre="recognition"] { --unite: url(../img/matiere/bille-carmin.webp); }
+[data-actu-type="lab"], [data-actus-filtre="lab"] { --unite: url(../img/matiere/bille-vert.webp); }
+[data-actu-type="company"], [data-actus-filtre="company"] { --unite: url(../img/matiere/bille-sable.webp); }
+.actus-filtre__bouton:not([data-actus-filtre="all"])::before { content: ''; width: 14px; height: 14px; margin-left: -4px; background: var(--unite) center / contain no-repeat; }
+.actus-filtre__bouton { min-height: 44px; }
+.actus-registre .actu__type::before, .actus-bandeau .actu__type::before { content: none; }
+.actus-registre .actus-liste { position: relative; border-top: 0; padding-left: 34px; }
+/* petites unités de liaison, le long de l'année */
+.actus-registre .actus-liste::before { content: ''; position: absolute; left: 6px; top: 40px; bottom: 34px; width: 10px; background: url(../img/matiere/bille-nuit.webp) 0 0 / 10px 10px; background-repeat: no-repeat round; }
+[data-theme="sombre"] .actus-registre .actus-liste::before { background-image: url(../img/matiere/bille-blanc.webp); opacity: .5; }
+.actus-registre .actu::before { content: ''; position: absolute; left: -36px; top: 22px; width: 26px; height: 26px; background: var(--unite) center / contain no-repeat; filter: drop-shadow(3px 5px 4px rgba(20, 24, 40, .22));
+  transition: transform .5s var(--courbe); }
+.actus-registre .actu:hover::before { transform: scale(1.35); }
+@media (prefers-reduced-motion: no-preference) { .js:not(.capture) .actus-registre.est-filtre .actu:not([hidden])::before { animation: rel-unite .5s var(--courbe) backwards; } }
+@keyframes rel-unite { from { transform: scale(0); } 70% { transform: scale(1.18); } }
+@media (min-width: 900px) {
+  .actus-registre .actus-liste { padding-left: 0; margin-left: 0; }
+  .actus-registre .actus-liste::before { left: -42px; top: 48px; width: 13px; background-size: 13px 13px; }
+  .actus-registre .actu::before { left: -54px; top: 28px; width: 36px; height: 36px; }
+}
+.actus-bandeau { border-top: 0; }
+.actu-carte { padding-top: 62px !important; border-bottom: 1px solid var(--ligne); }
+.actu-carte::after { content: ''; position: absolute; left: 0; top: 8px; width: 40px; height: 40px; background: var(--unite) center / contain no-repeat; filter: drop-shadow(4px 7px 5px rgba(20, 24, 40, .22)); transition: transform .6s var(--courbe); }
+.actu-carte:hover::after { transform: translateX(10px) rotate(24deg); }
+.actus-bandeau > li { position: relative; }
+.actus-bandeau > li::before { content: ''; position: absolute; left: 46px; right: 4px; top: 22px; height: 12px; background: url(../img/matiere/bille-nuit.webp) 0 0 / 12px 12px; background-repeat: space no-repeat; }
+[data-theme="sombre"] .actus-bandeau > li::before { background-image: url(../img/matiere/bille-blanc.webp); opacity: .5; }
+@media (min-width: 900px) {
+  .actus-bandeau > li::before { right: calc(-1 * var(--gouttiere) + 6px); }
+  .actus-bandeau > li:last-child::before { right: 0; }
+  .actus-bandeau > li + li .actu-carte { padding-left: 0; }
+  .actus-bandeau > li + li .actu-carte::before { content: none; }
+  .actus-bandeau { border-bottom: 0; }
+  .actu-carte { border-bottom: 0; }
+}
+
+/* 11. Origine : les logos sur des plaques blanches posées, les jalons sur un même fil */
+:is(ul, div):is(.partenaires, .soc-partenaires) { gap: 12px; border: 0; }
+:is(.partenaires, .soc-partenaires).reperes::before, :is(.partenaires, .soc-partenaires).reperes::after { content: none; }
+:is(.partenaire, .soc-partenaire) { border: 0; border-radius: var(--rayon); background: var(--plaque-fond, #fff); box-shadow: 0 1px 1px rgba(38, 39, 52, .05), 0 14px 26px -16px rgba(38, 39, 52, .28), inset 0 0 0 1px rgba(38, 39, 52, .05);
+  transition: transform .5s var(--courbe), box-shadow .5s var(--courbe); }
+:is(.partenaire, .soc-partenaire):hover { background: var(--plaque-fond, #fff); transform: perspective(700px) translateY(-6px) rotateX(5deg); box-shadow: 0 1px 1px rgba(38, 39, 52, .05), 0 30px 34px -20px rgba(38, 39, 52, .34), inset 0 0 0 1px rgba(38, 39, 52, .05); }
+[data-theme="sombre"] :is(.partenaire, .soc-partenaire) { --plaque-fond: var(--brume); box-shadow: 0 18px 28px -16px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06); }
+:is(.partenaire, .soc-partenaire) :is(.partenaire__logo, .soc-partenaire__logo) img { opacity: .9; }
+:root:not([data-theme="sombre"]) :is(.partenaire__logo, .soc-partenaire__logo, .pied) img[src*="france-2030"] { filter: grayscale(1) brightness(.62) contrast(1.25); }
+.jalons .jalon { position: relative; border-top: 0; padding-top: 44px; }
+.jalons .jalon::before { content: ''; position: absolute; left: 34px; right: calc(-1 * var(--gouttiere) + 4px); top: 11px; height: 10px; background: url(../img/matiere/bille-nuit.webp) 0 0 / 10px 10px; background-repeat: space no-repeat; }
+.jalons .jalon::after { content: ''; position: absolute; left: 0; top: 0; width: 32px; height: 32px; background: url(../img/matiere/bille-cuivre.webp) center / contain no-repeat; filter: drop-shadow(4px 6px 4px rgba(20, 24, 40, .22)); }
+.jalons .jalon:nth-child(2)::after { background-image: url(../img/matiere/bille-vert.webp); }
+.jalons .jalon:nth-child(3)::after { background-image: url(../img/matiere/bille-carmin.webp); }
+.jalons .jalon:nth-child(4)::after { background-image: url(../img/matiere/bille-acier.webp); }
+.jalons .jalon:nth-child(5)::after { background-image: url(../img/matiere/bille-sable.webp); }
+.jalons .jalon:last-child::before { right: 0; }
+@media (max-width: 1079px) { .jalons .jalon::before { right: 0; } }
+[data-theme="sombre"] .jalons .jalon::before { background-image: url(../img/matiere/bille-blanc.webp); opacity: .5; }
+/* téléphone : le fil descend à gauche du texte, comme dans le registre des actualités */
+@media (max-width: 639px) {
+  .jalons .jalon { padding: 4px 0 30px 48px; }
+  .jalons .jalon::before { left: 11px; right: auto; top: 34px; bottom: 2px; width: 10px; height: auto; background-repeat: no-repeat round; }
+  .jalons .jalon:last-child::before { content: none; }
+  .actus-bandeau > li .actu-carte { padding: 6px 0 34px 48px !important; border-bottom: 0; }
+  .actu-carte::after { left: -2px; top: 0; width: 36px; height: 36px; }
+  .actus-bandeau > li::before { left: 10px; right: auto; top: 38px; bottom: 2px; width: 12px; height: auto; background-repeat: no-repeat round; }
+  .actus-bandeau > li:last-child::before { content: none; }
+}

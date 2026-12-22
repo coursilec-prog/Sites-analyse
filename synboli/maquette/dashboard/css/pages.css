@@ -24,11 +24,11 @@
 .pl-nom::after { content: ''; position: absolute; inset: 0; }
 .pl-nom:focus-visible { outline: none; } .pl-ligne:has(.pl-nom:focus-visible) { outline: 2px solid var(--anneau); outline-offset: -2px; }
 .pl-nom__texte { margin-right: -9px; padding-right: 9px; font-weight: 500; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, #000 calc(100% - 9px), transparent calc(100% - 1px)); }
-.pl-nom__adresse { color: var(--texte-pale); font: 400 .6875rem/1.5 var(--mono); }
+.pl-nom__adresse { color: var(--texte-pale); font-size: .8125rem; }
 .pl-col { font-size: .8125rem; color: var(--texte-doux); }
 .pl-groupe__tete .pl-col { font-size: .6875rem; color: var(--texte-pale); white-space: nowrap; }
 .pl-col--langues { display: flex; gap: 4px; }
-.pl-langue { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 6px; border: 1px solid var(--ligne); border-radius: 4px; color: var(--texte-pale); font: 400 .6875rem/1 var(--mono); }
+.pl-langue { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border: 1px solid var(--ligne); border-radius: var(--pilule); color: var(--texte-pale); font-size: .75rem; font-weight: 600; line-height: 1; }
 .pl-langue.est-a-revoir { border-color: transparent; background: var(--cuivre-fond); color: var(--cuivre-texte); }
 .pl-langue i { font-style: normal; font-weight: 500; }
 .pl-col--visites { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 10px; }
@@ -86,7 +86,7 @@
 .pe-volet .ap-form .ct-champ.est-choisi::before { left: -20px; top: 0; bottom: 0; transform: none; }
 .pe-volet .ap-usage__corps .ct-champ.est-choisi::before { left: -14px; }
 .pe-section__corps .ct-champ[data-type='titre'] > .ct-duo .ct-saisie { font-weight: 500; }
-.pe-section__corps > .ct-champ > .ct-champ__tete .ct-champ__nom { color: var(--texte-doux); font: 400 .6875rem/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+.pe-section__corps > .ct-champ > .ct-champ__tete .ct-champ__nom { color: var(--texte-doux); font-size: .8125rem; font-weight: 600; }
 .pe-image__corps { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: start; }
 .pe-image__cadre { aspect-ratio: 1; }
 .pe-image .ct-champ .ct-champ__tete { min-height: 20px; }
@@ -97,7 +97,7 @@
 .pe-seo { gap: 24px; }
 .pe-seo__tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .pe-seo__tete .as-sous { margin: 0; }
-.pe-seo__langues button { min-height: 24px; padding: 0 9px; font: 500 .6875rem/1 var(--mono); }
+.pe-seo__langues button { min-height: 24px; padding: 0 10px; font-size: .75rem; }
 .pe-resultat { padding: 16px 18px; border: 1px solid var(--ligne); border-radius: var(--rayon); background: #fff; color: #1f1f1f; font-family: Arial, sans-serif; }
 [data-theme='sombre'] .pe-resultat { background: #1f1f23; color: #dadce0; }
 .pe-resultat__site { display: flex; align-items: center; gap: 11px; margin-bottom: 8px; line-height: 1.35; }

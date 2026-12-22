@@ -72,7 +72,7 @@ TITRES = {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
 # attributs posés sur un texte que les scripts réécrivent
 ECRITS = {'data-ref', 'data-date', 'data-valeur', 'data-compte', 'data-compteur-texte', 'data-notes-compte', 'data-suivant-texte', 'data-statut',
           'data-recommencer', 'data-offre-num', 'data-copier-texte', 'data-frise-offre', 'data-actus-compte', 'data-actus-annee-compte', 'data-actus-etat',
-          'data-ch3-n', 'data-ch3-description', 'data-erreur', 'data-cas', 'data-modele'}
+          'data-ch3-n', 'data-ch3-description', 'data-cr-n', 'data-cr-total', 'data-rc-pc', 'data-erreur', 'data-cas', 'data-modele'}
 NUMERO = re.compile(r'^(0\d|[A-Z]|(?:Step|Offer|FIG|Fig|PLATE|Use case|Innovation|Candidate|Application) \d\d(?: of \d\d)?)$')
 CLASSE_NUMERO = re.compile(r'(?:__|-)(?:num|n|lettre|indice)(?=\s|"|$)')
 

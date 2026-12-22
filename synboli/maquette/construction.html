@@ -24,28 +24,25 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=a931b0d4">
-<link rel="stylesheet" href="assets/css/motion.css?v=decf335d">
-<link rel="stylesheet" href="assets/css/photos.css?v=4c8a02bc">
-<link rel="stylesheet" href="assets/css/architecture.css?v=94f3e524">
+<link rel="stylesheet" href="assets/css/style.css?v=38a0226c">
+<link rel="stylesheet" href="assets/css/motion.css?v=e8679ee0">
+<link rel="stylesheet" href="assets/css/photos.css?v=30de2601">
+<link rel="stylesheet" href="assets/css/architecture.css?v=9eee1273">
 <link rel="stylesheet" href="assets/css/socle3d.css?v=0f5eabe2">
-<link rel="stylesheet" href="assets/css/sombre.css?v=db070219">
+<link rel="stylesheet" href="assets/css/relief3d.css?v=2120659d">
+<link rel="stylesheet" href="assets/css/sombre.css?v=c5b81b4c">
 <script src="assets/js/theme.js?v=576b2e10" defer></script>
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=09de72e7">
-<link rel="stylesheet" href="assets/css/polymere.css?v=c057c855">
-<link rel="stylesheet" href="assets/css/industries.css?v=a441a58c">
+<link rel="stylesheet" href="assets/css/pages.css?v=a3904bed">
+<link rel="stylesheet" href="assets/css/industries.css?v=2ac24617">
+<link rel="stylesheet" href="assets/css/matiere3d.css?v=f4877fd1">
 </head>
 <body data-sans-appel>
 <!-- entete -->
-<div class="prechargeur" data-prechargeur aria-hidden="true">
-  <div class="prechargeur__scene">
-    <svg class="prechargeur__symbole" viewBox="-14 -14 784 784" focusable="false"><use class="prechargeur__piste" href="#logo-marque"/></svg>
-  </div>
-  <p class="prechargeur__mesure"><span>Loading</span><span class="prechargeur__filet"><span data-prechargeur-filet></span></span><span class="prechargeur__compte" data-prechargeur-compte>000</span></p>
-</div>
+<div class="prechargeur" data-prechargeur aria-hidden="true"><span class="prechargeur__symbole"></span></div>
+<div class="prechargeur__anneau" data-prechargeur-anneau aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
 <div class="rideau" data-rideau aria-hidden="true"></div>
 <a class="evitement" href="#content">Skip to content</a>
 <header class="entete" data-entete>
@@ -113,13 +110,13 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Improve a product</span></a></li>
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Meet a specification</span></a></li>
-      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">03</span></a></li>
-      <li><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">04</span></a></li>
-      <li><a href="news.html"><span class="menu-mobile__mot"><span>News</span></span><span class="mono">05</span></a></li>
-      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Careers</span></span><span class="mono">06</span></a></li>
-      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="menu-mobile__note">Improve a product</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="menu-mobile__note">Meet a specification</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span></a></li>
+      <li><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>News</span></span></a></li>
+      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Careers</span></span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
       <p class="surtitre">Applications</p>
@@ -140,14 +137,14 @@
       </div>
     </div>
     <div class="menu-mobile__bloc menu-mobile__theme">
-      <p class="mono" id="theme-libelle">Theme</p>
+      <p class="menu-mobile__titre" id="theme-libelle">Theme</p>
       <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
         <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Light</button>
         <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Dark</button>
       </div>
     </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
-      <p class="mono">Lab and offices</p>
+      <p class="menu-mobile__titre">Lab and offices</p>
       <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
@@ -179,16 +176,21 @@
         </div>
       </div>
       <div class="ouverture-page__aside">
-        <figure class="figure">
-          <div class="photo photo--4-3"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="Insulation materials: mineral wool rolls, foam boards and a worker spraying foam on a wall" decoding="async" data-ei="i1"></div>
-          <figcaption class="legende"><span data-e="k9">Insulation materials</span></figcaption>
+        <figure class="mat-scene" data-matiere="mur">
+          <div class="mat-boite mat-scene__boite" data-matiere-boite tabindex="0" role="group" aria-label="Wall in section with concrete, insulation beads and bricks, the arrow keys turn it" data-curseur="Drag to turn">
+            <img class="mat-secours" src="assets/img/matiere/mur.webp" width="1000" height="1000" alt="" decoding="async" loading="lazy" data-sans-edition>
+          </div>
+          <div class="mat-scene__pied">
+            <button class="bouton bouton--contour mat-geste" type="button" data-matiere-geste><span data-matiere-etat="0" data-e="k133">Crack the concrete</span><span data-matiere-etat="1" hidden>Repair it with polymer</span></button>
+            <figcaption class="legende"><span data-e="k134">Concrete, insulation and brick, illustration</span></figcaption>
+          </div>
         </figure>
       </div>
     </div>
     <div class="conteneur conteneur--large ouverture-page__pied">
       <dl class="faits ind-faits" style="--colonnes:4">
-        <div class="fait"><dt data-e="k10">Use cases</dt><dd class="ind-compte">04</dd></div>
-        <div class="fait"><dt data-e="k11">Polymer families</dt><dd class="ind-compte">07</dd></div>
+        <div class="fait"><dt data-e="k10">Use cases</dt><dd class="ind-compte">4</dd></div>
+        <div class="fait"><dt data-e="k11">Polymer families</dt><dd class="ind-compte">7</dd></div>
         <div class="fait fait--large ind-faits__familles"><dt data-e="k12">Families in play</dt><dd><ul class="pastilles ind-familles"><li class="pastille" data-e="k13">Acrylic polymers</li><li class="pastille" data-e="k14">Polyesters</li><li class="pastille" data-e="k15">PU</li><li class="pastille" data-e="k16">Silicones</li><li class="pastille" data-e="k17">PU foams</li><li class="pastille" data-e="k18">Polycarbonate</li><li class="pastille" data-e="k19">Polyamides</li></ul></dd></div>
       </dl>
     </div>
@@ -197,9 +199,6 @@
   <!-- 2. Use cases : liste et détail sur ordinateur, accordéon sur téléphone (industries.js) -->
   <section class="section ind-section-apps" id="use-cases" aria-labelledby="titre-applications">
     <div class="conteneur conteneur--large">
-      <div class="ind-chaine" aria-hidden="true">
-        <div class="polymere polymere--chaine" data-polymere="chaine" data-graine="23" data-maillons="44" data-accent="1"></div>
-      </div>
       <div class="entete-section">
         <div class="entete-section__titre">
           <p class="surtitre"><span data-iso data-e="k20">Use cases</span></p>
@@ -213,16 +212,12 @@
       <div class="ind-apps" data-ind-apps style="--n:4">
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-cement-tete" aria-expanded="true" aria-controls="app-cement">
-            <span class="ind-app__num">01</span>
             <span class="ind-app__nom" data-e="k24">Cement and concrete additives</span>
             <span class="ind-app__meta"><span data-e="k25">2 polymer families</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
         <div class="ind-app__panneau" id="app-cement" role="region" aria-labelledby="app-cement-tete">
-          <div class="ind-panneau__haut">
-            <p class="ind-panneau__ref">Use case 01 of 04</p>
-          </div>
           <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k24">Cement and concrete additives</p>
           <p class="ind-panneau__besoin" data-e="k26">Biodegradable polymer additives for better processability and durability of cement and concrete</p>
           <dl class="specs ind-panneau__specs">
@@ -236,16 +231,12 @@
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-coatings-tete" aria-expanded="true" aria-controls="app-coatings">
-            <span class="ind-app__num">02</span>
             <span class="ind-app__nom" data-e="k42">Coatings and sealants</span>
             <span class="ind-app__meta"><span data-e="k43">3 polymer families</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
         <div class="ind-app__panneau" id="app-coatings" role="region" aria-labelledby="app-coatings-tete">
-          <div class="ind-panneau__haut">
-            <p class="ind-panneau__ref">Use case 02 of 04</p>
-          </div>
           <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k42">Coatings and sealants</p>
           <p class="ind-panneau__besoin" data-e="k44">Durable, weather resistant coatings and sealants that protect the building</p>
           <dl class="specs ind-panneau__specs">
@@ -259,16 +250,12 @@
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-insulation-tete" aria-expanded="true" aria-controls="app-insulation">
-            <span class="ind-app__num">03</span>
             <span class="ind-app__nom" data-e="k61">Insulation materials</span>
             <span class="ind-app__meta"><span data-e="k62">2 polymer families</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
         <div class="ind-app__panneau" id="app-insulation" role="region" aria-labelledby="app-insulation-tete">
-          <div class="ind-panneau__haut">
-            <p class="ind-panneau__ref">Use case 03 of 04</p>
-          </div>
           <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k61">Insulation materials</p>
           <p class="ind-panneau__besoin" data-e="k63">Environment friendly, fire resistant polymers for energy efficient building insulation</p>
           <dl class="specs ind-panneau__specs">
@@ -282,16 +269,12 @@
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-flooring-tete" aria-expanded="true" aria-controls="app-flooring">
-            <span class="ind-app__num">04</span>
             <span class="ind-app__nom" data-e="k75">Flooring</span>
             <span class="ind-app__meta"><span data-e="k76">1 polymer family</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
         <div class="ind-app__panneau" id="app-flooring" role="region" aria-labelledby="app-flooring-tete">
-          <div class="ind-panneau__haut">
-            <p class="ind-panneau__ref">Use case 04 of 04</p>
-          </div>
           <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k75">Flooring</p>
           <p class="ind-panneau__besoin" data-e="k77">Sustainable polymers for durable, low emission flooring</p>
           <dl class="specs ind-panneau__specs">
@@ -302,6 +285,10 @@
           <div class="ind-panneau__pied">
             <a class="lien-fleche" href="challenge.html#i=construction&amp;a=flooring&amp;e=3"><span data-iso data-e="k89">Start a challenge for this use case</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
+        </div>
+        <div class="mat-usages" data-matiere-usages="construction" hidden>
+          <div class="mat-boite" data-matiere-boite aria-hidden="true"></div>
+          <p class="legende"><span data-e="k135">Illustration of the use case</span></p>
         </div>
       </div>
       <aside class="ind-transverse" aria-labelledby="t-pfas" data-revele>
@@ -329,12 +316,12 @@
       </div>
       <div class="ind-apport">
         <article class="ind-innovation" data-revele>
-          <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span class="mono">Innovation 01</span></div>
+          <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span></div>
           <h3 class="titre-m" data-e="k97">Patented chemistry</h3>
           <p class="doux" data-e="k98">Our patented boron chemistry synthesises practically any vinyl polymer, acrylics included, with structures never seen before for additives, coatings and sealants</p>
         </article>
         <article class="ind-innovation" data-revele style="--d:.08s">
-          <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span class="mono">Innovation 02</span></div>
+          <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span></div>
           <h3 class="titre-m" data-e="k99">Specialised AI models</h3>
           <p class="doux" data-e="k100">Models predict the properties of new structures before synthesis, and rank candidates against targets such as weather resistance or bonding strength</p>
         </article>
@@ -378,7 +365,11 @@
         <p class="doux petit" data-e="k114">Products and parts where the polymer families above are at work</p>
       </div>
       <div class="ind-galerie__defile" role="region" aria-label="Construction photos" tabindex="0">
-        <ul class="ind-galerie__liste" style="--n:3">
+        <ul class="ind-galerie__liste" style="--n:2">
+          <li><figure class="figure ind-galerie__figure">
+          <div class="photo photo--4-3 photo--zoom"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="Insulation materials: mineral wool rolls, foam boards and a worker spraying foam on a wall" loading="lazy" decoding="async" data-ei="i1"></div>
+          <figcaption class="legende"><span data-e="k9">Insulation materials</span></figcaption>
+        </figure></li>
         <li><figure class="figure ind-galerie__figure">
           <div class="photo photo--4-3 photo--zoom"><img src="assets/img/photos/bloc-beton.webp" width="640" height="319" alt="Block of grey concrete with a porous texture" loading="lazy" decoding="async" data-ei="i2"></div>
           <figcaption class="legende"><span data-e="k115">Concrete</span></figcaption>
@@ -409,6 +400,7 @@
       </div>
       <nav class="suite ind-suite" aria-label="Other applications">
         <a class="suite__lien suite__lien--precedent" href="agriculture.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg><span data-iso data-e="k122">Previous application</span></span><span class="suite__nom" data-e="k123">Agriculture</span></a>
+        <div class="mat-suite" data-matiere-suite aria-hidden="true"><div class="mat-boite" data-matiere-boite></div></div>
         <a class="suite__lien suite__lien--suivant" href="pharma.html"><span class="suite__sens"><span data-iso data-e="k124">Next application</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom" data-e="k125">Pharma</span></a>
       </nav>
     </div>
@@ -428,7 +420,9 @@
           <a class="bouton bouton--contour" href="contact.html">Contact us</a>
         </div>
       </div>
-      <svg class="appel__chaine" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
+    </div>
+    <div class="appel__scene" data-relief="relance" data-sans-mouvement>
+      <svg class="appel__chaine boite3d__secours" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
         <path class="liaison" fill="none" d="M8 28L72 12L136 28L200 12L264 28L328 12L392 28L456 12L512 28"/>
         <circle class="maillon" cx="8" cy="28" r="6"/><circle class="maillon" cx="72" cy="12" r="6"/><circle class="maillon" cx="136" cy="28" r="6"/>
         <circle class="maillon" cx="200" cy="12" r="6"/><circle class="maillon" cx="264" cy="28" r="6"/><circle class="maillon" cx="328" cy="12" r="6"/>
@@ -440,7 +434,6 @@
     <div class="conteneur conteneur--large">
       <div class="pied__haut">
         <div class="pied__marque">
-          <a class="pied__logo" href="index.html" aria-label="Synboli, home"><svg class="logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg></a>
           <p class="pied__promesse">Accelerating polymer discovery for a sustainable world of performance materials</p>
         </div>
         <nav class="pied__nav" aria-label="Footer">
@@ -531,6 +524,7 @@
           <li><img src="assets/img/partenaires/france-2030.webp" width="322" height="316" alt="France 2030" loading="lazy" decoding="async"></li>
         </ul>
       </div>
+      <a class="pied__grand" href="index.html" aria-label="Synboli, home"><img src="assets/img/matiere/symbole-relief.webp" alt="" width="720" height="720" loading="lazy" decoding="async"><svg viewBox="756 0 1804 756" aria-hidden="true" focusable="false"><use href="#logo-mot"/></svg></a>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
         <ul class="pied__legal">
@@ -545,7 +539,7 @@
 </footer>
 <dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
-    <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
+    <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">This site is a mockup</h2>
     <p class="fenetre__chapo">A redesign proposal prepared for Synboli, with its logo, colours and typeface: it is not the official site, which remains <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
@@ -555,18 +549,18 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Dark</span></button>
       </div>
     </div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="dashboard/">Open the dashboard</a></div>
     <ul class="fenetre__notes">
       <li>Texts reuse public information from synboli.com and remain to be reviewed</li>
       <li>Visualisations are illustrations</li>
       <li>Forms send nothing, what you enter stays in this browser and shows up in the dashboard</li>
     </ul>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="dashboard/">Open the dashboard</a></div>
     <p class="fenetre__signature">Mockup designed by Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Close"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
-<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
@@ -622,7 +616,7 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="assets/js/contenu.js?v=3469a8ed" data-edition-js="assets/js/edition.js?v=004d0bbb" data-edition-css="assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="assets/js/contenu.js?v=061791b1" data-edition-js="assets/js/edition.js?v=004d0bbb" data-edition-css="assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -631,11 +625,12 @@
 <script src="assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="assets/js/main.js?v=90b48eda" defer></script>
-<script src="assets/js/motion.js?v=97fe86f9" defer></script>
-<script src="assets/js/photos.js?v=733d3108" defer></script>
-<script src="assets/js/architecture.js?v=8ff35772" defer></script>
+<script src="assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="assets/js/photos.js?v=6d683fb2" defer></script>
+<script src="assets/js/architecture.js?v=8895bfac" defer></script>
+<script type="module" src="assets/js/relief3d.js?v=ed128235"></script>
 <!-- /pied -->
-<script src="assets/js/polymere.js?v=e86d71a9" defer></script>
-<script src="assets/js/industries.js?v=3a39bea0" defer></script>
+<script src="assets/js/industries.js?v=38d6233e" defer></script>
+<script type="module" src="assets/js/matiere3d.js?v=167c6504"></script>
 </body>
 </html>

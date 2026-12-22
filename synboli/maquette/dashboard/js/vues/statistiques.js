@@ -121,8 +121,8 @@
 
   /* 3. Dessin */
 
-  function fiche(titre, num, classe) {
-    const f = h`<section class="fiche ${classe || ''}"><header class="fiche__tete"><h2 class="fiche__titre">${titre}</h2>${mode === 'exemple' ? T.badge('Exemple', 'exemple') : ''}<span class="fiche__num st-num">${num}</span></header><div class="fiche__corps"></div></section>`;
+  function fiche(titre, classe) {
+    const f = h`<section class="fiche ${classe || ''}"><header class="fiche__tete"><h2 class="fiche__titre">${titre}</h2>${mode === 'exemple' ? T.badge('Exemple', 'exemple') : ''}</header><div class="fiche__corps"></div></section>`;
     return { el: f, corps: T.q('.fiche__corps', f) };
   }
   function dessiner(zone) {
@@ -156,7 +156,7 @@
     zone.append(g);
 
     /* courbe */
-    const fc = fiche('', 'FIG 01', 'c-8');
+    const fc = fiche('', 'c-8');
     g.append(fc.el);
     function courbe() {
       const m = MESURES[mesure];
@@ -172,7 +172,7 @@
     courbe();
 
     /* parcours : trois paliers d'une même échelle */
-    const fp = fiche('Parcours de conversion', 'FIG 02', 'c-4'), voies = [].concat(...l.map(envois)), par = (p, nom) => { const n = voies.filter((x) => x === p).length; return n ? T.nombre(n) + ' par ' + nom : ''; };
+    const fp = fiche('Parcours de conversion', 'c-4'), voies = [].concat(...l.map(envois)), par = (p, nom) => { const n = voies.filter((x) => x === p).length; return n ? T.nombre(n) + ' par ' + nom : ''; };
     const etapes = [
       { nom: page ? 'Visites de cette page' : 'Visites', v: a.visites, note: '' },
       { nom: 'Défi commencé', v: a.defis, note: '' },
@@ -187,7 +187,7 @@
     g.append(fp.el);
 
     /* pages */
-    const fpg = fiche(page ? 'Pages vues pendant ces visites' : 'Pages les plus vues', 'FIG 03', 'c-7'), pg = {}, pgAvant = {};
+    const fpg = fiche(page ? 'Pages vues pendant ces visites' : 'Pages les plus vues', 'c-7'), pg = {}, pgAvant = {};
     l.forEach((s) => s.pages.forEach((x, i) => { const o = pg[x] = pg[x] || { v: 0, t: 0 }; o.v++; o.t += s.temps[i] || 0; }));
     avant.forEach((s) => s.pages.forEach((x) => { pgAvant[x] = (pgAvant[x] || 0) + 1; }));
     const total = Object.keys(pg).reduce((x, k) => x + pg[k].v, 0), rangs = Object.keys(pg).sort((x, y) => pg[y].v - pg[x].v), max = pg[rangs[0]].v;
@@ -205,23 +205,23 @@
     g.append(fpg.el);
 
     /* sources */
-    const fs = fiche('Origine des visites', 'FIG 04', 'c-5'), zs = h`<div></div>`;
+    const fs = fiche('Origine des visites', 'c-5'), zs = h`<div></div>`;
     fs.corps.append(zs); g.append(fs.el);
     T.graphe.barres(zs, regrouper(compter(l, (s) => nomSource(s.source)), 7).map((x) => ({ nom: x.nom, valeur: x.valeur, note: part(x.valeur, a.visites) })), { titre: 'Origine des visites' });
 
     /* pays */
-    const fy = fiche('Pays', 'FIG 05', 'c-4'), pays = compter(l, (s) => nomPays(s.pays)), zy = h`<div></div>`;
+    const fy = fiche('Pays', 'c-4'), pays = compter(l, (s) => nomPays(s.pays)), zy = h`<div></div>`;
     g.append(fy.el);
     if (pays.length) { fy.corps.append(zy); T.graphe.barres(zy, regrouper(pays, 7).map((x) => ({ nom: x.nom, valeur: x.valeur, note: part(x.valeur, a.visites) })), { titre: 'Visites par pays' }); } else fy.corps.append(h`<div class="st-absent">${T.icone('globe', 20)}<p>Le pays n'est pas relevé dans la démonstration</p><p class="doux petit">Un navigateur ne connaît pas son pays : cette mesure demande l'hébergement de la version livrée</p></div>`);
 
     /* langue, appareil, thème */
-    const fa = fiche('Audience', 'FIG 06', 'c-4');
+    const fa = fiche('Audience', 'c-4');
     fa.corps.classList.add('st-audience');
     [['Langue', compter(l, (s) => (s.langue === 'en' ? 'Anglais' : 'Français')), ['Français', 'Anglais']], ['Appareil', compter(l, (s) => APPAREILS[s.appareil] || APPAREILS.ordinateur), ['Ordinateur', 'Téléphone', 'Tablette']], ['Thème du site', compter(l, (s) => (s.theme === 'sombre' ? 'Sombre' : 'Clair')), ['Clair', 'Sombre']]].forEach((x) => fa.corps.append(partage(x[0], x[1], x[2], a.visites)));
     g.append(fa.el);
 
     /* rythme de la semaine */
-    const fr = fiche('Rythme de la semaine', 'FIG 07', 'c-4');
+    const fr = fiche('Rythme de la semaine', 'c-4');
     rythme(fr.corps, l); g.append(fr.el);
   }
   const part = (v, t) => T.nombre(t ? v / t * 100 : 0) + '\u00a0%';

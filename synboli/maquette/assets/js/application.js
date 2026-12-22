@@ -10,7 +10,6 @@
   try { slug = new URLSearchParams(window.location.search).get('p') || ''; } catch (e) { slug = ''; }
   function tous(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
   function un(s, r) { return (r || doc).querySelector(s); }
-  function deux(n) { return String(n).padStart(2, '0'); }
   function remplir(t, v) { return String(t || '').replace(/\{(\w+)\}/g, function (m, k) { return v[k]; }); }
 
   function trouver(c) {
@@ -44,19 +43,21 @@
     });
 
     var img = un('[data-ei="image"]');
-    if (p.image && (p.image.media || p.image.src)) api.remplacerImage(img, p.image); else api.rendreImage(img);
+    var choisie = !!(p.image && (p.image.media || p.image.src));
+    if (choisie) api.remplacerImage(img, p.image); else api.rendreImage(img);
+    /* la photo choisie dans le tableau de bord ouvre la galerie ; sans choix, les deux photos du laboratoire suffisent */
+    var photo = un('[data-app-photo]'), galerie = photo.parentNode;
+    photo.hidden = !choisie && !api.edition;
+    galerie.style.setProperty('--n', photo.hidden ? 2 : 3);
 
     un('[data-app-familles]').replaceChildren.apply(un('[data-app-familles]'), familles.map(pastille));
-    un('[data-app-nombre="usages"]').textContent = deux(usages.length);
-    un('[data-app-nombre="familles"]').textContent = deux(familles.length);
+    un('[data-app-nombre="usages"]').textContent = usages.length;
+    un('[data-app-nombre="familles"]').textContent = familles.length;
     un('[data-app-nombre="familles"]').parentNode.hidden = !familles.length;
     un('[data-app-familles]').closest('.fait').hidden = !familles.length;
     un('[data-app-faits]').hidden = !usages.length && !familles.length;
     un('[data-app-section-usages]').hidden = !usages.length;
     un('[data-app-vers-usages]').hidden = !usages.length;
-    /* la numérotation des surtitres suit les sections affichées */
-    var rang = 0;
-    tous('[data-app-page]:not([hidden]) .entete-section .surtitre__num, [data-app-page]:not([hidden]) .ind-galerie__tete .surtitre__num').forEach(function (n) { rang += 1; n.textContent = deux(rang); });
     rendreUsages(usages, api);
     return p;
   }
@@ -79,10 +80,13 @@
     var structure = usages.map(function (u) { return (u.proprietes || []).length + ':' + (u.familles || []).map(nomFamille).join('|'); }).join('/') + '#' + usages.length;
     if (structure !== precedent || !zone.children.length) {
       precedent = structure;
+      /* la scène 3D vit dans la liste ou dans une fiche : on la met de côté avant de refaire les fiches */
+      var scene = un('[data-matiere-usages]');
       zone.textContent = '';
       zone.classList.remove('est-pret');
       zone.style.setProperty('--n', usages.length);
-      usages.forEach(function (u, i) { zone.appendChild(fiche(u, i, usages.length, forme, zone)); });
+      usages.forEach(function (u, i) { zone.appendChild(fiche(u, i, forme, zone)); });
+      if (scene) zone.appendChild(scene);
     }
     usages.forEach(function (u, i) {
       var tete = un('#app-' + (i + 1) + '-tete'), panneau = un('#app-' + (i + 1)), cle = 'usages.' + i + '.';
@@ -96,19 +100,17 @@
       });
     });
   }
-  function fiche(u, i, total, forme, zone) {
+  function fiche(u, i, forme, zone) {
     var f = forme.content.cloneNode(true), n = i + 1, cle = 'usages.' + i + '.', familles = (u.familles || []).map(nomFamille).filter(Boolean);
     var bouton = un('.ind-app__bouton', f), panneau = un('.ind-app__panneau', f);
     bouton.id = 'app-' + n + '-tete';
     bouton.setAttribute('aria-controls', 'app-' + n);
     panneau.id = 'app-' + n;
     panneau.setAttribute('aria-labelledby', bouton.id);
-    un('.ind-app__num', f).textContent = deux(n);
     un('[data-app-champ="titre"]', bouton).setAttribute('data-e', cle + 'titre');
     un('[data-app-double]', f).setAttribute('data-e-copie', cle + 'titre');
     un('[data-app-champ="texte"]', panneau).setAttribute('data-e', cle + 'texte');
     un('[data-app-meta]', f).textContent = familles.length ? remplir(zone.getAttribute(familles.length > 1 ? 'data-familles' : 'data-famille'), { n: familles.length }) : zone.getAttribute('data-sans-famille');
-    un('[data-app-reference]', f).textContent = remplir(zone.getAttribute('data-reference'), { n: deux(n), total: deux(total) });
     var ligne = un('[data-app-ligne="familles"]', f), sans = un('[data-app-ligne="sansfamille"]', f), props = un('[data-app-ligne="proprietes"]', f);
     if (familles.length) { sans.remove(); var ul = un('ul', ligne); familles.forEach(function (x) { ul.appendChild(pastille(x)); }); } else ligne.remove();
     if (!(u.proprietes || []).length) props.remove();
@@ -134,7 +136,7 @@
     if (!liens.length) return;
     var i = liens.map(function (a) { return a.getAttribute('aria-current') === 'page'; }).indexOf(true);
     var numero = un('[data-app-rang]');
-    if (numero) { numero.textContent = i >= 0 ? deux(i + 1) : ''; numero.hidden = i < 0; }
+    if (numero) { numero.textContent = i >= 0 ? i + 1 : ''; numero.hidden = i < 0; }
     var voisines = [liens[(i < 0 ? liens.length : i) - 1] || liens[liens.length - 1], liens[(i + 1) % liens.length]];
     tous('[data-app-suite] a').forEach(function (a, k) {
       a.setAttribute('href', voisines[k].getAttribute('href'));
@@ -147,7 +149,6 @@
     ul.replaceChildren.apply(ul, cartes.map(function (c, k) {
       var li = forme.cloneNode(true);
       un('a', li).setAttribute('href', c.getAttribute('href'));
-      un('.err-liens__num', li).textContent = deux(k + 1);
       un('.err-liens__nom', li).textContent = un('.mega__nom', c).textContent.trim();
       un('.err-liens__resume', li).textContent = un('.mega__resume', c).textContent.trim();
       return li;

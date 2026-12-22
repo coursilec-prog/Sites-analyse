@@ -113,10 +113,10 @@
       if (c.premier) rc.animate([{ width: '0px' }, { width: (c.l - A.g + 6) + 'px' }], { duration: 900, easing: 'cubic-bezier(.3,.6,.2,1)' });
       /* repère de fin sur la première série */
       var p0 = points[0][n - 1]; s('circle', { cx: p0[0], cy: p0[1], r: 4, style: 'fill:' + couleur(c.d.series[0], 0) + ';stroke:var(--surface);stroke-width:2' }, c.svg);
-      var v = s('g', { style: 'display:none' }, c.svg), trait = s('line', { y1: A.sommet, y2: A.base, class: 'graphe__viseur' }, v);
-      var ronds = c.d.series.map(function (x, k) { return s('circle', { r: 4.5, style: 'fill:' + couleur(x, k) + ';stroke:var(--surface);stroke-width:2' }, v); });
+      var v = s('g', { style: 'display:none' }, c.svg), trait = s('line', { y1: A.sommet, y2: A.base + 6, class: 'graphe__viseur' }, v), plaque = s('g', {}, v), fond = s('rect', { y: A.base + 7, height: 18, rx: 9, class: 'graphe__plaque' }, plaque), date = s('text', { y: A.base + 19.5, 'text-anchor': 'middle', class: 'graphe__date' }, plaque);
+      var ronds = c.d.series.map(function (x, k) { return s('circle', { r: 5, style: 'fill:' + couleur(x, k) + ';stroke:var(--surface);stroke-width:2' }, v); });
       c.zone._x = A.x; c.zone._index = function (X) { return Math.round((X - A.g - 6) / Math.max(1, A.place - 12) * (n - 1)); };
-      c.zone._viser = function (i) { v.style.display = i < 0 ? 'none' : ''; if (i < 0) return; var X = Math.round(A.x(i)) + .5; trait.setAttribute('x1', X); trait.setAttribute('x2', X); ronds.forEach(function (r, k) { r.setAttribute('cx', points[k][i][0]); r.setAttribute('cy', points[k][i][1]); }); };
+      c.zone._viser = function (i) { v.style.display = i < 0 ? 'none' : ''; if (i < 0) return; var X = Math.round(A.x(i)) + .5; trait.setAttribute('x1', X); trait.setAttribute('x2', X); date.textContent = c.d.etiquettes[i]; var demi = String(c.d.etiquettes[i]).length * 3.4 + 9, m = Math.max(A.g + demi, Math.min(c.l - demi, X)); date.setAttribute('x', m); fond.setAttribute('x', m - demi); fond.setAttribute('width', demi * 2); ronds.forEach(function (r, k) { r.setAttribute('cx', points[k][i][0]); r.setAttribute('cy', points[k][i][1]); }); };
     });
   }
   /* cubique monotone : la courbe passe par chaque valeur sans la dépasser */

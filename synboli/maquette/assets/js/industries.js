@@ -3,7 +3,8 @@
    <h3 class="ind-app__tete"><button class="ind-app__bouton" aria-expanded aria-controls="app-ID"> et <div class="ind-app__panneau" id="app-ID" role="region">
    Sans script, toutes les fiches restent ouvertes. Une seule fiche ouverte à la fois ; sur ordinateur, il y en a toujours une.
    Clavier : flèches haut et bas, Début, Fin passent d'une application à l'autre (et l'ouvrent sur ordinateur).
-   L'adresse garde l'application ouverte (#app-ID), ce qui permet de la partager. Aucun texte visible ici. */
+   L'adresse garde l'application ouverte (#app-ID), ce qui permet de la partager. Aucun texte visible ici.
+   À chaque choix, document émet « synboli:usage » (detail : l'identifiant de la fiche, vide si tout est replié) : la scène 3D suit (matiere3d.js) */
 (function () {
   'use strict';
 
@@ -51,6 +52,7 @@
         });
         if (i >= 0 && i !== ancien && !opts.sansAnimation) animer(panneaux[i]);
         if (opts.adresse !== false) majAdresse();
+        if (i !== ancien) document.dispatchEvent(new CustomEvent('synboli:usage', { detail: i >= 0 ? panneaux[i].id : '' }));
       }
 
       /* sur téléphone, le titre touché garde sa place à l'écran quand la fiche précédente se replie */

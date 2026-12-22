@@ -76,7 +76,7 @@
             proprietes: Array.prototype.map.call(u.querySelectorAll('.ind-proprietes li'), (x) => ({ nom: texte(x.querySelector('.ind-propriete__nom')), texte: texte(x.querySelector('.ind-propriete__aide')) }))
           };
         });
-        const img = d.querySelector('main .ouverture-page__aside img');
+        const img = d.querySelector('main .ind-galerie__liste img');
         if (img) { alt[l] = img.getAttribute('alt') || ''; p.image = { src: img.getAttribute('src').replace(/^(\.\.\/)+/, '') }; }
       });
       const cleImage = Object.keys(C.donnees.champs[id] || {}).filter((k) => { const c = C.champ(id, k); return c.type === 'image' && c.src === p.image.src; })[0];
@@ -236,7 +236,7 @@
           const nom = C.brut(u.titre) || C.brut(v.titre) || 'Cas d’usage sans titre';
           const li = C.creer(`<li class="ap-usage" data-i="${i}"><div class="ap-usage__tete">
             <button type="button" class="ap-usage__poignee" data-droit="modifier" aria-label="Déplacer ${ech(nom)}, flèches haut et bas">${I.poignee}</button>
-            <button type="button" class="ap-usage__ouvrir" aria-expanded="${i === ouvert}"><span class="ap-usage__num">${String(i + 1).padStart(2, '0')}</span><span class="ap-usage__noms"><span class="ap-usage__nom coupe">${ech(nom)}</span><span class="ap-usage__detail coupe"></span></span>${I.chevron}</button>
+            <button type="button" class="ap-usage__ouvrir" aria-expanded="${i === ouvert}"><span class="ap-usage__num" aria-hidden="true">${i + 1}</span><span class="ap-usage__noms"><span class="ap-usage__nom coupe">${ech(nom)}</span><span class="ap-usage__detail coupe"></span></span>${I.chevron}</button>
             <button type="button" class="bt bt--icone bt--nu ap-usage__plus" aria-label="Autres actions sur ${ech(nom)}">${I.points}</button></div>
             <div class="ap-usage__corps" ${i === ouvert ? '' : 'hidden'}></div></li>`);
           const corps = li.querySelector('.ap-usage__corps');
@@ -420,7 +420,7 @@
       <div class="as-tete"><a class="bt bt--nu as-retour" href="#/pages">${I.gauche}Pages</a><h1 class="as-titre">Nouvelle page Application</h1><button type="button" class="bt bt--nu as-abandon">Abandonner</button></div>
       <div class="as-corps">
         <div class="as-form" data-guide="pages-modele">
-          <ol class="as-etapes">${ETAPES.map((e, i) => `<li><button type="button" data-etape="${i}"><span class="as-etapes__num">${String(i + 1).padStart(2, '0')}</span><span class="as-etapes__nom">${e[0]}</span></button></li>`).join('')}</ol>
+          <ol class="as-etapes">${ETAPES.map((e, i) => `<li><button type="button" data-etape="${i}"><span class="as-etapes__num" aria-hidden="true">${i + 1}</span><span class="as-etapes__nom">${e[0]}</span></button></li>`).join('')}</ol>
           <div class="as-page"></div>
           <div class="as-pied"><button type="button" class="bt as-avant">${I.gauche}Retour</button><span class="as-pied__etat" aria-live="polite"></span><button type="button" class="bt bt--plein as-apres"></button></div>
         </div>
@@ -429,7 +429,7 @@
     el.appendChild(vue);
     vue.querySelector('.as-apercu__barre').appendChild(C.commandesCadre(cadre));
     /* avant le nom : le plan de la page, à la place de l'aperçu */
-    vue.querySelector('.as-apercu').append(C.creer(`<div class="as-ebauche" role="img" aria-label="Plan d’une page Application, titre et image, puis cas d’usage"><div class="as-ebauche__page"><span class="mono as-ebauche__cote">Ouverture</span><div class="as-ebauche__haut"><div><i style="width:22%"></i><b style="width:74%"></b><b style="width:58%"></b><i style="width:66%"></i><i style="width:54%"></i></div><em></em></div><span class="mono as-ebauche__cote">Cas d’usage</span><div class="as-ebauche__bas">${[1, 2, 3].map((n) => `<div><span class="mono">0${n}</span><b style="width:${[44, 36, 50][n - 1]}%"></b><i style="width:${[22, 26, 18][n - 1]}%"></i></div>`).join('')}</div></div><p>L’aperçu s’ouvre dès que la page a un nom</p></div>`), cadre.el);
+    vue.querySelector('.as-apercu').append(C.creer(`<div class="as-ebauche" role="img" aria-label="Plan d’une page Application, titre et image, puis cas d’usage"><div class="as-ebauche__page"><span class="mono as-ebauche__cote">Ouverture</span><div class="as-ebauche__haut"><div><i style="width:22%"></i><b style="width:74%"></b><b style="width:58%"></b><i style="width:66%"></i><i style="width:54%"></i></div><em></em></div><span class="mono as-ebauche__cote">Cas d’usage</span><div class="as-ebauche__bas">${[1, 2, 3].map((n) => `<div><b style="width:${[44, 36, 50][n - 1]}%"></b><i style="width:${[22, 26, 18][n - 1]}%"></i></div>`).join('')}</div></div><p>L’aperçu s’ouvre dès que la page a un nom</p></div>`), cadre.el);
     cadre.el.hidden = true;
     const zone = vue.querySelector('.as-page'), avant = vue.querySelector('.as-avant'), apres = vue.querySelector('.as-apres'), etat = vue.querySelector('.as-pied__etat');
     const ouvrirCadre = () => { if (nee) cadre.charger(C.adressePage(page, T.langue, 'edition')); };
@@ -507,7 +507,7 @@
         const b = C.creer(`<button type="button" class="as-source" role="radio" aria-checked="${s.id === depart}"><span class="as-source__vue">${s.id === 'vierge' ? I.plus : '<img alt="" loading="lazy">'}</span><span class="as-source__noms"><span class="as-source__nom coupe">${ech(s.nom)}</span><span class="as-source__detail coupe">${s.detail}</span></span></button>`);
         b.dataset.id = s.id;
         const img = b.querySelector('img');
-        if (img && s.site) C.documentPage('fr/' + C.donnees.parId[s.id].chemin).then((d) => { const i = d.querySelector('main .ouverture-page__aside img'); if (i) C.montrerImage(img, { src: C.vignetteSite(i.getAttribute('src').replace(/^(\.\.\/)+/, '')) }); }).catch(() => {});
+        if (img && s.site) C.documentPage('fr/' + C.donnees.parId[s.id].chemin).then((d) => { const i = d.querySelector('main .ind-galerie__liste img'); if (i) C.montrerImage(img, { src: C.vignetteSite(i.getAttribute('src').replace(/^(\.\.\/)+/, '')) }); }).catch(() => {});
         else if (img) C.montrerImage(img, s.image);
         b.addEventListener('click', () => partirDe(s));
         liste.appendChild(b);

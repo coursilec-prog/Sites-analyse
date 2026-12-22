@@ -40,9 +40,9 @@
     linear-gradient(var(--repere), var(--repere)) 6px 100% / 1px 13px no-repeat,
     linear-gradient(var(--repere), var(--repere)) 100% calc(100% - 6px) / 13px 1px no-repeat,
     linear-gradient(var(--repere), var(--repere)) calc(100% - 6px) 100% / 1px 13px no-repeat; }
-.plaque__cadre { grid-area: 1 / 1; position: relative; overflow: hidden; aspect-ratio: var(--_ratio); border-radius: 2px; background: var(--nuit); isolation: isolate; }
+.plaque__cadre { grid-area: 1 / 1; position: relative; overflow: hidden; aspect-ratio: var(--_ratio); border-radius: 2px; background: var(--brume); isolation: isolate; }
 .plaque__cadre picture { display: contents; }
-.plaque__cadre img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--_pos);
+.plaque__cadre :is(img, .photo-relief) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--_pos);
   filter: saturate(.82) contrast(1.04); transform: scale(var(--_zoom)); transform-origin: var(--plaque-origine, 50% 50%); }
 .plaque > .legende { grid-row: 2; }
 /* Avant que photos.js n'arme la plaque, le cadre attend sans se montrer (pas d'éclair de l'état final) ;
@@ -54,20 +54,17 @@
    photos.js pose plaque--vive et pilote deux nombres : --plaque-o (ouverture du masque, 0 à 1) et --plaque-dev (développement, 0 à 1)
    puis est-developpee quand le tirage est fini : le masque et les voiles sont alors retirés */
 .plaque--vive .plaque__cadre { clip-path: inset(0 calc((1 - var(--plaque-o)) * 100%) 0 0); }
-.plaque--vive .plaque__cadre img { will-change: transform;
-  filter: grayscale(calc(1 - var(--plaque-dev))) saturate(calc(1 - .18 * var(--plaque-dev))) contrast(calc(1.14 - .1 * var(--plaque-dev))) brightness(calc(.92 + .08 * var(--plaque-dev)));
+.plaque--vive .plaque__cadre :is(img, .photo-relief) { will-change: transform;
+  filter: grayscale(calc(1 - var(--plaque-dev))) saturate(calc(1 - .18 * var(--plaque-dev))) contrast(calc(.7 + .34 * var(--plaque-dev))); opacity: calc(.1 + .9 * var(--plaque-dev));
   transform: translate3d(calc(var(--plaque-parx, 0) * 1% + var(--plaque-mx, 0) * 1px), calc(var(--plaque-par, 0) * 1% + var(--plaque-my, 0) * 1px), 0)
     scale(calc(var(--_zoom) * (1.09 + .07 * (1 - var(--plaque-dev))))); }
-.plaque--vive .plaque__cadre::before, .plaque--vive .plaque__cadre::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  opacity: calc(1 - var(--plaque-dev)); }
-.plaque--vive .plaque__cadre::before { background: var(--tirage); mix-blend-mode: multiply; }
-.plaque--vive .plaque__cadre::after { background: var(--nuit); mix-blend-mode: lighten; }
 /* le trait de lecture qui accompagne le bord du masque */
 .plaque--vive::after { content: ''; grid-area: 1 / 1; z-index: 3; pointer-events: none; border-right: 1px solid var(--acier);
   transform: translateX(calc((var(--plaque-o) - 1) * 100%)); opacity: min(calc(var(--plaque-o) * 24), calc((1 - var(--plaque-o)) * 14)); }
 .plaque--vive.est-developpee .plaque__cadre { clip-path: none; }
-.plaque--vive.est-developpee .plaque__cadre img { filter: saturate(.82) contrast(1.04); }
-.plaque--vive.est-developpee .plaque__cadre::before, .plaque--vive.est-developpee .plaque__cadre::after, .plaque--vive.est-developpee::after { content: none; }
+.plaque--vive.est-developpee .plaque__cadre :is(img, .photo-relief) { filter: saturate(.82) contrast(1.04); }
+.plaque--vive.est-developpee .plaque__cadre :is(img, .photo-relief) { opacity: 1; }
+.plaque--vive.est-developpee::after { content: none; }
 /* repli sans GSAP : photos.js pose plaque--css, puis est-revelee à l'entrée dans l'écran */
 .plaque--css { --plaque-o: 0; --plaque-dev: 0; transition: --plaque-o 1.2s var(--courbe), --plaque-dev 2s var(--courbe) .35s; }
 .plaque--css.est-revelee { --plaque-o: 1; --plaque-dev: 1; }
@@ -105,30 +102,24 @@
    photos.js pose tirage--anime, et tirage--epingle sur ordinateur (scène collante, plaque qui grandit) ou tirage--mobile sur téléphone
    Trois nombres pilotent tout : --tirage-o (masque d'entrée), --tirage-e (agrandissement), --tirage-dev (développement) */
 .tirage { --tirage-o: 1; --tirage-e: 1; --tirage-dev: 1; --tirage-bord: max(var(--marge), calc((100% - var(--conteneur-large)) / 2));
-  position: relative; background: var(--nuit); color: var(--nuit-texte); }
+  position: relative; background: var(--papier); color: var(--nuit-texte); }
 .tirage__scene { position: relative; }
 .tirage__trame, .tirage__accroche--encre, .tirage__reperes { display: none; }
 .tirage__vitre { position: relative; }
-.tirage__image { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; overflow: hidden; background: var(--nuit); isolation: isolate; }
-.tirage__image img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 44% 50%;
+.tirage__image { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; overflow: hidden; background: #0b1216; isolation: isolate; }
+.tirage__image :is(img, .photo-relief) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 44% 50%;
   filter: saturate(.82) contrast(1.04); }
 .tirage__voile { position: absolute; top: 0; left: 0; z-index: 2; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; pointer-events: none;
   background:
-    linear-gradient(to top, var(--nuit) 0%, rgba(var(--voile-rgb), .86) 16%, rgba(var(--voile-rgb), .5) 34%, rgba(var(--voile-rgb), 0) 60%),
     radial-gradient(90% 40% at 100% 0%, rgba(var(--voile-rgb), .7) 0%, rgba(var(--voile-rgb), 0) 100%); }
-.tirage__accroche { position: relative; z-index: 3; margin-top: calc(-1 * clamp(92px, 27vw, 132px)); padding-inline: var(--marge); }
-.tirage__accroche .surtitre { margin-bottom: 1rem; color: var(--acier-clair); }
+.tirage__accroche { position: relative; z-index: 3; margin-top: 32px; padding-inline: var(--marge); color: var(--encre); }
+.tirage__accroche .surtitre { margin-bottom: 1rem; color: var(--acier-fonce); }
 .tirage__titre { margin: 0; font-size: clamp(2.5rem, 11vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.036em; text-wrap: wrap; }
-.tirage__titre em { font-style: normal; color: var(--acier-clair); }
+.tirage__titre em { font-style: normal; color: var(--texte-doux); }
 .tirage__ligne { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
 .tirage__ligne > span { display: block; }
-.tirage__note { position: relative; z-index: 3; margin-top: 30px; padding: 0 var(--marge) clamp(56px, 13vw, 88px); }
-.tirage__texte { max-width: 30em; margin-bottom: 28px; color: var(--nuit-doux); }
-.tirage .specs { border-top-color: var(--nuit-texte); }
-.tirage .specs__titre { border-top-color: var(--nuit-texte); color: var(--nuit-doux); }
-.tirage :is(.specs__ligne, .specs__titre) { border-bottom-color: var(--nuit-ligne); }
-.tirage .specs dt { color: var(--nuit-doux); }
-.tirage .echantillons i { border-color: var(--acier-clair); background: rgba(var(--acier-clair-rgb), .22); }
+.tirage__note { position: relative; z-index: 3; margin-top: 30px; color: var(--encre); padding: 0 var(--marge) clamp(56px, 13vw, 88px); }
+.tirage__texte { max-width: 30em; margin-bottom: 28px; color: var(--encre); }
 .tirage__legende { position: absolute; top: 18px; right: var(--marge); z-index: 3; margin: 0; color: var(--nuit-doux); }
 .tirage__legende .legende__num { color: var(--nuit-texte); }
 
@@ -136,37 +127,38 @@
   .tirage__scene { height: 100svh; min-height: 620px; max-height: 1100px; overflow: hidden; }
   .tirage__vitre { position: absolute; inset: 0; background: var(--nuit); }
   .tirage__image { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; }
-  .tirage__image img { object-position: 50% 50%; }
+  .tirage__image :is(img, .photo-relief) { object-position: 50% 50%; }
   .tirage__voile { inset: 0; width: auto; aspect-ratio: auto; max-height: none; background:
     radial-gradient(120% 100% at 0% 100%, rgba(var(--voile-rgb), .86) 0%, rgba(var(--voile-rgb), .58) 36%, rgba(var(--voile-rgb), 0) 66%),
     radial-gradient(100% 90% at 100% 0%, rgba(var(--voile-rgb), .84) 0%, rgba(var(--voile-rgb), .5) 42%, rgba(var(--voile-rgb), 0) 70%),
-    linear-gradient(to top, var(--nuit) 0%, rgba(var(--voile-rgb), 0) 20%); }
+    linear-gradient(to top, rgba(var(--voile-rgb), .5) 0%, rgba(var(--voile-rgb), 0) 24%); }
+  .tirage__vitre .tirage__accroche { color: var(--nuit-texte); }
+  .tirage__vitre .tirage__accroche :is(.surtitre, em) { color: #a9c3cf; }
   .tirage__accroche { position: absolute; left: var(--tirage-bord); bottom: clamp(44px, 8.5vh, 96px); width: min(52%, 760px); margin: 0; padding: 0; }
   .tirage__accroche .surtitre { margin-bottom: 1.5rem; }
   .tirage__titre { font-size: clamp(3.25rem, 5.6vw, 6rem); line-height: .98; }
   .tirage__ligne { white-space: nowrap; }
-  /* la fiche du laboratoire : un carton sombre et net, lisible même si un tube clair passe dessous */
+  /* la fiche du laboratoire : un carton plein à la couleur de la page */
   .tirage__note { position: absolute; top: calc(var(--entete-h) + clamp(60px, 9.5vh, 108px)); right: calc(var(--tirage-bord) - 24px);
     width: calc(min(35%, 468px) + 48px); margin: 0; padding: 22px 24px 8px; border-radius: 2px;
-    background: rgba(var(--voile-rgb), .84); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+    background: var(--papier); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .5); }
   .tirage__note .specs__ligne:last-child { border-bottom: 0; }
   .tirage__texte { margin-bottom: 22px; }
   .tirage__legende { top: calc(var(--entete-h) + clamp(18px, 3.2vh, 34px)); right: var(--tirage-bord); }
 }
 
 /* Séquence animée : bichromie pilotée par --tirage-dev, sur ordinateur comme sur téléphone */
-.tirage--anime .tirage__image img { will-change: transform;
+.tirage--anime .tirage__image :is(img, .photo-relief) { will-change: transform;
   filter: grayscale(calc(1 - var(--tirage-dev))) saturate(calc(1 - .18 * var(--tirage-dev))) contrast(calc(1.14 - .1 * var(--tirage-dev))) brightness(calc(.92 + .08 * var(--tirage-dev))); }
-.tirage--anime .tirage__image::before, .tirage--anime .tirage__image::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+.tirage--anime .tirage__image::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   opacity: calc(1 - var(--tirage-dev)); }
 .tirage--anime .tirage__image::before { background: var(--tirage); mix-blend-mode: multiply; }
-.tirage--anime .tirage__image::after { background: var(--nuit); mix-blend-mode: lighten; }
 .tirage__reperes i { position: absolute; width: 13px; height: 13px;
   background: linear-gradient(var(--repere), var(--repere)) 6px 0 / 1px 13px no-repeat, linear-gradient(var(--repere), var(--repere)) 0 6px / 13px 1px no-repeat; }
 
 /* Téléphone : pas d'épinglage, la plaque passe du cadre à la pleine largeur pendant qu'elle traverse l'écran */
 .tirage--mobile .tirage__image { clip-path: inset(calc(12% * (1 - var(--tirage-e))) calc(10% * (1 - var(--tirage-e))) round 2px); }
-.tirage--mobile .tirage__image img { transform: scale(calc(1 + .24 * (1 - var(--tirage-e)))); }
+.tirage--mobile .tirage__image :is(img, .photo-relief) { transform: scale(calc(1 + .24 * (1 - var(--tirage-e)))); }
 .tirage--mobile :is(.tirage__voile, .tirage__legende) { opacity: var(--tirage-e); }
 @media (max-width: 899px) {
   .tirage--mobile .tirage__reperes { --repere: rgba(var(--nuit-texte-rgb), .4); display: block; position: absolute; top: 0; left: 0; z-index: 4; width: 100%; aspect-ratio: 4 / 5;
@@ -199,7 +191,7 @@
   .tirage--epingle .tirage__vitre { z-index: 2; will-change: clip-path;
     clip-path: inset(calc(var(--it) * (1 - var(--tirage-e))) calc(var(--ir) * (1 - var(--tirage-e)) + var(--fw) * (1 - var(--tirage-o)))
       calc(var(--ib) * (1 - var(--tirage-e))) calc(var(--il) * (1 - var(--tirage-e))) round 2px); }
-  .tirage--epingle .tirage__image img {
+  .tirage--epingle .tirage__image :is(img, .photo-relief) {
     transform: translate3d(calc(var(--tirage-tx, 0px) * (1 - var(--tirage-e))), calc(var(--tirage-ty, 0px) * (1 - var(--tirage-e))), 0)
       scale(calc((var(--tirage-s0, .5) + (1 - var(--tirage-s0, .5)) * var(--tirage-e)) * (1.04 + .1 * (1 - var(--tirage-e)) - .04 * var(--tirage-z, 0)))); }
   .tirage--epingle .tirage__legende { z-index: 4; opacity: var(--tirage-o);
@@ -265,8 +257,17 @@
 /* 10. Impression : tout à l'état final */
 @media print {
   .plaque--vive .plaque__cadre { clip-path: none !important; }
-  .plaque--vive .plaque__cadre img { filter: saturate(.82) contrast(1.04) !important; transform: none !important; }
+  .plaque--vive .plaque__cadre :is(img, .photo-relief) { filter: saturate(.82) contrast(1.04) !important; transform: none !important; }
   .plaque--vive .plaque__cadre::before, .plaque--vive .plaque__cadre::after, .plaque--vive::after { content: none !important; }
   .tirage--epingle { height: auto !important; }
   .tirage--epingle .tirage__scene { position: relative !important; }
 }
+
+/* Relief des photos : la toile reprend exactement la place, le cadrage et les réglages de l'image qu'elle recouvre */
+.photo-relief { display: block; pointer-events: none; }
+.bande--defile { perspective: 1500px; }
+.bande--defile .bande__piste, .bande--defile .bande__piste > li { transform-style: preserve-3d; }
+/* une plaque reculée passe derrière le plan de sa ligne : c'est elle qui reçoit le pointeur */
+.bande--defile :is(.bande__piste, .bande__piste > li) { pointer-events: none; }
+.bande--defile [data-plaque] { pointer-events: auto; }
+.bande--defile [data-plaque] { transform: translateZ(var(--plaque-tz, 0px)) rotateY(var(--plaque-ry, 0deg)); }

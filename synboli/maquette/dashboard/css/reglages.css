@@ -31,15 +31,15 @@
 .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .theme { position: relative; display: block; border: 1px solid var(--ligne-forte); border-radius: var(--rayon); background: var(--surface); cursor: pointer; transition: border-color .15s; }
 .theme:hover { border-color: color-mix(in srgb, var(--texte) 40%, transparent); }
-.theme:has(:checked) { border-color: var(--cuivre); box-shadow: 0 0 0 1px var(--cuivre); }
+.theme:has(:checked) { border-color: var(--acier-texte); box-shadow: 0 0 0 1px var(--acier-texte); }
 .theme:has(:focus-visible) { outline: 2px solid var(--anneau); outline-offset: 2px; }
 .theme:has(:disabled) { opacity: .6; cursor: not-allowed; }
 .theme__dessin { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 5px 5px 0 0; border-bottom: 1px solid var(--ligne); }
 .theme__nom { display: block; padding: 9px 12px 11px; line-height: 1.35; }
 .theme__nom strong { display: block; font-weight: 500; } .theme__nom small { color: var(--texte-pale); font-size: .75rem; }
-.theme__signe { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #d49c6a; color: #1c1d28; transform: scale(0); transition: transform .25s var(--courbe); }
+.theme__signe { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--acier-texte); color: var(--fond); transform: scale(0); transition: transform .25s var(--courbe); }
 .theme:has(:checked) .theme__signe { transform: none; }
-.mini { position: absolute; inset: 0; display: block; background: #f9f9f9; --t: #15191c; --b: #15191c; }
+.mini { position: absolute; inset: 0; display: block; background: #fff; --t: #272836; --b: #272836; }
 .mini--sombre { background: #272836; --t: #f1f0f2; --b: #e4d7c5; }
 .mini--clair + .mini--sombre { clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%); }
 .mini > span { position: absolute; display: block; }
@@ -47,7 +47,8 @@
 .mini__titre { left: 9%; top: 34%; width: 34%; height: 8%; background: var(--t); border-radius: 1px; }
 .mini__titre--court { top: 47%; width: 25%; opacity: .5; }
 .mini__bouton { left: 9%; top: 68%; width: 17%; height: 9%; border-radius: 9px; background: var(--b); }
-.mini__nuage { right: 8%; top: 25%; width: 38%; height: 56%; border: 1px solid #759aab; border-radius: 50%; transform: rotate(-9deg); background: radial-gradient(circle, #759aab 0 1px, transparent 1.4px) 0 0 / 6px 6px, radial-gradient(circle, #759aab 0 .8px, transparent 1.2px) 3px 4px / 8px 9px; mask-image: radial-gradient(ellipse, #000 12%, rgba(0, 0, 0, .35) 45%, #000 72%); }
+/* cinq billes au contact, comme sur l'accueil du site */
+.mini__nuage { right: 6%; top: 18%; width: 40%; height: 66%; background: radial-gradient(circle at 34% 30%, #b9d0da, #759aab 45%, #567683) 30% 0 / 40% 40%, radial-gradient(circle at 34% 30%, #edcaa9, #d49c6a 45%, #a87443) 100% 22% / 34% 34%, radial-gradient(circle at 34% 30%, #cf5f70, #9f2436 45%, #741727) 0 62% / 34% 34%, radial-gradient(circle at 34% 30%, #3f8a80, #005348 45%, #003a32) 62% 100% / 44% 44%, radial-gradient(circle at 34% 30%, #fff, #e4d7c5 45%, #bfae96) 44% 48% / 26% 26%; background-repeat: no-repeat; mask: radial-gradient(circle closest-side, #000 97%, transparent) 30% 0 / 40% 40% no-repeat, radial-gradient(circle closest-side, #000 97%, transparent) 100% 22% / 34% 34% no-repeat, radial-gradient(circle closest-side, #000 97%, transparent) 0 62% / 34% 34% no-repeat, radial-gradient(circle closest-side, #000 97%, transparent) 62% 100% / 44% 44% no-repeat, radial-gradient(circle closest-side, #000 97%, transparent) 44% 48% / 26% 26% no-repeat; }
 .palette-marque { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
 .palette-marque button { display: block; width: 100%; border-radius: 4px; line-height: 1.35; font-size: .8125rem; }
 .palette-marque__c { display: block; height: 38px; margin-bottom: 7px; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px var(--ligne); transition: transform .2s var(--courbe); }

@@ -20,8 +20,7 @@
 .guide { position: fixed; inset: 0; z-index: 900; pointer-events: none; opacity: 0; transition: opacity .25s; }
 .guide.prete { opacity: 1; }
 .guide__trou { position: absolute; border-radius: 9px; box-shadow: 0 0 0 1.5px var(--cuivre), 0 0 0 200vmax var(--voile); transition: left .38s var(--courbe), top .38s var(--courbe), width .38s var(--courbe), height .38s var(--courbe); }
-.guide__carte { position: absolute; left: 0; top: 0; width: min(348px, calc(100vw - 24px)); padding: 18px 18px 14px; border: 1px solid var(--ligne-forte); border-radius: 10px; background: var(--surface-2); box-shadow: var(--ombre); pointer-events: auto; transition: transform .38s var(--courbe); }
-[data-theme='clair'] .guide__carte { background: #fff; }
+.guide__carte { position: absolute; left: 0; top: 0; width: min(348px, calc(100vw - 24px)); padding: 18px 18px 14px; border: 1px solid var(--ligne-forte); border-radius: 10px; background: var(--leve); box-shadow: var(--ombre); pointer-events: auto; transition: transform .38s var(--courbe); }
 .guide__carte:focus { outline: 0; }
 .guide__pas { display: flex; gap: 10px; margin: 0 34px 10px 0; color: var(--cuivre-texte); } .guide__pas span { color: var(--texte-pale); white-space: nowrap; }
 .guide__texte { display: grid; gap: 5px; margin: 6px 0 16px; color: var(--texte-doux); text-wrap: pretty; }

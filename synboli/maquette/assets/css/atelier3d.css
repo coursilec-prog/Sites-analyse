@@ -1,0 +1,47 @@
+/* Synboli, commandes HTML posées sur les scènes 3D (atelier3d.js) : poignée, étiquettes de station, bouton rond, curseurs
+   Chargée avant la feuille de chaque scène */
+
+/* Poignée : un anneau posé sur la matière, à l'endroit où on la saisit ; le script donne sa position (coin haut gauche de la boîte, puis translate) */
+.poignee3d { position: absolute; left: -28px; top: -28px; z-index: 3; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none;
+  color: var(--encre); cursor: grab; opacity: 0; touch-action: none; -webkit-tap-highlight-color: transparent; will-change: transform; transition: opacity .5s var(--courbe) .3s; }
+[data-etat3d="pret"] > .poignee3d { opacity: 1; }
+.poignee3d::before { content: ''; grid-area: 1 / 1; width: 46px; height: 46px; border: 1.5px solid var(--encre); border-radius: 50%; background: rgba(var(--papier-rgb), .82);
+  transition: transform .45s var(--courbe), background-color .3s, border-color .3s; }
+.poignee3d .icone { grid-area: 1 / 1; width: 18px; height: 18px; transition: transform .45s var(--courbe); }
+.poignee3d:hover::before { transform: scale(1.1); background: var(--papier); }
+.poignee3d.est-tenue { cursor: grabbing; }
+.poignee3d.est-tenue::before { transform: scale(.86); background: var(--encre); }
+.poignee3d.est-tenue { color: var(--papier); }
+.poignee3d:focus-visible { outline: none; }
+.poignee3d:focus-visible::before { outline: 2px solid var(--acier-fonce); outline-offset: 3px; }
+/* déclic : l'anneau se referme d'un coup et revient */
+.poignee3d.est-pris::before { animation: poignee-declic .42s var(--courbe); }
+@keyframes poignee-declic { 0% { transform: scale(.7); border-color: var(--carmin-point); } 45% { transform: scale(1.16); } 100% { transform: none; } }
+
+/* Étiquette de station : un bouton qui suit un point de la scène */
+.etiquette3d { position: absolute; left: 0; top: 0; z-index: 2; padding: 0; border: 0; background: none; color: var(--encre); font: 500 .9375rem/1.2 var(--police); letter-spacing: -.005em; white-space: nowrap; cursor: pointer;
+  opacity: 0; transition: opacity .5s var(--courbe); -webkit-tap-highlight-color: transparent; }
+.etiquette3d > span { position: relative; display: inline-flex; align-items: center; min-height: 32px; margin-bottom: 6px; padding: 0 10px; border-radius: 6px; background: rgba(var(--fond-etiquette, var(--papier-rgb)), .86); transform: translate(-50%, calc(-100% - 6px)); transition: color .3s; }
+.etiquette3d > span::before { content: ''; position: absolute; inset: -6px -4px; }
+.etiquette3d > span::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .45s var(--courbe); }
+[data-etat3d="pret"] > .etiquette3d { opacity: var(--vue, 1); }
+.etiquette3d:hover > span::after, .etiquette3d[aria-current="step"] > span::after { transform: none; }
+.etiquette3d:focus-visible { outline: none; opacity: 1 !important; }
+.etiquette3d:focus-visible > span { outline: 2px solid var(--acier-fonce); outline-offset: 2px; }
+
+/* Curseurs : rail épais, bouton plein, valeur alignée à droite */
+.curseur3d { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: baseline; }
+.curseur3d label, .curseur3d__nom { font-size: .9375rem; line-height: 1.4; color: var(--encre); }
+.curseur3d output { font-size: .9375rem; font-variant-numeric: tabular-nums; color: var(--texte-doux); white-space: nowrap; }
+.curseur3d input { grid-column: 1 / -1; }
+input.reglette { --p: 50%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+input.reglette::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--encre), var(--encre)) 0 0 / var(--p) 100% no-repeat, var(--ligne); }
+input.reglette::-moz-range-track { height: 6px; border-radius: 3px; background: var(--ligne); }
+input.reglette::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--encre); }
+input.reglette::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border: 6px solid var(--encre); border-radius: 50%; background: var(--papier); transition: border-width .25s var(--courbe); }
+input.reglette::-moz-range-thumb { width: 14px; height: 14px; border: 6px solid var(--encre); border-radius: 50%; background: var(--papier); }
+input.reglette:active::-webkit-slider-thumb { border-width: 9px; }
+input.reglette:focus-visible { outline: 2px solid var(--acier-fonce); outline-offset: 2px; border-radius: 6px; }
+
+.capture :is(.etiquette3d, .etiquette3d *) { transition: none; animation: none; }
+.capture .poignee3d { display: none; }

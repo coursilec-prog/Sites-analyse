@@ -24,28 +24,26 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=a931b0d4">
-<link rel="stylesheet" href="../assets/css/motion.css?v=decf335d">
-<link rel="stylesheet" href="../assets/css/photos.css?v=4c8a02bc">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=94f3e524">
+<link rel="stylesheet" href="../assets/css/style.css?v=38a0226c">
+<link rel="stylesheet" href="../assets/css/motion.css?v=e8679ee0">
+<link rel="stylesheet" href="../assets/css/photos.css?v=30de2601">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=9eee1273">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
-<link rel="stylesheet" href="../assets/css/sombre.css?v=db070219">
+<link rel="stylesheet" href="../assets/css/relief3d.css?v=2120659d">
+<link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
 <script src="../assets/js/theme.js?v=576b2e10" defer></script>
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/challenge.css?v=3078aebb">
-<script src="../assets/js/challenge.js?v=6fb5bacd" defer></script>
-<link rel="stylesheet" href="../assets/css/francais.css?v=d24b291f">
+<link rel="stylesheet" href="../assets/css/offres3d.css?v=ebc0fc65">
+<link rel="stylesheet" href="../assets/css/challenge.css?v=ae302a42">
+<script src="../assets/js/challenge.js?v=70ef4331" defer></script>
+<link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
 </head>
 <body data-sans-appel>
 <!-- entete -->
-<div class="prechargeur" data-prechargeur aria-hidden="true">
-  <div class="prechargeur__scene">
-    <svg class="prechargeur__symbole" viewBox="-14 -14 784 784" focusable="false"><use class="prechargeur__piste" href="#logo-marque"/></svg>
-  </div>
-  <p class="prechargeur__mesure"><span>Chargement</span><span class="prechargeur__filet"><span data-prechargeur-filet></span></span><span class="prechargeur__compte" data-prechargeur-compte>000</span></p>
-</div>
+<div class="prechargeur" data-prechargeur aria-hidden="true"><span class="prechargeur__symbole"></span></div>
+<div class="prechargeur__anneau" data-prechargeur-anneau aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
 <div class="rideau" data-rideau aria-hidden="true"></div>
 <a class="evitement" href="#content">Aller au contenu</a>
 <header class="entete" data-entete>
@@ -113,13 +111,13 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
     <ul class="menu-mobile__principal">
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Améliorer un produit</span></a></li>
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Répondre à une spécification</span></a></li>
-      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span><span class="mono">03</span></a></li>
-      <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span><span class="mono">04</span></a></li>
-      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span><span class="mono">05</span></a></li>
-      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span><span class="mono">06</span></a></li>
-      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span><span class="mono">07</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="menu-mobile__note">Améliorer un produit</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="menu-mobile__note">Répondre à une spécification</span></a></li>
+      <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span></a></li>
+      <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span></a></li>
+      <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span></a></li>
+      <li><a href="careers.html"><span class="menu-mobile__mot"><span>Carrières</span></span></a></li>
+      <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
       <p class="surtitre">Applications</p>
@@ -140,14 +138,14 @@
       </div>
     </div>
     <div class="menu-mobile__bloc menu-mobile__theme">
-      <p class="mono" id="theme-libelle">Thème</p>
+      <p class="menu-mobile__titre" id="theme-libelle">Thème</p>
       <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
         <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Clair</button>
         <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre</button>
       </div>
     </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
-      <p class="mono">Laboratoire et bureaux</p>
+      <p class="menu-mobile__titre">Laboratoire et bureaux</p>
       <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
@@ -198,10 +196,10 @@
       <div class="defi-etapes">
         <nav class="defi-progression" aria-label="Étapes du défi">
           <ol>
-            <li><button type="button" data-aller="1" aria-current="step"><span class="defi-progression-num">01</span> <span class="defi-progression-nom" data-e="k8">Application</span></button></li>
-            <li><button type="button" data-aller="2"><span class="defi-progression-num">02</span> <span class="defi-progression-nom" data-e="k9">Cas d’usage</span></button></li>
-            <li><button type="button" data-aller="3"><span class="defi-progression-num">03</span> <span class="defi-progression-nom" data-e="k10">Propriétés</span></button></li>
-            <li><button type="button" data-aller="4"><span class="defi-progression-num">04</span> <span class="defi-progression-nom" data-e="k11">Contraintes</span></button></li>
+            <li><button type="button" data-aller="1" aria-current="step"><span class="defi-progression-nom" data-e="k8">Application</span></button></li>
+            <li><button type="button" data-aller="2"><span class="defi-progression-nom" data-e="k9">Cas d’usage</span></button></li>
+            <li><button type="button" data-aller="3"><span class="defi-progression-nom" data-e="k10">Propriétés</span></button></li>
+            <li><button type="button" data-aller="4"><span class="defi-progression-nom" data-e="k11">Contraintes</span></button></li>
           </ol>
           <span class="defi-progression-piste" aria-hidden="true"><span class="defi-progression-rempli" data-progression-rempli></span></span>
         </nav>
@@ -211,7 +209,7 @@
 
           <section class="defi-etape" data-etape="1" aria-labelledby="defi-e1-titre">
             <header class="defi-etape-tete">
-              <p class="defi-etape-num">Étape 01 sur 04</p>
+              <p class="defi-etape-num" data-e="k140">Étape 1 sur 4</p>
               <h2 id="defi-e1-titre" tabindex="-1" data-e="k12">Quelle application est concernée ?</h2>
               <p class="defi-etape-aide" data-e="k13">Les cas d’usage et les propriétés cibles s’adaptent à votre choix</p>
             </header>
@@ -264,28 +262,28 @@
 
           <section class="defi-etape" data-etape="2" aria-labelledby="defi-e2-titre" hidden>
             <header class="defi-etape-tete">
-              <p class="defi-etape-num">Étape 02 sur 04</p>
+              <p class="defi-etape-num" data-e="k141">Étape 2 sur 4</p>
               <h2 id="defi-e2-titre" tabindex="-1" data-e="k26">À quoi servira le polymère ?</h2>
               <p class="defi-etape-aide" data-e="k27">Choisissez le cas d’usage le plus proche, ou décrivez le vôtre : les familles de polymères affichées sont les plus souvent employées</p>
             </header>
             <p class="defi-alerte" data-alerte="2" aria-live="polite"></p>
             <div class="defi-vide" data-vide hidden>
               <p data-e="k28">Choisissez d’abord une application : les cas d’usage en dépendent</p>
-              <button type="button" class="defi-bouton defi-bouton-trait" data-aller="1" data-e="k29">Aller à l’étape 01</button>
+              <button type="button" class="defi-bouton defi-bouton-trait" data-aller="1" data-e="k29">Aller à l’étape 1</button>
             </div>
             <div class="defi-applications" role="radiogroup" aria-labelledby="defi-e2-titre" data-applications></div>
           </section>
 
           <section class="defi-etape" data-etape="3" aria-labelledby="defi-e3-titre" hidden>
             <header class="defi-etape-tete">
-              <p class="defi-etape-num">Étape 03 sur 04</p>
+              <p class="defi-etape-num" data-e="k142">Étape 3 sur 4</p>
               <h2 id="defi-e3-titre" tabindex="-1" data-e="k30">Quelles propriétés comptent ?</h2>
               <p class="defi-etape-aide" data-e="k31">Classez chaque propriété en Souhaité ou Indispensable, laissez les autres sur Non requis : peu de propriétés indispensables donnent une cible plus précise</p>
             </header>
             <p class="defi-alerte" data-alerte="3" aria-live="polite"></p>
             <div class="defi-vide" data-vide hidden>
               <p data-e="k32">Choisissez d’abord une application : les propriétés cibles en dépendent</p>
-              <button type="button" class="defi-bouton defi-bouton-trait" data-aller="1" data-e="k33">Aller à l’étape 01</button>
+              <button type="button" class="defi-bouton defi-bouton-trait" data-aller="1" data-e="k33">Aller à l’étape 1</button>
             </div>
             <div class="defi-compteur" data-compteur>
               <span class="defi-compteur-nom" data-e="k34">Indispensable</span>
@@ -298,7 +296,7 @@
 
           <section class="defi-etape" data-etape="4" aria-labelledby="defi-e4-titre" hidden>
             <header class="defi-etape-tete">
-              <p class="defi-etape-num">Étape 04 sur 04</p>
+              <p class="defi-etape-num" data-e="k143">Étape 4 sur 4</p>
               <h2 id="defi-e4-titre" tabindex="-1" data-e="k35">Quel point de départ, quelles limites ?</h2>
               <p class="defi-etape-aide" data-e="k36">Seul le point de départ est obligatoire, le reste précise la proposition</p>
             </header>
@@ -359,10 +357,6 @@
         </button>
         <div class="defi-fiche-panneau" id="defi-fiche-panneau" data-fiche-panneau>
           <div class="defi-fiche-cadre">
-            <span class="defi-croix defi-croix-hg" aria-hidden="true"></span>
-            <span class="defi-croix defi-croix-hd" aria-hidden="true"></span>
-            <span class="defi-croix defi-croix-bg" aria-hidden="true"></span>
-            <span class="defi-croix defi-croix-bd" aria-hidden="true"></span>
             <header class="defi-fiche-tete">
               <img class="defi-fiche-symbole" src="../assets/img/symbole-synboli.svg" width="30" height="30" alt="">
               <div class="defi-fiche-titres">
@@ -372,19 +366,20 @@
               <p class="defi-statut" data-statut>Brouillon</p>
               <button type="button" class="defi-fiche-fermer" aria-label="Fermer la fiche de spécifications" data-fiche-fermer><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
             </header>
+            <div class="defi-fiche-scene" data-offre3d="defi" aria-hidden="true"></div>
             <dl class="defi-lignes">
-              <div class="defi-ligne" data-champ="industry"><dt data-e="k49">Application</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 01</span></dd></div>
-              <div class="defi-ligne" data-champ="application"><dt data-e="k50">Cas d’usage</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 02</span></dd></div>
-              <div class="defi-ligne defi-ligne-derivee" data-champ="families"><dt data-e="k51">Familles de polymères</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 02</span></dd></div>
-              <div class="defi-ligne" data-champ="must"><dt data-e="k52">Indispensable</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 03</span></dd></div>
-              <div class="defi-ligne" data-champ="nice"><dt data-e="k53">Souhaité</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 03</span></dd></div>
-              <div class="defi-ligne" data-champ="start"><dt data-e="k54">Point de départ</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 04</span></dd></div>
-              <div class="defi-ligne" data-champ="regulatory"><dt data-e="k55">Réglementation</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 04</span></dd></div>
-              <div class="defi-ligne" data-champ="horizon"><dt data-e="k56">Échéance</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 04</span></dd></div>
-              <div class="defi-ligne" data-champ="records" hidden><dt data-e="k108">Essais déjà faits</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 04</span></dd></div>
-              <div class="defi-ligne" data-champ="quantity"><dt data-e="k109">Quantité souhaitée</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 04</span></dd></div>
-              <div class="defi-ligne" data-champ="notes"><dt data-e="k58">Notes</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente">Étape 04</span></dd></div>
-              <div class="defi-ligne defi-ligne-offre" data-champ="offer"><dt data-e="k59">Offre recommandée</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k60">Après l’étape 04</span></dd></div>
+              <div class="defi-ligne" data-champ="industry"><dt data-e="k49">Application</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k144">Étape 1</span></dd></div>
+              <div class="defi-ligne" data-champ="application"><dt data-e="k50">Cas d’usage</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k145">Étape 2</span></dd></div>
+              <div class="defi-ligne defi-ligne-derivee" data-champ="families"><dt data-e="k51">Familles de polymères</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k146">Étape 2</span></dd></div>
+              <div class="defi-ligne" data-champ="must"><dt data-e="k52">Indispensable</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k147">Étape 3</span></dd></div>
+              <div class="defi-ligne" data-champ="nice"><dt data-e="k53">Souhaité</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k148">Étape 3</span></dd></div>
+              <div class="defi-ligne" data-champ="start"><dt data-e="k54">Point de départ</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k149">Étape 4</span></dd></div>
+              <div class="defi-ligne" data-champ="regulatory"><dt data-e="k55">Réglementation</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k150">Étape 4</span></dd></div>
+              <div class="defi-ligne" data-champ="horizon"><dt data-e="k56">Échéance</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k151">Étape 4</span></dd></div>
+              <div class="defi-ligne" data-champ="records" hidden><dt data-e="k108">Essais déjà faits</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k152">Étape 4</span></dd></div>
+              <div class="defi-ligne" data-champ="quantity"><dt data-e="k109">Quantité souhaitée</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k153">Étape 4</span></dd></div>
+              <div class="defi-ligne" data-champ="notes"><dt data-e="k58">Notes</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k154">Étape 4</span></dd></div>
+              <div class="defi-ligne defi-ligne-offre" data-champ="offer"><dt data-e="k59">Offre recommandée</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k60">Après l’étape 4</span></dd></div>
             </dl>
             <footer class="defi-fiche-pied">
               <span class="defi-jauge" aria-hidden="true" data-jauge></span>
@@ -421,6 +416,8 @@
             </div>
           </article>
 
+          <div class="defi-reco-scene" data-offre3d="resultat" data-sans-mouvement aria-hidden="true"></div>
+
           <div class="defi-reco-cote">
             <div class="defi-partage" data-pour="perform">
               <p class="defi-legende" data-e="k111">Qui fait quoi</p>
@@ -431,7 +428,7 @@
               </ul>
             </div>
             <figure class="defi-frise" data-frise data-pour="discover">
-              <figcaption class="defi-legende"><span class="defi-fig">Fig 01</span> <span data-iso data-e="k118">Délai jusqu’au polymère optimisé</span></figcaption>
+              <figcaption class="defi-legende"><span data-iso data-e="k118">Délai jusqu’au polymère optimisé</span></figcaption>
               <div class="defi-frise-ligne defi-frise-classique">
                 <p class="defi-frise-nom" data-e="k66">Développement classique</p>
                 <div class="defi-frise-piste"><span class="defi-frise-barre"></span></div>
@@ -454,7 +451,6 @@
 
         <figure class="defi-entonnoir" data-entonnoir>
           <figcaption class="defi-legende">
-            <span class="defi-fig" data-pour="perform">Fig 01</span><span class="defi-fig" data-pour="discover">Fig 02</span>
             <span data-pour="perform" data-e="k119">De tous les essais possibles à ceux qui valent la peine</span>
             <span data-pour="discover" data-e="k120">Des candidats virtuels au polymère livré</span>
             <span class="defi-illustration" data-e="k121">Illustration, pas une prédiction</span>
@@ -462,16 +458,16 @@
           <div class="defi-entonnoir-scene">
             <svg class="defi-entonnoir-svg" data-entonnoir-svg aria-hidden="true" focusable="false"></svg>
             <ol class="defi-entonnoir-etapes" data-pour="perform">
-              <li><span class="defi-entonnoir-num">01</span> <span data-iso data-e="k122">Tous les essais possibles</span></li>
-              <li><span class="defi-entonnoir-num">02</span> <span data-iso data-e="k123">Classés par votre modèle</span></li>
-              <li><span class="defi-entonnoir-num">03</span> <span data-iso data-e="k124">Essais à mener</span></li>
-              <li><span class="defi-entonnoir-num">04</span> <span data-iso data-e="k125">Meilleur résultat, confirmé par vos essais</span></li>
+              <li><span data-iso data-e="k122">Tous les essais possibles</span></li>
+              <li><span data-iso data-e="k123">Classés par votre modèle</span></li>
+              <li><span data-iso data-e="k124">Essais à mener</span></li>
+              <li><span data-iso data-e="k125">Meilleur résultat, confirmé par vos essais</span></li>
             </ol>
             <ol class="defi-entonnoir-etapes" data-pour="discover">
-              <li><span class="defi-entonnoir-num">01</span> <span data-iso data-e="k126">Candidats virtuels</span></li>
-              <li><span class="defi-entonnoir-num">02</span> <span data-iso data-e="k127">Criblés par nos modèles</span></li>
-              <li><span class="defi-entonnoir-num">03</span> <span data-iso data-e="k128">Synthèse et essais dans notre laboratoire</span></li>
-              <li><span class="defi-entonnoir-num">04</span> <span data-iso data-e="k129">Polymère validé, jusqu’à 1 kg</span></li>
+              <li><span data-iso data-e="k126">Candidats virtuels</span></li>
+              <li><span data-iso data-e="k127">Criblés par nos modèles</span></li>
+              <li><span data-iso data-e="k128">Synthèse et essais dans notre laboratoire</span></li>
+              <li><span data-iso data-e="k129">Polymère validé, jusqu’à 1 kg</span></li>
             </ol>
           </div>
         </figure>
@@ -565,17 +561,14 @@
       <h2 id="defi-suite-titre" data-e="k98">Et ensuite</h2>
       <ol class="defi-suite-liste">
         <li>
-          <span class="defi-suite-num">01</span>
           <h3 data-e="k99">Une réponse de l’équipe</h3>
           <p data-e="k100">Nous étudions votre cahier des charges et répondons par courriel, avec des questions si une valeur ou une méthode de test doit être précisée</p>
         </li>
         <li>
-          <span class="defi-suite-num">02</span>
           <h3 data-e="k101">Un premier appel pour cadrer le défi</h3>
           <p data-e="k102">Nous revoyons ensemble les cibles, les contraintes et les méthodes de test, et confirmons l’offre par laquelle commencer</p>
         </li>
         <li>
-          <span class="defi-suite-num">03</span>
           <h3 data-e="k103">Une proposition écrite</h3>
           <p data-e="k104">Vous recevez le périmètre du travail, ce qui est livré et le calendrier convenu pour votre défi</p>
         </li>
@@ -599,7 +592,9 @@
           <a class="bouton bouton--contour" href="contact.html">Nous contacter</a>
         </div>
       </div>
-      <svg class="appel__chaine" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
+    </div>
+    <div class="appel__scene" data-relief="relance" data-sans-mouvement>
+      <svg class="appel__chaine boite3d__secours" viewBox="0 0 520 40" aria-hidden="true" focusable="false">
         <path class="liaison" fill="none" d="M8 28L72 12L136 28L200 12L264 28L328 12L392 28L456 12L512 28"/>
         <circle class="maillon" cx="8" cy="28" r="6"/><circle class="maillon" cx="72" cy="12" r="6"/><circle class="maillon" cx="136" cy="28" r="6"/>
         <circle class="maillon" cx="200" cy="12" r="6"/><circle class="maillon" cx="264" cy="28" r="6"/><circle class="maillon" cx="328" cy="12" r="6"/>
@@ -611,7 +606,6 @@
     <div class="conteneur conteneur--large">
       <div class="pied__haut">
         <div class="pied__marque">
-          <a class="pied__logo" href="index.html" aria-label="Synboli, accueil"><svg class="logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg></a>
           <p class="pied__promesse">Accélérer la découverte de polymères pour des matériaux performants et durables</p>
         </div>
         <nav class="pied__nav" aria-label="Pied de page">
@@ -702,6 +696,7 @@
           <li><img src="../assets/img/partenaires/france-2030.webp" width="322" height="316" alt="France 2030" loading="lazy" decoding="async"></li>
         </ul>
       </div>
+      <a class="pied__grand" href="index.html" aria-label="Synboli, accueil"><img src="../assets/img/matiere/symbole-relief.webp" alt="" width="720" height="720" loading="lazy" decoding="async"><svg viewBox="756 0 1804 756" aria-hidden="true" focusable="false"><use href="#logo-mot"/></svg></a>
       <div class="pied__bas">
         <p>© Synboli 2026</p>
         <ul class="pied__legal">
@@ -716,7 +711,7 @@
 </footer>
 <dialog class="fenetre fenetre--maquette" id="maquette" aria-labelledby="maquette-titre" data-maquette data-lenis-prevent>
   <div class="fenetre__boite">
-    <svg class="logo fenetre__logo" viewBox="0 0 2560 756" aria-hidden="true" focusable="false"><use href="#logo-marque"/><use href="#logo-mot"/></svg>
+    <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="../assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
     <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
@@ -726,18 +721,18 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
       </div>
     </div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <ul class="fenetre__notes">
       <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
       <li>Les visualisations sont des illustrations</li>
       <li>Les formulaires n’envoient rien, ce que vous saisissez reste dans ce navigateur et s’affiche dans le tableau de bord</li>
     </ul>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <p class="fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
-<div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
+<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
@@ -793,7 +788,7 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="../assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="../assets/js/contenu.js?v=3469a8ed" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="../assets/js/contenu.js?v=061791b1" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -802,9 +797,11 @@
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=97fe86f9" defer></script>
-<script src="../assets/js/photos.js?v=733d3108" defer></script>
-<script src="../assets/js/architecture.js?v=8ff35772" defer></script>
+<script src="../assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="../assets/js/photos.js?v=6d683fb2" defer></script>
+<script src="../assets/js/architecture.js?v=8895bfac" defer></script>
+<script type="module" src="../assets/js/relief3d.js?v=ed128235"></script>
 <!-- /pied -->
+<script type="module" src="../assets/js/offres3d.js?v=d700eeb2"></script>
 </body>
 </html>
