@@ -912,6 +912,13 @@
       if (r) { gsap.killTweensOf(r); r.classList.remove('est-actif'); gsap.set(r, { clearProps: 'all' }); }
       try { window.sessionStorage.removeItem('synboli-rideau'); } catch (err) { /* rien */ }
     };
+    /* une transition écartée rejette ses promesses : on les attend pour ne pas laisser d'erreur en console */
+    var ecarter = function (e) {
+      var v = e.viewTransition, rien = function () { /* écartée volontairement */ };
+      if (!v) return;
+      [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(rien); });
+      v.skipTransition();
+    };
     window.addEventListener('pageshow', function (e) {
       if (!e.persisted) return;
       retablir();
@@ -919,9 +926,9 @@
       if (hero) hero.poser();
       if (lenis) lenis.resize();
     });
-    if (rideauForce) window.addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
+    if (rideauForce) window.addEventListener('pageswap', ecarter);
     if (avecVT && !rideauForce) return;
-    if (rideauForce) window.addEventListener('pagereveal', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
+    if (rideauForce) window.addEventListener('pagereveal', ecarter);
 
     doc.addEventListener('click', function (e) {
       if (enRoute || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

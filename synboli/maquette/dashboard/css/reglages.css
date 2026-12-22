@@ -4,7 +4,7 @@
 .onglets a[aria-current] .ic { color: var(--cuivre-texte); }
 .reglages { display: grid; grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
 .reglages--seul { grid-template-columns: minmax(0, 1fr); }
-.reglages__volet { min-width: 0; }
+.reglages__volet { min-width: 0; container: volet / inline-size; }
 .reglages__volet > .pile { gap: 26px; }
 .reglage { display: grid; gap: 14px; }
 .reglage + .reglage { padding-top: 24px; border-top: 1px solid var(--ligne); }
@@ -82,13 +82,14 @@
 .zone-zero__ligne { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 18px; border-top: 1px solid var(--ligne); } .zone-zero__ligne:first-of-type { border-top: 0; }
 .zone-zero__ligne strong { font-weight: 500; } .zone-zero__ligne .bt { flex: none; min-width: 112px; }
 
-@media (max-width: 1180px) {
-  .reglages { grid-template-columns: minmax(0, 1fr); }
-  .apercu { position: relative; top: 0; order: -1; }
-}
-@media (max-width: 720px) {
+@container volet (max-width: 420px) {
   .themes { grid-template-columns: 1fr; gap: 8px; } .theme { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; } .theme__dessin { border-radius: 5px 0 0 5px; border: 0; border-right: 1px solid var(--ligne); }
   .theme__signe { top: 50%; right: 14px; translate: 0 -50%; }
-  .palette-marque { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .note { flex-wrap: wrap; } .zone-zero__ligne { flex-direction: column; align-items: stretch; gap: 10px; }
+  .note { flex-wrap: wrap; }
+}
+@media (max-width: 1180px) { .vue--reglages .onglets a .ic, .apercu .fiche__num { display: none; } .reglages { grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); gap: 22px; } .reglages--seul { grid-template-columns: minmax(0, 1fr); } .palette-marque { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .reglages { grid-template-columns: minmax(0, 1fr); } .apercu { position: relative; top: 0; }
+  .table--cartes .table__fin { justify-content: flex-end; }
+  .zone-zero__ligne { flex-direction: column; align-items: stretch; gap: 10px; }
 }

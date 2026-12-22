@@ -19,4 +19,4 @@
 .ed-candidatures a:hover .ic { transform: translateX(3px); }
 @media (max-width: 1360px) { .co--postes .co-tete, .co--postes .co-ligne { grid-template-columns: minmax(0, 1fr) 150px 104px 84px 190px 34px; } }
 @media (max-width: 1180px) { .co--postes .co-tete, .co--postes .co-ligne { grid-template-columns: minmax(0, 1fr) 140px 100px 180px 34px; } .co--postes .co-tete .co-langues, .co--postes .co-ligne .co-langues { display: none; } }
-@media (max-width: 720px) { .co--postes .co-candidatures:has(.pale) { display: none; } .co--postes .co-nombre::after { content: ' reçues'; text-transform: none; letter-spacing: 0; } }
+@media (max-width: 720px) { .co--postes .co-candidatures:has(.pale) { display: none; } .co--postes .co-nombre::after { content: ' candidatures'; } .co--postes .co-nombre[data-n='1']::after { content: ' candidature'; } }

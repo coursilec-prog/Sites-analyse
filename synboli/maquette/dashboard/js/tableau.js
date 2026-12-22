@@ -361,13 +361,15 @@
       el.style.left = Math.max(8, Math.min(x, innerWidth - l - 8)) + 'px'; el.style.top = y + 'px';
     }
     placer();
+    /* le menu accompagne le défilement et se ferme quand son bouton quitte l'écran */
+    function suivre(ev) { if (el.contains(ev.target)) return; var r = ancre.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) m.fermer(); else placer(); }
     function boutons() { return qq('.menu__item:not(:disabled)', el); }
     function dehors(ev) { if (!el.contains(ev.target) && !ancre.contains(ev.target)) m.fermer(); }
     var m = menuOuvert = {
       ancre: ancre, el: el,
       fermer: function (rendre) {
         if (menuOuvert === m) menuOuvert = null;
-        D.removeEventListener('pointerdown', dehors, true); removeEventListener('resize', m.fermer); D.removeEventListener('scroll', m.fermer, true);
+        D.removeEventListener('pointerdown', dehors, true); removeEventListener('resize', m.fermer); D.removeEventListener('scroll', suivre, true);
         ancre.setAttribute('aria-expanded', 'false'); el.remove(); if (rendre && ancre.isConnected) ancre.focus({ preventScroll: true });
       }
     };
@@ -380,7 +382,7 @@
       else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); m.fermer(true); }
       else if (ev.key === 'Tab') m.fermer(true);
     });
-    D.addEventListener('pointerdown', dehors, true); addEventListener('resize', m.fermer); D.addEventListener('scroll', m.fermer, true);
+    D.addEventListener('pointerdown', dehors, true); addEventListener('resize', m.fermer); D.addEventListener('scroll', suivre, true);
     ancre.setAttribute('aria-haspopup', 'menu'); ancre.setAttribute('aria-expanded', 'true');
     var premier = boutons()[0]; if (premier) premier.focus({ preventScroll: true });
     return m;
@@ -1056,6 +1058,8 @@
           });
         });
       });
+      /* un même texte n'apparaît qu'une fois par page */
+      var vus = {}; textes = textes.sort(function (x, y) { return y.s - x.s; }).filter(function (x) { var k = x.titre + '|' + x.detail; if (vus[k]) return false; vus[k] = 1; return true; });
       groupe('Textes du site', textes, 7);
     }
     if (peut('demandes')) groupe('Demandes', M.liste('demandes').map(function (x) { return { titre: [x.nom, x.societe].filter(Boolean).join(', '), detail: x.sujet, icone: 'demandes', lien: '#/demandes/' + x.id, s: note([x.nom, x.societe, x.sujet, x.email, x.message].join(' '), rq) }; }), 5);

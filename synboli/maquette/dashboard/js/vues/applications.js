@@ -566,7 +566,7 @@
       }));
       zone.appendChild(boite);
     }
-    function bouton() { apres.innerHTML = etape === 3 ? (choix === 'publie' ? 'Créer et publier' : 'Créer le brouillon') : 'Continuer' + I.fleche; }
+    function bouton() { apres.innerHTML = etape === 3 ? (choix === 'publie' ? 'Créer la page' : 'Créer le brouillon') : 'Continuer' + I.fleche; }
 
     function passer(vers) {
       if (etape === 0 && vers > 0) {

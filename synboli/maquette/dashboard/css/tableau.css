@@ -393,7 +393,7 @@ dialog.sort::backdrop { opacity: 0; transition: opacity .2s; }
 .volet__corps { flex: 1; min-height: 0; padding: 20px 24px; overflow: hidden auto; }
 .volet__pied { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--ligne); }
 
-.menu { position: fixed; z-index: 200; min-width: 208px; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 24px); padding: 5px; overflow: auto; background: var(--surface-2); border: 1px solid var(--ligne-forte); border-radius: var(--rayon); box-shadow: var(--ombre); animation: entrer .16s var(--courbe) both; }
+.menu { position: fixed; z-index: 460; min-width: 208px; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 24px); padding: 5px; overflow: auto; background: var(--surface-2); border: 1px solid var(--ligne-forte); border-radius: var(--rayon); box-shadow: var(--ombre); animation: entrer .16s var(--courbe) both; }
 [data-theme='clair'] .menu { background: #fff; }
 .menu__item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 6px 10px; border-radius: 4px; }
 .menu__item:hover:not(:disabled), .menu__item:focus { background: var(--surface-3); outline: none; }
@@ -411,7 +411,7 @@ dialog.sort::backdrop { opacity: 0; transition: opacity .2s; }
 [data-theme='clair'] .avis { background: #272836; color: #fff; --texte: #fff; --texte-doux: #cfced6; --vert-texte: #7cc4b5; --cuivre-texte: #e0b084; --acier-texte: #9dbccb; }
 @keyframes avis { from { opacity: 0; transform: translateY(16px); } }
 .avis.sort { opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
-.avis__signe { color: var(--vert-texte); }
+.avis__signe { flex: none; color: var(--vert-texte); }
 .avis--alerte .avis__signe { color: var(--cuivre-texte); }
 .avis--info .avis__signe { color: var(--acier-texte); }
 .avis__texte { padding-right: 6px; }
@@ -570,6 +570,7 @@ dialog.sort::backdrop { opacity: 0; transition: opacity .2s; }
   .palette__item { min-height: 46px; }
   .palette__item .touche, .palette__pied > span:not(.palette__compte) { display: none; }
   .raccourcis { grid-template-columns: 1fr; gap: 24px; }
+  .onglets { margin-right: calc(var(--marge) * -1); padding-right: var(--marge); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
   .table--cartes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table--cartes, .table--cartes tbody { display: block; }
   .table--cartes tr { display: grid; gap: 4px; padding: 12px 16px; border-bottom: 1px solid var(--ligne); }

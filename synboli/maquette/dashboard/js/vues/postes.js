@@ -15,6 +15,12 @@
   function fiche(doc, l, x) {
     const modele = doc.querySelector('.car-postes > li').cloneNode(true), t = x[l] || {};
     const lieu = t.lieu || '', debut = t.debut || '', valeurs = [equipe(x.equipe)[2][l], t.contrat || '', lieu || debut];
+    /* comme sur le site : une valeur courte déjà employée reprend le libellé long de sa fiche d'origine */
+    const longs = {};
+    doc.querySelectorAll('.car-postes > li').forEach((li) => {
+      const dd = li.querySelectorAll('dl dd');
+      Array.prototype.forEach.call(li.querySelector('.poste__infos').children, (s, i) => { const s2 = s.cloneNode(true); s2.querySelectorAll('.visuellement-cache').forEach((n) => n.remove()); const k = i + '|' + s2.textContent.trim(); if (dd[i]) longs[k] = dd[i].textContent.trim(); });
+    });
     const d = modele.querySelector('details');
     d.open = true;
     modele.querySelector('.poste__titre').innerHTML = sansLien(t.titre) || (l === 'fr' ? 'Intitulé du poste' : 'Job title');
@@ -27,7 +33,7 @@
     if (missions.length === 1) corps.insertAdjacentHTML('beforeend', '<p class="doux">' + missions[0] + '</p>');
     else if (missions.length) corps.insertAdjacentHTML('beforeend', '<ul class="liste-reperes doux">' + missions.map((m) => '<li>' + m + '</li>').join('') + '</ul>');
     const lignes = Array.prototype.slice.call(modele.querySelectorAll('.specs__ligne'));
-    lignes.forEach((s, i) => { const dd = s.querySelector('dd'); dd.textContent = valeurs[i] || ''; s.hidden = !valeurs[i]; if (!valeurs[i]) s.remove(); });
+    lignes.forEach((s, i) => { const dd = s.querySelector('dd'); dd.textContent = longs[i + '|' + valeurs[i]] || valeurs[i] || ''; s.hidden = !valeurs[i]; if (!valeurs[i]) s.remove(); });
     if (!lieu && debut && lignes[2]) lignes[2].querySelector('dt').textContent = l === 'fr' ? 'Début' : 'Start';
     if (lieu && debut && lignes[2]) { const s = lignes[2].cloneNode(true); s.querySelector('dt').textContent = l === 'fr' ? 'Début' : 'Start'; s.querySelector('dd').textContent = debut; lignes[2].after(s); }
     const entete = doc.querySelector('.postes__entete');
@@ -79,7 +85,7 @@
       const n = candidatures(x.id).length, t = x.fr || {};
       return {
         titre: `<a class="co-lien" href="#/postes/${encodeURIComponent(x.id)}"><span class="co-nom">${ech(c.nom(x))}</span><span class="co-detail coupe">${ech([t.contrat, t.lieu || t.debut].filter(Boolean).map(C.brut).join(', '))}</span></a>`,
-        type: ech(equipe(x.equipe)[1]), candidatures: n ? `<span class="mono co-nombre">${T.nombre(n)}</span>` : '<span class="pale">Aucune</span>',
+        type: ech(equipe(x.equipe)[1]), candidatures: n ? `<span class="mono co-nombre" data-n="${n}">${T.nombre(n)}</span>` : '<span class="pale">Aucune</span>',
         langues: c.langues(x), etat: c.etats(x).map((e) => String(T.badge(e[0], e[1]))).join('')
       };
     },
