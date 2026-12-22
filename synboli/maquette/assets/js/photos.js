@@ -1,4 +1,4 @@
-/* Synboli, photographies du laboratoire (agent I)
+/* Synboli, photographies du laboratoire
    Les vraies photos du kit presse et leur révélation « tirage photographique »
 
    1. Contexte : capture, mouvement réduit, GSAP, contrat SynboliMotion
@@ -23,7 +23,7 @@
   var gsap = window.gsap;
   var ST = window.ScrollTrigger;
   var avecGsap = !!(gsap && ST);
-  /* Si le moteur de l'agent G a renoncé alors que GSAP est là, on ne bouge pas non plus.
+  /* Si le moteur de mouvement a renoncé alors que GSAP est là, on ne bouge pas non plus.
      Sans GSAP, il rend la main aux révélations CSS de la version 1 : notre repli par observateur reste dans ce ton */
   var anime = !capture && !reduit && !(avecGsap && mouvement && mouvement.actif === false);
   var avecObservateur = 'IntersectionObserver' in window;
@@ -35,7 +35,7 @@
   function borne(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function lisse(v) { return v * v * (3 - 2 * v); }
 
-  /* Appelle fn quand le préchargeur et le rideau de l'agent G sont finis, tout de suite s'il n'y en a pas */
+  /* Appelle fn quand le préchargeur et le rideau de transition sont finis, tout de suite s'il n'y en a pas */
   function quandPret(fn) {
     var fait = false;
     function va() { if (fait) return; fait = true; fn(); }
@@ -49,7 +49,7 @@
     }
   }
 
-  /* Avec le défilement doux de l'agent G (Lenis), le défilement est déjà lissé : on amortit moins les animations frottées */
+  /* Avec le défilement doux (Lenis), le défilement est déjà lissé : on amortit moins les animations frottées */
   function frotte(base) {
     var m = window.SynboliMotion;
     return m && m.lenis ? Math.min(base, .25) : base;

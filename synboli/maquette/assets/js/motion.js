@@ -1,4 +1,4 @@
-/* Synboli, moteur de mouvement (agent G), chargé sur toutes les pages après main.js
+/* Synboli, moteur de mouvement, chargé sur toutes les pages après main.js
    0. Contrat public : window.SynboliMotion et évènement « motion:pret »
    1. Contexte, courbes, outils
    2. Registre des apparitions : chaque élément masqué au départ a son filet de sécurité (observateur, veille, mise à l'état final)

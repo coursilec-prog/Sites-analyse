@@ -1,4 +1,4 @@
-/* Synboli, page Technologie : visualiseur 3D de chaîne de polymère et récit au défilement (agent K)
+/* Synboli, page Technologie : visualiseur 3D de chaîne de polymère et récit au défilement
 
    1. Géométrie de manuel des trois chaînes vinyliques (longueurs et angles de liaison usuels, zigzag tout trans)
    2. Programmes d'animation : polymérisation maillon après maillon, mue d'une famille à l'autre, retrait
