@@ -639,7 +639,9 @@ function sceneDuo(c) {
   function ranger() {
     const b = c.boite.getBoundingClientRect(), l0 = lieux[0].getBoundingClientRect(); u = Math.min(l0.width / 7.1, l0.height / 4.55); const D = c.hauteur / (2 * u * Math.tan(c.camera.fov * Math.PI / 360)); c.camera.position.set(0, 0, D); c.camera.near = 1; c.camera.far = D + 60; c.camera.lookAt(0, 0, 0); c.camera.updateProjectionMatrix();
     O.forEach((o, k) => { const r = lieux[k].getBoundingClientRect(); o.g.position.set((r.left + r.width / 2 - b.left - c.largeur / 2) / u, (c.hauteur / 2 - (r.top + r.height / 2 - b.top)) / u - (k ? 1.42 : -.12), 0); });
-    const large = Math.abs(A.g.position.x - B.g.position.x) > 3, s = c.cle.shadow.camera, p = large ? 9 : 5; s.left = s.bottom = -p; s.right = s.top = p; s.far = 60; s.updateProjectionMatrix(); O.etage = !large;
+    /* le casier recule un peu, à taille égale à l'écran : son ombre passe derrière le gabarit */
+    const recul = Math.abs(A.g.position.x - B.g.position.x) > 3 ? 3.4 : 0, f2 = (D + recul) / D; A.g.position.multiplyScalar(f2); A.g.position.z = -recul; A.g.scale.setScalar(f2);
+    const large = Math.abs(A.g.position.x - B.g.position.x) > 3, s = c.cle.shadow.camera, p = large ? Math.max(9, Math.abs(A.g.position.x - B.g.position.x) / 2 + 6.4) : 5; s.left = s.bottom = -p; s.right = s.top = p; s.far = 60; s.updateProjectionMatrix(); O.etage = !large;
   }
   function eclairer() { /* la lampe suit l'objet à l'écran quand ils sont l'un sous l'autre */
     let y = (A.g.position.y + B.g.position.y) / 2, x = 0; if (O.etage) { const r = lieux.map((n) => { const q = n.getBoundingClientRect(); return Math.abs(q.top + q.height / 2 - innerHeight / 2); }); const o = r[0] < r[1] ? A : B; y = o.g.position.y; x = o.g.position.x; }

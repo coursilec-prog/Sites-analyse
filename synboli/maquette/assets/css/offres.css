@@ -117,7 +117,8 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 /* les marqueurs reprennent les tiges : levée, enfoncée, connue */
 .per-plan__marque { align-self: center; width: 11px; height: 26px; border-radius: 6px 6px 2px 2px; background: var(--offre-plein); }
 .per-plan__cle--passer .per-plan__marque { width: 13px; height: 13px; border-radius: 50%; background: var(--sable, #e4d7c5); box-shadow: inset 0 0 0 1px rgba(var(--encre-rgb), .28); }
-.per-plan__cle--connu .per-plan__marque { width: 13px; height: 13px; border-radius: 50%; background: var(--encre); }
+.per-plan__cle--connu .per-plan__marque { width: 13px; height: 13px; border-radius: 50%; background: #272836; }
+:root[data-theme="sombre"] .per-plan__cle--connu .per-plan__marque { box-shadow: 0 0 0 1.5px rgba(var(--encre-rgb), .6); }
 .per-plan__chiffre { min-width: 1.2em; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 500; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .per-plan__mot { font-size: .9375rem; color: var(--texte-doux); }
 .per-plan__zone { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; }

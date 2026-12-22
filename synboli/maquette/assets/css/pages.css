@@ -176,7 +176,6 @@
 .applications__entete { display: none; }
 .applications > .application:first-child, .applications__entete + .application { border-top: 1px solid var(--encre); }
 .application { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px 12px; padding-block: 28px; border-bottom: 1px solid var(--ligne); }
-.application__num { grid-row: 1 / span 3; padding-top: .35em; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; color: var(--texte-doux); }
 .application__corps { display: grid; gap: 8px; min-width: 0; }
 .application__titre { font-size: clamp(1.25rem, 1.6vw, 1.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -.016em; }
 .application__corps p { max-width: 32em; color: var(--texte-doux); }
@@ -191,8 +190,7 @@
   .applications__entete span:nth-child(3) { grid-column: 10 / span 3; }
   .applications__entete + .application { border-top: 0; }
   .application { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gouttiere); padding-block: 36px; transition: background-color .35s var(--courbe); }
-  .application__num { grid-row: auto; grid-column: 1; }
-  .application__corps { grid-column: 2 / span 5; }
+    .application__corps { grid-column: 2 / span 5; }
   .application__familles { grid-column: 7 / span 3; }
   .application__proprietes { grid-column: 10 / span 3; }
 }
@@ -327,7 +325,7 @@
 .prose ul > li { position: relative; padding-left: 22px; }
 .prose ul > li::before { content: ''; position: absolute; left: 1px; top: .62em; width: 7px; height: 7px; border: 1.5px solid var(--acier-fonce); border-radius: 50%; }
 .prose ol { display: grid; gap: .5em; padding-left: 1.6em; }
-.prose ol > li::marker { font-family: var(--mono); font-size: .8em; color: var(--texte-doux); }
+.prose ol > li::marker { color: var(--texte-doux); }
 .prose dl { display: grid; border-top: 1px solid var(--ligne-forte); }
 .prose dl > div { display: grid; gap: 4px 24px; padding-block: 12px; border-bottom: 1px solid var(--ligne); }
 .prose dt { font-family: var(--police); font-size: .8125rem; line-height: 1.9; color: var(--texte-doux); }

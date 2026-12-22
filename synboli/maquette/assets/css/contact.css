@@ -1,6 +1,6 @@
 /* Synboli, pages Carrières, Contact, Mentions légales et 404 (careers.html, contact.html, legal.html, 404.html)
    Chargée après pages.css. Préfixes : con- (contact et éléments partagés), car- (carrières), leg- (mentions légales), err- (page 404)
-   1. Partagé : flèche vers le bas, repères mono d'ouverture
+   1. Partagé : flèche vers le bas, repères d'ouverture
    2. Carrières : atouts  3. Laboratoire et photos  4. Chaîne des postes  5. Filtre par équipe  6. Postes dépliables
    7. Contact : deux voies  8. Formulaire  9. Résumé des erreurs, conseils, envoi  10. Message prêt  11. Plan schématique
    12. Mentions légales  13. Page 404  14. Mouvement réduit et capture */
@@ -11,7 +11,7 @@
 .bouton .con-icone-bas { transform: rotate(90deg); }
 .bouton:hover .con-icone-bas { transform: rotate(90deg) translateX(3px); }
 
-/* Repères mono d'ouverture (même famille que l'ouverture du constructeur de défi) :
+/* Repères d'ouverture (même famille que l'ouverture du constructeur de défi) :
    <ul class="con-reperes"><li><svg class="icone">…</svg>Texte</li></ul>, ou un lien par ligne */
 .con-reperes { display: grid; border-top: 1px solid var(--ligne-forte); }
 .con-reperes > li { display: flex; align-items: center; gap: 14px; min-height: 52px; padding-block: 4px; border-bottom: 1px solid var(--ligne);
@@ -30,7 +30,7 @@
 
 @keyframes con-entree { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* 2. Carrières : quatre raisons de nous rejoindre, numérotées dans un petit anneau (écho au disque du logo) */
+/* 2. Carrières : quatre raisons de nous rejoindre */
 .car-atouts { display: grid; gap: 40px var(--gouttiere); }
 .car-atout { display: grid; gap: 12px; align-content: start; padding-top: 20px; border-top: 1px solid var(--encre); }
 .car-atout .doux { max-width: 24em; }

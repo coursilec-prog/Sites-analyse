@@ -671,3 +671,9 @@ dialog.sort::backdrop { opacity: 0; transition: opacity .2s; }
   .cote, .barre, .vu-comme, .voile, .avis-zone, .vue-tete__actions, .outils, .socle { display: none !important; }
   .contenu { border: 0; } .vue { padding: 0; animation: none; } .fiche, .cle { break-inside: avoid; box-shadow: none; }
 }
+
+/* 15. Au doigt : des zones de 40 pixels au moins, sans changer le dessin */
+@media (pointer: coarse) {
+  .coche { position: relative; } .coche::before { content: ''; position: absolute; inset: -14px; }
+  .bt--mini, .graphe__voir, .md-filtre, .connexion__marque { min-height: 40px; }
+}
