@@ -40,11 +40,13 @@ function chapelet(c, n, o = {}) {
   };
 }
 
-/* Doublure d'ombre : la forme fine se montre, une forme grossière porte son ombre ; deux fois moins de triangles pour la même image */
+/* Doublure d'ombre : la forme fine n'est dessinée qu'à l'image, une forme grossière ne l'est que dans la carte d'ombre ; deux fois moins de triangles */
 function doublure(c, mesh, geometrie, profondeur) {
   const { T } = c, m = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), d = mesh.isInstancedMesh ? new T.InstancedMesh(geometrie, m, mesh.count) : new T.Mesh(geometrie, m);
   if (mesh.isInstancedMesh) d.instanceMatrix = mesh.instanceMatrix;
   if (profondeur) d.customDepthMaterial = profondeur;
+  const cacher = (o) => { if (o.isInstancedMesh) { o.userData.n = o.count; o.count = 0; } else o.geometry.setDrawRange(0, 0); }, rendre = (o) => { if (o.isInstancedMesh) o.count = o.userData.n; else o.geometry.setDrawRange(0, Infinity); };
+  mesh.onBeforeShadow = () => cacher(mesh); mesh.onAfterShadow = () => rendre(mesh); d.onBeforeRender = () => cacher(d); d.onAfterRender = () => rendre(d);
   mesh.castShadow = false; d.castShadow = true; d.frustumCulled = false; d.renderOrder = -2; mesh.add(d); return d;
 }
 
@@ -113,7 +115,7 @@ function sceneSymbole(c, o = {}) {
   const { T, scene, camera } = c, g = new T.Group(), leger = c.tactile || petit();
   const corps = new T.Mesh(symbole(T, o.pas || (leger ? 64 : 88)), c.matiere(c.teintes.acier)); corps.receiveShadow = true; doublure(c, corps, symbole(T, 30));
   const fil = filSymbole(T, o.ampleur || 1); fil.arcLengthDivisions = 400;
-  const L = fil.getLength(), P = new T.Vector3(), N = 2 * Math.round(L / .272), billes = chapelet(c, N, { ombres: true, l: leger ? 20 : 26, h: leger ? 14 : 18 });
+  const L = fil.getLength(), P = new T.Vector3(), N = 2 * Math.round(L / .272), billes = chapelet(c, N, { ombres: true, l: leger ? 16 : 22, h: leger ? 11 : 15 });
   g.add(corps, billes.mesh); scene.add(g);
   const plan = sol(c, -1.42, c.sombre ? .5 : .15);
   let avance = 0, elan = 0, entree = c.calme ? 1 : 0;
@@ -422,7 +424,7 @@ function sceneRompue(c) {
   const quatre = [[.42, 1.42], [-.96, -.42], [.94, -.42]], barreDe = [[.42, 1.42], [.42, -1.46]];
   [-2.62, 2.5].forEach((x) => { suit(quatre, x); suit(barreDe, x); });
   const Z = 24, rx = 1, ry = 1.42, trou = 5; { const T0 = 400, l = [0]; for (let i = 1; i <= T0; i++) l.push(l[i - 1] + Math.hypot(rx * (Math.cos(i / T0 * TAU) - Math.cos((i - 1) / T0 * TAU)), ry * (Math.sin(i / T0 * TAU) - Math.sin((i - 1) / T0 * TAU)))); for (let k = 0; k < Z; k++) { const s = l[T0] * k / Z; let i = 0; while (l[i + 1] < s) i++; const a = i / T0 * TAU; pts.push({ x: rx * Math.cos(a), y: ry * Math.sin(a), anneau: k }); } }
-  const N = pts.length, ix = pts.findIndex((p) => p.anneau === trou), place = pts[ix], billes = chapelet(c, N, { ombres: true, l: 26, h: 18 }), g = new T.Group(); g.add(billes.mesh); scene.add(g);
+  const N = pts.length, ix = pts.findIndex((p) => p.anneau === trou), place = pts[ix], billes = chapelet(c, N, { ombres: true, l: 22, h: 15 }), g = new T.Group(); g.add(billes.mesh); scene.add(g);
   const plan = sol(c, SOL, .15), vise = viseur(c), V = new T.Vector3(), rnd = alea(7);
   const e = pts.map((p, i) => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: i === ix ? .235 : p.anneau !== undefined ? (p.anneau % 2 ? .19 : .125) : (i % 2 ? .125 : .19), d: rnd() }));
   /* aux croisements des traits, la bille la plus récente cède la place */
@@ -487,7 +489,7 @@ function sceneRompue(c) {
 /* --- 6. La relance : une chaîne suspendue sous l'appel final ---------------- */
 
 function sceneRelance(c) {
-  const { T, scene, camera, boite, teintes: t } = c, leger = c.tactile || petit(), MAX = 71; let N = MAX; const billes = chapelet(c, MAX, { ombres: true, l: leger ? 20 : 26, h: leger ? 14 : 18 }); scene.add(billes.mesh);
+  const { T, scene, camera, boite, teintes: t } = c, leger = c.tactile || petit(), MAX = 71; let N = MAX; const billes = chapelet(c, MAX, { ombres: true, l: leger ? 16 : 22, h: leger ? 11 : 15 }); scene.add(billes.mesh);
   const suite = ['sable', 'acier', 'cuivre', 'blanc', 'carmin', 'acier', 'vert', 'sable', 'blanc'], tailles = [.36, .27, .42, .3, .34, .46, .28, .38, .31];
   const [x, y, z, ax, ay, az, r] = Array.from({ length: 7 }, () => new Float32Array(MAX)), HAUT = 1.5, FLECHE = 2.5;
   for (let i = 0; i < MAX; i++) r[i] = i % 2 ? .19 : tailles[(i / 2) % 9 | 0];

@@ -588,12 +588,19 @@ function sceneBocal(c) {
   bouchon.v = bouchon.c = 1;
   function remplirTout() { while (G.n < N) { const i = G.verser(.2), a = i * 3, t = i / N, an = i * 2.399, d = Math.sqrt((i * .618) % 1) * (RI - r); G.X[a] = Math.cos(an) * d; G.X[a + 1] = r + t * 3.3; G.X[a + 2] = Math.sin(an) * d; G.V[a + 1] = 0; } for (let t = 0; t < 230; t++) { const k = t < 130 ? 12 : 0; G.pas(.0125, Math.cos(t * .35) * k, -13, Math.sin(t * .35) * k); } /* un tour de main nivelle le tas */ G.touche.fill(1); bouchon.v = bouchon.c = 0; dessiner(0); peser(0); poser(); }
 
-  const cible = new T.Vector3(0, 2.08, 0), dir = new T.Vector3(.0, .2, 1);
+  const cible = new T.Vector3(0, 2.05, 0), dir = new T.Vector3(.0, .2, 1);
+  /* colonnes sur écran large ; sur écran étroit, le bocal tient entre le texte et la masse, quelle que soit la hauteur */
+  function cadre() {
+    const b = c.boite.getBoundingClientRect(), t = racine.querySelector('.dis-kilo__texte').getBoundingClientRect(), m = racine.querySelector('.dis-kilo__pesee').getBoundingClientRect(), haut = t.bottom - b.top, bas = m.top - b.top;
+    if (m.left > t.right - 4) { cadrer(c, cible, dir, 7, 5.7); decaler(c, 0, .02); return; }
+    cadrer(c, cible, dir, 4.3, 4.9 * c.hauteur / Math.max(150, bas - haut)); decaler(c, 0, (haut + bas) / 2 / c.hauteur - .5);
+  }
+  if (doc.fonts) doc.fonts.ready.then(() => { cadre(); c.dessiner(); }, () => {});
   theme(c.teintes); if (c.calme) remplirTout(); else { dessiner(0); peser(0); poser(); }
   if (doc.fonts) doc.fonts.load('500 20px "Plex Mono"').then(() => { const v = affiche; affiche = -1; afficher(v); c.dessiner(); }, () => {});
   function theme(t) { mCorps.color.copy(c.sombre ? t.grisClair : t.blanc); mPlateau.color.copy(t.blanc); mCouvercle.color.copy(t.nuit); mVerre.color.copy(t.acier).lerp(t.blanc, .35); clair.set(c.sombre ? 0x63c3ae : 0x1f8f79); sol.regler(); contact.material.opacity = c.sombre ? .6 : .34; const v = affiche; affiche = -1; if (v >= 0) afficher(v); sale = true; dessiner(0); }
   return {
-    taille(l, h) { const etroit = l < 760; cible.y = etroit ? 1.95 : 2.05; cadrer(c, cible, dir, etroit ? 4.5 : 7, etroit ? 6.9 : 5.7); decaler(c, 0, etroit ? .055 : .02); },
+    taille: cadre,
     image(dt) { monde.rotation.y = c.pointeur.x * .1; if (dt) avancer(Math.min(dt, .034)); },
     fixe() {}, theme, allege(n) { niv = n + 1; },
     detruire() { c.boite.removeEventListener('pointerdown', appuyer); window.removeEventListener('pointerup', lacher); window.removeEventListener('pointercancel', lacher); if (bouton) bouton.removeEventListener('click', secouer); }
