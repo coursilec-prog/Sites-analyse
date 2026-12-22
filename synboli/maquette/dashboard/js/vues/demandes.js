@@ -139,6 +139,7 @@
   var arrivees = {};
   var ouverte = '';
   var R = {};          /* repères du document */
+  var annonces = {};   /* avis d'arrivée encore affichés, par demande */
 
   var TRIS = [
     { v: 'recentes', t: 'Plus récentes', f: function (a, b) { return b.date < a.date ? -1 : 1; } },
@@ -691,6 +692,7 @@
     var avant = ouverte;
     ouverte = id || '';
     var d = ouverte && une(ouverte);
+    if (ouverte && annonces[ouverte]) { annonces[ouverte].fermer(); delete annonces[ouverte]; }
     if (ouverte && !d) { ouverte = ''; T.message('Cette demande n’existe plus', { ton: 'info' }); T.aller('#/demandes', true); return; }
     if (d && !d.lue && silenceLecture !== d.id) { delete arrivees[d.id]; M.changer('demandes', d.id, { lue: true }); }
     silenceLecture = '';
@@ -954,8 +956,11 @@
       if (!neuves.length || !T.peut('demandes')) return;
       var d = neuves[0], gauche = R.vue && R.vue.isConnected && R.vue.querySelector('.dem-gauche');
       /* la boîte ouverte à l'écran montre déjà la nouvelle ligne : l'avis ne sert qu'ailleurs, et part dès que la demande est ouverte */
-      if (gauche && gauche.offsetParent) return;
-      charge.then(function () { annonces[d.id] = T.message((d.source === 'candidature' ? 'Nouvelle candidature : ' : d.source === 'defi' ? 'Nouveau défi : ' : 'Nouveau message : ') + qui(d), { ton: 'info', action: { texte: 'Ouvrir', faire: function () { T.aller('#/demandes/' + d.id); } } }); });
+      charge.then(function () {
+        var texte = (d.source === 'candidature' ? 'Nouvelle candidature : ' : d.source === 'defi' ? 'Nouveau défi : ' : 'Nouveau message : ') + qui(d);
+        if (gauche && gauche.offsetParent) { T.annoncer(texte); return; }
+        annonces[d.id] = T.message(texte, { ton: 'info', action: { texte: 'Ouvrir', faire: function () { T.aller('#/demandes/' + d.id); } } });
+      });
     });
   }, { once: true });
 

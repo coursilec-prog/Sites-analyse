@@ -87,21 +87,22 @@
     memoire[k] = liste;
     return liste;
   }
-  /* Les demandes des dernières semaines sont celles de la boîte Demandes : chaque fiche d'exemple est rattachée à une visite de son jour.
-     Avant ce relevé, elles sont tirées au même rythme. */
+  /* Les demandes et les inscriptions des dernières semaines sont celles des vues Demandes et Newsletter : chaque fiche d'exemple est
+     rattachée à une visite de son jour. Avant ce relevé, elles sont tirées au même rythme. */
   var RELEVE = 90, relie = {};
   var PAGE_ENVOI = { defi: 'challenge', candidature: 'careers', contact: 'contact' };
   function fiches() {
-    if (!window.Magasin) return [];
-    return window.Magasin.liste('demandes').filter(function (d) { return d.exemple; });
+    var M = window.Magasin, garde = function (x) { return x.exemple; };
+    return { demandes: M ? M.liste('demandes').filter(garde) : [], inscrits: M ? M.liste('inscrits').filter(garde) : [] };
   }
   function jourRelie(decalage, toutes) {
     var base = jour(decalage);
-    if (decalage >= RELEVE || !toutes.length) return base;
-    var k = cle(minuit(decalage)), duJour = toutes.filter(function (d) { return cle(new Date(d.date)) === k; });
-    var signature = k + duJour.map(function (d) { return d.id + d.date; }).join();
+    var parDemande = toutes.demandes.length > 0, parInscrit = toutes.inscrits.length > 0;
+    if (decalage >= RELEVE || (!parDemande && !parInscrit)) return base;
+    var k = cle(minuit(decalage)), ceJour = function (x) { return cle(new Date(x.date)) === k; }, duJour = toutes.demandes.filter(ceJour), venus = toutes.inscrits.filter(ceJour);
+    var signature = [k, parDemande, parInscrit].concat(duJour.concat(venus).map(function (d) { return d.id + d.date + (d.langue || ''); })).join();
     if (relie[k] && relie[k].signature === signature) return relie[k].liste;
-    var liste = base.map(function (v) { var c = {}, n; for (n in v) c[n] = v[n]; c.demande = false; return c; }), pris = {};
+    var liste = base.map(function (v) { var c = {}, n; for (n in v) c[n] = v[n]; if (parDemande) c.demande = false; if (parInscrit) c.inscription = false; return c; }), pris = {};
     duJour.forEach(function (d) {
       var t = new Date(d.date).getTime(), page = PAGE_ENVOI[d.source] || 'contact', choix = -1, ecart = Infinity;
       liste.forEach(function (v, i) {
@@ -115,6 +116,14 @@
       if (v.pages.indexOf(page) < 0) { v.pages = v.pages.concat(page); v.temps = v.temps.concat(page === 'challenge' ? 196 : 88); v.duree += page === 'challenge' ? 196 : 88; }
       if (page === 'challenge') v.defi = true;
       v.demande = true; v.envois = [page]; v.t = t - v.duree * 1000;
+    });
+    venus.forEach(function (x) {
+      var t = new Date(x.date).getTime(), choix = null, ecart = Infinity;
+      liste.forEach(function (v) {
+        var e = Math.abs(v.t - t) + (v.langue === x.langue ? 0 : JOUR) + (x.source !== 'actualites' || v.pages.indexOf('news') >= 0 ? 0 : JOUR / 2);
+        if (!v.inscription && e < ecart) { ecart = e; choix = v; }
+      });
+      if (choix) choix.inscription = true;
     });
     liste.sort(function (a, b) { return a.t - b.t; });
     relie[k] = { signature: signature, liste: liste };

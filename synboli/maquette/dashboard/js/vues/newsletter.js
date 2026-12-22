@@ -266,8 +266,9 @@
   }
 
   function chiffres(boite) {
-    const l = inscrits(), a = l.filter((i) => i.statut !== 'desinscrit'), mois = Date.now() - 30 * 86400000, avant = Date.now() - 60 * 86400000;
-    const neufs = l.filter((i) => +new Date(i.date) >= mois).length, precedents = l.filter((i) => +new Date(i.date) >= avant && +new Date(i.date) < mois).length;
+    const l = inscrits(), a = l.filter((i) => i.statut !== 'desinscrit'), jourPres = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n + 1); return +d; }, mois = jourPres(30), avant = jourPres(60);
+    /* trente jours de calendrier et adresses actives, comme sur la vue d'ensemble */
+    const neufs = a.filter((i) => +new Date(i.date) >= mois).length, precedents = a.filter((i) => +new Date(i.date) >= avant && +new Date(i.date) < mois).length;
     const fr = a.filter((i) => i.langue !== 'en').length, serie = [];
     for (let s = 11; s >= 0; s--) { const t = Date.now() - s * 7 * 86400000; serie.push(l.filter((i) => +new Date(i.date) <= t && i.statut !== 'desinscrit').length); }
     const ex = l.some((i) => i.exemple) ? 'exemples compris' : '';
@@ -739,7 +740,13 @@
         if (b.image) adresseImage(b.image).then((u) => { if (u) { const im = new Image(); im.alt = ''; im.src = u; T.q('.nl-image__vue', v).replaceChildren(im); } });
         v.addEventListener('click', () => C().choisirImage({ titre: 'Image de la lettre', courant: b.image ? Object.assign({ alt: b.alt }, b.image) : null }).then((x) => {
           if (!x) return;
+          /* la légende décrivait l'ancienne photo : elle part avec elle, sauf si seule la taille du fichier change */
+          const photo = (i) => (i ? i.media || String(i.src).replace(/-\d+(\.\w+)$/, '$1') : ''), avant = photo(b.image), legende = b.legende;
           b.image = x.media ? { media: x.media } : { src: x.src }; b.alt = Object.assign({ fr: '', en: '' }, x.alt);
+          if (avant && avant !== photo(b.image) && legende && (legende.fr || legende.en)) {
+            b.legende = { fr: '', en: '' };
+            T.message('Légende retirée, elle décrivait l’ancienne photo', { ton: 'info', annuler: () => { b.legende = legende; blocs(); garder(true); } });
+          }
           blocs(); garder(true);
         }));
         corps.append(v, ligne({ nom: 'Description, lue quand l’image ne s’affiche pas', valeur: (b.alt || {})[l()], sur: (x) => { b.alt = b.alt || {}; b.alt[l()] = x; alerter(); } }), ligne({ nom: 'Légende, facultative', valeur: (b.legende || {})[l()], sur: (x) => { b.legende = b.legende || {}; b.legende[l()] = x; } }));
