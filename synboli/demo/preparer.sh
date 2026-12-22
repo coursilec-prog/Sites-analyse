@@ -17,8 +17,9 @@ mkdir -p public
 curl -fsSL "https://codeload.github.com/$DEPOT/tar.gz/$VERSION" \
   | tar -xz -C public --strip-components=3 --wildcards "*/synboli/maquette/*"
 test -f public/index.html
+test -f public/dashboard/index.html
 
-for page in public/*.html public/fr/*.html; do
+for page in public/*.html public/fr/*.html public/dashboard/*.html; do
   [ -f "$page" ] || continue
   sed -i "s#<meta property=\"og:image\" content=\"\.\./assets/#<meta property=\"og:image\" content=\"assets/#" "$page"
   grep -q '<meta name="robots"' "$page" \
@@ -29,7 +30,7 @@ for page in public/*.html public/fr/*.html; do
 done
 
 # Les commentaires de travail ne partent pas en ligne
-node -e 'const f=require("fs");for(const d of ["public","public/fr"])if(f.existsSync(d))for(const n of f.readdirSync(d))if(n.endsWith(".html")){const p=d+"/"+n;f.writeFileSync(p,f.readFileSync(p,"utf8").replace(/[ \t]*<!--[\s\S]*?-->\n?/g,""))}'
+node -e 'const f=require("fs");for(const d of ["public","public/fr","public/dashboard"])if(f.existsSync(d))for(const n of f.readdirSync(d))if(n.endsWith(".html")){const p=d+"/"+n;f.writeFileSync(p,f.readFileSync(p,"utf8").replace(/[ \t]*<!--[\s\S]*?-->\n?/g,""))}'
 
 # La page introuvable peut s'afficher à n'importe quelle adresse : ses liens partent de la racine
 if [ -f public/404.html ]; then
