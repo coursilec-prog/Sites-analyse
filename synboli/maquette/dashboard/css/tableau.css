@@ -406,15 +406,18 @@ dialog.sort::backdrop { opacity: 0; transition: opacity .2s; }
 .menu__entete { padding: 7px 10px 5px; color: var(--texte-pale); }
 .bulle { position: fixed; z-index: 500; max-width: 260px; padding: 6px 10px; border-radius: 4px; background: var(--plein); color: var(--plein-texte); font-size: .75rem; line-height: 1.4; pointer-events: none; animation: voiler .12s both; }
 
-.avis-zone { position: fixed; left: 50%; bottom: 22px; z-index: 450; display: grid; gap: 8px; justify-items: center; width: max-content; max-width: calc(100vw - 32px); translate: -50% 0; pointer-events: none; }
+.avis-zone { position: fixed; left: 50%; bottom: 22px; z-index: 450; display: grid; gap: 8px; justify-items: center; width: max-content; max-width: min(620px, calc(100vw - 32px)); translate: -50% 0; pointer-events: none; transition: bottom .2s var(--courbe); }
 .avis { position: relative; display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 42px; padding: 6px 6px 6px 14px; overflow: hidden; border: 1px solid var(--ligne-forte); border-radius: var(--rayon); background: var(--surface-3); color: var(--texte); box-shadow: var(--ombre); pointer-events: auto; animation: avis .32s var(--courbe) both; }
 [data-theme='clair'] .avis { background: #272836; color: #fff; --texte: #fff; --texte-doux: #cfced6; --vert-texte: #7cc4b5; --cuivre-texte: #e0b084; --acier-texte: #9dbccb; }
 @keyframes avis { from { opacity: 0; transform: translateY(16px); } }
 .avis.sort { opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
-.avis__signe { flex: none; color: var(--vert-texte); }
+.avis__signe { flex: none; width: 16px; height: 16px; color: var(--vert-texte); }
+/* les actions passent sous le texte quand la ligne est trop courte */
+.avis__mots { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; flex: 1 1 auto; min-width: 0; }
+.avis__actions { display: flex; flex: none; margin-left: auto; }
 .avis--alerte .avis__signe { color: var(--cuivre-texte); }
 .avis--info .avis__signe { color: var(--acier-texte); }
-.avis__texte { padding-right: 6px; }
+.avis__texte { flex: 1 1 auto; max-width: 100%; padding: 4px 6px 4px 0; line-height: 1.4; }
 .avis__action { min-height: 28px; padding: 0 10px; border-radius: 4px; font-weight: 600; color: var(--cuivre-texte); white-space: nowrap; }
 .avis__action:hover { background: rgba(255, 255, 255, .09); }
 .avis__fermer { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 4px; color: var(--texte-doux); }

@@ -13,6 +13,7 @@ Ce qui est vérifié
                 le texte des fichiers assets/data/*.json est contrôlé de la même façon
     français    en plus : apostrophes courbes, espace insécable avant : ; ? ! % € et dans les durées,
                 aucun mot anglais oublié (les titres d'ouvrages et noms propres sont admis)
+    attributs   chaque attribut data qui contient un texte est connu de traduire.py, donc traduit et relu
     structure   lang="en" ou "fr", un seul h1, un titre et une description, les trois repères communs, hreflang réciproques
     liens       chaque lien interne mène à une page qui existe, chaque ancre à un identifiant qui existe
     images      chaque image existe, porte ses dimensions et un texte de remplacement
@@ -26,6 +27,8 @@ import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+
+import traduire
 
 RACINE = Path(__file__).resolve().parent.parent / 'maquette'
 INTERDITS = {'.': 'point', '-': 'tiret', '–': 'tiret', '—': 'tiret', '‐': 'tiret', '‑': 'tiret', '−': 'tiret',
@@ -49,15 +52,15 @@ ANGLAIS = re.compile(r'\b(the|and|with|of|for|from|our|your|we|you|is|are|to|by|
                      r'samples?|lab|loading|close|home|step|month|months|years|weeks|tested|testing|target|properties|challenge|offers?)\b', re.I)
 TITRES_ANGLAIS = re.compile(r"Recent advances in the synthesis of borinic acid derivatives|Top 100 Science Start ups to Watch|"
                             r"The Execution Game|Tomorrow's Champions|Falling Walls( Venture)?|SIL Open Font License")
-ATTRIBUTS_LUS = ('alt', 'title', 'aria-label', 'placeholder', 'data-nom', 'data-detail', 'data-legende', 'data-texte',
-                 'data-curseur', 'data-libelle', 'data-modele', 'data-un', 'data-plusieurs', 'data-salutation', 'data-signature',
-                 'data-sujet', 'data-sujet-societe')
+ATTRIBUTS_LUS = traduire.ATTRIBUTS   # attributs affichés ou lus à voix haute : une seule liste pour traduire et pour contrôler
+# un attribut data qui contient une phrase, un modèle ({n}…) ou un mot écrit comme un texte finit à l'écran : il doit être dans cette liste
+PHRASE = re.compile(r"[^\W\d_]{2,}[,:'’]?\s+[^\W\d_{]*[^\W\d_]|\{\w+\}|^[A-ZÀ-Ý][a-zà-ÿ]+$")
 
 
 class Lecteur(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.textes, self.ids, self.liens, self.images = [], set(), [], []
+        self.textes, self.ids, self.liens, self.images, self.oublies = [], set(), [], [], []
         self.alternatives = {}
         self.h1 = 0
         self.titre = self.description = self.langue = ''
@@ -89,6 +92,9 @@ class Lecteur(HTMLParser):
         for nom in ATTRIBUTS_LUS:
             if a.get(nom):
                 self.textes.append((a[nom], self.getpos()[0], nom))
+        for nom, valeur in attrs:
+            if nom.startswith('data-') and nom not in ATTRIBUTS_LUS and valeur and PHRASE.search(valeur):
+                self.oublies.append((nom, valeur, self.getpos()[0]))
 
     def handle_startendtag(self, balise, attrs):
         self.handle_starttag(balise, attrs)
@@ -163,6 +169,8 @@ def controler(page, lecteurs, langue='en'):
         if faute:
             extrait = ' '.join(texte.split())[:90]
             soucis.append(f'ligne {ligne}  rédaction  {faute} dans {origine} : « {extrait} »')
+    for nom, valeur, ligne in l.oublies:
+        soucis.append(f'ligne {ligne}  attributs  {nom} contient un texte sans être dans ATTRIBUTS de traduire.py : « {valeur[:90]} »')
     if l.langue != langue:
         soucis.append(f'structure  <html lang="{langue}"> attendu')
     attendues = {'en': page.name, 'fr': 'fr/' + page.name} if langue == 'en' else {'en': '../' + page.name, 'fr': page.name}

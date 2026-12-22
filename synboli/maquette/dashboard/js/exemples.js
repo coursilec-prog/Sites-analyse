@@ -1,8 +1,9 @@
 /* Synboli, données d'exemple du tableau de bord (window.TableauExemples)
 
    Les fiches d'exemple (demandes, inscrits, campagnes, équipe) sont dans donnees/exemples.json, datées en minutes avant l'ouverture.
-   visites(jours)      série quotidienne, la plus ancienne en premier :
+   visites(jours, c)   série quotidienne, la plus ancienne en premier :
                        [ { date: 'AAAA-MM-JJ', visites, visiteurs, vues, duree, defis, demandes, inscriptions } ]
+                       le jour décalé de « c » s'arrête à l'heure qu'il est, pour comparer deux périodes égales
    sessions(jours, d)  détail des visites des « jours » derniers jours, décalé de « d » jours vers le passé
    evenements(jours)   les mêmes visites, une ligne par page vue, dans la forme de Magasin.visites()
    reference(demande)  référence d'un défi, dont l'année et le mois suivent la date de la demande
@@ -72,7 +73,7 @@
         suivante = alea() > .36;
       }
       var defi = pages.indexOf('challenge') >= 0 && alea() < .55;
-      var envoye = defi ? alea() < .2 : pages.indexOf('contact') >= 0 && alea() < .11;
+      var envoye = defi ? alea() < .035 : pages.indexOf('contact') >= 0 && alea() < .02;
       var inscription = alea() < .011;
       var h = +tirer(alea, heures), t = d.getTime() + h * 3600000 + Math.floor(alea() * 3600000);
       var temps = pages.map(function (p) { return Math.round(14 + Math.pow(alea(), 1.8) * 130) + (p === 'challenge' && defi ? 60 + Math.round(alea() * 200) : 0); });
@@ -86,6 +87,40 @@
     memoire[k] = liste;
     return liste;
   }
+  /* Les demandes des dernières semaines sont celles de la boîte Demandes : chaque fiche d'exemple est rattachée à une visite de son jour.
+     Avant ce relevé, elles sont tirées au même rythme. */
+  var RELEVE = 90, relie = {};
+  var PAGE_ENVOI = { defi: 'challenge', candidature: 'careers', contact: 'contact' };
+  function fiches() {
+    if (!window.Magasin) return [];
+    return window.Magasin.liste('demandes').filter(function (d) { return d.exemple; });
+  }
+  function jourRelie(decalage, toutes) {
+    var base = jour(decalage);
+    if (decalage >= RELEVE || !toutes.length) return base;
+    var k = cle(minuit(decalage)), duJour = toutes.filter(function (d) { return cle(new Date(d.date)) === k; });
+    var signature = k + duJour.map(function (d) { return d.id + d.date; }).join();
+    if (relie[k] && relie[k].signature === signature) return relie[k].liste;
+    var liste = base.map(function (v) { var c = {}, n; for (n in v) c[n] = v[n]; c.demande = false; return c; }), pris = {};
+    duJour.forEach(function (d) {
+      var t = new Date(d.date).getTime(), page = PAGE_ENVOI[d.source] || 'contact', choix = -1, ecart = Infinity;
+      liste.forEach(function (v, i) {
+        var e = Math.abs(v.t - t) + (v.langue === d.langue ? 0 : JOUR);
+        if (!pris[i] && e < ecart) { ecart = e; choix = i; }
+      });
+      if (choix < 0) return;
+      pris[choix] = true;
+      var v = liste[choix];
+      v.langue = d.langue || v.langue;
+      if (v.pages.indexOf(page) < 0) { v.pages = v.pages.concat(page); v.temps = v.temps.concat(page === 'challenge' ? 196 : 88); v.duree += page === 'challenge' ? 196 : 88; }
+      if (page === 'challenge') v.defi = true;
+      v.demande = true; v.envois = [page]; v.t = t - v.duree * 1000;
+    });
+    liste.sort(function (a, b) { return a.t - b.t; });
+    relie[k] = { signature: signature, liste: liste };
+    return liste;
+  }
+
   /* la journée en cours s'arrête à l'heure qu'il est */
   function jusquaMaintenant(liste, decalage) {
     if (decalage) return liste;
@@ -93,14 +128,14 @@
     return liste.filter(function (s) { return s.t <= m; });
   }
   function sessions(jours, depuis) {
-    var r = [];
-    for (var i = (depuis || 0) + jours - 1; i >= (depuis || 0); i--) r = r.concat(jusquaMaintenant(jour(i), i));
+    var r = [], toutes = fiches();
+    for (var i = (depuis || 0) + jours - 1; i >= (depuis || 0); i--) r = r.concat(jusquaMaintenant(jourRelie(i, toutes), i));
     return r;
   }
-  function visites(jours) {
-    var r = [];
+  function visites(jours, coupure) {
+    var r = [], toutes = fiches();
     for (var i = (jours || 30) - 1; i >= 0; i--) {
-      var l = jusquaMaintenant(jour(i), i), uniques = {}, vues = 0, duree = 0, defis = 0, demandes = 0, inscriptions = 0;
+      var l = jusquaMaintenant(jourRelie(i, toutes), i).filter(function (s) { return i !== coupure || s.t <= Date.now() - coupure * JOUR; }), uniques = {}, vues = 0, duree = 0, defis = 0, demandes = 0, inscriptions = 0;
       l.forEach(function (s) {
         uniques[s.visiteur] = 1; vues += s.pages.length; duree += s.duree;
         defis += s.defi ? 1 : 0; demandes += s.demande ? 1 : 0; inscriptions += s.inscription ? 1 : 0;
@@ -122,7 +157,7 @@
         debut += pas * 1000;
         r.push({ t: debut, page: p, langue: s.langue, theme: s.theme, appareil: s.appareil, source: s.source, pays: s.pays, duree: pas, evenement: 'vue', exemple: true });
       });
-      [['defi', 'challenge'], ['demande', s.defi ? 'challenge' : 'contact'], ['inscription', s.pages[0]]].forEach(function (e) {
+      [['defi', 'challenge'], ['demande', s.envois ? s.envois[0] : s.defi ? 'challenge' : 'contact'], ['inscription', s.pages[0]]].forEach(function (e) {
         if (s[e[0]]) r.push({ t: s.t + s.duree * 1000, page: e[1], langue: s.langue, theme: s.theme, appareil: s.appareil, source: s.source, pays: s.pays, duree: 0, evenement: e[0], exemple: true });
       });
     });

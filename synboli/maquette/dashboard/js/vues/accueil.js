@@ -33,7 +33,7 @@
     return r;
   }
   function mesures(n) {
-    var ex = T.avecExemples() && window.TableauExemples, l = ex ? TableauExemples.visites(n * 2) : reelles(n * 2);
+    var ex = T.avecExemples() && window.TableauExemples, l = ex ? TableauExemples.visites(n * 2, n) : reelles(n * 2);
     return { exemple: !!ex, avant: l.slice(0, n), apres: l.slice(n) };
   }
   function somme(l, k) { return l.reduce(function (a, x) { return a + (x[k] || 0); }, 0); }

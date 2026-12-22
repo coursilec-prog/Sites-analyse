@@ -62,16 +62,17 @@
     majChoixPostes();
     doc.addEventListener('click', function (e) {
       var lien = e.target.closest && e.target.closest('[data-postuler]');
-      if (!lien || !choix || e.defaultPrevented) return;
-      e.preventDefault();
+      if (!lien || !choix) return;
       var section = choix.closest('section'), form = choix.closest('form'), retour = section.querySelector('[data-envoye]:not([hidden]) [data-modifier]');
       if (retour) retour.click();
       choix.value = lien.getAttribute('data-postuler');
       if (choix.selectedIndex < 0) choix.selectedIndex = 0;
-      section.scrollIntoView({ behavior: calme ? 'auto' : 'smooth' });
       var premier = tous('input, textarea', form).filter(function (c) { return c.required && !c.value.trim(); })[0] || choix;
-      setTimeout(function () { premier.focus({ preventScroll: true }); }, calme ? 0 : 450);
-    });
+      /* motion.js donne le focus à la section à la fin du défilement : le premier champ à remplir le reçoit juste après */
+      var viser = function () { if (!form.contains(doc.activeElement)) premier.focus({ preventScroll: true }); };
+      section.addEventListener('focus', function () { setTimeout(viser, 0); }, { once: true });
+      setTimeout(viser, calme ? 50 : 2000);
+    }, true);   /* en capture : le défilement doux de motion.js prend ensuite le lien vers la section */
 
     if (!filtre || !liste) { ouvrirAncre(); return; }
     /* liste refaite en direct par le tableau de bord */

@@ -275,7 +275,7 @@
             const seulEnLigne = l.every((u) => u.etages.indexOf('travail') === -1);
             T.modale({
               surtitre: 'Suppression impossible', titre: 'Cette image sert encore',
-              texte: seulEnLigne ? 'Elle ne sert plus dans vos modifications, mais elle est encore sur le site public : mettez vos changements en ligne, puis supprimez la' : 'Remplacez la d’abord dans ' + (l.length > 1 ? 'ces emplacements' : 'cet emplacement') + ', pour ne pas laisser un vide sur le site',
+              texte: seulEnLigne ? 'Elle ne sert plus dans vos modifications, mais elle est encore sur le site public : mettez vos changements en ligne, puis supprimez cette image' : 'Choisissez d’abord une autre image dans ' + (l.length > 1 ? 'ces emplacements' : 'cet emplacement') + ', pour ne pas laisser un vide sur le site',
               contenu: C.creer(lienUsages(l)), actions: [{ texte: 'Compris', principal: true, ferme: true }]
             });
             return;

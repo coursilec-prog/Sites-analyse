@@ -229,6 +229,20 @@
   function dialogueOuvert() { var l = qq('dialog[open]:not(.sort)'); return l[l.length - 1] || null; }
 
   var zone = null, annulable = null;
+  /* les avis se posent au dessus d'une barre tenue en bas de l'écran : interrupteur d'un éditeur, pied d'un volet ou d'une fenêtre */
+  function placerAvis() {
+    if (!zone || !zone.isConnected || !zone.children.length) return;
+    var z = zone.getBoundingClientRect(), haut = innerHeight;
+    [z.left + 12, (z.left + z.right) / 2, z.right - 12].forEach(function (x) {
+      D.elementsFromPoint(x, innerHeight - 26).forEach(function (el) {
+        if (zone.contains(el)) return;
+        var b = el.closest('.est-pleine footer, .est-pleine .segments, .as-pied, dialog footer, [data-bas]'), q2 = b && b.getBoundingClientRect();
+        if (q2 && q2.height < 150 && q2.bottom > innerHeight - 40) haut = Math.min(haut, q2.top);
+      });
+    });
+    zone.style.bottom = haut < innerHeight ? Math.round(innerHeight - haut + 10) + 'px' : '';
+  }
+  addEventListener('resize', placerAvis); D.addEventListener('scroll', placerAvis, true);
   function message(texte, o) {
     o = o || {};
     if (!zone) zone = h`<div class="avis-zone" role="status" aria-live="polite"></div>`;
@@ -237,9 +251,9 @@
     function fermer() { if (fini) return; fini = true; clearTimeout(minuteur); a.classList.add('sort'); setTimeout(function () { a.remove(); }, CALME ? 0 : 220); }
     var a = h`<div class="avis avis--${ton}">
       <span class="avis__signe">${icone(ton === 'alerte' ? 'alerte' : ton === 'info' ? 'info' : 'coche', 16)}</span>
-      <span class="avis__texte">${texte}</span>
+      <span class="avis__mots"><span class="avis__texte">${texte}</span>${o.annuler || o.action ? h`<span class="avis__actions">
       ${o.annuler ? h`<button type="button" class="avis__action" onclick=${function () { fermer(); o.annuler(); }}>Annuler</button>` : null}
-      ${o.action ? h`<button type="button" class="avis__action" onclick=${function () { fermer(); o.action.faire(); }}>${o.action.texte}</button>` : null}
+      ${o.action ? h`<button type="button" class="avis__action" onclick=${function () { fermer(); o.action.faire(); }}>${o.action.texte}</button>` : null}</span>` : null}</span>
       <button type="button" class="avis__fermer" aria-label="Fermer cet avis" onclick=${fermer}>${icone('fermer', 14)}</button>
       <span class="avis__temps" aria-hidden="true"></span></div>`;
     var temps = o.duree || (o.annuler || o.action ? 8000 : 4200);
@@ -251,7 +265,7 @@
     /* une seule annulation proposée à la fois : la plus récente */
     if (o.annuler) { if (annulable) annulable(); annulable = fermer; }
     zone.append(a); while (zone.children.length > 3) zone.firstElementChild.remove();
-    lancer();
+    lancer(); placerAvis(); setTimeout(placerAvis, 320);
     return { fermer: fermer };
   }
 
@@ -808,6 +822,7 @@
         setTimeout(function () { throw x; });
       }
     }
+    setTimeout(placerAvis, 60);
     if (demarree) { elVue.focus({ preventScroll: true }); annoncer(nomVue(r.vue)); }
   }
   var demarree = false;

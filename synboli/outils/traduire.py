@@ -51,7 +51,8 @@ LETTRE = re.compile(r'[^\W\d_]')
 # attributs dont la valeur est affichée, lue par un lecteur d'écran ou recopiée dans un courriel
 ATTRIBUTS = ('alt', 'title', 'aria-label', 'aria-description', 'aria-roledescription', 'placeholder', 'label', 'data-curseur', 'data-texte', 'data-nom', 'data-detail',
              'data-legende', 'data-libelle', 'data-modele', 'data-un', 'data-plusieurs', 'data-salutation', 'data-signature',
-             'data-sujet', 'data-sujet-societe', 'data-date', 'data-titre')
+             'data-sujet', 'data-sujet-societe', 'data-date', 'data-titre',
+             'data-reference', 'data-famille', 'data-familles', 'data-sans-famille')
 METAS = re.compile(r'(?:name="(?:description|twitter:title|twitter:description)"|property="og:(?:title|description)")')
 CLES_TECHNIQUES = {'id', 'cle', 'key', 'slug', 'href', 'url', 'icon', 'offer', 'also', 'type', 'ref', 'page', 'industries_ids'}
 

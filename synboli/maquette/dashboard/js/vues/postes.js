@@ -75,7 +75,7 @@
 
   const collection = C.Collection({
     cle: 'postes', page: 'careers.html', icone: 'postes', genre: 'm', route: 'nouveau', champs: ['titre', 'texte', 'missions', 'contrat', 'lieu', 'debut'], ordre: true,
-    mots: { titre: 'Postes', texte: 'Les postes de la page Carrières, dans leur ordre d’affichage ; les quatre premiers paraissent aussi sur l’accueil', nouveau: 'Nouveau poste', un: 'Poste', sans: 'Poste sans intitulé', cherche: 'Rechercher un poste', vide: 'Aucun poste', videTexte: 'La page Carrières invite alors à une candidature libre', absent: 'Ce poste n’existe pas', retour: 'Tous les postes' },
+    mots: { titre: 'Postes', texte: 'Les postes de la page Carrières, dans leur ordre d’affichage ; les deux premiers paraissent aussi sur l’accueil', nouveau: 'Nouveau poste', un: 'Poste', sans: 'Poste sans intitulé', cherche: 'Rechercher un poste', vide: 'Aucun poste', videTexte: 'La page Carrières invite alors à une candidature libre', absent: 'Ce poste n’existe pas', retour: 'Tous les postes' },
     modele: () => ({ id: M.id('poste'), equipe: 'chimie', statut: 'brouillon', fr: { titre: '', texte: '', missions: [], contrat: 'Temps plein', lieu: 'Mérignac', debut: '' }, en: { titre: '', texte: '', missions: [], contrat: 'Full time', lieu: 'Mérignac', debut: '' } }),
     etat: (x, p) => (x.statut === 'brouillon' ? ['Brouillon', 'attente', 'brouillon'] : x.statut === 'pourvu' ? ['Pourvu', 'neutre', 'pourvu'] : p && (p.statut || 'ouvert') === 'ouvert' ? ['Ouvert', 'vert', 'ouvert'] : ['Ouvert', 'neutre', 'ouvert']),
     choix: { cle: 'equipe', nom: 'Équipe', tous: 'Toutes les équipes', valeurs: EQUIPES.map((e) => [e[0], e[1]]) },

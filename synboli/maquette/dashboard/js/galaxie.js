@@ -127,7 +127,9 @@
         y = Math.max(12, Math.min(H - 14, y));
         poses.forEach(function (z) { if (Math.abs(z.y - y) < 20 && z.a < (dr > 0 ? x + b.l : x) + 8 && z.b > (dr > 0 ? x : x - b.l) - 8) y = z.y + (y >= z.y ? 20 : -20); });
         poses.push({ y: y, a: dr > 0 ? x : x - b.l, b: dr > 0 ? x + b.l : x });
-        c.globalAlpha = entree * (vise >= 0 && vise !== k ? .25 : .6); c.beginPath(); c.moveTo(X, Y); c.lineTo(X + (x - X) * .4, y); c.lineTo(x - dr * 6, y); c.stroke();
+        c.globalAlpha = entree * (vise >= 0 && vise !== k ? .25 : .6); c.beginPath(); c.moveTo(X, Y);
+        var ga = dr > 0 ? x : x - b.l; if (X > ga - 8 && X < ga + b.l + 8) c.lineTo(X, y + (Y > y ? 9 : -9)); else { c.lineTo(X + (x - X) * .4, y); c.lineTo(x - dr * 6, y); }
+        c.stroke();
         c.globalAlpha = entree; c.beginPath(); c.arc(X, Y, 3, 0, 6.2832); c.fill(); c.stroke();
         b.el.style.transform = 'translate(' + Math.round(dr > 0 ? x : x - b.l) + 'px,' + Math.round(y - 9) + 'px)'; b.el.style.opacity = entree * (vise >= 0 && vise !== k ? .4 : 1);
       });
