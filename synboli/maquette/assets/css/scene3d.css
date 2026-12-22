@@ -128,8 +128,8 @@
   font-variant-numeric: tabular-nums; }
 .ouverture__phases li { grid-area: 1 / 1; display: flex; align-items: center; white-space: nowrap; opacity: 0; transform: translateY(5px);
   transition: opacity .5s var(--courbe), transform .6s var(--courbe); }
-.ouverture__phases li span { display: inline-flex; align-items: center; color: var(--encre); font-weight: 500; }
-.ouverture__phases li span::after { content: ''; width: 22px; height: 1px; margin: 0 9px; background: currentColor; opacity: .35; }
+.ouverture__phases li > span:first-child { display: inline-flex; align-items: center; color: var(--encre); font-weight: 500; }
+.ouverture__phases li > span:first-child::after { content: ''; width: 22px; height: 1px; margin: 0 9px; background: currentColor; opacity: .35; }
 .ouverture[data-phase="1"] .ouverture__phases [data-phase="1"], .ouverture[data-phase="2"] .ouverture__phases [data-phase="2"],
 .ouverture[data-phase="3"] .ouverture__phases [data-phase="3"], .ouverture[data-phase="4"] .ouverture__phases [data-phase="4"],
 .ouverture[data-phase="5"] .ouverture__phases [data-phase="5"], .ouverture[data-phase="6"] .ouverture__phases [data-phase="6"] { opacity: 1; transform: none; transition-delay: .25s; }

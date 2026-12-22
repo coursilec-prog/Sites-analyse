@@ -36,29 +36,29 @@
 .polymere.est-compact [data-repere="x"] { bottom: calc(var(--pr-bas, 30px) + 9px); }
 
 /* 3. Boucle de découverte (section sombre, fond nuit) */
-.polymere--boucle { color: var(--nuit-texte, #e9eff2); }
-.polymere--boucle .pb-repere { fill: none; stroke: rgba(233, 239, 242, .22); stroke-width: 1; }
-.polymere--boucle .pb-anneau { fill: none; stroke: rgba(233, 239, 242, .14); stroke-width: 1; stroke-dasharray: 1 5; }
-.polymere--boucle .pb-ligne { fill: none; stroke: rgba(233, 239, 242, .4); stroke-width: 1; }
-.polymere--boucle .pb-retour { fill: none; stroke: var(--acier-clair, #a9c3cf); stroke-width: 1; stroke-dasharray: 2 5;
+.polymere--boucle { color: var(--nuit-texte); }
+.polymere--boucle .pb-repere { fill: none; stroke: rgba(var(--nuit-texte-rgb), .22); stroke-width: 1; }
+.polymere--boucle .pb-anneau { fill: none; stroke: rgba(var(--nuit-texte-rgb), .14); stroke-width: 1; stroke-dasharray: 1 5; }
+.polymere--boucle .pb-ligne { fill: none; stroke: rgba(var(--nuit-texte-rgb), .4); stroke-width: 1; }
+.polymere--boucle .pb-retour { fill: none; stroke: var(--acier-clair); stroke-width: 1; stroke-dasharray: 2 5;
   stroke-linecap: round; opacity: .8; }
-.polymere--boucle .pb-prolonge { fill: none; stroke: rgba(233, 239, 242, .3); stroke-width: 1; stroke-dasharray: 2 4; }
-.polymere--boucle .pb-chevron { fill: none; stroke: rgba(233, 239, 242, .62); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
-.polymere--boucle .pb-trainee { fill: none; stroke: var(--acier-clair, #a9c3cf); stroke-width: 1.5; stroke-linecap: round; opacity: .55; }
-.polymere--boucle .pb-particule { fill: var(--acier-clair, #a9c3cf); }
-.polymere--boucle .pb-disque { fill: var(--nuit, #0f171b); stroke: rgba(233, 239, 242, .34); stroke-width: 1;
+.polymere--boucle .pb-prolonge { fill: none; stroke: rgba(var(--nuit-texte-rgb), .3); stroke-width: 1; stroke-dasharray: 2 4; }
+.polymere--boucle .pb-chevron { fill: none; stroke: rgba(var(--nuit-texte-rgb), .62); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.polymere--boucle .pb-trainee { fill: none; stroke: var(--acier-clair); stroke-width: 1.5; stroke-linecap: round; opacity: .55; }
+.polymere--boucle .pb-particule { fill: var(--acier-clair); }
+.polymere--boucle .pb-disque { fill: var(--nuit); stroke: rgba(var(--nuit-texte-rgb), .34); stroke-width: 1;
   transition: fill .6s var(--courbe), stroke .6s var(--courbe); }
-.polymere--boucle .pb-halo { fill: none; stroke: var(--acier-clair, #a9c3cf); stroke-width: 1; stroke-dasharray: 1;
+.polymere--boucle .pb-halo { fill: none; stroke: var(--acier-clair); stroke-width: 1; stroke-dasharray: 1;
   stroke-dashoffset: 1; transition: stroke-dashoffset .9s var(--courbe); }
-.polymere--boucle .pb-icone { fill: none; stroke: rgba(233, 239, 242, .8); stroke-width: 1.5; stroke-linecap: round;
+.polymere--boucle .pb-icone { fill: none; stroke: rgba(var(--nuit-texte-rgb), .8); stroke-width: 1.5; stroke-linecap: round;
   stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke .6s var(--courbe); }
 .polymere--boucle .pb-icone * { vector-effect: non-scaling-stroke; }
-.polymere--boucle .pb-num { fill: rgba(233, 239, 242, .5); font-family: var(--mono); font-size: 11px; font-weight: 500;
+.polymere--boucle .pb-num { fill: rgba(var(--nuit-texte-rgb), .5); font-family: var(--mono); font-size: 11px; font-weight: 500;
   letter-spacing: .08em; font-variant-numeric: tabular-nums; transition: fill .6s var(--courbe); }
-.polymere--boucle .pb-noeud.est-actif .pb-disque { fill: var(--carmin, #9c2434); stroke: var(--carmin, #9c2434); }
+.polymere--boucle .pb-noeud.est-actif .pb-disque { fill: var(--carmin-plein); stroke: var(--carmin-plein); }
 .polymere--boucle .pb-noeud.est-actif .pb-halo { stroke-dashoffset: 0; }
-.polymere--boucle .pb-noeud.est-actif .pb-icone { stroke: #fff; }
-.polymere--boucle .pb-noeud.est-actif .pb-num { fill: var(--nuit-texte, #e9eff2); }
+.polymere--boucle .pb-noeud.est-actif .pb-icone { stroke: var(--craie); }
+.polymere--boucle .pb-noeud.est-actif .pb-num { fill: var(--nuit-texte); }
 /* apparition : les tracés se dessinent, les nœuds apparaissent l'un après l'autre */
 .polymere--boucle .pb-trace { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--courbe) var(--d, 0s); }
 .polymere--boucle .pb-noeud, .polymere--boucle .pb-retour, .polymere--boucle .pb-prolonge,
@@ -69,24 +69,24 @@
 .polymere--boucle.est-visible .pb-retour { opacity: .8; }
 
 /* 4. Chaîne de polymère */
-.polymere--chaine .pc-trait { stroke: var(--acier-fonce, #4a6d7d); stroke-linecap: round; fill: none;
+.polymere--chaine .pc-trait { stroke: var(--acier-fonce); stroke-linecap: round; fill: none;
   stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .55s var(--courbe) var(--d, 0s); }
 .polymere--chaine .pc-trait--lateral { opacity: .85; }
 .polymere--chaine .pc-trait--queue1 { opacity: .4; }
 .polymere--chaine .pc-trait--queue2 { opacity: .16; }
-.polymere--chaine .pc-atome { fill: none; stroke: var(--acier-fonce, #4a6d7d); opacity: 0; transform: scale(.4);
+.polymere--chaine .pc-atome { fill: none; stroke: var(--acier-fonce); opacity: 0; transform: scale(.4);
   transform-box: fill-box; transform-origin: center;
   transition: opacity .45s var(--courbe) var(--d, 0s), transform .6s var(--courbe) var(--d, 0s); }
-.polymere--chaine .pc-atome--plein { fill: var(--acier, #759aab); stroke: var(--acier, #759aab); }
-.polymere--chaine .pc-atome--lateral { stroke: var(--acier, #759aab); }
-.polymere--chaine .pc-atome--accent { fill: var(--carmin, #9c2434); stroke: var(--carmin, #9c2434); }
+.polymere--chaine .pc-atome--plein { fill: var(--acier); stroke: var(--acier); }
+.polymere--chaine .pc-atome--lateral { stroke: var(--acier); }
+.polymere--chaine .pc-atome--accent { fill: var(--carmin-point); stroke: var(--carmin-point); }
 .polymere--chaine.est-visible .pc-trait { stroke-dashoffset: 0; }
 .polymere--chaine.est-visible .pc-atome { opacity: 1; transform: none; }
 /* variante sur fond nuit */
-.polymere--chaine[data-ton="sombre"] .pc-trait { stroke: var(--acier-clair, #a9c3cf); }
-.polymere--chaine[data-ton="sombre"] .pc-atome { stroke: var(--acier-clair, #a9c3cf); }
-.polymere--chaine[data-ton="sombre"] .pc-atome--plein { fill: var(--acier-clair, #a9c3cf); stroke: var(--acier-clair, #a9c3cf); opacity: .9; }
-.polymere--chaine[data-ton="sombre"] .pc-atome--lateral { stroke: rgba(233, 239, 242, .6); }
+.polymere--chaine[data-ton="sombre"] .pc-trait { stroke: var(--acier-clair); }
+.polymere--chaine[data-ton="sombre"] .pc-atome { stroke: var(--acier-clair); }
+.polymere--chaine[data-ton="sombre"] .pc-atome--plein { fill: var(--acier-clair); stroke: var(--acier-clair); opacity: .9; }
+.polymere--chaine[data-ton="sombre"] .pc-atome--lateral { stroke: rgba(var(--nuit-texte-rgb), .6); }
 
 /* 5. États figés : mouvement réduit ou ?capture=1, l'état final est posé sans transition */
 .polymere.est-fige, .polymere.est-fige * { transition: none !important; animation: none !important; }

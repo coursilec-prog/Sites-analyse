@@ -16,6 +16,7 @@
 <meta name="theme-color" content="#f9f9f9">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
+<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.theme',t);g=w.localStorage.getItem('synboli.theme')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
 <meta property="og:site_name" content="Synboli">
 <link rel="alternate" hreflang="en" href="../contact.html">
 <link rel="alternate" hreflang="fr" href="contact.html">
@@ -24,14 +25,17 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=9b5f81f9">
-<link rel="stylesheet" href="../assets/css/motion.css?v=6825231d">
-<link rel="stylesheet" href="../assets/css/photos.css?v=785d5b28">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=fc38d2ed">
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<link rel="stylesheet" href="../assets/css/style.css?v=265a6dce">
+<link rel="stylesheet" href="../assets/css/motion.css?v=dafb9eee">
+<link rel="stylesheet" href="../assets/css/photos.css?v=3146cb31">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=bfc9d970">
+<link rel="stylesheet" href="../assets/css/sombre.css?v=db070219">
+<script src="../assets/js/theme.js?v=e2bb21c7" defer></script>
+<script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/pages.css?v=58370b19">
-<link rel="stylesheet" href="../assets/css/contact.css?v=f73794da">
+<link rel="stylesheet" href="../assets/css/pages.css?v=16e391c3">
+<link rel="stylesheet" href="../assets/css/contact.css?v=1631947c">
 <link rel="stylesheet" href="../assets/css/francais.css?v=d24b291f">
 </head>
 <body data-sans-appel>
@@ -57,12 +61,12 @@
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
                 <p class="surtitre">Offres</p>
-                <p class="mega__titre">Deux offres, de la propriété visée à l’échantillon testé</p>
-                <a class="lien-fleche" href="discover.html#compare">Comparer les deux offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Deux façons de travailler avec nous</p>
+                <a class="lien-fleche" href="perform.html#compare">Comparer les deux offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre" href="discover.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><span class="mega__num">Offre 01</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">De nouveaux polymères conçus avec l’IA pour les propriétés que vous visez</span><span class="mega__duree">6 à 9 mois</span></span></a></li>
-              <li><a class="mega__lien mega__offre" href="perform.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span><span class="mega__num">Offre 02</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Des échantillons synthétisés et testés selon votre cahier des charges, puis le passage à l’échelle avec nos partenaires</span><span class="mega__duree">2 à 3 mois</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Améliorer un produit</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Vos données de R&amp;D deviennent un modèle qui vous dit quels essais mener, et lesquels écarter</span><span class="mega__livre">Base de données, modèle entraîné, logiciel</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Répondre à une spécification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Un nouveau polymère conçu, synthétisé et testé dans notre laboratoire quand aucun matériau actuel ne convient</span><span class="mega__livre">Un polymère validé, jusqu’à 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -99,6 +103,7 @@
         <a class="langues__lien" href="../contact.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
       </div>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__disque" aria-hidden="true"></span></button>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
@@ -108,8 +113,8 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
     <ul class="menu-mobile__principal">
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Offre 01</span></a></li>
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Offre 02</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Améliorer un produit</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Répondre à une spécification</span></a></li>
       <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span><span class="mono">03</span></a></li>
       <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span><span class="mono">04</span></a></li>
       <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span><span class="mono">05</span></a></li>
@@ -134,6 +139,13 @@
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
       </div>
     </div>
+    <div class="menu-mobile__bloc menu-mobile__theme">
+      <p class="mono" id="theme-libelle">Thème</p>
+      <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
+        <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Clair</button>
+        <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre</button>
+      </div>
+    </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
       <p class="mono">Laboratoire et bureaux</p>
       <p>10 rue Joule, 33700 Mérignac, France</p>
@@ -151,20 +163,20 @@
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Fil d’Ariane">
         <ol>
-          <li><a href="index.html">Accueil</a></li>
-          <li aria-current="page">Contact</li>
+          <li><a href="index.html" data-e="k1">Accueil</a></li>
+          <li aria-current="page" data-e="k2">Contact</li>
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre">Contact</p>
-        <h1 class="titre-page" id="titre-page">Parlez à nos chimistes <em>et à notre équipe IA</em></h1>
-        <p class="chapo">Un défi matériau, un partenariat, un investissement ou une demande de presse : choisissez le moyen qui convient, les deux aboutissent à l’équipe de notre laboratoire de Mérignac</p>
+        <p class="surtitre" data-e="k3">Contact</p>
+        <h1 class="titre-page" id="titre-page" data-e="k4">Parlez à nos chimistes <em>et à notre équipe IA</em></h1>
+        <p class="chapo" data-e="k5">Un défi matériau, un partenariat, un investissement ou une demande de presse : choisissez le moyen qui convient, les deux aboutissent à l’équipe de notre laboratoire de Mérignac</p>
       </div>
       <div class="ouverture-page__aside">
         <ul class="con-reperes" aria-label="Écrire directement">
-          <li><a href="mailto:contact@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>contact@synboli.com</a></li>
-          <li><a href="mailto:jobs@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>jobs@synboli.com</a></li>
-          <li><a href="https://www.linkedin.com/company/synboli/" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn<svg class="icone con-reperes__sortie" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+          <li><a href="mailto:contact@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><span data-iso data-e="k6">contact@synboli.com</span></a></li>
+          <li><a href="mailto:jobs@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><span data-iso data-e="k7">jobs@synboli.com</span></a></li>
+          <li><a href="https://www.linkedin.com/company/synboli/" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-linkedin"/></svg><span data-iso data-e="k8">LinkedIn</span><svg class="icone con-reperes__sortie" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
         </ul>
       </div>
     </div>
@@ -173,35 +185,35 @@
       <div class="con-voies">
         <article class="con-voie con-voie--defi" aria-labelledby="t-voie-defi">
           <div class="con-voie__haut">
-            <p class="pastille pastille--point con-voie__recommande">Conseillé pour un besoin technique</p>
+            <p class="pastille pastille--point con-voie__recommande" data-e="k9">Conseillé pour un besoin technique</p>
             <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-target"/></svg></span>
           </div>
-          <h2 class="titre-l" id="t-voie-defi">Soumettre un défi matériau</h2>
-          <p class="con-voie__texte">Décrivez l’application, les propriétés cibles et les contraintes en deux minutes environ, nos chimistes et notre équipe IA reçoivent un cahier des charges structuré</p>
+          <h2 class="titre-l" id="t-voie-defi" data-e="k10">Soumettre un défi matériau</h2>
+          <p class="con-voie__texte" data-e="k11">Décrivez l’application, les propriétés cibles et les contraintes en deux minutes environ, nos chimistes et notre équipe IA reçoivent un cahier des charges structuré</p>
           <ol class="con-voie__etapes">
-            <li><span class="mono">01</span>Application et cas d’usage</li>
-            <li><span class="mono">02</span>Propriétés cibles</li>
-            <li><span class="mono">03</span>Contraintes et calendrier</li>
+            <li><span class="mono">01</span><span data-iso data-e="k12">Application et cas d’usage</span></li>
+            <li><span class="mono">02</span><span data-iso data-e="k13">Propriétés cibles</span></li>
+            <li><span class="mono">03</span><span data-iso data-e="k14">Contraintes et calendrier</span></li>
           </ol>
           <div class="boutons">
-            <a class="bouton" href="challenge.html">Décrire mon défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="bouton" href="challenge.html"><span data-iso data-e="k15">Décrire mon défi</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </article>
         <article class="con-voie" aria-labelledby="t-voie-message">
           <div class="con-voie__haut">
-            <p class="mono con-voie__label">Demandes générales</p>
+            <p class="mono con-voie__label" data-e="k16">Demandes générales</p>
             <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg></span>
           </div>
-          <h2 class="titre-l" id="t-voie-message">Écrire à l’équipe</h2>
-          <p class="con-voie__texte">Partenariats, investisseurs, presse, carrières ou toute autre question : le formulaire de cette page prépare un courriel pour vous</p>
+          <h2 class="titre-l" id="t-voie-message" data-e="k17">Écrire à l’équipe</h2>
+          <p class="con-voie__texte" data-e="k18">Partenariats, investisseurs, presse, carrières ou toute autre question : un seul formulaire court, trié par sujet</p>
           <ul class="con-voie__sujets" aria-label="Commencer un message sur">
-            <li><a href="#message" data-choisir-sujet="partnership">Partenariat</a></li>
-            <li><a href="#message" data-choisir-sujet="investors">Investisseurs</a></li>
-            <li><a href="#message" data-choisir-sujet="press">Presse</a></li>
-            <li><a href="#message" data-choisir-sujet="careers">Carrières</a></li>
+            <li><a href="#message" data-choisir-sujet="partnership" data-e="k19">Partenariat</a></li>
+            <li><a href="#message" data-choisir-sujet="investors" data-e="k20">Investisseurs</a></li>
+            <li><a href="#message" data-choisir-sujet="press" data-e="k21">Presse</a></li>
+            <li><a href="#message" data-choisir-sujet="careers" data-e="k22">Carrières</a></li>
           </ul>
           <div class="boutons">
-            <a class="bouton bouton--contour" href="#message">Aller au formulaire<svg class="icone con-icone-bas" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="bouton bouton--contour" href="#message"><span data-iso data-e="k23">Aller au formulaire</span><svg class="icone con-icone-bas" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </article>
       </div>
@@ -212,9 +224,9 @@
   <section class="section section--givre con-message" id="message" aria-labelledby="t-message">
     <div class="conteneur conteneur--large con-message__grille">
       <div class="con-message__corps">
-        <p class="surtitre"><span class="surtitre__num">01</span>Demandes générales</p>
-        <h2 class="titre-section" id="t-message">Envoyez un message <em>à l’équipe</em></h2>
-        <p class="doux con-message__intro">Tous les champs sont obligatoires, sauf mention contraire</p>
+        <p class="surtitre"><span class="surtitre__num">01</span><span data-iso data-e="k24">Demandes générales</span></p>
+        <h2 class="titre-section" id="t-message" data-e="k25">Envoyez un message <em>à l’équipe</em></h2>
+        <p class="doux con-message__intro" data-e="k26">Tous les champs sont obligatoires, sauf mention contraire</p>
 
         <div class="con-resume" data-resume tabindex="-1" hidden>
           <p class="con-resume__titre" data-resume-titre data-un="Un champ est à vérifier" data-plusieurs="{n} champs sont à vérifier"></p>
@@ -229,23 +241,23 @@
           data-signature="Envoyé depuis le formulaire de contact de synboli.com">
           <div class="formulaire__ligne">
             <div class="champ">
-              <label class="champ__label" for="c-nom">Nom</label>
+              <label class="champ__label" for="c-nom" data-e="k27">Nom</label>
               <input class="saisie" id="c-nom" name="name" type="text" autocomplete="name" required data-libelle="Nom">
               <p class="champ__erreur" id="c-nom-erreur" hidden><span data-cas="vide">Indiquez votre nom</span></p>
             </div>
             <div class="champ">
-              <label class="champ__label" for="c-societe">Société<span class="mono">Facultatif</span></label>
+              <label class="champ__label" for="c-societe" data-e="k28">Société<span class="mono">Facultatif</span></label>
               <input class="saisie" id="c-societe" name="company" type="text" autocomplete="organization" data-libelle="Société">
             </div>
           </div>
           <div class="champ">
-            <label class="champ__label" for="c-email">Courriel professionnel</label>
+            <label class="champ__label" for="c-email" data-e="k29">Courriel professionnel</label>
             <input class="saisie" id="c-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required data-libelle="Courriel professionnel">
             <p class="champ__erreur" id="c-email-erreur" hidden><span data-cas="vide">Indiquez votre courriel professionnel</span><span data-cas="format">Saisissez une adresse de la forme nom@entreprise.com</span></p>
           </div>
           <div class="formulaire__ligne">
             <div class="champ">
-              <label class="champ__label" for="c-sujet">Sujet</label>
+              <label class="champ__label" for="c-sujet" data-e="k30">Sujet</label>
               <select class="saisie" id="c-sujet" name="topic" required data-libelle="Sujet">
                 <option value="">Choisir un sujet</option>
                 <option value="challenge">Défi matériau</option>
@@ -258,17 +270,17 @@
               <p class="champ__erreur" id="c-sujet-erreur" hidden><span data-cas="vide">Choisissez le sujet de votre message</span></p>
             </div>
             <div class="champ">
-              <label class="champ__label" for="c-offre">Offre envisagée<span class="mono">Facultatif</span></label>
+              <label class="champ__label" for="c-offre" data-e="k31">Offre envisagée<span class="mono">Facultatif</span></label>
               <select class="saisie" id="c-offre" name="offer" data-libelle="Offre envisagée">
                 <option value="">Choisir une offre</option>
-                <option>Discover</option>
-                <option>Perform</option>
+                <option value="Perform">Perform, améliorer un produit</option>
+                <option value="Discover">Discover, répondre à une spécification</option>
                 <option>Autre</option>
               </select>
             </div>
           </div>
           <div class="champ">
-            <label class="champ__label" for="c-application">Application<span class="mono">Facultatif</span></label>
+            <label class="champ__label" for="c-application" data-e="k32">Application<span class="mono">Facultatif</span></label>
             <select class="saisie" id="c-application" name="application" data-libelle="Application">
               <option value="">Choisir une application</option>
               <option>Énergie et batteries</option>
@@ -283,16 +295,16 @@
           <p class="visuellement-cache" aria-live="polite" data-conseil-statut></p>
           <div class="con-conseils" data-conseils hidden>
             <div class="con-conseil" data-conseil="challenge" hidden>
-              <p>Pour un besoin technique, le formulaire guidé réunit les propriétés et les contraintes dont nos chimistes ont besoin pour vous répondre utilement</p>
-              <a class="lien-fleche" href="challenge.html">Décrire mon défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <p data-e="k33">Pour un besoin technique, le formulaire guidé réunit les propriétés et les contraintes dont nos chimistes ont besoin pour vous répondre utilement</p>
+              <a class="lien-fleche" href="challenge.html"><span data-iso data-e="k34">Décrire mon défi</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </div>
             <div class="con-conseil" data-conseil="careers" hidden>
-              <p>Les messages sur les carrières partent à jobs@synboli.com, pensez à joindre votre CV dans votre messagerie</p>
-              <a class="lien-fleche" href="careers.html">Voir les postes ouverts<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <p data-e="k35">Pour postuler, la page carrières a son propre formulaire, pour un poste publié ou une candidature spontanée</p>
+              <a class="lien-fleche" href="careers.html#apply"><span data-iso data-e="k36">Aller au formulaire de candidature</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </div>
           </div>
           <div class="champ">
-            <label class="champ__label" for="c-message">Message</label>
+            <label class="champ__label" for="c-message" data-e="k37">Message</label>
             <textarea class="saisie" id="c-message" name="message" rows="7" maxlength="2000" required data-min="20" data-libelle="Message"></textarea>
             <div class="con-sous">
               <p class="champ__erreur" id="c-message-erreur" hidden><span data-cas="vide">Écrivez votre message</span><span data-cas="court">Ajoutez quelques mots, 20 caractères au minimum</span></p>
@@ -300,30 +312,31 @@
             </div>
           </div>
           <div class="con-envoi">
-            <button class="bouton" type="submit">Préparer le courriel<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-            <p class="con-mention"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><span>Ce formulaire de maquette n’envoie rien : il ouvre votre messagerie avec le message prêt, à l’adresse contact@synboli.com, ou jobs@synboli.com pour les carrières, et c’est vous qui décidez de l’envoyer</span></p>
+            <button class="bouton" type="submit"><span data-iso data-e="k38">Envoyer le message</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <p class="con-mention"><svg class="icone" aria-hidden="true"><use href="#i-shield"/></svg><span data-e="k39">Cette maquette n’envoie rien à Synboli : votre message est gardé dans ce navigateur, visible dans le <a href="../dashboard/">tableau de bord</a>, et vous pouvez ensuite l’ouvrir en courriel</span></p>
           </div>
         </form>
 
         <div class="con-envoye" data-envoye tabindex="-1" aria-labelledby="t-envoye" hidden>
           <span class="con-envoye__icone" aria-hidden="true"><svg class="icone"><use href="#i-check"/></svg></span>
-          <h3 class="titre-l" id="t-envoye">Votre courriel est prêt</h3>
-          <p class="doux">Votre messagerie devrait maintenant être ouverte avec le message : relisez, puis envoyez, rien n’a quitté cette page</p>
+          <h3 class="titre-l" id="t-envoye"><span data-si="garde" data-e="k63">Votre message est enregistré dans la démonstration</span><span data-si="refus" hidden>Votre navigateur refuse l’enregistrement</span></h3>
+          <p class="doux"><span data-si="garde" data-e="k64">Visible dans le tableau de bord, dans ce navigateur seulement : rien n’a été envoyé à Synboli, et le même texte peut aussi s’ouvrir en courriel</span><span data-si="refus" hidden>Rien n’a pu être gardé dans la démonstration, en navigation privée par exemple : le même texte peut tout de même s’ouvrir en courriel</span></p>
           <dl class="specs specs--mono con-envoye__fiche">
-            <div class="specs__ligne"><dt data-envoye-cle="a">À</dt><dd data-envoye-a></dd></div>
-            <div class="specs__ligne"><dt data-envoye-cle="sujet">Objet</dt><dd data-envoye-sujet></dd></div>
+            <div class="specs__ligne"><dt data-envoye-cle="a" data-e="k42">À</dt><dd data-envoye-a></dd></div>
+            <div class="specs__ligne"><dt data-envoye-cle="sujet" data-e="k43">Objet</dt><dd data-envoye-sujet></dd></div>
           </dl>
           <div class="boutons">
-            <a class="bouton" href="mailto:contact@synboli.com" data-envoye-lien>Rouvrir le courriel<svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg></a>
-            <button class="bouton bouton--contour" type="button" data-copier><span data-copier-repos>Copier le message</span><span data-copier-fait hidden>Message copié</span></button>
-            <button class="bouton bouton--contour" type="button" data-modifier>Modifier le message</button>
+            <a class="bouton" href="../dashboard/#/demandes" data-envoye-tableau data-si="garde"><span data-iso data-e="k65">Voir dans le tableau de bord</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="bouton bouton--contour" href="mailto:contact@synboli.com" data-envoye-lien><span data-iso data-e="k66">Ouvrir en courriel</span><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg></a>
+            <button class="bouton bouton--contour" type="button" data-copier><span data-copier-repos data-e="k45">Copier le message</span><span data-copier-fait hidden>Message copié</span></button>
+            <button class="bouton bouton--contour" type="button" data-modifier data-e="k46">Modifier le message</button>
           </div>
         </div>
       </div>
 
       <aside class="con-lieu" aria-labelledby="t-lieu">
-        <p class="surtitre"><span class="surtitre__num">02</span>Laboratoire et bureaux</p>
-        <h2 class="titre-l" id="t-lieu">10 rue Joule, <em>Mérignac</em></h2>
+        <p class="surtitre"><span class="surtitre__num">02</span><span data-iso data-e="k47">Laboratoire et bureaux</span></p>
+        <h2 class="titre-l" id="t-lieu" data-e="k48">10 rue Joule, <em>Mérignac</em></h2>
         <figure class="figure con-plan">
           <div class="con-plan__cadre reperes" role="img" aria-label="Plan schématique du laboratoire et des bureaux de Synboli, au 10 rue Joule à Mérignac, à l’ouest de Bordeaux">
             <svg class="con-plan__svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
@@ -349,19 +362,19 @@
               <circle class="con-plan__point" cx="200" cy="200" r="4.5"/>
             </svg>
             <span class="con-plan__nord mono" aria-hidden="true">N</span>
-            <span class="con-plan__ville mono" aria-hidden="true">Bordeaux</span>
-            <span class="con-plan__etiquette" aria-hidden="true"><span class="mono">Laboratoire Synboli</span><span>10 rue Joule</span></span>
-            <span class="con-plan__commune mono" aria-hidden="true">33700 Mérignac</span>
+            <span class="con-plan__ville mono" aria-hidden="true" data-e="k59">Bordeaux</span>
+            <span class="con-plan__etiquette" aria-hidden="true"><span class="mono" data-e="k60">Laboratoire Synboli</span><span data-e="k61">10 rue Joule</span></span>
+            <span class="con-plan__commune mono" aria-hidden="true" data-e="k62">33700 Mérignac</span>
           </div>
-          <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Plan schématique, sans échelle</span></figcaption>
+          <figcaption class="legende"><span class="legende__num">FIG 01</span><span data-e="k49">Plan schématique, sans échelle</span></figcaption>
         </figure>
         <dl class="coordonnees con-lieu__coordonnees">
-          <div><dt>Adresse</dt><dd><address>10 rue Joule<br>33700 Mérignac, France</address></dd></div>
-          <div><dt>Demandes générales</dt><dd><a href="mailto:contact@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>contact@synboli.com</a></dd></div>
-          <div><dt>Carrières</dt><dd><a href="mailto:jobs@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg>jobs@synboli.com</a></dd></div>
-          <div><dt>Nous suivre</dt><dd><a href="https://www.linkedin.com/company/synboli/" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-linkedin"/></svg>Synboli sur LinkedIn</a></dd></div>
+          <div><dt data-e="k50">Adresse</dt><dd><address data-e="k51">10 rue Joule<br>33700 Mérignac, France</address></dd></div>
+          <div><dt data-e="k52">Demandes générales</dt><dd><a href="mailto:contact@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><span data-iso data-e="k53">contact@synboli.com</span></a></dd></div>
+          <div><dt data-e="k54">Carrières</dt><dd><a href="mailto:jobs@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><span data-iso data-e="k55">jobs@synboli.com</span></a></dd></div>
+          <div><dt data-e="k56">Nous suivre</dt><dd><a href="https://www.linkedin.com/company/synboli/" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-linkedin"/></svg><span data-iso data-e="k57">Synboli sur LinkedIn</span></a></dd></div>
         </dl>
-        <a class="lien-fleche con-lieu__carte" href="https://www.openstreetmap.org/search?query=10%20Rue%20Joule%20M%C3%A9rignac" rel="noopener">Ouvrir dans une carte<svg class="icone icone--diagonale" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+        <a class="lien-fleche con-lieu__carte" href="https://www.openstreetmap.org/search?query=10%20Rue%20Joule%20M%C3%A9rignac" rel="noopener"><span data-iso data-e="k58">Ouvrir dans une carte</span><svg class="icone icone--diagonale" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
       </aside>
     </div>
   </section>
@@ -398,8 +411,8 @@
           <div>
             <p class="pied__titre">Offres</p>
             <ul class="pied__liste">
-              <li><a href="discover.html">Discover</a></li>
               <li><a href="perform.html">Perform</a></li>
+              <li><a href="discover.html">Discover</a></li>
               <li><a href="challenge.html">Décrire un défi matériau</a></li>
             </ul>
           </div>
@@ -462,11 +475,12 @@
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nom@entreprise.com" required aria-describedby="lettre-pied-note">
             <button class="infolettre__bouton" type="submit">S’inscrire<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">Cette maquette n’envoie rien : le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Votre adresse reste dans ce navigateur, cette maquette n’envoie rien : le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Saisissez votre adresse électronique</span>
             <span data-cas="format" hidden>Saisissez une adresse de la forme nom@entreprise.com</span>
-            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Inscription prise en compte pour cette démonstration, rien n’a été envoyé ni enregistré</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Enregistré dans la démonstration, visible dans le <a href="../dashboard/#/newsletter">tableau de bord</a></span>
+            <span data-cas="refus" hidden>Votre navigateur refuse le stockage : l’adresse n’a pas été gardée, et rien n’a été envoyé</span>
           </p>
         </form>
       </div>
@@ -486,6 +500,7 @@
         <ul class="pied__legal">
           <li><a href="legal.html">Mentions légales</a></li>
           <li><a href="privacy.html">Confidentialité</a></li>
+          <li><a href="../dashboard/">Tableau de bord</a></li>
         </ul>
         <p class="pied__signature">Maquette conçue par Levan Olhesashvili</p>
       </div>
@@ -498,7 +513,8 @@
     <p class="mono fenetre__surtitre">Proposition de refonte</p>
     <h2 class="titre-l" id="maquette-titre">Maquette de démonstration</h2>
     <p>Ce site est une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et ses polices de caractères</p>
-    <p>Les textes reprennent les informations publiques de synboli.com et restent à valider, les visualisations sont des illustrations et les formulaires n’envoient aucune donnée</p>
+    <p>Les textes reprennent les informations publiques de synboli.com et restent à valider, les visualisations sont des illustrations</p>
+    <p>Les formulaires n’envoient rien : ce que vous saisissez reste dans ce navigateur et s’affiche dans le <a href="../dashboard/">tableau de bord</a>, où le contenu de ce site se modifie aussi</p>
     <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     <p class="mono fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
@@ -507,6 +523,27 @@
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
 <div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
+<!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
+<template data-modeles>
+  <aside class="annonce" data-modele="annonce" aria-label="Annonce">
+    <div class="conteneur conteneur--large annonce__ligne">
+      <p class="annonce__texte" data-annonce-texte></p>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>En savoir plus</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="annonce__fermer" type="button" aria-label="Fermer l’annonce"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+  </aside>
+  <aside class="apercu-rappel" data-modele="apercu" aria-label="Aperçu">
+    <p>Aperçu de modifications pas encore en ligne</p>
+    <a href="index.html" data-quitter-apercu>Voir le site publié</a>
+  </aside>
+  <ul data-modele="types">
+    <li data-cle="funding">Financement</li><li data-cle="recognition">Distinctions</li><li data-cle="lab">Laboratoire</li><li data-cle="events">Événements et médias</li><li data-cle="company">Entreprise et équipe</li>
+  </ul>
+  <ul data-modele="equipes">
+    <li data-cle="chimie">Chimie</li><li data-cle="ia">IA</li><li data-cle="business">Développement commercial</li>
+  </ul>
+  <p data-modele="mots"><span data-cle="lire">Lire la suite</span></p>
+</template>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6.5 17.5l11-11M8.5 6.5h9v9"/></symbol>
@@ -534,7 +571,13 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.6c0 4.4-3 7.7-7 9.3-4-1.6-7-4.9-7-9.3V6.1z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
   <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5.5 15l4.5-6 4 6 4.5-6"/><circle cx="4.5" cy="16.2" r="2"/><circle cx="10" cy="7.8" r="2"/><circle cx="14" cy="16.2" r="2"/><circle cx="19.5" cy="7.8" r="2"/></symbol>
   <symbol id="i-loop" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v3.5H16"/></symbol>
+  <symbol id="i-perform" viewBox="0 0 24 24"><path stroke-width="1" d="M5.4 5.4v13.2"/><path d="M8.2 7.6h6.4M8.2 10.6h10.4M8.2 13.6h4M8.2 16.6h8.4"/></symbol>
+  <symbol id="i-discover" viewBox="0 0 24 24"><path d="M18.6 9.5A7.25 7.25 0 1 1 14 5.45"/><circle cx="16.8" cy="6.95" r="1.3" style="fill:var(--sceau-point,currentColor);stroke:none"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4.8 5h14.4a1.3 1.3 0 0 1 1.3 1.3v10.4a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V6.3A1.3 1.3 0 0 1 4.8 5zM3.5 9h17M7.5 12l2 1.7-2 1.7M12 15.4h4.5"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
+<script src="../assets/js/magasin.js?v=03634a6c" defer></script>
+<script src="../assets/js/contenu.js?v=a08137e5" data-edition-js="../assets/js/edition.js?v=66401720" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -545,8 +588,8 @@
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
 <script src="../assets/js/motion.js?v=71f60848" defer></script>
 <script src="../assets/js/photos.js?v=733d3108" defer></script>
-<script src="../assets/js/architecture.js?v=540dec94" defer></script>
+<script src="../assets/js/architecture.js?v=8ff35772" defer></script>
 <!-- /pied -->
-<script src="../assets/js/contact.js?v=f90aff53" defer></script>
+<script src="../assets/js/contact.js?v=3d25277a" defer></script>
 </body>
 </html>

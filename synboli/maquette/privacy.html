@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#f9f9f9">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
+<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.theme',t);g=w.localStorage.getItem('synboli.theme')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
 <meta property="og:site_name" content="Synboli">
 <link rel="alternate" hreflang="en" href="privacy.html">
 <link rel="alternate" hreflang="fr" href="fr/privacy.html">
@@ -23,14 +24,17 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=9b5f81f9">
-<link rel="stylesheet" href="assets/css/motion.css?v=6825231d">
-<link rel="stylesheet" href="assets/css/photos.css?v=785d5b28">
-<link rel="stylesheet" href="assets/css/architecture.css?v=fc38d2ed">
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<link rel="stylesheet" href="assets/css/style.css?v=265a6dce">
+<link rel="stylesheet" href="assets/css/motion.css?v=dafb9eee">
+<link rel="stylesheet" href="assets/css/photos.css?v=3146cb31">
+<link rel="stylesheet" href="assets/css/architecture.css?v=bfc9d970">
+<link rel="stylesheet" href="assets/css/sombre.css?v=db070219">
+<script src="assets/js/theme.js?v=e2bb21c7" defer></script>
+<script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=58370b19">
-<link rel="stylesheet" href="assets/css/contact.css?v=f73794da">
+<link rel="stylesheet" href="assets/css/pages.css?v=16e391c3">
+<link rel="stylesheet" href="assets/css/contact.css?v=1631947c">
 </head>
 <body>
 <!-- entete -->
@@ -55,12 +59,12 @@
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
                 <p class="surtitre">Offers</p>
-                <p class="mega__titre">Two offers, from a target property to tested samples</p>
-                <a class="lien-fleche" href="discover.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Two ways to work with us</p>
+                <a class="lien-fleche" href="perform.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre" href="discover.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><span class="mega__num">Offer 01</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">New polymers designed with AI for the properties you target</span><span class="mega__duree">6 to 9 months</span></span></a></li>
-              <li><a class="mega__lien mega__offre" href="perform.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span><span class="mega__num">Offer 02</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Samples synthesised and tested against your specification, then scale up with partners</span><span class="mega__duree">2 to 3 months</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Improve a product</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Meet a specification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -97,6 +101,7 @@
         <span class="langues__courant" lang="en" aria-current="true">EN</span>
         <a class="langues__lien" href="fr/privacy.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
       </div>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Dark theme"><span class="theme-bascule__disque" aria-hidden="true"></span></button>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
@@ -106,8 +111,8 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Offer 01</span></a></li>
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Offer 02</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Improve a product</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Meet a specification</span></a></li>
       <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">03</span></a></li>
       <li><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">04</span></a></li>
       <li><a href="news.html"><span class="menu-mobile__mot"><span>News</span></span><span class="mono">05</span></a></li>
@@ -132,9 +137,16 @@
         <a class="langues__lien" href="fr/privacy.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
       </div>
     </div>
+    <div class="menu-mobile__bloc menu-mobile__theme">
+      <p class="mono" id="theme-libelle">Theme</p>
+      <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
+        <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Light</button>
+        <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Dark</button>
+      </div>
+    </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
       <p class="mono">Lab and offices</p>
-      <p>10 Rue Joule, 33700 Mérignac, France</p>
+      <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
     </div>
@@ -149,20 +161,20 @@
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Breadcrumb">
         <ol>
-          <li><a href="index.html">Home</a></li>
-          <li aria-current="page">Privacy</li>
+          <li><a href="index.html" data-e="k1">Home</a></li>
+          <li aria-current="page" data-e="k2">Privacy</li>
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre">Legal</p>
-        <h1 class="titre-page" id="titre-page">Privacy <em>policy</em></h1>
-        <p class="chapo">Which personal data this website handles, why, for how long, and how to exercise your rights</p>
+        <p class="surtitre" data-e="k3">Legal</p>
+        <h1 class="titre-page" id="titre-page" data-e="k4">Privacy <em>policy</em></h1>
+        <p class="chapo" data-e="k5">Which personal data this website handles, why, for how long, and how to exercise your rights</p>
       </div>
       <div class="ouverture-page__aside">
         <dl class="specs leg-fiche">
-          <div class="specs__ligne"><dt>Controller</dt><dd>Synboli SAS</dd></div>
-          <div class="specs__ligne"><dt>Contact</dt><dd><a class="lien" href="mailto:contact@synboli.com">contact@synboli.com</a></dd></div>
-          <div class="specs__ligne"><dt>Status</dt><dd>Template written for this mockup, with passages for Synboli to fill in before launch</dd></div>
+          <div class="specs__ligne"><dt data-e="k6">Controller</dt><dd data-e="k7">Synboli SAS</dd></div>
+          <div class="specs__ligne"><dt data-e="k8">Contact</dt><dd><a class="lien" href="mailto:contact@synboli.com" data-e="k9">contact@synboli.com</a></dd></div>
+          <div class="specs__ligne"><dt data-e="k10">Status</dt><dd data-e="k11">Template written for this mockup, with passages for Synboli to fill in before launch</dd></div>
         </dl>
       </div>
     </div>
@@ -172,110 +184,112 @@
     <div class="conteneur conteneur--large">
       <div class="avec-sommaire">
         <nav class="sommaire leg-sommaire" aria-label="On this page" data-sommaire>
-          <p class="sommaire__titre" aria-hidden="true">On this page</p>
+          <p class="sommaire__titre" aria-hidden="true" data-e="k94">On this page</p>
           <ol class="sommaire__liste">
-            <li><a href="#controller"><span class="sommaire__num">01</span>Controller</a></li>
-            <li><a href="#data"><span class="sommaire__num">02</span>Data we handle</a></li>
-            <li><a href="#purposes"><span class="sommaire__num">03</span>Purposes and legal bases</a></li>
-            <li><a href="#retention"><span class="sommaire__num">04</span>Retention periods</a></li>
-            <li><a href="#recipients"><span class="sommaire__num">05</span>Recipients and hosting</a></li>
-            <li><a href="#rights"><span class="sommaire__num">06</span>Your rights</a></li>
-            <li><a href="#cookies"><span class="sommaire__num">07</span>Cookies and audience measurement</a></li>
-            <li><a href="#mockup"><span class="sommaire__num">08</span>What this mockup does</a></li>
-            <li><a href="#updates"><span class="sommaire__num">09</span>Updates</a></li>
+            <li><a href="#controller"><span class="sommaire__num">01</span><span data-iso data-e="k12">Controller</span></a></li>
+            <li><a href="#data"><span class="sommaire__num">02</span><span data-iso data-e="k13">Data we handle</span></a></li>
+            <li><a href="#purposes"><span class="sommaire__num">03</span><span data-iso data-e="k14">Purposes and legal bases</span></a></li>
+            <li><a href="#retention"><span class="sommaire__num">04</span><span data-iso data-e="k15">Retention periods</span></a></li>
+            <li><a href="#recipients"><span class="sommaire__num">05</span><span data-iso data-e="k16">Recipients and hosting</span></a></li>
+            <li><a href="#rights"><span class="sommaire__num">06</span><span data-iso data-e="k17">Your rights</span></a></li>
+            <li><a href="#cookies"><span class="sommaire__num">07</span><span data-iso data-e="k18">Cookies and audience measurement</span></a></li>
+            <li><a href="#mockup"><span class="sommaire__num">08</span><span data-iso data-e="k19">What this mockup does</span></a></li>
+            <li><a href="#updates"><span class="sommaire__num">09</span><span data-iso data-e="k20">Updates</span></a></li>
           </ol>
         </nav>
         <div class="avec-sommaire__corps">
           <div class="prose leg-prose">
 
-            <h2 id="controller"><span class="leg-num" aria-hidden="true">01</span>Controller</h2>
-            <p>The controller of the personal data handled through this website is Synboli SAS</p>
+            <h2 id="controller"><span class="leg-num" aria-hidden="true">01</span><span data-iso data-e="k21">Controller</span></h2>
+            <p data-e="k22">The controller of the personal data handled through this website is Synboli SAS</p>
             <dl>
-              <div><dt>Controller</dt><dd>Synboli SAS</dd></div>
-              <div><dt>Registered office</dt><dd><address>10 Rue Joule, 33700 Mérignac, France</address></dd></div>
-              <div><dt>Contact</dt><dd><a href="mailto:contact@synboli.com">contact@synboli.com</a></dd></div>
-              <div><dt>Data protection contact</dt><dd><span class="a-completer">To be completed by Synboli</span></dd></div>
+              <div><dt data-e="k23">Controller</dt><dd data-e="k24">Synboli SAS</dd></div>
+              <div><dt data-e="k25">Registered office</dt><dd><address data-e="k26">10 rue Joule, 33700 Mérignac, France</address></dd></div>
+              <div><dt data-e="k27">Contact</dt><dd><a href="mailto:contact@synboli.com" data-e="k28">contact@synboli.com</a></dd></div>
+              <div><dt data-e="k29">Data protection contact</dt><dd><span class="a-completer" data-e="k30">To be completed by Synboli</span></dd></div>
             </dl>
-            <p>The identity of the company is given in full in the <a href="legal.html">legal notice</a></p>
+            <p data-e="k31">The identity of the company is given in full in the <a href="legal.html">legal notice</a></p>
 
-            <h2 id="data"><span class="leg-num" aria-hidden="true">02</span>Data we handle</h2>
-            <p>Synboli only handles the data you choose to send</p>
-            <h3>Contact form</h3>
+            <h2 id="data"><span class="leg-num" aria-hidden="true">02</span><span data-iso data-e="k32">Data we handle</span></h2>
+            <p data-e="k33">Synboli only handles the data you choose to send</p>
+            <h3 data-e="k34">Contact form</h3>
             <ul>
-              <li>Your name, your work email and, if you give it, your company</li>
-              <li>The topic of your message, the offer and the application you are interested in</li>
-              <li>The message itself</li>
+              <li data-e="k35">Your name, your work email and, if you give it, your company</li>
+              <li data-e="k36">The topic of your message, the offer and the application you are interested in</li>
+              <li data-e="k37">The message itself</li>
             </ul>
-            <h3>Challenge builder</h3>
+            <h3 data-e="k38">Challenge builder</h3>
             <ul>
-              <li>The application, the use case, the target properties and the constraints you select</li>
-              <li>The notes you write, and the contact details of the email you send the brief from</li>
+              <li data-e="k39">The application, the use case, the target properties and the constraints you select</li>
+              <li data-e="k40">The notes you write, and the name, company and work email you give with the brief</li>
             </ul>
-            <h3>Newsletter</h3>
+            <h3 data-e="k41">Newsletter</h3>
             <ul>
-              <li>Your email address, and nothing else</li>
+              <li data-e="k42">Your email address, and nothing else</li>
             </ul>
-            <h3>Job applications</h3>
+            <h3 data-e="k43">Job applications</h3>
             <ul>
-              <li>The information you send to <a href="mailto:jobs@synboli.com">jobs@synboli.com</a>: your message, your CV and any document you attach</li>
+              <li data-e="k44">Your name, your email, your message and the link you give to your CV or profile</li>
             </ul>
-            <p>Please do not send sensitive data or confidential formulations through these forms</p>
+            <p data-e="k45">Please do not send sensitive data or confidential formulations through these forms</p>
 
-            <h2 id="purposes"><span class="leg-num" aria-hidden="true">03</span>Purposes and legal bases</h2>
+            <h2 id="purposes"><span class="leg-num" aria-hidden="true">03</span><span data-iso data-e="k46">Purposes and legal bases</span></h2>
             <dl>
-              <div><dt>Answering your request</dt><dd>Contact form and challenge builder, on the basis of the steps taken at your request before a contract, or of our legitimate interest in answering you</dd></div>
-              <div><dt>Sending the newsletter</dt><dd>News from the lab and the company, on the basis of your consent, which you can withdraw at any time</dd></div>
-              <div><dt>Recruitment</dt><dd>Review of your application, on the basis of the steps taken at your request before a contract</dd></div>
+              <div><dt data-e="k47">Answering your request</dt><dd data-e="k48">Contact form and challenge builder, on the basis of the steps taken at your request before a contract, or of our legitimate interest in answering you</dd></div>
+              <div><dt data-e="k49">Sending the newsletter</dt><dd data-e="k50">News from the lab and the company, on the basis of your consent, which you can withdraw at any time</dd></div>
+              <div><dt data-e="k51">Recruitment</dt><dd data-e="k52">Review of your application, on the basis of the steps taken at your request before a contract</dd></div>
             </dl>
-            <p>Your data is not used for automated decisions or profiling, and it is never sold</p>
+            <p data-e="k53">Your data is not used for automated decisions or profiling, and it is never sold</p>
 
-            <h2 id="retention"><span class="leg-num" aria-hidden="true">04</span>Retention periods</h2>
-            <p>Data is kept only for as long as the purpose requires</p>
+            <h2 id="retention"><span class="leg-num" aria-hidden="true">04</span><span data-iso data-e="k54">Retention periods</span></h2>
+            <p data-e="k55">Data is kept only for as long as the purpose requires</p>
             <dl>
-              <div><dt>Contact and challenge requests</dt><dd>For the time needed to answer, then for up to three years after our last exchange <span class="a-completer">To be completed by Synboli</span></dd></div>
-              <div><dt>Newsletter</dt><dd>Until you unsubscribe, with the link found in every email</dd></div>
-              <div><dt>Job applications</dt><dd>For the duration of the recruitment, then for up to two years with your agreement <span class="a-completer">To be completed by Synboli</span></dd></div>
+              <div><dt data-e="k56">Contact and challenge requests</dt><dd data-e="k57">For the time needed to answer, then for up to three years after our last exchange <span class="a-completer">To be completed by Synboli</span></dd></div>
+              <div><dt data-e="k58">Newsletter</dt><dd data-e="k59">Until you unsubscribe, with the link found in every email</dd></div>
+              <div><dt data-e="k60">Job applications</dt><dd data-e="k61">For the duration of the recruitment, then for up to two years with your agreement <span class="a-completer">To be completed by Synboli</span></dd></div>
             </dl>
 
-            <h2 id="recipients"><span class="leg-num" aria-hidden="true">05</span>Recipients and hosting</h2>
-            <p>Your data is read by the Synboli team members who handle your request, and by no one else</p>
+            <h2 id="recipients"><span class="leg-num" aria-hidden="true">05</span><span data-iso data-e="k62">Recipients and hosting</span></h2>
+            <p data-e="k63">Your data is read by the Synboli team members who handle your request, and by no one else</p>
             <dl>
-              <div><dt>Website hosting</dt><dd><span class="a-completer">To be completed by Synboli</span></dd></div>
-              <div><dt>Newsletter service</dt><dd><span class="a-completer">To be completed by Synboli</span></dd></div>
-              <div><dt>Transfers outside the European Union</dt><dd><span class="a-completer">To be completed by Synboli</span></dd></div>
+              <div><dt data-e="k64">Website hosting</dt><dd><span class="a-completer" data-e="k65">To be completed by Synboli</span></dd></div>
+              <div><dt data-e="k66">Newsletter service</dt><dd><span class="a-completer" data-e="k67">To be completed by Synboli</span></dd></div>
+              <div><dt data-e="k68">Transfers outside the European Union</dt><dd><span class="a-completer" data-e="k69">To be completed by Synboli</span></dd></div>
             </dl>
-            <p>Service providers act on the instructions of Synboli and under a contract that protects your data</p>
+            <p data-e="k70">Service providers act on the instructions of Synboli and under a contract that protects your data</p>
 
-            <h2 id="rights"><span class="leg-num" aria-hidden="true">06</span>Your rights</h2>
-            <p>Under the General Data Protection Regulation and the French Data Protection Act, you can</p>
+            <h2 id="rights"><span class="leg-num" aria-hidden="true">06</span><span data-iso data-e="k71">Your rights</span></h2>
+            <p data-e="k72">Under the General Data Protection Regulation and the French Data Protection Act, you can</p>
             <ul>
-              <li>Access the data that concerns you and receive a copy of it</li>
-              <li>Have it corrected or erased</li>
-              <li>Restrict or object to its processing</li>
-              <li>Ask for its portability</li>
-              <li>Withdraw your consent at any time, for the newsletter in particular</li>
-              <li>Give instructions on what happens to your data after your death</li>
+              <li data-e="k73">Access the data that concerns you and receive a copy of it</li>
+              <li data-e="k74">Have it corrected or erased</li>
+              <li data-e="k75">Restrict or object to its processing</li>
+              <li data-e="k76">Ask for its portability</li>
+              <li data-e="k77">Withdraw your consent at any time, for the newsletter in particular</li>
+              <li data-e="k78">Give instructions on what happens to your data after your death</li>
             </ul>
-            <p>To exercise these rights, write to <a href="mailto:contact@synboli.com">contact@synboli.com</a>: we answer within one month</p>
-            <p>If you consider that your rights are not respected, you can lodge a complaint with the CNIL, the French data protection authority</p>
+            <p data-e="k79">To exercise these rights, write to <a href="mailto:contact@synboli.com">contact@synboli.com</a>: we answer within one month</p>
+            <p data-e="k80">If you consider that your rights are not respected, you can lodge a complaint with the CNIL, the French data protection authority</p>
 
-            <h2 id="cookies"><span class="leg-num" aria-hidden="true">07</span>Cookies and audience measurement</h2>
-            <p>This website sets no cookie and loads no analytics or advertising tool</p>
-            <p>If an audience measurement tool is added at launch, this section will name it, with its purpose and how to refuse it <span class="a-completer">To be completed by Synboli</span></p>
+            <h2 id="cookies"><span class="leg-num" aria-hidden="true">07</span><span data-iso data-e="k81">Cookies and audience measurement</span></h2>
+            <p data-e="k82">This website sets no cookie and loads no third party analytics or advertising tool</p>
+            <p data-e="k83">If an audience measurement tool is added at launch, this section will name it, with its purpose and how to refuse it <span class="a-completer">To be completed by Synboli</span></p>
 
-            <h2 id="mockup"><span class="leg-num" aria-hidden="true">08</span>What this mockup does</h2>
-            <p>This page is a template written for the redesign mockup: the mockup itself collects and stores nothing</p>
+            <h2 id="mockup"><span class="leg-num" aria-hidden="true">08</span><span data-iso data-e="k84">What this mockup does</span></h2>
+            <p data-e="k85">This page is a template written for the redesign mockup: the mockup sends nothing to a server, everything it keeps stays in this browser</p>
             <ul>
-              <li>The contact form and the challenge builder open your own email app with a message ready, and nothing leaves your device until you send it</li>
-              <li>The newsletter form sends and stores nothing: it only shows a confirmation message</li>
-              <li>The challenge builder keeps your answers in the page address, and nothing is stored on a server</li>
+              <li data-e="k86">Messages, material briefs and job applications are kept in this browser only, to show how they arrive in the <a href="dashboard/">dashboard</a>: Synboli receives nothing, unless you choose to open the text as an email and send it</li>
+              <li data-e="k87">Newsletter sign ups are kept the same way, and no email is sent</li>
+              <li data-e="k88">The pages you view are counted in this browser, without any cookie or identifier, to fill the statistics of the dashboard</li>
+              <li data-e="k95">The challenge builder keeps your answers in the page address, so that a copied link reopens the same challenge</li>
+              <li data-e="k96">Everything can be erased at any time from the settings of the dashboard, or by clearing the data of this site in your browser</li>
             </ul>
-            <p>The details are given in the <a href="legal.html#personal-data">legal notice</a></p>
+            <p data-e="k89">The details are given in the <a href="legal.html#personal-data">legal notice</a></p>
 
-            <h2 id="updates"><span class="leg-num" aria-hidden="true">09</span>Updates</h2>
-            <p>This policy is updated whenever the way data is handled changes</p>
+            <h2 id="updates"><span class="leg-num" aria-hidden="true">09</span><span data-iso data-e="k90">Updates</span></h2>
+            <p data-e="k91">This policy is updated whenever the way data is handled changes</p>
             <dl>
-              <div><dt>Last update</dt><dd><span class="a-completer">To be completed by Synboli</span></dd></div>
+              <div><dt data-e="k92">Last update</dt><dd><span class="a-completer" data-e="k93">To be completed by Synboli</span></dd></div>
             </dl>
 
           </div>
@@ -317,8 +331,8 @@
           <div>
             <p class="pied__titre">Offers</p>
             <ul class="pied__liste">
-              <li><a href="discover.html">Discover</a></li>
               <li><a href="perform.html">Perform</a></li>
+              <li><a href="discover.html">Discover</a></li>
               <li><a href="challenge.html">Challenge builder</a></li>
             </ul>
           </div>
@@ -354,7 +368,7 @@
       <div class="pied__contact">
         <div>
           <p class="pied__titre">Lab and offices</p>
-          <address>10 Rue Joule<br>33700 Mérignac, France</address>
+          <address>10 rue Joule<br>33700 Mérignac, France</address>
         </div>
         <div>
           <p class="pied__titre">Write to us</p>
@@ -381,11 +395,12 @@
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="name@company.com" required aria-describedby="lettre-pied-note">
             <button class="infolettre__bouton" type="submit">Subscribe<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">This mockup sends nothing: see how data is handled in the <a href="privacy.html" aria-current="page">privacy policy</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Your address stays in this browser, this mockup sends nothing: see how data is handled in the <a href="privacy.html" aria-current="page">privacy policy</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Enter your email address</span>
             <span data-cas="format" hidden>Enter an email address in the format name@company.com</span>
-            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Subscription noted for this demonstration, nothing was sent or stored</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Saved in the demonstration, visible in the <a href="dashboard/#/newsletter">dashboard</a></span>
+            <span data-cas="refus" hidden>Your browser refuses storage: the address was not kept, and nothing was sent</span>
           </p>
         </form>
       </div>
@@ -405,6 +420,7 @@
         <ul class="pied__legal">
           <li><a href="legal.html">Legal notice</a></li>
           <li><a href="privacy.html" aria-current="page">Privacy</a></li>
+          <li><a href="dashboard/">Dashboard</a></li>
         </ul>
         <p class="pied__signature">Mockup designed by Levan Olhesashvili</p>
       </div>
@@ -417,7 +433,8 @@
     <p class="mono fenetre__surtitre">Redesign proposal</p>
     <h2 class="titre-l" id="maquette-titre">Demonstration mockup</h2>
     <p>This site is a redesign proposal prepared for Synboli, with its logo, colours and typefaces</p>
-    <p>Texts reuse public information from synboli.com and remain to be reviewed, visualisations are illustrations and forms send no data</p>
+    <p>Texts reuse public information from synboli.com and remain to be reviewed, visualisations are illustrations</p>
+    <p>Forms send nothing: what you enter stays in this browser and shows up in the <a href="dashboard/">dashboard</a>, where the content of this site can also be edited</p>
     <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     <p class="mono fenetre__signature">Mockup designed by Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Close"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
@@ -426,6 +443,27 @@
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
 <div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
+<!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
+<template data-modeles>
+  <aside class="annonce" data-modele="annonce" aria-label="Announcement">
+    <div class="conteneur conteneur--large annonce__ligne">
+      <p class="annonce__texte" data-annonce-texte></p>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>Learn more</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="annonce__fermer" type="button" aria-label="Close the announcement"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+  </aside>
+  <aside class="apercu-rappel" data-modele="apercu" aria-label="Preview">
+    <p>Preview of changes not yet online</p>
+    <a href="index.html" data-quitter-apercu>See the published site</a>
+  </aside>
+  <ul data-modele="types">
+    <li data-cle="funding">Funding</li><li data-cle="recognition">Recognition</li><li data-cle="lab">Lab</li><li data-cle="events">Events and media</li><li data-cle="company">Company and team</li>
+  </ul>
+  <ul data-modele="equipes">
+    <li data-cle="chimie">Chemistry</li><li data-cle="ia">AI</li><li data-cle="business">Business</li>
+  </ul>
+  <p data-modele="mots"><span data-cle="lire">Read more</span></p>
+</template>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6.5 17.5l11-11M8.5 6.5h9v9"/></symbol>
@@ -453,7 +491,13 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.6c0 4.4-3 7.7-7 9.3-4-1.6-7-4.9-7-9.3V6.1z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
   <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5.5 15l4.5-6 4 6 4.5-6"/><circle cx="4.5" cy="16.2" r="2"/><circle cx="10" cy="7.8" r="2"/><circle cx="14" cy="16.2" r="2"/><circle cx="19.5" cy="7.8" r="2"/></symbol>
   <symbol id="i-loop" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v3.5H16"/></symbol>
+  <symbol id="i-perform" viewBox="0 0 24 24"><path stroke-width="1" d="M5.4 5.4v13.2"/><path d="M8.2 7.6h6.4M8.2 10.6h10.4M8.2 13.6h4M8.2 16.6h8.4"/></symbol>
+  <symbol id="i-discover" viewBox="0 0 24 24"><path d="M18.6 9.5A7.25 7.25 0 1 1 14 5.45"/><circle cx="16.8" cy="6.95" r="1.3" style="fill:var(--sceau-point,currentColor);stroke:none"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4.8 5h14.4a1.3 1.3 0 0 1 1.3 1.3v10.4a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V6.3A1.3 1.3 0 0 1 4.8 5zM3.5 9h17M7.5 12l2 1.7-2 1.7M12 15.4h4.5"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
+<script src="assets/js/magasin.js?v=03634a6c" defer></script>
+<script src="assets/js/contenu.js?v=a08137e5" data-edition-js="assets/js/edition.js?v=66401720" data-edition-css="assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -464,7 +508,7 @@
 <script src="assets/js/main.js?v=90b48eda" defer></script>
 <script src="assets/js/motion.js?v=71f60848" defer></script>
 <script src="assets/js/photos.js?v=733d3108" defer></script>
-<script src="assets/js/architecture.js?v=540dec94" defer></script>
+<script src="assets/js/architecture.js?v=8ff35772" defer></script>
 <!-- /pied -->
 </body>
 </html>

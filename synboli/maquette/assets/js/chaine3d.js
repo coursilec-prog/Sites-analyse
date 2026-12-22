@@ -525,6 +525,12 @@ class Scene {
     this.largeur = 1; this.hauteur = 1; this.densite = 1; this.marge = 0;
   }
 
+  teindre(fond, encre) {
+    this.rendu.setClearColor(new this.T.Color().setRGB(fond[0], fond[1], fond[2], this.T.SRGBColorSpace), 1);
+    this.uniformes.uFond.value.set(fond[0], fond[1], fond[2]);
+    this.uniformes.uEncre.value.set(encre[0], encre[1], encre[2]);
+  }
+
   /* écriture des tampons */
   debut() { this.nA = 0; this.nL = 0; this.nC = 0; }
   atome(x, y, z, r, c) {
@@ -744,6 +750,7 @@ class Visualiseur {
       this.relancer();
     }, { threshold: [0, .3] }).observe(this.hote);
     document.addEventListener('visibilitychange', () => this.relancer());
+    document.addEventListener('synboli:theme', () => this.repeindre());
   }
 
   async importer() {
@@ -752,15 +759,34 @@ class Visualiseur {
     try { this.monter(T); } catch (e) { this.demonter(); this.etat('repli'); }
   }
 
+  /* couleurs du thème en cours : fond de la figure, trait des liaisons et des contours, teinte de chaque atome (--mol-… de style.css) */
+  couleurs() {
+    const style = getComputedStyle(this.hote), lire = (nom, defaut) => couleurCss(style.getPropertyValue(nom), defaut);
+    for (const [e, nom] of [['C', '--mol-carbone'], ['H', '--mol-hydrogene'], ['O', '--mol-oxygene'], ['F', '--mol-fluor']]) {
+      ELEMENTS[e].couleur = lire(nom, ELEMENTS[e].couleur);
+    }
+    return { fond: lire('--ch3-fond', [.953, .965, .969]), trait: lire('--mol-trait', [.153, .157, .212]) };
+  }
+  /* changement de thème : mêmes atomes, mêmes places, nouvelles teintes, et une image rendue tout de suite */
+  repeindre() {
+    const s = this.scene;
+    if (!s || this.perdu) return;
+    const avant = Object.values(ELEMENTS).map((e) => e.couleur.map(Math.fround));
+    const { fond, trait } = this.couleurs(), apres = Object.values(ELEMENTS).map((e) => e.couleur);
+    s.teindre(fond, trait);
+    const c = s.gAtomes.tampons.iCol;
+    for (let i = 0; i < s.nA; i++) {
+      const k = avant.findIndex((a) => a[0] === c.array[i * 3] && a[1] === c.array[i * 3 + 1] && a[2] === c.array[i * 3 + 2]);
+      if (k >= 0) c.array.set(apres[k], i * 3);
+    }
+    c.needsUpdate = true;
+    if (this.chaine) s.rendre();
+  }
+
   /* scène neuve : couleurs lues dans la feuille de style, toile ajoutée à la page, écoute de la perte de contexte */
   creer(T) {
-    const style = getComputedStyle(this.hote), racine = getComputedStyle(RACINE);
-    const fond = couleurCss(style.backgroundColor, [.953, .965, .969]);
-    const encre = couleurCss(racine.getPropertyValue('--encre'), [.082, .098, .11]);
-    ELEMENTS.C.couleur = encre;
-    ELEMENTS.O.couleur = couleurCss(racine.getPropertyValue('--carmin'), ELEMENTS.O.couleur);
-    ELEMENTS.F.couleur = couleurCss(racine.getPropertyValue('--acier'), ELEMENTS.F.couleur);
-    const s = this.scene = new Scene(T, this.hote, fond, encre);
+    const { fond, trait } = this.couleurs();
+    const s = this.scene = new Scene(T, this.hote, fond, trait);
     this.hote.appendChild(s.toile);
     s.toile.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();

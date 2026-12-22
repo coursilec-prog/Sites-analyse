@@ -19,6 +19,7 @@ Ce qui est vérifié
     à jour      les parties communes et les empreintes des fichiers sont à jour (construire.py --verifier),
                 la version française aussi, sans chaîne à traduire ni traduction orpheline (traduire.py --verifier)
 """
+import html
 import json
 import re
 import subprocess
@@ -229,7 +230,10 @@ def controler_donnees():
             continue
         langue = 'fr' if fichier.name.endswith('.fr.json') else 'en'
         for chemin, texte in textes_json(donnees):
-            faute = redaction(texte, langue)
+            if fichier.name == 'contenu.json':  # amorce du tableau de bord : les deux langues côte à côte, balises en ligne admises
+                langue = 'fr' if re.search(r'(^|\.)fr(\.|$)', chemin) else 'en'
+            morceaux = [html.unescape(t) for t in re.split(r'<[^>]+>', texte)] if fichier.name == 'contenu.json' else [texte]
+            faute = next(filter(None, (redaction(t, langue) for t in morceaux if t.strip())), None)
             if faute:
                 soucis.append(f'{fichier.name}  {chemin}  rédaction  {faute} : « {texte[:90]} »')
     return soucis

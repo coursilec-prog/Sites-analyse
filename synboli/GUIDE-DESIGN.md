@@ -51,6 +51,7 @@ Les données du constructeur (`assets/data/challenge.json`) portent les mêmes a
 |---|---|---|
 | `assets/css/style.css` | Socle commun : variables, typographie, grille, composants, en tête, pied | Non : on réutilise ses classes |
 | `assets/css/pages.css` | Composants des pages intérieures (section 7 de ce guide) | Non : on réutilise ses classes |
+| `assets/css/sombre.css`, `assets/js/theme.js` | Thème sombre : variables redéfinies et rares exceptions, bascule entre les deux thèmes | Non |
 | `assets/js/main.js` | En tête, panneaux Offers et Applications, menu mobile, fenêtre de maquette, apparitions, sommaire | Non |
 | `assets/css/architecture.css`, `assets/js/architecture.js` | Chargés partout : en tête à sept entrées, bascule de langue, panneau des offres, lettre d'information (`.infolettre`, `data-infolettre`), actualités (`.actu`, `.actu-carte`, `data-actus`), marque `.a-completer` | Non |
 | `outils/fragments/tete.html`, `entete.html`, `pied.html` | Parties communes recopiées par `construire.py` | Non |
@@ -150,22 +151,34 @@ Le site est en **anglais**. Ces règles valent pour tout le texte visible, et au
 
 ### Couleurs
 
-Les variables sont définies dans `style.css`. N'écris jamais une couleur en dur si une variable existe.
+Palette officielle de Synboli : anthracite `#363537`, blanc, gris chaud `#625D5D`, gris clair `#D6D5D7`, acier `#759AAB`, carmin `#9F2436`,
+cuivre `#D49C6A`, sable `#E4D7C5`, vert `#005348`, bleu nuit `#272836`. Tout le reste en est dérivé.
 
-| Variable | Valeur | Usage |
-|---|---|---|
-| `--encre` | `#15191c` | Texte principal, titres, boutons pleins, filets forts |
-| `--graphite` | `#343434` | Mot « synboli » du logo |
-| `--acier` | `#759aab` | Bleu du logo : traits, points, aplats. **Jamais** pour du petit texte sur clair (contraste insuffisant) |
-| `--acier-fonce` | `#4a6d7d` | Surtitres, liens, petit texte bleu sur clair (AA) |
-| `--acier-profond` | `#1e3540` | Survol des boutons |
-| `--acier-clair` | `#a9c3cf` | Accents sur fond nuit |
-| `--brume` / `--givre` | `#e8eef1` / `#f3f6f7` | Fonds teintés |
-| `--papier` / `--blanc` | `#f9f9f9` / `#ffffff` | Fond de page / cartes |
-| `--carmin` | `#9c2434` | Accent **rare** : point actif, candidat retenu, petite pastille. Jamais en aplat |
-| `--texte-doux` | `#5b6770` | Texte secondaire, légendes |
-| `--ligne` / `--ligne-forte` / `--ligne-tres` | encre à 12 %, 24 % et 5,5 % | Filets |
-| `--nuit`, `--nuit-texte`, `--nuit-doux`, `--nuit-ligne` | `#0f171b`… | Section sombre et pied |
+Les variables sont définies dans `style.css` (thème clair) et redéfinies dans `sombre.css` (thème sombre). Une couleur en dur ne s'adapte pas au thème : passe toujours par une variable.
+
+| Variable | Clair | Sombre | Usage |
+|---|---|---|---|
+| `--encre` | `#272836` | `#f2f2f4` | Texte principal, titres, boutons pleins, filets forts |
+| `--acier` | `#759aab` | `#759aab` | Bleu du logo : traits, points, aplats. **Jamais** pour du petit texte |
+| `--acier-fonce` | `#4a6d7d` | `#a3c0cd` | Surtitres, liens, petit texte bleu (AA) |
+| `--acier-profond` | `#1e3540` | `#cfdfe6` | Survol des boutons |
+| `--papier` / `--givre` / `--brume` | `#f9f9f9` / `#f3f6f7` / `#e8eef1` | `#272836` / `#22232f` / `#363849` | Fond de page, fonds de section |
+| `--surface` (et `--blanc`) / `--surface-2` | `#ffffff` / `#f3f6f7` | `#2f3141` / `#393b4d` | Cartes et champs, puis blocs posés sur une carte |
+| `--carmin` | `#9f2436` | `#e8808c` | Texte d'alerte et accent **rare** |
+| `--carmin-point` / `--carmin-plein` | `#9f2436` | `#e23e57` / `#9f2436` | Points, filets et nœuds / aplat sous un pictogramme blanc |
+| `--texte-doux` / `--texte-pale` | `#625d5d` / `#706d73` | `#b9b8c0` / `#a5a4ae` | Texte secondaire, légendes / textes d'aide des champs |
+| `--ligne` / `--ligne-forte` / `--ligne-tres` | encre à 13 %, 26 % et 6 % | encre à 13 %, 27 % et 6 % | Filets |
+| `--champ-bord` | `#8a8c96` | `#7f8193` | Bord des champs et des cases (3:1) |
+| `--nuit`, `--nuit-texte`, `--nuit-doux`, `--nuit-ligne` | `#272836`… | `#1b1c27`… | Sections nuit et pied, sombres dans les deux thèmes |
+| `--craie`, `--acier-clair` | `#ffffff`, `#a9c3cf` | identiques | Blanc et accent sur les zones nuit |
+| `--perform`, `--perform-fond`, `--perform-texte` | `#d49c6a`, `#f1e8db`, `#7d4f27` | `#d49c6a`, `#44372f`, `#e9c5a1` | Offre Perform : traits, blocs, texte |
+| `--discover`, `--discover-fond`, `--discover-texte` | `#005348`, `#e2eeeb`, `#005348` | `#62b6a2`, `#1b3a3b`, `#a5d8cb` | Offre Discover : traits, blocs, texte |
+
+Pour une transparence, utilise le triplet : `rgba(var(--encre-rgb), .12)`. `--blanc` est une surface, il fonce avec le thème : pour un blanc qui reste blanc, prends `--craie`.
+
+**Thème clair ou sombre** : `<html data-theme="clair|sombre">`, posé avant le premier rendu par `outils/fragments/tete.html`, puis géré par `assets/js/theme.js`
+(`SynboliTheme.appliquer(theme)`, bouton `data-theme-bascule`, événement `synboli:theme` sur `document`). Un visuel dessiné en JavaScript lit ses couleurs
+dans les variables et se repeint à cet événement. Pour vérifier une page : `?theme=sombre&capture=1`.
 
 Jetons utiles : `--marge` (marges latérales), `--gouttiere` (24 px), `--rayon` (6 px), `--pilule`, `--courbe` (cubic-bezier(.2,.7,.2,1)),
 `--duree` (.7 s), `--entete-h` (76 px, 64 px sous 1080 px), `--section-y`, `--ombre-douce`.

@@ -60,25 +60,30 @@
     return Number.isFinite(v) ? v : defaut;
   }
 
-  /* 1.3 Palette : lue dans les variables CSS de style.css, valeurs de secours identiques */
+  /* 1.3 Palette : lue dans les variables CSS du thème en cours, valeurs de secours du thème clair */
   let PALETTE = null;
   function palette() {
     if (PALETTE) return PALETTE;
     const cs = getComputedStyle(RACINE);
     const lire = (nom, defaut) => (cs.getPropertyValue(nom) || '').trim() || defaut;
     PALETTE = {
-      encre: lire('--encre', '#15191c'),
-      graphite: lire('--graphite', '#343434'),
+      encre: lire('--encre', '#272836'),
+      graphite: lire('--graphite', '#363537'),
       acier: lire('--acier', '#759aab'),
       acierFonce: lire('--acier-fonce', '#4a6d7d'),
       acierClair: lire('--acier-clair', '#a9c3cf'),
       brume: lire('--brume', '#e8eef1'),
       papier: lire('--papier', '#f9f9f9'),
-      carmin: lire('--carmin', '#9c2434'),
-      texteDoux: lire('--texte-doux', '#5b6770'),
+      carmin: lire('--carmin', '#9f2436'),
+      texteDoux: lire('--texte-doux', '#625d5d'),
       mono: lire('--mono', "'Plex Mono', ui-monospace, monospace")
     };
     return PALETTE;
+  }
+  /* même couleur, transparente : « #e8eef1 » et .9 donnent « rgba(232,238,241,.9) » */
+  function voile(hexa, alpha) {
+    const n = parseInt(hexa.slice(1), 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + alpha + ')';
   }
 
   /* 1.4 Mouvement réduit ou mode capture : on dessine directement l'état final */
@@ -145,6 +150,11 @@
     }
   }
   document.addEventListener('visibilitychange', () => registre.forEach((v) => v.relancer()));
+  /* changement de thème (theme.js) : la palette est relue et chaque toile se repeint tout de suite ; les SVG suivent leurs variables CSS */
+  document.addEventListener('synboli:theme', () => {
+    PALETTE = null;
+    registre.forEach((v) => { if (v.toile) { v.fondPret = false; v.dessiner(); } });
+  });
 
   /* 1.7 Suivi des étapes d'un bloc piloté par le défilement (boucle, espace).
      Calcule une progression continue p dans [0, n-1] à partir de la position des étapes
@@ -708,8 +718,8 @@
       if (balA > .004) {
         const sillage = c.compact ? 44 : 84;
         const g = ctx.createLinearGradient(balX - sillage, 0, balX, 0);
-        g.addColorStop(0, 'rgba(232,238,241,0)');
-        g.addColorStop(1, 'rgba(232,238,241,.9)');
+        g.addColorStop(0, voile(P.brume, 0));
+        g.addColorStop(1, voile(P.brume, .9));
         ctx.globalAlpha = balA;
         ctx.fillStyle = g;
         ctx.fillRect(balX - sillage, c.y0, sillage, c.ph);

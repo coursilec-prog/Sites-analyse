@@ -16,7 +16,6 @@
       var b = monter(bloc);
       if (b) blocs.push(b);
     });
-    if (!blocs.length) return;
 
     function monter(bloc) {
       var boutons = Array.prototype.slice.call(bloc.querySelectorAll('.ind-app__bouton'));
@@ -119,6 +118,13 @@
       };
     }
 
+    /* fiches refaites en direct par le tableau de bord (application.js) : la liste est remontée */
+    document.addEventListener('synboli:contenu', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ind-apps]:not(.est-pret)'), function (bloc) {
+        var b = monter(bloc);
+        blocs = b ? [b] : [];
+      });
+    });
     window.addEventListener('hashchange', function () { blocs.forEach(function (b) { b.adresse(); }); });
     var surLargeur = function () { blocs.forEach(function (b) { b.largeur(); }); };
     if (large.addEventListener) large.addEventListener('change', surLargeur);

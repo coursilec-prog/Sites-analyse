@@ -544,19 +544,14 @@
   "mustLimit": 6,
   "starts": [
     {
-      "id": "replace",
-      "name": "Remplacer ou améliorer un polymère existant",
-      "detail": "Vous avez un matériau de référence et cherchez de meilleures performances, un profil plus sûr ou une alternative biosourcée"
+      "id": "data",
+      "name": "Améliorer un produit avec nos propres données de R&D",
+      "detail": "Vous avez déjà des essais et des mesures, et vous voulez savoir quels essais mener ensuite, et lesquels écarter"
     },
     {
-      "id": "design",
-      "name": "Concevoir une nouvelle structure pour une cible définie",
-      "detail": "Vous connaissez les propriétés à réunir et avez besoin d’un polymère qui n’existe pas encore"
-    },
-    {
-      "id": "explore",
-      "name": "Explorer le potentiel des polymères dans notre domaine",
-      "detail": "Vous voulez une vue plus large de ce que de nouvelles structures apporteraient à votre portefeuille"
+      "id": "spec",
+      "name": "Répondre à une spécification qu’aucun matériau actuel n’atteint",
+      "detail": "Vous connaissez les valeurs que le matériau doit atteindre, et rien sur le marché n’y arrive"
     }
   ],
   "regulations": [
@@ -608,7 +603,7 @@
     },
     {
       "id": "open",
-      "name": "Exploratoire"
+      "name": "Sans date fixe"
     }
   ],
   "quantities": [
@@ -621,60 +616,65 @@
       "name": "Quelques dizaines de grammes"
     },
     {
-      "id": "pilot",
-      "name": "Échelle pilote"
+      "id": "kilo",
+      "name": "Jusqu’à 1 kg"
+    }
+  ],
+  "records": [
+    {
+      "id": "few",
+      "name": "Moins de 100"
+    },
+    {
+      "id": "some",
+      "name": "100 à 1000"
+    },
+    {
+      "id": "many",
+      "name": "Plus de 1000"
     }
   ],
   "notesMax": 400,
   "offers": [
     {
+      "id": "perform",
+      "href": "perform.html",
+      "name": "Perform",
+      "need": "Améliorer un produit",
+      "line": "un modèle entraîné sur vos propres données de R&D",
+      "delivered": "Base de données, modèle entraîné, logiciel",
+      "summary": "Nous transformons vos données de R&D en un modèle qui vous dit quels essais mener, et lesquels écarter : IA seule, aucun nouveau matériau nécessaire"
+    },
+    {
       "id": "discover",
       "href": "discover.html",
-      "number": "01",
       "name": "Discover",
-      "duration": "Résultats optimaux en 6 à 9 mois",
-      "short": "6 à 9 mois",
-      "summary": "Nous partons de vos propriétés cibles : nos modèles d’IA proposent de nouvelles structures de polymères, le laboratoire synthétise et teste les candidats retenus, et chaque résultat affine les modèles",
+      "need": "Répondre à une spécification",
+      "line": "un nouveau polymère, conçu et validé pour vous",
+      "delivered": "Un polymère validé, jusqu’à 1 kg",
+      "summary": "Nous concevons, validons et livrons le polymère qualifié : conception, synthèse et essais ont lieu dans notre laboratoire, avec notre chimie du bore brevetée quand elle aide",
+      "duration": "6 à 9 mois",
       "range": [
         6,
         9
-      ]
-    },
-    {
-      "id": "perform",
-      "href": "perform.html",
-      "number": "02",
-      "name": "Perform",
-      "duration": "Résultats en 2 à 3 mois",
-      "short": "2 à 3 mois",
-      "summary": "Notre chimie brevetée permet de synthétiser des échantillons de nouvelles structures et de les tester selon vos exigences, puis nous préparons le passage à l’échelle avec des partenaires",
-      "range": [
-        2,
-        3
-      ]
+      ],
+      "proof": "Preuve publique, 2026 : cinq polymères conçus par notre IA, 50 g chacun, synthétisés en quelques semaines et envoyés en test chez un client"
     }
   ],
   "rules": {
-    "explore": {
-      "offer": "discover",
-      "why": "Vous voulez savoir ce que de nouveaux polymères apporteraient à tout un domaine : Discover commence par des modèles d’IA ajustés à votre portefeuille, puis conçoit les structures les plus prometteuses",
-      "also": "perform",
-      "alsoWhy": "quand un candidat mérite de devenir un échantillon testé"
-    },
-    "design": {
-      "offer": "discover",
-      "why": "Il vous faut une structure qui n’existe pas encore, pour une cible que vous savez définir : avec la conception inverse, Discover enchaîne des cycles entre les modèles d’IA et le laboratoire pour atteindre vos propriétés",
-      "also": "perform",
-      "alsoWhy": "pour comparer de premiers échantillons à vos exigences en 2 à 3 mois"
-    },
-    "replace": {
+    "data": {
       "offer": "perform",
-      "why": "Vous partez d’un polymère connu et d’une liste d’exigences : Perform synthétise des échantillons de nouvelles structures et les teste face à votre référence, la voie la plus rapide pour comparer",
+      "why": "Vous avez un produit à améliorer et vos propres données de R&D : Perform entraîne un modèle sur ces données, votre équipe mène les essais qui valent la peine et écarte les autres, et vos données comme vos essais restent chez vous",
       "also": "discover",
-      "alsoWhy": "si les premiers échantillons montrent que la cible demande une conception guidée par l’IA"
+      "alsoWhy": "si votre spécification s’avère hors de portée des matériaux actuels"
+    },
+    "spec": {
+      "offer": "discover",
+      "why": "Vous avez une spécification qu’aucun matériau actuel n’atteint : Discover conçoit un nouveau polymère pour y répondre, puis le synthétise et le teste dans notre laboratoire, jusqu’à vous livrer un matériau validé",
+      "also": "perform",
+      "alsoWhy": "si vous avez aussi un produit à améliorer et des données de R&D sur ce produit"
     }
   },
-  "proof": "Preuve publique, 2026 : cinq polymères conçus par notre IA, 50 g chacun, synthétisés en quelques semaines et envoyés en test chez un client",
   "ui": {
     "refPrefix": "SYN CH",
     "continue": "Continuer",
@@ -705,7 +705,7 @@
       "set": "Fiche mise à jour, {field} : {value}",
       "cleared": "Fiche mise à jour, {field} : effacé",
       "step": "Étape {n} sur 4, {name}",
-      "offer": "Point de départ recommandé : {offer}, {duration}",
+      "offer": "Offre recommandée : {offer}, {line}",
       "reset": "Défi effacé, nouvelle référence {ref}"
     }
   },
@@ -718,7 +718,8 @@
     "start": "Point de départ",
     "regulatory": "Contexte réglementaire",
     "horizon": "Échéance souhaitée",
-    "quantity": "Premiers essais",
+    "records": "Essais déjà faits",
+    "quantity": "Quantité souhaitée",
     "notes": "Notes",
     "offer": "Offre recommandée"
   },
@@ -730,7 +731,8 @@
     "reference": "Référence",
     "date": "Date",
     "empty": "Non précisé",
-    "offerTitle": "Point de départ recommandé",
+    "offerTitle": "Offre recommandée",
+    "delivered": "Ce que vous recevez",
     "why": "Pourquoi cette offre",
     "also": "À envisager aussi",
     "link": "Lien vers ce cahier des charges",

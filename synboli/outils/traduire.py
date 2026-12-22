@@ -136,6 +136,11 @@ class Noeud:
                 yield from e.descendants()
 
 
+def enveloppe(n):
+    """Span posé par annoter.py autour d'un texte voisin d'un pictogramme : invisible pour le dictionnaire"""
+    return isinstance(n, Noeud) and n.balise == 'span' and re.fullmatch(r'<span data-iso(?: data-e(?:-copie)?="[^"]*")*>', n.ouvre) is not None
+
+
 def lire(source, nom):
     racine = Noeud('#page')
     pile = [racine]
@@ -177,6 +182,7 @@ class Page:
         if source.startswith('<!--') or re.match(r'<script(?![^>]*\bsrc=)', source, re.I):
             return source
         source = re.sub(r'(?<=[\s"\'(,])assets/', '../assets/', source)
+        source = re.sub(r'(?<=href=")dashboard/', '../dashboard/', source)
 
         def attribut(m):
             fr = self.dico.chercher(m.group(3), self.nom, m.group(3))
@@ -196,7 +202,7 @@ class Page:
         return self.balise(n.ouvre) + self.contenu(n) + n.ferme
 
     def contenu(self, n):
-        direct = any(isinstance(e, str) and LETTRE.search(e) for e in n.enfants)
+        direct = any(LETTRE.search(e) if isinstance(e, str) else enveloppe(e) and any(isinstance(x, str) and LETTRE.search(x) for x in e.enfants) for e in n.enfants)
         entier = (direct or (n.balise in TITRES and n.a_du_texte())) and not any(d.balise in BLOCS for d in n.descendants())
         if entier:
             return self.bloc(n)
@@ -222,6 +228,8 @@ class Page:
                     morceaux.append(e)
                 elif e.balise == '#brut':
                     continue
+                elif enveloppe(e):
+                    morceaux.append(modele(e))
                 else:
                     num = len(reperes) + 1
                     reperes[num] = e
@@ -245,11 +253,46 @@ class Page:
             return e.ferme if ferme else self.balise(e.ouvre)
         if n.balise in TITRES:
             fr = lier(fr)
+        if any(enveloppe(d) for d in n.descendants()):
+            fr = self.envelopper(fr, n, reperes)
         fr = re.sub(r'<(/?)(\d+)(/?)>', pose, fr)
         brut = ''.join(e for e in n.enfants if isinstance(e, str)) if n.enfants else ''
         debut = re.match(r'\s*', n.enfants[0]).group(0) if isinstance(n.enfants[0], str) else ''
         fin = re.search(r'\s*$', n.enfants[-1]).group(0) if isinstance(n.enfants[-1], str) and brut.strip() else ''
         return debut + fr + fin
+
+    def envelopper(self, fr, n, reperes):
+        """Remet les spans d'isolement autour des suites de texte de la phrase française, dans le même ordre qu'en anglais"""
+        def garnir(contenu, noeud):
+            # morceaux du même niveau : textes, et repères avec leur contenu
+            morceaux, i = [], 0
+            for m in re.finditer(r'<(\d+)/>|<(\d+)>(.*?)</\2>', contenu, re.S):
+                if m.start() > i:
+                    morceaux.append((contenu[i:m.start()], None))
+                i = m.end()
+                num = int(m.group(1) or m.group(2))
+                morceaux.append((m.group(0) if m.group(1) else f'<{num}>{garnir(m.group(3), reperes[num])}</{num}>', reperes[num]))
+            if i < len(contenu):
+                morceaux.append((contenu[i:], None))
+            spans = [e for e in noeud.enfants if enveloppe(e)]
+            if not spans:
+                return ''.join(t for t, _ in morceaux)
+            dedans = {id(x) for s in spans for x in s.enfants if isinstance(x, Noeud)}
+            suites = []
+            for t, repere in morceaux:
+                interne = repere is None or id(repere) in dedans
+                if suites and suites[-1][1] == interne:
+                    suites[-1][0] += t
+                else:
+                    suites.append([t, interne])
+            pleines = [s for s in suites if s[1] and LETTRE.search(re.sub(r'</?\d+/?>', '', s[0]))]
+            if len(pleines) != len(spans):
+                print(f'{self.fichier} : {len(spans)} textes modifiables en anglais, {len(pleines)} en français dans « {fr} »')
+            for s, span in zip(pleines, spans):
+                avant, coeur, apres = re.fullmatch(r'(\s*)(.*?)(\s*)', s[0], re.S).groups()
+                s[0] = avant + span.ouvre + coeur + '</span>' + apres
+            return ''.join(s[0] for s in suites)
+        return garnir(fr, n)
 
     def traduire(self, source):
         source = re.sub(r'<html\b([^>]*)\blang="en"', r'<html\1lang="fr"', source)

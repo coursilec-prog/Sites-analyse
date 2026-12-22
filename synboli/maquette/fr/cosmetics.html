@@ -16,6 +16,7 @@
 <meta name="theme-color" content="#f9f9f9">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
+<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.theme',t);g=w.localStorage.getItem('synboli.theme')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
 <meta property="og:site_name" content="Synboli">
 <link rel="alternate" hreflang="en" href="../cosmetics.html">
 <link rel="alternate" hreflang="fr" href="cosmetics.html">
@@ -24,15 +25,18 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=9b5f81f9">
-<link rel="stylesheet" href="../assets/css/motion.css?v=6825231d">
-<link rel="stylesheet" href="../assets/css/photos.css?v=785d5b28">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=fc38d2ed">
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<link rel="stylesheet" href="../assets/css/style.css?v=265a6dce">
+<link rel="stylesheet" href="../assets/css/motion.css?v=dafb9eee">
+<link rel="stylesheet" href="../assets/css/photos.css?v=3146cb31">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=bfc9d970">
+<link rel="stylesheet" href="../assets/css/sombre.css?v=db070219">
+<script src="../assets/js/theme.js?v=e2bb21c7" defer></script>
+<script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/pages.css?v=58370b19">
-<link rel="stylesheet" href="../assets/css/polymere.css?v=8ec3beb0">
-<link rel="stylesheet" href="../assets/css/industries.css?v=f623382f">
+<link rel="stylesheet" href="../assets/css/pages.css?v=16e391c3">
+<link rel="stylesheet" href="../assets/css/polymere.css?v=631263d7">
+<link rel="stylesheet" href="../assets/css/industries.css?v=74277c03">
 <link rel="stylesheet" href="../assets/css/francais.css?v=d24b291f">
 </head>
 <body data-sans-appel>
@@ -58,12 +62,12 @@
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
                 <p class="surtitre">Offres</p>
-                <p class="mega__titre">Deux offres, de la propriété visée à l’échantillon testé</p>
-                <a class="lien-fleche" href="discover.html#compare">Comparer les deux offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Deux façons de travailler avec nous</p>
+                <a class="lien-fleche" href="perform.html#compare">Comparer les deux offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre" href="discover.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><span class="mega__num">Offre 01</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">De nouveaux polymères conçus avec l’IA pour les propriétés que vous visez</span><span class="mega__duree">6 à 9 mois</span></span></a></li>
-              <li><a class="mega__lien mega__offre" href="perform.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span><span class="mega__num">Offre 02</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Des échantillons synthétisés et testés selon votre cahier des charges, puis le passage à l’échelle avec nos partenaires</span><span class="mega__duree">2 à 3 mois</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Améliorer un produit</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Vos données de R&amp;D deviennent un modèle qui vous dit quels essais mener, et lesquels écarter</span><span class="mega__livre">Base de données, modèle entraîné, logiciel</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Répondre à une spécification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Un nouveau polymère conçu, synthétisé et testé dans notre laboratoire quand aucun matériau actuel ne convient</span><span class="mega__livre">Un polymère validé, jusqu’à 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -100,6 +104,7 @@
         <a class="langues__lien" href="../cosmetics.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
       </div>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__disque" aria-hidden="true"></span></button>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
@@ -109,8 +114,8 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
     <ul class="menu-mobile__principal">
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Offre 01</span></a></li>
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Offre 02</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Améliorer un produit</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Répondre à une spécification</span></a></li>
       <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technologie</span></span><span class="mono">03</span></a></li>
       <li><a href="company.html"><span class="menu-mobile__mot"><span>Société</span></span><span class="mono">04</span></a></li>
       <li><a href="news.html"><span class="menu-mobile__mot"><span>Actualités</span></span><span class="mono">05</span></a></li>
@@ -135,6 +140,13 @@
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
       </div>
     </div>
+    <div class="menu-mobile__bloc menu-mobile__theme">
+      <p class="mono" id="theme-libelle">Thème</p>
+      <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
+        <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Clair</button>
+        <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Sombre</button>
+      </div>
+    </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
       <p class="mono">Laboratoire et bureaux</p>
       <p>10 rue Joule, 33700 Mérignac, France</p>
@@ -153,32 +165,32 @@
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Fil d’Ariane">
         <ol>
-          <li><a href="index.html">Accueil</a></li>
-          <li><a href="index.html#applications">Applications</a></li>
-          <li aria-current="page">Cosmétique</li>
+          <li><a href="index.html" data-e="k1">Accueil</a></li>
+          <li><a href="index.html#applications" data-e="k2">Applications</a></li>
+          <li aria-current="page" data-e="k3">Cosmétique</li>
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre"><span class="surtitre__num">06</span>Cosmétique</p>
-        <h1 class="titre-page" id="titre-page">Performants sur la peau, <em>biodégradables après usage</em></h1>
-        <p class="chapo">Les formulateurs cherchent des agents filmogènes, des fixants et des hydrogels plus performants, avec une part croissante d’ingrédients biosourcés et biodégradables</p>
+        <p class="surtitre"><span class="surtitre__num">06</span><span data-iso data-e="k4">Cosmétique</span></p>
+        <h1 class="titre-page" id="titre-page" data-e="k5">Performants sur la peau, <em>biodégradables après usage</em></h1>
+        <p class="chapo" data-e="k6">Les formulateurs cherchent des agents filmogènes, des fixants et des hydrogels plus performants, avec une part croissante d’ingrédients biosourcés et biodégradables</p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html#i=cosmetics&amp;e=2">Décrire un défi en cosmétique<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="bouton bouton--contour" href="#use-cases">Voir les cas d’usage</a>
+          <a class="bouton" href="challenge.html#i=cosmetics&amp;e=2"><span data-iso data-e="k7">Décrire un défi en cosmétique</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton bouton--contour" href="#use-cases" data-e="k8">Voir les cas d’usage</a>
         </div>
       </div>
       <div class="ouverture-page__aside">
         <figure class="figure">
-          <div class="photo photo--4-3"><img src="../assets/img/photos/creme-solaire.webp" width="640" height="319" alt="Flacon de spray solaire couleur corail devant une plage floue" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Spray solaire</span></figcaption>
+          <div class="photo photo--4-3"><img src="../assets/img/photos/creme-solaire.webp" width="640" height="319" alt="Flacon de spray solaire couleur corail devant une plage floue" decoding="async" data-ei="i1"></div>
+          <figcaption class="legende"><span class="legende__num">FIG 01</span><span data-e="k9">Spray solaire</span></figcaption>
         </figure>
       </div>
     </div>
     <div class="conteneur conteneur--large ouverture-page__pied">
       <dl class="faits ind-faits" style="--colonnes:4">
-        <div class="fait"><dt>Cas d’usage</dt><dd class="ind-compte">04</dd></div>
-        <div class="fait"><dt>Familles de polymères</dt><dd class="ind-compte">06</dd></div>
-        <div class="fait fait--large ind-faits__familles"><dt>Familles concernées</dt><dd><ul class="pastilles ind-familles"><li class="pastille">Polymères réticulés d’acrylates d’alkyle</li><li class="pastille">Polyacrylamides</li><li class="pastille">Polymères filmogènes</li><li class="pastille">Copolymères d’acrylates</li><li class="pastille">Dérivés de diméthicone</li><li class="pastille">Hydrogels</li></ul></dd></div>
+        <div class="fait"><dt data-e="k10">Cas d’usage</dt><dd class="ind-compte">04</dd></div>
+        <div class="fait"><dt data-e="k11">Familles de polymères</dt><dd class="ind-compte">06</dd></div>
+        <div class="fait fait--large ind-faits__familles"><dt data-e="k12">Familles concernées</dt><dd><ul class="pastilles ind-familles"><li class="pastille" data-e="k13">Polymères réticulés d’acrylates d’alkyle</li><li class="pastille" data-e="k14">Polyacrylamides</li><li class="pastille" data-e="k15">Polymères filmogènes</li><li class="pastille" data-e="k16">Copolymères d’acrylates</li><li class="pastille" data-e="k17">Dérivés de diméthicone</li><li class="pastille" data-e="k18">Hydrogels</li></ul></dd></div>
       </dl>
     </div>
   </section>
@@ -191,20 +203,20 @@
       </div>
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">01</span>Cas d’usage</p>
-          <h2 class="titre-section" id="titre-applications">Quatre formules, <em>quatre problèmes de polymères</em></h2>
+          <p class="surtitre"><span class="surtitre__num">01</span><span data-iso data-e="k19">Cas d’usage</span></p>
+          <h2 class="titre-section" id="titre-applications" data-e="k20">Quatre formules, <em>quatre problèmes de polymères</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">Du film résistant à l’eau à la tenue en atmosphère humide, chaque produit fixe ses propres cibles</p>
-          <p class="doux petit ind-consigne">Choisissez un cas d’usage pour voir le besoin, les familles de polymères concernées et les propriétés à atteindre</p>
+          <p class="chapo" data-e="k21">Du film résistant à l’eau à la tenue en atmosphère humide, chaque produit fixe ses propres cibles</p>
+          <p class="doux petit ind-consigne" data-e="k22">Choisissez un cas d’usage pour voir le besoin, les familles de polymères concernées et les propriétés à atteindre</p>
         </div>
       </div>
       <div class="ind-apps" data-ind-apps style="--n:4">
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-sunscreen-tete" aria-expanded="true" aria-controls="app-sunscreen">
             <span class="ind-app__num">01</span>
-            <span class="ind-app__nom">Spray solaire</span>
-            <span class="ind-app__meta"><span>2 familles de polymères</span></span>
+            <span class="ind-app__nom" data-e="k23">Spray solaire</span>
+            <span class="ind-app__meta"><span data-e="k24">2 familles de polymères</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
@@ -212,22 +224,22 @@
           <div class="ind-panneau__haut">
             <p class="ind-panneau__ref">Cas d’usage 01 sur 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Spray solaire</p>
-          <p class="ind-panneau__besoin">Un polymère filmogène qui résiste à l’eau, se dissout dans l’éthanol et se biodégrade, dans une formule stable et élégante</p>
+          <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k23">Spray solaire</p>
+          <p class="ind-panneau__besoin" data-e="k25">Un polymère filmogène qui résiste à l’eau, se dissout dans l’éthanol et se biodégrade, dans une formule stable et élégante</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Familles de polymères</dt><dd><ul class="pastilles"><li class="pastille">Polymères réticulés d’acrylates d’alkyle</li><li class="pastille">Polyacrylamides</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Notre approche</dt><dd>Nous améliorons des émulsifiants et des épaississants, comme les polymères réticulés d’acrylates d’alkyle et les polyacrylamides, pour une formule solaire stable</dd></div>
-            <div class="specs__ligne"><dt>Propriétés cibles</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Pouvoir filmogène</span><span class="ind-propriete__aide">Film continu au séchage ou à la réticulation</span></li><li><span class="ind-propriete__nom">Résistance à l’eau</span><span class="ind-propriete__aide">Résiste à l’eau et à la transpiration</span></li><li><span class="ind-propriete__nom">Compatibilité avec les solvants</span><span class="ind-propriete__aide">Soluble dans l’éthanol, l’eau ou le solvant visé</span></li><li><span class="ind-propriete__nom">Biodégradabilité</span><span class="ind-propriete__aide">Se dégrade après usage</span></li><li><span class="ind-propriete__nom">Stabilité de la formule</span><span class="ind-propriete__aide">Ni déphasage ni dérive pendant la durée de conservation</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k26">Familles de polymères</dt><dd><ul class="pastilles"><li class="pastille" data-e="k27">Polymères réticulés d’acrylates d’alkyle</li><li class="pastille" data-e="k28">Polyacrylamides</li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k29">Notre approche</dt><dd data-e="k30">Nous améliorons des émulsifiants et des épaississants, comme les polymères réticulés d’acrylates d’alkyle et les polyacrylamides, pour une formule solaire stable</dd></div>
+            <div class="specs__ligne"><dt data-e="k31">Propriétés cibles</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom" data-e="k32">Pouvoir filmogène</span><span class="ind-propriete__aide" data-e="k33">Film continu au séchage ou à la réticulation</span></li><li><span class="ind-propriete__nom" data-e="k34">Résistance à l’eau</span><span class="ind-propriete__aide" data-e="k35">Résiste à l’eau et à la transpiration</span></li><li><span class="ind-propriete__nom" data-e="k36">Compatibilité avec les solvants</span><span class="ind-propriete__aide" data-e="k37">Soluble dans l’éthanol, l’eau ou le solvant visé</span></li><li><span class="ind-propriete__nom" data-e="k38">Biodégradabilité</span><span class="ind-propriete__aide" data-e="k39">Se dégrade après usage</span></li><li><span class="ind-propriete__nom" data-e="k40">Stabilité de la formule</span><span class="ind-propriete__aide" data-e="k41">Ni déphasage ni dérive pendant la durée de conservation</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=cosmetics&amp;a=sunscreen&amp;e=3">Décrire un défi pour ce cas d’usage<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=cosmetics&amp;a=sunscreen&amp;e=3"><span data-iso data-e="k42">Décrire un défi pour ce cas d’usage</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-lipstick-tete" aria-expanded="true" aria-controls="app-lipstick">
             <span class="ind-app__num">02</span>
-            <span class="ind-app__nom">Rouge à lèvres longue tenue</span>
-            <span class="ind-app__meta"><span>1 famille de polymères</span></span>
+            <span class="ind-app__nom" data-e="k43">Rouge à lèvres longue tenue</span>
+            <span class="ind-app__meta"><span data-e="k44">1 famille de polymères</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
@@ -235,22 +247,22 @@
           <div class="ind-panneau__haut">
             <p class="ind-panneau__ref">Cas d’usage 02 sur 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Rouge à lèvres longue tenue</p>
-          <p class="ind-panneau__besoin">Des polymères filmogènes biodégradables, très adhérents et confortables, qui ne dessèchent pas les lèvres</p>
+          <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k43">Rouge à lèvres longue tenue</p>
+          <p class="ind-panneau__besoin" data-e="k45">Des polymères filmogènes biodégradables, très adhérents et confortables, qui ne dessèchent pas les lèvres</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Familles de polymères</dt><dd><ul class="pastilles"><li class="pastille">Polymères filmogènes</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Notre approche</dt><dd>Nous travaillons sur des agents filmogènes biodégradables qui tiennent toute la journée sur les lèvres sans les dessécher</dd></div>
-            <div class="specs__ligne"><dt>Propriétés cibles</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Adhérence</span><span class="ind-propriete__aide">Tient sur la peau, les lèvres ou les cheveux toute la journée</span></li><li><span class="ind-propriete__nom">Pouvoir filmogène</span><span class="ind-propriete__aide">Film continu au séchage ou à la réticulation</span></li><li><span class="ind-propriete__nom">Qualités sensorielles</span><span class="ind-propriete__aide">Texture, fini et confort sur la peau ou les cheveux</span></li><li><span class="ind-propriete__nom">Biodégradabilité</span><span class="ind-propriete__aide">Se dégrade après usage</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k46">Familles de polymères</dt><dd><ul class="pastilles"><li class="pastille" data-e="k47">Polymères filmogènes</li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k48">Notre approche</dt><dd data-e="k49">Nous travaillons sur des agents filmogènes biodégradables qui tiennent toute la journée sur les lèvres sans les dessécher</dd></div>
+            <div class="specs__ligne"><dt data-e="k50">Propriétés cibles</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom" data-e="k51">Adhérence</span><span class="ind-propriete__aide" data-e="k52">Tient sur la peau, les lèvres ou les cheveux toute la journée</span></li><li><span class="ind-propriete__nom" data-e="k53">Pouvoir filmogène</span><span class="ind-propriete__aide" data-e="k54">Film continu au séchage ou à la réticulation</span></li><li><span class="ind-propriete__nom" data-e="k55">Qualités sensorielles</span><span class="ind-propriete__aide" data-e="k56">Texture, fini et confort sur la peau ou les cheveux</span></li><li><span class="ind-propriete__nom" data-e="k57">Biodégradabilité</span><span class="ind-propriete__aide" data-e="k58">Se dégrade après usage</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=cosmetics&amp;a=lipstick&amp;e=3">Décrire un défi pour ce cas d’usage<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=cosmetics&amp;a=lipstick&amp;e=3"><span data-iso data-e="k59">Décrire un défi pour ce cas d’usage</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-hairspray-tete" aria-expanded="true" aria-controls="app-hairspray">
             <span class="ind-app__num">03</span>
-            <span class="ind-app__nom">Laque pour cheveux</span>
-            <span class="ind-app__meta"><span>1 famille de polymères</span></span>
+            <span class="ind-app__nom" data-e="k60">Laque pour cheveux</span>
+            <span class="ind-app__meta"><span data-e="k61">1 famille de polymères</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
@@ -258,22 +270,22 @@
           <div class="ind-panneau__haut">
             <p class="ind-panneau__ref">Cas d’usage 03 sur 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Laque pour cheveux</p>
-          <p class="ind-panneau__besoin">Des polymères biodégradables au fort pouvoir fixant, qui gardent leur tenue en atmosphère humide</p>
+          <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k60">Laque pour cheveux</p>
+          <p class="ind-panneau__besoin" data-e="k62">Des polymères biodégradables au fort pouvoir fixant, qui gardent leur tenue en atmosphère humide</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Familles de polymères</dt><dd><ul class="pastilles"><li class="pastille">Copolymères d’acrylates</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Notre approche</dt><dd>Nous améliorons des agents filmogènes, comme les copolymères d’acrylates, pour une fixation tenace</dd></div>
-            <div class="specs__ligne"><dt>Propriétés cibles</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Résistance à l’humidité</span><span class="ind-propriete__aide">Garde sa tenue en atmosphère humide</span></li><li><span class="ind-propriete__nom">Pouvoir filmogène</span><span class="ind-propriete__aide">Film continu au séchage ou à la réticulation</span></li><li><span class="ind-propriete__nom">Adhérence</span><span class="ind-propriete__aide">Tient sur la peau, les lèvres ou les cheveux toute la journée</span></li><li><span class="ind-propriete__nom">Biodégradabilité</span><span class="ind-propriete__aide">Se dégrade après usage</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k63">Familles de polymères</dt><dd><ul class="pastilles"><li class="pastille" data-e="k64">Copolymères d’acrylates</li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k65">Notre approche</dt><dd data-e="k66">Nous améliorons des agents filmogènes, comme les copolymères d’acrylates, pour une fixation tenace</dd></div>
+            <div class="specs__ligne"><dt data-e="k67">Propriétés cibles</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom" data-e="k68">Résistance à l’humidité</span><span class="ind-propriete__aide" data-e="k69">Garde sa tenue en atmosphère humide</span></li><li><span class="ind-propriete__nom" data-e="k70">Pouvoir filmogène</span><span class="ind-propriete__aide" data-e="k71">Film continu au séchage ou à la réticulation</span></li><li><span class="ind-propriete__nom" data-e="k72">Adhérence</span><span class="ind-propriete__aide" data-e="k73">Tient sur la peau, les lèvres ou les cheveux toute la journée</span></li><li><span class="ind-propriete__nom" data-e="k74">Biodégradabilité</span><span class="ind-propriete__aide" data-e="k75">Se dégrade après usage</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=cosmetics&amp;a=hairspray&amp;e=3">Décrire un défi pour ce cas d’usage<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=cosmetics&amp;a=hairspray&amp;e=3"><span data-iso data-e="k76">Décrire un défi pour ce cas d’usage</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-serum-tete" aria-expanded="true" aria-controls="app-serum">
             <span class="ind-app__num">04</span>
-            <span class="ind-app__nom">Sérum hydratant</span>
-            <span class="ind-app__meta"><span>2 familles de polymères</span></span>
+            <span class="ind-app__nom" data-e="k77">Sérum hydratant</span>
+            <span class="ind-app__meta"><span data-e="k78">2 familles de polymères</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
@@ -281,15 +293,15 @@
           <div class="ind-panneau__haut">
             <p class="ind-panneau__ref">Cas d’usage 04 sur 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Sérum hydratant</p>
-          <p class="ind-panneau__besoin">Des hydrogels biodégradables pour l’hydratation, un effet fraîcheur et une libération ciblée des actifs</p>
+          <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k77">Sérum hydratant</p>
+          <p class="ind-panneau__besoin" data-e="k79">Des hydrogels biodégradables pour l’hydratation, un effet fraîcheur et une libération ciblée des actifs</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Familles de polymères</dt><dd><ul class="pastilles"><li class="pastille">Dérivés de diméthicone</li><li class="pastille">Hydrogels</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Notre approche</dt><dd>Nous optimisons des dérivés de diméthicone pour un fini soyeux et concevons des hydrogels biodégradables qui transportent les actifs</dd></div>
-            <div class="specs__ligne"><dt>Propriétés cibles</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Vectorisation des actifs</span><span class="ind-propriete__aide">Transporte les actifs et les libère là où ils sont utiles</span></li><li><span class="ind-propriete__nom">Qualités sensorielles</span><span class="ind-propriete__aide">Texture, fini et confort sur la peau ou les cheveux</span></li><li><span class="ind-propriete__nom">Contrôle de la viscosité</span><span class="ind-propriete__aide">Écoulement, épaississement, pulvérisation ou injection</span></li><li><span class="ind-propriete__nom">Biodégradabilité</span><span class="ind-propriete__aide">Se dégrade après usage</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k80">Familles de polymères</dt><dd><ul class="pastilles"><li class="pastille" data-e="k81">Dérivés de diméthicone</li><li class="pastille" data-e="k82">Hydrogels</li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k83">Notre approche</dt><dd data-e="k84">Nous optimisons des dérivés de diméthicone pour un fini soyeux et concevons des hydrogels biodégradables qui transportent les actifs</dd></div>
+            <div class="specs__ligne"><dt data-e="k85">Propriétés cibles</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom" data-e="k86">Vectorisation des actifs</span><span class="ind-propriete__aide" data-e="k87">Transporte les actifs et les libère là où ils sont utiles</span></li><li><span class="ind-propriete__nom" data-e="k88">Qualités sensorielles</span><span class="ind-propriete__aide" data-e="k89">Texture, fini et confort sur la peau ou les cheveux</span></li><li><span class="ind-propriete__nom" data-e="k90">Contrôle de la viscosité</span><span class="ind-propriete__aide" data-e="k91">Écoulement, épaississement, pulvérisation ou injection</span></li><li><span class="ind-propriete__nom" data-e="k92">Biodégradabilité</span><span class="ind-propriete__aide" data-e="k93">Se dégrade après usage</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=cosmetics&amp;a=serum&amp;e=3">Décrire un défi pour ce cas d’usage<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=cosmetics&amp;a=serum&amp;e=3"><span data-iso data-e="k94">Décrire un défi pour ce cas d’usage</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </div>
@@ -301,46 +313,48 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">02</span>Approche</p>
-          <h2 class="titre-section" id="titre-apport">Ce que Synboli apporte <em>aux formules cosmétiques</em></h2>
+          <p class="surtitre"><span class="surtitre__num">02</span><span data-iso data-e="k95">Approche</span></p>
+          <h2 class="titre-section" id="titre-apport" data-e="k96">Ce que Synboli apporte <em>aux formules cosmétiques</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">Deux innovations réunies, puis deux offres pour les appliquer à la cosmétique</p>
+          <p class="chapo" data-e="k97">Deux innovations, et deux façons de travailler avec nous en cosmétique</p>
         </div>
       </div>
       <div class="ind-apport">
         <article class="ind-innovation" data-revele>
           <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span class="mono">Innovation 01</span></div>
-          <h3 class="titre-m">Chimie brevetée</h3>
-          <p class="doux">Notre chimie du bore brevetée permet de synthétiser presque tous les polymères vinyliques, dont les acryliques, et élargit le choix d’agents filmogènes et de fixants à des structures inédites</p>
+          <h3 class="titre-m" data-e="k98">Chimie brevetée</h3>
+          <p class="doux" data-e="k99">Notre chimie du bore brevetée permet de synthétiser presque tous les polymères vinyliques, dont les acryliques, et élargit le choix d’agents filmogènes et de fixants à des structures inédites</p>
         </article>
         <article class="ind-innovation" data-revele style="--d:.08s">
           <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span class="mono">Innovation 02</span></div>
-          <h3 class="titre-m">Modèles d’IA spécialisés</h3>
-          <p class="doux">Les modèles prédisent les propriétés de nouvelles structures avant la synthèse : le laboratoire ne prépare que les candidats susceptibles d’atteindre vos cibles de résistance à l’eau, de tenue ou de toucher</p>
+          <h3 class="titre-m" data-e="k100">Modèles d’IA spécialisés</h3>
+          <p class="doux" data-e="k101">Les modèles prédisent les propriétés de nouvelles structures avant la synthèse : le laboratoire ne prépare que les candidats susceptibles d’atteindre vos cibles de résistance à l’eau, de tenue ou de toucher</p>
         </article>
         <aside class="encart ind-preuve" aria-labelledby="titre-preuve" data-revele style="--d:.16s">
-          <p class="encart__titre"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg>Note de laboratoire 2026</p>
-          <h3 class="titre-m" id="titre-preuve">L’IA prédit, notre laboratoire produit</h3>
-          <p class="doux petit">Cinq polymères conçus par nos modèles d’IA ont été synthétisés en quelques semaines, à raison de 50 g chacun, puis envoyés en test chez un client</p>
-          <a class="lien-fleche petit" href="technology.html">Comprendre la technologie<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <p class="encart__titre"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg><span data-iso data-e="k102">Note de laboratoire 2026</span></p>
+          <h3 class="titre-m" id="titre-preuve" data-e="k103">L’IA prédit, notre laboratoire produit</h3>
+          <p class="doux petit" data-e="k104">Cinq polymères conçus par nos modèles d’IA ont été synthétisés en quelques semaines, à raison de 50 g chacun, puis envoyés en test chez un client</p>
+          <a class="lien-fleche petit" href="technology.html"><span data-iso data-e="k105">Comprendre la technologie</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </aside>
       </div>
       <div class="ind-offres">
-        <p class="ind-offres__titre" id="titre-offres">Deux offres pour démarrer</p>
+        <p class="ind-offres__titre" id="titre-offres" data-e="k127">Deux façons de travailler avec nous</p>
         <ol class="ind-offres__liste" aria-labelledby="titre-offres">
-          <li><a class="ind-offre" href="discover.html">
-            <span class="ind-offre__num">Offre 01</span>
-            <span class="ind-offre__nom">Discover</span>
-            <span class="ind-offre__texte">Partir d’une cible combinée, par exemple résistance à l’eau et biodégradabilité : les modèles et le laboratoire progressent par cycles vers ce polymère</span>
-            <span class="ind-offre__duree">6 à 9 mois</span>
+          <li><a class="ind-offre ton-perform" href="perform.html">
+            <span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span>
+            <span class="ind-offre__besoin" data-e="k128">Améliorer un produit</span>
+            <span class="ind-offre__nom" data-e="k110">Perform</span>
+            <span class="ind-offre__texte" data-e="k129">Améliorer un filmogène, un hydrogel ou un fixateur que vous fabriquez déjà : un modèle entraîné sur vos propres données de R&amp;D vous dit quels essais mener, et lesquels écarter</span>
+            <span class="ind-offre__livre" data-e="k130">Base de données, modèle entraîné, logiciel</span>
             <span class="ind-offre__fleche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
-          <li><a class="ind-offre" href="perform.html">
-            <span class="ind-offre__num">Offre 02</span>
-            <span class="ind-offre__nom">Perform</span>
-            <span class="ind-offre__texte">De nouveaux agents filmogènes ou fixants, synthétisés et testés selon les exigences de votre formule</span>
-            <span class="ind-offre__duree">2 à 3 mois</span>
+          <li><a class="ind-offre ton-discover" href="discover.html">
+            <span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span>
+            <span class="ind-offre__besoin" data-e="k131">Répondre à une spécification</span>
+            <span class="ind-offre__nom" data-e="k107">Discover</span>
+            <span class="ind-offre__texte" data-e="k132">Pour une spécification qu’aucun matériau actuel n’atteint, par exemple résistance à l’eau et biodégradabilité : polymère conçu, synthétisé et testé dans notre laboratoire</span>
+            <span class="ind-offre__livre" data-e="k133">Un polymère validé, jusqu’à 1 kg</span>
             <span class="ind-offre__fleche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
         </ol>
@@ -352,23 +366,23 @@
   <section class="section section--serree ind-section-galerie" aria-labelledby="titre-galerie">
     <div class="conteneur conteneur--large ind-galerie">
       <div class="ind-galerie__tete">
-        <p class="surtitre"><span class="surtitre__num">03</span>Dans cette application</p>
-        <h2 class="titre-l" id="titre-galerie">Sur la peau, les lèvres <em>et les cheveux</em></h2>
-        <p class="doux petit">Des produits et des pièces où ces familles de polymères sont à l’œuvre</p>
+        <p class="surtitre"><span class="surtitre__num">03</span><span data-iso data-e="k113">Dans cette application</span></p>
+        <h2 class="titre-l" id="titre-galerie" data-e="k114">Sur la peau, les lèvres <em>et les cheveux</em></h2>
+        <p class="doux petit" data-e="k115">Des produits et des pièces où ces familles de polymères sont à l’œuvre</p>
       </div>
       <div class="ind-galerie__defile" role="region" aria-label="Photos, cosmétique" tabindex="0">
         <ul class="ind-galerie__liste" style="--n:3">
         <li><figure class="figure ind-galerie__figure">
-          <div class="photo photo--4-3 photo--zoom"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="Rouge à lèvres rose dans un étui doré, sur fond clair" loading="lazy" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 02</span><span>Rouge à lèvres longue tenue</span></figcaption>
+          <div class="photo photo--4-3 photo--zoom"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="Rouge à lèvres rose dans un étui doré, sur fond clair" loading="lazy" decoding="async" data-ei="i2"></div>
+          <figcaption class="legende"><span class="legende__num">FIG 02</span><span data-e="k116">Rouge à lèvres longue tenue</span></figcaption>
         </figure></li>
         <li><figure class="figure ind-galerie__figure">
-          <div class="photo photo--4-3 photo--zoom"><img src="../assets/img/photos/laque-cheveux.webp" width="640" height="319" alt="Laque appliquée sur de longs cheveux blonds" loading="lazy" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 03</span><span>Laque pour cheveux</span></figcaption>
+          <div class="photo photo--4-3 photo--zoom"><img src="../assets/img/photos/laque-cheveux.webp" width="640" height="319" alt="Laque appliquée sur de longs cheveux blonds" loading="lazy" decoding="async" data-ei="i3"></div>
+          <figcaption class="legende"><span class="legende__num">FIG 03</span><span data-e="k117">Laque pour cheveux</span></figcaption>
         </figure></li>
         <li><figure class="figure ind-galerie__figure">
-          <div class="photo photo--4-3 photo--zoom"><img src="../assets/img/photos/creme-visage.webp" width="640" height="319" alt="Pot ouvert de crème blanche pour le visage, à côté de petites fleurs blanches" loading="lazy" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 04</span><span>Soin de la peau</span></figcaption>
+          <div class="photo photo--4-3 photo--zoom"><img src="../assets/img/photos/creme-visage.webp" width="640" height="319" alt="Pot ouvert de crème blanche pour le visage, à côté de petites fleurs blanches" loading="lazy" decoding="async" data-ei="i4"></div>
+          <figcaption class="legende"><span class="legende__num">FIG 04</span><span data-e="k118">Soin de la peau</span></figcaption>
         </figure></li>
         </ul>
       </div>
@@ -380,15 +394,15 @@
     <div class="conteneur conteneur--large">
       <div class="bandeau" data-revele>
         <div class="bandeau__texte">
-          <p class="surtitre">Décrire un défi matériau</p>
-          <h2 class="bandeau__titre" id="titre-bandeau">Décrivez un défi en cosmétique <em>en deux minutes</em></h2>
-          <p>Le formulaire s’ouvre sur la cosmétique : choisissez le cas d’usage, fixez les propriétés cibles et les contraintes</p>
+          <p class="surtitre" data-e="k119">Décrire un défi matériau</p>
+          <h2 class="bandeau__titre" id="titre-bandeau" data-e="k120">Décrivez un défi en cosmétique <em>en deux minutes</em></h2>
+          <p data-e="k121">Le formulaire s’ouvre sur la cosmétique : choisissez le cas d’usage, fixez les propriétés cibles et les contraintes</p>
         </div>
-        <div class="boutons"><a class="bouton" href="challenge.html#i=cosmetics&amp;e=2">Commencer par la cosmétique<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div class="boutons"><a class="bouton" href="challenge.html#i=cosmetics&amp;e=2"><span data-iso data-e="k122">Commencer par la cosmétique</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
       <nav class="suite ind-suite" aria-label="Autres applications">
-        <a class="suite__lien suite__lien--precedent" href="pharma.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>Application précédente</span><span class="suite__nom">Pharmaceutique</span></a>
-        <a class="suite__lien suite__lien--suivant" href="energy.html"><span class="suite__sens">Application suivante<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom">Énergie et batteries</span></a>
+        <a class="suite__lien suite__lien--precedent" href="pharma.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg><span data-iso data-e="k123">Application précédente</span></span><span class="suite__nom" data-e="k124">Pharmaceutique</span></a>
+        <a class="suite__lien suite__lien--suivant" href="energy.html"><span class="suite__sens"><span data-iso data-e="k125">Application suivante</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom" data-e="k126">Énergie et batteries</span></a>
       </nav>
     </div>
   </section>
@@ -426,8 +440,8 @@
           <div>
             <p class="pied__titre">Offres</p>
             <ul class="pied__liste">
-              <li><a href="discover.html">Discover</a></li>
               <li><a href="perform.html">Perform</a></li>
+              <li><a href="discover.html">Discover</a></li>
               <li><a href="challenge.html">Décrire un défi matériau</a></li>
             </ul>
           </div>
@@ -490,11 +504,12 @@
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nom@entreprise.com" required aria-describedby="lettre-pied-note">
             <button class="infolettre__bouton" type="submit">S’inscrire<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">Cette maquette n’envoie rien : le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Votre adresse reste dans ce navigateur, cette maquette n’envoie rien : le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Saisissez votre adresse électronique</span>
             <span data-cas="format" hidden>Saisissez une adresse de la forme nom@entreprise.com</span>
-            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Inscription prise en compte pour cette démonstration, rien n’a été envoyé ni enregistré</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Enregistré dans la démonstration, visible dans le <a href="../dashboard/#/newsletter">tableau de bord</a></span>
+            <span data-cas="refus" hidden>Votre navigateur refuse le stockage : l’adresse n’a pas été gardée, et rien n’a été envoyé</span>
           </p>
         </form>
       </div>
@@ -514,6 +529,7 @@
         <ul class="pied__legal">
           <li><a href="legal.html">Mentions légales</a></li>
           <li><a href="privacy.html">Confidentialité</a></li>
+          <li><a href="../dashboard/">Tableau de bord</a></li>
         </ul>
         <p class="pied__signature">Maquette conçue par Levan Olhesashvili</p>
       </div>
@@ -526,7 +542,8 @@
     <p class="mono fenetre__surtitre">Proposition de refonte</p>
     <h2 class="titre-l" id="maquette-titre">Maquette de démonstration</h2>
     <p>Ce site est une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et ses polices de caractères</p>
-    <p>Les textes reprennent les informations publiques de synboli.com et restent à valider, les visualisations sont des illustrations et les formulaires n’envoient aucune donnée</p>
+    <p>Les textes reprennent les informations publiques de synboli.com et restent à valider, les visualisations sont des illustrations</p>
+    <p>Les formulaires n’envoient rien : ce que vous saisissez reste dans ce navigateur et s’affiche dans le <a href="../dashboard/">tableau de bord</a>, où le contenu de ce site se modifie aussi</p>
     <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     <p class="mono fenetre__signature">Maquette conçue par Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Fermer"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
@@ -535,6 +552,27 @@
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
 <div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
+<!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
+<template data-modeles>
+  <aside class="annonce" data-modele="annonce" aria-label="Annonce">
+    <div class="conteneur conteneur--large annonce__ligne">
+      <p class="annonce__texte" data-annonce-texte></p>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>En savoir plus</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="annonce__fermer" type="button" aria-label="Fermer l’annonce"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+  </aside>
+  <aside class="apercu-rappel" data-modele="apercu" aria-label="Aperçu">
+    <p>Aperçu de modifications pas encore en ligne</p>
+    <a href="index.html" data-quitter-apercu>Voir le site publié</a>
+  </aside>
+  <ul data-modele="types">
+    <li data-cle="funding">Financement</li><li data-cle="recognition">Distinctions</li><li data-cle="lab">Laboratoire</li><li data-cle="events">Événements et médias</li><li data-cle="company">Entreprise et équipe</li>
+  </ul>
+  <ul data-modele="equipes">
+    <li data-cle="chimie">Chimie</li><li data-cle="ia">IA</li><li data-cle="business">Développement commercial</li>
+  </ul>
+  <p data-modele="mots"><span data-cle="lire">Lire la suite</span></p>
+</template>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6.5 17.5l11-11M8.5 6.5h9v9"/></symbol>
@@ -562,7 +600,13 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.6c0 4.4-3 7.7-7 9.3-4-1.6-7-4.9-7-9.3V6.1z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
   <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5.5 15l4.5-6 4 6 4.5-6"/><circle cx="4.5" cy="16.2" r="2"/><circle cx="10" cy="7.8" r="2"/><circle cx="14" cy="16.2" r="2"/><circle cx="19.5" cy="7.8" r="2"/></symbol>
   <symbol id="i-loop" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v3.5H16"/></symbol>
+  <symbol id="i-perform" viewBox="0 0 24 24"><path stroke-width="1" d="M5.4 5.4v13.2"/><path d="M8.2 7.6h6.4M8.2 10.6h10.4M8.2 13.6h4M8.2 16.6h8.4"/></symbol>
+  <symbol id="i-discover" viewBox="0 0 24 24"><path d="M18.6 9.5A7.25 7.25 0 1 1 14 5.45"/><circle cx="16.8" cy="6.95" r="1.3" style="fill:var(--sceau-point,currentColor);stroke:none"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4.8 5h14.4a1.3 1.3 0 0 1 1.3 1.3v10.4a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V6.3A1.3 1.3 0 0 1 4.8 5zM3.5 9h17M7.5 12l2 1.7-2 1.7M12 15.4h4.5"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
+<script src="../assets/js/magasin.js?v=03634a6c" defer></script>
+<script src="../assets/js/contenu.js?v=a08137e5" data-edition-js="../assets/js/edition.js?v=66401720" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -573,9 +617,9 @@
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
 <script src="../assets/js/motion.js?v=71f60848" defer></script>
 <script src="../assets/js/photos.js?v=733d3108" defer></script>
-<script src="../assets/js/architecture.js?v=540dec94" defer></script>
+<script src="../assets/js/architecture.js?v=8ff35772" defer></script>
 <!-- /pied -->
-<script src="../assets/js/polymere.js?v=a543fc96" defer></script>
-<script src="../assets/js/industries.js?v=c8835380" defer></script>
+<script src="../assets/js/polymere.js?v=355aad03" defer></script>
+<script src="../assets/js/industries.js?v=3a39bea0" defer></script>
 </body>
 </html>

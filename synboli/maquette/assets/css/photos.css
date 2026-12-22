@@ -60,7 +60,7 @@
     scale(calc(var(--_zoom) * (1.09 + .07 * (1 - var(--plaque-dev))))); }
 .plaque--vive .plaque__cadre::before, .plaque--vive .plaque__cadre::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   opacity: calc(1 - var(--plaque-dev)); }
-.plaque--vive .plaque__cadre::before { background: #b4cbd6; mix-blend-mode: multiply; }
+.plaque--vive .plaque__cadre::before { background: var(--tirage); mix-blend-mode: multiply; }
 .plaque--vive .plaque__cadre::after { background: var(--nuit); mix-blend-mode: lighten; }
 /* le trait de lecture qui accompagne le bord du masque */
 .plaque--vive::after { content: ''; grid-area: 1 / 1; z-index: 3; pointer-events: none; border-right: 1px solid var(--acier);
@@ -79,13 +79,13 @@
 .plaque--pleine::before { content: none; }
 .plaque--pleine .plaque__cadre { border-radius: 0; }
 .plaque--pleine > .legende { padding-inline: max(var(--marge), calc((100% - var(--conteneur-large)) / 2)); }
-.plaque--nuit, .section--nuit .plaque { --repere: rgba(233, 239, 242, .34); }
+.plaque--nuit, .section--nuit .plaque { --repere: rgba(var(--nuit-texte-rgb), .34); }
 .plaque--nuit > .legende { color: var(--nuit-doux); }
 .plaque--nuit > .legende .legende__num { color: var(--nuit-texte); }
 
 /* 5. Lecture mono au survol (posée par photos.js à partir de la légende) */
 .plaque__lecture { position: absolute; left: 10px; bottom: 10px; z-index: 4; display: flex; align-items: center; padding: 5px 9px 4px; border-radius: 1px;
-  background: rgba(15, 23, 27, .8); color: var(--nuit-texte); font-family: var(--mono); font-size: .625rem; line-height: 1.5; letter-spacing: .1em;
+  background: rgba(var(--voile-rgb), .8); color: var(--nuit-texte); font-family: var(--mono); font-size: .625rem; line-height: 1.5; letter-spacing: .1em;
   text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(6px);
   transition: opacity .35s var(--courbe), transform .5s var(--courbe); }
 .plaque__lecture span + span::before { content: ''; display: inline-block; width: 16px; height: 1px; margin: 0 8px; background: currentColor; opacity: .5; vertical-align: middle; }
@@ -95,7 +95,7 @@
 
 /* 6. Cadres photo existants : photos.js pose photo--tirage sur les .photo qui ne sont animés par personne d'autre,
    l'image arrive en bichromie acier puis se développe vers ses couleurs, sans masque */
-.photo--tirage::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #b4cbd6; mix-blend-mode: multiply; pointer-events: none;
+.photo--tirage::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--tirage); mix-blend-mode: multiply; pointer-events: none;
   transition: opacity 1.6s var(--courbe) .15s; }
 .photo.photo--tirage img { filter: grayscale(1) contrast(1.12) brightness(.94); transition: filter 1.6s var(--courbe) .15s, transform 1.2s var(--courbe); }
 .photo--tirage.est-developpee::before { opacity: 0; }
@@ -115,8 +115,8 @@
   filter: saturate(.82) contrast(1.04); }
 .tirage__voile { position: absolute; top: 0; left: 0; z-index: 2; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; pointer-events: none;
   background:
-    linear-gradient(to top, var(--nuit) 0%, rgba(15, 23, 27, .86) 16%, rgba(15, 23, 27, .5) 34%, rgba(15, 23, 27, 0) 60%),
-    radial-gradient(90% 40% at 100% 0%, rgba(15, 23, 27, .7) 0%, rgba(15, 23, 27, 0) 100%); }
+    linear-gradient(to top, var(--nuit) 0%, rgba(var(--voile-rgb), .86) 16%, rgba(var(--voile-rgb), .5) 34%, rgba(var(--voile-rgb), 0) 60%),
+    radial-gradient(90% 40% at 100% 0%, rgba(var(--voile-rgb), .7) 0%, rgba(var(--voile-rgb), 0) 100%); }
 .tirage__accroche { position: relative; z-index: 3; margin-top: calc(-1 * clamp(92px, 27vw, 132px)); padding-inline: var(--marge); }
 .tirage__accroche .surtitre { margin-bottom: 1rem; color: var(--acier-clair); }
 .tirage__titre { margin: 0; font-size: clamp(2.5rem, 11vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.036em; text-wrap: wrap; }
@@ -129,7 +129,7 @@
 .tirage .specs__titre { border-top-color: var(--nuit-texte); color: var(--nuit-doux); }
 .tirage :is(.specs__ligne, .specs__titre) { border-bottom-color: var(--nuit-ligne); }
 .tirage .specs dt { color: var(--nuit-doux); }
-.tirage .echantillons i { border-color: var(--acier-clair); background: rgba(169, 195, 207, .22); }
+.tirage .echantillons i { border-color: var(--acier-clair); background: rgba(var(--acier-clair-rgb), .22); }
 .tirage__legende { position: absolute; top: 18px; right: var(--marge); z-index: 3; margin: 0; color: var(--nuit-doux); }
 .tirage__legende .legende__num { color: var(--nuit-texte); }
 
@@ -139,9 +139,9 @@
   .tirage__image { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; }
   .tirage__image img { object-position: 50% 50%; }
   .tirage__voile { inset: 0; width: auto; aspect-ratio: auto; max-height: none; background:
-    radial-gradient(120% 100% at 0% 100%, rgba(15, 23, 27, .86) 0%, rgba(15, 23, 27, .58) 36%, rgba(15, 23, 27, 0) 66%),
-    radial-gradient(100% 90% at 100% 0%, rgba(15, 23, 27, .84) 0%, rgba(15, 23, 27, .5) 42%, rgba(15, 23, 27, 0) 70%),
-    linear-gradient(to top, var(--nuit) 0%, rgba(15, 23, 27, 0) 20%); }
+    radial-gradient(120% 100% at 0% 100%, rgba(var(--voile-rgb), .86) 0%, rgba(var(--voile-rgb), .58) 36%, rgba(var(--voile-rgb), 0) 66%),
+    radial-gradient(100% 90% at 100% 0%, rgba(var(--voile-rgb), .84) 0%, rgba(var(--voile-rgb), .5) 42%, rgba(var(--voile-rgb), 0) 70%),
+    linear-gradient(to top, var(--nuit) 0%, rgba(var(--voile-rgb), 0) 20%); }
   .tirage__accroche { position: absolute; left: var(--tirage-bord); bottom: clamp(44px, 8.5vh, 96px); width: min(52%, 760px); margin: 0; padding: 0; }
   .tirage__accroche .surtitre { margin-bottom: 1.5rem; }
   .tirage__titre { font-size: clamp(3.25rem, 5.6vw, 6rem); line-height: .98; }
@@ -149,7 +149,7 @@
   /* la fiche du laboratoire : un carton sombre et net, lisible même si un tube clair passe dessous */
   .tirage__note { position: absolute; top: calc(var(--entete-h) + clamp(60px, 9.5vh, 108px)); right: calc(var(--tirage-bord) - 24px);
     width: calc(min(35%, 468px) + 48px); margin: 0; padding: 22px 24px 8px; border-radius: 2px;
-    background: rgba(15, 23, 27, .84); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+    background: rgba(var(--voile-rgb), .84); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   .tirage__note .specs__ligne:last-child { border-bottom: 0; }
   .tirage__texte { margin-bottom: 22px; }
   .tirage__legende { top: calc(var(--entete-h) + clamp(18px, 3.2vh, 34px)); right: var(--tirage-bord); }
@@ -160,7 +160,7 @@
   filter: grayscale(calc(1 - var(--tirage-dev))) saturate(calc(1 - .18 * var(--tirage-dev))) contrast(calc(1.14 - .1 * var(--tirage-dev))) brightness(calc(.92 + .08 * var(--tirage-dev))); }
 .tirage--anime .tirage__image::before, .tirage--anime .tirage__image::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   opacity: calc(1 - var(--tirage-dev)); }
-.tirage--anime .tirage__image::before { background: #b4cbd6; mix-blend-mode: multiply; }
+.tirage--anime .tirage__image::before { background: var(--tirage); mix-blend-mode: multiply; }
 .tirage--anime .tirage__image::after { background: var(--nuit); mix-blend-mode: lighten; }
 .tirage__reperes i { position: absolute; width: 13px; height: 13px;
   background: linear-gradient(var(--repere), var(--repere)) 6px 0 / 1px 13px no-repeat, linear-gradient(var(--repere), var(--repere)) 0 6px / 13px 1px no-repeat; }
@@ -170,7 +170,7 @@
 .tirage--mobile .tirage__image img { transform: scale(calc(1 + .24 * (1 - var(--tirage-e)))); }
 .tirage--mobile :is(.tirage__voile, .tirage__legende) { opacity: var(--tirage-e); }
 @media (max-width: 899px) {
-  .tirage--mobile .tirage__reperes { --repere: rgba(233, 239, 242, .4); display: block; position: absolute; top: 0; left: 0; z-index: 4; width: 100%; aspect-ratio: 4 / 5;
+  .tirage--mobile .tirage__reperes { --repere: rgba(var(--nuit-texte-rgb), .4); display: block; position: absolute; top: 0; left: 0; z-index: 4; width: 100%; aspect-ratio: 4 / 5;
     max-height: 78svh; pointer-events: none; opacity: calc(1 - var(--tirage-e) * 2.4); }
   .tirage--mobile .tirage__reperes i:nth-child(1) { top: calc(12% - 7px); left: calc(10% - 7px); }
   .tirage--mobile .tirage__reperes i:nth-child(2) { top: calc(12% - 7px); right: calc(10% - 7px); }

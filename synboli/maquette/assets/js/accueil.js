@@ -289,7 +289,7 @@
       suiveur.classList.remove('est-visible');
     }
 
-    lignes.forEach(function (ligne) {
+    function suivreLigne(ligne) {
       var n = ligne.getAttribute('data-industrie');
       ligne.addEventListener('pointerenter', function (e) {
         if (e.pointerType !== 'mouse') return;
@@ -302,6 +302,14 @@
         montrer(n, x, ligne.offsetTop + ligne.offsetHeight / 2, true);
       });
       ligne.addEventListener('blur', cacher);
+    }
+    lignes.forEach(suivreLigne);
+    /* application ajoutée ou retirée en direct depuis le tableau de bord */
+    doc.addEventListener('synboli:contenu', function () {
+      photos = suiveur ? Array.prototype.slice.call(suiveur.querySelectorAll('[data-industrie-photo]')) : [];
+      Array.prototype.forEach.call(blocIndustries.querySelectorAll('[data-industrie]'), function (l) {
+        if (lignes.indexOf(l) < 0) { lignes.push(l); suivreLigne(l); }
+      });
     });
     blocIndustries.addEventListener('pointermove', function (e) {
       if (!visible || e.pointerType !== 'mouse') return;

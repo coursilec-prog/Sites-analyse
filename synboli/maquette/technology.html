@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#f9f9f9">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
+<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.theme',t);g=w.localStorage.getItem('synboli.theme')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
 <meta property="og:site_name" content="Synboli">
 <link rel="alternate" hreflang="en" href="technology.html">
 <link rel="alternate" hreflang="fr" href="fr/technology.html">
@@ -23,16 +24,19 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=9b5f81f9">
-<link rel="stylesheet" href="assets/css/motion.css?v=6825231d">
-<link rel="stylesheet" href="assets/css/photos.css?v=785d5b28">
-<link rel="stylesheet" href="assets/css/architecture.css?v=fc38d2ed">
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<link rel="stylesheet" href="assets/css/style.css?v=265a6dce">
+<link rel="stylesheet" href="assets/css/motion.css?v=dafb9eee">
+<link rel="stylesheet" href="assets/css/photos.css?v=3146cb31">
+<link rel="stylesheet" href="assets/css/architecture.css?v=bfc9d970">
+<link rel="stylesheet" href="assets/css/sombre.css?v=db070219">
+<script src="assets/js/theme.js?v=e2bb21c7" defer></script>
+<script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=58370b19">
-<link rel="stylesheet" href="assets/css/polymere.css?v=8ec3beb0">
-<link rel="stylesheet" href="assets/css/societe.css?v=531517ba">
-<link rel="stylesheet" href="assets/css/chaine3d.css?v=30eb03eb">
+<link rel="stylesheet" href="assets/css/pages.css?v=16e391c3">
+<link rel="stylesheet" href="assets/css/polymere.css?v=631263d7">
+<link rel="stylesheet" href="assets/css/societe.css?v=31d0b044">
+<link rel="stylesheet" href="assets/css/chaine3d.css?v=5dae2780">
 </head>
 <body class="page-technologie" data-sans-appel>
 <!-- entete -->
@@ -57,12 +61,12 @@
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
                 <p class="surtitre">Offers</p>
-                <p class="mega__titre">Two offers, from a target property to tested samples</p>
-                <a class="lien-fleche" href="discover.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Two ways to work with us</p>
+                <a class="lien-fleche" href="perform.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre" href="discover.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><span class="mega__num">Offer 01</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">New polymers designed with AI for the properties you target</span><span class="mega__duree">6 to 9 months</span></span></a></li>
-              <li><a class="mega__lien mega__offre" href="perform.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span><span class="mega__num">Offer 02</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Samples synthesised and tested against your specification, then scale up with partners</span><span class="mega__duree">2 to 3 months</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Improve a product</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Meet a specification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -99,6 +103,7 @@
         <span class="langues__courant" lang="en" aria-current="true">EN</span>
         <a class="langues__lien" href="fr/technology.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
       </div>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Dark theme"><span class="theme-bascule__disque" aria-hidden="true"></span></button>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
@@ -108,8 +113,8 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Offer 01</span></a></li>
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Offer 02</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Improve a product</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Meet a specification</span></a></li>
       <li><a href="technology.html" aria-current="page"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">03</span></a></li>
       <li><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">04</span></a></li>
       <li><a href="news.html"><span class="menu-mobile__mot"><span>News</span></span><span class="mono">05</span></a></li>
@@ -134,9 +139,16 @@
         <a class="langues__lien" href="fr/technology.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
       </div>
     </div>
+    <div class="menu-mobile__bloc menu-mobile__theme">
+      <p class="mono" id="theme-libelle">Theme</p>
+      <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
+        <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Light</button>
+        <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Dark</button>
+      </div>
+    </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
       <p class="mono">Lab and offices</p>
-      <p>10 Rue Joule, 33700 Mérignac, France</p>
+      <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
     </div>
@@ -152,17 +164,17 @@
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Breadcrumb">
         <ol>
-          <li><a href="index.html">Home</a></li>
-          <li aria-current="page">Technology</li>
+          <li><a href="index.html" data-e="k1">Home</a></li>
+          <li aria-current="page" data-e="k2">Technology</li>
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre">Technology</p>
-        <h1 class="titre-page tec-ouverture__titre" id="titre-page">AI predicts, <em>our lab delivers</em></h1>
-        <p class="chapo">Specialised AI models design new polymers and predict their properties, then a patented boron chemistry makes the best candidates in our laboratory, in months instead of years</p>
+        <p class="surtitre" data-e="k3">Technology</p>
+        <h1 class="titre-page tec-ouverture__titre" id="titre-page" data-e="k4">AI predicts, <em>our lab delivers</em></h1>
+        <p class="chapo" data-e="k5">Specialised AI models design new polymers and predict their properties, then a patented boron chemistry makes the best candidates in our laboratory, in months instead of years</p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html">Submit a material challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="bouton bouton--contour" href="#screening">See how screening works</a>
+          <a class="bouton" href="challenge.html"><span data-iso data-e="k6">Submit a material challenge</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton bouton--contour" href="#screening" data-e="k7">See how screening works</a>
         </div>
       </div>
       <div class="ouverture-page__aside">
@@ -171,8 +183,8 @@
             <a class="tec-pilier__lien" href="#chemistry">
               <span class="tec-pilier__num">01</span>
               <span class="tec-pilier__corps">
-                <span class="tec-pilier__nom">Patented boron chemistry</span>
-                <span class="tec-pilier__texte">Synthesises almost any vinyl polymer, including structures never made before</span>
+                <span class="tec-pilier__nom" data-e="k8">Patented boron chemistry</span>
+                <span class="tec-pilier__texte" data-e="k9">Synthesises almost any vinyl polymer, including structures never made before</span>
               </span>
               <svg class="icone tec-pilier__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </a>
@@ -181,8 +193,8 @@
             <a class="tec-pilier__lien" href="#ai">
               <span class="tec-pilier__num">02</span>
               <span class="tec-pilier__corps">
-                <span class="tec-pilier__nom">Specialised AI models</span>
-                <span class="tec-pilier__texte">Design new structures and predict their properties before anything is synthesised</span>
+                <span class="tec-pilier__nom" data-e="k10">Specialised AI models</span>
+                <span class="tec-pilier__texte" data-e="k11">Design new structures and predict their properties before anything is synthesised</span>
               </span>
               <svg class="icone tec-pilier__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </a>
@@ -191,8 +203,8 @@
             <a class="tec-pilier__lien" href="#screening">
               <span class="tec-pilier__num">03</span>
               <span class="tec-pilier__corps">
-                <span class="tec-pilier__nom">In silico and in the lab</span>
-                <span class="tec-pilier__texte">Candidates screened by the models, then made and tested by our chemists</span>
+                <span class="tec-pilier__nom" data-e="k12">In silico and in the lab</span>
+                <span class="tec-pilier__texte" data-e="k13">Candidates screened by the models, then made and tested by our chemists</span>
               </span>
               <svg class="icone tec-pilier__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </a>
@@ -205,15 +217,15 @@
   <!-- Sommaire collant (ordinateur) ; rangée de pilules sur téléphone. main.js marque la partie lue -->
   <nav class="tec-sommaire" aria-label="On this page" data-sommaire data-tec-sommaire>
     <div class="conteneur conteneur--large tec-sommaire__barre">
-      <p class="tec-sommaire__titre" aria-hidden="true">On this page</p>
+      <p class="tec-sommaire__titre" aria-hidden="true" data-e="k253">On this page</p>
       <ol class="tec-sommaire__liste">
-        <li><a href="#chemistry"><span class="tec-sommaire__num">01</span>Chemistry</a></li>
-        <li><a href="#ai"><span class="tec-sommaire__num">02</span>AI models</a></li>
-        <li><a href="#screening"><span class="tec-sommaire__num">03</span>Screening</a></li>
-        <li><a href="#loop"><span class="tec-sommaire__num">04</span>Method</a></li>
-        <li><a href="#proof"><span class="tec-sommaire__num">05</span>Proof</a></li>
-        <li><a href="#evidence"><span class="tec-sommaire__num">06</span>Evidence</a></li>
-        <li><a href="#questions"><span class="tec-sommaire__num">07</span>Questions</a></li>
+        <li><a href="#chemistry"><span class="tec-sommaire__num">01</span><span data-iso data-e="k14">Chemistry</span></a></li>
+        <li><a href="#ai"><span class="tec-sommaire__num">02</span><span data-iso data-e="k15">AI models</span></a></li>
+        <li><a href="#screening"><span class="tec-sommaire__num">03</span><span data-iso data-e="k16">Screening</span></a></li>
+        <li><a href="#loop"><span class="tec-sommaire__num">04</span><span data-iso data-e="k17">Method</span></a></li>
+        <li><a href="#proof"><span class="tec-sommaire__num">05</span><span data-iso data-e="k18">Proof</span></a></li>
+        <li><a href="#evidence"><span class="tec-sommaire__num">06</span><span data-iso data-e="k19">Evidence</span></a></li>
+        <li><a href="#questions"><span class="tec-sommaire__num">07</span><span data-iso data-e="k20">Questions</span></a></li>
       </ol>
     </div>
     <span class="tec-sommaire__progression" aria-hidden="true"><span data-tec-progression></span></span>
@@ -224,12 +236,12 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">01</span>Patented chemistry</p>
-          <h2 class="titre-section" id="t-chimie">A boron chemistry <em>built for vinyl polymers</em></h2>
+          <p class="surtitre"><span class="surtitre__num">01</span><span data-iso data-e="k21">Patented chemistry</span></p>
+          <h2 class="titre-section" id="t-chimie" data-e="k22">A boron chemistry <em>built for vinyl polymers</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">A proprietary boron chemistry, protected by patent, born from research at the CNRS and the University of Bordeaux</p>
-          <p class="doux">It speeds up the synthesis and testing of polymer samples, and gives access to structures never seen before</p>
+          <p class="chapo" data-e="k23">A proprietary boron chemistry, protected by patent, born from research at the CNRS and the University of Bordeaux</p>
+          <p class="doux" data-e="k24">It speeds up the synthesis and testing of polymer samples, and gives access to structures never seen before</p>
         </div>
       </div>
 
@@ -238,7 +250,7 @@
           <!-- Visualiseur 3D (chaine3d.js) : les trois monomères sont le sélecteur, la scène montre la chaîne que chacun forme.
                Structures de manuel, sans lien avec les polymères produits par Synboli. Sans WebGL, le dessin SVG reste affiché -->
           <div class="tec-monomeres__plaque reperes ch3" data-chaine3d data-ch3-famille="pmma">
-            <p class="tec-monomeres__tete"><span>Vinyl monomer families</span><span>Textbook structure, illustration</span></p>
+            <p class="tec-monomeres__tete"><span data-e="k25">Vinyl monomer families</span><span data-e="k26">Textbook structure, illustration</span></p>
             <ul class="ch3-familles" aria-label="Polymer family shown in the model">
               <li>
                 <button class="ch3-famille" type="button" aria-pressed="true" data-ch3-choix="pmma" data-texte="Ball and stick model of a poly(methyl methacrylate) chain, every second backbone carbon carries a methyl group and a methyl ester group">
@@ -255,9 +267,9 @@
                     <text class="tec-monomere__atome" x="63" y="90">O</text>
                     <text class="tec-monomere__atome" x="85.5" y="51">O</text>
                   </svg>
-                  <span class="tec-monomere__num">Family 01</span>
-                  <span class="tec-monomere__nom">Acrylics</span>
-                  <span class="tec-monomere__exemple">Drawn: methyl methacrylate</span>
+                  <span class="tec-monomere__num" data-e="k27">Family 01</span>
+                  <span class="tec-monomere__nom" data-e="k28">Acrylics</span>
+                  <span class="tec-monomere__exemple" data-e="k29">Drawn: methyl methacrylate</span>
                 </button>
               </li>
               <li>
@@ -271,9 +283,9 @@
                     <text class="tec-monomere__atome" x="52.5" y="25">F</text>
                     <text class="tec-monomere__atome" x="75" y="64">F</text>
                   </svg>
-                  <span class="tec-monomere__num">Family 02</span>
-                  <span class="tec-monomere__nom">Fluorinated polymers</span>
-                  <span class="tec-monomere__exemple">Drawn: vinylidene fluoride</span>
+                  <span class="tec-monomere__num" data-e="k30">Family 02</span>
+                  <span class="tec-monomere__nom" data-e="k31">Fluorinated polymers</span>
+                  <span class="tec-monomere__exemple" data-e="k32">Drawn: vinylidene fluoride</span>
                 </button>
               </li>
               <li>
@@ -286,19 +298,19 @@
                     <path d="M59 56L81.5 43L104.1 56L104.1 82L81.5 95L59 82Z"/>
                     <circle cx="81.5" cy="69" r="15.1"/>
                   </svg>
-                  <span class="tec-monomere__num">Family 03</span>
-                  <span class="tec-monomere__nom">Styrenics</span>
-                  <span class="tec-monomere__exemple">Drawn: styrene</span>
+                  <span class="tec-monomere__num" data-e="k33">Family 03</span>
+                  <span class="tec-monomere__nom" data-e="k34">Styrenics</span>
+                  <span class="tec-monomere__exemple" data-e="k35">Drawn: styrene</span>
                 </button>
               </li>
             </ul>
             <div class="ch3-scene">
               <div class="ch3-lecture">
-                <p class="ch3-lecture__etape"><span class="tec-monomeres__fleche" aria-hidden="true"></span>Polymerisation</p>
-                <p class="ch3-lecture__nom" data-ch3-pour="pmma"><span>Poly(methyl methacrylate)</span><span class="ch3-lecture__sigle">PMMA</span><span class="ch3-lecture__motif">Repeat unit C<sub>5</sub>H<sub>8</sub>O<sub>2</sub></span></p>
+                <p class="ch3-lecture__etape"><span class="tec-monomeres__fleche" aria-hidden="true"></span><span data-iso data-e="k36">Polymerisation</span></p>
+                <p class="ch3-lecture__nom" data-ch3-pour="pmma"><span data-e="k37">Poly(methyl methacrylate)</span><span class="ch3-lecture__sigle" data-e="k38">PMMA</span><span class="ch3-lecture__motif" data-e="k39">Repeat unit C<sub>5</sub>H<sub>8</sub>O<sub>2</sub></span></p>
                 <p class="ch3-lecture__nom" data-ch3-pour="pvdf" hidden><span>Poly(vinylidene fluoride)</span><span class="ch3-lecture__sigle">PVDF</span><span class="ch3-lecture__motif">Repeat unit C<sub>2</sub>H<sub>2</sub>F<sub>2</sub></span></p>
                 <p class="ch3-lecture__nom" data-ch3-pour="ps" hidden><span>Polystyrene</span><span class="ch3-lecture__sigle">PS</span><span class="ch3-lecture__motif">Repeat unit C<sub>8</sub>H<sub>8</sub></span></p>
-                <p class="ch3-compte"><span class="ch3-compte__n">n =</span><span class="ch3-compte__nombre" data-ch3-n>08</span></p>
+                <p class="ch3-compte"><span class="ch3-compte__n" data-e="k40">n =</span><span class="ch3-compte__nombre" data-ch3-n>08</span></p>
               </div>
               <div class="ch3-toile" data-ch3-toile>
                 <svg class="ch3-repli" data-ch3-pour="pmma" viewBox="0 0 803 428" aria-hidden="true" focusable="false"><defs><g id="ch3-pmma-0" class="ch3-m"><circle class="h" cx="101" cy="163" r="9.8"/><path d="M97 168L82 189"/><circle class="h" cx="85" cy="230" r="9.8"/><path d="M85 222L82 189"/><circle cx="82" cy="189" r="16.3"/><circle class="h" cx="190" cy="172" r="9.8"/><path d="M88 188L112 183M186 177L171 198"/><circle class="h" cx="174" cy="240" r="9.8"/><path d="M174 232L171 198"/><circle class="h" cx="126" cy="99" r="9.8"/><circle cx="171" cy="198" r="16.3"/><path d="M158 195L112 183"/><circle cx="112" cy="183" r="16.3"/><path d="M122 104L107 126M111 171L107 126"/></g><g id="ch3-pmma-1" class="ch3-m"><circle class="h" cx="236" cy="22" r="9.8"/><circle cx="107" cy="126" r="16.3"/><path d="M106 191L85 220M178 197L201 193M94 123L65 115"/><circle class="h" cx="65" cy="115" r="9.8"/><circle class="o" cx="88" cy="271" r="14.4"/><path d="M233 26L217 46"/><circle class="o" cx="219" cy="101" r="14.4"/><path d="M87 259L85 220M113 125L127 122M218 90L217 46"/><circle cx="85" cy="220" r="16.3"/><path d="M83 279L64 309"/><circle class="h" cx="69" cy="349" r="9.8"/><circle cx="217" cy="46" r="16.3"/><circle cx="201" cy="193" r="16.3"/><path d="M204 42L175 33M214 109L196 136"/><circle class="h" cx="175" cy="33" r="9.8"/><path d="M68 342L64 309"/><circle class="h" cx="127" cy="122" r="9.8"/><path d="M200 180L196 136"/><path class="d" d="M81 211L66 200M79 219L64 208"/><circle cx="64" cy="309" r="16.3"/><path d="M51 306L22 300M223 44L238 40"/><circle class="h" cx="22" cy="300" r="9.8"/><circle cx="196" cy="136" r="16.3"/><path d="M195 201L175 229"/><circle class="h" cx="177" cy="271" r="9.8"/><path d="M70 308L84 307"/><circle class="o" cx="65" cy="204" r="14.4"/><path d="M177 263L175 229"/><circle class="h" cx="238" cy="40" r="9.8"/><path class="d" d="M190 136L174 126M191 128L176 118"/><circle cx="175" cy="229" r="16.3"/><path d="M162 226L133 218"/><circle class="h" cx="133" cy="218" r="9.8"/><circle class="h" cx="84" cy="307" r="9.8"/><path d="M181 228L195 225"/><circle class="o" cx="175" cy="122" r="14.4"/></g><g id="ch3-pmma-2" class="ch3-m"><circle class="h" cx="195" cy="225" r="9.8"/></g><path id="ch3-pmma-p" class="ch3-m" d="M69 186L22 174"/></defs><path class="t1" d="M74 187L57 183"/><path class="t2" d="M52 181L45 180"/><path class="t3" d="M41 179L37 178"/><use href="#ch3-pmma-0"/><use href="#ch3-pmma-1"/><use href="#ch3-pmma-p" x="179" y="19"/><use href="#ch3-pmma-0" x="179" y="19"/><path class="v" d="M0 0H803V428H0z"/><use href="#ch3-pmma-2"/><use href="#ch3-pmma-1" x="179" y="19"/><use href="#ch3-pmma-p" x="357" y="38"/><use href="#ch3-pmma-0" x="357" y="38"/><use href="#ch3-pmma-2" x="179" y="19"/><use href="#ch3-pmma-1" x="357" y="38"/><use href="#ch3-pmma-p" x="536" y="57"/><use href="#ch3-pmma-0" x="536" y="57"/><path class="v" d="M0 0H803V428H0z"/><use href="#ch3-pmma-2" x="357" y="38"/><use href="#ch3-pmma-1" x="536" y="57"/><use href="#ch3-pmma-2" x="536" y="57"/><path class="t1" d="M745 252L762 256"/><path class="t2" d="M767 257L774 259"/><path class="t3" d="M778 260L781 261"/></svg>
@@ -307,33 +319,33 @@
               </div>
               <div class="ch3-pied">
                 <ul class="ch3-atomes" aria-label="Atom colours">
-                  <li data-ch3-atome="C"><span class="ch3-atome ch3-atome--c" aria-hidden="true"></span>Carbon</li>
-                  <li data-ch3-atome="H"><span class="ch3-atome ch3-atome--h" aria-hidden="true"></span>Hydrogen</li>
-                  <li data-ch3-atome="O"><span class="ch3-atome ch3-atome--o" aria-hidden="true"></span>Oxygen</li>
-                  <li data-ch3-atome="F"><span class="ch3-atome ch3-atome--f" aria-hidden="true"></span>Fluorine</li>
+                  <li data-ch3-atome="C"><span class="ch3-atome ch3-atome--c" aria-hidden="true"></span><span data-iso data-e="k41">Carbon</span></li>
+                  <li data-ch3-atome="H"><span class="ch3-atome ch3-atome--h" aria-hidden="true"></span><span data-iso data-e="k42">Hydrogen</span></li>
+                  <li data-ch3-atome="O"><span class="ch3-atome ch3-atome--o" aria-hidden="true"></span><span data-iso data-e="k43">Oxygen</span></li>
+                  <li data-ch3-atome="F"><span class="ch3-atome ch3-atome--f" aria-hidden="true"></span><span data-iso data-e="k44">Fluorine</span></li>
                 </ul>
-                <p class="ch3-geste"><span class="ch3-geste__signe" aria-hidden="true"></span>Drag to rotate</p>
+                <p class="ch3-geste"><span class="ch3-geste__signe" aria-hidden="true"></span><span data-iso data-e="k45">Drag to rotate</span></p>
                 <button class="ch3-rejouer" type="button" data-ch3-rejouer aria-label="Replay the polymerisation"><svg class="icone" aria-hidden="true"><use href="#i-loop"/></svg></button>
               </div>
               <p class="visuellement-cache" aria-live="polite" data-ch3-description>Ball and stick model of a poly(methyl methacrylate) chain, every second backbone carbon carries a methyl group and a methyl ester group</p>
             </div>
           </div>
-          <figcaption class="legende"><span class="legende__num">FIG 01</span><span>Three vinyl monomers and the chain each one forms, ball and stick model, illustration</span></figcaption>
+          <figcaption class="legende"><span class="legende__num">FIG 01</span><span data-e="k46">Three vinyl monomers and the chain each one forms, ball and stick model, illustration</span></figcaption>
         </figure>
 
         <div class="tec-chimie__fiche" data-revele style="--d:.1s">
-          <p class="specs__titre"><span>Chemistry sheet</span><span>Patented</span></p>
+          <p class="specs__titre"><span data-e="k47">Chemistry sheet</span><span data-e="k48">Patented</span></p>
           <dl class="specs">
-            <div class="specs__ligne"><dt>Basis</dt><dd>Proprietary boron chemistry</dd></div>
-            <div class="specs__ligne"><dt>Scope</dt><dd>Almost any vinyl polymer</dd></div>
-            <div class="specs__ligne"><dt>Families</dt><dd>Acrylics, fluorinated polymers, styrenics</dd></div>
-            <div class="specs__ligne"><dt>Speed</dt><dd>Faster synthesis and testing of samples</dd></div>
-            <div class="specs__ligne"><dt>Reach</dt><dd>Structures never seen before</dd></div>
-            <div class="specs__ligne"><dt>Origin</dt><dd>CNRS and University of Bordeaux</dd></div>
+            <div class="specs__ligne"><dt data-e="k49">Basis</dt><dd data-e="k50">Proprietary boron chemistry</dd></div>
+            <div class="specs__ligne"><dt data-e="k51">Scope</dt><dd data-e="k52">Almost any vinyl polymer</dd></div>
+            <div class="specs__ligne"><dt data-e="k53">Families</dt><dd data-e="k54">Acrylics, fluorinated polymers, styrenics</dd></div>
+            <div class="specs__ligne"><dt data-e="k55">Speed</dt><dd data-e="k56">Faster synthesis and testing of samples</dd></div>
+            <div class="specs__ligne"><dt data-e="k57">Reach</dt><dd data-e="k58">Structures never seen before</dd></div>
+            <div class="specs__ligne"><dt data-e="k59">Origin</dt><dd data-e="k60">CNRS and University of Bordeaux</dd></div>
           </dl>
           <div class="encart encart--trait tec-chimie__note">
-            <p class="encart__titre"><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg>Why it matters for the AI</p>
-            <p>Every synthesis in our lab adds high quality data, and that data trains the models described below</p>
+            <p class="encart__titre"><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg><span data-iso data-e="k61">Why it matters for the AI</span></p>
+            <p data-e="k62">Every synthesis in our lab adds high quality data, and that data trains the models described below</p>
           </div>
         </div>
       </div>
@@ -345,79 +357,79 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">02</span>AI models</p>
-          <h2 class="titre-section" id="t-ia">Start from the properties, <em>get the recipe</em></h2>
+          <p class="surtitre"><span class="surtitre__num">02</span><span data-iso data-e="k63">AI models</span></p>
+          <h2 class="titre-section" id="t-ia" data-e="k64">Start from the properties, <em>get the recipe</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">Our specialised models design new polymer structures and predict their properties, so the search starts from what your application needs</p>
-          <p class="doux">This is inverse design: you set the target, the models propose the structures worth making</p>
+          <p class="chapo" data-e="k65">Our specialised models design new polymer structures and predict their properties, so the search starts from what your application needs</p>
+          <p class="doux" data-e="k66">This is inverse design: you set the target, the models propose the structures worth making</p>
         </div>
       </div>
 
       <figure class="tec-inverse" data-revele="fondu">
         <div class="tec-inverse__plaque reperes">
           <div class="tec-inverse__panneau tec-inverse__panneau--cible">
-            <p class="tec-inverse__tete"><span class="tec-inverse__num">01</span>You set the targets</p>
+            <p class="tec-inverse__tete"><span class="tec-inverse__num">01</span><span data-iso data-e="k67">You set the targets</span></p>
             <dl class="tec-inverse__fiche">
-              <div><dt>Application</dt><dd>Cosmetics</dd></div>
-              <div><dt>Use case</dt><dd>Sunscreen spray</dd></div>
-              <div><dt>Target properties</dt><dd><span class="pastilles"><span class="pastille pastille--pleine">Water resistant</span><span class="pastille pastille--pleine">Ethanol soluble</span></span></dd></div>
-              <div><dt>Constraint</dt><dd>Biodegradable</dd></div>
+              <div><dt data-e="k68">Application</dt><dd data-e="k69">Cosmetics</dd></div>
+              <div><dt data-e="k70">Use case</dt><dd data-e="k71">Sunscreen spray</dd></div>
+              <div><dt data-e="k72">Target properties</dt><dd><span class="pastilles"><span class="pastille pastille--pleine" data-e="k73">Water resistant</span><span class="pastille pastille--pleine" data-e="k74">Ethanol soluble</span></span></dd></div>
+              <div><dt data-e="k75">Constraint</dt><dd data-e="k76">Biodegradable</dd></div>
             </dl>
           </div>
-          <div class="tec-inverse__liaison" aria-hidden="true"><span class="tec-inverse__ligne"></span><span class="tec-inverse__mot">Inverse design</span></div>
+          <div class="tec-inverse__liaison" aria-hidden="true"><span class="tec-inverse__ligne"></span><span class="tec-inverse__mot" data-e="k254">Inverse design</span></div>
           <div class="tec-inverse__panneau tec-inverse__panneau--modele">
-            <p class="tec-inverse__tete"><span class="tec-inverse__num">02</span>The models design and rank</p>
+            <p class="tec-inverse__tete"><span class="tec-inverse__num">02</span><span data-iso data-e="k77">The models design and rank</span></p>
             <div class="tec-inverse__modele">
               <span class="pictogramme tec-inverse__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span>
               <ul class="tec-inverse__operations">
-                <li>Design new structures</li>
-                <li>Predict their properties</li>
+                <li data-e="k78">Design new structures</li>
+                <li data-e="k79">Predict their properties</li>
               </ul>
             </div>
-            <p class="tec-inverse__sous-titre"><span>Predicted fit to the targets</span></p>
+            <p class="tec-inverse__sous-titre"><span data-e="k80">Predicted fit to the targets</span></p>
             <ol class="tec-inverse__classement">
-              <li class="tec-inverse__candidat tec-inverse__candidat--retenu" style="--f:.88;--i:0"><span>Candidate A</span><span class="tec-inverse__barre"><span></span></span></li>
-              <li class="tec-inverse__candidat" style="--f:.71;--i:1"><span>Candidate B</span><span class="tec-inverse__barre"><span></span></span></li>
-              <li class="tec-inverse__candidat" style="--f:.55;--i:2"><span>Candidate C</span><span class="tec-inverse__barre"><span></span></span></li>
-              <li class="tec-inverse__candidat" style="--f:.34;--i:3"><span>Candidate D</span><span class="tec-inverse__barre"><span></span></span></li>
+              <li class="tec-inverse__candidat tec-inverse__candidat--retenu" style="--f:.88;--i:0"><span data-e="k81">Candidate A</span><span class="tec-inverse__barre"><span></span></span></li>
+              <li class="tec-inverse__candidat" style="--f:.71;--i:1"><span data-e="k82">Candidate B</span><span class="tec-inverse__barre"><span></span></span></li>
+              <li class="tec-inverse__candidat" style="--f:.55;--i:2"><span data-e="k83">Candidate C</span><span class="tec-inverse__barre"><span></span></span></li>
+              <li class="tec-inverse__candidat" style="--f:.34;--i:3"><span data-e="k84">Candidate D</span><span class="tec-inverse__barre"><span></span></span></li>
             </ol>
           </div>
-          <div class="tec-inverse__liaison" aria-hidden="true"><span class="tec-inverse__ligne"></span><span class="tec-inverse__mot">Recipe</span></div>
+          <div class="tec-inverse__liaison" aria-hidden="true"><span class="tec-inverse__ligne"></span><span class="tec-inverse__mot" data-e="k255">Recipe</span></div>
           <div class="tec-inverse__panneau tec-inverse__panneau--recette">
-            <p class="tec-inverse__tete"><span class="tec-inverse__num">03</span>Proposed recipe</p>
+            <p class="tec-inverse__tete"><span class="tec-inverse__num">03</span><span data-iso data-e="k85">Proposed recipe</span></p>
             <dl class="tec-inverse__fiche">
-              <div><dt>Polymer family</dt><dd>Acrylic copolymers</dd></div>
-              <div><dt>Structure</dt><dd>Candidate A, designed by the models</dd></div>
-              <div><dt>Synthesis</dt><dd>Patented boron chemistry</dd></div>
-              <div><dt>Next step</dt><dd>Lab samples, tested against the targets</dd></div>
+              <div><dt data-e="k86">Polymer family</dt><dd data-e="k87">Acrylic copolymers</dd></div>
+              <div><dt data-e="k88">Structure</dt><dd data-e="k89">Candidate A, designed by the models</dd></div>
+              <div><dt data-e="k90">Synthesis</dt><dd data-e="k91">Patented boron chemistry</dd></div>
+              <div><dt data-e="k92">Next step</dt><dd data-e="k93">Lab samples, tested against the targets</dd></div>
             </dl>
           </div>
         </div>
-        <figcaption class="legende"><span class="legende__num">FIG 02</span><span>Inverse design on an example challenge, illustration</span></figcaption>
+        <figcaption class="legende"><span class="legende__num">FIG 02</span><span data-e="k94">Inverse design on an example challenge, illustration</span></figcaption>
       </figure>
 
       <ul class="tec-capacites">
         <li class="tec-capacite" data-revele>
           <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-molecule"/></svg></span>
-          <h3 class="titre-m">Design</h3>
-          <p>The models generate new polymer structures, within the reach of our patented chemistry</p>
+          <h3 class="titre-m" data-e="k95">Design</h3>
+          <p data-e="k96">The models generate new polymer structures, within the reach of our patented chemistry</p>
         </li>
         <li class="tec-capacite" data-revele style="--d:.06s">
           <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-target"/></svg></span>
-          <h3 class="titre-m">Predict</h3>
-          <p>They predict the properties of each structure and rank candidates in silico, before synthesis</p>
+          <h3 class="titre-m" data-e="k97">Predict</h3>
+          <p data-e="k98">They predict the properties of each structure and rank candidates in silico, before synthesis</p>
         </li>
         <li class="tec-capacite" data-revele style="--d:.12s">
           <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg></span>
-          <h3 class="titre-m">A polymer database in the making</h3>
-          <p>We are building a very large polymer database, from our own synthesis results enriched with trusted third party sources</p>
+          <h3 class="titre-m" data-e="k99">A polymer database in the making</h3>
+          <p data-e="k100">We are building a very large polymer database, from our own synthesis results enriched with trusted third party sources</p>
         </li>
         <li class="tec-capacite" data-revele style="--d:.18s">
           <span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-layers"/></svg></span>
-          <h3 class="titre-m">Fine tuned to your portfolio</h3>
-          <p>For a whole application domain, we fine tune the models to a client’s portfolio</p>
-          <a class="lien-fleche" href="discover.html#exploration">Domain exploration<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <h3 class="titre-m" data-e="k101">Trained on your own data</h3>
+          <p data-e="k102">To improve a product you already make, we turn your R&amp;D data into a model that tells you which trials to run, and which to skip</p>
+          <a class="lien-fleche" href="perform.html"><span data-iso data-e="k103">See Perform</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </li>
       </ul>
     </div>
@@ -428,11 +440,11 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">03</span>Screening</p>
-          <h2 class="titre-section" id="t-criblage">From a vast virtual space <em>to a handful of samples</em></h2>
+          <p class="surtitre"><span class="surtitre__num">03</span><span data-iso data-e="k104">Screening</span></p>
+          <h2 class="titre-section" id="t-criblage" data-e="k105">From a vast virtual space <em>to a handful of samples</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">The models screen structures in silico, and the lab makes and tests only the most promising candidates</p>
+          <p class="chapo" data-e="k106">The models screen structures in silico, and the lab makes and tests only the most promising candidates</p>
         </div>
       </div>
 
@@ -441,50 +453,50 @@
           <figure class="tec-espace__figure">
             <div class="tec-espace__cadre reperes">
               <div class="polymere polymere--espace" data-polymere="espace" aria-hidden="true">
-                <span data-repere="x">Ionic conductivity</span>
-                <span data-repere="y">Mechanical strength</span>
-                <span data-repere="legende">Illustration</span>
+                <span data-repere="x" data-e="k256">Ionic conductivity</span>
+                <span data-repere="y" data-e="k257">Mechanical strength</span>
+                <span data-repere="legende" data-e="k258">Illustration</span>
               </div>
             </div>
-            <figcaption class="legende tec-espace__legende"><span class="legende__num">FIG 03</span><span>Screening toward two target properties, illustration</span></figcaption>
+            <figcaption class="legende tec-espace__legende"><span class="legende__num">FIG 03</span><span data-e="k107">Screening toward two target properties, illustration</span></figcaption>
           </figure>
         </div>
         <ol class="tec-espace__etapes">
           <li class="tec-espace__etape" data-espace-etape="1">
-            <p class="tec-espace__num"><span>01</span>Virtual space<span class="tec-espace__lieu">In silico</span></p>
-            <h3 class="titre-l">A vast space of possible structures</h3>
-            <p class="tec-espace__texte">The models generate vinyl polymer structures that have never been made, all within the reach of our chemistry</p>
+            <p class="tec-espace__num"><span>01</span><span data-iso data-e="k108">Virtual space<span class="tec-espace__lieu">In silico</span></span></p>
+            <h3 class="titre-l" data-e="k109">A vast space of possible structures</h3>
+            <p class="tec-espace__texte" data-e="k110">The models generate vinyl polymer structures that have never been made, all within the reach of our chemistry</p>
             <ul class="tec-cle" aria-label="How to read the figure">
-              <li><span class="tec-cle__signe tec-cle__signe--point" aria-hidden="true"></span>One mark, one candidate structure</li>
-              <li><span class="tec-cle__signe tec-cle__signe--amas" aria-hidden="true"></span>Clusters, families of structures</li>
+              <li><span class="tec-cle__signe tec-cle__signe--point" aria-hidden="true"></span><span data-iso data-e="k111">One mark, one candidate structure</span></li>
+              <li><span class="tec-cle__signe tec-cle__signe--amas" aria-hidden="true"></span><span data-iso data-e="k112">Clusters, families of structures</span></li>
             </ul>
           </li>
           <li class="tec-espace__etape" data-espace-etape="2">
-            <p class="tec-espace__num"><span>02</span>Prediction<span class="tec-espace__lieu">In silico</span></p>
-            <h3 class="titre-l">AI predicts properties and ranks candidates</h3>
-            <p class="tec-espace__texte">Each structure receives predicted properties, and the candidates closest to your target come first</p>
+            <p class="tec-espace__num"><span>02</span><span data-iso data-e="k113">Prediction<span class="tec-espace__lieu">In silico</span></span></p>
+            <h3 class="titre-l" data-e="k114">AI predicts properties and ranks candidates</h3>
+            <p class="tec-espace__texte" data-e="k115">Each structure receives predicted properties, and the candidates closest to your target come first</p>
             <ul class="tec-cle" aria-label="How to read the figure">
-              <li><span class="tec-cle__signe tec-cle__signe--front" aria-hidden="true"></span>Stepped line, best predicted trade offs</li>
-              <li><span class="tec-cle__signe tec-cle__signe--zone" aria-hidden="true"></span>Shaded zone, your target</li>
+              <li><span class="tec-cle__signe tec-cle__signe--front" aria-hidden="true"></span><span data-iso data-e="k116">Stepped line, best predicted trade offs</span></li>
+              <li><span class="tec-cle__signe tec-cle__signe--zone" aria-hidden="true"></span><span data-iso data-e="k117">Shaded zone, your target</span></li>
             </ul>
           </li>
           <li class="tec-espace__etape" data-espace-etape="3">
-            <p class="tec-espace__num"><span>03</span>Synthesis and tests<span class="tec-espace__lieu">In the lab</span></p>
-            <h3 class="titre-l">A handful are synthesised and tested</h3>
-            <p class="tec-espace__texte">Our patented chemistry makes the selected samples quickly, and the lab measures their real properties</p>
+            <p class="tec-espace__num"><span>03</span><span data-iso data-e="k118">Synthesis and tests<span class="tec-espace__lieu">In the lab</span></span></p>
+            <h3 class="titre-l" data-e="k119">A handful are synthesised and tested</h3>
+            <p class="tec-espace__texte" data-e="k120">Our patented chemistry makes the selected samples quickly, and the lab measures their real properties</p>
             <ul class="tec-cle" aria-label="How to read the figure">
-              <li><span class="tec-cle__signe tec-cle__signe--anneau" aria-hidden="true"></span>Ring, predicted value</li>
-              <li><span class="tec-cle__signe tec-cle__signe--carre" aria-hidden="true"></span>Square, measured sample</li>
-              <li><span class="tec-cle__signe tec-cle__signe--carmin" aria-hidden="true"></span>Red, closest to the target</li>
+              <li><span class="tec-cle__signe tec-cle__signe--anneau" aria-hidden="true"></span><span data-iso data-e="k121">Ring, predicted value</span></li>
+              <li><span class="tec-cle__signe tec-cle__signe--carre" aria-hidden="true"></span><span data-iso data-e="k122">Square, measured sample</span></li>
+              <li><span class="tec-cle__signe tec-cle__signe--carmin" aria-hidden="true"></span><span data-iso data-e="k123">Red, closest to the target</span></li>
             </ul>
           </li>
           <li class="tec-espace__etape" data-espace-etape="4">
-            <p class="tec-espace__num"><span>04</span>Feedback<span class="tec-espace__lieu">In silico</span></p>
-            <h3 class="titre-l">Results feed the models</h3>
-            <p class="tec-espace__texte">Every measurement sharpens the next prediction, and the search moves closer to the target</p>
+            <p class="tec-espace__num"><span>04</span><span data-iso data-e="k124">Feedback<span class="tec-espace__lieu">In silico</span></span></p>
+            <h3 class="titre-l" data-e="k125">Results feed the models</h3>
+            <p class="tec-espace__texte" data-e="k126">Every measurement sharpens the next prediction, and the search moves closer to the target</p>
             <ul class="tec-cle" aria-label="How to read the figure">
-              <li><span class="tec-cle__signe tec-cle__signe--fleche" aria-hidden="true"></span>Arrow, model update</li>
-              <li><span class="tec-cle__signe tec-cle__signe--anneau" aria-hidden="true"></span>Ring in the zone, new candidate</li>
+              <li><span class="tec-cle__signe tec-cle__signe--fleche" aria-hidden="true"></span><span data-iso data-e="k127">Arrow, model update</span></li>
+              <li><span class="tec-cle__signe tec-cle__signe--anneau" aria-hidden="true"></span><span data-iso data-e="k128">Ring in the zone, new candidate</span></li>
             </ul>
           </li>
         </ol>
@@ -499,11 +511,11 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">04</span>Method</p>
-          <h2 class="titre-section" id="t-boucle">One loop, <em>from data to scale up</em></h2>
+          <p class="surtitre"><span class="surtitre__num">04</span><span data-iso data-e="k129">Method</span></p>
+          <h2 class="titre-section" id="t-boucle" data-e="k130">One loop, <em>from data to scale up</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">Steps 01 to 03 turn in a loop, each round of synthesis sharpening the next prediction, then step 04 takes the selected polymer to production</p>
+          <p class="chapo" data-e="k131">Steps 01 to 03 turn in a loop, each round of synthesis sharpening the next prediction, then step 04 takes the selected polymer to production</p>
         </div>
       </div>
 
@@ -512,39 +524,39 @@
           <div class="tec-boucle__cadre reperes">
             <div class="polymere polymere--boucle" data-polymere="boucle" aria-hidden="true"></div>
           </div>
-          <figcaption class="legende"><span class="legende__num">FIG 04</span><span>Discovery loop, illustration</span></figcaption>
+          <figcaption class="legende"><span class="legende__num">FIG 04</span><span data-e="k132">Discovery loop, illustration</span></figcaption>
         </figure>
         <ol class="tec-boucle__etapes">
           <li class="tec-boucle__etape est-actif" data-tec-etape="1">
-            <p class="tec-boucle__tete"><span class="tec-boucle__num"><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg>Step 01</span><span class="pastille">Data</span></p>
-            <h3 class="titre-m">High quality data</h3>
-            <p class="tec-boucle__texte">We build polymer databases for each application, from our own synthesis results enriched with trusted third party sources</p>
-            <p class="tec-boucle__texte">Each round in the lab adds new measurements, recorded the same way</p>
-            <p class="tec-boucle__sortie"><span>Output</span>A database for your application</p>
+            <p class="tec-boucle__tete"><span class="tec-boucle__num"><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg>Step 01</span><span class="pastille" data-e="k133">Data</span></p>
+            <h3 class="titre-m" data-e="k134">High quality data</h3>
+            <p class="tec-boucle__texte" data-e="k135">We build polymer databases for each application, from our own synthesis results enriched with trusted third party sources</p>
+            <p class="tec-boucle__texte" data-e="k136">Each round in the lab adds new measurements, recorded the same way</p>
+            <p class="tec-boucle__sortie" data-e="k137"><span>Output</span>A database for your application</p>
           </li>
           <li class="tec-boucle__etape" data-tec-etape="2">
-            <p class="tec-boucle__tete"><span class="tec-boucle__num"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg>Step 02</span><span class="pastille">In silico</span></p>
-            <h3 class="titre-m">Accelerated AI discovery</h3>
-            <p class="tec-boucle__texte">Our models predict polymer properties and steer the search toward the structures most likely to meet your specification</p>
-            <p class="tec-boucle__texte">Inverse design starts from the target properties and proposes the recipe</p>
-            <p class="tec-boucle__sortie"><span>Output</span>A ranked shortlist of candidates</p>
+            <p class="tec-boucle__tete"><span class="tec-boucle__num"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg>Step 02</span><span class="pastille" data-e="k138">In silico</span></p>
+            <h3 class="titre-m" data-e="k139">Accelerated AI discovery</h3>
+            <p class="tec-boucle__texte" data-e="k140">Our models predict polymer properties and steer the search toward the structures most likely to meet your specification</p>
+            <p class="tec-boucle__texte" data-e="k141">Inverse design starts from the target properties and proposes the recipe</p>
+            <p class="tec-boucle__sortie" data-e="k142"><span>Output</span>A ranked shortlist of candidates</p>
           </li>
           <li class="tec-boucle__etape" data-tec-etape="3">
-            <p class="tec-boucle__tete"><span class="tec-boucle__num"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg>Step 03</span><span class="pastille">In the lab</span></p>
-            <h3 class="titre-m">Sample production</h3>
-            <p class="tec-boucle__texte">We synthesise lab scale samples of the most promising candidates for testing, client validation and fast iteration</p>
-            <p class="tec-boucle__texte">The measured properties go back to step 01</p>
-            <p class="tec-boucle__sortie"><span>Output</span>Samples and measured properties</p>
+            <p class="tec-boucle__tete"><span class="tec-boucle__num"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg>Step 03</span><span class="pastille" data-e="k143">In the lab</span></p>
+            <h3 class="titre-m" data-e="k144">Sample production</h3>
+            <p class="tec-boucle__texte" data-e="k145">We synthesise lab scale samples of the most promising candidates for testing, client validation and fast iteration</p>
+            <p class="tec-boucle__texte" data-e="k146">The measured properties go back to step 01</p>
+            <p class="tec-boucle__sortie" data-e="k147"><span>Output</span>Samples and measured properties</p>
           </li>
           <li class="tec-boucle__etape" data-tec-etape="4">
-            <p class="tec-boucle__tete"><span class="tec-boucle__num"><svg class="icone" aria-hidden="true"><use href="#i-factory"/></svg>Step 04</span><span class="pastille">With partners</span></p>
-            <h3 class="titre-m">Industrial scale up</h3>
-            <p class="tec-boucle__texte">With expert partners, the selected polymer moves from lab results to industrial trials and commercial production</p>
-            <p class="tec-boucle__sortie"><span>Output</span>Industrial trials, then production</p>
+            <p class="tec-boucle__tete"><span class="tec-boucle__num"><svg class="icone" aria-hidden="true"><use href="#i-factory"/></svg>Step 04</span><span class="pastille" data-e="k148">With partners</span></p>
+            <h3 class="titre-m" data-e="k149">Industrial scale up</h3>
+            <p class="tec-boucle__texte" data-e="k150">With expert partners, the selected polymer moves from lab results to industrial trials and commercial production</p>
+            <p class="tec-boucle__sortie" data-e="k151"><span>Output</span>Industrial trials, then production</p>
           </li>
         </ol>
       </div>
-      <p class="tec-boucle__retour"><span class="tec-boucle__retour-icone" aria-hidden="true"><svg class="icone"><use href="#i-loop"/></svg></span><span class="mono">Back to step 01</span><span class="tec-boucle__retour-texte">Lab results feed the next round of models, until a candidate meets the specification</span></p>
+      <p class="tec-boucle__retour"><span class="tec-boucle__retour-icone" aria-hidden="true"><svg class="icone"><use href="#i-loop"/></svg></span><span class="mono" data-e="k152">Back to step 01</span><span class="tec-boucle__retour-texte" data-e="k153">Lab results feed the next round of models, until a candidate meets the specification</span></p>
     </div>
   </section>
 
@@ -553,32 +565,32 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">05</span>Proof</p>
-          <h2 class="titre-section" id="t-preuve">Five polymers designed by AI, <em>made in a few weeks</em></h2>
+          <p class="surtitre"><span class="surtitre__num">05</span><span data-iso data-e="k154">Proof</span></p>
+          <h2 class="titre-section" id="t-preuve" data-e="k155">Five polymers designed by AI, <em>made in a few weeks</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">In 2026, our models designed five polymers, our lab synthesised 50 g of each within a few weeks, then the samples were sent to a client for testing</p>
+          <p class="chapo" data-e="k156">In 2026, our models designed five polymers, our lab synthesised 50 g of each within a few weeks, then the samples were sent to a client for testing</p>
         </div>
       </div>
 
       <div class="tec-preuve__grille">
         <figure class="tec-flacons" data-revele="fondu">
           <div class="tec-flacons__plaque reperes">
-            <p class="specs__titre tec-flacons__tete"><span>Lab note</span><span>2026</span></p>
+            <p class="specs__titre tec-flacons__tete"><span data-e="k157">Lab note</span><span data-e="k158">2026</span></p>
             <ol class="tec-flacons__rangee">
-              <li class="tec-flacon" style="--i:0"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num">Polymer 01</span><span class="tec-flacon__masse">50 g</span></li>
-              <li class="tec-flacon" style="--i:1"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num">Polymer 02</span><span class="tec-flacon__masse">50 g</span></li>
-              <li class="tec-flacon" style="--i:2"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num">Polymer 03</span><span class="tec-flacon__masse">50 g</span></li>
-              <li class="tec-flacon" style="--i:3"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num">Polymer 04</span><span class="tec-flacon__masse">50 g</span></li>
-              <li class="tec-flacon" style="--i:4"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num">Polymer 05</span><span class="tec-flacon__masse">50 g</span></li>
+              <li class="tec-flacon" style="--i:0"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num" data-e="k159">Polymer 01</span><span class="tec-flacon__masse" data-e="k160">50 g</span></li>
+              <li class="tec-flacon" style="--i:1"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num" data-e="k161">Polymer 02</span><span class="tec-flacon__masse" data-e="k162">50 g</span></li>
+              <li class="tec-flacon" style="--i:2"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num" data-e="k163">Polymer 03</span><span class="tec-flacon__masse" data-e="k164">50 g</span></li>
+              <li class="tec-flacon" style="--i:3"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num" data-e="k165">Polymer 04</span><span class="tec-flacon__masse" data-e="k166">50 g</span></li>
+              <li class="tec-flacon" style="--i:4"><svg class="tec-flacon__dessin" viewBox="0 0 64 132" aria-hidden="true" focusable="false"><use href="#tec-flacon"/></svg><span class="tec-flacon__num" data-e="k167">Polymer 05</span><span class="tec-flacon__masse" data-e="k168">50 g</span></li>
             </ol>
             <ol class="tec-flacons__parcours">
-              <li><span class="tec-flacons__etape">Design</span>By our AI models</li>
-              <li><span class="tec-flacons__etape">Synthesis</span>50 g each, in a few weeks</li>
-              <li><span class="tec-flacons__etape">Testing</span>Sent to a client</li>
+              <li data-e="k169"><span class="tec-flacons__etape">Design</span>By our AI models</li>
+              <li data-e="k170"><span class="tec-flacons__etape">Synthesis</span>50 g each, in a few weeks</li>
+              <li data-e="k171"><span class="tec-flacons__etape">Testing</span>Sent to a client</li>
             </ol>
           </div>
-          <figcaption class="legende"><span class="legende__num">FIG 05</span><span>Five AI designed polymers, 50 g of each, illustration</span></figcaption>
+          <figcaption class="legende"><span class="legende__num">FIG 05</span><span data-e="k172">Five AI designed polymers, 50 g of each, illustration</span></figcaption>
         </figure>
 
         <div class="tec-labo" data-revele style="--d:.1s">
@@ -587,13 +599,13 @@
             <div class="plaque__cadre">
               <img src="assets/img/presse/labo-flacon-violet-1440.webp"
                    srcset="assets/img/presse/labo-flacon-violet-800.webp 800w, assets/img/presse/labo-flacon-violet-1440.webp 1440w, assets/img/presse/labo-flacon-violet-2400.webp 2400w"
-                   sizes="(max-width: 899px) 480px, 40vw" width="1440" height="810" alt="Erlenmeyer flask of glowing liquid on a stirring plate, lit in violet, with a lab stand behind it" loading="lazy" decoding="async">
+                   sizes="(max-width: 899px) 480px, 40vw" width="1440" height="810" alt="Erlenmeyer flask of glowing liquid on a stirring plate, lit in violet, with a lab stand behind it" loading="lazy" decoding="async" data-ei="i1">
             </div>
-            <figcaption class="legende"><span class="legende__num">PLATE 01</span><span>In the lab, June 2025</span></figcaption>
+            <figcaption class="legende"><span class="legende__num">PLATE 01</span><span data-e="k173">In the lab, June 2025</span></figcaption>
           </figure>
-          <h3 class="titre-l">Our laboratory <em>in Mérignac</em></h3>
-          <p class="doux">The lab opened in November 2025 at 10 Rue Joule, on the same site as our offices, so chemists and AI researchers work side by side</p>
-          <a class="lien-fleche" href="company.html#location">Where we are<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <h3 class="titre-l" data-e="k174">Our laboratory <em>in Mérignac</em></h3>
+          <p class="doux" data-e="k175">The lab opened in November 2025 at 10 rue Joule, on the same site as our offices, so chemists and AI researchers work side by side</p>
+          <a class="lien-fleche" href="company.html#location"><span data-iso data-e="k176">Where we are</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
 
@@ -602,9 +614,9 @@
         <div class="plaque__cadre">
           <img src="assets/img/presse/labo-tubes-1440.webp"
                srcset="assets/img/presse/labo-tubes-800.webp 800w, assets/img/presse/labo-tubes-1440.webp 1440w, assets/img/presse/labo-tubes-2400.webp 2400w"
-               sizes="(max-width: 899px) 480px, (min-width: 1552px) 1440px, 92vw" width="1440" height="810" alt="Test tubes filled with a fluorescent green liquid against a dark background" loading="lazy" decoding="async">
+               sizes="(max-width: 899px) 480px, (min-width: 1552px) 1440px, 92vw" width="1440" height="810" alt="Test tubes filled with a fluorescent green liquid against a dark background" loading="lazy" decoding="async" data-ei="i2">
         </div>
-        <figcaption class="legende"><span class="legende__num">PLATE 02</span><span>In the lab, June 2025</span></figcaption>
+        <figcaption class="legende"><span class="legende__num">PLATE 02</span><span data-e="k177">In the lab, June 2025</span></figcaption>
       </figure>
     </div>
   </section>
@@ -616,12 +628,12 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">06</span>Evidence</p>
-          <h2 class="titre-section" id="t-registre">Publications, patents <em>and case studies</em></h2>
+          <p class="surtitre"><span class="surtitre__num">06</span><span data-iso data-e="k178">Evidence</span></p>
+          <h2 class="titre-section" id="t-registre" data-e="k179">Publications, patents <em>and case studies</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">Synboli designs new polymers based on organoboron compounds, and this register will gather the papers, the patents and the client work behind them</p>
-          <p class="doux">Each line will open its source: the journal page, the patent record or the full case study</p>
+          <p class="chapo" data-e="k180">Synboli designs new polymers based on organoboron compounds, and this register will gather the papers, the patents and the client work behind them</p>
+          <p class="doux" data-e="k181">Each line will open its source: the journal page, the patent record or the full case study</p>
         </div>
       </div>
 
@@ -629,27 +641,27 @@
         <section class="ev-colonne" aria-labelledby="ev-publications">
           <header class="ev-colonne__tete">
             <span class="ev-colonne__lettre" aria-hidden="true">A</span>
-            <h3 class="ev-colonne__titre" id="ev-publications">Publications</h3>
+            <h3 class="ev-colonne__titre" id="ev-publications" data-e="k182">Publications</h3>
             <svg class="icone" aria-hidden="true"><use href="#i-layers"/></svg>
           </header>
-          <p class="ev-colonne__texte">Research background, selection to be confirmed by Synboli</p>
+          <p class="ev-colonne__texte" data-e="k183">Research background, selection to be confirmed by Synboli</p>
           <ol class="ev-liste">
             <li><a class="ev-ligne" href="https://doi.org/10.3390/molecules28062660" target="_blank" rel="noopener">
-              <p class="ev-ligne__meta"><span>2023</span><span>Review article</span></p>
-              <p class="ev-ligne__titre">Recent advances in the synthesis of borinic acid derivatives<span class="visuellement-cache">, external link</span></p>
-              <p class="ev-ligne__detail">Molecules</p>
+              <p class="ev-ligne__meta"><span data-e="k184">2023</span><span data-e="k185">Review article</span></p>
+              <p class="ev-ligne__titre"><span data-iso data-e="k186">Recent advances in the synthesis of borinic acid derivatives</span><span class="visuellement-cache" data-e="k187">, external link</span></p>
+              <p class="ev-ligne__detail" data-e="k188">Molecules</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
             </a></li>
             <li><div class="ev-ligne ev-ligne--gabarit">
-              <p class="ev-ligne__meta"><span>Year</span><span>Journal article</span></p>
-              <p class="ev-ligne__titre">Sample entry, to be provided by Synboli</p>
-              <p class="ev-ligne__detail">Title of the paper, journal and authors</p>
+              <p class="ev-ligne__meta"><span data-e="k189">Year</span><span data-e="k190">Journal article</span></p>
+              <p class="ev-ligne__titre" data-e="k191">Sample entry, to be provided by Synboli</p>
+              <p class="ev-ligne__detail" data-e="k192">Title of the paper, journal and authors</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </div></li>
             <li><div class="ev-ligne ev-ligne--gabarit">
-              <p class="ev-ligne__meta"><span>Year</span><span>Journal article</span></p>
-              <p class="ev-ligne__titre">Sample entry, to be provided by Synboli</p>
-              <p class="ev-ligne__detail">Title of the paper, journal and authors</p>
+              <p class="ev-ligne__meta"><span data-e="k193">Year</span><span data-e="k194">Journal article</span></p>
+              <p class="ev-ligne__titre" data-e="k195">Sample entry, to be provided by Synboli</p>
+              <p class="ev-ligne__detail" data-e="k196">Title of the paper, journal and authors</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </div></li>
           </ol>
@@ -658,27 +670,27 @@
         <section class="ev-colonne" aria-labelledby="ev-patents">
           <header class="ev-colonne__tete">
             <span class="ev-colonne__lettre" aria-hidden="true">B</span>
-            <h3 class="ev-colonne__titre" id="ev-patents">Patents</h3>
+            <h3 class="ev-colonne__titre" id="ev-patents" data-e="k197">Patents</h3>
             <svg class="icone" aria-hidden="true"><use href="#i-shield"/></svg>
           </header>
-          <p class="ev-colonne__texte">The boron chemistry is proprietary and protected by patent</p>
+          <p class="ev-colonne__texte" data-e="k198">The boron chemistry is proprietary and protected by patent</p>
           <ol class="ev-liste">
             <li><div class="ev-ligne ev-ligne--gabarit">
-              <p class="ev-ligne__meta"><span>Year</span><span>Patent</span></p>
-              <p class="ev-ligne__titre">Sample entry, to be provided by Synboli</p>
-              <p class="ev-ligne__detail">Title of the patent, applicants and patent office</p>
+              <p class="ev-ligne__meta"><span data-e="k199">Year</span><span data-e="k200">Patent</span></p>
+              <p class="ev-ligne__titre" data-e="k201">Sample entry, to be provided by Synboli</p>
+              <p class="ev-ligne__detail" data-e="k202">Title of the patent, applicants and patent office</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </div></li>
             <li><div class="ev-ligne ev-ligne--gabarit">
-              <p class="ev-ligne__meta"><span>Year</span><span>Patent</span></p>
-              <p class="ev-ligne__titre">Sample entry, to be provided by Synboli</p>
-              <p class="ev-ligne__detail">Title of the patent, applicants and patent office</p>
+              <p class="ev-ligne__meta"><span data-e="k203">Year</span><span data-e="k204">Patent</span></p>
+              <p class="ev-ligne__titre" data-e="k205">Sample entry, to be provided by Synboli</p>
+              <p class="ev-ligne__detail" data-e="k206">Title of the patent, applicants and patent office</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </div></li>
             <li><div class="ev-ligne ev-ligne--gabarit">
-              <p class="ev-ligne__meta"><span>Year</span><span>Patent application</span></p>
-              <p class="ev-ligne__titre">Sample entry, to be provided by Synboli</p>
-              <p class="ev-ligne__detail">Title of the application, applicants and patent office</p>
+              <p class="ev-ligne__meta"><span data-e="k207">Year</span><span data-e="k208">Patent application</span></p>
+              <p class="ev-ligne__titre" data-e="k209">Sample entry, to be provided by Synboli</p>
+              <p class="ev-ligne__detail" data-e="k210">Title of the application, applicants and patent office</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </div></li>
           </ol>
@@ -687,34 +699,34 @@
         <section class="ev-colonne" aria-labelledby="ev-cases">
           <header class="ev-colonne__tete">
             <span class="ev-colonne__lettre" aria-hidden="true">C</span>
-            <h3 class="ev-colonne__titre" id="ev-cases">Case studies</h3>
+            <h3 class="ev-colonne__titre" id="ev-cases" data-e="k211">Case studies</h3>
             <svg class="icone" aria-hidden="true"><use href="#i-target"/></svg>
           </header>
-          <p class="ev-colonne__texte">Client projects, from the target properties to the samples tested</p>
+          <p class="ev-colonne__texte" data-e="k212">Client projects, from the target properties to the samples tested</p>
           <ol class="ev-liste">
             <li><div class="ev-ligne ev-ligne--gabarit">
-              <p class="ev-ligne__meta"><span>Year</span><span>Case study</span></p>
-              <p class="ev-ligne__titre">Sample entry, to be provided by Synboli</p>
-              <p class="ev-ligne__detail">Client sector, target properties and measured result</p>
+              <p class="ev-ligne__meta"><span data-e="k213">Year</span><span data-e="k214">Case study</span></p>
+              <p class="ev-ligne__titre" data-e="k215">Sample entry, to be provided by Synboli</p>
+              <p class="ev-ligne__detail" data-e="k216">Client sector, target properties and measured result</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </div></li>
             <li><div class="ev-ligne ev-ligne--gabarit">
-              <p class="ev-ligne__meta"><span>Year</span><span>Case study</span></p>
-              <p class="ev-ligne__titre">Sample entry, to be provided by Synboli</p>
-              <p class="ev-ligne__detail">Client sector, target properties and measured result</p>
+              <p class="ev-ligne__meta"><span data-e="k217">Year</span><span data-e="k218">Case study</span></p>
+              <p class="ev-ligne__titre" data-e="k219">Sample entry, to be provided by Synboli</p>
+              <p class="ev-ligne__detail" data-e="k220">Client sector, target properties and measured result</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </div></li>
             <li><div class="ev-ligne ev-ligne--gabarit">
-              <p class="ev-ligne__meta"><span>Year</span><span>Case study</span></p>
-              <p class="ev-ligne__titre">Sample entry, to be provided by Synboli</p>
-              <p class="ev-ligne__detail">Client sector, target properties and measured result</p>
+              <p class="ev-ligne__meta"><span data-e="k221">Year</span><span data-e="k222">Case study</span></p>
+              <p class="ev-ligne__titre" data-e="k223">Sample entry, to be provided by Synboli</p>
+              <p class="ev-ligne__detail" data-e="k224">Client sector, target properties and measured result</p>
               <svg class="icone ev-ligne__fleche" aria-hidden="true"><use href="#i-arrow"/></svg>
             </div></li>
           </ol>
         </section>
       </div>
 
-      <p class="ev-note"><span class="ev-note__marque" aria-hidden="true"></span>Sample entries hold the place of the references Synboli will supply, no patent, client or result is shown until then</p>
+      <p class="ev-note"><span class="ev-note__marque" aria-hidden="true"></span><span data-iso data-e="k225">Sample entries hold the place of the references Synboli will supply, no patent, client or result is shown until then</span></p>
     </div>
   </section>
 
@@ -722,54 +734,54 @@
   <section class="section section--givre tec-questions" id="questions" aria-labelledby="t-questions">
     <div class="conteneur conteneur--large tec-questions__grille">
       <div class="tec-questions__tete">
-        <p class="surtitre"><span class="surtitre__num">07</span>Questions</p>
-        <h2 class="titre-section" id="t-questions">Questions <em>from R&amp;D teams</em></h2>
-        <p class="doux">Another question about the chemistry or the models? Write to <a class="lien" href="mailto:contact@synboli.com">contact@synboli.com</a></p>
+        <p class="surtitre"><span class="surtitre__num">07</span><span data-iso data-e="k226">Questions</span></p>
+        <h2 class="titre-section" id="t-questions" data-e="k227">Questions <em>from R&amp;D teams</em></h2>
+        <p class="doux" data-e="k228">Another question about the chemistry or the models? Write to <a class="lien" href="mailto:contact@synboli.com">contact@synboli.com</a></p>
       </div>
       <div class="accordeons tec-questions__liste">
         <details class="accordeon">
-          <summary><span class="accordeon__num">01</span><span>Which polymers can you make?</span></summary>
+          <summary><span class="accordeon__num">01</span><span data-e="k229">Which polymers can you make?</span></summary>
           <div class="accordeon__corps">
-            <p>Our patented boron chemistry can produce almost any vinyl polymer, including acrylics, fluorinated polymers and styrenics</p>
-            <p>The AI models then select, among those structures, the ones worth making for your application</p>
+            <p data-e="k230">Our patented boron chemistry can produce almost any vinyl polymer, including acrylics, fluorinated polymers and styrenics</p>
+            <p data-e="k231">The AI models then select, among those structures, the ones worth making for your application</p>
           </div>
         </details>
         <details class="accordeon">
-          <summary><span class="accordeon__num">02</span><span>How long does a project take?</span></summary>
+          <summary><span class="accordeon__num">02</span><span data-e="k232">How long does a project take?</span></summary>
           <div class="accordeon__corps">
             <ul class="liste-reperes">
-              <li>Polymer sample synthesis and testing: results in 2 to 3 months</li>
-              <li>AI driven polymer development: optimal results in 6 to 9 months</li>
-              <li>AI driven application domain exploration: timeline scoped with you</li>
+              <li data-e="k233">Samples of a new polymer, synthesised and tested: 2 to 3 months</li>
+              <li data-e="k234">An optimised polymer, with Discover: 6 to 9 months</li>
+              <li data-e="k235">A model trained on your own data, with Perform: schedule agreed with you</li>
             </ul>
-            <p>For reference, the five polymers designed by our AI in 2026 were synthesised within a few weeks</p>
+            <p data-e="k236">For reference, the five polymers designed by our AI in 2026 were synthesised within a few weeks</p>
           </div>
         </details>
         <details class="accordeon">
-          <summary><span class="accordeon__num">03</span><span>Which applications do you work on?</span></summary>
+          <summary><span class="accordeon__num">03</span><span data-e="k237">Which applications do you work on?</span></summary>
           <div class="accordeon__corps">
-            <p>Our offers cover six applications: <a class="lien" href="energy.html">energy and batteries</a>, <a class="lien" href="water.html">water treatment</a>, <a class="lien" href="agriculture.html">agriculture</a>, <a class="lien" href="construction.html">construction</a>, <a class="lien" href="pharma.html">pharma</a> and <a class="lien" href="cosmetics.html">cosmetics</a></p>
-            <p>In 2026, batteries are a priority, with solid and gel polymer electrolytes and PVDF binders</p>
-            <p>Other public topics include PFAS replacement in non stick coatings, and agriculture, with fertiliser coatings and biodegradable mulch films</p>
+            <p data-e="k238">Our offers cover six applications: <a class="lien" href="energy.html">energy and batteries</a>, <a class="lien" href="water.html">water treatment</a>, <a class="lien" href="agriculture.html">agriculture</a>, <a class="lien" href="construction.html">construction</a>, <a class="lien" href="pharma.html">pharma</a> and <a class="lien" href="cosmetics.html">cosmetics</a></p>
+            <p data-e="k239">In 2026, batteries are a priority, with solid and gel polymer electrolytes and PVDF binders</p>
+            <p data-e="k240">Other public topics include PFAS replacement in non stick coatings, and agriculture, with fertiliser coatings and biodegradable mulch films</p>
           </div>
         </details>
         <details class="accordeon">
-          <summary><span class="accordeon__num">04</span><span>Can the models work on our own portfolio?</span></summary>
+          <summary><span class="accordeon__num">04</span><span data-e="k241">Can the models work on our own data?</span></summary>
           <div class="accordeon__corps">
-            <p>Yes, with AI driven application domain exploration we fine tune the models to your portfolio, and our lab generates the high quality data they learn from</p>
+            <p data-e="k242">Yes, that is the Perform offer: we turn your R&amp;D data into a model that tells you which trials to run, and which to skip, while your data and your tests stay with you</p>
           </div>
         </details>
         <details class="accordeon">
-          <summary><span class="accordeon__num">05</span><span>Who owns the results, and how is confidentiality handled?</span></summary>
+          <summary><span class="accordeon__num">05</span><span data-e="k243">Who owns the results, and how is confidentiality handled?</span></summary>
           <div class="accordeon__corps">
-            <p>Intellectual property and confidentiality are defined with each client at the start of the project</p>
+            <p data-e="k244">Intellectual property and confidentiality are defined with each client at the start of the project</p>
           </div>
         </details>
         <details class="accordeon">
-          <summary><span class="accordeon__num">06</span><span>How do we start?</span></summary>
+          <summary><span class="accordeon__num">06</span><span data-e="k245">How do we start?</span></summary>
           <div class="accordeon__corps">
-            <p>Describe your application, the target properties and the constraints in the <a class="lien" href="challenge.html">challenge builder</a>, or write to <a class="lien" href="mailto:contact@synboli.com">contact@synboli.com</a></p>
-            <p>Our chemists and AI team come back to you, and together we choose the offer that fits: samples, a full development or a domain exploration</p>
+            <p data-e="k246">Describe your application, the target properties and the constraints in the <a class="lien" href="challenge.html">challenge builder</a>, or write to <a class="lien" href="mailto:contact@synboli.com">contact@synboli.com</a></p>
+            <p data-e="k247">Our chemists and AI team come back to you, and together we confirm the offer that fits: Perform to improve a product with your own data, Discover to meet a specification no current material meets</p>
           </div>
         </details>
       </div>
@@ -781,13 +793,13 @@
     <div class="conteneur conteneur--large">
       <div class="bandeau tec-fin__bandeau" data-revele>
         <div class="bandeau__texte">
-          <p class="surtitre">Next step</p>
-          <h2 class="bandeau__titre" id="t-fin">Bring your material challenge <em>to the lab</em></h2>
-          <p>Describe the application and the properties you need in two minutes, or compare the two offers, Discover and Perform</p>
+          <p class="surtitre" data-e="k248">Next step</p>
+          <h2 class="bandeau__titre" id="t-fin" data-e="k249">Bring your material challenge <em>to the lab</em></h2>
+          <p data-e="k250">Describe the application and the properties you need in two minutes, or compare the two offers, Perform and Discover</p>
         </div>
         <div class="boutons">
-          <a class="bouton" href="challenge.html">Start the challenge builder<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="bouton bouton--contour" href="index.html#offers">See the two offers</a>
+          <a class="bouton" href="challenge.html"><span data-iso data-e="k251">Start the challenge builder</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton bouton--contour" href="index.html#offers" data-e="k252">See the two offers</a>
         </div>
       </div>
     </div>
@@ -843,8 +855,8 @@
           <div>
             <p class="pied__titre">Offers</p>
             <ul class="pied__liste">
-              <li><a href="discover.html">Discover</a></li>
               <li><a href="perform.html">Perform</a></li>
+              <li><a href="discover.html">Discover</a></li>
               <li><a href="challenge.html">Challenge builder</a></li>
             </ul>
           </div>
@@ -880,7 +892,7 @@
       <div class="pied__contact">
         <div>
           <p class="pied__titre">Lab and offices</p>
-          <address>10 Rue Joule<br>33700 Mérignac, France</address>
+          <address>10 rue Joule<br>33700 Mérignac, France</address>
         </div>
         <div>
           <p class="pied__titre">Write to us</p>
@@ -907,11 +919,12 @@
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="name@company.com" required aria-describedby="lettre-pied-note">
             <button class="infolettre__bouton" type="submit">Subscribe<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">This mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Your address stays in this browser, this mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Enter your email address</span>
             <span data-cas="format" hidden>Enter an email address in the format name@company.com</span>
-            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Subscription noted for this demonstration, nothing was sent or stored</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Saved in the demonstration, visible in the <a href="dashboard/#/newsletter">dashboard</a></span>
+            <span data-cas="refus" hidden>Your browser refuses storage: the address was not kept, and nothing was sent</span>
           </p>
         </form>
       </div>
@@ -931,6 +944,7 @@
         <ul class="pied__legal">
           <li><a href="legal.html">Legal notice</a></li>
           <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="dashboard/">Dashboard</a></li>
         </ul>
         <p class="pied__signature">Mockup designed by Levan Olhesashvili</p>
       </div>
@@ -943,7 +957,8 @@
     <p class="mono fenetre__surtitre">Redesign proposal</p>
     <h2 class="titre-l" id="maquette-titre">Demonstration mockup</h2>
     <p>This site is a redesign proposal prepared for Synboli, with its logo, colours and typefaces</p>
-    <p>Texts reuse public information from synboli.com and remain to be reviewed, visualisations are illustrations and forms send no data</p>
+    <p>Texts reuse public information from synboli.com and remain to be reviewed, visualisations are illustrations</p>
+    <p>Forms send nothing: what you enter stays in this browser and shows up in the <a href="dashboard/">dashboard</a>, where the content of this site can also be edited</p>
     <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     <p class="mono fenetre__signature">Mockup designed by Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Close"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
@@ -952,6 +967,27 @@
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
 <div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
+<!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
+<template data-modeles>
+  <aside class="annonce" data-modele="annonce" aria-label="Announcement">
+    <div class="conteneur conteneur--large annonce__ligne">
+      <p class="annonce__texte" data-annonce-texte></p>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>Learn more</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="annonce__fermer" type="button" aria-label="Close the announcement"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+  </aside>
+  <aside class="apercu-rappel" data-modele="apercu" aria-label="Preview">
+    <p>Preview of changes not yet online</p>
+    <a href="index.html" data-quitter-apercu>See the published site</a>
+  </aside>
+  <ul data-modele="types">
+    <li data-cle="funding">Funding</li><li data-cle="recognition">Recognition</li><li data-cle="lab">Lab</li><li data-cle="events">Events and media</li><li data-cle="company">Company and team</li>
+  </ul>
+  <ul data-modele="equipes">
+    <li data-cle="chimie">Chemistry</li><li data-cle="ia">AI</li><li data-cle="business">Business</li>
+  </ul>
+  <p data-modele="mots"><span data-cle="lire">Read more</span></p>
+</template>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6.5 17.5l11-11M8.5 6.5h9v9"/></symbol>
@@ -979,7 +1015,13 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.6c0 4.4-3 7.7-7 9.3-4-1.6-7-4.9-7-9.3V6.1z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
   <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5.5 15l4.5-6 4 6 4.5-6"/><circle cx="4.5" cy="16.2" r="2"/><circle cx="10" cy="7.8" r="2"/><circle cx="14" cy="16.2" r="2"/><circle cx="19.5" cy="7.8" r="2"/></symbol>
   <symbol id="i-loop" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v3.5H16"/></symbol>
+  <symbol id="i-perform" viewBox="0 0 24 24"><path stroke-width="1" d="M5.4 5.4v13.2"/><path d="M8.2 7.6h6.4M8.2 10.6h10.4M8.2 13.6h4M8.2 16.6h8.4"/></symbol>
+  <symbol id="i-discover" viewBox="0 0 24 24"><path d="M18.6 9.5A7.25 7.25 0 1 1 14 5.45"/><circle cx="16.8" cy="6.95" r="1.3" style="fill:var(--sceau-point,currentColor);stroke:none"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4.8 5h14.4a1.3 1.3 0 0 1 1.3 1.3v10.4a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V6.3A1.3 1.3 0 0 1 4.8 5zM3.5 9h17M7.5 12l2 1.7-2 1.7M12 15.4h4.5"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
+<script src="assets/js/magasin.js?v=03634a6c" defer></script>
+<script src="assets/js/contenu.js?v=a08137e5" data-edition-js="assets/js/edition.js?v=66401720" data-edition-css="assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -990,10 +1032,10 @@
 <script src="assets/js/main.js?v=90b48eda" defer></script>
 <script src="assets/js/motion.js?v=71f60848" defer></script>
 <script src="assets/js/photos.js?v=733d3108" defer></script>
-<script src="assets/js/architecture.js?v=540dec94" defer></script>
+<script src="assets/js/architecture.js?v=8ff35772" defer></script>
 <!-- /pied -->
-<script src="assets/js/polymere.js?v=a543fc96" defer></script>
+<script src="assets/js/polymere.js?v=355aad03" defer></script>
 <script src="assets/js/societe.js?v=852e3608" defer></script>
-<script type="module" src="assets/js/chaine3d.js?v=9db7ba6b"></script>
+<script type="module" src="assets/js/chaine3d.js?v=b06d7ef0"></script>
 </body>
 </html>

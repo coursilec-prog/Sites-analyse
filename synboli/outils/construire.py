@@ -14,6 +14,8 @@ le bouton Applications sur les six pages d'application, et le lien « FR » du s
 Le script pose aussi les apostrophes typographiques, les espaces insécables entre un nombre et son unité
 (2 to 3 months, 6 to 9 months), et ajoute à chaque feuille de style et à chaque script l'empreinte
 de son contenu (?v=...) pour que le navigateur reprenne toujours la dernière version
+Il appelle enfin annoter.py : clés data-e et data-ei des textes et images modifiables, puis assets/data/contenu.json,
+l'amorce du tableau de bord, une fois la version française à jour
 
     python3 outils/construire.py              met à jour toutes les pages de maquette/
     python3 outils/construire.py index.html   met à jour seulement les pages nommées
@@ -27,6 +29,9 @@ import hashlib
 import re
 import sys
 from pathlib import Path
+
+import annoter
+import traduire
 
 RACINE = Path(__file__).resolve().parent.parent / 'maquette'
 FRAGMENTS = Path(__file__).resolve().parent / 'fragments'
@@ -74,7 +79,7 @@ def typographie(texte):
     return ''.join(m if i % 2 else soigne(m) for i, m in enumerate(morceaux))
 
 
-FICHIER_VERSIONNE = re.compile(r'(href|src)="(assets/(?:css|js)/[^"?#]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"')
+FICHIER_VERSIONNE = re.compile(r'(href|src|data-edition-js|data-edition-css|data-pages-js)="(assets/(?:css|js)/[^"?#]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"')
 
 
 def versionne(texte):
@@ -92,6 +97,7 @@ if __name__ == '__main__':
     verifier = '--verifier' in sys.argv
     choisies = [a for a in sys.argv[1:] if a.endswith('.html')]
     pas_a_jour = []
+    cles = annoter.lire_registre()
     for page in sorted(RACINE.glob('*.html')):
         if choisies and page.name not in choisies:
             continue
@@ -99,7 +105,7 @@ if __name__ == '__main__':
         for _ in range(5):
             marque = page.stat().st_mtime_ns
             avant = page.read_text(encoding='utf-8')
-            apres = versionne(typographie(commun(avant, page.name)))
+            apres = versionne(typographie(annoter.annoter(commun(avant, page.name), page.name, cles)))
             if apres == avant or verifier or page.stat().st_mtime_ns == marque:
                 break
         if apres != avant:
@@ -107,13 +113,16 @@ if __name__ == '__main__':
             if not verifier:
                 page.write_text(apres, encoding='utf-8')
     if verifier:
+        if not choisies and annoter.produire(ecrit=False):
+            pas_a_jour.append('assets/data/contenu.json')
         print('Pages à mettre à jour :', ', '.join(pas_a_jour) if pas_a_jour else 'aucune')
         sys.exit(1 if pas_a_jour else 0)
     print('Pages mises à jour :', ', '.join(pas_a_jour) if pas_a_jour else 'aucune, tout était à jour')
 
-    import traduire
+    annoter.ecrire_registre(cles)
     changes, manques, orphelines = traduire.executer()
     print('Version française :', ', '.join(changes) if changes else 'aucun changement')
+    print('Amorce du tableau de bord :', 'assets/data/contenu.json mis à jour' if annoter.produire() else 'aucun changement')
     if manques or orphelines:
         print(f'{len(manques)} chaînes sans traduction, {len(orphelines)} traductions orphelines : détail avec python3 outils/traduire.py')
         sys.exit(1)

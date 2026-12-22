@@ -6,14 +6,15 @@
    Le fragment n'est jamais envoyé au serveur : la page n'enregistre et n'envoie rien tant qu'on n'a pas
    choisi d'envoyer le brief (lien mailto), et un lien copié rouvre exactement le même défi
      i application du menu (clé « industries » du JSON), a cas d'usage (ou autre), ao cas d'usage libre, m must have, n nice to have, s point de départ,
-     r contraintes, h horizon, q quantité, t notes, e étape affichée, res résultat construit, ref référence
+     r contraintes, h horizon, d essais déjà faits, q quantité, t notes, e étape affichée, res résultat construit, ref référence
 
-   Règle de recommandation (une des deux offres du cahier des charges, selon le point de départ choisi à l'étape 4) :
-     « Explore » ou « Design a new structure »   Discover : concevoir un nouveau polymère avec l'IA, en 6 à 9 mois
-                                                 (en second : Perform, quand un candidat mérite des échantillons testés)
-     « Replace or improve »                      Perform : synthétiser et tester vite des échantillons, en 2 à 3 mois
-                                                 (en second : Discover, si la cible demande une conception guidée par l'IA)
-   Les phrases « Why this offer » sont dans challenge.json, rubrique rules */
+   Règle de recommandation (le point de départ choisi à l'étape 4 mène à l'offre) :
+     data   un produit à améliorer et des données de R&D            Perform
+     spec   une spécification qu'aucun matériau actuel n'atteint    Discover
+   Les phrases « Why this offer » sont dans challenge.json, rubrique rules
+
+   Ce qui ne concerne qu'une offre porte data-pour="perform" ou data-pour="discover" dans challenge.html (question sur les essais
+   déjà faits ou sur la quantité, frise des durées, entonnoir) : majPour() n'affiche que ce qui répond au point de départ choisi */
 (function () {
   'use strict';
 
@@ -60,8 +61,11 @@
       .replace(/'/g, '\u2019');
   }
 
+  /* une valeur écrite après un deux points commence en minuscule */
+  function minuscule(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
+
   var D = null;
-  var etat = { i: '', a: '', ao: '', m: [], n: [], s: '', r: [], h: '', q: '', t: '', e: 1, res: false, ref: '' };
+  var etat = { i: '', a: '', ao: '', m: [], n: [], s: '', r: [], h: '', d: '', q: '', t: '', e: 1, res: false, ref: '' };
   var reco = null;
   var form = $('[data-formulaire]');
   var annonce = $('[data-annonce]');
@@ -116,10 +120,18 @@
 
   function recommander() {
     if (!etat.s) return null;
-    var nM = etat.m.length;
-    var regle = etat.s === 'explore' ? 'explore' : etat.s === 'design' ? 'design' : 'replace';
-    var r = D.rules[regle];
-    return { regle: regle, offre: parId(D.offers, r.offer), aussi: parId(D.offers, r.also), pourquoi: fmt(r.why, { n: nM }), aussiPourquoi: r.alsoWhy };
+    var r = D.rules[etat.s];
+    return { offre: parId(D.offers, r.offer), aussi: parId(D.offers, r.also), pourquoi: r.why, aussiPourquoi: r.alsoWhy };
+  }
+
+  /* la quantité ne concerne que Discover, les essais déjà faits que Perform : une seule des deux questions compte */
+  function champPropre() { return etat.s === 'data' ? 'records' : 'quantity'; }
+  function champsComptes() { return CHAMPS_COMPTES.concat(champPropre()); }
+  function majPour() {
+    var offre = etat.s ? D.rules[etat.s].offer : '';
+    $$('[data-pour]').forEach(function (x) { x.hidden = x.getAttribute('data-pour') !== offre; });
+    $$('[data-champ="records"], [data-doc-champ="records"]').forEach(function (x) { x.hidden = champPropre() !== 'records'; });
+    $$('[data-champ="quantity"], [data-doc-champ="quantity"]').forEach(function (x) { x.hidden = champPropre() !== 'quantity'; });
   }
 
   /* ---------- Valeurs de la fiche ---------- */
@@ -136,12 +148,13 @@
       start: nom(D.starts, etat.s),
       regulatory: etat.r.map(function (id) { return nom(D.regulations, id); }).filter(Boolean).join(', '),
       horizon: nom(D.horizons, etat.h),
-      quantity: nom(D.quantities, etat.q),
+      records: etat.s === 'data' ? nom(D.records, etat.d) : '',
+      quantity: etat.s === 'data' ? '' : nom(D.quantities, etat.q),
       notes: etat.t.trim(),
       offer: etat.res && reco ? reco.offre.name : ''
     };
   }
-  var CHAMPS_COMPTES = ['industry', 'application', 'must', 'nice', 'start', 'regulatory', 'horizon', 'quantity', 'notes'];
+  var CHAMPS_COMPTES = ['industry', 'application', 'must', 'nice', 'start', 'regulatory', 'horizon', 'notes'];
   function rempli(v) { return Array.isArray(v) ? v.length > 0 : !!v; }
 
   /* ---------- Rendu des étapes ---------- */
@@ -251,8 +264,10 @@
       input.setAttribute('aria-labelledby', 'defi-d-' + s.id);
       input.setAttribute('aria-describedby', 'defi-d-' + s.id + '-detail');
       label.appendChild(input);
-      var ic = el('span', 'defi-depart-icone'); ic.setAttribute('aria-hidden', 'true');
-      ic.appendChild(icone('defi-i-' + s.id));
+      var offre = D.rules[s.id].offer;
+      label.classList.add('ton-' + offre);
+      var ic = el('span', 'defi-depart-icone sceau'); ic.setAttribute('aria-hidden', 'true');
+      ic.appendChild(icone('i-' + offre, 'icone'));
       label.appendChild(ic);
       var texte = el('span', 'defi-depart-texte');
       var n = el('span', 'defi-depart-nom', s.name); n.id = 'defi-d-' + s.id;
@@ -275,10 +290,11 @@
       regl.appendChild(label);
     });
     segments($('[data-horizons]'), 'horizon', D.horizons.map(function (h) { return { value: h.id, label: h.name }; }), 'defi-h-');
-    segments($('[data-quantites]'), 'quantite', D.quantities.map(function (q) { return { value: q.id, label: q.name }; }), 'defi-q-');
+    segments($('[data-essais]'), 'essais', D.records.map(function (q) { return { value: q.id, label: soigne(q.name) }; }), 'defi-r-');
+    segments($('[data-quantites]'), 'quantite', D.quantities.map(function (q) { return { value: q.id, label: soigne(q.name) }; }), 'defi-q-');
     var pips = $('[data-pips]');
     for (var k = 0; k < D.mustLimit; k++) pips.appendChild(el('i'));
-    $$('[data-jauge]').forEach(function (j) { for (var k = 0; k < CHAMPS_COMPTES.length; k++) j.appendChild(el('i')); });
+    $$('[data-jauge]').forEach(function (j) { for (var k = 0; k < champsComptes().length; k++) j.appendChild(el('i')); });
   }
 
   /* reporte l'état dans les contrôles (après un rendu ou une restauration) */
@@ -294,6 +310,7 @@
     $$('input[name="depart"]', form).forEach(function (x) { x.checked = x.value === etat.s; });
     $$('input[name="reglementation"]', form).forEach(function (x) { x.checked = etat.r.indexOf(x.value) >= 0; });
     $$('input[name="horizon"]', form).forEach(function (x) { x.checked = x.value === etat.h; });
+    $$('input[name="essais"]', form).forEach(function (x) { x.checked = x.value === etat.d; });
     $$('input[name="quantite"]', form).forEach(function (x) { x.checked = x.value === etat.q; });
     var notes = $('[data-notes]');
     if (notes.value !== etat.t) notes.value = etat.t;
@@ -308,7 +325,7 @@
     $$('.defi-propriete', form).forEach(function (ligne) {
       ligne.setAttribute('data-niveau', String(niveau(ligne.getAttribute('data-propriete'))));
     });
-    [['[data-horizons]', D.horizons, etat.h], ['[data-quantites]', D.quantities, etat.q]].forEach(function (g) {
+    [['[data-horizons]', D.horizons, etat.h], ['[data-essais]', D.records, etat.d], ['[data-quantites]', D.quantities, etat.q]].forEach(function (g) {
       var seg = $(g[0]), k = -1;
       g[1].forEach(function (o, j) { if (o.id === g[2]) k = j; });
       if (k >= 0) seg.setAttribute('data-pos', String(k)); else seg.removeAttribute('data-pos');
@@ -329,6 +346,7 @@
       var k = +b.getAttribute('data-aller');
       if (!manque(k)) b.setAttribute('data-etat', 'fait'); else b.removeAttribute('data-etat');
     });
+    majPour();
     majBoutonSuivant();
   }
 
@@ -386,8 +404,9 @@
         : fmt(D.ui.announce.cleared, { field: D.fields[dernier.champ] });
       annoncer(texte, 700);
     }
-    var nb = CHAMPS_COMPTES.filter(function (c) { return rempli(v[c]); }).length;
-    var compte = fmt(D.ui.fieldsCount, { n: nb, total: CHAMPS_COMPTES.length });
+    var comptes = champsComptes();
+    var nb = comptes.filter(function (c) { return rempli(v[c]); }).length;
+    var compte = fmt(D.ui.fieldsCount, { n: nb, total: comptes.length });
     $$('[data-compte]').forEach(function (x) { x.textContent = compte; });
     $$('[data-jauge]').forEach(function (j) { $$('i', j).forEach(function (i, k) { i.classList.toggle('est-plein', k < nb); }); });
     var statut = $('[data-statut]');
@@ -411,8 +430,9 @@
     var titre = [v.industry, v.application].filter(Boolean).join(', ');
     $('[data-doc-titre]').textContent = soigne(titre);
     var r = etat.res ? reco : null;
-    $('[data-doc-offre]').textContent = r ? soigne(r.offre.name + ', ' + r.offre.duration.charAt(0).toLowerCase() + r.offre.duration.slice(1)) : D.brief.empty;
+    $('[data-doc-offre]').textContent = r ? soigne(r.offre.name + ', ' + r.offre.line) : D.brief.empty;
     $('[data-doc-raison]').textContent = r ? soigne(r.pourquoi) : '';
+    $('[data-doc-livre]').textContent = r ? soigne(D.brief.delivered + DEUX_POINTS + minuscule(r.offre.delivered)) : '';
     $$('[data-date]').forEach(function (x) { x.textContent = dateTexte(false); });
     $$('[data-ref]').forEach(function (x) { x.textContent = refTexte(); });
     var envoyer = $('[data-envoyer]');
@@ -426,10 +446,11 @@
     L.push(B.reference + DEUX_POINTS + refTexte(), B.date + DEUX_POINTS + dateTexte(true), '');
     ligne('industry', v.industry); ligne('application', v.application); ligne('families', v.families); L.push('');
     ligne('must', v.must); ligne('nice', v.nice); L.push('');
-    ligne('start', v.start); ligne('regulatory', v.regulatory); ligne('horizon', v.horizon); ligne('quantity', v.quantity); L.push('');
+    ligne('start', v.start); ligne('regulatory', v.regulatory); ligne('horizon', v.horizon); ligne(champPropre(), v[champPropre()]); L.push('');
     if (v.notes) L.push(B.notesTitle + DEUX_POINTS.trimEnd(), v.notes, '');
     if (etat.res && reco) {
-      L.push(B.offerTitle + DEUX_POINTS + reco.offre.name, reco.offre.duration);
+      L.push(B.offerTitle + DEUX_POINTS + reco.offre.name + ', ' + reco.offre.line);
+      L.push(B.delivered + DEUX_POINTS + minuscule(reco.offre.delivered));
       L.push(B.why + DEUX_POINTS + reco.pourquoi);
       L.push(B.also + DEUX_POINTS + reco.aussi.name + ', ' + reco.aussiPourquoi, '');
     }
@@ -439,10 +460,10 @@
     return L.join('\r\n');
   }
 
-  /* lien partageable : l'adresse en cours sans le paramètre de capture */
+  /* lien partageable : l'adresse en cours sans les paramètres d'affichage */
   function lienPartage() {
     var recherche = new URLSearchParams(location.search);
-    recherche.delete('capture');
+    ['capture', 'theme'].forEach(function (x) { recherche.delete(x); });
     var q = recherche.toString();
     return location.origin + location.pathname + (q ? '?' + q : '') + location.hash;
   }
@@ -451,7 +472,51 @@
     var sujet = v.industry && v.application
       ? fmt(D.brief.subject, { ref: refTexte(), industry: v.industry, application: v.application })
       : fmt(D.brief.subjectEmpty, { ref: refTexte() });
-    return 'mailto:contact@synboli.com?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(texteBrief(v));
+    var api = window.SynboliContenu;
+    return 'mailto:' + ((api && api.coordonnee && api.coordonnee('email')) || 'contact@synboli.com') + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(texteBrief(v));
+  }
+
+  /* ---------- Envoi : le défi rejoint le tableau de bord de la démonstration, gardé dans ce navigateur (contenu.js) ---------- */
+
+  var envoi = $('[data-envoi]'), envoiFait = $('[data-envoi-fait]'), demande = null, commence = false;
+
+  function erreurEnvoi(champ) {
+    var v = champ.value.trim();
+    var cas = champ.required && !v ? 'vide' : champ.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'format' : '';
+    var boite = document.getElementById(champ.id + '-erreur');
+    if (!boite) return '';
+    $$('[data-cas]', boite).forEach(function (x) { x.hidden = x.getAttribute('data-cas') !== cas; });
+    boite.hidden = !cas;
+    if (cas) { champ.setAttribute('aria-invalid', 'true'); champ.setAttribute('aria-describedby', boite.id); }
+    else { champ.removeAttribute('aria-invalid'); champ.removeAttribute('aria-describedby'); }
+    return cas;
+  }
+  function envoyerDefi() {
+    var champs = $$('input', envoi), fautif = champs.filter(function (c) { return !!erreurEnvoi(c); })[0];
+    if (fautif) { fautif.focus(); return; }
+    var v = valeurs(), app = application(), api = window.SynboliContenu;
+    var recu = api && api.demander({
+      id: demande, source: 'defi', nom: $('#defi-nom').value.trim(), societe: $('#defi-societe').value.trim(), email: $('#defi-email').value.trim(),
+      sujet: [v.industry, v.application].filter(Boolean).join(', '), message: etat.t.trim(),
+      details: {
+        reference: refTexte(), application: etat.i, usage: etat.a === 'autre' ? etat.ao.trim() : etat.a, familles: app ? app.families.slice() : [],
+        indispensable: etat.m.slice(), souhaite: etat.n.slice(), depart: etat.s, reglementation: etat.r.slice(), horizon: etat.h,
+        essais: etat.s === 'data' ? etat.d : '', quantite: etat.s === 'data' ? '' : etat.q, offre: reco ? reco.offre.id : '', notes: etat.t.trim(), partage: lienPartage()
+      }
+    });
+    var garde = !!(recu && recu.garde), tableau = $('[data-envoi-tableau]');
+    if (garde) { demande = recu.id; tableau.href = tableau.getAttribute('href').split('#')[0] + '#/demandes/' + demande; }
+    $$('[data-si]', envoiFait).forEach(function (x) { x.hidden = x.getAttribute('data-si') !== (garde ? 'garde' : 'refus'); });
+    envoi.hidden = true;
+    envoiFait.hidden = false;
+    envoiFait.focus({ preventScroll: true });
+  }
+  /* un défi modifié après l'envoi peut repartir : le formulaire revient, la même demande sera mise à jour */
+  function rouvrirEnvoi() { if (envoi && envoi.hidden) { envoi.hidden = false; envoiFait.hidden = true; } }
+  function brancherEnvoi() {
+    if (!envoi) return;
+    envoi.addEventListener('submit', function (e) { e.preventDefault(); envoyerDefi(); });
+    envoi.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') erreurEnvoi(e.target); });
   }
 
   /* ---------- Résultat ---------- */
@@ -465,39 +530,43 @@
     zone.hidden = false;
     var o = reco.offre;
     var carte = $('.defi-offre');
-    var change = offreAffichee && offreAffichee !== o.id + reco.regle;
-    $('[data-offre-num]').textContent = o.number;
+    var change = offreAffichee && offreAffichee !== o.id;
+    D.offers.forEach(function (x) { zone.classList.toggle('ton-' + x.id, x === o); });
+    $('[data-offre-icone]').setAttribute('href', '#i-' + o.id);
+    $('[data-offre-besoin]').textContent = o.need;
     $('[data-offre-nom]').textContent = o.name;
-    $('[data-offre-duree]').textContent = soigne(o.duration);
+    $('[data-offre-livre]').textContent = soigne(o.delivered);
     $('[data-offre-resume]').textContent = soigne(o.summary);
     $('[data-offre-raison]').textContent = soigne(reco.pourquoi);
     $('[data-offre-lien]').href = o.href;
     $('[data-aussi-nom]').textContent = reco.aussi.name;
     $('[data-aussi-nom]').href = reco.aussi.href;
     $('[data-aussi-raison]').textContent = soigne(reco.aussiPourquoi);
-    $('[data-preuve]').textContent = soigne(D.proof);
+    var preuve = $('[data-preuve]');
+    preuve.textContent = soigne(o.proof || '');
+    preuve.hidden = !o.proof;
     if (change && !calme) {
       carte.classList.remove('est-change'); void carte.offsetWidth; carte.classList.add('est-change');
     }
-    if (offreAffichee !== o.id + reco.regle) {
-      if (offreAffichee) annoncer(fmt(D.ui.announce.offer, { offer: o.name, duration: o.duration }), 1200, true);
-      offreAffichee = o.id + reco.regle;
+    if (offreAffichee !== o.id) {
+      if (offreAffichee) {
+        annoncer(fmt(D.ui.announce.offer, { offer: o.name, line: o.line }), 1200, true);
+        demanderEntonnoir();
+      }
+      offreAffichee = o.id;
     }
-    /* frise : 12 mois occupent 72 % de la piste */
-    var ligne = $('[data-frise-synboli]');
-    $('[data-frise-offre]').textContent = o.name;
-    $('[data-frise-duree]').textContent = soigne(o.short);
+    /* frise, seulement pour une offre qui annonce une durée : 12 mois occupent 72 % de la piste */
     if (o.range) {
-      ligne.setAttribute('data-mode', 'plage');
+      var ligne = $('[data-frise-synboli]');
+      $('[data-frise-offre]').textContent = o.name;
+      $('[data-frise-duree]').textContent = soigne(o.duration);
       ligne.style.setProperty('--a', (o.range[0] / 12 * 72) + '%');
       ligne.style.setProperty('--b', (o.range[1] / 12 * 72) + '%');
       $('[data-frise-barre]').style.setProperty('--w', (o.range[0] / 12 * 72) + '%');
-    } else {
-      ligne.setAttribute('data-mode', 'cadre');
     }
   }
 
-  /* ---------- Entonnoir de découverte (illustration) ---------- */
+  /* ---------- Entonnoir (illustration) : des candidats au polymère livré pour Discover, des essais possibles aux essais à mener pour Perform ---------- */
 
   function aleatoire(graine) {
     var a = graine >>> 0;
@@ -511,6 +580,8 @@
 
   var entonnoir = { cle: '', attente: false, vu: false };
 
+  function cleEntonnoir(largeur) { return [largeur, etroit.matches, etat.i, etat.s, etat.ref].join('|'); }
+
   function dessinerEntonnoir(animer) {
     var svg = $('[data-entonnoir-svg]');
     if (!svg || $('[data-resultats]').hidden) return;
@@ -520,7 +591,8 @@
     var H = vertical ? 416 : Math.round(Math.max(240, Math.min(320, W * 0.25)));
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.style.height = H + 'px';
-    entonnoir.cle = [W, vertical, etat.i, etat.ref].join('|');
+    entonnoir.cle = cleEntonnoir(W);
+    var essais = etat.s === 'data';
     var Lg = vertical ? H : W, C = vertical ? W : H;
     function pos(u, v) { return vertical ? [C / 2 + v, u] : [u, C / 2 + v]; }
     function demi(t) { return C * (0.04 + 0.41 * Math.pow(1 - t, 1.25)); }
@@ -547,7 +619,13 @@
       var a = pos(t * Lg, -C / 2), b = pos(t * Lg, C / 2);
       cree('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, 'defi-e-separation');
     });
-    /* points : candidats virtuels, criblage, échantillons */
+    /* un essai est une case, comme dans le plan d'essais de la page Perform, un candidat est un point */
+    var marque = function (p, rayon, classe) {
+      if (!essais) return cree('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: rayon }, classe);
+      var c = rayon * 1.8;
+      return cree('rect', { x: (p[0] - c / 2).toFixed(1), y: (p[1] - c / 2).toFixed(1), width: c.toFixed(1), height: c.toFixed(1), rx: (c * 0.2).toFixed(1) }, classe);
+    };
+    /* trois étages : tout l'espace, ce que le modèle retient, ce qui passe au laboratoire */
     var etages = [
       { n: vertical ? 70 : 120, de: 0.02, a: 0.225, r: vertical ? 1.8 : 2.1, classe: 'defi-e-point e1' },
       { n: vertical ? 22 : 30, de: 0.28, a: 0.47, r: vertical ? 2.4 : 2.7, classe: 'defi-e-point e2' },
@@ -567,27 +645,29 @@
           p = q;
           if (libre) break;
         }
-        var c = cree('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: e.r }, e.classe);
+        var c = marque(p, e.r, e.classe);
         var depart = j === 0 ? null : precedents[Math.floor(rnd() * precedents.length)];
         formes.push({ n: c, de: depart ? [depart[0] - p[0], depart[1] - p[1]] : [0, 0], delai: j === 0 ? k * 4 : 420 + (j - 1) * 700 + k * (j === 1 ? 14 : 60), duree: j === 0 ? 500 : 1100 });
         ici.push(p);
       }
       precedents = ici;
     });
-    /* montée en échelle : une chaîne de polymère, le candidat retenu en carmin */
-    var noeuds = [];
-    for (var m = 0; m < 4; m++) {
+    /* dernier étage : une chaîne de polymère dont un motif est marqué, ou l'essai retenu */
+    var noeuds = essais ? [pos(0.875 * Lg, 0)] : [];
+    for (var m = 0; m < 4 && !essais; m++) {
       var tt = 0.8 + m * 0.05;
       noeuds.push(pos(tt * Lg, (m % 2 ? 1 : -1) * C * 0.035));
     }
-    for (var m2 = 0; m2 < 3; m2++) {
+    for (var m2 = 0; m2 + 1 < noeuds.length; m2++) {
       var l = cree('line', { x1: noeuds[m2][0].toFixed(1), y1: noeuds[m2][1].toFixed(1), x2: noeuds[m2 + 1][0].toFixed(1), y2: noeuds[m2 + 1][1].toFixed(1) }, 'defi-e-lien');
       formes.push({ n: l, de: [0, 0], delai: 2050 + m2 * 120, duree: 500, trait: true });
     }
     noeuds.forEach(function (p, j) {
-      var c = cree('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: j === 2 ? 6 : 4.2 }, j === 2 ? 'defi-e-retenu' : 'defi-e-noeud');
+      var retenu = essais || j === 2;
+      var c = marque(p, essais ? 10 : retenu ? 6 : 4.2, retenu ? 'defi-e-retenu' : 'defi-e-noeud');
       var depart = precedents[Math.floor(rnd() * precedents.length)];
       formes.push({ n: c, de: [depart[0] - p[0], depart[1] - p[1]], delai: 1800 + j * 90, duree: 900 });
+      if (essais) formes.push({ n: cree('path', { d: 'M' + trace([p[0] - 4.4, p[1] + 0.4]) + 'l3 3l6 -6.8' }, 'defi-e-coche'), de: [0, 0], delai: 2500, duree: 400 });
     });
     if (!animer || calme) return;
     formes.forEach(function (f) {
@@ -717,7 +797,7 @@
       zone.classList.remove('est-revele'); void zone.offsetWidth; zone.classList.add('est-revele');
     }
     if (premiere) {
-      annoncer(fmt(D.ui.announce.offer, { offer: reco.offre.name, duration: reco.offre.duration }), 400, true);
+      annoncer(fmt(D.ui.announce.offer, { offer: reco.offre.name, line: reco.offre.line }), 400, true);
       demanderEntonnoir();
     }
     fermerFiche(false);
@@ -740,7 +820,8 @@
       if (etat.s) p.set('s', etat.s);
       if (etat.r.length) p.set('r', etat.r.join(','));
       if (etat.h) p.set('h', etat.h);
-      if (etat.q) p.set('q', etat.q);
+      if (etat.d && etat.s === 'data') p.set('d', etat.d);
+      if (etat.q && etat.s !== 'data') p.set('q', etat.q);
       if (etat.t) p.set('t', etat.t);
       p.set('e', String(etat.e));
       if (etat.res) p.set('res', '1');
@@ -773,6 +854,7 @@
     etat.r = liste('r').filter(function (id) { return parId(D.regulations, id); });
     if (etat.r.indexOf('none') >= 0) etat.r = ['none'];
     etat.h = parId(D.horizons, p.get('h')) ? p.get('h') : '';
+    etat.d = parId(D.records, p.get('d')) ? p.get('d') : '';
     etat.q = parId(D.quantities, p.get('q')) ? p.get('q') : '';
     etat.t = (p.get('t') || '').slice(0, D.notesMax);
     etat.e = Math.min(4, Math.max(1, parseInt(p.get('e'), 10) || 1));
@@ -797,6 +879,8 @@
   }
 
   function apresChangement() {
+    if (!commence && etat.i) { commence = true; if (window.SynboliContenu) window.SynboliContenu.compter('defi'); }
+    rouvrirEnvoi();
     effacerAlertes();
     majChoix();
     majResultat();
@@ -826,6 +910,7 @@
         }
         appliquerEntrees();
       } else if (x.name === 'horizon') etat.h = x.value;
+      else if (x.name === 'essais') etat.d = x.value;
       else if (x.name === 'quantite') etat.q = x.value;
       else if (x.name && x.name.indexOf('p-') === 0) {
         var id = x.name.slice(2), nv = +x.value;
@@ -857,6 +942,7 @@
     form.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && e.target.id === 'defi-autre-champ') { e.preventDefault(); suivant(); }
     });
+    brancherEnvoi();
     $('[data-suivant]').addEventListener('click', suivant);
     $('[data-precedent]').addEventListener('click', function () { allerA(etat.e - 1, { focus: true }); });
     racine.addEventListener('click', function (e) {
@@ -879,7 +965,8 @@
       confirmer = false;
       recommencer.textContent = texteInitial;
       recommencer.classList.remove('est-alerte');
-      etat = { i: '', a: '', ao: '', m: [], n: [], s: '', r: [], h: '', q: '', t: '', e: 1, res: false, ref: nouvelleRef() };
+      etat = { i: '', a: '', ao: '', m: [], n: [], s: '', r: [], h: '', d: '', q: '', t: '', e: 1, res: false, ref: nouvelleRef() };
+      demande = null;
       offreAffichee = '';
       rendreApplications();
       rendreProprietes();
@@ -1030,7 +1117,7 @@
       minuterie = setTimeout(function () {
         var svg = $('[data-entonnoir-svg]');
         if ($('[data-resultats]').hidden || !svg) return;
-        var cle = [Math.round(svg.getBoundingClientRect().width), etroit.matches, etat.i, etat.ref].join('|');
+        var cle = cleEntonnoir(Math.round(svg.getBoundingClientRect().width));
         if (cle !== entonnoir.cle && !entonnoir.attente) dessinerEntonnoir(false);
       }, 180);
     });
@@ -1055,7 +1142,7 @@
     observerResultat();
     allerA(restaure ? etat.e : 1);
     if (etat.res) {
-      offreAffichee = reco ? reco.offre.id + reco.regle : '';
+      offreAffichee = reco ? reco.offre.id : '';
       if (calme) dessinerEntonnoir(false); else entonnoir.attente = true;
       if (!calme && entonnoir.vu) { entonnoir.attente = false; dessinerEntonnoir(true); }
     }

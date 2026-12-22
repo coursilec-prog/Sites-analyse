@@ -31,7 +31,7 @@ html.lenis, html.lenis body { height: auto; }
   color: var(--nuit-texte); animation: mv-sortie-secours .6s linear 4s both; }
 .prechargeur__scene { display: grid; place-items: center; min-height: 0; }
 .prechargeur__symbole { width: clamp(76px, 9vw, 116px); height: auto; overflow: visible; }
-.prechargeur__piste { --logo-marque: rgba(233, 239, 242, .07); }
+.prechargeur__piste { --logo-marque: rgba(var(--nuit-texte-rgb), .07); }
 .prechargeur__trace { fill: none; stroke: var(--acier-clair); stroke-width: 9; stroke-linejoin: round; }
 .prechargeur__plein { fill: var(--acier-clair); opacity: 0; }
 .prechargeur__mesure { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin: 0;
@@ -60,6 +60,16 @@ html.lenis, html.lenis body { height: auto; }
 }
 @keyframes mv-page-sort { to { opacity: 0; transform: translateY(-36px); } }
 @keyframes mv-page-entre { from { clip-path: inset(100% 0 0 0); transform: translateY(64px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+
+/* Changement de thème (theme.js) : le nouveau thème s'ouvre en disque depuis le bouton, comme le symbole de la marque
+   L'en tête et la pastille rejoignent l'image de la page le temps du passage, pour que tout change d'un seul geste
+   Sans View Transitions, .theme-fondu fait passer les couleurs en un court fondu */
+.theme-passage :is(.entete, .pastille-maquette) { view-transition-name: none; }
+.theme-passage::view-transition-group(root) { animation-duration: .62s; }
+.theme-passage::view-transition-old(root) { animation: none; z-index: 0; }
+.theme-passage::view-transition-new(root) { z-index: 1; animation: theme-disque .62s cubic-bezier(.6, 0, .2, 1) both; }
+@keyframes theme-disque { from { clip-path: circle(9px at var(--theme-x) var(--theme-y)); } to { clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y)); } }
+.theme-fondu, .theme-fondu :is(*, *::before, *::after) { transition: background-color .32s linear, border-color .32s linear, color .32s linear, fill .32s linear, stroke .32s linear !important; }
 
 /* 6. États d'attente : uniquement le premier écran des pages intérieures et les titres découpés, pour qu'ils ne clignotent pas avant que
    motion.js ait posé ses états de départ ; tout le reste est masqué par motion.js lui même au moment où il s'arme

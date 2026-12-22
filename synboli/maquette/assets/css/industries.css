@@ -61,7 +61,7 @@
 .ind-panneau__besoin { max-width: 32em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.5; letter-spacing: -.006em; }
 .ind-panneau__note { position: relative; max-width: 34em; padding: 12px 16px 12px 34px; border-radius: var(--rayon); background: var(--givre);
   font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
-.ind-panneau__point { position: absolute; left: 16px; top: 1.15em; width: 6px; height: 6px; border-radius: 50%; background: var(--carmin); }
+.ind-panneau__point { position: absolute; left: 16px; top: 1.15em; width: 6px; height: 6px; border-radius: 50%; background: var(--carmin-point); }
 .ind-panneau__specs { margin-top: 6px; }
 .ind-panneau__specs .specs__ligne { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 0; }
 .ind-panneau__specs dd { color: var(--encre); }
@@ -150,27 +150,24 @@
 .ind-offres { margin-top: clamp(56px, 7vw, 104px); }
 .ind-offres__titre { padding-bottom: 12px; border-bottom: 1px solid var(--encre); font-family: var(--mono); font-size: .6875rem; line-height: 1.4;
   letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
-.ind-offre { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--ligne);
+.ind-offre { display: grid; grid-template-columns: 48px minmax(0, 1fr) 44px; gap: 4px 16px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--ligne);
   color: inherit; text-decoration: none; transition: padding .45s var(--courbe); }
-.ind-offre__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
-.ind-offre__nom { grid-column: 1; font-size: clamp(1.1875rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.25; letter-spacing: -.014em; }
-.ind-offre__texte { grid-column: 1; max-width: 34em; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
-.ind-offre__duree { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-family: var(--mono); font-size: .75rem;
-  letter-spacing: .08em; text-transform: uppercase; color: var(--encre); }
-.ind-offre__duree::before { content: ''; width: 18px; height: 1px; background: var(--acier); }
-.ind-offre__fleche { grid-column: 2; grid-row: 1 / span 4; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ligne-forte);
+.ind-offre .sceau { grid-row: 1 / span 2; }
+.ind-offre__besoin { grid-column: 2; align-self: end; font-family: var(--mono); font-size: .6875rem; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--offre-texte); }
+.ind-offre__nom { grid-column: 2; align-self: start; font-size: clamp(1.1875rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.25; letter-spacing: -.014em; }
+.ind-offre__texte { grid-column: 1 / -1; max-width: 34em; margin-top: 12px; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
+.ind-offre__livre { grid-column: 1 / -1; display: inline-flex; align-items: baseline; gap: 10px; margin-top: 8px; font-size: .9375rem; font-weight: 500; line-height: 1.45; }
+.ind-offre__livre::before { content: ''; flex: 0 0 auto; width: 18px; height: 2px; transform: translateY(-.3em); background: var(--offre); }
+.ind-offre__fleche { grid-column: 3; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ligne-forte);
   border-radius: 50%; transition: background-color .3s, border-color .3s, color .3s; }
 .ind-offre__fleche .icone { width: 18px; height: 18px; transition: transform .45s var(--courbe); }
 .ind-offre:hover .ind-offre__fleche { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
 .ind-offre:hover .ind-offre__fleche .icone { transform: translateX(2px); }
-.ind-offre:hover .ind-offre__nom { color: var(--acier-fonce); }
 @media (min-width: 900px) {
-  .ind-offre { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gouttiere); padding: 28px 0; }
-  .ind-offre > * { grid-row: 1; }
-  .ind-offre__num { grid-column: 1 / span 1; align-self: start; padding-top: .45em; }
-  .ind-offre__nom { grid-column: 2 / span 4; align-self: start; }
-  .ind-offre__texte { grid-column: 6 / span 4; }
-  .ind-offre__duree { grid-column: 10 / span 2; align-self: start; margin-top: .35em; }
+  .ind-offre { grid-template-columns: 48px repeat(11, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: var(--gouttiere); padding: 28px 0; }
+  .ind-offre__besoin, .ind-offre__nom { grid-column: 2 / span 3; }
+  .ind-offre__texte { grid-area: 1 / 5 / span 2 / span 4; margin: 0; }
+  .ind-offre__livre { grid-area: 1 / 9 / span 2 / span 3; margin: 0; }
   .ind-offre__fleche { grid-column: 12; justify-self: end; }
   .ind-offre:hover { padding-left: 12px; }
 }
@@ -198,15 +195,7 @@
 /* 7. Fin de page : bandeau d'appel puis applications voisines */
 .ind-suite { margin-top: clamp(56px, 7vw, 104px); }
 
-/* 8. Offres : en tête, pour qui, étapes, durée annoncée, ce que l'on reçoit, appel au générateur de défi */
-.sol-offre__tete { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 28px; }
-.sol-offre__num { font-family: var(--mono); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
-.sol-offre__delai { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--acier-fonce); }
-.sol-offre__delai::before { content: ''; width: 28px; height: 1px; background: currentColor; opacity: .5; }
-.sol-offre .chapo { margin-top: 20px; }
-.sol-offre__pour { margin-top: 36px; }
-.sol-offre__pour .specs__ligne { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+/* 8. Pages d'offre : étapes, ce que l'on reçoit, appel au générateur de défi */
 .sol-offre__corps { display: grid; gap: 48px var(--gouttiere); margin-top: clamp(40px, 5vw, 64px); }
 .sol-offre__etapes, .sol-offre__cote { min-width: 0; }
 .sol-offre__cote { display: grid; gap: 36px; align-content: start; }
@@ -217,7 +206,6 @@
 .sol-offre__appel { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: clamp(36px, 4vw, 52px); padding-top: 28px;
   border-top: 1px solid var(--ligne); }
 .sol-offre__aide { font-family: var(--mono); font-size: .6875rem; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
-@media (min-width: 560px) { .sol-offre__pour .specs__ligne { grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1.25rem; } }
 @media (min-width: 1080px) {
   .sol-offre__corps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 56px); }
 }
@@ -231,49 +219,11 @@
 .sol-etapes .etape__titre { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); }
 .sol-etapes .etape__texte { font-size: .9375rem; line-height: 1.55; }
 
-/* Frise des durées : une piste par offre sur 12 mois (Discover, Perform), l'offre de la page en valeur ;
-   la variante sol-frise__ligne--ouverte reste disponible pour une durée « Scoped with you » */
-.sol-frise { --col: 2.25rem; padding: clamp(20px, 2.4vw, 28px); border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--blanc); }
-.sol-frise__tete { display: grid; gap: 4px; margin-bottom: 22px; }
-.sol-frise__tete .mono { font-size: .6875rem; letter-spacing: .1em; color: var(--texte-doux); }
-.sol-frise__duree { font-size: clamp(1.625rem, 2.4vw, 2.125rem); font-weight: 500; line-height: 1.1; letter-spacing: -.028em; font-variant-numeric: tabular-nums; }
-.sol-frise__corps { display: grid; gap: 10px; }
-.sol-frise__ligne { display: grid; grid-template-columns: var(--col) minmax(0, 1fr); align-items: center; }
-.sol-frise__nom { font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; color: var(--texte-doux); }
-.sol-frise__piste { position: relative; height: 18px;
-  background: linear-gradient(to right, var(--ligne) 1px, transparent 1px) 0 0 / 25% 100% repeat-x, linear-gradient(var(--ligne), var(--ligne)) 0 50% / 100% 1px no-repeat;
-  box-shadow: inset -1px 0 0 var(--ligne); }
-.sol-frise__plage { position: absolute; top: 5px; height: 8px; border-radius: var(--pilule); background: var(--acier-clair);
-  left: calc(var(--de, 0) / 12 * 100%); width: calc((var(--a, 12) - var(--de, 0)) / 12 * 100%);
-  transform-origin: left center; transition: transform 1.1s var(--courbe) .25s; }
-.sol-frise__ligne--ouverte .sol-frise__plage { left: 0; width: 100%; height: 2px; top: 8px; border-radius: 0;
-  background: repeating-linear-gradient(to right, var(--acier) 0 5px, transparent 5px 10px); }
-.sol-frise__ligne--actif .sol-frise__nom { color: var(--encre); font-weight: 500; }
-.sol-frise__ligne--actif .sol-frise__plage { background: var(--acier-fonce); }
-.sol-frise__ligne--actif .sol-frise__piste::before { content: ''; position: absolute; left: 0; top: 50%; width: calc(var(--de, 0) / 12 * 100%); height: 1px;
-  background: var(--encre); }
-.sol-frise__ligne--actif.sol-frise__ligne--ouverte .sol-frise__plage { top: 7px; height: 4px; background: repeating-linear-gradient(to right, var(--acier-fonce) 0 10px, transparent 10px 16px); }
-.sol-frise__ligne--actif:not(.sol-frise__ligne--ouverte) .sol-frise__plage::after { content: ''; position: absolute; right: -3px; top: 50%; width: 8px; height: 8px;
-  margin-top: -4px; border-radius: 50%; background: var(--carmin); box-shadow: 0 0 0 3px var(--blanc); }
-.sol-frise__graduations { position: relative; height: 18px; margin: 4px 0 0 var(--col); font-family: var(--mono); font-size: .625rem; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--texte-doux); }
-.sol-frise__graduations > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.sol-frise__graduations > span:nth-child(1) { left: 0; transform: none; }
-.sol-frise__graduations > span:nth-child(2) { left: 25%; }
-.sol-frise__graduations > span:nth-child(3) { left: 50%; }
-.sol-frise__graduations > span:nth-child(4) { left: 75%; }
-.sol-frise__graduations > span:nth-child(5) { right: 0; transform: none; }
-@media (max-width: 479px) { .sol-frise__unite { display: none; } }
-.sol-frise .legende { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ligne); }
-.js .sol-frise[data-revele] .sol-frise__plage { transform: scaleX(0); }
-.js .sol-frise[data-revele].est-visible .sol-frise__plage { transform: none; }
 .sol-preuve { gap: 10px; }
 
-/* 9. Comparatif des offres : fiche technique en mono, colonne survolée mise en valeur */
+/* 9. Comparatif des offres : deux colonnes, colonne survolée mise en valeur */
 .sol-comparatif__defile { margin-top: clamp(32px, 4vw, 56px); }
-.sol-comparatif { min-width: 760px; table-layout: fixed; }
-.sol-comparatif caption { overflow: hidden; }
-.sol-comparatif caption > span + span { float: right; }
+.sol-comparatif { min-width: 640px; table-layout: fixed; }
 .sol-comparatif thead th:first-child { width: 22%; }
 .sol-comparatif thead th { vertical-align: bottom; padding-right: 20px; }
 .sol-comparatif__num { display: block; margin-bottom: 8px; color: var(--acier-fonce); }
@@ -282,68 +232,30 @@
 .sol-comparatif__nom:hover { color: var(--acier-fonce); }
 .sol-comparatif tbody th { font-family: var(--mono); font-size: .6875rem; font-weight: 400; line-height: 1.9; letter-spacing: .1em; text-transform: uppercase;
   color: var(--texte-doux); }
-.sol-comparatif td { padding-right: 20px; font-family: var(--mono); font-size: .8125rem; line-height: 1.6; letter-spacing: .01em; color: var(--encre);
-  transition: background-color .3s; }
+.sol-comparatif td { padding-right: 20px; font-size: .9375rem; line-height: 1.5; color: var(--encre); }
+.sol-comparatif td.sol-comparatif__livre { font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em; }
 .sol-comparatif :is(th, td) { transition: background-color .3s; }
 .sol-comparatif__accent td { padding-block: 22px; }
-.sol-comparatif td.sol-comparatif__duree { font-family: var(--police); font-size: clamp(1.1875rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.2;
-  letter-spacing: -.016em; }
-.sol-comparatif__note { display: block; margin-top: 6px; font-family: var(--mono); font-size: .625rem; font-weight: 400; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--texte-doux); }
 .sol-comparatif__liens :is(th, td) { padding-block: 22px 4px; border-bottom: 0; }
 .sol-comparatif__lien { font-family: var(--police); font-size: .9375rem; letter-spacing: 0; white-space: nowrap; }
 .sol-comparatif:has(:is(td, th):nth-child(2):hover) :is(td, thead th):nth-child(2),
-.sol-comparatif:has(:is(td, th):nth-child(3):hover) :is(td, thead th):nth-child(3),
-.sol-comparatif:has(:is(td, th):nth-child(4):hover) :is(td, thead th):nth-child(4) { background: var(--givre); }
+.sol-comparatif:has(:is(td, th):nth-child(3):hover) :is(td, thead th):nth-child(3) { background: var(--givre); }
 .sol-comparatif :is(td, thead th):not(:first-child) { padding-inline: 14px; }
 
-/* 10. Premiers pas, puis carte en pointillés (montée en échelle sur perform.html) */
+/* 10. Premiers pas */
 .sol-debut .chapo { margin-top: 20px; }
 .sol-debut__etapes { margin-top: clamp(40px, 5vw, 64px); }
 .sol-debut__boutons { margin-top: clamp(40px, 5vw, 64px); }
 .sol-debut__boutons .bouton--contour .icone { width: 18px; height: 18px; margin: 0 2px 0 -4px; }
-.sol-au-dela { display: grid; gap: 20px var(--gouttiere); margin-top: clamp(56px, 7vw, 104px); padding: clamp(24px, 3.5vw, 48px);
-  border: 1px dashed rgba(21, 25, 28, .3); border-radius: var(--rayon); }
-.sol-au-dela__tete { display: flex; align-items: center; gap: 14px; }
-.sol-au-dela__etiquette { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
-.sol-au-dela__texte { display: grid; gap: 18px; }
-.sol-au-dela__texte .doux { max-width: 32em; }
-.sol-au-dela__lien .lien-fleche { margin-top: 4px; }
-@media (min-width: 900px) {
-  .sol-au-dela { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .sol-au-dela__tete, .sol-au-dela__titre { grid-column: 1 / span 5; }
-  .sol-au-dela__titre { grid-row: 2; }
-  .sol-au-dela__texte { grid-column: 7 / span 6; grid-row: 1 / span 2; align-self: end; }
-  .sol-au-dela__lien { grid-column: 7 / span 6; grid-row: 3; }
-}
 
-/* 11. Pages d'offre (discover.html, perform.html) : frise des durées dans l'ouverture, deux portées côte à côte,
-   comparatif à deux colonnes, lien croisé vers l'autre offre */
-.sol-ouverture .ouverture-page__aside .sol-frise { width: 100%; max-width: 560px; margin-left: auto; }
+/* 11. Pages d'offre : pastilles vers les applications, colonne en cours du comparatif, fin de page (le reste est dans offres.css) */
 .pastille--lien { text-decoration: none; transition: background-color .25s, border-color .25s, color .25s; }
 .pastille--lien:hover { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
-.sol-offre__tete + .surtitre { margin-top: 4px; }
-.sol-portees .chapo, .sol-echelle .chapo { margin-top: 20px; }
-.sol-volets { display: grid; gap: 40px var(--gouttiere); margin-top: clamp(40px, 5vw, 64px); }
-.sol-volet { display: grid; gap: 14px; align-content: start; justify-items: start; padding-top: 22px; border-top: 1px solid var(--encre); scroll-margin-top: calc(var(--entete-h) + 24px); }
-.sol-volet__tete { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; color: var(--acier-fonce); }
-.sol-volet__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; }
-.sol-volet .doux { max-width: 30em; }
-.sol-volet .liste-reperes { color: var(--texte-doux); }
-.sol-volet__duree { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--encre); }
-.sol-volet__duree::before { content: ''; width: 18px; height: 1px; background: var(--acier); }
-.sol-volet .lien-fleche { margin-top: 6px; }
-@media (min-width: 720px) { .sol-volets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.sol-echelle__carte { margin-top: clamp(40px, 5vw, 64px); }
-.sol-comparatif--deux { min-width: 620px; }
-.sol-comparatif--deux thead th:first-child { width: 20%; }
 .sol-comparatif span.sol-comparatif__nom { color: var(--encre); }
 .sol-section-fin .bandeau { background: var(--blanc); }
 
 /* 12. Capture et mouvement réduit : état final immédiat */
-.capture :is(.ind-app__panneau, .sol-frise__plage, .ind-app__bouton, .ind-app__bouton::after) { animation: none !important; transition: none !important; }
+.capture :is(.ind-app__panneau, .ind-app__bouton, .ind-app__bouton::after) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .ind-app__panneau { animation: none !important; }
-  .js .sol-frise[data-revele] .sol-frise__plage { transform: none; }
 }

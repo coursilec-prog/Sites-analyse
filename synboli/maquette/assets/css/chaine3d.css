@@ -16,18 +16,18 @@ ul.ch3-familles { position: relative; z-index: 1; display: grid; grid-template-c
   -webkit-tap-highlight-color: transparent; transition: background-color .45s var(--courbe); }
 .ch3-famille .tec-monomere__dessin { grid-row: auto; width: 100%; max-width: 200px; margin: 0 auto 8px; }
 .ch3-famille .tec-monomere__num { display: inline-flex; align-items: center; gap: 8px; padding-top: 0; color: var(--texte-doux); transition: color .3s; }
-.ch3-famille .tec-monomere__num::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin); opacity: 0; transform: scale(.3);
+.ch3-famille .tec-monomere__num::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); opacity: 0; transform: scale(.3);
   transition: opacity .3s, transform .45s var(--courbe); }
 .ch3-famille .tec-monomere__nom { font-size: 1rem; }
 .ch3-famille .tec-monomere__exemple { display: none; }
 .ch3-famille .tec-monomere__halo { transition: fill .4s var(--courbe); }
 .ch3-famille:hover { background: var(--papier); }
-.ch3-famille:hover .tec-monomere__halo { fill: rgba(117, 154, 171, .3); }
+.ch3-famille:hover .tec-monomere__halo { fill: rgba(var(--acier-rgb), .3); }
 .ch3-famille:focus-visible { outline-offset: -4px; z-index: 1; }
 .ch3-famille[aria-pressed="true"] { background: var(--ch3-fond); cursor: default; }
 .ch3-famille[aria-pressed="true"] .tec-monomere__num { color: var(--acier-fonce); }
 .ch3-famille[aria-pressed="true"] .tec-monomere__num::after { opacity: 1; transform: none; }
-.ch3-famille[aria-pressed="true"] .tec-monomere__halo { fill: rgba(117, 154, 171, .34); }
+.ch3-famille[aria-pressed="true"] .tec-monomere__halo { fill: rgba(var(--acier-rgb), .34); }
 .ch3-famille[aria-pressed="true"] .tec-monomere__vinyle { stroke: var(--encre); }
 /* filet d'encre sous l'onglet actif : il se trace depuis la gauche */
 .ch3-famille::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--encre); transform: scaleX(0); transform-origin: left center;
@@ -60,12 +60,13 @@ ul.ch3-familles { position: relative; z-index: 1; display: grid; grid-template-c
 .ch3-compte__nombre { min-width: 2ch; font-size: 1.625rem; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
 .ch3-pied { display: flex; align-items: center; gap: 8px 16px; min-height: 52px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--ligne); }
 ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 6px 16px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-doux); }
-.ch3-atomes li { display: inline-flex; align-items: center; gap: 7px; transition: opacity .5s var(--courbe); }
-.ch3-atomes li.est-absent { opacity: .32; }
-.ch3-atome { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--encre); }
-.ch3-atome--h { background: var(--blanc); box-shadow: inset 0 0 0 1px var(--encre); }
-.ch3-atome--o { background: var(--carmin); }
-.ch3-atome--f { background: var(--acier); }
+.ch3-atomes li { display: inline-flex; align-items: center; gap: 7px; transition: color .5s var(--courbe); }
+.ch3-atomes li.est-absent { color: var(--texte-pale); }
+.ch3-atomes li.est-absent .ch3-atome { opacity: .25; }
+.ch3-atome { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--mol-carbone); transition: opacity .5s var(--courbe); }
+.ch3-atome--h { background: var(--mol-hydrogene); box-shadow: inset 0 0 0 1px var(--mol-trait); }
+.ch3-atome--o { background: var(--mol-oxygene); }
+.ch3-atome--f { background: var(--mol-fluor); }
 .ch3-geste { display: none; align-items: center; gap: 10px; margin-left: auto; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase;
   color: var(--texte-doux); white-space: nowrap; transition: opacity .6s var(--courbe); }
 /* signe du geste : un petit arc fléché, dessiné en CSS */
@@ -106,16 +107,16 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 
    la racine de chaque groupe réutilisé : c'est ce que voient les copies créées par <use> */
 .ch3-repli { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 6px 4%; overflow: visible; transition: opacity .5s var(--courbe); }
 .ch3-repli[hidden] { display: none; }
-.ch3-repli path, .ch3-m path, path.ch3-m { fill: none; stroke: var(--encre); stroke-width: 5.4; stroke-linecap: round; }
+.ch3-repli path, .ch3-m path, path.ch3-m { fill: none; stroke: var(--mol-trait); stroke-width: 5.4; stroke-linecap: round; }
 .ch3-m .d { stroke-width: 3.6; }
 .ch3-repli .t2 { opacity: .55; }
 .ch3-repli .t3 { opacity: .3; }
 .ch3-repli .v { fill: var(--ch3-fond); stroke: none; opacity: .1; }
-.ch3-m circle { fill: var(--encre); stroke: var(--ch3-fond); stroke-width: 4.8; paint-order: stroke; }
-.ch3-m .h { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.5; }
-.ch3-m .o { fill: var(--carmin); stroke: var(--encre); stroke-width: 1.5; }
-.ch3-m .f { fill: var(--acier); stroke: var(--encre); stroke-width: 1.5; }
-.ch3-m ellipse { fill: none; stroke: var(--encre); stroke-width: 1.8; }
+.ch3-m circle { fill: var(--mol-carbone); stroke: var(--ch3-fond); stroke-width: 4.8; paint-order: stroke; }
+.ch3-m .h { fill: var(--mol-hydrogene); stroke: var(--mol-trait); stroke-width: 1.5; }
+.ch3-m .o { fill: var(--mol-oxygene); stroke: var(--mol-trait); stroke-width: 1.5; }
+.ch3-m .f { fill: var(--mol-fluor); stroke: var(--mol-trait); stroke-width: 1.5; }
+.ch3-m ellipse { fill: none; stroke: var(--mol-trait); stroke-width: 1.8; }
 @media (min-width: 900px) { .ch3-repli { padding: 58px 4%; } }
 
 /* 4. États posés par le script sur [data-chaine3d]
@@ -155,11 +156,11 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 
 .ch3-rail__trait span { position: absolute; inset: 0; background: var(--nuit-texte); transform: scaleY(0); transform-origin: center top; }
 .ch3-rail__cran { position: absolute; left: 0; top: calc(var(--p, 0) * 100%); display: flex; align-items: center; gap: 12px; margin-top: -.75em; line-height: 1.5;
   transition: color .4s var(--courbe); }
-.ch3-rail__cran::before { content: ''; flex: 0 0 auto; width: 9px; height: 9px; border: 1px solid rgba(233, 239, 242, .4); border-radius: 50%; background: var(--nuit);
+.ch3-rail__cran::before { content: ''; flex: 0 0 auto; width: 9px; height: 9px; border: 1px solid rgba(var(--nuit-texte-rgb), .4); border-radius: 50%; background: var(--nuit);
   transition: background-color .4s var(--courbe), border-color .4s var(--courbe), transform .5s var(--courbe); }
 .ch3-rail__cran.est-passe::before { background: var(--nuit-texte); border-color: var(--nuit-texte); }
 .ch3-rail__cran.est-actif { color: var(--nuit-texte); }
-.ch3-rail__cran.est-actif::before { background: var(--carmin); border-color: var(--carmin); transform: scale(1.2); }
+.ch3-rail__cran.est-actif::before { background: var(--carmin-point); border-color: var(--carmin-point); transform: scale(1.2); }
 
 /* chemin déjà parcouru sur la boucle, rempli par le défilement */
 .polymere--boucle .ch3-parcours { fill: none; stroke: var(--nuit-texte); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; }
@@ -168,7 +169,7 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; gap: 
 .ch3-suivi.tec-boucle__grille { align-items: start; }
 .ch3-suivi .tec-boucle__figure { position: sticky; top: var(--entete-h); z-index: 2; margin-inline: calc(-1 * var(--marge)); padding: 10px var(--marge) 12px; background: var(--nuit); }
 .ch3-suivi .tec-boucle__figure::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 40px; pointer-events: none;
-  background: linear-gradient(var(--nuit), rgba(15, 23, 27, 0)); }
+  background: linear-gradient(var(--nuit), rgba(var(--nuit-rgb), 0)); }
 .ch3-suivi .tec-boucle__cadre { width: min(100%, 36svh); }
 .ch3-suivi .tec-boucle__figure .legende { margin-top: 2px; }
 .ch3-suivi .tec-boucle__etapes { grid-template-columns: minmax(0, 1fr); }
@@ -213,7 +214,7 @@ a.ev-ligne::before { content: ''; position: absolute; left: 0; right: 0; bottom:
 a.ev-ligne:hover::before, a.ev-ligne:focus-visible::before { transform: none; }
 a.ev-ligne:hover .ev-ligne__fleche, a.ev-ligne:focus-visible .ev-ligne__fleche { transform: translateX(4px); color: var(--carmin); }
 .ev-ligne__reserve { display: inline-flex; align-items: center; gap: 7px; flex-basis: 100%; color: var(--acier-fonce); }
-.ev-ligne__reserve::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin); }
+.ev-ligne__reserve::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); }
 .ev-ligne--gabarit { border-bottom-style: dashed; }
 .ev-ligne--gabarit .ev-ligne__meta span:first-child { color: var(--texte-doux); }
 .ev-ligne--gabarit .ev-ligne__titre { font-family: var(--mono); font-size: .75rem; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; line-height: 1.6; color: var(--acier-fonce); }

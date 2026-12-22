@@ -5,7 +5,9 @@
    polymère, les familles forment des amas le long de bras en spirale, l'ensemble
    tourne lentement. C'est une carte du ciel dessinée à l'encre sur papier clair
    (points nets, taille et opacité selon la profondeur, cercle gradué, étiquettes
-   d'amas reliées par un filet), sans lueur. Le récit tourne en boucle lente de 32 s :
+   d'amas reliées par un filet), sans lueur. En thème sombre, la même carte devient un
+   ciel de nuit : points acier, sable et cuivre qui s'additionnent là où ils sont denses,
+   finalistes cerclés de blanc. Le récit tourne en boucle lente de 32 s :
      1. la galaxie au repos, ses amas nommés
      2. l'IA vise une région (mire en tirets), la vue s'en approche doucement ;
         les polymères de la région quittent le disque et se rangent dans un volume
@@ -32,6 +34,8 @@
      entree   vrai quand la chorégraphie d'entrée a démarré (évènement ouverture:entree)
      defile   progression 0 à 1 de la sortie de l'ouverture (ScrollTrigger en scrub)
      repli()  monte le champ 2D à la place de la scène
+   Les couleurs viennent des variables --galaxie-… (style.css, sombre.css) et sont relues
+   à l'évènement synboli:theme (theme.js).
    API publique : window.Scene3D = { etat, mesures, scene }
 
    Sommaire
@@ -132,6 +136,20 @@ const AMAS = [
   { b: 1, r: .36, w: .7 }, { b: 1, r: .95, w: .6 }, { b: 2, r: .92, w: .6 }, { b: 3, r: .98, w: .5 }
 ].map((a) => Object.assign(a, { c: surBras(a.b, a.r) }));
 const REGION = surBras(0, .44);           /* centre de la région visée, sur le premier bras */
+
+/* Teinte des points en thème sombre : 0 acier, 1 sable, 2 cuivre. Le cœur est sable, chaque amas penche vers la teinte de sa famille,
+   la région visée reste acier pour que les finalistes ressortent. La partie décimale est le grain du point (éclat, scintillement) */
+const TEINTES = [0, 2, 1, 2, 1, 0, 1, 0, 2, 0, 2];
+function teinte(r, x, z, famille, vise) {
+  const rayon = Math.hypot(x, z), u = r(), v = r(), penche = TEINTES[famille] || 0;
+  let t = 0;
+  if (u < .92 * Math.exp(-Math.pow(rayon / .2, 2))) t = v < .16 ? 2 : 1;
+  else if (vise) t = v < .1 ? 1 : 0;
+  else if (penche && u < .78) t = penche;
+  else if (v < .1) t = 2;
+  else if (v < .22) t = 1;
+  return t + r() * .99;
+}
 
 /* N points de galaxie (x, y, z, famille). Les Nr premiers sont les polymères de la région visée :
    ce sont eux qui iront se ranger dans le volume de propriétés. Renvoie aussi rayon et type des autres */
@@ -493,11 +511,11 @@ float rayonChaine(float g) { return g < 1.5 ? uRNoeud * 1.1 : (g < 2.5 ? uRNoeud
 const VERT_POINTS = /* glsl */`
 attribute vec4 aGal, aAnim, aVar, aChaine;
 attribute vec2 aLien;
-uniform vec3 uAcier, uAcierFonce, uEncre, uCarmin;
+uniform vec3 uAcier, uAcierFonce, uEncre, uCarmin, uPapier, uVif, uSable, uCuivre;
 uniform vec4 uLisible;
-uniform float uBalX, uBalA, uFinale, uTaille, uEstompe, uTailleGal, uGalA, uZoom, uSurvol, uSurvolA;
-varying vec3 vCol;
-varying float vAlpha, vAnneau, vR, vTrait, vTaille;
+uniform float uNuit, uBalX, uBalA, uFinale, uTaille, uEstompe, uTailleGal, uGalA, uZoom, uSurvol, uSurvolA;
+varying vec3 vCol, vDedans;
+varying float vAlpha, vAnneau, vR, vTrait, vTaille, vAdd;
 ${GLSL_COMMUN}
 void main() {
   float forme;
@@ -510,6 +528,11 @@ void main() {
 
   float type = aVar.y;
   vec3 col = type < .5 ? uAcier : (type < 1.5 ? uEncre : uAcierFonce);
+  float grain = fract(aVar.w);
+  if (uNuit > .5 && type < 1.5) {
+    vec3 ciel = aVar.w < 1. ? mix(uAcier, uVif, grain * grain) : (aVar.w < 2. ? uSable : uCuivre);
+    col = type < .5 ? ciel : mix(ciel, uEncre, .55);
+  }
   float anneau = step(1.5, type);
   float trait = .85;
 
@@ -523,6 +546,10 @@ void main() {
   alphaG = min(1., alphaG * mix(1. - .28 * uSurvolA, 1.15, famille));
   float rG = aVar.x * uTailleGal * dsg;
   vec3 colG = mix(col, uEncre, famille * .5);
+  /* ciel de nuit : les lointains restent lisibles, quelques points vifs scintillent doucement */
+  alphaG = mix(alphaG, min(1., alphaG * 1.22), uNuit);
+  float eclat = uNuit * step(.8, grain) * (1. - step(1.5, type));
+  rG *= 1. + eclat * (.24 + .2 * sin(uTemps * (.5 + 1.3 * fract(grain * 37.)) + aAnim.x * 5.));
   /* dans le volume de propriétés */
   float alphaC = (type < .5 ? .94 : (type < 1.5 ? .62 : .9)) * mix(1., .46, brume);
   float rC = aVar.x * uTaille * ds;
@@ -551,11 +578,12 @@ void main() {
   alpha = mix(alpha, 1., en);
   trait = mix(trait, 1.1, en);
 
-  /* finalistes en carmin */
+  /* finalistes en carmin, cerclés de blanc en thème sombre */
   float fin = step(.5, aLien.y) * uFinale * clamp(m * 1.2, 0., 1.);
   col = mix(col, uCarmin, fin);
   anneau *= 1. - fin;
-  r = mix(r, (uRNoeud + .8) * ds * mix(.6, 1., sortie(uFinale)), fin);
+  r = mix(r, (uRNoeud + .8 + 1.7 * uNuit) * ds * mix(.6, 1., sortie(uFinale)), fin);
+  float cercle = fin * uNuit;
 
   /* longue chaîne du défilement */
   vec2 px = e.xy;
@@ -579,12 +607,19 @@ void main() {
       col = mix(col, (g > 3.5 ? uCarmin : (g > 2.5 ? uAcier : uAcierFonce)), tc);
       trait = mix(trait, 1.15, tc);
     }
+    cercle *= 1. - tc;
   }
+  col = mix(col, uEncre, cercle);
+  anneau = max(anneau, cercle);
+  trait = mix(trait, 1.6, cercle);
 
   /* le texte de l'ouverture reste parfaitement lisible : le nuage s'efface sous lui */
   alpha *= mix(1., mix(uLisible.z, 1., smoothstep(uLisible.x, uLisible.y, px.x)), uLisible.w * (1. - tc));
 
   vCol = col;
+  vDedans = mix(uPapier, uCarmin, cercle);
+  /* en thème sombre, les points de la galaxie s'additionnent : la densité fait la lumière */
+  vAdd = uNuit * .42 * (1. - anneau) * (1. - fin) * (1. - .7 * forme) * (1. - tc);
   vAlpha = alpha;
   vAnneau = anneau;
   vR = r * uPx;
@@ -596,14 +631,15 @@ void main() {
 `;
 
 const FRAG_POINTS = /* glsl */`
-uniform vec3 uPapier;
-varying vec3 vCol;
-varying float vAlpha, vAnneau, vR, vTrait, vTaille;
+varying vec3 vCol, vDedans;
+varying float vAlpha, vAnneau, vR, vTrait, vTaille, vAdd;
 void main() {
   float d = length(gl_PointCoord - .5) * vTaille;
   float couv = clamp(vR + .5 - d, 0., 1.);
   float dedans = clamp(vR - vTrait + .5 - d, 0., 1.) * vAnneau;
-  gl_FragColor = vec4(mix(vCol, uPapier, dedans), couv * vAlpha);
+  /* couleur prémultipliée : vAdd passe du recouvrement (0) à l'addition (1) */
+  float a = couv * vAlpha;
+  gl_FragColor = vec4(mix(vCol, vDedans, dedans) * a, a * (1. - vAdd));
 }
 `;
 
@@ -767,10 +803,7 @@ class Scene {
     this.euler = new T.Euler(0, 0, 0, 'ZXY');
     this.v3 = new T.Vector3();
 
-    this.palette = {
-      encre: couleur('--encre', '#15191c'), acier: couleur('--acier', '#759aab'), acierFonce: couleur('--acier-fonce', '#4a6d7d'),
-      acierClair: couleur('--acier-clair', '#a9c3cf'), papier: couleur('--papier', '#f9f9f9'), carmin: couleur('--carmin', '#9c2434')
-    };
+    this.palette = this.lirePalette();
     const [e1, e2, e3] = baseZone(), zr = ZONE.r;
     this.communs = {
       uTemps: { value: 0 }, uForme: { value: this.fige ? 1 : 0 }, uZoneE: { value: 1 }, uLien: { value: 0 }, uRetour: { value: 1 },
@@ -795,11 +828,34 @@ class Scene {
     return [N, Math.round(borne(.021 * this.U * this.U, 1900, 3800) / 100) * 100];
   }
 
-  matiere(vert, frag, uniformes) {
-    return new this.T.ShaderMaterial({
+  /* Les couleurs de la scène, propres à chaque thème : sur papier, encre et acier ; sur la nuit, acier clair, sable et cuivre */
+  lirePalette() {
+    return {
+      nuit: racine.getAttribute('data-theme') === 'sombre' ? 1 : 0,
+      papier: couleur('--papier', '#f9f9f9'), encre: couleur('--galaxie-encre', '#272836'), acier: couleur('--galaxie-acier', '#759aab'),
+      vif: couleur('--galaxie-vif', '#a9c3cf'), sable: couleur('--galaxie-sable', '#e4d7c5'), cuivre: couleur('--galaxie-cuivre', '#d49c6a'),
+      noeud: couleur('--galaxie-noeud', '#4a6d7d'), retenu: couleur('--galaxie-retenu', '#9f2436'), repere: couleur('--galaxie-repere', '#272836'),
+      limbe: couleur('--galaxie-limbe', '#272836'), mire: couleur('--galaxie-mire', '#4a6d7d'), voile: couleur('--galaxie-voile', '#a9c3cf')
+    };
+  }
+
+  /* Changement de thème : on relit la palette, on la pose dans les uniformes, et une image est rendue tout de suite
+     (la transition de theme.js photographie la page juste après) */
+  repeindre() {
+    const P = this.palette = this.lirePalette(), u = this.uPoints;
+    u.uNuit.value = P.nuit;
+    [[u.uAcier, P.acier], [u.uAcierFonce, P.noeud], [u.uEncre, P.encre], [u.uCarmin, P.retenu], [u.uPapier, P.papier], [u.uVif, P.vif],
+      [u.uSable, P.sable], [u.uCuivre, P.cuivre], [this.uLiaisons.uCouleur, P.noeud], [this.uReperes.uCouleur, P.repere], [this.uZone.uCouleur, P.noeud],
+      [this.uVoile.uCouleur, P.voile], [this.uCadre.uCouleur, P.mire], [this.uCarte.uCouleur, P.limbe], [this.uMire.uCouleur, P.mire]
+    ].forEach(([cible, c]) => cible.value.set(c[0], c[1], c[2]));
+    this.image();
+  }
+
+  matiere(vert, frag, uniformes, options) {
+    return new this.T.ShaderMaterial(Object.assign({
       vertexShader: vert, fragmentShader: frag, uniforms: Object.assign({}, this.communs, uniformes),
       transparent: true, depthTest: false, depthWrite: false
-    });
+    }, options));
   }
 
   /* géométrie d'un lot de traits : un quadrilatère par instance */
@@ -830,7 +886,8 @@ class Scene {
     pos.set(nuage.pos); anim.set(nuage.anim); vari.set(nuage.vari); chaine.set(C.chaine);
     for (let i = 0; i < Nr; i++) lien[2 * i] = L.deg[i] > 0 ? 1 : 0;
     L.finals.forEach((i, k) => { lien[2 * i + 1] = k + 1; });
-    const ra = alea(977);
+    const ra = alea(977), rt = alea(5501);
+    for (let i = 0; i < N; i++) vari[4 * i + 3] = teinte(rt, gal[4 * i], gal[4 * i + 2], gal[4 * i + 3], i < Nr);
     for (let i = Nr; i < N; i++) {
       anim[4 * i] = ra() * TAU; anim[4 * i + 1] = ra() * TAU; anim[4 * i + 2] = ra() * TAU; anim[4 * i + 3] = 9;
       vari[4 * i] = G.style[2 * i]; vari[4 * i + 1] = G.style[2 * i + 1];
@@ -845,12 +902,14 @@ class Scene {
     g.setAttribute('aLien', new T.BufferAttribute(lien, 2));
     g.setAttribute('aChaine', new T.BufferAttribute(chaine, 4));
     this.uPoints = {
-      uAcier: { value: new T.Vector3(...P.acier) }, uAcierFonce: { value: new T.Vector3(...P.acierFonce) }, uEncre: { value: new T.Vector3(...P.encre) },
-      uCarmin: { value: new T.Vector3(...P.carmin) }, uPapier: { value: new T.Vector3(...P.papier) },
+      uAcier: { value: new T.Vector3(...P.acier) }, uAcierFonce: { value: new T.Vector3(...P.noeud) }, uEncre: { value: new T.Vector3(...P.encre) },
+      uCarmin: { value: new T.Vector3(...P.retenu) }, uPapier: { value: new T.Vector3(...P.papier) }, uVif: { value: new T.Vector3(...P.vif) },
+      uSable: { value: new T.Vector3(...P.sable) }, uCuivre: { value: new T.Vector3(...P.cuivre) }, uNuit: { value: P.nuit },
       uBalX: { value: -.7 }, uBalA: { value: 0 }, uFinale: { value: 0 }, uTaille: { value: 1 }, uEstompe: { value: .56 },
       uTailleGal: { value: .56 }, uGalA: { value: 1 }, uZoom: { value: 0 }, uSurvol: { value: -1 }, uSurvolA: { value: 0 }
     };
-    const points = this.points = new T.Points(g, this.matiere(VERT_POINTS, FRAG_POINTS, this.uPoints));
+    const points = this.points = new T.Points(g, this.matiere(VERT_POINTS, FRAG_POINTS, this.uPoints,
+      { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }));
     points.frustumCulled = false;
     points.renderOrder = 6;
     this.volume.add(points);
@@ -871,9 +930,8 @@ class Scene {
       copier(A.aAnimB[0], e, nuage.anim, j, 4); copier(A.aChaineB[0], e, C.chaine, j, 4);
       A.aLiaison[0][2 * e] = delai; A.aLiaison[0][2 * e + 1] = genre;
     });
-    const liaisons = this.maillesLiaisons = new T.Mesh(this.lot(A, nl), this.matiere(VERT_LIAISONS, FRAG_TRAIT, {
-      uCouleur: { value: new T.Vector3(...P.acierFonce) }, uEpais: { value: 1.25 }
-    }));
+    this.uLiaisons = { uCouleur: { value: new T.Vector3(...P.noeud) }, uEpais: { value: 1.25 } };
+    const liaisons = this.maillesLiaisons = new T.Mesh(this.lot(A, nl), this.matiere(VERT_LIAISONS, FRAG_TRAIT, this.uLiaisons));
     liaisons.frustumCulled = false;
     liaisons.renderOrder = 5;
     this.volume.add(liaisons);
@@ -932,7 +990,7 @@ class Scene {
         trait(a, b, 1, .15, .5 + .1 * c + .05 * k, .4);
       }
     }
-    this.uReperes = { uTrace: { value: this.fige ? 1 : 0 }, uOpacite: { value: 1 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.encre) } };
+    this.uReperes = { uTrace: { value: this.fige ? 1 : 0 }, uOpacite: { value: 1 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.repere) } };
     const reperes = new T.Mesh(this.lotTraits(segs), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uReperes));
     reperes.frustumCulled = false;
     reperes.renderOrder = 1;
@@ -947,7 +1005,7 @@ class Scene {
         tirets.push([pt(a0), pt(a1), 1, plan === 0 ? .95 : .5, 0, 0]);
       }
     }
-    this.uZone = { uTrace: { value: 1 }, uOpacite: { value: 0 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.acierFonce) } };
+    this.uZone = { uTrace: { value: 1 }, uOpacite: { value: 0 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.noeud) } };
     const zone = this.zone = new T.Mesh(this.lotTraits(tirets), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uZone));
     zone.frustumCulled = false;
     zone.renderOrder = 3;
@@ -963,7 +1021,7 @@ class Scene {
     gp.setAttribute('position', new T.BufferAttribute(new Float32Array([0, -.5, -d, 0, -.5, d, 0, d + .02, d, 0, d + .02, -d]), 3));
     gp.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
     gp.setIndex([0, 1, 2, 0, 2, 3]);
-    this.uVoile = { uCouleur: { value: new T.Vector3(...P.acierClair) }, uOpacite: { value: 0 } };
+    this.uVoile = { uCouleur: { value: new T.Vector3(...P.voile) }, uOpacite: { value: 0 } };
     const voile = new T.Mesh(gp, new T.ShaderMaterial({ vertexShader: VERT_PLAN, fragmentShader: FRAG_PLAN, uniforms: this.uVoile,
       transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide }));
     voile.frustumCulled = false;
@@ -973,7 +1031,7 @@ class Scene {
       [[0, d + .02, d], [0, d + .02, -d], 1, .8, 0, 0], [[0, d + .02, -d], [0, -.5, -d], 1, .8, 0, 0],
       [[0, -.5, -.5], [0, -.5 - .05, -.5], 1.5, 1, 0, 0]
     ];
-    this.uCadre = { uTrace: { value: 1 }, uOpacite: { value: 0 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.acierFonce) } };
+    this.uCadre = { uTrace: { value: 1 }, uOpacite: { value: 0 }, uEnGal: { value: 0 }, uCouleur: { value: new T.Vector3(...P.mire) } };
     const contour = new T.Mesh(this.lotTraits(cadre), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uCadre));
     contour.frustumCulled = false;
     contour.renderOrder = 4;
@@ -992,7 +1050,7 @@ class Scene {
     }
     for (let i = 0; i < 120; i += 2) carte.push([cercle(.62, i * TAU / 120), cercle(.62, (i + .9) * TAU / 120), 1, .22, .1 + .4 * i / 120, .05]);
     carte.push([[-.05, 0, 0], [.05, 0, 0], 1, .5, .02, .1], [[0, 0, -.05], [0, 0, .05], 1, .5, .02, .1]);
-    this.uCarte = { uTrace: { value: this.fige ? 1 : 0 }, uOpacite: { value: 1 }, uEnGal: { value: 1 }, uCouleur: { value: new T.Vector3(...P.encre) } };
+    this.uCarte = { uTrace: { value: this.fige ? 1 : 0 }, uOpacite: { value: 1 }, uEnGal: { value: 1 }, uCouleur: { value: new T.Vector3(...P.limbe) } };
     const carteM = new T.Mesh(this.lotTraits(carte), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uCarte));
     carteM.frustumCulled = false;
     carteM.renderOrder = 0;
@@ -1002,7 +1060,7 @@ class Scene {
     const mire = [], cm = REGION, rm = GAL.mire, pm = (rayon, a) => [cm[0] + rayon * Math.cos(a), 0, cm[1] + rayon * Math.sin(a)];
     for (let i = 0; i < 64; i += 2) mire.push([pm(rm, i * TAU / 64), pm(rm, (i + 1.1) * TAU / 64), 1.25, .95, i / 64 * .7, .12]);
     for (let i = 0; i < 4; i++) mire.push([pm(rm * 1.06, i * TAU / 4), pm(rm * 1.3, i * TAU / 4), 1.25, .95, .7 + i * .05, .15]);
-    this.uMire = { uTrace: { value: 0 }, uOpacite: { value: 0 }, uEnGal: { value: 1 }, uCouleur: { value: new T.Vector3(...P.acierFonce) } };
+    this.uMire = { uTrace: { value: 0 }, uOpacite: { value: 0 }, uEnGal: { value: 1 }, uCouleur: { value: new T.Vector3(...P.mire) } };
     const mireM = this.mire = new T.Mesh(this.lotTraits(mire), this.matiere(VERT_REPERES, FRAG_TRAIT, this.uMire));
     mireM.frustumCulled = false;
     mireM.renderOrder = 2;
@@ -1628,6 +1686,8 @@ class Scene {
     }
     this.surVisibilite = () => this.relancer();
     doc.addEventListener('visibilitychange', this.surVisibilite);
+    this.surTheme = () => this.repeindre();
+    doc.addEventListener('synboli:theme', this.surTheme);
 
     /* perte du contexte WebGL : on attend son retour, sinon le champ 2D prend la place */
     toile.addEventListener('webglcontextlost', (e) => {
@@ -1799,6 +1859,7 @@ class Scene {
     if (this.obsVue) this.obsVue.disconnect();
     window.removeEventListener('resize', this.surTaille);
     doc.removeEventListener('visibilitychange', this.surVisibilite);
+    doc.removeEventListener('synboli:theme', this.surTheme);
     doc.removeEventListener('pointerdown', this.surDehors);
     if (this.surMouvement) {
       this.section.removeEventListener('pointermove', this.surMouvement);

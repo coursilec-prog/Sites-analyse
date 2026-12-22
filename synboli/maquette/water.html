@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#f9f9f9">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
+<script>(function(w,d){var h=d.documentElement,q=w.location.search,x=/[?&](apercu|edition)=1/.test(q),t=(/[?&]theme=(sombre|clair)(&|$)/.exec(q)||[])[1],r={},g;try{r=((JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[x?'travail':'enligne'])||{}).reglages||{};if(t&&!x)w.localStorage.setItem('synboli.theme',t);g=w.localStorage.getItem('synboli.theme')}catch(e){}if(!t&&!x&&r.themeBouton!==false)t=g;if(t!=='sombre'&&t!=='clair'){t=r.theme;if(t==='auto')t=w.matchMedia&&w.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}t=t==='sombre'?'sombre':'clair';h.setAttribute('data-theme',t);if(r.themeBouton===false)h.setAttribute('data-theme-fixe','');if(t==='sombre'){d.querySelector('meta[name="theme-color"]').content='#272836';d.querySelector('meta[name="color-scheme"]').content='dark'}})(window,document)</script>
 <meta property="og:site_name" content="Synboli">
 <link rel="alternate" hreflang="en" href="water.html">
 <link rel="alternate" hreflang="fr" href="fr/water.html">
@@ -23,15 +24,18 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=9b5f81f9">
-<link rel="stylesheet" href="assets/css/motion.css?v=6825231d">
-<link rel="stylesheet" href="assets/css/photos.css?v=785d5b28">
-<link rel="stylesheet" href="assets/css/architecture.css?v=fc38d2ed">
-<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&]capture=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
+<link rel="stylesheet" href="assets/css/style.css?v=265a6dce">
+<link rel="stylesheet" href="assets/css/motion.css?v=dafb9eee">
+<link rel="stylesheet" href="assets/css/photos.css?v=3146cb31">
+<link rel="stylesheet" href="assets/css/architecture.css?v=bfc9d970">
+<link rel="stylesheet" href="assets/css/sombre.css?v=db070219">
+<script src="assets/js/theme.js?v=e2bb21c7" defer></script>
+<script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
+<script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=58370b19">
-<link rel="stylesheet" href="assets/css/polymere.css?v=8ec3beb0">
-<link rel="stylesheet" href="assets/css/industries.css?v=f623382f">
+<link rel="stylesheet" href="assets/css/pages.css?v=16e391c3">
+<link rel="stylesheet" href="assets/css/polymere.css?v=631263d7">
+<link rel="stylesheet" href="assets/css/industries.css?v=74277c03">
 </head>
 <body data-sans-appel>
 <!-- entete -->
@@ -56,12 +60,12 @@
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
                 <p class="surtitre">Offers</p>
-                <p class="mega__titre">Two offers, from a target property to tested samples</p>
-                <a class="lien-fleche" href="discover.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Two ways to work with us</p>
+                <a class="lien-fleche" href="perform.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre" href="discover.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><span class="mega__num">Offer 01</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">New polymers designed with AI for the properties you target</span><span class="mega__duree">6 to 9 months</span></span></a></li>
-              <li><a class="mega__lien mega__offre" href="perform.html"><span class="mega__picto"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span><span class="mega__num">Offer 02</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Samples synthesised and tested against your specification, then scale up with partners</span><span class="mega__duree">2 to 3 months</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Improve a product</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Meet a specification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -98,6 +102,7 @@
         <span class="langues__courant" lang="en" aria-current="true">EN</span>
         <a class="langues__lien" href="fr/water.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
       </div>
+      <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Dark theme"><span class="theme-bascule__disque" aria-hidden="true"></span></button>
       <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
@@ -107,8 +112,8 @@
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
     <ul class="menu-mobile__principal">
-      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Offer 01</span></a></li>
-      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Offer 02</span></a></li>
+      <li><a href="perform.html"><span class="menu-mobile__mot"><span>Perform</span></span><span class="mono">Improve a product</span></a></li>
+      <li><a href="discover.html"><span class="menu-mobile__mot"><span>Discover</span></span><span class="mono">Meet a specification</span></a></li>
       <li><a href="technology.html"><span class="menu-mobile__mot"><span>Technology</span></span><span class="mono">03</span></a></li>
       <li><a href="company.html"><span class="menu-mobile__mot"><span>Company</span></span><span class="mono">04</span></a></li>
       <li><a href="news.html"><span class="menu-mobile__mot"><span>News</span></span><span class="mono">05</span></a></li>
@@ -133,9 +138,16 @@
         <a class="langues__lien" href="fr/water.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
       </div>
     </div>
+    <div class="menu-mobile__bloc menu-mobile__theme">
+      <p class="mono" id="theme-libelle">Theme</p>
+      <div class="theme-choix" role="group" aria-labelledby="theme-libelle">
+        <button class="theme-choix__bouton" type="button" data-theme-choix="clair" aria-pressed="true">Light</button>
+        <button class="theme-choix__bouton" type="button" data-theme-choix="sombre" aria-pressed="false">Dark</button>
+      </div>
+    </div>
     <div class="menu-mobile__contact menu-mobile__bloc">
       <p class="mono">Lab and offices</p>
-      <p>10 Rue Joule, 33700 Mérignac, France</p>
+      <p>10 rue Joule, 33700 Mérignac, France</p>
       <a href="mailto:contact@synboli.com">contact@synboli.com</a>
       <a href="https://www.linkedin.com/company/synboli/" rel="noopener">LinkedIn</a>
     </div>
@@ -151,36 +163,36 @@
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Breadcrumb">
         <ol>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="index.html#applications">Applications</a></li>
-          <li aria-current="page">Water treatment</li>
+          <li><a href="index.html" data-e="k1">Home</a></li>
+          <li><a href="index.html#applications" data-e="k2">Applications</a></li>
+          <li aria-current="page" data-e="k3">Water treatment</li>
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre"><span class="surtitre__num">02</span>Water treatment</p>
-        <h1 class="titre-page" id="titre-page">Water treatment runs <em>on polymers</em></h1>
-        <p class="chapo">Filtration membranes, flocculants and ion exchange resins are all polymers, and each one sets a material question: more flux, less fouling, a lower dose, or the same performance without persistent fluorinated compounds</p>
-        <p class="ind-priorite"><span class="pastille pastille--point">Open field</span><span>Synboli has published no result in water treatment yet: the use cases below are established uses of polymers</span></p>
+        <p class="surtitre"><span class="surtitre__num">02</span><span data-iso data-e="k4">Water treatment</span></p>
+        <h1 class="titre-page" id="titre-page" data-e="k5">Water treatment runs <em>on polymers</em></h1>
+        <p class="chapo" data-e="k6">Filtration membranes, flocculants and ion exchange resins are all polymers, and each one sets a material question: more flux, less fouling, a lower dose, or the same performance without persistent fluorinated compounds</p>
+        <p class="ind-priorite"><span class="pastille pastille--point" data-e="k7">Open field</span><span data-e="k8">Synboli has published no result in water treatment yet: the use cases below are established uses of polymers</span></p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html#i=water&amp;e=2">Describe a water treatment challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="bouton bouton--contour" href="#use-cases">See the use cases</a>
+          <a class="bouton" href="challenge.html#i=water&amp;e=2"><span data-iso data-e="k9">Describe a water treatment challenge</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton bouton--contour" href="#use-cases" data-e="k10">See the use cases</a>
         </div>
       </div>
       <div class="ouverture-page__aside">
         <figure class="plaque" data-plaque style="--plaque-ratio: 4 / 3">
             <div class="plaque__cadre">
               <img src="assets/img/presse/labo-tubes-1440.webp" srcset="assets/img/presse/labo-tubes-800.webp 800w, assets/img/presse/labo-tubes-1440.webp 1440w, assets/img/presse/labo-tubes-2400.webp 2400w"
-                   sizes="(max-width: 899px) 92vw, 42vw" width="1440" height="810" alt="Glass tubes filled with a luminous green liquid and small bubbles, crossing a dark background" decoding="async">
+                   sizes="(max-width: 899px) 92vw, 42vw" width="1440" height="810" alt="Glass tubes filled with a luminous green liquid and small bubbles, crossing a dark background" decoding="async" data-ei="i1">
             </div>
-            <figcaption class="legende"><span class="legende__num">FIG 01</span><span>In the lab, June 2025</span></figcaption>
+            <figcaption class="legende"><span class="legende__num">FIG 01</span><span data-e="k11">In the lab, June 2025</span></figcaption>
           </figure>
       </div>
     </div>
     <div class="conteneur conteneur--large ouverture-page__pied">
       <dl class="faits ind-faits" style="--colonnes:4">
-        <div class="fait"><dt>Use cases</dt><dd class="ind-compte">04</dd></div>
-        <div class="fait"><dt>Polymer families</dt><dd class="ind-compte">07</dd></div>
-        <div class="fait fait--large ind-faits__familles"><dt>Families in play</dt><dd><ul class="pastilles ind-familles"><li class="pastille">PVDF</li><li class="pastille">Polyethersulfone</li><li class="pastille">Polyamides</li><li class="pastille">Polyacrylamides</li><li class="pastille">PolyDADMAC</li><li class="pastille">Styrene divinylbenzene copolymers</li><li class="pastille">Acrylic resins</li></ul></dd></div>
+        <div class="fait"><dt data-e="k12">Use cases</dt><dd class="ind-compte">04</dd></div>
+        <div class="fait"><dt data-e="k13">Polymer families</dt><dd class="ind-compte">07</dd></div>
+        <div class="fait fait--large ind-faits__familles"><dt data-e="k14">Families in play</dt><dd><ul class="pastilles ind-familles"><li class="pastille" data-e="k15">PVDF</li><li class="pastille" data-e="k16">Polyethersulfone</li><li class="pastille" data-e="k17">Polyamides</li><li class="pastille" data-e="k18">Polyacrylamides</li><li class="pastille" data-e="k19">PolyDADMAC</li><li class="pastille" data-e="k20">Styrene divinylbenzene copolymers</li><li class="pastille" data-e="k21">Acrylic resins</li></ul></dd></div>
       </dl>
     </div>
   </section>
@@ -193,20 +205,20 @@
       </div>
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">01</span>Use cases</p>
-          <h2 class="titre-section" id="titre-applications">Four use cases, <em>four material questions</em></h2>
+          <p class="surtitre"><span class="surtitre__num">01</span><span data-iso data-e="k22">Use cases</span></p>
+          <h2 class="titre-section" id="titre-applications" data-e="k23">Four use cases, <em>four material questions</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">Each use case names the polymer families usually in play and the properties a new structure would have to reach</p>
-          <p class="doux petit ind-consigne">Select a use case to see the need, the polymer families in play and the properties to reach</p>
+          <p class="chapo" data-e="k24">Each use case names the polymer families usually in play and the properties a new structure would have to reach</p>
+          <p class="doux petit ind-consigne" data-e="k25">Select a use case to see the need, the polymer families in play and the properties to reach</p>
         </div>
       </div>
       <div class="ind-apps" data-ind-apps style="--n:4">
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-membranes-tete" aria-expanded="true" aria-controls="app-membranes">
             <span class="ind-app__num">01</span>
-            <span class="ind-app__nom">Filtration membranes</span>
-            <span class="ind-app__meta"><span>3 polymer families</span></span>
+            <span class="ind-app__nom" data-e="k26">Filtration membranes</span>
+            <span class="ind-app__meta"><span data-e="k27">3 polymer families</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
@@ -214,22 +226,22 @@
           <div class="ind-panneau__haut">
             <p class="ind-panneau__ref">Use case 01 of 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Filtration membranes</p>
-          <p class="ind-panneau__besoin">Membranes that let water through and hold back particles, salts or molecules, from ultrafiltration to reverse osmosis</p>
+          <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k26">Filtration membranes</p>
+          <p class="ind-panneau__besoin" data-e="k28">Membranes that let water through and hold back particles, salts or molecules, from ultrafiltration to reverse osmosis</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">PVDF</li><li class="pastille">Polyethersulfone</li><li class="pastille">Polyamides</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Open question</dt><dd>A membrane has to pair high flux with selectivity, and to resist fouling and cleaning agents: a combined target, of the kind inverse design starts from</dd></div>
-            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Permeability</span><span class="ind-propriete__aide">Water flux through the membrane</span></li><li><span class="ind-propriete__nom">Selectivity</span><span class="ind-propriete__aide">Retains the targeted particles, salts or molecules</span></li><li><span class="ind-propriete__nom">Fouling resistance</span><span class="ind-propriete__aide">Keeps its flux as deposits build up</span></li><li><span class="ind-propriete__nom">Chemical resistance</span><span class="ind-propriete__aide">Withstands chlorine and cleaning agents</span></li><li><span class="ind-propriete__nom">Mechanical strength</span><span class="ind-propriete__aide">Stiffness, tensile and flexural strength</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k29">Polymer families</dt><dd><ul class="pastilles"><li class="pastille" data-e="k30">PVDF</li><li class="pastille" data-e="k31">Polyethersulfone</li><li class="pastille" data-e="k32">Polyamides</li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k33">Open question</dt><dd data-e="k34">A membrane has to pair high flux with selectivity, and to resist fouling and cleaning agents: a combined target, of the kind inverse design starts from</dd></div>
+            <div class="specs__ligne"><dt data-e="k35">Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom" data-e="k36">Permeability</span><span class="ind-propriete__aide" data-e="k37">Water flux through the membrane</span></li><li><span class="ind-propriete__nom" data-e="k38">Selectivity</span><span class="ind-propriete__aide" data-e="k39">Retains the targeted particles, salts or molecules</span></li><li><span class="ind-propriete__nom" data-e="k40">Fouling resistance</span><span class="ind-propriete__aide" data-e="k41">Keeps its flux as deposits build up</span></li><li><span class="ind-propriete__nom" data-e="k42">Chemical resistance</span><span class="ind-propriete__aide" data-e="k43">Withstands chlorine and cleaning agents</span></li><li><span class="ind-propriete__nom" data-e="k44">Mechanical strength</span><span class="ind-propriete__aide" data-e="k45">Stiffness, tensile and flexural strength</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=water&amp;a=membranes&amp;e=3">Start a challenge for this use case<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=water&amp;a=membranes&amp;e=3"><span data-iso data-e="k46">Start a challenge for this use case</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-flocculants-tete" aria-expanded="true" aria-controls="app-flocculants">
             <span class="ind-app__num">02</span>
-            <span class="ind-app__nom">Flocculants and coagulants</span>
-            <span class="ind-app__meta"><span>2 polymer families</span></span>
+            <span class="ind-app__nom" data-e="k47">Flocculants and coagulants</span>
+            <span class="ind-app__meta"><span data-e="k48">2 polymer families</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
@@ -237,22 +249,22 @@
           <div class="ind-panneau__haut">
             <p class="ind-panneau__ref">Use case 02 of 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Flocculants and coagulants</p>
-          <p class="ind-panneau__besoin">Water soluble polymers that gather suspended particles into flocs, so that they settle or filter out</p>
+          <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k47">Flocculants and coagulants</p>
+          <p class="ind-panneau__besoin" data-e="k49">Water soluble polymers that gather suspended particles into flocs, so that they settle or filter out</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">Polyacrylamides</li><li class="pastille">PolyDADMAC</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Open question</dt><dd>The targets are efficiency at a low dose and what the polymer leaves behind, which makes biodegradable structures worth exploring</dd></div>
-            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Flocculation efficiency</span><span class="ind-propriete__aide">Gathers suspended particles at a low dose</span></li><li><span class="ind-propriete__nom">Biodegradability</span><span class="ind-propriete__aide">Breaks down after use</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k50">Polymer families</dt><dd><ul class="pastilles"><li class="pastille" data-e="k51">Polyacrylamides</li><li class="pastille" data-e="k52">PolyDADMAC</li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k53">Open question</dt><dd data-e="k54">The targets are efficiency at a low dose and what the polymer leaves behind, which makes biodegradable structures worth exploring</dd></div>
+            <div class="specs__ligne"><dt data-e="k55">Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom" data-e="k56">Flocculation efficiency</span><span class="ind-propriete__aide" data-e="k57">Gathers suspended particles at a low dose</span></li><li><span class="ind-propriete__nom" data-e="k58">Biodegradability</span><span class="ind-propriete__aide" data-e="k59">Breaks down after use</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=water&amp;a=flocculants&amp;e=3">Start a challenge for this use case<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=water&amp;a=flocculants&amp;e=3"><span data-iso data-e="k60">Start a challenge for this use case</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-resins-tete" aria-expanded="true" aria-controls="app-resins">
             <span class="ind-app__num">03</span>
-            <span class="ind-app__nom">Ion exchange resins</span>
-            <span class="ind-app__meta"><span>2 polymer families</span></span>
+            <span class="ind-app__nom" data-e="k61">Ion exchange resins</span>
+            <span class="ind-app__meta"><span data-e="k62">2 polymer families</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
@@ -260,22 +272,22 @@
           <div class="ind-panneau__haut">
             <p class="ind-panneau__ref">Use case 03 of 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Ion exchange resins</p>
-          <p class="ind-panneau__besoin">Crosslinked polymer beads that exchange the ions dissolved in water, for softening, demineralisation or the capture of specific pollutants</p>
+          <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k61">Ion exchange resins</p>
+          <p class="ind-panneau__besoin" data-e="k63">Crosslinked polymer beads that exchange the ions dissolved in water, for softening, demineralisation or the capture of specific pollutants</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Polymer families</dt><dd><ul class="pastilles"><li class="pastille">Styrene divinylbenzene copolymers</li><li class="pastille">Acrylic resins</li></ul></dd></div>
-            <div class="specs__ligne"><dt>Open question</dt><dd>Capacity and selectivity for a given ion depend on the polymer backbone and its functional groups, two things a new structure can change</dd></div>
-            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Exchange capacity</span><span class="ind-propriete__aide">Quantity of ions captured per volume of resin</span></li><li><span class="ind-propriete__nom">Selectivity</span><span class="ind-propriete__aide">Retains the targeted particles, salts or molecules</span></li><li><span class="ind-propriete__nom">Chemical resistance</span><span class="ind-propriete__aide">Withstands chlorine and cleaning agents</span></li><li><span class="ind-propriete__nom">Mechanical strength</span><span class="ind-propriete__aide">Stiffness, tensile and flexural strength</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k64">Polymer families</dt><dd><ul class="pastilles"><li class="pastille" data-e="k65">Styrene divinylbenzene copolymers</li><li class="pastille" data-e="k66">Acrylic resins</li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k67">Open question</dt><dd data-e="k68">Capacity and selectivity for a given ion depend on the polymer backbone and its functional groups, two things a new structure can change</dd></div>
+            <div class="specs__ligne"><dt data-e="k69">Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom" data-e="k70">Exchange capacity</span><span class="ind-propriete__aide" data-e="k71">Quantity of ions captured per volume of resin</span></li><li><span class="ind-propriete__nom" data-e="k72">Selectivity</span><span class="ind-propriete__aide" data-e="k73">Retains the targeted particles, salts or molecules</span></li><li><span class="ind-propriete__nom" data-e="k74">Chemical resistance</span><span class="ind-propriete__aide" data-e="k75">Withstands chlorine and cleaning agents</span></li><li><span class="ind-propriete__nom" data-e="k76">Mechanical strength</span><span class="ind-propriete__aide" data-e="k77">Stiffness, tensile and flexural strength</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=water&amp;a=resins&amp;e=3">Start a challenge for this use case<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=water&amp;a=resins&amp;e=3"><span data-iso data-e="k78">Start a challenge for this use case</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
         <h3 class="ind-app__tete">
           <button class="ind-app__bouton" type="button" id="app-fluorine_free-tete" aria-expanded="true" aria-controls="app-fluorine_free">
             <span class="ind-app__num">04</span>
-            <span class="ind-app__nom">Alternatives to persistent fluorinated compounds</span>
-            <span class="ind-app__meta"><span>Families scoped with you</span></span>
+            <span class="ind-app__nom" data-e="k79">Alternatives to persistent fluorinated compounds</span>
+            <span class="ind-app__meta"><span data-e="k80">Families scoped with you</span></span>
             <span class="ind-app__signe" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </button>
         </h3>
@@ -283,15 +295,15 @@
           <div class="ind-panneau__haut">
             <p class="ind-panneau__ref">Use case 04 of 04</p>
           </div>
-          <p class="ind-panneau__titre" aria-hidden="true">Alternatives to persistent fluorinated compounds</p>
-          <p class="ind-panneau__besoin">Membranes and coatings in water treatment often rely on fluorinated polymers: the need is the same performance without persistent fluorinated chemistry</p>
+          <p class="ind-panneau__titre" aria-hidden="true" data-e-copie="k79">Alternatives to persistent fluorinated compounds</p>
+          <p class="ind-panneau__besoin" data-e="k81">Membranes and coatings in water treatment often rely on fluorinated polymers: the need is the same performance without persistent fluorinated chemistry</p>
           <dl class="specs ind-panneau__specs">
-            <div class="specs__ligne"><dt>Polymer families</dt><dd>Scoped with you, from your specification</dd></div>
-            <div class="specs__ligne"><dt>Open question</dt><dd>Synboli already works on PFAS free non stick coatings in other applications, and the same question can be asked of water treatment materials</dd></div>
-            <div class="specs__ligne"><dt>Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom">Fluorine free composition</span><span class="ind-propriete__aide">No persistent fluorinated compound in the material</span></li><li><span class="ind-propriete__nom">Chemical resistance</span><span class="ind-propriete__aide">Withstands chlorine and cleaning agents</span></li><li><span class="ind-propriete__nom">Fouling resistance</span><span class="ind-propriete__aide">Keeps its flux as deposits build up</span></li><li><span class="ind-propriete__nom">Permeability</span><span class="ind-propriete__aide">Water flux through the membrane</span></li></ul></dd></div>
+            <div class="specs__ligne"><dt data-e="k82">Polymer families</dt><dd data-e="k83">Scoped with you, from your specification</dd></div>
+            <div class="specs__ligne"><dt data-e="k84">Open question</dt><dd data-e="k85">Synboli already works on PFAS free non stick coatings in other applications, and the same question can be asked of water treatment materials</dd></div>
+            <div class="specs__ligne"><dt data-e="k86">Target properties</dt><dd><ul class="ind-proprietes"><li><span class="ind-propriete__nom" data-e="k87">Fluorine free composition</span><span class="ind-propriete__aide" data-e="k88">No persistent fluorinated compound in the material</span></li><li><span class="ind-propriete__nom" data-e="k89">Chemical resistance</span><span class="ind-propriete__aide" data-e="k90">Withstands chlorine and cleaning agents</span></li><li><span class="ind-propriete__nom" data-e="k91">Fouling resistance</span><span class="ind-propriete__aide" data-e="k92">Keeps its flux as deposits build up</span></li><li><span class="ind-propriete__nom" data-e="k93">Permeability</span><span class="ind-propriete__aide" data-e="k94">Water flux through the membrane</span></li></ul></dd></div>
           </dl>
           <div class="ind-panneau__pied">
-            <a class="lien-fleche" href="challenge.html#i=water&amp;a=fluorine_free&amp;e=3">Start a challenge for this use case<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="lien-fleche" href="challenge.html#i=water&amp;a=fluorine_free&amp;e=3"><span data-iso data-e="k95">Start a challenge for this use case</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </div>
@@ -303,46 +315,48 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span class="surtitre__num">02</span>Approach</p>
-          <h2 class="titre-section" id="titre-apport">What Synboli can bring <em>to water treatment</em></h2>
+          <p class="surtitre"><span class="surtitre__num">02</span><span data-iso data-e="k96">Approach</span></p>
+          <h2 class="titre-section" id="titre-apport" data-e="k97">What Synboli can bring <em>to water treatment</em></h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo">Two innovations combined, then two offers to put them to work in water treatment</p>
+          <p class="chapo" data-e="k98">Two innovations, and two ways to work with us in water treatment</p>
         </div>
       </div>
       <div class="ind-apport">
         <article class="ind-innovation" data-revele>
           <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><span class="mono">Innovation 01</span></div>
-          <h3 class="titre-m">Patented chemistry</h3>
-          <p class="doux">Our patented boron chemistry synthesises practically any vinyl polymer, fluorinated polymers and acrylics included: PVDF, polyacrylamides and styrene copolymers, all used in water treatment, are vinyl polymers</p>
+          <h3 class="titre-m" data-e="k99">Patented chemistry</h3>
+          <p class="doux" data-e="k100">Our patented boron chemistry synthesises practically any vinyl polymer, fluorinated polymers and acrylics included: PVDF, polyacrylamides and styrene copolymers, all used in water treatment, are vinyl polymers</p>
         </article>
         <article class="ind-innovation" data-revele style="--d:.08s">
           <div class="ind-innovation__tete"><span class="pictogramme"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span class="mono">Innovation 02</span></div>
-          <h3 class="titre-m">Specialised AI models</h3>
-          <p class="doux">Models built for polymers design new structures and predict their properties before synthesis, so the lab only makes the candidates closest to the targets you set</p>
+          <h3 class="titre-m" data-e="k101">Specialised AI models</h3>
+          <p class="doux" data-e="k102">Models built for polymers design new structures and predict their properties before synthesis, so the lab only makes the candidates closest to the targets you set</p>
         </article>
         <aside class="encart ind-preuve" aria-labelledby="titre-preuve" data-revele style="--d:.16s">
-          <p class="encart__titre"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg>Lab note 2026</p>
-          <h3 class="titre-m" id="titre-preuve">AI predicts, our lab delivers</h3>
-          <p class="doux petit">Five polymers designed by our AI models, 50 g each, were synthesised within a few weeks and then sent to a client for testing</p>
-          <a class="lien-fleche petit" href="technology.html">How the technology works<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <p class="encart__titre"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg><span data-iso data-e="k103">Lab note 2026</span></p>
+          <h3 class="titre-m" id="titre-preuve" data-e="k104">AI predicts, our lab delivers</h3>
+          <p class="doux petit" data-e="k105">Five polymers designed by our AI models, 50 g each, were synthesised within a few weeks and then sent to a client for testing</p>
+          <a class="lien-fleche petit" href="technology.html"><span data-iso data-e="k106">How the technology works</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </aside>
       </div>
       <div class="ind-offres">
-        <p class="ind-offres__titre" id="titre-offres">Two offers to start</p>
+        <p class="ind-offres__titre" id="titre-offres" data-e="k127">Two ways to work with us</p>
         <ol class="ind-offres__liste" aria-labelledby="titre-offres">
-          <li><a class="ind-offre" href="discover.html">
-            <span class="ind-offre__num">Offer 01</span>
-            <span class="ind-offre__nom">Discover</span>
-            <span class="ind-offre__texte">Start from a combined target, for example flux with fouling resistance: models propose structures, the lab tests them, each result refines the next round</span>
-            <span class="ind-offre__duree">6 to 9 months</span>
+          <li><a class="ind-offre ton-perform" href="perform.html">
+            <span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span>
+            <span class="ind-offre__besoin" data-e="k128">Improve a product</span>
+            <span class="ind-offre__nom" data-e="k111">Perform</span>
+            <span class="ind-offre__texte" data-e="k129">Improve a membrane, a flocculant or a resin you already make: a model trained on your own R&amp;D data tells you which trials to run, and which to skip</span>
+            <span class="ind-offre__livre" data-e="k130">Database, trained model, software</span>
             <span class="ind-offre__fleche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
-          <li><a class="ind-offre" href="perform.html">
-            <span class="ind-offre__num">Offer 02</span>
-            <span class="ind-offre__nom">Perform</span>
-            <span class="ind-offre__texte">Samples of new structures synthesised and tested against your membrane, flocculant or resin specification</span>
-            <span class="ind-offre__duree">2 to 3 months</span>
+          <li><a class="ind-offre ton-discover" href="discover.html">
+            <span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span>
+            <span class="ind-offre__besoin" data-e="k131">Meet a specification</span>
+            <span class="ind-offre__nom" data-e="k108">Discover</span>
+            <span class="ind-offre__texte" data-e="k132">For a specification no current material meets, for example flux with fouling resistance: designed, made and tested in our lab</span>
+            <span class="ind-offre__livre" data-e="k133">A validated polymer, up to 1 kg</span>
             <span class="ind-offre__fleche" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </a></li>
         </ol>
@@ -354,22 +368,22 @@
   <section class="section section--serree ind-section-galerie" aria-labelledby="titre-galerie">
     <div class="conteneur conteneur--large ind-galerie">
       <div class="ind-galerie__tete">
-        <p class="surtitre"><span class="surtitre__num">03</span>In this application</p>
-        <h2 class="titre-l" id="titre-galerie">From the pore <em>to the lab bench</em></h2>
-        <p class="doux petit">A porous polymer structure, and the lab where new structures are made</p>
+        <p class="surtitre"><span class="surtitre__num">03</span><span data-iso data-e="k114">In this application</span></p>
+        <h2 class="titre-l" id="titre-galerie" data-e="k115">From the pore <em>to the lab bench</em></h2>
+        <p class="doux petit" data-e="k116">A porous polymer structure, and the lab where new structures are made</p>
       </div>
       <div class="ind-galerie__defile" role="region" aria-label="Water treatment photos" tabindex="0">
         <ul class="ind-galerie__liste" style="--n:2">
         <li><figure class="figure ind-galerie__figure">
-          <div class="photo photo--4-3 photo--zoom"><img src="assets/img/photos/mousse-poreuse.webp" width="640" height="319" alt="Microscope style view of a porous polymer network made of open cells" loading="lazy" decoding="async"></div>
-          <figcaption class="legende"><span class="legende__num">FIG 02</span><span>Porous polymer structure</span></figcaption>
+          <div class="photo photo--4-3 photo--zoom"><img src="assets/img/photos/mousse-poreuse.webp" width="640" height="319" alt="Microscope style view of a porous polymer network made of open cells" loading="lazy" decoding="async" data-ei="i2"></div>
+          <figcaption class="legende"><span class="legende__num">FIG 02</span><span data-e="k117">Porous polymer structure</span></figcaption>
         </figure></li>
         <li><figure class="plaque ind-galerie__figure" data-plaque style="--plaque-ratio: 4 / 3">
             <div class="plaque__cadre">
               <img src="assets/img/presse/labo-flacon-bleu-1440.webp" srcset="assets/img/presse/labo-flacon-bleu-800.webp 800w, assets/img/presse/labo-flacon-bleu-1440.webp 1440w, assets/img/presse/labo-flacon-bleu-2400.webp 2400w"
-                   sizes="(max-width: 899px) 78vw, 30vw" width="1440" height="810" alt="Close view of an Erlenmeyer flask marked 250 ml, its liquid glowing under intense blue light" loading="lazy" decoding="async">
+                   sizes="(max-width: 899px) 78vw, 30vw" width="1440" height="810" alt="Close view of an Erlenmeyer flask marked 250 ml, its liquid glowing under intense blue light" loading="lazy" decoding="async" data-ei="i3">
             </div>
-            <figcaption class="legende"><span class="legende__num">FIG 03</span><span>In the lab, June 2025</span></figcaption>
+            <figcaption class="legende"><span class="legende__num">FIG 03</span><span data-e="k118">In the lab, June 2025</span></figcaption>
           </figure></li>
         </ul>
       </div>
@@ -381,15 +395,15 @@
     <div class="conteneur conteneur--large">
       <div class="bandeau" data-revele>
         <div class="bandeau__texte">
-          <p class="surtitre">Challenge builder</p>
-          <h2 class="bandeau__titre" id="titre-bandeau">Describe a water treatment challenge <em>in two minutes</em></h2>
-          <p>The builder opens with Water treatment selected: choose the use case, set the target properties and the constraints</p>
+          <p class="surtitre" data-e="k119">Challenge builder</p>
+          <h2 class="bandeau__titre" id="titre-bandeau" data-e="k120">Describe a water treatment challenge <em>in two minutes</em></h2>
+          <p data-e="k121">The builder opens with Water treatment selected: choose the use case, set the target properties and the constraints</p>
         </div>
-        <div class="boutons"><a class="bouton" href="challenge.html#i=water&amp;e=2">Start with Water treatment<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div class="boutons"><a class="bouton" href="challenge.html#i=water&amp;e=2"><span data-iso data-e="k122">Start with Water treatment</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
       <nav class="suite ind-suite" aria-label="Other applications">
-        <a class="suite__lien suite__lien--precedent" href="energy.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg>Previous application</span><span class="suite__nom">Energy and batteries</span></a>
-        <a class="suite__lien suite__lien--suivant" href="agriculture.html"><span class="suite__sens">Next application<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom">Agriculture</span></a>
+        <a class="suite__lien suite__lien--precedent" href="energy.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg><span data-iso data-e="k123">Previous application</span></span><span class="suite__nom" data-e="k124">Energy and batteries</span></a>
+        <a class="suite__lien suite__lien--suivant" href="agriculture.html"><span class="suite__sens"><span data-iso data-e="k125">Next application</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom" data-e="k126">Agriculture</span></a>
       </nav>
     </div>
   </section>
@@ -427,8 +441,8 @@
           <div>
             <p class="pied__titre">Offers</p>
             <ul class="pied__liste">
-              <li><a href="discover.html">Discover</a></li>
               <li><a href="perform.html">Perform</a></li>
+              <li><a href="discover.html">Discover</a></li>
               <li><a href="challenge.html">Challenge builder</a></li>
             </ul>
           </div>
@@ -464,7 +478,7 @@
       <div class="pied__contact">
         <div>
           <p class="pied__titre">Lab and offices</p>
-          <address>10 Rue Joule<br>33700 Mérignac, France</address>
+          <address>10 rue Joule<br>33700 Mérignac, France</address>
         </div>
         <div>
           <p class="pied__titre">Write to us</p>
@@ -491,11 +505,12 @@
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="name@company.com" required aria-describedby="lettre-pied-note">
             <button class="infolettre__bouton" type="submit">Subscribe<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">This mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Your address stays in this browser, this mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Enter your email address</span>
             <span data-cas="format" hidden>Enter an email address in the format name@company.com</span>
-            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Subscription noted for this demonstration, nothing was sent or stored</span>
+            <span data-cas="ok" hidden><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>Saved in the demonstration, visible in the <a href="dashboard/#/newsletter">dashboard</a></span>
+            <span data-cas="refus" hidden>Your browser refuses storage: the address was not kept, and nothing was sent</span>
           </p>
         </form>
       </div>
@@ -515,6 +530,7 @@
         <ul class="pied__legal">
           <li><a href="legal.html">Legal notice</a></li>
           <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="dashboard/">Dashboard</a></li>
         </ul>
         <p class="pied__signature">Mockup designed by Levan Olhesashvili</p>
       </div>
@@ -527,7 +543,8 @@
     <p class="mono fenetre__surtitre">Redesign proposal</p>
     <h2 class="titre-l" id="maquette-titre">Demonstration mockup</h2>
     <p>This site is a redesign proposal prepared for Synboli, with its logo, colours and typefaces</p>
-    <p>Texts reuse public information from synboli.com and remain to be reviewed, visualisations are illustrations and forms send no data</p>
+    <p>Texts reuse public information from synboli.com and remain to be reviewed, visualisations are illustrations</p>
+    <p>Forms send nothing: what you enter stays in this browser and shows up in the <a href="dashboard/">dashboard</a>, where the content of this site can also be edited</p>
     <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     <p class="mono fenetre__signature">Mockup designed by Levan Olhesashvili</p>
     <button class="fenetre__fermer" type="button" data-fermer aria-label="Close"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
@@ -536,6 +553,27 @@
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
 <div class="curseur" data-curseur-racine data-glyphes="ABCDEFGHJKLMNPRSTUVXYZ0123456789" aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
+<!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
+<template data-modeles>
+  <aside class="annonce" data-modele="annonce" aria-label="Announcement">
+    <div class="conteneur conteneur--large annonce__ligne">
+      <p class="annonce__texte" data-annonce-texte></p>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>Learn more</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <button class="annonce__fermer" type="button" aria-label="Close the announcement"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+  </aside>
+  <aside class="apercu-rappel" data-modele="apercu" aria-label="Preview">
+    <p>Preview of changes not yet online</p>
+    <a href="index.html" data-quitter-apercu>See the published site</a>
+  </aside>
+  <ul data-modele="types">
+    <li data-cle="funding">Funding</li><li data-cle="recognition">Recognition</li><li data-cle="lab">Lab</li><li data-cle="events">Events and media</li><li data-cle="company">Company and team</li>
+  </ul>
+  <ul data-modele="equipes">
+    <li data-cle="chimie">Chemistry</li><li data-cle="ia">AI</li><li data-cle="business">Business</li>
+  </ul>
+  <p data-modele="mots"><span data-cle="lire">Read more</span></p>
+</template>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6.5 17.5l11-11M8.5 6.5h9v9"/></symbol>
@@ -563,7 +601,13 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.6c0 4.4-3 7.7-7 9.3-4-1.6-7-4.9-7-9.3V6.1z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
   <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5.5 15l4.5-6 4 6 4.5-6"/><circle cx="4.5" cy="16.2" r="2"/><circle cx="10" cy="7.8" r="2"/><circle cx="14" cy="16.2" r="2"/><circle cx="19.5" cy="7.8" r="2"/></symbol>
   <symbol id="i-loop" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v3.5H16"/></symbol>
+  <symbol id="i-perform" viewBox="0 0 24 24"><path stroke-width="1" d="M5.4 5.4v13.2"/><path d="M8.2 7.6h6.4M8.2 10.6h10.4M8.2 13.6h4M8.2 16.6h8.4"/></symbol>
+  <symbol id="i-discover" viewBox="0 0 24 24"><path d="M18.6 9.5A7.25 7.25 0 1 1 14 5.45"/><circle cx="16.8" cy="6.95" r="1.3" style="fill:var(--sceau-point,currentColor);stroke:none"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4.8 5h14.4a1.3 1.3 0 0 1 1.3 1.3v10.4a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V6.3A1.3 1.3 0 0 1 4.8 5zM3.5 9h17M7.5 12l2 1.7-2 1.7M12 15.4h4.5"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
+<script src="assets/js/magasin.js?v=03634a6c" defer></script>
+<script src="assets/js/contenu.js?v=a08137e5" data-edition-js="assets/js/edition.js?v=66401720" data-edition-css="assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
@@ -574,9 +618,9 @@
 <script src="assets/js/main.js?v=90b48eda" defer></script>
 <script src="assets/js/motion.js?v=71f60848" defer></script>
 <script src="assets/js/photos.js?v=733d3108" defer></script>
-<script src="assets/js/architecture.js?v=540dec94" defer></script>
+<script src="assets/js/architecture.js?v=8ff35772" defer></script>
 <!-- /pied -->
-<script src="assets/js/polymere.js?v=a543fc96" defer></script>
-<script src="assets/js/industries.js?v=c8835380" defer></script>
+<script src="assets/js/polymere.js?v=355aad03" defer></script>
+<script src="assets/js/industries.js?v=3a39bea0" defer></script>
 </body>
 </html>

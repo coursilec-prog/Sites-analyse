@@ -544,19 +544,14 @@
   "mustLimit": 6,
   "starts": [
     {
-      "id": "replace",
-      "name": "Replace or improve an existing polymer",
-      "detail": "You have a reference material and want better performance, a safer profile or a bio based alternative"
+      "id": "data",
+      "name": "Improve a product with our own R&D data",
+      "detail": "You already have trials and measurements, and want to know which trials to run next, and which to skip"
     },
     {
-      "id": "design",
-      "name": "Design a new structure for a defined target",
-      "detail": "You know the property window and need a polymer that does not exist yet"
-    },
-    {
-      "id": "explore",
-      "name": "Explore what polymers could do in our domain",
-      "detail": "You want a wider view of what new structures could bring to your portfolio"
+      "id": "spec",
+      "name": "Meet a specification no current material reaches",
+      "detail": "You know the values the material has to reach, and nothing on the market gets there"
     }
   ],
   "regulations": [
@@ -608,7 +603,7 @@
     },
     {
       "id": "open",
-      "name": "Exploratory"
+      "name": "No fixed date"
     }
   ],
   "quantities": [
@@ -621,60 +616,65 @@
       "name": "Tens of grams"
     },
     {
-      "id": "pilot",
-      "name": "Pilot scale"
+      "id": "kilo",
+      "name": "Up to 1 kg"
+    }
+  ],
+  "records": [
+    {
+      "id": "few",
+      "name": "Under 100"
+    },
+    {
+      "id": "some",
+      "name": "100 to 1000"
+    },
+    {
+      "id": "many",
+      "name": "Over 1000"
     }
   ],
   "notesMax": 400,
   "offers": [
     {
+      "id": "perform",
+      "href": "perform.html",
+      "name": "Perform",
+      "need": "Improve a product",
+      "line": "a model trained on your own R&D data",
+      "delivered": "Database, trained model, software",
+      "summary": "We turn your R&D data into a model that tells you which trials to run, and which to skip: AI only, no new material needed"
+    },
+    {
       "id": "discover",
       "href": "discover.html",
-      "number": "01",
       "name": "Discover",
-      "duration": "Optimal results in 6 to 9 months",
-      "short": "6 to 9 months",
-      "summary": "We start from your target properties: our AI models propose new polymer structures, the lab synthesises and tests the selected candidates, and every result refines the models",
+      "need": "Meet a specification",
+      "line": "a new polymer, designed and validated for you",
+      "delivered": "A validated polymer, up to 1 kg",
+      "summary": "We design, validate and deliver the qualified polymer: design, synthesis and tests run in our lab, with patented boron chemistry when it helps",
+      "duration": "6 to 9 months",
       "range": [
         6,
         9
-      ]
-    },
-    {
-      "id": "perform",
-      "href": "perform.html",
-      "number": "02",
-      "name": "Perform",
-      "duration": "Results in 2 to 3 months",
-      "short": "2 to 3 months",
-      "summary": "Our patented chemistry synthesises samples of new structures and tests them against your requirements, then we prepare scale up with partners",
-      "range": [
-        2,
-        3
-      ]
+      ],
+      "proof": "Public proof, 2026: five polymers designed by our AI, 50 g each, synthesised in a few weeks and sent to a client for testing"
     }
   ],
   "rules": {
-    "explore": {
-      "offer": "discover",
-      "why": "You want to see what new polymers could do across a whole domain: Discover starts with AI models fine tuned to your portfolio, then designs the structures they point to",
-      "also": "perform",
-      "alsoWhy": "once a candidate is worth putting on the bench as tested samples"
-    },
-    "design": {
-      "offer": "discover",
-      "why": "You need a structure that does not exist yet, for a target you can define: Discover is inverse design, rounds between AI models and lab close in on your property window",
-      "also": "perform",
-      "alsoWhy": "to benchmark first samples against your requirements within 2 to 3 months"
-    },
-    "replace": {
+    "data": {
       "offer": "perform",
-      "why": "You start from a known polymer and a list of requirements: Perform synthesises samples of new structures and tests them against your reference, the fastest way to compare",
+      "why": "You have a product to improve and your own R&D data: Perform trains a model on that data, so your team runs the trials worth running and skips the others, while your data and your tests stay with you",
       "also": "discover",
-      "alsoWhy": "if the first samples show that the target calls for AI guided design"
+      "alsoWhy": "if your specification turns out to be out of reach for current materials"
+    },
+    "spec": {
+      "offer": "discover",
+      "why": "You have a specification that no current material meets: Discover designs a new polymer for it, then synthesises and tests it in our lab until you receive a validated material",
+      "also": "perform",
+      "alsoWhy": "if you also have a product to improve and R&D data on it"
     }
   },
-  "proof": "Public proof, 2026: five polymers designed by our AI, 50 g each, synthesised in a few weeks and sent to a client for testing",
   "ui": {
     "refPrefix": "SYN CH",
     "continue": "Continue",
@@ -705,7 +705,7 @@
       "set": "Sheet updated, {field}: {value}",
       "cleared": "Sheet updated, {field} cleared",
       "step": "Step {n} of 4, {name}",
-      "offer": "Recommended starting point: {offer}, {duration}",
+      "offer": "Recommended offer: {offer}, {line}",
       "reset": "Challenge cleared, new reference {ref}"
     }
   },
@@ -718,7 +718,8 @@
     "start": "Starting point",
     "regulatory": "Regulatory context",
     "horizon": "Desired horizon",
-    "quantity": "First trials",
+    "records": "Trials on record",
+    "quantity": "Quantity needed",
     "notes": "Notes",
     "offer": "Recommended offer"
   },
@@ -730,7 +731,8 @@
     "reference": "Reference",
     "date": "Date",
     "empty": "Not specified",
-    "offerTitle": "Recommended starting point",
+    "offerTitle": "Recommended offer",
+    "delivered": "What you receive",
     "why": "Why this offer",
     "also": "Also worth discussing",
     "link": "Link to this brief",

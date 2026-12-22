@@ -21,7 +21,7 @@
   .tec-ouverture .ouverture-page__aside { grid-column: 8 / span 5; }
 }
 .tec-ouverture__titre { white-space: normal; }
-.tec-piliers { position: relative; display: grid; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.tec-piliers { position: relative; display: grid; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .tec-pilier { position: relative; }
 .tec-pilier + .tec-pilier { border-top: 1px solid var(--ligne); }
 .tec-pilier__lien { display: grid; grid-template-columns: 34px minmax(0, 1fr) 20px; gap: 0 14px; align-items: start; padding: 22px 22px 24px 20px;
@@ -30,7 +30,7 @@
 .tec-pilier:last-child .tec-pilier__lien { border-radius: 0 0 var(--rayon) var(--rayon); }
 .tec-pilier__num { position: relative; padding-top: 1px; font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; color: var(--texte-doux);
   font-variant-numeric: tabular-nums; }
-.tec-pilier__num::after { content: ''; position: absolute; left: 1px; top: calc(100% + 8px); width: 5px; height: 5px; border-radius: 50%; background: var(--carmin);
+.tec-pilier__num::after { content: ''; position: absolute; left: 1px; top: calc(100% + 8px); width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point);
   opacity: 0; transform: scale(.3); transition: opacity .3s, transform .45s var(--courbe); }
 .tec-pilier__corps { display: grid; gap: 6px; min-width: 0; }
 .tec-pilier__nom { font-family: var(--mono); font-size: .75rem; font-weight: 500; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
@@ -50,7 +50,7 @@
 
 /* 2. Sommaire : rangée de pilules sous l'ouverture sur téléphone, barre collante sous l'en tête dès 900 px
    main.js pose aria-current="true" sur le lien de la partie lue ; societe.js pose .est-colle et la progression de lecture */
-.tec-sommaire { position: relative; z-index: 40; border-block: 1px solid var(--ligne); background: rgba(249, 249, 249, .88);
+.tec-sommaire { position: relative; z-index: 40; border-block: 1px solid var(--ligne); background: rgba(var(--papier-rgb), .88);
   -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
 .tec-sommaire__titre { display: none; }
 ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(--marge)); padding: 12px var(--marge); overflow-x: auto; scrollbar-width: none;
@@ -61,7 +61,7 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
   transition: background-color .3s, border-color .3s, color .3s; }
 .tec-sommaire__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; color: var(--texte-doux); transition: color .3s; }
 .tec-sommaire__liste a[aria-current="true"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
-.tec-sommaire__liste a[aria-current="true"] .tec-sommaire__num { color: var(--acier-clair); }
+.tec-sommaire__liste a[aria-current="true"] .tec-sommaire__num { color: var(--sur-encre); }
 .tec-sommaire__progression { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; }
 .tec-sommaire__progression span { display: block; height: 100%; background: var(--encre); transform: scaleX(0); transform-origin: left center; }
 @media (min-width: 900px) {
@@ -78,7 +78,7 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
     background: linear-gradient(var(--encre), var(--encre)) 0 100% / 0 1px no-repeat; transition: color .3s, background-size .5s var(--courbe); }
   .tec-sommaire__num { position: relative; }
   .tec-sommaire__num::before { content: ''; position: absolute; left: -12px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%;
-    background: var(--carmin); opacity: 0; transform: scale(.3); transition: opacity .3s, transform .45s var(--courbe); }
+    background: var(--carmin-point); opacity: 0; transform: scale(.3); transition: opacity .3s, transform .45s var(--courbe); }
   .tec-sommaire__liste a:hover { color: var(--encre); background-size: 100% 1px; }
   .tec-sommaire__liste a[aria-current="true"] { background: linear-gradient(var(--encre), var(--encre)) 0 100% / 100% 1px no-repeat; color: var(--encre); }
   .tec-sommaire__liste a[aria-current="true"] .tec-sommaire__num { color: var(--encre); }
@@ -97,7 +97,7 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
   .tec-chimie__fiche { grid-column: 9 / span 4; }
 }
 .tec-monomeres { min-width: 0; }
-.tec-monomeres__plaque { background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.tec-monomeres__plaque { background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .tec-monomeres__tete { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--ligne); font-family: var(--mono);
   font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-doux); }
 .tec-monomeres__liste { display: grid; }
@@ -114,7 +114,7 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 .tec-monomere__nom { font-size: 1.1875rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
 .tec-monomere__exemple { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
 .tec-monomere:hover { background: var(--givre); }
-.tec-monomere:hover .tec-monomere__halo { fill: rgba(117, 154, 171, .3); }
+.tec-monomere:hover .tec-monomere__halo { fill: rgba(var(--acier-rgb), .3); }
 .tec-monomere:hover .tec-monomere__vinyle { stroke: var(--encre); }
 .tec-monomeres__chaine { display: grid; gap: 6px; padding: 16px 20px 14px; border-top: 1px solid var(--ligne); }
 .tec-monomeres__etiquette { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase;
@@ -136,7 +136,7 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 
 /* 4. IA : la démarche inversée en trois panneaux reliés (cible, modèles, recette), puis quatre capacités */
 .tec-inverse { min-width: 0; }
-.tec-inverse__plaque { display: grid; background: var(--blanc); border: 1px solid rgba(21, 25, 28, .08); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.tec-inverse__plaque { display: grid; background: var(--blanc); border: 1px solid rgba(var(--encre-rgb), .08); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .tec-inverse__panneau { display: grid; gap: 18px; align-content: start; min-width: 0; padding: clamp(22px, 2.4vw, 32px); }
 .tec-inverse__tete { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--encre); }
 .tec-inverse__num { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--ligne-forte); border-radius: 50%; color: var(--acier-fonce);
@@ -162,7 +162,7 @@ ul.tec-inverse__operations { display: grid; gap: 4px; font-size: .9375rem; line-
 .tec-inverse__candidat--retenu { color: var(--encre); }
 .tec-inverse__candidat--retenu .tec-inverse__barre span { background: var(--acier-fonce); }
 .tec-inverse__candidat--retenu .tec-inverse__barre::after { content: ''; position: absolute; top: 50%; left: calc(var(--f) * 100%); width: 7px; height: 7px; margin: -3.5px 0 0 6px;
-  border-radius: 50%; background: var(--carmin); }
+  border-radius: 50%; background: var(--carmin-point); }
 .tec-inverse__panneau--recette { background: var(--brume); }
 /* liaison : une flèche fine et son mot, verticale sur téléphone, horizontale sur grand écran */
 .tec-inverse__liaison { position: relative; display: flex; align-items: center; gap: 12px; height: 56px; margin-inline: clamp(22px, 2.4vw, 32px); }
@@ -211,12 +211,12 @@ ul.tec-inverse__operations { display: grid; gap: 4px; font-size: .9375rem; line-
 .tec-espace__visuel { position: sticky; top: var(--entete-h); z-index: 3; margin-inline: calc(-1 * var(--marge)); padding: 10px var(--marge) 12px; background: var(--papier);
   border-bottom: 1px solid var(--ligne); }
 .tec-espace__visuel::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 32px; pointer-events: none;
-  background: linear-gradient(var(--papier), rgba(249, 249, 249, 0)); }
+  background: linear-gradient(var(--papier), rgba(var(--papier-rgb), 0)); }
 .tec-espace__figure { width: min(100%, 42svh); margin-inline: auto; }
-.tec-espace__cadre { position: relative; aspect-ratio: 1 / 1; --repere: rgba(21, 25, 28, .3); }
+.tec-espace__cadre { position: relative; aspect-ratio: 1 / 1; --repere: rgba(var(--encre-rgb), .3); }
 .tec-espace__cadre > .polymere { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tec-espace__cadre::before { content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity .8s var(--courbe);
-  background: radial-gradient(circle, rgba(74, 109, 125, .3) 1px, transparent 1.5px) 50% 50% / 22px 22px;
+  background: radial-gradient(circle, rgba(var(--acier-fonce-rgb), .3) 1px, transparent 1.5px) 50% 50% / 22px 22px;
   -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); }
 .tec-espace__cadre:has(.polymere__toile)::before { opacity: 0; }
 .tec-espace__cadre.reperes:has(.polymere__toile)::after { display: none; }
@@ -231,6 +231,7 @@ ul.tec-inverse__operations { display: grid; gap: 4px; font-size: .9375rem; line-
 .tec-espace__num > span:first-child { color: var(--encre); font-weight: 500; }
 .tec-espace__lieu { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
   font-size: .625rem; color: var(--texte-doux); }
+[data-iso] > .tec-espace__lieu { margin-left: 14px; }
 .tec-espace__texte { max-width: 30em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.55; color: var(--texte-doux); }
 /* clé de lecture de la figure, signes dessinés en CSS */
 ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; border-top: 1px dashed var(--ligne-forte); font-family: var(--mono); font-size: .6875rem;
@@ -248,7 +249,7 @@ ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; b
 .tec-cle__signe--zone { width: 16px; height: 12px; background: var(--brume); border-left: 1px dashed var(--acier-fonce); border-bottom: 1px dashed var(--acier-fonce); }
 .tec-cle__signe--anneau { width: 9px; height: 9px; border: 1.5px solid var(--encre); border-radius: 50%; }
 .tec-cle__signe--carre { width: 8px; height: 8px; background: var(--encre); }
-.tec-cle__signe--carmin { width: 8px; height: 8px; background: var(--carmin); }
+.tec-cle__signe--carmin { width: 8px; height: 8px; background: var(--carmin-point); }
 .tec-cle__signe--fleche { width: 14px; height: 9px; border-top: 1.5px solid var(--acier-fonce); border-right: 1.5px solid var(--acier-fonce); border-radius: 0 9px 0 0; }
 .tec-cle__signe--fleche::after { content: ''; position: absolute; right: -4.5px; bottom: -2px; border: 3.5px solid transparent; border-top: 5px solid var(--acier-fonce); }
 @media (min-width: 900px) {
@@ -264,7 +265,7 @@ ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; b
   /* repère sur le rail : un anneau, plein carmin pour l'étape lue */
   .tec-espace__num::before { content: ''; position: absolute; left: calc(-1 * clamp(28px, 3vw, 44px) - 5px); top: 50%; width: 9px; height: 9px; margin-top: -5px;
     border: 1.5px solid var(--acier-fonce); border-radius: 50%; background: var(--papier); transition: background-color .4s, border-color .4s, transform .5s var(--courbe); }
-  .tec-espace__etape.est-actif .tec-espace__num::before { background: var(--carmin); border-color: var(--carmin); transform: scale(1.15); }
+  .tec-espace__etape.est-actif .tec-espace__num::before { background: var(--carmin-point); border-color: var(--carmin-point); transform: scale(1.15); }
 }
 
 /* 6. Méthode : variante de la boucle de l'accueil. Visuel boucle à gauche, quatre étapes détaillées en grille à droite ;
@@ -274,7 +275,7 @@ ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; b
 .tec-boucle__cadre { position: relative; width: min(100%, 540px); aspect-ratio: 1 / 1; margin-inline: auto; }
 .tec-boucle__cadre > .polymere { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .tec-boucle__cadre::before { content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity .8s var(--courbe);
-  background: radial-gradient(circle, rgba(169, 195, 207, .3) 1px, transparent 1.5px) 50% 50% / 22px 22px;
+  background: radial-gradient(circle, rgba(var(--acier-clair-rgb), .3) 1px, transparent 1.5px) 50% 50% / 22px 22px;
   -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); }
 .tec-boucle__cadre:has(.polymere__svg)::before { opacity: 0; }
 .tec-boucle__cadre.reperes:has(.polymere__svg)::after { display: none; }
@@ -285,18 +286,18 @@ ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; b
 .tec-boucle__num { position: relative; display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: .75rem; letter-spacing: .1em;
   text-transform: uppercase; color: var(--acier-clair); }
 .tec-boucle__num .icone { width: 20px; height: 20px; }
-.tec-boucle__num::after { content: ''; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--carmin); opacity: 0; transform: scale(.3);
+.tec-boucle__num::after { content: ''; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: var(--carmin-point); opacity: 0; transform: scale(.3);
   transition: opacity .35s, transform .45s var(--courbe); }
 .tec-boucle__etape.est-actif .tec-boucle__num::after { opacity: 1; transform: none; }
 .tec-boucle__etape h3 { color: var(--nuit-texte); transition: color .45s var(--courbe); }
 .tec-boucle__texte { max-width: 30em; font-size: .9375rem; line-height: 1.55; color: var(--nuit-doux); transition: color .45s var(--courbe); }
-.tec-boucle__sortie { display: grid; gap: 3px; margin-top: 8px; padding-top: 12px; border-top: 1px dashed rgba(233, 239, 242, .18); font-size: .9375rem; line-height: 1.45;
+.tec-boucle__sortie { display: grid; gap: 3px; margin-top: 8px; padding-top: 12px; border-top: 1px dashed rgba(var(--nuit-texte-rgb), .18); font-size: .9375rem; line-height: 1.45;
   color: var(--nuit-texte); }
 .tec-boucle__sortie span { font-family: var(--mono); font-size: .65625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-clair); }
-.js:not(.capture) .tec-boucle__etape:not(.est-actif) h3 { color: rgba(233, 239, 242, .74); }
-.js:not(.capture) .tec-boucle__etape:not(.est-actif) .tec-boucle__texte { color: rgba(233, 239, 242, .56); }
+.js:not(.capture) .tec-boucle__etape:not(.est-actif) h3 { color: rgba(var(--nuit-texte-rgb), .74); }
+.js:not(.capture) .tec-boucle__etape:not(.est-actif) .tec-boucle__texte { color: rgba(var(--nuit-texte-rgb), .56); }
 .tec-boucle__retour { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--nuit-ligne); }
-.tec-boucle__retour-icone { display: inline-grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border: 1px solid rgba(169, 195, 207, .5); border-radius: 50%;
+.tec-boucle__retour-icone { display: inline-grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border: 1px solid rgba(var(--acier-clair-rgb), .5); border-radius: 50%;
   color: var(--acier-clair); }
 .tec-boucle__retour-icone .icone { width: 20px; height: 20px; }
 .tec-boucle__retour .mono { color: var(--acier-clair); }
@@ -325,26 +326,28 @@ ul.tec-cle { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; b
 }
 .tec-flacons { min-width: 0; }
 .tec-flacons__plaque { padding: 0 clamp(18px, 2.4vw, 32px) clamp(20px, 2.4vw, 28px); background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon);
-  --repere: rgba(21, 25, 28, .3); }
+  --repere: rgba(var(--encre-rgb), .3);
+  --flacon-bouchon: var(--encre); --flacon-stries: rgba(255, 255, 255, .28); --flacon-verre: rgba(255, 255, 255, .7); --flacon-trait: var(--encre);
+  --flacon-etiquette: var(--blanc); --flacon-graduation: var(--encre); --flacon-grain: var(--acier-fonce); }
 .tec-flacons__tete { margin-inline: calc(-1 * clamp(18px, 2.4vw, 32px)); padding-inline: clamp(18px, 2.4vw, 32px); border-top: 0; }
 ol.tec-flacons__rangee { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 12px; padding-top: clamp(28px, 3.4vw, 48px); }
 .tec-flacon { display: grid; justify-items: center; gap: 4px; min-width: 0; }
 .tec-flacon__dessin { width: 100%; max-width: 92px; height: auto; margin-bottom: 8px; overflow: visible; transition: transform .6s var(--courbe); }
-/* pièces du flacon (symbole #tec-flacon) ; la teinte de la poudre change d'un échantillon à l'autre */
+/* pièces du flacon (symbole #tec-flacon) : les copies de <use> ne voient que les variables, le thème sombre passe donc par elles ; la teinte de la poudre change d'un échantillon à l'autre */
 .tec-flacon:nth-child(1) { --poudre: #e6eef2; }
 .tec-flacon:nth-child(2) { --poudre: #f3efe6; }
 .tec-flacon:nth-child(3) { --poudre: #dfe9ee; }
 .tec-flacon:nth-child(4) { --poudre: #eef0ec; }
 .tec-flacon:nth-child(5) { --poudre: #e9e6ee; }
-.tec-flacon__bouchon { fill: var(--encre); }
-.tec-flacon__stries { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 1; }
-.tec-flacon__col { fill: rgba(255, 255, 255, .7); stroke: var(--encre); stroke-width: 1.25; stroke-linejoin: round; }
+.tec-flacon__bouchon { fill: var(--flacon-bouchon); }
+.tec-flacon__stries { fill: none; stroke: var(--flacon-stries); stroke-width: 1; }
+.tec-flacon__col { fill: var(--flacon-verre); stroke: var(--flacon-trait); stroke-width: 1.25; stroke-linejoin: round; }
 .tec-flacon__poudre { fill: var(--poudre, var(--brume)); }
 .tec-flacon__grain { opacity: .55; }
 .tec-flacon__surface { fill: none; stroke: var(--acier-fonce); stroke-width: 1; }
-.tec-flacon__etiquette { fill: var(--blanc); stroke: var(--encre); stroke-width: .75; }
-.tec-flacon__graduation { fill: none; stroke: var(--encre); stroke-width: .75; opacity: .45; }
-#tec-poudre circle { fill: var(--acier-fonce); }
+.tec-flacon__etiquette { fill: var(--flacon-etiquette); stroke: var(--flacon-trait); stroke-width: .75; }
+.tec-flacon__graduation { fill: none; stroke: var(--flacon-graduation); stroke-width: .75; opacity: .45; }
+#tec-poudre circle { fill: var(--flacon-grain); }
 .tec-flacon__num { width: calc(100% + 12px); padding-top: 12px; border-top: 1px solid var(--encre); font-family: var(--mono); font-size: .625rem; letter-spacing: .08em;
   text-align: center; text-transform: uppercase; color: var(--texte-doux); white-space: nowrap; }
 .tec-flacon__masse { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
@@ -403,7 +406,7 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 /* 11. Fondateurs : cartes blanches, monogramme en disque acier avec orbite pointillée (écho au logo et aux atomes) */
 .soc-fondateurs { display: grid; gap: var(--gouttiere); }
 .soc-fondateur { position: relative; display: flex; flex-direction: column; gap: 10px; padding: clamp(24px, 2.6vw, 36px); background: var(--blanc);
-  border: 1px solid rgba(21, 25, 28, .08); border-radius: var(--rayon); transition: border-color .35s var(--courbe), box-shadow .35s var(--courbe); }
+  border: 1px solid rgba(var(--encre-rgb), .08); border-radius: var(--rayon); transition: border-color .35s var(--courbe), box-shadow .35s var(--courbe); }
 .soc-fondateur:hover { border-color: var(--ligne-forte); box-shadow: var(--ombre-douce); }
 .soc-fondateur__haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .soc-fondateur__num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; color: var(--texte-doux); }
@@ -448,7 +451,7 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 .soc-jalon:last-child::before { display: none; }
 .soc-jalon:has(+ .soc-jalon--futur)::before { background: repeating-linear-gradient(to bottom, var(--ligne-forte) 0 4px, transparent 4px 9px); }
 .soc-jalon__noeud { position: absolute; left: 0; top: 3px; width: 15px; height: 15px; border: 1.5px solid var(--acier-fonce); border-radius: 50%; background: var(--papier); }
-.soc-jalon--retenu .soc-jalon__noeud { border-color: var(--carmin); background: var(--carmin); box-shadow: 0 0 0 4px rgba(156, 36, 52, .12); }
+.soc-jalon--retenu .soc-jalon__noeud { border-color: var(--carmin-point); background: var(--carmin-point); box-shadow: 0 0 0 4px rgba(var(--carmin-rgb), .12); }
 .soc-jalon--futur .soc-jalon__noeud { border-style: dashed; border-color: var(--texte-doux); }
 .soc-jalon__date { font-family: var(--mono); font-size: .75rem; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
 .soc-jalon__titre { margin-top: 2px; font-size: clamp(1.1875rem, 1.45vw, 1.375rem); font-weight: 500; line-height: 1.22; letter-spacing: -.014em; }
@@ -494,7 +497,7 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
 }
 
 /* 13. Investisseurs et écosystème : plaque de la levée (texte, aucun faux logo), logos des partenaires, mentions en texte */
-.soc-levee { position: relative; display: grid; background: var(--blanc); border: 1px solid rgba(21, 25, 28, .08); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.soc-levee { position: relative; display: grid; background: var(--blanc); border: 1px solid rgba(var(--encre-rgb), .08); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .soc-levee__montant { display: grid; gap: 10px; align-content: start; padding: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--ligne); }
 .soc-levee__etiquette { font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
 .soc-levee__chiffre { font-size: clamp(2.5rem, 4.6vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
@@ -550,22 +553,22 @@ ol.tec-flacons__parcours { display: grid; gap: 12px; margin-top: 28px; padding-t
   .soc-plan { grid-column: 7 / span 6; }
 }
 .soc-plan { min-width: 0; }
-.soc-plan__cadre { position: relative; overflow: hidden; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(21, 25, 28, .3); }
+.soc-plan__cadre { position: relative; overflow: hidden; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .soc-plan__cadre.reperes { overflow: visible; }
 .soc-plan__dessin { display: block; width: 100%; height: auto; border-radius: inherit; }
-.soc-plan__croix { fill: none; stroke: rgba(21, 25, 28, .1); stroke-width: 1; }
+.soc-plan__croix { fill: none; stroke: rgba(var(--encre-rgb), .1); stroke-width: 1; }
 .soc-plan__graduation { fill: none; stroke: var(--ligne-forte); stroke-width: 1; }
-.soc-plan__zone { fill: rgba(117, 154, 171, .1); stroke: rgba(74, 109, 125, .5); stroke-width: 1; stroke-dasharray: 3 4; }
-.soc-plan__zone--fine { fill: rgba(117, 154, 171, .07); }
+.soc-plan__zone { fill: rgba(var(--acier-rgb), .1); stroke: rgba(var(--acier-fonce-rgb), .5); stroke-width: 1; stroke-dasharray: 3 4; }
+.soc-plan__zone--fine { fill: rgba(var(--acier-rgb), .07); }
 .soc-plan__fleuve { fill: none; stroke: var(--acier); stroke-width: 1.5; stroke-linecap: round; }
 .soc-plan__fleuve--berge { stroke-width: 1; opacity: .45; }
-.soc-plan__route { fill: none; stroke: rgba(21, 25, 28, .3); stroke-width: 1; stroke-dasharray: 2 5; }
+.soc-plan__route { fill: none; stroke: rgba(var(--encre-rgb), .3); stroke-width: 1; stroke-dasharray: 2 5; }
 .soc-plan__aeroport rect { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.25; }
 .soc-plan__ville circle { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.25; }
 .soc-plan__ville .soc-plan__centre { fill: var(--encre); stroke: none; }
-.soc-plan__point { fill: var(--carmin); }
-.soc-plan__anneau { fill: none; stroke: var(--carmin); stroke-width: 1; }
-.soc-plan__onde { fill: none; stroke: var(--carmin); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.soc-plan__point { fill: var(--carmin-point); }
+.soc-plan__anneau { fill: none; stroke: var(--carmin-point); stroke-width: 1; }
+.soc-plan__onde { fill: none; stroke: var(--carmin-point); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .js:not(.capture) .soc-plan__onde { animation: soc-onde 3.2s var(--courbe) infinite; }
 .js:not(.capture) .soc-plan__onde--2 { animation-delay: 1.6s; }
 @keyframes soc-onde { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(3.6); } }

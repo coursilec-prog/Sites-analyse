@@ -23,8 +23,8 @@
 .con-reperes .con-reperes__sortie { width: 16px; height: 16px; margin-left: auto; transition: transform .45s var(--courbe); }
 .con-reperes a:hover .con-reperes__sortie { transform: translate(2px, -2px); }
 .con-reperes__point { position: relative; display: grid; place-items: center; flex: 0 0 20px; height: 20px; }
-.con-reperes__point::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--carmin); }
-.con-reperes__point::after { content: ''; position: absolute; inset: 2px; border: 1px solid var(--carmin); border-radius: 50%; opacity: 0; }
+.con-reperes__point::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--carmin-point); }
+.con-reperes__point::after { content: ''; position: absolute; inset: 2px; border: 1px solid var(--carmin-point); border-radius: 50%; opacity: 0; }
 .js:not(.capture) .con-reperes__point::after { animation: con-pouls 2.8s var(--courbe) infinite; }
 @keyframes con-pouls { 0% { opacity: .55; transform: scale(.35); } 70%, 100% { opacity: 0; transform: scale(1.3); } }
 
@@ -78,6 +78,7 @@
 .car-legende [data-equipe="ia"] .car-legende__marque { border-color: var(--acier); background: var(--acier); }
 .car-legende [data-equipe="business"] .car-legende__marque { border-style: dashed; }
 .car-legende__n { color: var(--encre); font-weight: 500; }
+[data-iso] > .car-legende__n { margin-left: 10px; }
 .car-chaine .legende { margin-top: 0; }
 .car-chaine[data-filtre] [data-equipe], .car-chaine[data-filtre] .car-liaison { opacity: .2; }
 .car-chaine[data-filtre="chimie"] [data-equipe="chimie"], .car-chaine[data-filtre="ia"] [data-equipe="ia"],
@@ -143,6 +144,21 @@
 .car-total { display: flex; align-items: flex-start; gap: 12px; margin-top: 28px; color: var(--texte-doux); font-size: .9375rem; line-height: 1.55; }
 .car-total .icone { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; color: var(--acier-fonce); }
 
+.car-vide { padding-block: 28px; border-top: 1px solid var(--encre); border-bottom: 1px solid var(--ligne); }
+/* 6 bis. Candidature : texte à gauche, formulaire à droite (mêmes champs et même confirmation que la page contact) */
+.car-candidature__grille { display: grid; gap: clamp(36px, 5vw, 56px) var(--gouttiere); }
+.car-candidature__texte { display: grid; gap: 1rem; align-content: start; }
+.car-candidature__texte .surtitre { margin-bottom: .25rem; }
+.car-candidature__texte > p:not(.surtitre) { max-width: 30em; }
+.car-candidature__corps { min-width: 0; }
+@media (min-width: 960px) {
+  .car-candidature__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+  .car-candidature__texte { grid-column: 1 / span 5; position: sticky; top: calc(var(--entete-h) + 32px); }
+  .car-candidature__corps { grid-column: 7 / -1; }
+}
+.con-mention a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.con-mention a:hover { color: var(--encre); }
+
 /* 7. Contact : deux voies, le défi matériau (recommandé, sur brume) et le message général */
 .con-ouverture .ouverture-page__pied { margin-top: clamp(44px, 5.5vw, 80px); }
 .con-voies { display: grid; gap: var(--gouttiere); }
@@ -151,17 +167,17 @@
 .con-voie > * { position: relative; z-index: 1; }
 .con-voie--defi { border-color: transparent; background: var(--brume); }
 .con-voie--defi::after { content: ''; position: absolute; top: 0; right: 0; width: min(52%, 420px); height: 100%; pointer-events: none; opacity: .7;
-  background: radial-gradient(circle, rgba(74, 109, 125, .28) 1px, transparent 1.5px) 0 0 / 18px 18px;
+  background: radial-gradient(circle, rgba(var(--acier-fonce-rgb), .28) 1px, transparent 1.5px) 0 0 / 18px 18px;
   -webkit-mask-image: linear-gradient(to left, #000, transparent); mask-image: linear-gradient(to left, #000, transparent); }
 .con-voie__haut { display: flex; align-items: center; justify-content: space-between; gap: 16px; align-self: stretch; margin-bottom: 6px; }
 @media (max-width: 479px) { .con-voie__haut .pictogramme { display: none; } }
-.con-voie--defi .pictogramme { border-color: rgba(21, 25, 28, .2); background: var(--papier); }
+.con-voie--defi .pictogramme { border-color: rgba(var(--encre-rgb), .2); background: var(--papier); }
 .con-voie__recommande { background: var(--papier); border-color: transparent; }
 .con-voie__label { color: var(--acier-fonce); }
 .con-voie__texte { max-width: 32em; color: var(--texte-doux); }
-.con-voie--defi .con-voie__texte { color: #4c5862; }
+.con-voie--defi .con-voie__texte { color: var(--texte-doux); }
 .con-voie__etapes { display: grid; align-self: stretch; gap: 0 var(--gouttiere); margin-top: 4px; }
-.con-voie__etapes li { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(21, 25, 28, .16); font-size: .9375rem; font-weight: 500; line-height: 1.35; }
+.con-voie__etapes li { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(var(--encre-rgb), .16); font-size: .9375rem; font-weight: 500; line-height: 1.35; }
 .con-voie__etapes .mono { font-size: .6875rem; color: var(--acier-fonce); }
 .con-voie .boutons { margin-top: auto; padding-top: 14px; }
 .con-voie__sujets { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -171,7 +187,7 @@
 .con-voie__sujets a::before { content: ''; position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border: 1.5px solid var(--acier);
   border-radius: 50%; transition: background-color .3s var(--courbe), border-color .3s var(--courbe), transform .45s var(--courbe); }
 .con-voie__sujets a:hover { border-color: var(--encre); background: var(--givre); }
-.con-voie__sujets a:hover::before { border-color: var(--carmin); background: var(--carmin); transform: scale(1.1); }
+.con-voie__sujets a:hover::before { border-color: var(--carmin-point); background: var(--carmin-point); transform: scale(1.1); }
 @media (min-width: 640px) {
   .con-voie__etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .con-voie__etapes li { display: grid; gap: 6px; align-content: start; padding-top: 14px; }
@@ -193,17 +209,17 @@
   .con-lieu { grid-column: 9 / span 4; }
 }
 .con-formulaire .champ__erreur { display: flex; align-items: baseline; gap: 8px; }
-.con-formulaire .champ__erreur::before { content: ''; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--carmin); transform: translateY(-1px); }
+.con-formulaire .champ__erreur::before { content: ''; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--carmin-point); transform: translateY(-1px); }
 .js:not(.capture) .con-formulaire .champ__erreur:not([hidden]) { animation: con-entree .35s var(--courbe) both; }
-.con-formulaire .saisie[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(156, 36, 52, .14); }
-.con-formulaire select.saisie:has(option[value=""]:checked) { color: #6c7780; }
+.con-formulaire .saisie[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(var(--carmin-rgb), .14); }
+.con-formulaire select.saisie:has(option[value=""]:checked) { color: var(--texte-pale); }
 .con-formulaire select.saisie option { color: var(--encre); }
 .con-sous { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 20px; }
 .con-compte { margin-left: auto; font-size: .6875rem; color: var(--texte-doux); white-space: nowrap; }
 .con-compte.est-proche { color: var(--carmin); }
 
 /* 9. Résumé des erreurs, conseils selon le sujet, rangée d'envoi */
-.con-resume { display: grid; gap: 8px; margin-bottom: 32px; padding: 18px 22px; border-left: 2px solid var(--carmin); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--blanc); }
+.con-resume { display: grid; gap: 8px; margin-bottom: 32px; padding: 18px 22px; border-left: 2px solid var(--carmin-point); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--blanc); }
 .con-resume:focus { outline: none; }
 .con-resume:focus-visible { outline: 2px solid var(--acier-fonce); outline-offset: 3px; }
 .con-resume__titre { font-weight: 500; }
@@ -243,7 +259,7 @@
 .con-plan { margin-top: 6px; }
 .con-plan__cadre { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid var(--ligne); border-radius: 2px; background: var(--blanc); }
 .con-plan__svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--acier); }
-.con-plan__trame { fill: none; stroke: rgba(21, 25, 28, .055); stroke-width: 1; }
+.con-plan__trame { fill: none; stroke: rgba(var(--encre-rgb), .055); stroke-width: 1; }
 .con-plan__axe { fill: none; stroke: var(--ligne); stroke-width: 1; }
 .con-plan__anneau { fill: none; stroke: var(--acier); stroke-width: 1; stroke-dasharray: 2 5; }
 .con-plan__anneau--plein { stroke-dasharray: none; opacity: .6; }
@@ -256,8 +272,8 @@
 .con-plan__cap { fill: none; stroke: var(--encre); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
 .con-plan__renvoi { fill: none; stroke: var(--encre); stroke-width: 1; }
 .con-plan__site { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.5; }
-.con-plan__point { fill: var(--carmin); }
-.con-plan__onde { fill: none; stroke: var(--carmin); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.con-plan__point { fill: var(--carmin-point); }
+.con-plan__onde { fill: none; stroke: var(--carmin-point); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .js:not(.capture) .con-plan__onde { animation: con-onde 3.6s var(--courbe) infinite; }
 .js:not(.capture) .con-plan__onde--deux { animation-delay: 1.8s; }
 @keyframes con-onde { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(3.4); } }
@@ -298,7 +314,7 @@
 .err-pendant-anneau { fill: var(--papier); stroke: var(--acier); stroke-width: 1.5; }
 .err-noeud { fill: var(--papier); stroke: var(--acier-fonce); stroke-width: 1.5; }
 .err-chaine__manque { transform-box: fill-box; transform-origin: center; }
-.err-chaine__manque circle { fill: none; stroke: var(--carmin); stroke-width: 1.5; stroke-dasharray: 3 4.2; }
+.err-chaine__manque circle { fill: none; stroke: var(--carmin-point); stroke-width: 1.5; stroke-dasharray: 3 4.2; }
 .err-chaine__droite { transform-box: view-box; transform-origin: 344px 56px; transform: translate(10px, 7px) rotate(5deg); }
 .js:not(.capture) .err-chaine__droite { animation: err-derive 6s ease-in-out infinite alternate; }
 @keyframes err-derive { from { transform: translate(6px, 4px) rotate(3deg); } to { transform: translate(14px, 10px) rotate(7deg); } }

@@ -1,8 +1,9 @@
 /* Synboli, script des pages Carrières et Contact (chargé après le pied, avec defer)
 
    1. Outils
-   2. Carrières : filtre des postes par équipe, curseur glissant, chaîne des postes, poste ouvert par son ancre
-   3. Contact : choix du sujet, conseils, validation accessible, message prêt dans la messagerie (mailto), copie
+   2. Carrières : filtre des postes par équipe, curseur glissant, chaîne des postes, poste ouvert par son ancre, choix du poste dans le formulaire de candidature
+   3. Contact et candidature (form data-contact) : sujet, conseils, validation accessible, demande gardée dans le navigateur
+      (SynboliContenu.demander, lue par le tableau de bord), message à ouvrir en courriel (mailto) ou à copier
 
    Aucun texte visible n'est écrit ici : les messages viennent du HTML (éléments masqués, attributs data-…)
    Avec ?capture=1 ou si l'on réduit les animations, rien ne glisse : tout est posé à l'état final
@@ -40,13 +41,45 @@
       }
     }
 
-    tous('details.car-poste').forEach(function (d) {
-      d.addEventListener('toggle', function () {
-        if (d.open && d.id && history.replaceState) history.replaceState(history.state, '', '#' + d.id);
+    doc.addEventListener('toggle', function (e) {
+      var d = e.target;
+      if (d.matches && d.matches('details.car-poste') && d.open && d.id && history.replaceState) history.replaceState(history.state, '', '#' + d.id);
+    }, true);
+
+    /* formulaire de candidature : les postes de la liste, dans le même ordre ; le bouton d'un poste choisit le sien */
+    var choix = doc.querySelector('[data-choix-poste]');
+    function majChoixPostes() {
+      if (!choix || !liste) return;
+      var valeur = choix.value;
+      while (choix.options.length > 1) choix.remove(1);
+      tous(':scope > li', liste).forEach(function (li) {
+        var d = li.querySelector('details'), t = li.querySelector('.poste__titre');
+        if (d && d.id && t) choix.add(new Option(t.textContent.trim(), d.id));
       });
+      choix.value = valeur;
+      if (choix.selectedIndex < 0) choix.selectedIndex = 0;
+    }
+    majChoixPostes();
+    doc.addEventListener('click', function (e) {
+      var lien = e.target.closest && e.target.closest('[data-postuler]');
+      if (!lien || !choix || e.defaultPrevented) return;
+      e.preventDefault();
+      var section = choix.closest('section'), form = choix.closest('form'), retour = section.querySelector('[data-envoye]:not([hidden]) [data-modifier]');
+      if (retour) retour.click();
+      choix.value = lien.getAttribute('data-postuler');
+      if (choix.selectedIndex < 0) choix.selectedIndex = 0;
+      section.scrollIntoView({ behavior: calme ? 'auto' : 'smooth' });
+      var premier = tous('input, textarea', form).filter(function (c) { return c.required && !c.value.trim(); })[0] || choix;
+      setTimeout(function () { premier.focus({ preventScroll: true }); }, calme ? 0 : 450);
     });
 
     if (!filtre || !liste) { ouvrirAncre(); return; }
+    /* liste refaite en direct par le tableau de bord */
+    doc.addEventListener('synboli:contenu', function () {
+      majChoixPostes();
+      lignes = tous(':scope > li[data-equipe]', liste);
+      choisir(courante);
+    });
 
     var boutons = tous('button[data-equipe]', filtre);
     var curseur = filtre.querySelector('[data-curseur]');
@@ -105,9 +138,7 @@
       });
     });
 
-    lignes.forEach(function (li) {
-      li.addEventListener('animationend', function () { li.classList.remove('est-entree'); });
-    });
+    liste.addEventListener('animationend', function (e) { if (e.target.parentNode === liste) e.target.classList.remove('est-entree'); });
 
     if (outils) outils.hidden = false;
     placer(true);
@@ -118,28 +149,32 @@
     window.addEventListener('hashchange', ouvrirAncre);
   }
 
-  /* 3. Contact */
+  /* 3. Contact et candidature */
 
-  function contact(S) {
-    var form = doc.querySelector('[data-contact]');
-    if (!form) return;
-
-    var sujet = form.querySelector('#c-sujet');
-    var message = form.querySelector('#c-message');
+  function contact(S, form) {
+    var zone = form.parentNode;
+    var source = form.getAttribute('data-contact') || 'contact';
+    var prefixe = '#' + (form.getAttribute('data-prefixe') || 'c') + '-';
+    var sujet = form.querySelector(prefixe + 'sujet');
+    var message = form.querySelector(prefixe + 'message');
     var compte = form.querySelector('[data-compte]');
-    var resume = doc.querySelector('[data-resume]');
-    var resumeTitre = doc.querySelector('[data-resume-titre]');
-    var resumeListe = doc.querySelector('[data-resume-liste]');
-    var envoye = doc.querySelector('[data-envoye]');
+    var resume = zone.querySelector('[data-resume]');
+    var resumeTitre = zone.querySelector('[data-resume-titre]');
+    var resumeListe = zone.querySelector('[data-resume-liste]');
+    var envoye = zone.querySelector('[data-envoye]');
     var conseils = tous('[data-conseil]', form);
     var tentative = false;
     var dernier = null;
     var calme = S.capture || S.reduit;
     var MOTIF_COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-    /* champs contrôlés : ceux qui portent required ou data-min */
+    /* champs contrôlés : ceux qui portent required, data-min ou data-adresse */
     var controles = tous('input, select, textarea', form).filter(function (c) {
-      return c.required || c.hasAttribute('data-min');
+      return c.required || c.hasAttribute('data-min') || c.hasAttribute('data-adresse');
+    });
+    /* une adresse web tapée sans https reçoit le sien */
+    tous('[data-adresse]', form).forEach(function (c) {
+      c.addEventListener('blur', function () { var v = c.value.trim(); if (/^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(v)) c.value = 'https://' + v; });
     });
 
     function erreurDe(champ) { return doc.getElementById(champ.id + '-erreur'); }
@@ -148,6 +183,7 @@
       var v = champ.value.trim();
       if (champ.required && !v) return 'vide';
       if (v && champ.type === 'email' && !MOTIF_COURRIEL.test(v)) return 'format';
+      if (v && champ.hasAttribute('data-adresse') && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v)) return 'format';
       var min = parseInt(champ.getAttribute('data-min'), 10);
       if (v && min && v.length < min) return 'court';
       return null;
@@ -275,11 +311,13 @@
       return champ.value.trim();
     }
 
+    function lire(nom) { var c = form.querySelector(prefixe + nom); return c ? valeurDe(c) : ''; }
+
     function composer() {
       var choisi = sujet.options[sujet.selectedIndex];
       var a = (choisi && choisi.getAttribute('data-destinataire')) || form.getAttribute('data-destinataire');
-      var nom = valeurDe(form.querySelector('#c-nom'));
-      var societe = valeurDe(form.querySelector('#c-societe'));
+      var nom = lire('nom');
+      var societe = lire('societe');
       var titre = remplir(form.getAttribute(societe ? 'data-sujet-societe' : 'data-sujet'), { topic: valeurDe(sujet), name: nom, company: societe });
       var details = tous('[data-libelle]', form).filter(function (c) { return c !== message && valeurDe(c); }).map(function (c) {
         return c.getAttribute('data-libelle') + DEUX_POINTS + valeurDe(c);
@@ -303,7 +341,9 @@
       if (resume) resume.hidden = true;
 
       dernier = composer();
+      var garde = garder();
       if (envoye) {
+        tous('[data-si]', envoye).forEach(function (x) { x.hidden = x.getAttribute('data-si') !== (garde ? 'garde' : 'refus'); });
         envoye.querySelector('[data-envoye-a]').textContent = dernier.a;
         envoye.querySelector('[data-envoye-sujet]').textContent = dernier.sujet;
         envoye.querySelector('[data-envoye-lien]').href = dernier.lien;
@@ -313,8 +353,22 @@
         envoye.focus({ preventScroll: true });
         envoye.scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' });
       }
-      if (!S.capture) window.location.href = dernier.lien;
     });
+
+    /* la demande rejoint le tableau de bord de la démonstration ; un message corrigé puis renvoyé met à jour la même demande */
+    var demande = null;
+    function garder() {
+      var api = window.SynboliContenu, details = {};
+      if (source === 'candidature') details = { reference: sujet.value, poste: sujet.value ? valeurDe(sujet) : '', lien: lire('lien') };
+      else ['offre', 'application'].forEach(function (k) { if (lire(k)) details[k] = lire(k); });
+      var recu = api && api.demander({ id: demande, source: source, nom: lire('nom'), societe: lire('societe'), email: lire('email'),
+        sujet: source === 'candidature' ? valeurDe(sujet) : sujet.value, message: message.value.trim(), details: details });
+      if (!recu || !recu.garde) return false;
+      demande = recu.id;
+      var tableau = envoye && envoye.querySelector('[data-envoye-tableau]');
+      if (tableau) tableau.href = tableau.getAttribute('href').split('#')[0] + '#/demandes/' + demande;
+      return true;
+    }
 
     /* message prêt : copier, ou revenir au formulaire pour le modifier */
     var copier = envoye && envoye.querySelector('[data-copier]');
@@ -365,7 +419,7 @@
   function demarrer() {
     var S = window.Synboli || {};
     carrieres(S);
-    contact(S);
+    tous('[data-contact]').forEach(function (form) { contact(S, form); });
   }
   if (window.Synboli) demarrer(); else doc.addEventListener('synboli:pret', demarrer, { once: true });
 })();

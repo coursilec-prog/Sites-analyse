@@ -2,14 +2,15 @@
    Complète le socle sans le modifier : navigation à sept entrées et deux panneaux, sélecteur de langue,
    pied de page (lettre d'information, liens légaux), et les composants communs aux nouvelles pages
 
-   1. En tête : sept entrées, sélecteur de langue EN / FR
-   2. Panneau Offers (deux offres)
+   1. En tête : sept entrées, sélecteur de langue EN / FR, bascule de thème
+   2. Les deux offres : tons, sceau, panneau Offers
    3. Menu mobile : sept entrées, langue
    4. Pied : cinq colonnes, lettre d'information, liens légaux
    5. Lettre d'information (formulaire data-infolettre, clair ou nuit)
    6. Actualités : registre daté (news.html), bandeau des trois dernières (accueil, société), compléments de l'accueil
    7. Passages à compléter (privacy.html)
-   8. Capture et mouvement réduit */
+   8. Contenus du tableau de bord (contenu.js) : attente, bandeau d'annonce, rappel d'aperçu, pages masquées, mise à jour en direct
+   9. Capture et mouvement réduit */
 
 /* 1. En tête
    La pastille « Mockup » vit à droite du logo (position fixe, environ 72 px de large) : la colonne de gauche lui garde sa place
@@ -25,10 +26,10 @@
 /* tablette : la bascule reste visible à côté du bouton, le menu plein écran la reprend */
 @media (min-width: 700px) and (max-width: 1079.98px) { .entete__langues { display: inline-flex; margin-right: 6px; } }
 @media (min-width: 1080px) {
-  .entete__barre { grid-template-columns: minmax(200px, 1fr) auto minmax(max-content, 1fr); gap: 16px; }
+  .entete__barre { grid-template-columns: minmax(200px, 1fr) auto minmax(max-content, 1fr); gap: clamp(8px, 4vw - 35.2px, 16px); }
   .entete__langues { display: inline-flex; margin-right: 2px; }
   .entete__actions { gap: 8px; }
-  .nav__liste { gap: clamp(14px, 1.75vw, 32px); }
+  .nav__liste { gap: clamp(11px, 5.6vw - 49.5px, 32px); }
 }
 @media (min-width: 1080px) and (max-width: 1279.98px) {
   .nav__lien { font-size: .875rem; }
@@ -38,42 +39,75 @@
 }
 @media (min-width: 1280px) { .entete__barre { gap: 24px; } .entete__actions { gap: 12px; } }
 
-/* 2. Panneau Offers : deux offres côte à côte, pictogramme au trait à la place de la vignette */
+/* Thème : le disque de la marque, à moitié plein ; il se retourne quand on change de thème */
+.theme-bascule { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--encre); cursor: pointer; }
+.theme-bascule__disque { position: relative; width: 18px; height: 18px; overflow: hidden; border: 1.5px solid currentColor; border-radius: 50%; transition: transform .7s var(--mv-sortie, var(--courbe)); }
+.theme-bascule__disque::before { content: ''; position: absolute; inset: 0 50% 0 0; background: currentColor; }
+.theme-bascule[aria-pressed="true"] .theme-bascule__disque { transform: rotate(180deg); }
+.theme-bascule::after { content: ''; position: absolute; inset: 5px; border: 1px solid var(--ligne-forte); border-radius: 50%; opacity: 0; transform: scale(.7);
+  transition: opacity .3s, transform .5s var(--courbe); }
+.theme-bascule:hover::after { opacity: 1; transform: none; }
+[data-theme-fixe] :is(.theme-bascule, .menu-mobile__theme) { display: none; }
+@media (max-width: 1079.98px) { .entete__actions { gap: 8px; } }
+@media (min-width: 1080px) { .theme-bascule { margin-inline: -10px -6px; } }
+
+/* 2. Les deux offres
+   .ton-perform ou .ton-discover, sur un bloc ou sur une page entière, pose --offre et ses dérivés : les composants ne citent jamais une offre
+   .sceau : le pictogramme de l'offre dans son aplat, <span class="sceau"><svg class="icone"><use href="#i-perform"/></svg></span> */
+.ton-perform { --offre: var(--perform); --offre-rgb: var(--perform-rgb); --offre-fond: var(--perform-fond); --offre-texte: var(--perform-texte);
+  --offre-plein: var(--perform-plein); --offre-sur: var(--perform-sur); }
+.ton-discover { --offre: var(--discover); --offre-rgb: var(--discover-rgb); --offre-fond: var(--discover-fond); --offre-texte: var(--discover-texte);
+  --offre-plein: var(--discover-plein); --offre-sur: var(--discover-sur); --sceau-point: var(--cuivre); }
+.sceau { --cote: 48px; display: inline-grid; place-items: center; flex: 0 0 auto; width: var(--cote); height: var(--cote); border-radius: 20%;
+  background: var(--offre-plein); color: var(--offre-sur); }
+.sceau .icone { width: calc(var(--cote) * .78); height: calc(var(--cote) * .78); stroke-width: 1.75; }
+.sceau--petit { --cote: 32px; }
+.sceau--grand { --cote: 64px; }
+
+/* Panneau Offers : deux offres côte à côte, le sceau à la place de la vignette */
 .mega--offres .mega__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mega__offre { grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: 18px; padding: 16px 14px; }
-.mega__picto { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--ligne-forte); border-radius: 50%; color: var(--acier-fonce);
-  transition: background-color .3s, border-color .3s, color .3s; }
-.mega__picto .icone { width: 24px; height: 24px; }
-.mega__offre:hover .mega__picto { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.mega__offre .sceau { --cote: 56px; transition: transform .5s var(--courbe); }
+.mega__offre:hover .sceau { transform: translateY(-3px); }
 .mega__num { display: block; margin-bottom: 4px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acier-fonce); }
+.mega__offre .mega__num { color: var(--offre-texte); }
 .mega__offre .mega__nom { font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.15; }
 .mega__offre .mega__resume { max-width: 26em; margin-top: 6px; font-size: .9375rem; }
-.mega__duree { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--encre); }
-.mega__duree::before { content: ''; width: 18px; height: 1px; background: var(--acier); }
+.mega__livre { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-family: var(--mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--encre); }
+.mega__livre::before { content: ''; flex: 0 0 auto; width: 18px; height: 2px; background: var(--offre); }
 
 /* Panneau Applications : noms plus longs que les anciens secteurs ; entre 1080 et 1279 px, deux colonnes de trois lignes */
 .mega__nom { line-height: 1.25; }
 /* page en cours : le point carmin passe devant le nom, comme devant l'entrée du menu */
 .mega__lien[aria-current="page"] .mega__nom::after { content: none; }
-.mega__lien[aria-current="page"] .mega__nom::before { content: ''; flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin); }
+.mega__lien[aria-current="page"] .mega__nom::before { content: ''; flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); }
 @media (min-width: 1080px) and (max-width: 1279.98px) {
   .mega:not(.mega--offres) .mega__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
   .mega:not(.mega--offres) .mega__lien { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 8px 10px; }
   .mega__titre { font-size: 1.25rem; }
 }
 
-/* 3. Menu mobile : sept entrées un peu plus serrées, libellé « Offer 01 » en mono, langue sous le bouton */
+/* 3. Menu mobile : sept entrées un peu plus serrées, besoin de chaque offre en mono, langue sous le bouton */
 .menu-mobile__corps { gap: 30px; }
 .menu-mobile__principal a { padding: 12px 0 10px; font-size: clamp(1.75rem, 8.2vw, 2.5rem); }
 .menu-mobile__principal a .mono { flex: 0 0 auto; white-space: nowrap; }
 .menu-mobile__industries a { padding-block: 6px; font-size: 1rem; line-height: 1.25; }
 .menu-mobile__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.menu-mobile__theme { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.menu-mobile__theme > .mono { color: var(--texte-doux); }
+.theme-choix { display: inline-flex; padding: 3px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule); }
+.theme-choix__bouton { min-width: 92px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--pilule); background: none; color: var(--texte-doux); font-size: .9375rem;
+  font-weight: 500; line-height: 1; cursor: pointer; transition: background-color .3s, color .3s; }
+.theme-choix__bouton:hover { color: var(--encre); }
+.theme-choix__bouton[aria-pressed="true"] { background: var(--encre); color: var(--blanc); }
 /* dès 700 px, le bouton et la bascule de langue sont déjà dans l'en tête, au dessus du menu ouvert */
 @media (min-width: 700px) { .menu-mobile__actions { display: none; } }
 .menu-mobile__langues { font-size: .75rem; }
 .menu-mobile__langues .langues__courant, .menu-mobile__langues .langues__lien { min-width: 44px; height: 48px; padding: 0 10px; }
 .menu-mobile__langues .langues__courant::after { left: 10px; right: 10px; top: calc(50% + 10px); }
 .menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc { --i: 2; }
+.menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc { --i: 3; }
 
 /* 4. Pied : lettre d'information entre les coordonnées et les soutiens, liens légaux en ligne */
 .pied__lettre { display: grid; gap: 20px var(--gouttiere); padding-block: 32px; border-top: 1px solid var(--nuit-ligne); }
@@ -91,8 +125,8 @@
 }
 
 /* 5. Lettre d'information : un champ et un bouton dans la même pilule ; le message de confirmation est dans le HTML */
-.infolettre { display: grid; gap: 10px; min-width: 0; }
-.infolettre__champ { display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 5px 5px 5px 20px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
+.infolettre { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.infolettre__champ { display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 5px 5px 5px 20px; border: 1px solid var(--champ-bord); border-radius: var(--pilule);
   background: var(--blanc); transition: border-color .25s; }
 .infolettre__champ:focus-within { border-color: var(--encre); }
 .infolettre__saisie { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--encre); font: inherit; font-size: 1rem; }
@@ -110,21 +144,21 @@
 .infolettre__message span { display: inline-flex; align-items: center; gap: 8px; color: var(--encre); font-weight: 500; }
 .infolettre__message span[data-cas="vide"], .infolettre__message span[data-cas="format"] { color: var(--carmin); }
 .infolettre__message .icone { flex: 0 0 auto; width: 16px; height: 16px; color: var(--acier-fonce); }
-.infolettre.est-en-erreur .infolettre__champ { border-color: var(--carmin); }
+.infolettre.est-en-erreur .infolettre__champ { border-color: var(--carmin-point); }
 .infolettre.est-inscrite .infolettre__champ { border-color: var(--acier); }
-.infolettre--nuit .infolettre__champ { border-color: rgba(233, 239, 242, .28); background: rgba(233, 239, 242, .04); }
+.infolettre--nuit .infolettre__champ { border-color: rgba(var(--nuit-texte-rgb), .42); background: rgba(var(--nuit-texte-rgb), .04); }
 .infolettre--nuit .infolettre__champ:focus-within { border-color: var(--nuit-texte); }
 .infolettre--nuit .infolettre__saisie { color: var(--nuit-texte); }
 .infolettre--nuit .infolettre__saisie::placeholder { color: var(--nuit-doux); }
 .infolettre--nuit .infolettre__bouton { background: var(--nuit-texte); color: var(--nuit); }
-.infolettre--nuit .infolettre__bouton:hover { background: var(--blanc); }
+.infolettre--nuit .infolettre__bouton:hover { background: var(--craie); }
 .infolettre--nuit .infolettre__note, .infolettre--nuit .infolettre__message { color: var(--nuit-doux); }
 .pied__corps .infolettre--nuit .infolettre__note a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .infolettre--nuit .infolettre__note a:hover { color: var(--nuit-texte); }
 .infolettre--nuit .infolettre__message span { color: var(--nuit-texte); }
-.infolettre--nuit .infolettre__message span[data-cas="vide"], .infolettre--nuit .infolettre__message span[data-cas="format"] { color: #e9a3ad; }
+.infolettre--nuit .infolettre__message span[data-cas="vide"], .infolettre--nuit .infolettre__message span[data-cas="format"] { color: var(--carmin-clair); }
 .infolettre--nuit .infolettre__message .icone { color: var(--acier-clair); }
-.infolettre--nuit.est-en-erreur .infolettre__champ { border-color: #e9a3ad; }
+.infolettre--nuit.est-en-erreur .infolettre__champ { border-color: var(--carmin-clair); }
 @media (max-width: 419px) {
   .infolettre__champ { padding-left: 16px; }
   .infolettre__bouton { padding: 0 14px; }
@@ -155,7 +189,7 @@
 .actu__date { color: var(--acier-fonce); font-variant-numeric: tabular-nums; }
 .actu__type { display: inline-flex; align-items: center; gap: 7px; }
 .actu__type::before { content: ''; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
-.actu--forte .actu__type::before { border-color: var(--carmin); background: var(--carmin); }
+.actu--forte .actu__type::before { border-color: var(--carmin-point); background: var(--carmin-point); }
 .actu__titre { font-size: clamp(1.25rem, 1.9vw, 1.75rem); font-weight: 500; line-height: 1.18; letter-spacing: -.02em; text-wrap: balance; }
 .actu__texte { max-width: 38em; color: var(--texte-doux); font-size: 1rem; line-height: 1.55; }
 .actu__source { justify-self: start; font-size: .875rem; }
@@ -212,22 +246,52 @@
   .actus-lettre .infolettre { grid-column: 8 / span 5; }
 }
 
-/* 6 ter. Accueil et société : deux offres côte à côte, repères mono sous le texte de l'offre, légende des durées ;
-   noms d'application longs dans la liste de l'accueil ; lien sous le bloc de la levée */
-@media (min-width: 900px) { .offres__liste.offres__liste--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.offres__liste--deux .offre .carte__texte { max-width: 34em; }
-.offre__points { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 4px; font-size: .6875rem; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--acier-fonce); }
-.offre__points li { display: inline-flex; align-items: center; gap: 8px; }
-.offre__points li::before { content: ''; width: 5px; height: 5px; border: 1px solid currentColor; border-radius: 50%; }
-.offres__legende { margin-top: clamp(20px, 2.4vw, 32px); }
+/* 6 ter. Accueil et société : noms d'application longs dans la liste de l'accueil ; lien sous le bloc de la levée */
 @media (min-width: 900px) { .industrie__nom { font-size: clamp(2.25rem, 4.4vw, 4.25rem); text-wrap: balance; } }
 .soc-levee__suite { margin-top: clamp(24px, 3vw, 36px); }
 
 /* 7. Passages à compléter par Synboli (privacy.html) : étiquette mono à filet pointillé, jamais prise pour un fait */
 .a-completer { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 2px; border: 1px dashed var(--ligne-forte); border-radius: 3px; background: var(--givre);
   font-family: var(--mono); font-size: .6875rem; line-height: 1.6; letter-spacing: .08em; text-transform: uppercase; color: var(--encre); white-space: nowrap; }
-.a-completer::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin); }
+.a-completer::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); }
 @media (max-width: 479px) { .a-completer { white-space: normal; } }
 
-/* 8. Capture et mouvement réduit : état final immédiat */
-.capture :is(.infolettre__champ, .actu-carte, .mega__picto) { transition: none !important; }
+/* 8. Contenus du tableau de bord
+   .contenu-attente n'est posée par l'en tête que si ce navigateur garde un contenu publié (ou sur application.html) : la page attend contenu.js, quelques millisecondes, sans montrer l'ancien texte */
+.contenu-attente :is(main, .entete__barre, .pied) { visibility: hidden; }
+.annonce { position: relative; z-index: 56; background: var(--nuit); color: var(--nuit-texte); font-size: .875rem; line-height: 1.4; }
+.annonce__ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; padding-block: 8px; }
+.annonce__texte { min-width: 0; text-wrap: pretty; }
+.annonce__texte a { text-decoration: underline; text-underline-offset: 3px; }
+.annonce__lien { grid-row: 2; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 28px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.annonce__lien .icone { width: 16px; height: 16px; transition: transform .45s var(--courbe); }
+.annonce__lien:hover .icone { transform: translateX(3px); }
+.annonce__fermer { grid-row: 1; grid-column: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -12px -6px 0; border: 0; background: none; color: inherit; cursor: pointer; opacity: .8; }
+.annonce__fermer:hover { opacity: 1; }
+.annonce__fermer .icone { width: 16px; height: 16px; }
+.annonce :focus-visible { outline-color: var(--nuit-texte); }
+@media (min-width: 760px) {
+  .annonce__ligne { grid-template-columns: 1fr auto auto 1fr; gap: 24px; }
+  .annonce__texte { grid-column: 2; }
+  .annonce__lien { grid-row: 1; grid-column: 3; }
+  .annonce__fermer { grid-column: 4; justify-self: end; }
+}
+.menu-ouvert .annonce { display: none; }
+/* la pastille « Mockup » reste dans l'en tête quand le bandeau le pousse vers le bas */
+.pastille-maquette { margin-top: var(--annonce-h, 0px); }
+.apercu-rappel { position: fixed; z-index: 90; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 6px 16px; max-width: calc(100vw - 32px); padding: 10px 12px 10px 20px;
+  border-radius: var(--pilule); background: var(--nuit); color: var(--nuit-texte); font-size: .875rem; line-height: 1.35; box-shadow: 0 0 0 1px rgba(var(--nuit-texte-rgb), .14), var(--ombre-douce); transform: translateX(-50%); }
+.apercu-rappel p { min-width: 0; }
+.apercu-rappel a { flex: 0 0 auto; padding: 8px 14px; border-radius: var(--pilule); background: rgba(var(--nuit-texte-rgb), .14); font-weight: 500; text-decoration: none; }
+.apercu-rappel a:hover { background: rgba(var(--nuit-texte-rgb), .24); }
+@media (max-width: 559px) { .apercu-rappel { flex-direction: column; align-items: stretch; width: calc(100vw - 32px); padding: 14px; border-radius: 12px; text-align: center; } }
+.est-masque { display: none !important; }
+a.est-delie { color: inherit; text-decoration: none; cursor: default; }
+main.contenu-maj { animation: contenu-maj .7s var(--courbe); }
+@keyframes contenu-maj { from { opacity: .35; } }
+.infolettre__message a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.infolettre__message span[data-cas="refus"] { color: inherit; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { main.contenu-maj { animation: none; } }
+
+/* 9. Capture et mouvement réduit : état final immédiat */
+.capture :is(.infolettre__champ, .actu-carte, .mega__offre .sceau) { transition: none !important; }
