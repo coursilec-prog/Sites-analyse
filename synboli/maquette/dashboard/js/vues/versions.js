@@ -24,7 +24,8 @@
       trait.setAttribute('width', b.width); trait.setAttribute('height', b.height);
       trait.firstElementChild.setAttribute('d', pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''));
     }
-    liste.prepend(trait); var ro = new ResizeObserver(tracer); ro.observe(liste); T.surQuitter(function () { ro.disconnect(); });
+    var boite = h`<div class="versions__chaine">${trait}${liste}</div>`, ro = new ResizeObserver(tracer); ro.observe(liste); T.surQuitter(function () { ro.disconnect(); });
+    return boite;
   }
 
   function reprendre(e) {
@@ -51,7 +52,7 @@
         <span class="version__noms"><strong>${x.titre}</strong><small>${x.date ? T.date(x.date, 'complet') : x.note}</small></span>
         ${x.enligne ? T.badge('En ligne', 'vert') : x.precedent && x.n ? h`<span class="version__n mono" aria-label="${T.nombre(x.n) + (x.n > 1 ? ' changements' : ' changement')}">${T.nombre(x.n)}</span>` : null}</a></li>`;
     })}</ol>`;
-    chaine(liste); return liste;
+    return chaine(liste);
   }
 
   function dessinerVersions() {

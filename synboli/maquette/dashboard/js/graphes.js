@@ -7,12 +7,14 @@
 
   function s(nom, attrs, parent) { var n = document.createElementNS(NS, nom); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (parent) parent.append(n); return n; }
   function couleur(x, i) { return x.couleur || COULEURS[Math.min(i, 3)]; }
-  function paliers(max, n) {
+  function paliers(max, n, entier) {
     if (!(max > 0)) return [0, 1];
-    var brut = max / n, p = Math.pow(10, Math.floor(Math.log10(brut))), pas = [1, 2, 2.5, 5, 10].map(function (x) { return x * p; }).filter(function (x) { return x >= brut && (x >= 1 || max < 2); })[0] || Math.max(1, p * 10), r = [];
+    var brut = max / n, p = Math.pow(10, Math.floor(Math.log10(brut))), pas = [1, 2, 2.5, 5, 10].map(function (x) { return x * p; }).filter(function (x) { return x >= brut && (entier ? x % 1 === 0 : x >= 1 || max < 2); })[0] || Math.max(1, p * 10), r = [];
     for (var v = 0; v < max + pas * .999; v += pas) r.push(Math.round(v * 1000) / 1000);
     return r;
   }
+  /* options.format écrit une valeur autrement que par un nombre (une durée, par exemple) ; options.paliers et options.formatAxe règlent l'échelle de la même façon */
+  function lireValeur(o, v) { return o && o.format ? o.format(v) : T.nombre(v, 1); }
   /* largeur suivie, dessin refait quand elle change */
   function suivre(el, dessiner) {
     var l = 0, o = new ResizeObserver(function (e) {
@@ -27,7 +29,7 @@
   }
   function table(d, o) {
     return h`<div class="graphe__table" hidden><table class="table"><caption class="sr">${o.titre || 'Données du graphique'}</caption><thead><tr><th scope="col">${o.axe || 'Période'}</th>${d.series.map(function (x) { return h`<th scope="col" class="num">${x.nom}</th>`; })}</tr></thead>
-      <tbody>${d.etiquettes.map(function (t, i) { return h`<tr><th scope="row">${t}</th>${d.series.map(function (x) { return h`<td class="num">${T.nombre(x.valeurs[i], 1)}</td>`; })}</tr>`; })}</tbody></table></div>`;
+      <tbody>${d.etiquettes.map(function (t, i) { return h`<tr><th scope="row">${t}</th>${d.series.map(function (x) { return h`<td class="num">${lireValeur(o, x.valeurs[i])}</td>`; })}</tr>`; })}</tbody></table></div>`;
   }
   function infobulle(zone) {
     var b = h`<div class="graphe__info" aria-hidden="true"></div>`; zone.append(b);
@@ -57,7 +59,7 @@
       function lire(i, parClavier) {
         actif = Math.max(0, Math.min(d.etiquettes.length - 1, i));
         var x = zone._x ? zone._x(actif) : 0; if (zone._viser) zone._viser(actif);
-        var lignes = d.series.map(function (x2, k) { return { nom: x2.nom, valeur: T.nombre(x2.valeurs[actif], 1), couleur: d.series.length > 1 ? couleur(x2, k) : '' }; });
+        var lignes = d.series.map(function (x2, k) { return { nom: x2.nom, valeur: lireValeur(o, x2.valeurs[actif]), couleur: d.series.length > 1 ? couleur(x2, k) : '' }; });
         bulle.montrer((d.titres || d.etiquettes)[actif], lignes, x, 4);
         if (parClavier) direct.textContent = (d.titres || d.etiquettes)[actif] + ' : ' + lignes.map(function (l) { return l.valeur + ' ' + l.nom; }).join(', ');
       }
@@ -81,10 +83,11 @@
     };
   }
   function axes(c, max, bas, bande) {
-    var P = paliers(max, 4), haut = P[P.length - 1], H = c.H - bas, sommet = 8, g = 40;
+    var P = c.o.paliers ? c.o.paliers(max) : paliers(max, 4, c.d.series.every(function (x) { return x.valeurs.every(function (v) { return !v || v % 1 === 0; }); })), haut = P[P.length - 1], H = c.H - bas, sommet = 8, g = 40;
     if (haut >= 1000) g = 48;
+    if (c.o.formatAxe) g = Math.max(g, 14 + 7 * Math.max.apply(null, P.map(function (v) { return c.o.formatAxe(v).length; })));
     var y = function (v) { return sommet + (H - sommet) * (1 - v / haut); };
-    P.forEach(function (v) { s('line', { x1: g, x2: c.l, y1: Math.round(y(v)) + .5, y2: Math.round(y(v)) + .5, class: v ? 'graphe__grille' : 'graphe__axe' }, c.svg); var t = s('text', { x: g - 10, y: y(v) + 4, 'text-anchor': 'end' }, c.svg); t.textContent = T.nombre(v, 1); });
+    P.forEach(function (v) { s('line', { x1: g, x2: c.l, y1: Math.round(y(v)) + .5, y2: Math.round(y(v)) + .5, class: v ? 'graphe__grille' : 'graphe__axe' }, c.svg); var t = s('text', { x: g - 10, y: y(v) + 4, 'text-anchor': 'end' }, c.svg); t.textContent = c.o.formatAxe ? c.o.formatAxe(v) : lireValeur(c.o, v); });
     var n = c.d.etiquettes.length, place = c.l - g, x = bande ? function (i) { return g + place * (i + .5) / n; } : function (i) { return n < 2 ? g + place / 2 : g + 6 + (place - 12) * i / (n - 1); };
     var large = Math.max.apply(null, c.d.etiquettes.map(function (t) { return String(t).length; })) * 7 + 22, pas = Math.max(1, Math.ceil(n * large / place));
     /* étiquettes comptées depuis la fin : la période la plus récente est toujours nommée */

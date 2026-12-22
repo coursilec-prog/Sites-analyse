@@ -491,11 +491,12 @@ dialog.sort::backdrop { opacity: 0; transition: opacity .2s; }
 .anneau.vise path:not(.actif) { opacity: .35; }
 
 /* 11. Différences ----------------------------------------------------------------------------------------- */
-.diffs { display: grid; gap: 22px; }
+.diffs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.diffs__groupe { min-width: 0; }
 .diffs__nom { display: flex; align-items: center; gap: 9px; padding-bottom: 9px; font-size: .9375rem; border-bottom: 1px solid var(--ligne); }
 .diff { padding: 12px 0; border-bottom: 1px solid var(--ligne); }
 .diff:last-child { border-bottom: 0; }
-.diff__tete { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.diff__tete { display: flex; align-items: center; gap: 10px; min-height: 28px; min-width: 0; }
 .diff__titre { font-weight: 500; }
 .diff__detail { color: var(--texte-pale); font-size: .8125rem; white-space: nowrap; }
 .diff__tete .bt { margin-left: auto; }

@@ -1,1 +1,28 @@
-/* Synboli, tableau de bord : vue equipe */
+/* Synboli, tableau de bord : équipe et droits */
+.equipe__membre { display: grid; grid-template-columns: 36px minmax(0, 1fr) 190px 170px 36px; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--ligne); }
+.equipe__membre:last-child { border-bottom: 0; }
+.equipe__signe { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--acier); border-radius: 50%; color: var(--acier-texte); font: 500 .75rem/1 var(--mono); }
+.equipe__noms { min-width: 0; line-height: 1.4; }
+.equipe__noms strong { display: flex; align-items: center; gap: 9px; font-weight: 500; }
+.equipe__noms small { display: block; color: var(--texte-doux); overflow-wrap: anywhere; }
+.equipe__etat { display: flex; align-items: center; gap: 9px; color: var(--texte-pale); white-space: nowrap; }
+.equipe__role { min-height: 34px; height: 34px; }
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gouttiere); }
+.role { gap: 12px; padding: 18px; }
+.role .bt { align-self: flex-start; margin-top: auto; }
+.role__tete { display: flex; align-items: center; gap: 10px; } .role__tete .ic { color: var(--acier-texte); } .role__tete h2 { font-size: 1.0625rem; } .role__tete .petit { margin-left: auto; }
+.role__jauge { display: flex; gap: 3px; } .role__jauge span { flex: 1; height: 4px; background: var(--ligne-forte); } .role__jauge .plein { background: var(--acier); }
+.droits th[scope='row'] { padding-top: 9px; padding-bottom: 9px; line-height: 1.35; } .droits th strong { display: block; font-weight: 500; } .droits th small { color: var(--texte-pale); font-weight: 400; }
+.droits .droits__col { width: 150px; text-align: center; } .droits .coche { display: block; margin: 0 auto; }
+.droits__fixe { display: grid; justify-content: center; color: var(--vert-texte); }
+.choix-role { display: grid; gap: 0; margin: 0; padding: 0; border: 0; } .choix-role legend { margin-bottom: 8px; padding: 0; }
+.choix-role__ligne { display: flex; gap: 12px; padding: 11px 13px; border: 1px solid var(--ligne-forte); cursor: pointer; } .choix-role__ligne + .choix-role__ligne { border-top: 0; }
+.choix-role__ligne:first-of-type { border-radius: var(--rayon) var(--rayon) 0 0; } .choix-role__ligne:last-of-type { border-radius: 0 0 var(--rayon) var(--rayon); }
+.choix-role__ligne:hover, .choix-role__ligne:has(:checked) { background: var(--surface-2); }
+.choix-role__ligne strong { display: block; font-weight: 500; } .choix-role__ligne small { color: var(--texte-doux); } .choix-role__ligne .coche { margin-top: 2px; }
+.coche--ronde { border-radius: 50% !important; }
+@media (max-width: 1180px) { .equipe__membre { grid-template-columns: 36px minmax(0, 1fr) auto 150px 36px; } .equipe__etat small { display: none; } .roles { grid-template-columns: 1fr; } .droits .droits__col { width: 116px; } }
+@media (max-width: 720px) {
+  .equipe__membre { grid-template-columns: 36px minmax(0, 1fr) 40px; gap: 10px 12px; padding: 14px 16px; } .equipe__role { grid-column: 2 / -1; grid-row: 2; height: 40px; } .equipe__etat { grid-column: 2; grid-row: 3; } .equipe__etat small { display: inline; } .equipe__membre > .bt { grid-column: 3; grid-row: 1; }
+  .droits thead th { white-space: normal; hyphens: none; font-size: .625rem; letter-spacing: 0; padding-left: 4px; padding-right: 4px; } .droits .droits__col { width: 68px; padding-left: 2px; padding-right: 2px; } .droits th small { display: none; }
+}

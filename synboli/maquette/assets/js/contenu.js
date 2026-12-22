@@ -281,7 +281,16 @@
     if (!m[2]) return m[1];
     var d = new Date(+m[1], +m[2] - 1, +(m[3] || 1));
     var t = new Intl.DateTimeFormat(langue === 'fr' ? 'fr-FR' : 'en-GB', m[3] ? { day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' }).format(d);
-    return langue === 'fr' ? t.replace(/^1 /, '1er ') : t;
+    return langue === 'fr' ? t.replace(/^1 /, '1er ').replace(/^\D/, function (x) { return x.toUpperCase(); }) : t;
+  }
+  /* titres français : pas de petit mot seul en fin de ligne dans un vrai titre, espaces simples ailleurs (même règle que outils/traduire.py) */
+  var PETITS_MOTS = /(^|[^\wÀ-ÿ’])(de|du|des|la|le|les|un|une|à|et|en|ou|au|aux|par|sur|sa|ses|qui|ne|se)(?: |\u00a0|&nbsp;)(?=\S)/gi;
+  function poserTitre(el, html) {
+    if (langue === 'fr') {
+      var lien = '$1$2' + (/^H\d$/.test(el.tagName) ? '\u00a0' : ' ');
+      html = html.replace(PETITS_MOTS, lien).replace(PETITS_MOTS, lien);
+    }
+    el.innerHTML = html;
   }
   function rangDate(a) { var d = String(a.date || ''); return d.length === 4 ? d + '-06-30' : d.length === 7 ? d + '-31' : d.slice(0, 10); }
   function enLigne(a) {
@@ -319,7 +328,7 @@
     temps.setAttribute('datetime', a.date || '');
     temps.textContent = dateDe(a.date);
     un('.actu__type', li).textContent = etiquette(a);
-    un('.actu__titre', li).innerHTML = sansLien(champ(a, 'titre'));
+    poserTitre(un('.actu__titre', li), sansLien(champ(a, 'titre')));
     var texte = un('.actu__texte', li);
     texte.innerHTML = propre(champ(a, 'texte'));
     texte.hidden = !texte.textContent.trim();
@@ -402,7 +411,7 @@
         carte.setAttribute('href', 'news.html#' + ancre(a.id));
         un('.actu__date', li).textContent = dateDe(a.date);
         un('.actu__type', li).textContent = etiquette(a);
-        un('.actu__titre', li).innerHTML = sansLien(champ(a, 'titre'));
+        poserTitre(un('.actu__titre', li), sansLien(champ(a, 'titre')));
         /* une carte qui ne reprend que le début du texte garde son extrait tant que ce début n'a pas changé */
         var extrait = extraits[ancre(a.id)];
         if (extrait && brut(champ(a, 'texte')).indexOf(extrait) === 0) un('.actu__texte', li).textContent = extrait;

@@ -141,12 +141,12 @@
   /* Ouverture ---------------------------------------------------------------------------------------------- */
   function dessinerTitre() {
     var n = T.peut('demandes') ? M.liste('demandes').filter(function (x) { return !x.lue && x.statut !== 'archivee'; }).length : 0, m = T.differences(M.contenu('enligne'), M.contenu('travail')).length;
-    var un = n ? T.nombre(n) + (n > 1 ? ' demandes à lire' : ' demande à lire') : 'Tout est lu', deux = m ? T.nombre(m) + (m > 1 ? ' modifications à publier' : ' modification à publier') : 'site à jour';
+    var voit = T.peut('demandes'), un = n ? T.nombre(n) + (n > 1 ? ' demandes à lire' : ' demande à lire') : voit ? 'Tout est lu' : 'Bonjour', deux = m ? T.nombre(m) + (m > 1 ? ' modifications à publier' : ' modification à publier') : 'site à jour';
     zones.titre.replaceChildren(document.createTextNode(un + ','), document.createElement('br'), h`<em>${deux}</em>`);
-    zones.boutons.replaceChildren(m ? h`<button type="button" class="bt bt--cuivre" data-droit="publier" onclick=${T.publier}>${T.icone('publier', 16)}Vérifier et publier</button>` : n ? h`<a class="bt bt--plein" href="#/demandes">Lire les demandes${T.icone('fleche-droite', 16)}</a>` : h`<a class="bt bt--plein" href="#/pages">Modifier le site${T.icone('fleche-droite', 16)}</a>`, h`<a class="bt" href="#/pages/index">Ouvrir l'accueil du site</a>`);
+    zones.boutons.replaceChildren(m ? h`<button type="button" class="bt bt--cuivre" data-droit="publier" onclick=${T.publier}>${T.icone('publier', 16)}Vérifier et publier</button>` : n ? h`<a class="bt bt--plein" href="#/demandes">Lire les demandes${T.icone('fleche-droite', 16)}</a>` : h`<a class="bt bt--plein" href="#/pages">${T.peut('modifier') ? 'Modifier le site' : 'Parcourir les pages'}${T.icone('fleche-droite', 16)}</a>`, h`<a class="bt" href="#/pages/index">Ouvrir l'accueil du site</a>`);
   }
   var RACCOURCIS = [
-    { nom: 'Modifier un texte', texte: 'Dans la page même', icone: 'crayon', lien: '#/pages' },
+    { nom: 'Modifier un texte', texte: 'Dans la page même', icone: 'crayon', lien: '#/pages', droit: 'modifier' },
     { nom: 'Écrire une actualité', texte: 'Avec une date et un lien', icone: 'actualites', lien: '#/actualites/nouvelle', droit: 'modifier' },
     { nom: 'Ajouter un poste', texte: 'Sur la page Carrières', icone: 'postes', lien: '#/postes/nouveau', droit: 'modifier' },
     { nom: 'Créer une application', texte: 'À partir du modèle', icone: 'molecule', lien: '#/pages/nouvelle', droit: 'modifier' },
@@ -168,7 +168,7 @@
         <section class="poste fiche--repere" aria-label="Aujourd’hui">
           <div class="poste__mots"><p class="mono poste__date">${T.date(new Date().toISOString(), 'long')}</p>${zones.titre}${zones.boutons}</div>
           ${zones.galaxie}${zones.info}
-          <p class="poste__legende mono"><strong>FIG 01</strong><span>${T.nombre(nT)} textes, ${T.nombre(nI)} images, un point par contenu</span></p>
+          <p class="poste__legende mono"><strong>FIG 01</strong><span>${T.nombre(nT)} textes</span><span>${T.nombre(nI)} images</span></p>
         </section>
         <nav class="raccourcis-ligne" aria-label="Raccourcis">${RACCOURCIS.map(function (r) { return h`<a href="${r.lien}" ${r.droit ? 'data-droit=' + r.droit : ''}>${T.icone(r.icone, 20)}<span><strong>${r.nom}</strong><small>${r.texte}</small></span></a>`; })}</nav>
         <div class="accueil__periode"><h2 class="t-l">Audience et demandes</h2>${zones.source}${periode}</div>

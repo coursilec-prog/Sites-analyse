@@ -151,6 +151,8 @@
     else {
       const n = p.fr.usages.filter((u, i) => { const v = p.en.usages[i] || {}; return !C.brut(u.titre) || !C.brut(v.titre) || !C.brut(u.texte) !== !C.brut(v.texte); }).length;
       if (n) r.push({ texte: n > 1 ? n + ' cas d’usage à compléter dans une langue' : 'Un cas d’usage à compléter dans une langue', etape: 2 });
+      const sans = p.fr.usages.filter((u, i) => !C.brut(u.texte) && !C.brut((p.en.usages[i] || {}).texte)).length;
+      if (sans) r.push({ texte: sans > 1 ? 'Décrire le besoin de ' + sans + ' cas d’usage' : 'Décrire le besoin d’un cas d’usage', etape: 2 });
     }
     return r;
   }
@@ -624,25 +626,27 @@
       <div><p class="as-sous">Place dans le menu, après les pages d’origine</p><ol class="ap-ordre"></ol></div></div>`);
     const st = el.querySelectorAll('[data-v]'), marquer = () => st.forEach((b) => { const oui = b.dataset.v === o.statut(); b.setAttribute('aria-checked', oui); b.tabIndex = oui ? 0 : -1; });
     st.forEach((b, i) => {
-      b.addEventListener('click', () => { o.surStatut(b.dataset.v); marquer(); });
+      b.addEventListener('click', () => { o.surStatut(b.dataset.v); marquer(); el.querySelector('.ap-ordre').maj(); });
       b.addEventListener('keydown', (e) => { if (/^Arrow/.test(e.key)) { e.preventDefault(); const x = st[(i + 1) % st.length]; x.focus(); x.click(); } });
     });
     marquer();
     const adr = el.querySelector('.as-adresse input');
     adr.value = o.adresse();
     adr.addEventListener('change', () => { const s = adresseLibre(adr.value, o.id); adr.value = s; if (s !== o.adresse()) o.surAdresse(s); });
-    listeOrdre(el.querySelector('.ap-ordre'), o.id, o.surOrdre);
-    el.maj = () => { marquer(); if (document.activeElement !== adr) adr.value = o.adresse(); };
+    const ordre = el.querySelector('.ap-ordre');
+    listeOrdre(ordre, o.id, o.surOrdre, o.statut);
+    el.maj = () => { marquer(); ordre.maj(); if (document.activeElement !== adr) adr.value = o.adresse(); };
     return el;
   }
 
   /* Liste à réordonner, dans l'assistant et l'éditeur */
-  function listeOrdre(ol, id, apres) {
+  function listeOrdre(ol, id, apres, statut) {
     function dessiner() {
       ol.innerHTML = '';
-      triees().forEach((p, i) => ol.appendChild(C.creer(`<li class="ap-ordre__ligne ${p.id === id ? 'est-courante' : ''}" data-id="${p.id}"><button type="button" class="ap-ordre__poignee" data-droit="modifier" aria-label="Déplacer ${ech(nomDe(p))}, flèches haut et bas">${I.poignee}</button><span class="ap-ordre__num">${String(i + 1 + C.donnees.pages.filter((x) => x.groupe === 'Applications').length).padStart(2, '0')}</span><span class="coupe">${ech(nomDe(p))}</span>${p.statut === 'publie' ? '' : String(T.badge('Brouillon', 'attente'))}</li>`)));
+      triees().forEach((p, i) => ol.appendChild(C.creer(`<li class="ap-ordre__ligne ${p.id === id ? 'est-courante' : ''}" data-id="${p.id}"><button type="button" class="ap-ordre__poignee" data-droit="modifier" aria-label="Déplacer ${ech(nomDe(p))}, flèches haut et bas">${I.poignee}</button><span class="ap-ordre__num">${String(i + 1 + C.donnees.pages.filter((x) => x.groupe === 'Applications').length).padStart(2, '0')}</span><span class="coupe">${ech(nomDe(p))}</span>${(p.id === id && statut ? statut() : p.statut) === 'publie' ? '' : String(T.badge('Brouillon', 'attente'))}</li>`)));
     }
     dessiner();
+    ol.maj = dessiner;
     C.reordonner(ol, {
       items: '.ap-ordre__ligne', poignee: '.ap-ordre__poignee', nom: (li) => li.querySelector('.coupe').textContent,
       sur() { ordonner(Array.prototype.map.call(ol.children, (x) => x.dataset.id)); ol.querySelectorAll('.ap-ordre__num').forEach((n, i) => { n.textContent = String(i + 1 + C.donnees.pages.filter((x) => x.groupe === 'Applications').length).padStart(2, '0'); }); if (apres) apres(); }

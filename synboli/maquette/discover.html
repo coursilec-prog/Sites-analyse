@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=265a6dce">
+<link rel="stylesheet" href="assets/css/style.css?v=cc681772">
 <link rel="stylesheet" href="assets/css/motion.css?v=dafb9eee">
 <link rel="stylesheet" href="assets/css/photos.css?v=3146cb31">
 <link rel="stylesheet" href="assets/css/architecture.css?v=bfc9d970">
@@ -34,8 +34,8 @@
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
 <link rel="stylesheet" href="assets/css/pages.css?v=16e391c3">
-<link rel="stylesheet" href="assets/css/industries.css?v=74277c03">
-<link rel="stylesheet" href="assets/css/offres.css?v=99805b77">
+<link rel="stylesheet" href="assets/css/industries.css?v=2c0a698c">
+<link rel="stylesheet" href="assets/css/offres.css?v=5098bd9d">
 </head>
 <body data-sans-appel>
 <!-- entete -->
@@ -312,16 +312,16 @@
             <p class="surtitre"><span class="surtitre__num">05</span><span data-iso data-e="k69">Compare</span></p>
             <h2 class="titre-section" id="titre-compare" data-e="k70">The two offers <em>side by side</em></h2>
             <div class="tableau-defile sol-comparatif__defile" role="region" aria-label="Comparison of the two offers" tabindex="0">
-              <table class="tableau sol-comparatif">
+              <table class="tableau sol-comparatif" role="table">
                 <caption><span data-e="k179">Two ways to work with us</span></caption>
-                <thead><tr><th scope="col"><span class="visuellement-cache" data-e="k73">Criterion</span></th><th scope="col" class="ton-perform"><span class="off-colonne"><span class="sceau sceau--petit"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="sol-comparatif__num" data-e="k116">Other offer</span><a class="sol-comparatif__nom" href="perform.html" data-e="k76">Perform</a></span></span></th><th scope="col" class="ton-discover"><span class="off-colonne"><span class="sceau sceau--petit"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="sol-comparatif__num" data-e="k180">This page</span><span class="sol-comparatif__nom" data-e="k75">Discover</span></span></span></th></tr></thead>
-                <tbody>
-                <tr><th scope="row" data-e="k181">The need</th><td data-e="k182">You want to improve a product using your own R&amp;D data</td><td data-e="k183">You have a specification that no current material meets</td></tr>
-                <tr><th scope="row" data-e="k184">What we do</th><td data-e="k185">We turn your data into a model that tells you which trials to run, and which to skip</td><td data-e="k186">We design, validate and deliver 1 kg of the qualified polymer</td></tr>
-                <tr><th scope="row" data-e="k187">Tests</th><td data-e="k188">They stay with you, with your data</td><td data-e="k189">They run in our lab, with design and synthesis</td></tr>
-                <tr><th scope="row" data-e="k190">New material</th><td data-e="k191">None needed, AI only</td><td data-e="k208">A new polymer, using our patented boron chemistry when it helps</td></tr>
-                <tr class="sol-comparatif__accent"><th scope="row" data-e="k193">Delivered</th><td class="sol-comparatif__livre" data-e="k194">Database, trained model, software</td><td class="sol-comparatif__livre" data-e="k195">A validated polymer, up to 1 kg</td></tr>
-                <tr class="sol-comparatif__liens"><th scope="row" data-e="k95">Challenge builder</th><td><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=data&amp;e=1"><span data-iso data-e="k196">Start from your data</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td><td><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=spec&amp;e=1"><span data-iso data-e="k197">Start from a specification</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td></tr>
+                <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"><span class="visuellement-cache" data-e="k73">Criterion</span></th><th role="columnheader" scope="col" class="ton-perform"><span class="off-colonne"><span class="sceau sceau--petit"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="sol-comparatif__num" data-e="k116">Other offer</span><a class="sol-comparatif__nom" href="perform.html" data-e="k76">Perform</a></span></span></th><th role="columnheader" scope="col" class="ton-discover"><span class="off-colonne"><span class="sceau sceau--petit"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="sol-comparatif__num" data-e="k180">This page</span><span class="sol-comparatif__nom" data-e="k75">Discover</span></span></span></th></tr></thead>
+                <tbody role="rowgroup">
+                <tr role="row"><th role="rowheader" scope="row" data-e="k181">The need</th><td role="cell" data-e="k182">You want to improve a product using your own R&amp;D data</td><td role="cell" data-e="k183">You have a specification that no current material meets</td></tr>
+                <tr role="row"><th role="rowheader" scope="row" data-e="k184">What we do</th><td role="cell" data-e="k185">We turn your data into a model that tells you which trials to run, and which to skip</td><td role="cell" data-e="k186">We design, validate and deliver 1 kg of the qualified polymer</td></tr>
+                <tr role="row"><th role="rowheader" scope="row" data-e="k187">Tests</th><td role="cell" data-e="k188">They stay with you, with your data</td><td role="cell" data-e="k189">They run in our lab, with design and synthesis</td></tr>
+                <tr role="row"><th role="rowheader" scope="row" data-e="k190">New material</th><td role="cell" data-e="k191">None needed, AI only</td><td role="cell" data-e="k208">A new polymer, using our patented boron chemistry when it helps</td></tr>
+                <tr class="sol-comparatif__accent" role="row"><th role="rowheader" scope="row" data-e="k193">Delivered</th><td role="cell" class="sol-comparatif__livre" data-e="k194">Database, trained model, software</td><td role="cell" class="sol-comparatif__livre" data-e="k195">A validated polymer, up to 1 kg</td></tr>
+                <tr class="sol-comparatif__liens" role="row"><th role="rowheader" scope="row" data-e="k95">Challenge builder</th><td role="cell"><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=data&amp;e=1"><span data-iso data-e="k196">Start from your data</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td><td role="cell"><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=spec&amp;e=1"><span data-iso data-e="k197">Start from a specification</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td></tr>
                 </tbody>
               </table>
             </div>
@@ -529,7 +529,7 @@
     <li data-cle="funding">Funding</li><li data-cle="recognition">Recognition</li><li data-cle="lab">Lab</li><li data-cle="events">Events and media</li><li data-cle="company">Company and team</li>
   </ul>
   <ul data-modele="equipes">
-    <li data-cle="chimie">Chemistry</li><li data-cle="ia">AI</li><li data-cle="business">Business</li>
+    <li data-cle="chimie">Polymer chemistry</li><li data-cle="ia">AI</li><li data-cle="business">Business</li>
   </ul>
   <p data-modele="mots"><span data-cle="lire">Read more</span></p>
 </template>
@@ -566,7 +566,7 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="assets/js/contenu.js?v=a08137e5" data-edition-js="assets/js/edition.js?v=66401720" data-edition-css="assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="assets/js/contenu.js?v=47db52a4" data-edition-js="assets/js/edition.js?v=66401720" data-edition-css="assets/css/edition.css?v=87a51b5a" defer></script>
 <script src="assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/gsap/SplitText.min.js" defer></script>

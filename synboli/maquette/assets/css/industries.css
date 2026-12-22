@@ -252,6 +252,20 @@
 .pastille--lien { text-decoration: none; transition: background-color .25s, border-color .25s, color .25s; }
 .pastille--lien:hover { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
 .sol-comparatif span.sol-comparatif__nom { color: var(--encre); }
+/* téléphone : le critère passe au dessus, les deux offres restent côte à côte (les attributs role gardent la lecture en tableau) */
+@media (max-width: 639.98px) {
+  .sol-comparatif { display: block; min-width: 0; }
+  .sol-comparatif :is(caption, thead, tbody) { display: block; }
+  .sol-comparatif tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; border-bottom: 1px solid var(--ligne); }
+  .sol-comparatif thead tr { border-color: var(--encre); }
+  .sol-comparatif tr:nth-child(n) > :is(th, td):nth-child(n) { width: auto; padding-inline: 0; border-bottom: 0; }
+  .sol-comparatif thead th:first-child { position: absolute; }
+  .sol-comparatif tbody th { grid-column: 1 / -1; padding-block: 18px 4px; }
+  .sol-comparatif tbody td, .sol-comparatif__accent td { padding-block: 0 18px; }
+  .sol-comparatif__liens { border-bottom: 0 !important; }
+  .sol-comparatif__lien { white-space: normal; }
+  .sol-comparatif:has(:is(td, th):hover) :is(td, thead th) { background: none !important; }
+}
 .sol-section-fin .bandeau { background: var(--blanc); }
 
 /* 12. Capture et mouvement réduit : état final immédiat */

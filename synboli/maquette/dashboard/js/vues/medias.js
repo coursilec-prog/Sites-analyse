@@ -78,7 +78,7 @@
       const manque = x.id && altManque(x);
       const li = C.creer(`<li class="md-carte"><button type="button" class="md-carte__bouton" ${o.choix ? `aria-pressed="false"` : ''}>
         <span class="md-carte__cadre ${x.groupe === 'partenaire' ? 'md-carte__cadre--clair' : ''}"><img alt="" loading="lazy" decoding="async"></span>
-        <span class="md-carte__nom coupe">${ech(nomFichier(x.nom))}</span>
+        <span class="md-carte__nom">${ech(nomFichier(x.nom))}</span>
         <span class="md-carte__detail">${x.l ? `<span>${x.l} × ${x.h}</span>` : '<span>SVG</span>'}<span>${T.octets(x.taille)}</span></span>
         ${o.choix ? `<span class="md-carte__coche">${I.coche}</span>` : ''}
         ${manque ? '<span class="md-carte__marque md-carte__marque--manque">Texte alternatif à écrire</span>' : ''}

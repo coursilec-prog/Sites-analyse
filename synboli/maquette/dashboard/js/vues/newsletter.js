@@ -435,9 +435,9 @@
     function valider() {
       const v = f.elements.email.value.trim(), d = inscrits().filter((i) => plat(i.email) === plat(v))[0];
       if (!MOTIF.test(v)) { dit('Saisissez une adresse de la forme nom@entreprise.com'); f.elements.email.focus(); return false; }
-      if (d) { dit(d.statut === 'desinscrit' ? 'Cette adresse s’est désinscrite, réinscrivez la depuis la liste si elle vous l’a demandé' : 'Cette adresse est déjà inscrite'); return false; }
+      if (d) { dit(d.statut === 'desinscrit' ? 'Cette adresse s’est désinscrite, vous pouvez la réinscrire depuis la liste si elle vous l’a demandé' : 'Cette adresse est déjà inscrite'); return false; }
       if (!f.elements.accord.checked) { dit('Confirmez l’accord de cette personne'); f.elements.accord.focus(); return false; }
-      M.ajouter('inscrits', { email: v, langue: f.elements.langue.value, source: 'ajout', statut: 'actif', exemple: false });
+      M.ajouter('inscrits', { email: v.toLowerCase(), langue: f.elements.langue.value, source: 'ajout', statut: 'actif', exemple: false });
       onglet = 'inscrits'; fen.fermer(); if (vue) vue.dessiner(true);
       T.message('Adresse ajoutée');
       return false;
@@ -605,14 +605,14 @@
     const actions = fini
       ? [h`<button class="bt" type="button" data-droit="exporter" onclick=${(ev) => menuExport(ev.currentTarget)}>${T.icone('telecharger', 16)}Exporter</button>`, h`<button class="bt bt--plein" type="button" data-droit="newsletter" onclick=${() => { const n = dupliquer(c); T.aller('#/newsletter/' + n.id); }}>${T.icone('copie', 16)}Reprendre cette lettre</button>`]
       : [h`<button class="bt" type="button" data-droit="exporter" onclick=${(ev) => menuExport(ev.currentTarget)}>${T.icone('telecharger', 16)}Exporter</button>`, h`<button class="bt" type="button" data-droit="newsletter" onclick=${essai}>${T.icone('envoyer', 16)}Envoi test</button>`, h`<button class="bt bt--plein" type="button" data-droit="newsletter" onclick=${envoyer}>Vérifier et envoyer</button>`];
-    racine.append(T.entete({ retour: '#/newsletter?onglet=campagnes', surtitre: 'Newsletter', titre: c.nom || 'Lettre sans nom', texte: fini ? (c.envoi && c.envoi.simule ? 'Envoi simulé le ' + T.date(c.envoi.date, 'complet') + ', aucun courriel n’est parti' : 'Lettre d’exemple, envoi fictif du ' + T.date(dateDe(c), 'court')) : 'Chaque modification est gardée aussitôt', actions }));
+    racine.append(T.entete({ retour: '#/newsletter?onglet=campagnes', retourTexte: 'Newsletter', surtitre: fini ? (c.envoi && c.envoi.simule ? 'Envoi simulé' : 'Lettre envoyée') : 'Brouillon', titre: c.nom || 'Lettre sans nom', texte: fini ? (c.envoi && c.envoi.simule ? 'Envoi simulé le ' + T.date(c.envoi.date, 'complet') + ', aucun courriel n’est parti' : 'Lettre d’exemple, envoi fictif du ' + T.date(dateDe(c), 'court')) : 'Chaque modification est gardée aussitôt', actions }));
     const titre = T.q('h1, h2', racine);
     const zone = h`<div class="nl-atelier" data-volet="ecrire">
       <div class="segments nl-volets" role="group" aria-label="Volet affiché"><button type="button" data-v="ecrire" aria-pressed="true">${fini ? 'Résultats' : 'Écrire'}</button><button type="button" data-v="voir" aria-pressed="false">Aperçu</button></div>
       <div class="nl-atelier__saisie"></div>
       <aside class="nl-atelier__apercu" aria-label="Aperçu de la lettre">
         <div class="nl-apercu__barre"><div class="segments" role="group" aria-label="Langue de la lettre"><button type="button" data-langue="fr">Français</button><button type="button" data-langue="en">Anglais</button></div><div class="segments" role="group" aria-label="Écran de l'aperçu"><button type="button" data-ecran="ordinateur">${T.icone('ordinateur', 16)}<span>Ordinateur</span></button><button type="button" data-ecran="telephone">${T.icone('mobile', 16)}<span>Téléphone</span></button></div></div>
-        <div class="nl-apercu__scene"><div class="nl-courrier"><header class="nl-courrier__tete"><span class="nl-courrier__rond" aria-hidden="true">${T.icone('synboli', 20)}</span><span class="nl-courrier__de"><strong>Synboli</strong><span data-brut></span></span><span class="nl-courrier__objet"></span><span class="nl-courrier__apercu"></span></header><div class="nl-courrier__cadre"><iframe title="Aperçu de la lettre" sandbox="allow-same-origin"></iframe></div></div></div>
+        <div class="nl-apercu__scene"><div class="nl-courrier"><header class="nl-courrier__tete"><img class="nl-courrier__rond" src="../assets/img/symbole-synboli.svg" width="40" height="40" alt=""><span class="nl-courrier__de"><strong>Synboli</strong><span data-brut></span></span><span class="nl-courrier__objet"></span><span class="nl-courrier__apercu"></span></header><div class="nl-courrier__cadre"><iframe title="Aperçu de la lettre" sandbox="allow-same-origin"></iframe></div></div></div>
       </aside></div>`;
     racine.append(zone);
     el.append(racine);
@@ -646,7 +646,7 @@
       T.q('.nl-courrier__apercu', zone).textContent = (c.apercu || {})[l()] || '';
       imagesPour(c).then((i) => {
         if (n !== numero || !cadre.isConnected) return;
-        const s = courriel(c, l(), { images: i, repere: true });
+        const s = courriel(c, l(), { images: i, repere: !fini });
         if (s === rendu) return;
         rendu = s;
         const d = cadre.contentDocument;
@@ -826,7 +826,7 @@
         z.append(d);
       }
       const p = h`<p class="nl-compte" role="status"></p>`; z.append(p);
-      const compter = () => { const d = destinataires(c), en = d.filter((i) => i.langue === 'en').length; p.textContent = ''; p.append(h`<strong>${T.nombre(d.length)}</strong><span>${(d.length > 1 ? 'destinataires' : 'destinataire') + ', ' + T.nombre(d.length - en) + ' en français et ' + T.nombre(en) + ' en anglais'}</span>`); };
+      const compter = () => { const d = destinataires(c), en = d.filter((i) => i.langue === 'en').length; p.textContent = ''; p.append(h`<strong>${T.nombre(d.length)}</strong> <span>${(d.length > 1 ? 'destinataires' : 'destinataire') + ', ' + T.nombre(d.length - en) + ' en français et ' + T.nombre(en) + ' en anglais'}</span>`); };
       compter();
     }
     function controles() {
@@ -932,7 +932,7 @@
   function resultats(z, c) {
     const r = c.resultats, envoi = c.envoi || {};
     if (!r) {
-      z.append(h`<section class="fiche"><header class="fiche__tete"><h2 class="fiche__titre">Résultats</h2>${T.badge('Envoi simulé', 'vert')}</header><div class="fiche__corps pile"><p class="nl-grand"><strong>${T.nombre(envoi.destinataires || 0)}</strong><span>${(envoi.destinataires > 1 ? 'destinataires' : 'destinataire') + ', ' + T.nombre(envoi.fr || 0) + ' en français et ' + T.nombre(envoi.en || 0) + ' en anglais'}</span></p><p class="nl-demo">${T.icone('info', 18)}<span>Aucun courriel n'est parti, il n'y a donc rien à mesurer : une fois le service d'envoi relié, les ouvertures, les clics et les désinscriptions s'affichent ici</span></p></div></section>`);
+      z.append(h`<section class="fiche"><header class="fiche__tete"><h2 class="fiche__titre">Résultats</h2>${T.badge('Envoi simulé', 'vert')}</header><div class="fiche__corps pile"><p class="nl-grand"><strong>${T.nombre(envoi.destinataires || 0)}</strong> <span>${(envoi.destinataires > 1 ? 'destinataires' : 'destinataire') + ', ' + T.nombre(envoi.fr || 0) + ' en français et ' + T.nombre(envoi.en || 0) + ' en anglais'}</span></p><p class="nl-demo">${T.icone('info', 18)}<span>Aucun courriel n'est parti, il n'y a donc rien à mesurer : une fois le service d'envoi relié, les ouvertures, les clics et les désinscriptions s'affichent ici</span></p></div></section>`);
       return;
     }
     z.append(h`<section class="fiche"><header class="fiche__tete"><h2 class="fiche__titre">Résultats</h2>${c.exemple ? T.badge('Exemple', 'exemple') : ''}</header><div class="fiche__corps pile"><p class="doux petit">${c.exemple ? 'Chiffres fictifs, pour montrer la présentation des résultats' : ''}</p>

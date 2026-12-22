@@ -451,7 +451,7 @@
     saisie.setAttribute('aria-label', o.libelle + ', ajouter');
     saisie.placeholder = o.exemple || 'Ajouter';
     el.setAttribute('aria-label', o.libelle);
-    let valeur = (o.valeur || []).slice(), vus = [], curseur = -1;
+    let valeur = (o.valeur || []).slice(), vus = [], curseur = -1, replie = false; /* replié après un ajout, pour ne pas couvrir le champ suivant */
     const cleDe = (x) => M.slug(x.fr || x.en);
     function dessiner() {
       liste.innerHTML = '';
@@ -463,7 +463,7 @@
       });
     }
     function changer() { dessiner(); proposer(); o.sur(valeur.slice()); }
-    function ajouter(x) { if (!valeur.some((v) => cleDe(v) === cleDe(x))) valeur.push(x); saisie.value = ''; curseur = -1; changer(); }
+    function ajouter(x) { if (!valeur.some((v) => cleDe(v) === cleDe(x))) valeur.push(x); saisie.value = ''; curseur = -1; replie = true; changer(); }
     function proposer() {
       const q = M.slug(saisie.value || ''), vide = !saisie.value.trim();
       const pris = valeur.map(cleDe);
@@ -471,7 +471,7 @@
       const exacte = !vide && (o.choix.concat(valeur)).some((c) => cleDe(c) === q);
       choix.innerHTML = vus.map((c, i) => `<li role="option" id="${idChoix}-${i}" data-i="${i}" aria-selected="${i === curseur}"><span>${ech(c.fr)}</span>${c.en && c.en !== c.fr ? `<span lang="en">${ech(c.en)}</span>` : ''}</li>`).join('') +
         (!vide && !exacte && o.libre !== false ? `<li role="option" id="${idChoix}-n" data-i="n" aria-selected="${curseur === vus.length}" class="ct-puces__nouveau">${icones.plus}<span>Ajouter « ${ech(saisie.value.trim())} »</span></li>` : '');
-      const ouvert = document.activeElement === saisie && !!choix.children.length;
+      const ouvert = !replie && document.activeElement === saisie && !!choix.children.length;
       choix.hidden = !ouvert;
       saisie.setAttribute('aria-expanded', ouvert);
       const a = choix.querySelector('[aria-selected="true"]');
@@ -480,16 +480,19 @@
     function valider(i) {
       if (i === 'n' || i >= vus.length) { const t = saisie.value.trim(); if (t) ajouter({ fr: typographie(t, 'fr'), en: '' }); } else if (vus[i]) ajouter(vus[i]);
     }
-    saisie.addEventListener('focus', proposer);
-    saisie.addEventListener('input', () => { curseur = saisie.value.trim() ? 0 : -1; proposer(); });
+    const deplier = () => { replie = false; proposer(); };
+    saisie.addEventListener('focus', deplier);
+    saisie.addEventListener('click', deplier);
+    saisie.addEventListener('input', () => { replie = false; curseur = saisie.value.trim() ? 0 : -1; proposer(); });
     saisie.addEventListener('blur', () => { setTimeout(() => { choix.hidden = true; saisie.setAttribute('aria-expanded', 'false'); }, 120); });
     saisie.addEventListener('keydown', (e) => {
       const n = choix.children.length;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (n) curseur = (curseur + (e.key === 'ArrowDown' ? 1 : n - 1) + (curseur < 0 && e.key === 'ArrowUp' ? 1 : 0)) % n; proposer(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (replie) { deplier(); return; } if (n) curseur = (curseur + (e.key === 'ArrowDown' ? 1 : n - 1) + (curseur < 0 && e.key === 'ArrowUp' ? 1 : 0)) % n; proposer(); }
       else if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); if (curseur >= 0) valider(curseur); else if (saisie.value.trim()) valider(vus.length === 1 ? 0 : 'n'); }
       else if (e.key === 'Backspace' && !saisie.value && valeur.length) { valeur.pop(); changer(); }
       else if (e.key === 'Escape' && !choix.hidden) { e.stopPropagation(); choix.hidden = true; }
     });
+    el.querySelector('.ct-puces__zone').addEventListener('mousedown', (e) => { if (e.target === e.currentTarget) { e.preventDefault(); saisie.focus(); deplier(); } });
     choix.addEventListener('mousedown', (e) => { e.preventDefault(); const li = e.target.closest('li'); if (li) valider(li.dataset.i === 'n' ? 'n' : +li.dataset.i); });
     dessiner();
     return { el: el, poser(v) { valeur = (v || []).slice(); dessiner(); } };
@@ -541,7 +544,7 @@
     const c = (M.valeur('pages', 'travail') || []).filter((x) => x.id === id)[0];
     return c && c.fr && c.fr.nom ? brut(c.fr.nom) : 'Page';
   }
-  const titreSection = (s) => brut((s.titre && (s.titre.fr || s.titre.en)) || 'Section');
+  const titreSection = (s) => brut((s.titre && (s.titre.fr || s.titre.en)) || 'Section').replace(/,(?=[^\s\d])/g, ', ');
   function libelleChamp(page, cle) {
     const c = champ(page, cle), p = donnees.parId[page];
     const s = c && p.sections.filter((x) => x.id === c.section)[0];

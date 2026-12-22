@@ -856,7 +856,7 @@
     z.replaceChildren(h`<button type="button" class="compte-role ${r !== 'administrateur' ? 'compte-role--apercu' : ''}" aria-label="Rôle affiché : ${ROLES[r].nom}" onclick=${function (ev) {
       menu(ev.currentTarget, [{ entete: 'Voir comme' }].concat(Object.keys(ROLES).map(function (k) { return { texte: ROLES[k].nom, note: ROLES[k].texte, coche: k === r, faire: function () { if (k !== role()) voirComme(k); } }; }), ['-', { texte: 'Écran de connexion', icone: 'deconnexion', faire: function () { location.href = 'connexion.html'; } }]));
     }}><span class="compte-role__signe" aria-hidden="true">${icone(r === 'administrateur' ? 'bouclier' : r === 'editeur' ? 'crayon' : 'oeil', 16)}</span><span class="compte-role__noms"><strong>${ROLES[r].nom}</strong><small>${r === 'administrateur' ? 'Accès complet' : 'Aperçu du rôle'}</small></span>${icone('chevron-haut', 16)}</button>`);
-    R.classList.toggle('role-apercu', r !== 'administrateur');
+    R.classList.toggle('role-apercu', r !== 'administrateur'); appliquerDroits(D.body);
     var d = q('.demo'), autre = r !== 'administrateur'; if (!d) return;
     if (d.dataset.role === r) return; d.dataset.role = r; d.classList.toggle('demo--role', autre);
     q('p', d).replaceChildren(autre ? h`<strong>Vu comme ${ROLES[r].nom}</strong><span class="demo__long"> : l'interface se limite à ses droits</span>` : h`<strong>Démonstration</strong><span class="demo__long"> : vos modifications restent dans ce navigateur</span>`);

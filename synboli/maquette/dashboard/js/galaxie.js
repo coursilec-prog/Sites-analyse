@@ -70,7 +70,9 @@
       da += (cibleA - da) * .06; di += (cibleI - di) * .06;
       var a = angle + (o.tour ? temps * .035 : Math.sin(temps * .11) * .16) + da - (1 - entree) * .9, i = inclinaison + di;
       ca = Math.cos(a); sa = Math.sin(a); ci = Math.cos(i); si = Math.sin(i);
-      R = Math.min(L * (o.ampleur || .425), H * (o.hauteur || .62)); CX = L * (o.centreX || .5); CY = H * (o.centreY || .47);
+      /* le cercle gradué tient toujours en entier : bord proche et bord lointain calculés avec la perspective */
+      var sb = Math.sin(inclinaison + .03) * 1.17, cb = Math.cos(inclinaison - .06) * 1.17, pres = sb * 3.1 / (3.1 - cb), loin = sb * 3.1 / (3.1 + cb), bord = o.bord === undefined ? 10 : o.bord;
+      R = Math.min(L * (o.ampleur || .405), (H - bord * 2) / (pres + loin)); CX = L * (o.centreX || .5); CY = o.centreY ? H * o.centreY : bord + loin * R + (H - bord * 2 - (pres + loin) * R) / 2;
       c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, L, H);
       graduation(entree);
       /* points rangés par profondeur : un seul tracé par niveau, dessin rapide */

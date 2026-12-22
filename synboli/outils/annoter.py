@@ -110,6 +110,23 @@ def texte(n):
     return ''.join(texte(e) for e in n.enfants)
 
 
+def texte_titre(n):
+    """Texte d'un titre sur une ligne : un retour, ou deux lignes posées dans des balises voisines, valent une espace"""
+    if isinstance(n, str):
+        return html.unescape(n)
+    if n.balise in ('#brut', 'svg'):
+        return ''
+    if n.balise == 'br':
+        return ' '
+    morceaux = []
+    for avant, e in zip([None, *n.enfants], n.enfants):
+        if avant is not None and not isinstance(avant, str) and not isinstance(e, str):
+            morceaux.append(' ')
+        if not numerote(e):
+            morceaux.append(texte_titre(e))
+    return ''.join(morceaux)
+
+
 def net(t):
     return re.sub(r'\s+', ' ', t.replace('\u00a0', ' ').replace('’', "'")).strip()
 
@@ -467,7 +484,7 @@ def champs_page(en, fr):
 
     def titre_de(s):
         t = trouver(s, lambda n: n.balise in TITRES and net(texte(n)))
-        return net_affiche(texte(t)) if t else attributs(s).get('aria-label', '')
+        return net_affiche(texte_titre(t)) if t else attributs(s).get('aria-label', '')
 
     def collecter(n, chemin, champs):
         for e in n.enfants:

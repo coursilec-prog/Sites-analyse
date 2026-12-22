@@ -8,8 +8,8 @@
 .poste__titre { margin: 16px 0 26px; font-size: clamp(1.875rem, 2.9vw, 2.75rem); line-height: 1.06; letter-spacing: -.034em; text-wrap: balance; pointer-events: none; }
 .poste__titre em { font-style: normal; color: var(--texte-pale); }
 .poste__mots .rang { margin-top: auto; }
-.galaxie { position: absolute; inset: 0 0 0 32%; overflow: hidden; border-radius: 0 var(--rayon) var(--rayon) 0; mask-image: linear-gradient(90deg, transparent, #000 18%); }
-.galaxie canvas { position: absolute; inset: 0; max-width: none; }
+.galaxie { position: absolute; inset: 0 0 0 32%; overflow: hidden; border-radius: 0 var(--rayon) var(--rayon) 0; }
+.galaxie canvas { position: absolute; inset: 0; max-width: none; mask-image: linear-gradient(90deg, transparent, #000 12%); }
 .galaxie__noms { position: absolute; inset: 0; pointer-events: none; }
 .galaxie__nom { position: absolute; left: 0; top: 0; padding: 2px 0; color: var(--texte-doux); font: 400 .6875rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; pointer-events: auto; opacity: 0; }
 .galaxie__nom:hover, .galaxie__nom:focus-visible { color: var(--texte); }
@@ -17,7 +17,7 @@
 [data-theme='clair'] .galaxie__info { background: #fff; }
 .galaxie__info .mono { margin-bottom: 3px; color: var(--acier-texte); }
 .galaxie__info p:last-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.poste__legende { position: absolute; right: 20px; top: 27px; z-index: 2; display: flex; gap: 12px; color: var(--texte-pale); font-size: .625rem; pointer-events: none; }
+.poste__legende { position: absolute; right: 20px; bottom: 16px; z-index: 2; display: grid; gap: 1px; text-align: right; color: var(--texte-pale); font-size: .625rem; pointer-events: none; }
 .poste__legende strong { font-weight: 500; color: var(--texte-doux); }
 
 /* Raccourcis */
@@ -73,19 +73,22 @@
 
 @media (max-width: 1360px) { .raccourcis-ligne small { display: none; } .raccourcis-ligne a { min-height: 52px; } }
 @media (max-width: 1180px) {
-  .raccourcis-ligne { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); overflow: auto hidden; scrollbar-width: none; }
-  .raccourcis-ligne a { padding-right: 18px; }
+  .raccourcis-ligne { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .raccourcis-ligne a { flex-direction: column; align-items: flex-start; gap: 9px; padding: 14px; } .raccourcis-ligne strong { white-space: normal; text-wrap: balance; line-height: 1.3; }
   .accueil__chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (min-width: 721px) and (max-width: 1080px) { .galaxie { left: 37%; } .poste__mots { width: 38%; } .poste__titre { font-size: 1.75rem; } }
 @media (max-width: 720px) {
+  .accueil__grille .fiche__num { display: none; }
+  .accueil__chiffres .cle__note, .accueil__grille .liste__detail, .accueil__grille .fil-activite__texte { margin: 0; padding: 0; white-space: normal; mask-image: none; line-height: 1.35; }
   .poste { min-height: 0; }
   .poste__mots { width: auto; min-height: 0; padding: 20px 18px 0; }
   .poste__titre { margin: 12px 0 20px; font-size: 2rem; }
-  .raccourcis-ligne { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-columns: auto; }
-  .raccourcis-ligne a { min-height: 58px; padding: 10px 12px; gap: 10px; border-top: 1px solid var(--ligne); } .raccourcis-ligne a:nth-child(-n + 2) { border-top: 0; } .raccourcis-ligne a:nth-child(odd) { border-left: 0; }
+  .raccourcis-ligne { grid-template-columns: 1fr 1fr; }
+  .raccourcis-ligne a { flex-direction: row; align-items: center; min-height: 58px; padding: 10px 12px; gap: 10px; border-top: 1px solid var(--ligne); } .raccourcis-ligne a:nth-child(-n + 2) { border-top: 0; } .raccourcis-ligne a:nth-child(odd) { border-left: 0; }
   .raccourcis-ligne a:last-child { grid-column: 1 / -1; } .raccourcis-ligne strong { white-space: normal; line-height: 1.25; }
-  .galaxie { position: relative; inset: auto; height: 264px; mask-image: none; margin-top: 8px; }
-  .poste__legende { position: static; padding: 0 18px 14px; }
+  .galaxie { position: relative; inset: auto; height: 264px; margin-top: 8px; } .galaxie canvas { mask-image: none; }
+  .poste__legende { position: static; display: flex; gap: 14px; padding: 4px 18px 14px; }
   .accueil__chiffres { gap: 10px; }
   .accueil__chiffres .cle { min-height: 128px; padding: 12px 13px; } .accueil__chiffres .cle__nombre { font-size: 1.625rem; } .accueil__chiffres .cle__serie { margin-inline: -13px; }
   .accueil__chiffres .cle__evolution + .cle__note { display: none; }

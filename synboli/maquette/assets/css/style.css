@@ -690,8 +690,9 @@ select.saisie { padding-right: 44px; cursor: pointer;
 @media (min-width: 1553px) { .pastille-maquette { left: calc(max(var(--marge), 50% - 720px) + 112px); } }
 .capture .pastille-maquette, .capture .fenetre { display: none !important; }
 
-/* Impression : pas d'en tête collant ni de fenêtres */
+/* Impression : page claire quel que soit le thème, pas d'en tête collant ni de fenêtres */
 @media print {
+  html { color-scheme: light; }
   .entete, .menu-mobile, .pastille-maquette, .fenetre, .appel, .evitement { display: none !important; }
   .js [data-revele] { opacity: 1 !important; transform: none !important; }
 }

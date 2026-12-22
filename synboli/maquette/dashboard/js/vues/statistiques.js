@@ -16,7 +16,7 @@
     visites: { nom: 'Visites', icone: 'statistiques', serie: 'visites' },
     visiteurs: { nom: 'Visiteurs', icone: 'equipe', serie: 'visiteurs' },
     vues: { nom: 'Pages vues', icone: 'pages', serie: 'pages vues' },
-    duree: { nom: 'Durée moyenne', icone: 'horloge', serie: 'secondes par visite' },
+    duree: { nom: 'Durée moyenne', icone: 'horloge', serie: 'durée par visite' },
     demandes: { nom: 'Demandes', icone: 'demandes', serie: 'demandes' }
   };
   const SOURCES = { recherche: 'Moteurs de recherche', direct: 'Accès direct', linkedin: 'LinkedIn', presse: 'Presse', partenaires: 'Partenaires', lettre: 'Newsletter' };
@@ -52,15 +52,20 @@
   /* une visite réelle : des pages vues à moins de trente minutes d'écart */
   function visitesReelles() {
     const r = [];
-    let s = null;
+    let s = null, attente = '';
     M.visites().slice().sort((a, b) => a.t - b.t).forEach((v) => {
       const vu = v.evenement === 'vue' || !v.evenement, debut = v.t - (vu ? (v.duree || 0) * 1000 : 0);
       if (!s || debut - s.fin > 30 * 60000) {
         s = { t: debut, fin: v.t, visiteur: 'navigateur', langue: v.langue || 'fr', theme: v.theme || 'clair', appareil: v.appareil || 'ordinateur', source: v.source || 'direct', pays: v.pays || '', pages: [], temps: [], duree: 0, defi: false, demande: false, inscription: false };
-        r.push(s);
+        attente = ''; r.push(s);
       }
-      if (vu) { s.pages.push(v.page || 'index'); s.temps.push(v.duree || 0); s.duree += v.duree || 0; } else if (v.evenement === 'defi') s.defi = true; else if (v.evenement === 'demande') s.demande = true; else if (v.evenement === 'inscription') s.inscription = true;
-      if ((v.evenement === 'demande' || v.evenement === 'defi') && s.pages.indexOf(v.page) < 0 && v.page) { s.pages.push(v.page); s.temps.push(0); }
+      if (vu) {
+        /* la page déjà notée par un envoi reçoit sa durée quand elle se ferme */
+        const k = attente ? s.pages.lastIndexOf(attente) : -1;
+        if (k >= 0 && attente === v.page) s.temps[k] = v.duree || 0; else { s.pages.push(v.page || 'index'); s.temps.push(v.duree || 0); }
+        attente = ''; s.duree += v.duree || 0;
+      } else if (v.evenement === 'defi') s.defi = true; else if (v.evenement === 'demande') s.demande = true; else if (v.evenement === 'inscription') s.inscription = true;
+      if (!vu && v.page && attente !== v.page) { s.pages.push(v.page); s.temps.push(0); attente = v.page; }
       s.fin = Math.max(s.fin, v.t);
     });
     return r;
@@ -87,19 +92,20 @@
   }
   const minuit = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
   function rang(t, debut) { return Math.round((minuit(t) - debut) / JOUR); }
-  /* par jour jusqu'à 30 jours, par semaine au delà, la dernière colonne étant la plus récente */
+  /* par jour jusqu'à 30 jours, au delà par semaine complète, la dernière s'arrêtant aujourd'hui */
+  const colonnes = () => (jours > 30 ? Math.floor(jours / 7) : jours);
   function decouper(l, debut) {
-    const semaine = jours > 30, n = semaine ? Math.ceil(jours / 7) : jours, cases = [];
+    const semaine = jours > 30, n = colonnes(), cases = [];
     for (let i = 0; i < n; i++) cases.push([]);
     l.forEach((s) => { const r = rang(s.t, debut); if (r < 0 || r >= jours) return; const k = semaine ? n - 1 - Math.floor((jours - 1 - r) / 7) : r; if (cases[k]) cases[k].push(s); });
     return cases.map(mesurer);
   }
   function etiquettes(debut) {
-    const semaine = jours > 30, n = semaine ? Math.ceil(jours / 7) : jours, r = [];
+    const semaine = jours > 30, n = colonnes(), r = [];
     const jour = (k) => { const d = new Date(debut); d.setDate(d.getDate() + k); return d.toISOString(); };
     for (let i = 0; i < n; i++) {
       if (!semaine) { r.push({ court: T.date(jour(i), 'jour'), long: T.date(jour(i), 'long').replace(/ \d{4}$/, '') }); continue; }
-      const fin = jours - 1 - (n - 1 - i) * 7, deb = Math.max(0, fin - 6);
+      const fin = jours - 1 - (n - 1 - i) * 7, deb = fin - 6;
       r.push({ court: T.date(jour(deb), 'jour'), long: T.date(jour(deb), 'jour') + ' au ' + T.date(jour(fin), 'jour') });
     }
     return r;
@@ -134,7 +140,7 @@
     Object.keys(MESURES).forEach((k) => {
       const m = MESURES[k], t = T.chiffre({
         libelle: m.nom, valeur: k === 'duree' ? T.duree(a.duree) : T.nombre(a[k]), icone: m.icone, evolution: compareOk ? evolution(a[k], b[k]) : undefined,
-        note: k === 'visiteurs' && mode === 'reel' ? 'ce navigateur seulement' : compareOk ? 'contre ' + (k === 'duree' ? T.duree(b.duree) : T.nombre(b[k])) : compare ? 'pas de période précédente' : '', serie: cours.map((c) => c[k])
+        note: k === 'visiteurs' && mode === 'reel' ? 'ce navigateur seulement' : compareOk ? 'contre ' + (k === 'duree' ? T.duree(b.duree) : T.nombre(b[k])) : '', serie: cours.map((c) => c[k])
       });
       t.setAttribute('role', 'button'); t.tabIndex = 0; t.setAttribute('aria-pressed', String(mesure === k)); t.classList.add('st-cle');
       const choisir = () => { mesure = k; T.qq('.st-cle', cles).forEach((x) => x.setAttribute('aria-pressed', String(x === t))); courbe(); };
@@ -156,7 +162,10 @@
       const el = h`<div></div>`; fc.corps.replaceChildren(el);
       const series = [{ nom: compareOk ? 'Période en cours, ' + m.serie : m.serie.charAt(0).toUpperCase() + m.serie.slice(1), valeurs: cours.map((c) => c[mesure]) }];
       if (compareOk) series.push({ nom: 'Période précédente', valeurs: prec.map((c) => c[mesure]), couleur: 'var(--serie-4)' });
-      T.graphe.courbe(el, { etiquettes: et.map((x) => x.court), titres: et.map((x, i) => x.long + (compareOk ? ', comparé à ' + etAvant[i].long : '')), series }, { hauteur: 268, titre: m.nom + (jours > 30 ? ' par semaine' : ' par jour') });
+      T.graphe.courbe(el, { etiquettes: et.map((x) => x.court), titres: et.map((x, i) => x.long + (compareOk ? ', comparé à ' + etAvant[i].long : '')), series }, Object.assign({ hauteur: 268, titre: m.nom + (jours > 30 ? ' par semaine' : ' par jour') }, mesure !== 'duree' ? {} : {
+        format: T.duree, formatAxe: (v) => (v ? v / 60 : 0) % 1 ? T.nombre(v) + '\u00a0s' : T.nombre(v / 60) + '\u00a0min',
+        paliers: (max) => { const p = [5, 10, 15, 30, 60, 120, 300, 600, 1200].filter((x) => x * 5 >= max)[0] || 3600, l = []; for (let v = 0; v < max + p; v += p) l.push(v); return l; }
+      }));
     }
     courbe();
 

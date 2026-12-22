@@ -18,6 +18,8 @@
 .ct-saisie--zone { resize: none; overflow: hidden; }
 .ct-saisie[contenteditable] { white-space: pre-wrap; }
 .ct-saisie[contenteditable].est-vide::before { content: attr(data-exemple); color: var(--texte-pale); pointer-events: none; float: left; height: 0; }
+/* réserve la hauteur de l'exemple quand il tient sur plusieurs lignes */
+.ct-saisie[contenteditable].est-vide::after { content: attr(data-exemple); display: block; visibility: hidden; pointer-events: none; }
 .ct-saisie em { font-style: normal; color: var(--texte-pale); }
 .ct-saisie strong { font-weight: 650; }
 .ct-saisie a { color: var(--acier-texte); text-decoration: underline; text-underline-offset: 2px; }
@@ -28,7 +30,7 @@
 .ct-langue { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 7px 0 0; border-radius: 5px; cursor: text; }
 .ct-langue + .ct-langue { border-left: 1px solid var(--ligne); border-radius: 0 5px 5px 0; }
 .ct-langue__code { padding: 0 11px; font: 500 .625rem/1.2 var(--mono); letter-spacing: .1em; color: var(--texte-pale); pointer-events: none; transition: color .15s; }
-.ct-langue .ct-saisie { flex: 1; min-height: 32px; padding: 3px 11px 9px; border: 0; background: none !important; box-shadow: none; }
+.ct-langue .ct-saisie { flex: 1 0 auto; min-height: 32px; padding: 3px 11px 9px; border: 0; background: none !important; box-shadow: none; }
 .ct-langue:focus-within { box-shadow: 0 0 0 1px var(--acier), 0 0 0 4px var(--acier-fond); z-index: 1; border-radius: 5px; }
 .ct-langue:focus-within .ct-langue__code { color: var(--acier-texte); }
 .ct-langue.est-a-revoir .ct-langue__code { color: var(--cuivre-texte); }

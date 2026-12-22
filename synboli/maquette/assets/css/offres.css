@@ -88,7 +88,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 .off-noeud__texte { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
 .off-couloirs__retour { z-index: 2; grid-area: 3 / 1 / 5 / 2; place-self: center; padding: 6px 10px; background: var(--papier); font-family: var(--mono); font-size: .6875rem; line-height: 1.5;
   letter-spacing: .08em; text-transform: uppercase; text-align: center; color: var(--offre-texte); }
-.off-couloirs--boucle .off-couloirs__retour { grid-area: 3 / 1 / 5 / 2; padding-right: 18px; }
+.off-couloirs--boucle .off-couloirs__retour { grid-area: 5 / 2; align-self: end; margin: 0 0 10px 5px; background: none; }
 .off-couloirs .legende { grid-column: 1 / -1; grid-row: 6; margin-top: 16px; }
 @media (min-width: 720px) {
   .off-couloirs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(226px, auto)); }
@@ -103,7 +103,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
   .off-noeud--1 { grid-area: 1 / 1; } .off-noeud--2 { grid-area: 2 / 2; } .off-noeud--3 { grid-area: 2 / 3; } .off-noeud--4 { grid-area: 1 / 4; }
   .off-noeud:is(.off-noeud--1, .off-noeud--4) { transform: translateY(10px); }
   .off-couloirs__retour { grid-area: 1 / 2 / 2 / 4; max-width: none; }
-  .off-couloirs--boucle .off-couloirs__retour { grid-area: 2 / 2 / 3 / 4; align-self: end; padding: 4px 10px; background: var(--offre-fond); }
+  .off-couloirs--boucle .off-couloirs__retour { grid-area: 2 / 2 / 3 / 4; align-self: end; margin: 0; padding: 4px 10px; background: var(--offre-fond); }
   .off-couloirs .legende { grid-row: 3; }
 }
 .js .off-couloirs[data-revele] .off-couloirs__traits { clip-path: inset(-4px 100% -4px -4px); transition: clip-path 1.5s cubic-bezier(.6, 0, .2, 1) .2s; }
