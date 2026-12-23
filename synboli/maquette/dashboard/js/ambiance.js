@@ -1,10 +1,8 @@
 /* Synboli, tableau de bord : ambiance et fenêtre « maquette », communes au tableau de bord et à l'écran de connexion (window.Ambiance)
-
    Le script en ligne de l'en tête a déjà posé <html data-theme> avant le premier rendu : clair, sauf choix contraire déjà fait dans ce navigateur
    [data-theme-bascule]           bouton de la barre : passe d'une ambiance à l'autre, aria-pressed vrai en sombre
    [data-theme-choix="sombre"]    vignettes de la fenêtre
    [data-maquette-ouvrir]         rouvre la fenêtre « maquette »
-
    À chaque changement, document émet « tableau:theme » et « synboli:theme » : graphiques et scènes 3D relisent leurs couleurs */
 (function () {
   'use strict';

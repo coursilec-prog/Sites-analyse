@@ -1,31 +1,22 @@
 /* Synboli, feuille de style commune
-   1. Polices  2. Variables  3. Base
-   4. Jetons dérivés et utilitaires  5. Typographie  6. Mise en page et grille  7. Sections
-   8. Filets, repères, figures et photos  9. Boutons et liens  10. Pastilles  11. Cartes et pictogrammes
-   12. Listes  13. Formulaires  14. Accordéons  15. Tableau de spécifications  16. Postes
-   17. Icônes  18. Apparitions  19. En tête  20. Panneau Industries  21. Menu mobile
-   22. Appel final et pied  23. Fenêtre « Demonstration mockup » et pastille
    Les pages intérieures ajoutent pages.css, l'accueil accueil.css */
 
-/* 1. Polices */
+/* Polices */
 @font-face { font-family: 'Figtree'; src: url('../fonts/figtree-latin.woff2') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Figtree'; src: url('../fonts/figtree-latin-ext.woff2') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
-/* 2. Variables
+/* Variables
    Palette officielle : anthracite #363537, blanc, gris chaud #625D5D, gris clair #D6D5D7, acier #759AAB,
    carmin #9F2436, cuivre #D49C6A, sable #E4D7C5, vert #005348, bleu nuit #272836 ; les autres valeurs en sont dérivées
    Les triplets -rgb servent aux transparences : rgba(var(--encre-rgb), .12)
    Le thème sombre redéfinit ces jetons dans sombre.css : aucune couleur en dur ailleurs */
 :root {
   --anthracite: #363537;
-  --gris-chaud: #625d5d;
-  --gris-clair: #d6d5d7;
   --cuivre: #d49c6a;
   --sable: #e4d7c5;
   --vert: #005348;
-  --bleu-nuit: #272836;
 
   --encre: #272836;
   --encre-rgb: 39, 40, 54;
@@ -45,7 +36,6 @@
   --carmin: #9f2436;
   --carmin-rgb: 159, 36, 54;
   --carmin-clair: #ebabb4;
-  --carmin-plein: #9f2436;
   --carmin-point: #9f2436;
   --texte-doux: #625d5d;
   --texte-pale: #706d73;
@@ -59,7 +49,6 @@
   --voile-rgb: 24, 25, 35;
   --craie: #ffffff;
   --tirage: #b4cbd6;
-  --sur-encre: var(--acier-clair);
   --champ-bord: #8a8c96;
   --selection-fond: #d3e0e6;
   --selection-texte: #272836;
@@ -75,13 +64,11 @@
   /* Les deux offres : la couleur sert aux filets et pictogrammes, -fond aux blocs, -texte au texte posé sur -fond ou sur la page,
      -plein et -sur à l'aplat et au texte posé dessus */
   --perform: #d49c6a;
-  --perform-rgb: 212, 156, 106;
   --perform-fond: #f1e8db;
   --perform-texte: #7d4f27;
   --perform-plein: #d49c6a;
   --perform-sur: #272836;
   --discover: #005348;
-  --discover-rgb: 0, 83, 72;
   --discover-fond: #e2eeeb;
   --discover-texte: #005348;
   --discover-plein: #005348;
@@ -94,18 +81,7 @@
   --mol-oxygene: #9f2436;
   --mol-fluor: #759aab;
 
-  /* Galaxie de l'ouverture (scene3d.js, polymere.js) */
-  --galaxie-encre: #272836;
-  --galaxie-acier: #759aab;
-  --galaxie-vif: #a9c3cf;
-  --galaxie-sable: #e4d7c5;
-  --galaxie-cuivre: #d49c6a;
-  --galaxie-noeud: #4a6d7d;
-  --galaxie-retenu: #9f2436;
-  --galaxie-repere: #272836;
-  --galaxie-limbe: #272836;
-  --galaxie-mire: #4a6d7d;
-  --galaxie-voile: #a9c3cf;
+  /* Galaxie de l'ouverture (scene3d.js) */
 
   --police: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -119,7 +95,7 @@
   --entete-h: 76px;
 }
 
-/* 3. Base */
+/* Base */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--entete-h) + 16px); }
 body { margin: 0; background: var(--papier); color: var(--encre); font-family: var(--police); font-size: 1.0625rem; line-height: 1.6;
@@ -134,12 +110,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 
-/* 4. Jetons dérivés et utilitaires */
+/* Jetons dérivés et utilitaires */
 :root {
   --section-y: clamp(72px, 9.5vw, 152px);
   --section-y-serree: clamp(56px, 6vw, 96px);
   --nuit-doux: rgba(var(--nuit-texte-rgb), .72);
-  --ligne-tres: rgba(var(--encre-rgb), .06);
   --ombre-douce: 0 1px 2px rgba(var(--voile-rgb), .04), 0 24px 48px -28px rgba(var(--voile-rgb), .2);
   --duree: .7s;
 }
@@ -155,7 +130,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 body.sans-defilement { overflow: hidden; }
 .nombre, .mono, time { font-variant-numeric: tabular-nums; }
 
-/* 5. Typographie
+/* Typographie
    Titres : .titre-ouverture (h1 de l'accueil), .titre-page (h1 des pages), .titre-section (h2), .titre-l, .titre-m, .titre-s
    Dans un grand titre, <em> passe la seconde moitié en gris doux : « From years <em>to months</em> » */
 h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: 500; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
@@ -182,7 +157,7 @@ strong, b { font-weight: 600; }
   font-size: .8125rem; line-height: 1.5; color: var(--texte-doux); }
 .legende__num { color: var(--encre); font-weight: 500; }
 
-/* 6. Mise en page et grille : 4 colonnes sur téléphone, 12 colonnes dès 900 px, gouttière 24 px
+/* Mise en page et grille : 4 colonnes sur téléphone, 12 colonnes dès 900 px, gouttière 24 px
    .col-N donne la largeur en colonnes, .debut-N la colonne de départ (ordinateur seulement) */
 .conteneur { width: 100%; max-width: calc(var(--conteneur) + 2 * var(--marge)); margin-inline: auto; padding-inline: var(--marge); }
 .conteneur--large { max-width: calc(var(--conteneur-large) + 2 * var(--marge)); }
@@ -197,7 +172,7 @@ strong, b { font-weight: 600; }
   .grille > .debut-6 { grid-column-start: 6; } .grille > .debut-7 { grid-column-start: 7; }
 }
 
-/* 7. Sections : claire par défaut (papier), --blanc, --givre, --brume, --nuit ; --filet ajoute un filet en haut, à la largeur du conteneur */
+/* Sections : claire par défaut (papier), --blanc, --givre, --brume, --nuit ; --filet ajoute un filet en haut, à la largeur du conteneur */
 .section { position: relative; padding-block: var(--section-y); }
 .section--serree { padding-block: var(--section-y-serree); }
 .section--blanc { background: var(--blanc); }
@@ -233,7 +208,7 @@ strong, b { font-weight: 600; }
   .entete-section--cote .entete-section__texte { grid-column: 7 / span 6; padding-top: .5rem; }
 }
 
-/* 8. Filets, figures et photos
+/* Filets, figures et photos
    .photo encadre une photo de leur site : recadrage net, traitement commun, jamais plus de 560 px de large */
 .filet { height: 1px; margin: 0; border: 0; background: var(--ligne); }
 .figure { position: relative; }
@@ -244,7 +219,7 @@ strong, b { font-weight: 600; }
 .photo--4-3 { aspect-ratio: 4 / 3; }
 a:hover .photo img, .photo--zoom:hover img { transform: scale(1.1); }
 
-/* 9. Boutons et liens
+/* Boutons et liens
    .bouton (pilule pleine encre), .bouton--contour, .bouton--clair (sur fond sombre), .bouton--contour-clair, .bouton--petit, .bouton--bloc
    .lien-fleche (soulignement qui glisse et flèche qui avance), .lien (lien dans le texte) */
 .boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -297,7 +272,7 @@ a:hover .photo img, .photo--zoom:hover img { transform: scale(1.1); }
 .section--nuit .lien { color: var(--acier-clair); text-decoration-color: rgba(var(--acier-clair-rgb), .45); }
 .section--nuit .lien:hover { color: var(--nuit-texte); }
 
-/* 10. Pastilles : .pastille, --pleine, --nuit ; regroupées dans .pastilles */
+/* Pastilles : .pastille, --pleine, --nuit ; regroupées dans .pastilles */
 .pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
 .pastille { display: inline-flex; align-items: center; gap: .5rem; min-height: 26px; padding: 3px 10px; border: 1px solid var(--ligne-forte);
   border-radius: var(--pilule); font-family: var(--police); font-size: .8125rem; line-height: 1.25; color: var(--encre); white-space: nowrap; background: transparent; }
@@ -305,7 +280,7 @@ a:hover .photo img, .photo--zoom:hover img { transform: scale(1.1); }
 .mention { font-size: .875rem; color: var(--texte-doux); }
 .section--nuit .pastille { border-color: rgba(var(--nuit-texte-rgb), .24); color: var(--nuit-texte); }
 
-/* 11. Cartes et pictogrammes
+/* Cartes et pictogrammes
    .carte (blanche, filet, rayon 6 px) avec .carte__haut, .carte__num, .carte__titre, .carte__texte, .carte__pied
    Une carte entièrement cliquable reçoit .carte--lien et son lien principal .carte__lien (la zone couvre la carte) */
 .carte { position: relative; display: flex; flex-direction: column; gap: 1rem; padding: clamp(24px, 2.5vw, 36px); background: var(--blanc);
@@ -316,12 +291,12 @@ a:hover .photo img, .photo--zoom:hover img { transform: scale(1.1); }
 .pictogramme .icone { width: 22px; height: 22px; }
 .section--nuit .pictogramme { border-color: rgba(var(--nuit-texte-rgb), .24); color: var(--acier-clair); }
 
-/* 12. Listes : repères dessinés en CSS, jamais de caractère de puce
+/* Listes : repères dessinés en CSS, jamais de caractère de puce
    .liste-simple, .liste-coches, .liste-filets (lignes à filets), .liste-ligne (en ligne, séparées par un filet vertical) */
 .liste-simple { display: grid; gap: .625rem; }
 .section--nuit :is(.liste-filets > li, .liste-filets > li:last-child) { border-color: var(--nuit-ligne); }
 
-/* 13. Formulaires : .formulaire, .formulaire__ligne (deux champs côte à côte), .champ, .champ__label, .champ__aide, .saisie, .choix */
+/* Formulaires : .formulaire, .formulaire__ligne (deux champs côte à côte), .champ, .champ__label, .champ__aide, .saisie, .choix */
 .formulaire { display: grid; gap: 22px; }
 .formulaire__ligne { display: grid; gap: 22px; }
 @media (min-width: 640px) { .formulaire__ligne { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -349,7 +324,7 @@ select.saisie { padding-right: 44px; cursor: pointer;
 .choix input[type="radio"]:checked { background: var(--blanc); box-shadow: inset 0 0 0 5px var(--encre); }
 .choix input:focus-visible { outline: 2px solid var(--acier-fonce); outline-offset: 2px; }
 
-/* 14. Accordéons : <details class="accordeon"><summary>…</summary><div class="accordeon__corps">…</div></details>, groupés dans .accordeons */
+/* Accordéons : <details class="accordeon"><summary>…</summary><div class="accordeon__corps">…</div></details>, groupés dans .accordeons */
 .accordeons { border-bottom: 1px solid var(--ligne); }
 .accordeon { border-top: 1px solid var(--ligne); }
 .accordeon > summary { display: flex; align-items: center; gap: 1.25rem; min-height: 72px; padding: 18px 0; cursor: pointer; list-style: none;
@@ -364,9 +339,9 @@ select.saisie { padding-right: 44px; cursor: pointer;
 .accordeon__corps > * + * { margin-top: .875rem; }
 .accordeon:has(.accordeon__num) .accordeon__corps { padding-left: calc(2.5rem + 1.25rem); }
 
-/* 15. Tableau de spécifications, façon fiche technique
+/* Tableau de spécifications, façon fiche technique
    <dl class="specs"><div class="specs__ligne"><dt>Polymer family</dt><dd>Acrylics</dd></div></dl>
-   .specs--mono passe les valeurs en mono, .specs__titre ajoute une ligne d'en tête (référence à droite) */
+   .specs__titre ajoute une ligne d'en tête (référence à droite) */
 .specs { border-top: 1px solid var(--encre); }
 .specs__titre { display: flex; justify-content: space-between; gap: 1rem; padding: 12px 0; border-top: 1px solid var(--encre); border-bottom: 1px solid var(--ligne);
   font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
@@ -381,7 +356,7 @@ select.saisie { padding-right: 44px; cursor: pointer;
 .section--nuit .specs dt { color: var(--nuit-doux); }
 @media (max-width: 479px) { .specs__ligne { grid-template-columns: minmax(0, 1fr); } }
 
-/* 16. Postes : lignes de tableau cliquables (accueil, carrières) */
+/* Postes : lignes de tableau cliquables (accueil, carrières) */
 .postes__entete { display: none; }
 .postes { border-top: 1px solid var(--encre); }
 .poste { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .375rem 1.5rem; align-items: center; padding: 22px 0;
@@ -403,12 +378,12 @@ select.saisie { padding-right: 44px; cursor: pointer;
   .poste:hover { padding-left: 12px; }
 }
 
-/* 17. Icônes du sprite (dessinées au trait de 1,5 px sur une grille de 24) :
+/* Icônes du sprite (dessinées au trait de 1,5 px sur une grille de 24) :
    <svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg> ; .icone--fleche avance au survol d'un bouton ou d'un lien fléché */
 .icone { width: 1.25em; height: 1.25em; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* 18. Apparitions au défilement : data-revele (glisse de 20 px), data-revele="fondu", data-revele="trait" ; délai : style="--d:.1s"
+/* Apparitions au défilement : data-revele (glisse de 20 px), data-revele="fondu", data-revele="trait" ; délai : style="--d:.1s"
    Sans moteur de mouvement (et dans les zones qu'il n'anime jamais) : transitions CSS déclenchées par .est-visible, comme en version 1
    Avec le moteur (<html class="mouvement">) : le bloc reste masqué jusqu'à .est-visible, que motion.js pose en le faisant entrer avec GSAP
    La spécificité reste celle de la version 1 (:where) : une page peut toujours écrire .js [data-revele="…"] { opacity: 1 } pour animer l'intérieur elle même */
@@ -422,7 +397,7 @@ select.saisie { padding-right: 44px; cursor: pointer;
 .capture [data-revele] { opacity: 1 !important; transform: none !important; }
 @media (prefers-reduced-motion: reduce) { .js [data-revele] { opacity: 1; transform: none; } }
 
-/* 19. En tête : collant, transparent en haut de page, papier translucide et filet bas dès qu'on défile */
+/* En tête : collant, transparent en haut de page, papier translucide et filet bas dès qu'on défile */
 .entete { position: sticky; top: 0; z-index: 60; height: var(--entete-h); border-bottom: 1px solid transparent;
   transition: background-color .35s var(--courbe), border-color .35s var(--courbe), -webkit-backdrop-filter .35s, backdrop-filter .35s; }
 .entete.est-defile { background: rgba(var(--papier-rgb), .9); border-bottom-color: var(--ligne);
@@ -462,7 +437,7 @@ select.saisie { padding-right: 44px; cursor: pointer;
   .burger { display: none; }
 }
 
-/* 20. Panneau Industries (bouton data-mega, panneau data-mega-panneau, placé sous l'en tête sur toute la largeur) */
+/* Panneau Industries (bouton data-mega, panneau data-mega-panneau, placé sous l'en tête sur toute la largeur) */
 .nav__item--mega { position: static; }
 .mega { position: absolute; top: 100%; left: 0; right: 0; background: var(--papier); border-bottom: 1px solid var(--ligne);
   box-shadow: 0 32px 64px -40px rgba(var(--voile-rgb), .3); opacity: 0; clip-path: inset(0 0 100% 0);
@@ -493,7 +468,7 @@ select.saisie { padding-right: 44px; cursor: pointer;
 .mega__lien[aria-current="page"] .mega__nom::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); }
 .mega__resume { display: block; margin-top: 2px; font-size: .84375rem; line-height: 1.45; color: var(--texte-doux); }
 
-/* 21. Menu mobile plein écran (sous l'en tête) */
+/* Menu mobile plein écran (sous l'en tête) */
 .menu-mobile { position: fixed; inset: var(--entete-h) 0 0; z-index: 55; overflow-y: auto; overscroll-behavior: contain; background: var(--papier);
   padding-bottom: env(safe-area-inset-bottom, 0px); clip-path: inset(0 0 100% 0); transition: clip-path .42s cubic-bezier(.5, 0, .2, 1); }
 .menu-mobile.est-ouvert { clip-path: inset(0 0 0 0); transition: clip-path .7s cubic-bezier(.7, 0, .2, 1); }
@@ -527,7 +502,7 @@ select.saisie { padding-right: 44px; cursor: pointer;
 @media (prefers-reduced-motion: reduce) { .menu-mobile *, .mega, .mega * { transition-delay: 0s !important; } }
 @media (min-width: 1080px) { .menu-mobile { display: none !important; } }
 
-/* 22. Appel final et pied de page (fond nuit) ; une page peut masquer l'appel final avec <body data-sans-appel> */
+/* Appel final et pied de page (fond nuit) ; une page peut masquer l'appel final avec <body data-sans-appel> */
 .appel { position: relative; color: var(--encre); padding-block: clamp(80px, 10vw, 152px) clamp(72px, 8vw, 120px); }
 .appel::before { content: ''; position: absolute; top: 0; height: 1px; background: var(--ligne);
   left: max(var(--marge), calc((100% - var(--conteneur-large)) / 2)); right: max(var(--marge), calc((100% - var(--conteneur-large)) / 2)); }
@@ -594,7 +569,7 @@ select.saisie { padding-right: 44px; cursor: pointer;
   .pied__signature { margin-left: auto; }
 }
 
-/* 23. Fenêtre « This site is a mockup » (dialog natif) et pastille « Mockup » ; rien de tout cela avec ?capture=1 */
+/* Fenêtre « This site is a mockup » (dialog natif) et pastille « Mockup » ; rien de tout cela avec ?capture=1 */
 .fenetre { width: min(540px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; border: 0; border-radius: var(--rayon);
   background: var(--blanc); color: var(--encre); box-shadow: 0 48px 96px -40px rgba(var(--voile-rgb), .45); overflow: auto; }
 .fenetre::backdrop { background: rgba(var(--voile-rgb), .44); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }

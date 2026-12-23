@@ -1,15 +1,6 @@
-/* Synboli, pages intérieures (toutes les pages sauf l'accueil)
-   Chargée après style.css, dans le <head> de la page, sous le repère \3c !-- /tete --> :
-   <link rel="stylesheet" href="assets/css/pages.css">
-   Mode d'emploi et exemples de balisage : GUIDE-DESIGN.md et gabarit-page.html
+/* Synboli, pages intérieures (toutes les pages sauf l'accueil), chargée après style.css */
 
-   1. Ouverture de page et fil d'Ariane  2. Trame de colonnes  3. Faits clés
-   4. Sommaire de page et colonne latérale  5. Duo texte et figure  6. Cadre de visuel génératif
-   7. Étapes reliées  8. Applications d'une industrie  9. Tableau  10. Encart et déclaration
-   11. Grille des industries  12. Personnes  13. Coordonnées  14. Bandeau d'appel
-   15. Suite de lecture  16. Prose (mentions légales)  17. Page d'erreur */
-
-/* 1. Ouverture de page : fil d'Ariane, surtitre, h1 .titre-page, chapo, boutons, colonne de droite facultative
+/* Ouverture de page : fil d'Ariane, surtitre, h1 .titre-page, chapo, boutons, colonne de droite facultative
    .ouverture-page--visuel : texte sur 6 colonnes et grande figure à droite (photo ou visuel génératif) */
 .ouverture-page { position: relative; padding-block: clamp(28px, 4.5vw, 64px) clamp(64px, 8vw, 120px); overflow: hidden; }
 .ouverture-page__grille { position: relative; display: grid; gap: 40px var(--gouttiere); }
@@ -50,7 +41,7 @@
 .section--nuit .fil { color: var(--nuit-doux); }
 .section--nuit .fil :is(a:hover, [aria-current="page"]) { color: var(--nuit-texte); }
 
-/* 3. Faits clés : uniquement des faits de la liste fermée (« 2 to 3 months », « 50 g », « €3,500,000 »)
+/* Faits clés : uniquement des faits de la liste fermée (« 2 to 3 months », « 50 g », « €3,500,000 »)
    <dl class="faits" style="--colonnes:3"><div class="fait"><dt>Results in</dt><dd>2 to 3 months</dd></div> … </dl> */
 .faits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gouttiere); }
 .fait { display: grid; gap: 8px; align-content: start; padding-block: 16px 22px; }
@@ -60,7 +51,7 @@
 @media (min-width: 900px) { .faits { grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr)); } }
 .section--nuit .fait dt { color: var(--nuit-doux); }
 
-/* 4. Sommaire de page (pages longues : technology, solutions) et colonne latérale
+/* Sommaire de page (pages longues : technology, solutions) et colonne latérale
    <div class="avec-sommaire"> <nav class="sommaire" aria-label="On this page" data-sommaire> … </nav> <div class="avec-sommaire__corps"> … </div> </div>
    main.js pose aria-current="true" sur le lien de la partie lue ; sur téléphone, le sommaire devient une rangée de pilules qui défile */
 .avec-sommaire { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px var(--gouttiere); }
@@ -90,7 +81,7 @@
 .avec-sommaire__corps > section + section, .avec-sommaire__corps > .partie + .partie { margin-top: clamp(72px, 9vw, 136px); }
 .partie > .surtitre + :is(h2, .titre-section, .titre-l) { margin-top: -.25rem; }
 
-/* 5. Duo : texte d'un côté, figure de l'autre ; .duo--inverse met la figure à gauche ; .duo--haut aligne en haut
+/* Duo : texte d'un côté, figure de l'autre ; .duo--inverse met la figure à gauche ; .duo--haut aligne en haut
    une figure qui contient une .photo ne dépasse jamais 560 px et se cale contre le bord extérieur */
 .duo { display: grid; gap: 40px var(--gouttiere); align-items: center; }
 .duo__texte { display: grid; gap: 20px; justify-items: start; align-content: start; min-width: 0; }
@@ -108,13 +99,10 @@
   .duo--inverse .duo__figure { grid-column: 1 / span 6; grid-row: 1; justify-self: start; }
 }
 
-/* 6. Cadre de visuel génératif : boîte qui reçoit un <div class="polymere …"> de polymere.js
-   --ratio fixe la proportion (4 / 3 par défaut) ; un fond pointillé sert de repli tant que le script n'a pas monté son dessin
-   .cadre-visuel--carre pour la boucle et l'espace, .cadre-visuel--chaine pour une chaîne (hauteur --h) */
+/* Cadre d'une illustration */
 .figure > .legende { margin-top: 14px; }
 
-/* 7. Étapes reliées : nœuds en anneau reliés par une liaison, comme une chaîne de polymère
-   verticales sur téléphone, en ligne dès 900 px (--n colonnes, 4 par défaut) ; .etape--retenue colore le nœud en carmin */
+/* Étapes : empilées sur téléphone, en ligne dès 900 px (--n colonnes, 4 par défaut) */
 .etapes { position: relative; display: grid; }
 .etape { position: relative; display: grid; gap: 10px; align-content: start; padding: 0 0 32px; min-width: 0; }
 .etape:last-child { padding-bottom: 0; }
@@ -129,7 +117,7 @@
 .section--nuit .etape::before { background: var(--nuit-ligne); }
 .section--nuit .etape__texte { color: var(--nuit-doux); }
 
-/* 8. Applications d'une industrie : lignes de tableau éditorial
+/* Applications d'une industrie : lignes de tableau éditorial
    numéro, application et description, familles de polymères (.liste-simple), propriétés visées (.pastilles) */
 .applications > .application:first-child { border-top: 1px solid var(--encre); }
 .application { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px 12px; padding-block: 28px; border-bottom: 1px solid var(--ligne); }
@@ -137,7 +125,7 @@
   .application { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gouttiere); padding-block: 36px; transition: background-color .35s var(--courbe); }
 }
 
-/* 9. Tableau : vraie <table>, enveloppée pour défiler sur téléphone
+/* Tableau : vraie <table>, enveloppée pour défiler sur téléphone
    <div class="tableau-defile" role="region" aria-label="…" tabindex="0"><table class="tableau"> … </table></div>
    .nombre dans une cellule aligne les chiffres ; .tableau__accent met une colonne en valeur (classe sur chaque cellule de la colonne) */
 /* ombres de défilement : un voile couvre l'ombre tant que le bord n'est pas atteint (background-attachment local) */
@@ -159,7 +147,7 @@
 .tableau td { color: var(--texte-doux); }
 .tableau .nombre { color: var(--encre); font-weight: 500; white-space: nowrap; }
 
-/* 10. Encart (note de laboratoire, précision, renvoi) et déclaration (grande phrase éditoriale)
+/* Encart (note de laboratoire, précision, renvoi) et déclaration (grande phrase éditoriale)
    .encart--trait : simple filet acier à gauche ; .encart--nuit : fond nuit */
 .encart { position: relative; display: grid; gap: 12px; align-content: start; padding: clamp(24px, 3vw, 36px); border-radius: var(--rayon); background: var(--givre); }
 .section--givre .encart { background: var(--blanc); }
@@ -168,10 +156,10 @@
 .encart p:not(.encart__titre) { max-width: 34em; }
 .encart--trait { padding: 0; border-radius: 0; background: none !important; }
 
-/* 11. Grille des industries : six cartes liées (photo recadrée 16/9, nom, résumé)
+/* Grille des industries : six cartes liées (photo recadrée 16/9, nom, résumé)
    sur une page d'industrie, la carte de la page reçoit aria-current="page" (à poser dans le HTML) : elle s'efface */
 
-/* 12. Personnes : aucune photo disponible, un monogramme dans un double anneau (écho au disque du logo) */
+/* Personnes : aucune photo disponible, un monogramme dans un double anneau (écho au disque du logo) */
 .personnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px var(--gouttiere); }
 .personne { display: grid; gap: 8px; align-content: start; padding-top: 24px; border-top: 1px solid var(--encre); }
 .monogramme { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 14px; border: 1px solid var(--ligne-forte); border-radius: 50%;
@@ -181,7 +169,7 @@
 @media (min-width: 640px) { .personnes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .personnes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* 13. Coordonnées : liste de définitions à filets (adresse, e-mails, LinkedIn) */
+/* Coordonnées : liste de définitions à filets (adresse, e-mails, LinkedIn) */
 .coordonnees { display: grid; border-top: 1px solid var(--encre); }
 .coordonnees > div { display: grid; gap: 6px; padding-block: 18px 20px; border-bottom: 1px solid var(--ligne); }
 .coordonnees dt { font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--texte-doux); }
@@ -191,7 +179,7 @@
 .coordonnees dd a:hover { color: var(--acier-fonce); }
 .coordonnees dd .icone { width: 16px; height: 16px; color: var(--acier-fonce); }
 
-/* 14. Bandeau d'appel dans une page (avant le pied) : « Describe a cosmetics challenge » et un bouton
+/* Bandeau d'appel dans une page (avant le pied) : « Describe a cosmetics challenge » et un bouton
    .bandeau--nuit pour le fond sombre ; l'appel final du pied reste en place, sauf <body data-sans-appel> */
 .bandeau { position: relative; display: grid; gap: 28px var(--gouttiere); align-items: end; padding: clamp(28px, 4.4vw, 64px); overflow: hidden;
   border-radius: var(--rayon); background: var(--brume); }
@@ -200,7 +188,7 @@
 .bandeau__texte p:not(.surtitre):not(.bandeau__titre) { max-width: 34em; margin-top: 14px; color: var(--texte-doux); }
 @media (min-width: 900px) { .bandeau { grid-template-columns: minmax(0, 1fr) auto; } }
 
-/* 15. Suite de lecture : page précédente et page suivante en très grand (industries, technologie vers solutions) */
+/* Suite de lecture : page précédente et page suivante en très grand (industries, technologie vers solutions) */
 .suite { display: grid; border-top: 1px solid var(--encre); }
 .suite__lien { display: grid; gap: 10px; align-content: start; padding-block: 28px; border-bottom: 1px solid var(--ligne); color: inherit; text-decoration: none; }
 .suite__sens { display: inline-flex; align-items: center; gap: 10px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
@@ -219,7 +207,7 @@
   .suite__lien--suivant { grid-column: 2; padding-left: var(--gouttiere); border-left: 1px solid var(--ligne); }
 }
 
-/* 16. Prose : mentions légales et textes longs (h2, h3, p, ul, ol, dl, liens) */
+/* Prose : mentions légales et textes longs (h2, h3, p, ul, ol, dl, liens) */
 .prose { max-width: 44em; }
 .prose > * + * { margin-top: 1em; }
 .prose h2 { margin-top: 2.75em; padding-top: 1.1em; border-top: 1px solid var(--ligne); font-size: clamp(1.375rem, 1.8vw, 1.625rem); line-height: 1.2; letter-spacing: -.018em; }
@@ -238,7 +226,7 @@
 .prose dt { font-family: var(--police); font-size: .8125rem; line-height: 1.9; color: var(--texte-doux); }
 @media (min-width: 640px) { .prose dl > div { grid-template-columns: 15em minmax(0, 1fr); } }
 
-/* 17. Page d'erreur (404.html) : code en grands chiffres au trait, texte et retours */
+/* Page d'erreur (404.html) : code en grands chiffres au trait, texte et retours */
 .erreur { position: relative; display: grid; align-items: center; min-height: calc(100svh - var(--entete-h)); padding-block: clamp(48px, 8vw, 120px); overflow: hidden; }
 .erreur__grille { position: relative; display: grid; gap: 32px var(--gouttiere); align-items: end; }
 .erreur__code { font-size: clamp(6rem, 19vw, 15rem); font-weight: 400; line-height: .82; letter-spacing: -.06em;

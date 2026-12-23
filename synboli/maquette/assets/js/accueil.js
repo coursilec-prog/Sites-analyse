@@ -1,10 +1,7 @@
-/* Synboli, accueil (chargé après main.js, motion.js et polymere.js, avec defer)
-
-   0. Ouverture : entrée chorégraphiée après SynboliMotion.surPret, sortie du texte au défilement (GSAP et ScrollTrigger s'ils sont là)
+/* Synboli, accueil (chargé après main.js et motion.js, avec defer)
+   Ouverture : entrée chorégraphiée après SynboliMotion.surPret, sortie du texte au défilement (GSAP et ScrollTrigger s'ils sont là)
       Contrat avec scene3d.js : window.SynboliOuverture = { entree, defile } et l'évènement ouverture:entree
-
-   Aucun texte visible n'est écrit ici
-*/
+   Aucun texte visible n'est écrit ici */
 (function () {
   'use strict';
 
@@ -12,7 +9,7 @@
   var capture = doc.documentElement.classList.contains('capture');
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* 0. Ouverture */
+  /* Ouverture */
 
   var ouverture = doc.querySelector('[data-ouverture]');
   var O = window.SynboliOuverture || (window.SynboliOuverture = {});
@@ -26,9 +23,8 @@
     var un = function (s) { return ouverture.querySelector(s); };
     var tous = function (s) { return Array.prototype.slice.call(ouverture.querySelectorAll(s)); };
 
-    /* 0.1 Entrée : lignes du titre qui montent sous masque, chapo ligne à ligne,
-       boutons, légende, puis la rangée des applications en cascade. La scène 3D suit le même signal
-       (la galaxie se déroule du cœur vers le bord). Image fixe : tout est en place, rien ne bouge */
+    /* Entrée : les lignes du titre montent sous leur masque, puis le chapo, les boutons et les commandes de la galaxie.
+       La scène 3D part au même signal. Image fixe : tout est en place */
     function lancer() {
       if (O.entree) return;
       O.entree = true;
@@ -44,14 +40,11 @@
       var lignes = tous('.ouverture__titre .ligne > span');
       var chapo = un('.ouverture__chapo');
       var boutons = tous('.ouverture__boutons .bouton');
-      var notes = tous('.ouverture__explorer, .familles3d li, .ouverture__figure .legende');
-      var rangee = un('.ouverture__rangee');
-      var entrees = tous('.ouverture__rangee-titre, .ouverture__industries li, .ouverture__origine');
+      var commandes = tous('.ouverture__invite, .ouverture__action');
 
       /* états de départ, posés avant de retirer le masque d'attente de la feuille de style */
       gsap.set(lignes, { yPercent: 112 });
-      gsap.set([chapo].concat(boutons, notes, entrees), { opacity: 0 });
-      if (rangee) gsap.set(rangee, { '--trait': 0 });
+      gsap.set([chapo].concat(boutons, commandes), { opacity: 0 });
       ouverture.classList.add('est-lancee');
 
       var tl = gsap.timeline({ defaults: { ease: courbe } });
@@ -69,9 +62,7 @@
       } else if (chapo) tl.fromTo(chapo, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .95 }, .5);
 
       tl.fromTo(boutons, { y: 18 }, { y: 0, opacity: 1, duration: .9, stagger: .09, clearProps: 'transform' }, .78);
-      tl.fromTo(notes, { y: 8 }, { y: 0, opacity: 1, duration: .8, stagger: .05, clearProps: 'transform' }, 1.5);
-      if (rangee) tl.to(rangee, { '--trait': 1, duration: 1.3, ease: 'power3.inOut' }, .85);
-      tl.fromTo(entrees, { y: 12 }, { y: 0, opacity: 1, duration: .75, stagger: .055, clearProps: 'transform' }, 1.15);
+      tl.fromTo(commandes, { y: 8 }, { y: 0, opacity: 1, duration: .8, stagger: .08, clearProps: 'transform,opacity' }, 1.5);
     }
 
     /* dernier filet : si le signal n'arrive jamais (moteur bloqué), l'ouverture entre seule */
@@ -84,7 +75,7 @@
       Promise.race([pret, new Promise(function (r) { setTimeout(r, 900); })]).then(function () { setTimeout(lancer, 80); });
     }
 
-    /* 0.2 Sortie au défilement : la progression est publiée pour scene3d.js (la caméra plonge, puis la chaîne se pose dans le passage),
+    /* Sortie au défilement : la progression est publiée pour scene3d.js (la caméra plonge, puis la chaîne se pose dans le passage),
        et le texte part vers le haut, ligne après ligne. Rien de tout cela en image fixe */
     if (figee) return;
     var gs = window.gsap, ST = window.ScrollTrigger;
@@ -121,9 +112,6 @@
           vers(bloc, { opacity: 1 }, { opacity: 0, duration: .5 }, .22 + rang * .12);
         });
         vers(un('.ouverture__commandes'), { autoAlpha: 1 }, { autoAlpha: 0, duration: .34 }, 0);
-        vers(un('.ouverture__figure .legende'), { autoAlpha: 1 }, { autoAlpha: 0, duration: .3 }, 0);
-        vers(un('.ouverture__pied'), { autoAlpha: 1 }, { autoAlpha: 0, duration: .4 }, .12);
-        vers(un('.ouverture__etiquette'), { y: 0, autoAlpha: 1 }, { y: -30, autoAlpha: 0, duration: .5 }, .4);
       });
     } else {
       /* sans ScrollTrigger : la progression est mesurée à la main, le texte reste en place */

@@ -1,18 +1,8 @@
 /* Synboli, architecture du cahier des charges : chargée sur toutes les pages par le fragment tete.html, après style.css
    Complète le socle sans le modifier : navigation à sept entrées et deux panneaux, sélecteur de langue,
-   pied de page (lettre d'information, liens légaux), et les composants communs aux nouvelles pages
+   pied de page (lettre d'information, liens légaux), et les composants communs aux nouvelles pages */
 
-   1. En tête : sept entrées, sélecteur de langue EN / FR, bascule de thème
-   2. Les deux offres : tons, sceau, panneau Offers
-   3. Menu mobile : sept entrées, langue
-   4. Pied : cinq colonnes, lettre d'information, liens légaux
-   5. Lettre d'information (formulaire data-infolettre, clair ou nuit)
-   6. Actualités : registre daté (news.html), bandeau des trois dernières (accueil, société), compléments de l'accueil
-   7. Passages à compléter (privacy.html)
-   8. Contenus du tableau de bord (contenu.js) : attente, bandeau d'annonce, rappel d'aperçu, pages masquées, mise à jour en direct
-   9. Capture et mouvement réduit */
-
-/* 1. En tête
+/* En tête
    La pastille « Mockup » vit à droite du logo (position fixe, environ 72 px de large) : la colonne de gauche lui garde sa place
    Entre 1080 et 1279 px la navigation se resserre pour tenir avec la pastille, le sélecteur de langue et le bouton */
 .langues { display: inline-flex; align-items: center; font-family: var(--police); font-size: .8125rem; line-height: 1; }
@@ -52,12 +42,12 @@
 [data-theme-fixe] :is(.theme-bascule, .menu-mobile__theme) { display: none; }
 @media (max-width: 1079.98px) { .entete__actions { gap: 8px; } }
 
-/* 2. Les deux offres
+/* Les deux offres
    .ton-perform ou .ton-discover, sur un bloc ou sur une page entière, pose --offre et ses dérivés : les composants ne citent jamais une offre
    .sceau : le pictogramme de l'offre dans son aplat, <span class="sceau"><svg class="icone"><use href="#i-perform"/></svg></span> */
-.ton-perform { --offre: var(--perform); --offre-rgb: var(--perform-rgb); --offre-fond: var(--perform-fond); --offre-texte: var(--perform-texte);
+.ton-perform { --offre: var(--perform); --offre-fond: var(--perform-fond); --offre-texte: var(--perform-texte);
   --offre-plein: var(--perform-plein); --offre-sur: var(--perform-sur); }
-.ton-discover { --offre: var(--discover); --offre-rgb: var(--discover-rgb); --offre-fond: var(--discover-fond); --offre-texte: var(--discover-texte);
+.ton-discover { --offre: var(--discover); --offre-fond: var(--discover-fond); --offre-texte: var(--discover-texte);
   --offre-plein: var(--discover-plein); --offre-sur: var(--discover-sur); --sceau-point: var(--cuivre); }
 
 /* Panneau Offers : deux offres côte à côte, le sceau à la place de la vignette */
@@ -78,7 +68,7 @@
   .mega__titre { font-size: 1.25rem; }
 }
 
-/* 3. Menu mobile : sept entrées un peu plus serrées, besoin de chaque offre à droite, langue sous le bouton */
+/* Menu mobile : sept entrées un peu plus serrées, besoin de chaque offre à droite, langue sous le bouton */
 .menu-mobile__corps { gap: 30px; }
 .menu-mobile__principal a { padding: 12px 0 10px; font-size: clamp(1.75rem, 8.2vw, 2.5rem); }
 .menu-mobile__mot { flex: 0 0 auto; }
@@ -99,7 +89,7 @@
 .menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc { --i: 2; }
 .menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc ~ .menu-mobile__bloc { --i: 3; }
 
-/* 4. Pied : lettre d'information entre les coordonnées et les soutiens, liens légaux en ligne */
+/* Pied : lettre d'information entre les coordonnées et les soutiens, liens légaux en ligne */
 .pied__lettre { display: grid; gap: 20px var(--gouttiere); padding-block: 32px; border-top: 1px solid var(--nuit-ligne); }
 .pied__lettre .pied__titre { margin-bottom: 10px; }
 .pied__lettre-phrase { max-width: 18em; font-size: 1.125rem; line-height: 1.35; letter-spacing: -.01em; color: var(--nuit-texte); }
@@ -114,7 +104,7 @@
   .pied__lettre .infolettre { grid-column: 6 / span 6; }
 }
 
-/* 5. Lettre d'information : un champ et un bouton dans la même pilule ; le message de confirmation est dans le HTML */
+/* Lettre d'information : un champ et un bouton dans la même pilule ; le message de confirmation est dans le HTML */
 .infolettre { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 .infolettre__champ { display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 5px 5px 5px 20px; border: 1px solid var(--champ-bord); border-radius: var(--pilule);
   background: var(--blanc); transition: border-color .25s; }
@@ -155,7 +145,7 @@
   .infolettre__bouton .icone { display: none; }
 }
 
-/* 6. Actualités
+/* Actualités
    a. Registre daté (news.html) : une ligne par fait public, groupée par année ; filtre par type (architecture.js)
    b. Bandeau des trois dernières (accueil, société) : mêmes lignes en trois colonnes */
 .actus-filtre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -218,7 +208,7 @@
   .actus-bandeau { border-bottom: 1px solid var(--ligne); }
 }
 
-/* 6 bis. news.html : compteurs de l'ouverture, barre de filtre, bloc d'inscription */
+/* news.html : compteurs de l'ouverture, barre de filtre, bloc d'inscription */
 .actus-ouverture .titre-page { max-width: 12em; }
 .actus-barre { display: grid; gap: 4px; padding-bottom: 4px; }
 .actus-registre .actus-annee:first-of-type { padding-top: clamp(28px, 3vw, 44px); }
@@ -233,17 +223,17 @@
   .actus-lettre .infolettre { grid-column: 8 / span 5; }
 }
 
-/* 6 ter. Accueil et société : noms d'application longs dans la liste de l'accueil ; lien sous le bloc de la levée */
+/* Accueil et société : noms d'application longs dans la liste de l'accueil ; lien sous le bloc de la levée */
 @media (min-width: 900px) { .industrie__nom { font-size: clamp(2.25rem, 4.4vw, 4.25rem); text-wrap: balance; } }
 .soc-levee__suite { margin-top: clamp(24px, 3vw, 36px); }
 
-/* 7. Passages à compléter par Synboli (privacy.html) : étiquette à filet pointillé, jamais prise pour un fait */
+/* Passages à compléter par Synboli (privacy.html) : étiquette à filet pointillé, jamais prise pour un fait */
 .a-completer { display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 2px; border: 1px dashed var(--ligne-forte); border-radius: 3px; background: var(--givre);
   font-family: var(--police); font-size: .8125rem; line-height: 1.6; color: var(--encre); white-space: nowrap; }
 .a-completer::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); }
 @media (max-width: 479px) { .a-completer { white-space: normal; } }
 
-/* 8. Contenus du tableau de bord
+/* Contenus du tableau de bord
    .contenu-attente n'est posée par l'en tête que si ce navigateur garde un contenu publié (ou sur application.html) : la page attend contenu.js, quelques millisecondes, sans montrer l'ancien texte */
 .contenu-attente :is(main, .entete__barre, .pied) { visibility: hidden; }
 .annonce { position: relative; z-index: 56; background: var(--nuit); color: var(--nuit-texte); font-size: .875rem; line-height: 1.4; }
@@ -284,5 +274,5 @@ main.contenu-maj { animation: contenu-maj .7s var(--courbe); }
 .infolettre__message span[data-cas="refus"] { color: inherit; font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { main.contenu-maj { animation: none; } }
 
-/* 9. Capture et mouvement réduit : état final immédiat */
+/* Capture et mouvement réduit : état final immédiat */
 .capture :is(.infolettre__champ, .actu-carte) { transition: none !important; }

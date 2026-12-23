@@ -1,9 +1,7 @@
 /* Synboli, page Technologie : les cinq échantillons de 50 g (module)
-
    Cinq flacons de verre, chacun à l'aplomb de son étiquette HTML ; les grains sont de vraies billes qui pèsent, se poussent et coulent
    On attrape un flacon et on le penche, il se redresse quand on le lâche ; le curseur [data-fl-pente] les penche tous
    Une fois les grains au repos, le calcul s'arrête
-
    HTML : [data-flacons] contient [data-fl-boite] (la scène) et [data-fl-pente] (curseur, en degrés) */
 
 import { monter3D, borne, vers, alea, calme } from './socle3d.js';

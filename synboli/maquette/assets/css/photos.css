@@ -1,30 +1,18 @@
 /* Synboli, photographies du laboratoire
    Les vraies photos du kit presse (assets/img/presse/) et leur révélation « tirage photographique »
-
-   1. Variables animables
-   2. Plaque : cadre net, repères en croix, légende mono « PLATE 0X »
-   3. Plaque vivante : masque qui s'ouvre, bichromie nuit et acier qui se développe, recadrage interne (classes posées par photos.js)
-   4. Variantes : plaque--pleine, plaque--portrait, plaque--large, plaque--nuit
-   5. Lecture mono au survol
-   6. Cadres photo existants (.photo, anciennes images générées) : révélation sobre de la même famille
-   7. Tirage : la grande séquence de l'accueil, de la plaque cadrée au plein écran
-   8. Bande : trois plaques qui glissent avec le défilement
-   9. Mises en page propres aux pages : company, careers, technology#proof
-   10. Impression
-
    Sans script, avec ?capture=1 ou si l'on réduit les animations : tout est à l'état final,
    couleurs développées, aucun masque. Les états cachés n'existent que sous les classes posées par photos.js */
 
-/* 1. Variables animables : enregistrées pour pouvoir être transitionnées en CSS quand GSAP n'est pas là */
+/* Variables animables : enregistrées pour pouvoir être transitionnées en CSS quand GSAP n'est pas là */
 @property --plaque-o { syntax: '<number>'; inherits: true; initial-value: 1; }
 @property --plaque-dev { syntax: '<number>'; inherits: true; initial-value: 1; }
 
-/* 2. Plaque
+/* Plaque
    <figure class="plaque" data-plaque><div class="plaque__cadre"><img …></div><figcaption class="legende">…</figcaption></figure>
    Réglages par plaque, en style ou par une classe : --plaque-ratio (16 / 9), --plaque-pos (50% 50%), --plaque-zoom (1),
    --plaque-origine (centre du zoom), et leurs équivalents téléphone --plaque-ratio-m, --plaque-pos-m, --plaque-zoom-m */
 .plaque { --_ratio: var(--plaque-ratio, 16 / 9); --_pos: var(--plaque-pos, 50% 50%); --_zoom: var(--plaque-zoom, 1);
-  --repere: var(--ligne-forte); --plaque-o: 1; --plaque-dev: 1;
+  --plaque-o: 1; --plaque-dev: 1;
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin: 0; }
 @media (max-width: 639px) {
   .plaque { --_ratio: var(--plaque-ratio-m, var(--plaque-ratio, 16 / 9)); --_pos: var(--plaque-pos-m, var(--plaque-pos, 50% 50%));
@@ -40,7 +28,7 @@
 .js:not(.capture) .plaque[data-plaque]:not(.plaque--vive):not(.est-developpee) .plaque__cadre { animation: plaque-attente 1.5s steps(1, end) both; }
 @keyframes plaque-attente { from { opacity: 0; } to { opacity: 1; } }
 
-/* 3. Plaque vivante
+/* Plaque vivante
    photos.js pose plaque--vive et pilote deux nombres : --plaque-o (ouverture du masque, 0 à 1) et --plaque-dev (développement, 0 à 1)
    puis est-developpee quand le tirage est fini : le masque et les voiles sont alors retirés */
 .plaque--vive .plaque__cadre { clip-path: inset(0 calc((1 - var(--plaque-o)) * 100%) 0 0); }
@@ -55,11 +43,11 @@
 .plaque--css { --plaque-o: 0; --plaque-dev: 0; transition: --plaque-o 1.2s var(--courbe), --plaque-dev 2s var(--courbe) .35s; }
 .plaque--css.est-revelee { --plaque-o: 1; --plaque-dev: 1; }
 
-/* 4. Variantes */
+/* Variantes */
 .plaque--portrait { --plaque-ratio: 3 / 4; }
-.section--nuit .plaque { --repere: rgba(var(--nuit-texte-rgb), .34); }
+.section--nuit .plaque { }
 
-/* 5. Lecture mono au survol (posée par photos.js à partir de la légende) */
+/* Lecture mono au survol (posée par photos.js à partir de la légende) */
 .plaque__lecture { position: absolute; left: 10px; bottom: 10px; z-index: 4; display: flex; align-items: center; padding: 5px 9px 4px; border-radius: 1px;
   background: rgba(var(--voile-rgb), .8); color: var(--nuit-texte); font-family: var(--police); font-size: .75rem; line-height: 1.5; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(6px);
   transition: opacity .35s var(--courbe), transform .5s var(--courbe); }
@@ -68,7 +56,7 @@
   .plaque.est-developpee:hover .plaque__lecture { opacity: 1; transform: none; }
 }
 
-/* 6. Cadres photo existants : photos.js pose photo--tirage sur les .photo qui ne sont animés par personne d'autre,
+/* Cadres photo existants : photos.js pose photo--tirage sur les .photo qui ne sont animés par personne d'autre,
    l'image arrive en bichromie acier puis se développe vers ses couleurs, sans masque */
 .photo--tirage::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--tirage); mix-blend-mode: multiply; pointer-events: none;
   transition: opacity 1.6s var(--courbe) .15s; }
@@ -76,7 +64,7 @@
 .photo--tirage.est-developpee::before { opacity: 0; }
 .photo.photo--tirage.est-developpee img { filter: saturate(.82) contrast(1.04); }
 
-/* 7. Tirage (accueil)
+/* Tirage (accueil)
    Par défaut : état final, la photo en grand et le texte posé dessus (téléphone : photo, titre à cheval, fiche dessous)
    photos.js pose tirage--anime, et tirage--epingle sur ordinateur (scène collante, plaque qui grandit) ou tirage--mobile sur téléphone
    Trois nombres pilotent tout : --tirage-o (masque d'entrée), --tirage-e (agrandissement), --tirage-dev (développement) */
@@ -141,7 +129,6 @@
 @media (min-width: 900px) and (min-height: 620px) {
   .tirage--epingle { height: calc(100vh + var(--tirage-course, 190vh)); background: var(--givre); }
   .tirage--epingle .tirage__scene { position: sticky; top: 0; height: 100vh; min-height: 0; max-height: none; background: var(--givre); container-type: size;
-    --repere: var(--ligne-forte);
     --bord: max(var(--marge), calc((100cqw - var(--conteneur-large)) / 2));
     --il: calc(var(--bord) + (100cqw - 2 * var(--bord)) * 5 / 12 + 10px); --ir: var(--bord);
     --fw: calc(100cqw - var(--il) - var(--ir)); --fh: calc(var(--fw) * 9 / 16);
@@ -159,7 +146,7 @@
   .tirage--epingle .tirage__cadre { display: block; visibility: hidden; position: absolute; top: var(--it); right: var(--ir); bottom: var(--ib); left: var(--il); pointer-events: none; }
 }
 
-/* 8. Bande : trois plaques du laboratoire
+/* Bande : trois plaques du laboratoire
    Par défaut une grille (une grande, deux petites) ; photos.js pose bande--defile : la bande dépasse l'écran et glisse avec le défilement */
 .bande { --bande-bord: max(var(--marge), calc((100% - var(--conteneur-large)) / 2)); position: relative; overflow: hidden; margin-top: clamp(56px, 7vw, 104px); padding-block: 10px 4px; }
 .bande__piste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px var(--gouttiere); margin: 0; padding: 0 var(--bande-bord); list-style: none; }
@@ -178,7 +165,7 @@
   .bande--defile .bande__piste > li:first-child { width: min(60vw, 900px); }
 }
 
-/* 9. Mises en page propres aux pages */
+/* Mises en page propres aux pages */
 
 /* company.html : la photo d'équipe en grand dans la section des fondateurs, cadrée large sur ordinateur, serrée sur téléphone
    (le zoom et son centre gardent les visages loin des bords, y compris pendant la révélation) */
@@ -207,7 +194,7 @@
 /* technology.html#proof : une grande plaque en bandeau qui ferme la section */
 .ph-preuve { --plaque-ratio: 2.4 / 1; --plaque-ratio-m: 4 / 3; --plaque-pos: 50% 46%; --plaque-pos-m: 46% 50%; margin-top: clamp(64px, 8vw, 120px); }
 
-/* 10. Impression : tout à l'état final */
+/* Impression : tout à l'état final */
 @media print {
   .plaque--vive .plaque__cadre { clip-path: none !important; }
   .plaque--vive .plaque__cadre :is(img, .photo-relief) { filter: saturate(.82) contrast(1.04) !important; transform: none !important; }

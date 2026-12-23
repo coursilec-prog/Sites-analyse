@@ -1,8 +1,6 @@
 /* Synboli, tirer une chaîne de billes hors de la galaxie
-
    On prend la bille sous le doigt et on tire : la file s'allonge par la queue, chaque voisine quitte son rang et s'y accroche.
    La file est une corde de masses (retard, poids, flexion). Lâchée, elle se tend puis s'enroule en hélice devant l'objectif
-
      const t = tirage3D({ b, n, V, rayons, familles, rendre(i), accrochee() });
      t.saisir(x, y), t.tirer(x, y), t.lacher(), t.dissoudre()   x, y en pixels de la toile
      t.montrer(x, y)            la même chose toute seule, depuis ce point
@@ -11,7 +9,6 @@
      t.sol                      hauteur où la chaîne se pose quand elle pend, en pixels de la toile
      t.cadre                    { x, y, l, h } : où se tient la chaîne finie, en pixels de la toile
      t.pris[i]                  vrai tant que la bille i n'est pas revenue à son rang
-
    Repère de la caméra partout ; V = { f, cx, cy } est la projection (pixels) */
 import { borne, melange, lisse, vers } from './socle3d.js';
 

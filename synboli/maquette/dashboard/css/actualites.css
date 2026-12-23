@@ -1,7 +1,7 @@
 /* Synboli, tableau de bord : actualités et postes
-   1. Liste commune   2. Éditeur commun, formulaire et aperçu   3. Petits écrans ; le propre des postes est dans postes.css */
+   Liste commune   2. Éditeur commun, formulaire et aperçu   3. Petits écrans ; le propre des postes est dans postes.css */
 
-/* 1. Liste ------------------------------------------------------------------------------------------------ */
+/* Liste */
 .co-choix { width: auto; min-width: 190px; }
 .co-tete, .co-ligne { display: grid; grid-template-columns: 116px minmax(0, 1fr) 160px 92px 250px 34px; align-items: center; gap: 0 16px; }
 .co-tete { height: 32px; padding: 0 8px 0 18px; color: var(--texte-pale); }
@@ -23,7 +23,7 @@
 .co-etat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .co-quand { flex-basis: 100%; color: var(--texte-pale); font-size: .75rem; }
 
-/* 2. Éditeur ---------------------------------------------------------------------------------------------- */
+/* Éditeur */
 .ed { display: grid; grid-template-rows: 52px minmax(0, 1fr); height: 100%; }
 .ed-nom { padding-left: 6px; font-size: .9375rem; }
 .ed-etats { gap: 6px; }
@@ -47,7 +47,7 @@
 .ed-extrait + .ed-extrait { margin-top: 26px; }
 .ed-extrait > figcaption { margin-bottom: 4px; color: var(--texte-pale); }
 
-/* 3. Petits écrans ---------------------------------------------------------------------------------------- */
+/* Petits écrans */
 @media (max-width: 1360px) { .co-tete, .co-ligne { grid-template-columns: 104px minmax(0, 1fr) 132px 84px 200px 34px; gap: 0 12px; } }
 @media (max-width: 1180px) {
   .co-tete, .co-ligne { grid-template-columns: 100px minmax(0, 1fr) 84px 180px 34px; }

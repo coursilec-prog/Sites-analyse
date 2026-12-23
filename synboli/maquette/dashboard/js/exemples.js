@@ -1,5 +1,4 @@
 /* Synboli, données d'exemple du tableau de bord (window.TableauExemples)
-
    Les fiches d'exemple (demandes, inscrits, campagnes, équipe) sont dans donnees/exemples.json, datées en minutes avant l'ouverture.
    visites(jours, c)   série quotidienne, la plus ancienne en premier :
                        [ { date: 'AAAA-MM-JJ', visites, visiteurs, vues, duree, defis, demandes, inscriptions } ]

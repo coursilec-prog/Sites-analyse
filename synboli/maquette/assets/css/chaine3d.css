@@ -1,10 +1,7 @@
 /* Synboli, page Technologie : la chaîne qu'on fait pousser (chaine3d.js) et le registre des preuves
-   Chargée après societe.css et atelier3d.css
+   Chargée après societe.css et atelier3d.css */
 
-   1. Scène et textes posés dessus  2. Choix de la famille  3. Dessin de secours  4. Ouverture  5. Criblage (criblage3d.js)  6. Conception inverse (recette3d.js)
-   7. Flacons (flacons3d.js)  8. Registre des preuves (#evidence) */
-
-/* 1. Scène : toute la largeur de la page, sans cadre ; nom, familles et commandes sont posés sur le blanc */
+/* Scène : toute la largeur de la page, sans cadre ; nom, familles et commandes sont posés sur le blanc */
 .ch3 { --ch3-fond: var(--papier); position: relative; }
 .ch3-scene { height: clamp(420px, 62svh, 560px); overflow: hidden; outline-offset: -4px; }
 .ch3-scene > .toile3d { -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); }
@@ -38,7 +35,7 @@ ul.ch3-atomes { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9375r
 [data-etat3d="repli"] ~ .ch3-cadre .ch3-actions, html:not(.js) .ch3-actions { display: none; }
 .ch3 > .legende { margin-top: 24px; }
 
-/* 2. Familles : trois monomères dessinés, la famille choisie passe à l'encre pleine */
+/* Familles : trois monomères dessinés, la famille choisie passe à l'encre pleine */
 ul.ch3-familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(10px, 1.4vw, 24px); }
 .ch3-familles > li { display: grid; min-width: 0; }
 .ch3-famille { position: relative; display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 44px; padding: 12px 0 0; border: 0; border-top: 2px solid var(--ligne); background: none; color: var(--texte-doux); text-align: left;
@@ -74,7 +71,7 @@ ul.ch3-familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)
   .tec-chimie__note { grid-column: 9 / span 4; }
 }
 
-/* 3. Dessin de secours : même chaîne, mêmes angles de vue, à plat (motif double réutilisé avec <use>)
+/* Dessin de secours : même chaîne, mêmes angles de vue, à plat (motif double réutilisé avec <use>)
    Les sélecteurs partent de .ch3-m, la racine de chaque groupe réutilisé : c'est ce que voient les copies créées par <use> */
 .ch3-repli { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 6px 4%; overflow: visible; }
 .ch3-repli[hidden] { display: none; }
@@ -85,9 +82,9 @@ ul.ch3-familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)
 .ch3-m ellipse { fill: none; stroke: var(--mol-trait); stroke-width: 1.8; }
 @media (min-width: 900px) { .ch3-repli { padding: 120px 4% 150px; } }
 
-/* 4. Ouverture : les signes « plus » et « égal » des piliers se posent en tournant (variable animée par le script) */
+/* Ouverture : les signes « plus » et « égal » des piliers se posent en tournant (variable animée par le script) */
 
-/* 5. Criblage en volume (criblage3d.js) : même mise en page que la boucle, scène collée et étapes à droite */
+/* Criblage en volume (criblage3d.js) : même mise en page que la boucle, scène collée et étapes à droite */
 .cr3 { position: relative; display: grid; --nuit: var(--papier); --nuit-rgb: var(--papier-rgb); --nuit-doux: var(--texte-doux); --acier-clair: var(--acier-fonce); }
 .cr3__scene { position: sticky; top: var(--entete-h); z-index: 1; height: 50svh; min-height: 340px; background: var(--papier); }
 .cr3__scene::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none; background: linear-gradient(var(--papier), rgba(var(--papier-rgb), 0)); }
@@ -135,7 +132,7 @@ ul.cr3__cles { display: grid; gap: 8px; margin-top: 6px; font-size: .9375rem; li
 @media (min-width: 900px) { .capture .cr3__liste { grid-template-columns: repeat(4, minmax(0, 1fr)); } .capture .cr3__etape h3 { font-size: 1.375rem; } .capture .cr3__etape .b3__texte { font-size: .9375rem; } }
 @media (max-width: 899px) { .capture .cr3__scene { height: 400px; } }
 
-/* 6. Conception inverse (recette3d.js) : les cibles et les candidats à gauche, la chaîne et sa recette à droite */
+/* Conception inverse (recette3d.js) : les cibles et les candidats à gauche, la chaîne et sa recette à droite */
 .rc { display: grid; gap: 40px var(--gouttiere); min-width: 0; margin: 0; --t-base: var(--acier); --t-0: #272836; --t-1: #d49c6a; --t-2: #005348; }
 :root[data-theme="sombre"] .rc { --t-0: #6d7388; --t-2: #1f8a78; }
 .rc__reglages, .rc__sortie { display: grid; align-content: start; gap: 40px; min-width: 0; }
@@ -196,7 +193,7 @@ ul.rc__parts { display: flex; margin: 0; padding: 0; list-style: none; }
   .rc__parts .est-vide { opacity: .4; }
 }
 
-/* 7. Cinq flacons de 50 g (flacons3d.js) : une scène pleine largeur, cinq colonnes d'étiquettes dessous */
+/* Cinq flacons de 50 g (flacons3d.js) : une scène pleine largeur, cinq colonnes d'étiquettes dessous */
 .fl { margin: 0 0 clamp(64px, 7vw, 104px); }
 .fl__scene { height: clamp(230px, 38vw, 500px); margin-inline: calc(var(--marge) * -1); touch-action: pan-y; }
 .fl__scene.sur-objet { cursor: grab; } .fl__scene.est-saisi { cursor: grabbing; -webkit-user-select: none; user-select: none; }
@@ -220,8 +217,7 @@ ol.fl__parcours { display: grid; align-content: start; margin: 0; padding: 0; li
   .fl__parcours { grid-column: 1 / span 5; }
 }
 
-/* 8. Registre des preuves : trois colonnes typographiques, filets fins, année et type en mono, flèche de lien
-   Une ligne réelle est un lien ; une ligne gabarit (ev-ligne--gabarit) est inerte et dite comme telle, en mono */
+/* Publications, brevets et études de cas : trois colonnes, une ligne réelle est un lien */
 .ev-registre { display: grid; gap: 44px var(--gouttiere); margin-top: clamp(36px, 5vw, 64px); }
 .ev-colonne { min-width: 0; }
 .ev-colonne__tete { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--encre); }

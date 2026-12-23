@@ -183,6 +183,7 @@ class Page:
         if source.startswith('<!--') or re.match(r'<script(?![^>]*\bsrc=)', source, re.I):
             return source
         source = re.sub(r'(?<=[\s"\'(,])assets/', '../assets/', source)
+        source = source.replace('assets/img/partage.jpg', 'assets/img/partage-fr.jpg')
         source = re.sub(r'(?<=href=")dashboard/', '../dashboard/', source)
 
         def attribut(m):

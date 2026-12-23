@@ -1,12 +1,5 @@
 /* Synboli, pont d'édition entre une page du site et le tableau de bord
    Chargé par contenu.js, seulement avec ?edition=1, dans le cadre du tableau de bord (iframe de même origine, animations figées)
-
-   1. Messages : page vers tableau (pret, choix, texte, image, liste, navigation), tableau vers page (appliquer, aller, theme)
-   2. Repérage de ce qui est sous le pointeur : texte (data-e), image (data-ei), entrée d'une liste gérée, lien
-   3. Cadre et étiquette
-   4. Modification sur place : clic pour écrire, Échap pour sortir
-   5. Liens internes : le tableau est prévenu, la page suit le lien elle même s'il ne l'a pas fait
-
    Les libellés de cet outil sont en français, comme le tableau de bord ; ils n'apparaissent jamais sur le site public */
 (function () {
   'use strict';
@@ -23,7 +16,7 @@
     return;
   }
 
-  /* 1. Messages */
+  /* Messages */
 
   function envoyer(m) { window.parent.postMessage(m, window.location.origin); }
   window.addEventListener('message', function (e) {
@@ -48,7 +41,7 @@
     }));
   }
 
-  /* 2. Repérage */
+  /* Repérage */
 
   var TEXTE = '[data-e], [data-e-copie]', IMAGE = '[data-ei], [data-ei-copie]';
   var LISTES = [['actualites', '.actu[data-actu-type], [data-liste="actualites"] > li'], ['postes', '[data-liste="postes"] > li']];
@@ -86,7 +79,7 @@
   }
   var NOMS = { titre: 'Titre', texte: 'Texte', bouton: 'Bouton', image: 'Image', actualites: 'Actualité, se modifie dans Actualités', postes: 'Poste, se modifie dans Postes' };
 
-  /* 3. Cadre et étiquette : un pour le survol, un pour la sélection */
+  /* Cadre et étiquette : un pour le survol, un pour la sélection */
 
   function creerCadre(classe) {
     var c = doc.createElement('div'), e = doc.createElement('div');
@@ -155,7 +148,7 @@
   }, { passive: true });
   doc.addEventListener('pointerleave', function () { montrer(survol, null); });
 
-  /* 4. Modification sur place */
+  /* Modification sur place */
 
   var enCours = null, frappe = 0;
 
@@ -315,7 +308,7 @@
     choix.cadre.classList.remove('ed-eclat'); void choix.cadre.offsetWidth; choix.cadre.classList.add('ed-eclat');
   }
 
-  /* 5. Liens internes */
+  /* Liens internes */
 
   function suivre(href) {
     var chemin = href.replace(/^(\.\.\/)+/, ''), versFrancais = api.langue === 'fr' ? href.indexOf('../') !== 0 : /^fr\//.test(href);

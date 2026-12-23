@@ -30,7 +30,7 @@
       PUBLIER] }
   ];
 
-  /* Visite guidée ------------------------------------------------------------------------------------------- */
+  /* Visite guidée */
   var enCours = null;
   function lancer(id) {
     if (enCours) enCours.finir();
@@ -84,7 +84,7 @@
   }
   T.visite = lancer;
 
-  /* Réponses courtes ---------------------------------------------------------------------------------------- */
+  /* Réponses courtes */
   var QUESTIONS = [
     { nom: 'Contenus', l: [
       ['Comment revenir sur une modification ?', 'Avant la mise en ligne, le bouton Mettre en ligne liste vos changements et chacun se rétablit. Après, ouvrez Versions et reprenez celle d’avant', '#/versions', 'Ouvrir Versions'],

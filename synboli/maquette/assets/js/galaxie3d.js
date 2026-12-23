@@ -1,17 +1,9 @@
-/* ==========================================================================
-   Synboli, la base de polymères en galaxie (galaxie3d.js, module ES)
-   --------------------------------------------------------------------------
-   Une bille par polymère, rangée par famille le long de trois bras en spirale. Aucune donnée réelle : tout est tiré
-   au sort avec une graine fixe, donc la galaxie est la même à chaque visite (la page le signale par « illustration »)
-
+/* Synboli, la base de polymères en galaxie : une bille par polymère, rangée par famille le long de trois bras en spirale
+   Aucune donnée réelle, tout est tiré au sort avec une graine fixe : la galaxie est la même à chaque visite et la page le dit
      construire(n, poussiere) rend { n, total, x, y, z, r, famille, proprietes, voisines, grain }
-       n billes de la base, puis la poussière lointaine (jamais candidate)
-       x, y, z   repère du disque : le disque est dans le plan xz, rayon RAYON, l'épaisseur selon y
-       proprietes   3 par bille, de 0 à 1 : module de traction, transition vitreuse, conductivité ionique
-
-     chaine(f, atomes) rend { x, y, z, r, tons, liens } : un morceau de chaîne boules et bâtonnets au motif de la famille f,
-       le long de l'axe x, centré ; tons : 'famille' ou le nom d'une teinte ; liens : paires d'indices, dans l'ordre d'assemblage
-   ========================================================================== */
+       n billes de la base, puis la poussière lointaine
+       x, y, z      le disque est dans le plan xz, rayon RAYON, l'épaisseur selon y
+       proprietes   3 par bille, de 0 à 1 : module de traction, transition vitreuse, conductivité ionique */
 import { alea, borne } from './socle3d.js';
 
 export const RAYON = 6;
@@ -94,31 +86,4 @@ export function construire(n, poussiere) {
       } }
   }
   return { n, total, x, y, z, r, famille, proprietes, voisines, grain };
-}
-
-/* Motif répété de chaque famille, simplifié : atomes de la chaîne, l'un après l'autre [ton, rayon, pendants], pendant [ton, rayon, dx, dy, dz, pendants]
-   carmin : oxygène ; acier : azote ou fluor ; dy : vers l'extérieur de la chaîne */
-const F = 'famille';
-const MOTIFS = [
-  [[F, .2], [F, .2, [['nuit', .15, 0, .44, 0, [['carmin', .13, -.27, .26, .1], ['carmin', .13, .29, .2, -.08, [['grisClair', .14, .2, .3, 0]]]]]]]],
-  [[F, .2], [F, .2, [['acier', .15, -.12, .32, .28], ['acier', .15, .12, .32, -.28]]]],
-  [[F, .19], [F, .19, 'cycle']],
-  [[F, .2], [F, .2], ['carmin', .15], ['nuit', .17, [['carmin', .13, 0, .38, .08]]], ['acier', .17, [['grisClair', .1, 0, .32, -.1]]]],
-  [[F, .21], [F, .21], ['carmin', .15], [F, .19, [['carmin', .13, 0, .39, .08]]]],
-  [[F, .2], [F, .2], [F, .2], ['acier', .17, [['nuit', .1, 0, .32, -.1]]], ['nuit', .17, [['carmin', .13, 0, .38, .08]]]],
-  [[F, .24, [['grisClair', .16, -.1, .36, .3], ['grisClair', .16, .1, .36, -.3]]], ['sable', .15]]
-];
-export function chaine(f, atomes) {
-  const m = MOTIFS[f], x = [], y = [], z = [], r = [], tons = [], liens = [], pas = .48;
-  const poser = (px, py, pz, a, parent) => { x.push(px); y.push(py); z.push(pz); r.push(a[1]); tons.push(a[0]); const i = x.length - 1; if (parent >= 0) liens.push([parent, i]); return i; };
-  const pendre = (l, i, s) => l.forEach((p) => { const j = poser(x[i] + p[2], y[i] + p[3] * s, z[i] + p[4], p, i); if (p[5]) pendre(p[5], j, s); });
-  let avant = -1, k = 0;
-  while (x.length < atomes || k % m.length) {
-    const a = m[k % m.length], s = k % 2 ? 1 : -1, i = poser(k * pas, s * .15, 0, a, avant);
-    if (a[2] === 'cycle') { const o = [y[i] + s * .74, .3]; let p = -1, d = -1; for (let q = 0; q < 6; q++) { const t = -Math.PI / 2 * s + q * Math.PI / 3; p = poser(x[i] + Math.cos(t) * o[1] * .5, o[0] + Math.sin(t) * o[1], Math.cos(t) * o[1] * .86, ['grisClair', .13], q ? p : i); if (!q) d = p; } liens.push([p, d]); }
-    else if (a[2]) pendre(a[2], i, s);
-    avant = i; k++;
-  }
-  const milieu = (k - 1) * pas / 2; for (let i = 0; i < x.length; i++) x[i] -= milieu;
-  return { x, y, z, r, tons, liens, longueur: (k - 1) * pas };
 }

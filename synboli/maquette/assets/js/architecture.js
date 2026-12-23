@@ -1,9 +1,7 @@
 /* Synboli, architecture du cahier des charges (chargé par le pied de chaque page, avec defer, après main.js)
-
-   1. Lettre d'information (form data-infolettre, dans le pied et sur news.html) : rien n'est envoyé, l'adresse vérifiée est gardée
+   Lettre d'information (form data-infolettre, dans le pied et sur news.html) : rien n'est envoyé, l'adresse vérifiée est gardée
       dans ce navigateur (SynboliContenu.inscrire, lue par le tableau de bord) ; messages écrits dans le HTML (data-cas : vide, format, ok, refus)
-   2. Actualités (news.html) : filtre par type, boutons data-actus-filtre, lignes data-actu-type, groupes data-actus-annee
-
+   Actualités (news.html) : filtre par type, boutons data-actus-filtre, lignes data-actu-type, groupes data-actus-annee
    Aucun texte visible n'est écrit ici : les messages et les modèles de phrase sont dans le HTML */
 (function () {
   'use strict';
@@ -11,7 +9,7 @@
   var doc = document;
   function tous(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
 
-  /* 1. Lettre d'information */
+  /* Lettre d'information */
 
   var ADRESSE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   tous('[data-infolettre]').forEach(function (form) {
@@ -39,7 +37,7 @@
     });
   });
 
-  /* 2. Actualités : filtre par type, remonté quand le tableau de bord refait la liste (évènement synboli:contenu) */
+  /* Actualités : filtre par type, remonté quand le tableau de bord refait la liste (évènement synboli:contenu) */
 
   var registre = doc.querySelector('[data-actus]');
   if (registre) {

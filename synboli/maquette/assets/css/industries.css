@@ -1,13 +1,8 @@
 /* Synboli, pages d'application (energy, water, agriculture, construction, pharma, cosmetics) et pages d'offre (discover, perform)
    Chargée après pages.css : <link rel="stylesheet" href="assets/css/industries.css">
-   Préfixes : ind- pour les pages d'application, sol- pour les pages d'offre ; interactions dans assets/js/industries.js
+   Préfixes : ind- pour les pages d'application, sol- pour les pages d'offre ; interactions dans assets/js/industries.js */
 
-   1. Ouverture d'application  3. Use cases en liste et détail  4. Use case transverse (PFAS)
-   5. Ce que Synboli apporte  6. Galerie « In this application »  7. Fin de page
-   8. Offre et durées  9. Comparatif  10. Premiers pas et carte en pointillés  11. Portées, comparatif à deux colonnes
-   12. Capture et mouvement réduit */
-
-/* 1. Ouverture d'application : repères (use cases, familles) et ligne de repère (« Priority in 2026 », « Aim », « Open field ») */
+/* Ouverture d'application : repères (use cases, familles) et ligne de repère (« Priority in 2026 », « Aim », « Open field ») */
 .ind-priorite { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px;
   font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
 @media (min-width: 640px) { .ind-priorite { flex-wrap: nowrap; } }
@@ -21,7 +16,7 @@
   .ind-faits__familles { grid-column: span 2; }
 }
 
-/* 3. Applications : accordéon sur téléphone, liste et détail dès 900 px (classe .est-pret posée par industries.js)
+/* Applications : accordéon sur téléphone, liste et détail dès 900 px (classe .est-pret posée par industries.js)
    sans script, toutes les fiches restent ouvertes sous leur titre */
 .ind-consigne { max-width: 30em; }
 .ind-apps { border-bottom: 1px solid var(--ligne); }
@@ -93,7 +88,7 @@
   .ind-apps.est-pret .ind-app__panneau { grid-column: 7 / span 6; }
 }
 
-/* 4. Use case transverse : revêtements anti adhésifs sans PFAS (construction) */
+/* Use case transverse : revêtements anti adhésifs sans PFAS (construction) */
 .ind-transverse { display: grid; gap: 14px var(--gouttiere); align-items: center; margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 3vw, 36px);
   border: 1px dashed var(--ligne-forte); border-radius: var(--rayon); }
 .ind-transverse__tete { display: grid; justify-items: start; gap: 12px; }
@@ -106,7 +101,7 @@
   .ind-transverse .lien-fleche { grid-column: 9 / span 4; justify-self: end; white-space: nowrap; }
 }
 
-/* 5. Ce que Synboli apporte : deux innovations, note de laboratoire, les deux offres appliquées au secteur */
+/* Ce que Synboli apporte : deux innovations, note de laboratoire, les deux offres appliquées au secteur */
 .ind-apport { display: grid; gap: 40px var(--gouttiere); }
 .ind-innovation { display: grid; gap: 14px; align-content: start; }
 .ind-innovation .doux { max-width: 28em; }
@@ -135,7 +130,7 @@
   .ind-offre:hover .ind-offre__nom { color: var(--offre-texte); }
 }
 
-/* 6. Galerie « In this application » : petites figures légendées ; défilement à aimantation sur téléphone */
+/* Galerie « In this application » : petites figures légendées ; défilement à aimantation sur téléphone */
 .ind-galerie { display: grid; gap: 28px var(--gouttiere); }
 .ind-galerie__tete { display: grid; gap: 12px; align-content: start; }
 .ind-galerie__defile { min-width: 0; }
@@ -154,12 +149,12 @@
   .ind-galerie__defile > .ind-galerie__liste { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: var(--gouttiere); margin: 0; padding: 0; overflow: visible; }
 }
 
-/* 7. Fin de page : bandeau d'appel puis applications voisines */
+/* Fin de page : bandeau d'appel puis applications voisines */
 .ind-suite { margin-top: clamp(56px, 7vw, 104px); }
 
-/* 8. Pages d'offre : étapes, ce que l'on reçoit, appel au générateur de défi */
+/* Pages d'offre : étapes, ce que l'on reçoit, appel au générateur de défi */
 
-/* 9. Comparatif des offres : deux colonnes, colonne survolée mise en valeur */
+/* Comparatif des offres : deux colonnes, colonne survolée mise en valeur */
 .sol-comparatif__defile { margin-top: clamp(32px, 4vw, 56px); }
 .sol-comparatif { min-width: 640px; table-layout: fixed; }
 .sol-comparatif thead th:first-child { width: 22%; }
@@ -176,7 +171,7 @@
 .sol-comparatif:has(:is(td, th):nth-child(3):hover) :is(td, thead th):nth-child(3) { background: var(--givre); }
 .sol-comparatif :is(td, thead th):not(:first-child) { padding-inline: 14px; }
 
-/* 11. Pages d'offre : pastilles vers les applications, colonne en cours du comparatif, fin de page (le reste est dans offres.css) */
+/* Pages d'offre : pastilles vers les applications, colonne en cours du comparatif, fin de page (le reste est dans offres.css) */
 .sol-comparatif span.sol-comparatif__nom { color: var(--encre); }
 /* téléphone : le critère passe au dessus, les deux offres restent côte à côte (les attributs role gardent la lecture en tableau) */
 @media (max-width: 639.98px) {
@@ -192,7 +187,7 @@
   .sol-comparatif:has(:is(td, th):hover) :is(td, thead th) { background: none !important; }
 }
 
-/* 12. Capture et mouvement réduit : état final immédiat */
+/* Capture et mouvement réduit : état final immédiat */
 .capture :is(.ind-app__panneau, .ind-app__bouton, .ind-app__bouton::after) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .ind-app__panneau { animation: none !important; }

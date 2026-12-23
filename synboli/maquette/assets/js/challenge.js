@@ -1,5 +1,4 @@
 /* Synboli, constructeur de défi matériau (challenge.html)
-
    Les textes viennent de challenge.html et de assets/data/challenge.json
    Les réponses sont gardées dans le fragment de l'adresse, qui n'est jamais envoyé au serveur : un lien copié rouvre le même défi
      i application, a cas d'usage (ou autre), ao cas d'usage libre, m must have, n nice to have, s point de départ, r contraintes,

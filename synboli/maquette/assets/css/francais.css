@@ -1,14 +1,14 @@
 /* Synboli, ajustements de la version française (chargé seulement par les pages de fr/, après toutes les autres feuilles)
    Les mots français sont plus longs : tailles, coupes et largeurs reprises ici, sans toucher aux styles anglais */
 
-/* 1. Accueil, titre d'ouverture : trois lignes, jamais quatre (« Créer un polymère » mesure 7,8 fois la taille du texte) */
+/* Accueil, titre d'ouverture : trois lignes, jamais quatre (« Créer un polymère » mesure 7,8 fois la taille du texte) */
 .ouverture__titre { font-size: min(2.875rem, calc((100vw - 2 * var(--marge)) / 7.9)); }
 .ouverture__titre .ligne { white-space: nowrap; }
 @media (min-width: 900px) {
   .ouverture__titre { font-size: min(5.68vw, 5.6rem); }
 }
 
-/* 2. Accueil, « L'IA prédit, notre laboratoire produit » : la deuxième ligne mesure 10,2 fois la taille du texte */
+/* Accueil, « L'IA prédit, notre laboratoire produit » : la deuxième ligne mesure 10,2 fois la taille du texte */
 @media (min-width: 640px) {
   .tirage__titre { font-size: min(4.25rem, calc((100vw - 2 * var(--marge)) / 10.3)); }
 }
@@ -16,7 +16,7 @@
   .tirage__titre { font-size: min(5.05vw, 4.6rem); }
 }
 
-/* 3. Pastille « Maquette » sur très grand écran : elle suit le logo, dont le conteneur est centré (elle passait sur le symbole au delà de 1552 px) */
+/* Pastille « Maquette » sur très grand écran : elle suit le logo, dont le conteneur est centré (elle passait sur le symbole au delà de 1552 px) */
 @media (min-width: 1553px) {
   .pastille-maquette { left: calc(max(var(--marge), 50% - 720px) + 112px); }
 }

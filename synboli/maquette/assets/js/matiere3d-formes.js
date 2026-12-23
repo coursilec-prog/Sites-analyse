@@ -1,12 +1,9 @@
-/* ==========================================================================
-   Synboli, les objets de la matière (matiere3d-formes.js, module ES)
-   --------------------------------------------------------------------------
+/* Synboli, les objets de la matière (matiere3d-formes.js, module ES)
    Chaque forme est une fonction (s, k, { solides }) : s sème des billes, k fabrique des volumes, elle rend
      { billes, parts, pose, ouvert, repos, vitrine, parties, anime(X, e), libre, poussee }
    pose et ouvert : cadrage fermé et ouvert { x, y, z (inclinaisons), l, h (demi tailles), sol, oy }
    anime(X, e) : place des billes et des volumes à chaque image ; e.o ouverture, e.t temps, e.f usages
-   Unités : un objet tient dans une hauteur de 4, y vers le haut, l'angle 0 regarde le lecteur
-   ========================================================================== */
+   Unités : un objet tient dans une hauteur de 4, y vers le haut, l'angle 0 regarde le lecteur */
 import { borne, melange, lisse, alea } from './socle3d.js';
 const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos;
 
@@ -115,7 +112,7 @@ const deplacer = (X, B, g, dx, dy, dz) => { const { G, P, n } = B; for (let i = 
 
 export const FORMES = {};
 
-/* ---------- Énergie : une cellule cylindrique, boîtier entaillé, électrodes et électrolyte emboîtés ---------- */
+/* Énergie : une cellule cylindrique, boîtier entaillé, électrodes et électrolyte emboîtés */
 FORMES.batterie = (s, k, { solides }) => {
   const FE = .3, L = 1.2, f0 = FE - L, f1 = FE + L, dans = (f, a, b) => f > a && f < b;
   s.tube(.85, -1.42, 1.2, { t: 'acier', g: 'cathode', sauf: (f) => dans(f, f0 + .66, f1 + .1) });
@@ -157,7 +154,7 @@ FORMES.batterie = (s, k, { solides }) => {
   };
 };
 
-/* ---------- Eau : une cartouche de verre, une membrane poreuse, l'eau claire dessous ---------- */
+/* Eau : une cartouche de verre, une membrane poreuse, l'eau claire dessous */
 FORMES.membrane = (s, k, { solides }) => {
   /* la membrane est coupée au premier plan : on voit les pores de profil et l'eau qui les traverse */
   const ZC = .34, pores = []; [[ZC, 5, .46], [ZC - .42, 4, .5], [ZC - .84, 3, .5], [ZC - 1.22, 2, .5]].forEach(([z, n, d]) => { for (let i = 0; i < n; i++) pores.push([(i - (n - 1) / 2) * d, z]); });
@@ -204,7 +201,7 @@ FORMES.membrane = (s, k, { solides }) => {
   };
 };
 
-/* ---------- Agriculture : une graine enrobée dans une motte coupée, la pousse, l'enrobage rendu à la terre ---------- */
+/* Agriculture : une graine enrobée dans une motte coupée, la pousse, l'enrobage rendu à la terre */
 FORMES.pousse = (s, k, { solides }) => {
   const T = k.T, r = alea(23), v = (x, y, z) => new T.Vector3(x, y, z), GY = -1.3, coupe = .5, RM = 1.42;
   /* motte : dessus bombé, face avant coupée net */
@@ -263,7 +260,7 @@ FORMES.pousse = (s, k, { solides }) => {
   };
 };
 
-/* ---------- Construction : un mur en coupe, béton, isolant de billes, briques, sol coulé ---------- */
+/* Construction : un mur en coupe, béton, isolant de billes, briques, sol coulé */
 FORMES.mur = (s, k, { solides }) => {
   const LX = 1.6, HB = 1.7, r = alea(31), e = s.e * 1.18;
   /* isolant : de vraies billes de polymère, en escalier */
@@ -303,7 +300,7 @@ FORMES.mur = (s, k, { solides }) => {
   };
 };
 
-/* ---------- Pharmaceutique : une gélule, une coque opaque, une coque de verre, des microgranules ---------- */
+/* Pharmaceutique : une gélule, une coque opaque, une coque de verre, des microgranules */
 FORMES.gelule = (s, k, { solides }) => {
   const R = .86, L = 1.1, r = alea(3), e = s.e * 1.42, seaux = ['blanc', 'carmin', 'sable', 'blanc', 'acier', 'blanc'];
   s.volume(-R, R, -L - R, L + R, -R, R, (x, y, z) => { const a = Math.max(0, Math.abs(y) - L), d = Math.hypot(x, a, z); if (d > R - e * .42 || y > .9) return null; if (d < R - e * 2.3 && y < .2) return null; const n = [x / (d || 1), a * Math.sign(y) / (d || 1), z / (d || 1)]; return { t: seaux[Math.floor(r() * seaux.length)], g: 'granules', n, w: d > R - e * 1.5 ? .75 : 0, oc: d > R - e * 1.5 ? 1 : .5, r: e * (.47 + r() * .08) }; }, e, .22);
@@ -333,7 +330,7 @@ FORMES.gelule = (s, k, { solides }) => {
   };
 };
 
-/* ---------- Cosmétique : un rouge à lèvres, sa cloche, une touche de couleur ---------- */
+/* Cosmétique : un rouge à lèvres, sa cloche, une touche de couleur */
 FORMES.rouge = (s, k, { solides }) => {
   const R = .5, HT = 1.7, e = s.e * 1.02, r = alea(12), haut = (x, z) => HT - .42 + (z * -.0 + x * .88) * 1.05;
   /* raisin : paroi, puis biseau */
@@ -365,7 +362,7 @@ FORMES.rouge = (s, k, { solides }) => {
   };
 };
 
-/* ---------- Forme libre : une chaîne de polymère nouée, pour les applications ajoutées ---------- */
+/* Forme libre : une chaîne de polymère nouée, pour les applications ajoutées */
 FORMES.noeud = (s, k) => {
   const tons = ['acier', 'acier', 'nuit', 'sable', 'cuivre', 'acier', 'blanc', 'vert', 'nuit', 'carmin'], n = 118, RT = .3, m = [];
   const e = s.e * 1.12; let seg = -1;
@@ -380,9 +377,7 @@ FORMES.noeud = (s, k) => {
   };
 };
 
-/* ==========================================================================
-   Formes des cas d'usage : la même matière, une autre pièce du même métier
-   ========================================================================== */
+/* Formes des cas d'usage : la même matière, une autre pièce du même métier */
 
 /* cellule solaire souple : une feuille qui ondule, cellules sombres et collecteurs de cuivre */
 FORMES.film = (s) => {

@@ -1,16 +1,5 @@
 /* Synboli, contenus du tableau de bord appliqués au site (window.SynboliContenu)
    Chargé par le pied avec defer, juste après magasin.js, avant main.js et motion.js : tout est en place avant la première animation
-
-   1. Adresse, langue, étage lu (en ligne, ou travail avec ?apercu=1 et ?edition=1)
-   2. Textes (data-e) et images (data-ei), référencement
-   3. Coordonnées et bandeau d'annonce
-   4. Actualités : registre de news.html, trois dernières entrées sur l'accueil et la page société
-   5. Postes : tableau de careers.html, extrait sur l'accueil, choix du poste dans le formulaire de candidature
-   6. Pages Applications créées : panneau, menu mobile, pied, liste de l'accueil
-   7. Pages masquées
-   8. Application, mise à jour en direct à la publication, aperçu
-   9. Demandes, inscriptions et visites enregistrées dans le magasin
-
    Sans contenu local, la page reste le HTML d'origine : rien n'est lu ni réécrit au delà de la première vérification
    Tout ce qui est remplacé garde son original en mémoire et le retrouve quand le contenu local disparaît
    Aucun texte visible n'est écrit ici : les libellés viennent du HTML (modèle data-modeles du pied, éléments d'origine des listes) */
@@ -19,7 +8,7 @@
 
   var doc = document, racine = doc.documentElement, M = window.Magasin;
 
-  /* 1. Adresse, langue, étage */
+  /* Adresse, langue, étage */
 
   var recherche = window.location.search;
   function demande1(nom) { return new RegExp('[?&]' + nom + '=1(&|$)').test(recherche); }
@@ -42,7 +31,7 @@
   };
   if (!M) { decouvrir(); return; }
 
-  /* 2. Textes, images, référencement */
+  /* Textes, images, référencement */
 
   var origines = new Map();      /* texte réécrit : son HTML d'origine */
   var imagesOrigine = new Map(); /* image remplacée : ses attributs d'origine */
@@ -155,7 +144,7 @@
     seoOrigine.metas.forEach(function (x) { x.m.content = s[x.k] || x.v; });
   }
 
-  /* 3. Coordonnées et bandeau d'annonce */
+  /* Coordonnées et bandeau d'annonce */
 
   /* valeurs d'origine lues dans le pied de page ; les valeurs réglées les remplacent partout, texte, liens et modèles de courriel */
   var coordonnees = (function () {
@@ -273,7 +262,7 @@
     }
   }
 
-  /* 4. Actualités */
+  /* Actualités */
 
   function champ(o, nom) {
     var v = o[langue] && o[langue][nom];
@@ -429,7 +418,7 @@
     });
   }
 
-  /* 5. Postes */
+  /* Postes */
 
   function postes(c) { return c.postes.filter(function (p) { return p && (p.statut || 'ouvert') === 'ouvert' && champ(p, 'titre'); }); }
   function apresLibelle(span, texte) {
@@ -502,7 +491,7 @@
     });
   }
 
-  /* 6. Pages Applications créées depuis le tableau de bord */
+  /* Pages Applications créées depuis le tableau de bord */
 
   function creees(c) {
     return (Array.isArray(c.pages) ? c.pages : []).filter(function (p) {
@@ -572,7 +561,7 @@
     });
   }
 
-  /* 7. Pages masquées */
+  /* Pages masquées */
 
   var cachees = [];
   var defaits = new Map();
@@ -602,7 +591,7 @@
     });
   }
 
-  /* 8. Application, direct, aperçu */
+  /* Application, direct, aperçu */
 
   var applique = false;
   function utile(c) {
@@ -707,7 +696,7 @@
     });
   }
 
-  /* 9. Demandes, inscriptions, visites */
+  /* Demandes, inscriptions, visites */
 
   function stocke(id) {
     try { return (window.localStorage.getItem('synboli.magasin.v1') || '').indexOf(id) >= 0; } catch (e) { return false; }

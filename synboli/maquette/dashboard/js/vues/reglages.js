@@ -16,7 +16,7 @@
 
   function reglage(c) { var v = M.valeur('reglages.' + c, 'travail'); return v === undefined || v === null ? T.origine('reglages.' + c) : v; }
 
-  /* Aperçu : le site à sa vraie largeur, réduit pour tenir dans le cadre --------------------------------- */
+  /* Aperçu : le site à sa vraie largeur, réduit pour tenir dans le cadre */
   function Apercu() {
     var appareil = innerWidth < 720 ? 390 : 1280, pret = false, ou = 'haut', simule = null;
     var fenetre = h`<iframe class="apercu__page" title="Aperçu du site avec vos modifications" tabindex="-1"></iframe>`, boite = h`<div class="apercu__cadre">${fenetre}<div class="chargement"></div></div>`;
@@ -47,7 +47,7 @@
 
   function bloc(titre, texte, contenu) { return h`<section class="reglage"><header><h2 class="t-m">${titre}</h2>${texte ? h`<p class="doux">${texte}</p>` : null}</header>${contenu}</section>`; }
 
-  /* Apparence ---------------------------------------------------------------------------------------------- */
+  /* Apparence */
   function maquette(t) { return h`<span class="mini mini--${t}" aria-hidden="true"><span class="mini__barre"></span><span class="mini__titre"></span><span class="mini__titre mini__titre--court"></span><span class="mini__bouton"></span><span class="mini__nuage"></span></span>`; }
   function apparence() {
     var CHOIX = [['clair', 'Clair', 'Fond blanc, tel que livré'], ['sombre', 'Sombre', 'Bleu nuit de votre palette'], ['auto', 'Automatique', 'Suit l’appareil du visiteur']];
@@ -62,7 +62,7 @@
       ${bloc('Couleurs', 'Votre palette, chaque teinte en texte sur le fond où elle se lit', h`<ul class="palette-marque">${[['Nuit', '#272836', 'Sur blanc 14,5'], ['Anthracite', '#363537', 'Sur blanc 12,2'], ['Acier', '#759AAB', 'Sur nuit 4,8'], ['Cuivre', '#D49C6A', 'Sur nuit 6,1'], ['Sable', '#E4D7C5', 'Sur nuit 10,3'], ['Vert', '#005348', 'Sur blanc 9'], ['Carmin', '#9F2436', 'Sur blanc 7,5'], ['Gris clair', '#D6D5D7', 'Sur nuit 9,9']].map(function (c) { return h`<li><button type="button" style="--c:${c[1]}" aria-label="${c[0]}, copier ${c[1]}" onclick=${function () { T.copier(c[1], c[1] + ' copié'); }}><span class="palette-marque__c"></span><strong>${c[0]}</strong><span class="mono" data-brut>${c[1]}</span><small>${c[2]}</small></button></li>`; })}</ul>`)}</div>`;
   }
 
-  /* Coordonnées -------------------------------------------------------------------------------------------- */
+  /* Coordonnées */
   function coordonnees() {
     function c(cle, libelle, type, aide, plus) { return T.champ(Object.assign({ libelle: libelle, type: type || 'texte', chemin: 'reglages.contact.' + cle, aide: aide, action: 'Coordonnées modifiées' }, plus || {})); }
     return h`<div class="pile">${bloc('Adresses e-mail', 'Remplacées partout : en tête, pied, page Contact, pages légales', h`<div class="pile">${c('email', 'Contact', 'email', '', { obligatoire: true })}${c('emploi', 'Candidatures', 'email', 'Affichée sur la page Carrières', { obligatoire: true })}</div>`)}
@@ -70,7 +70,7 @@
       ${bloc('Réseau', '', c('linkedin', 'Page LinkedIn', 'url', 'Tous les liens LinkedIn du site mènent à cette adresse', { controle: function (v) { return /^https:\/\/([a-z]+\.)?linkedin\.com\/.+/.test(v) ? '' : 'Collez l’adresse complète de votre page LinkedIn'; } }))}</div>`;
   }
 
-  /* Bandeau ------------------------------------------------------------------------------------------------- */
+  /* Bandeau */
   function bandeau() {
     var etat = h`<div></div>`, pages = T.contenus.pages().filter(function (p) { return p.id !== '404'; });
     function ch(c) { return function (l) { return 'reglages.annonce.' + l + '.' + c; }; }
@@ -91,7 +91,7 @@
     return h`<div class="pile">${bloc('Affichage', '', h`<div class="pile">${active}${etat}</div>`)}${bloc('Contenu', 'Dans les deux langues, une seule ligne courte', h`<div class="pile">${texte}${vers}${autre}${bouton}${fin}</div>`)}</div>`;
   }
 
-  /* Pages visibles ------------------------------------------------------------------------------------------ */
+  /* Pages visibles */
   function visibles() {
     var masquees = (reglage('masquees') || []).slice(), g = {}, compte = h`<p class="doux petit" role="status"></p>`;
     T.contenus.amorce().pages.forEach(function (p) { if (p.id !== '404') (g[p.groupe] = g[p.groupe] || []).push(p); });
@@ -110,7 +110,7 @@
     })}</div>`)}${creees.length ? bloc('Pages Applications créées', 'Leur statut, brouillon ou publiée, se règle dans l’éditeur', h`<ul class="liste reglage__liste">${creees.map(function (p) { return h`<li><a class="liste__ligne" href="#/pages/${p.id}"><span class="liste__principal"><span class="liste__titre">${p.titre.fr}</span></span>${T.badge(p.statut === 'publie' ? 'Publiée' : 'Brouillon', p.statut === 'publie' ? 'vert' : 'attente')}</a></li>`; })}</ul>`) : null}</div>`;
   }
 
-  /* Référencement ------------------------------------------------------------------------------------------- */
+  /* Référencement */
   function seoDe(p, l) { var o = (p.seo || {})[l] || {}, v = M.valeur(['seo', p.id, l], 'travail') || {}; return { titre: v.titre || o.titre || '', description: v.description || o.description || '' }; }
   function referencement() {
     var P = T.contenus.amorce().pages, accueil = P.filter(function (p) { return p.id === 'index'; })[0];
@@ -141,7 +141,7 @@
       <section class="fiche c-12"><header class="fiche__tete"><h2 class="fiche__titre">Toutes les pages</h2><span class="fiche__num">Nombre de caractères</span></header>${table}</section></div>`;
   }
 
-  /* Sauvegarde ---------------------------------------------------------------------------------------------- */
+  /* Sauvegarde */
   function sauvegarde() {
     var d = M.lire(), n = T.differences({}, d.travail).length, reel = { d: d.demandes.filter(function (x) { return !x.exemple; }).length, i: d.inscrits.filter(function (x) { return !x.exemple; }).length };
     var fichier = h`<input type="file" accept="application/json,.json" class="sr" aria-label="Choisir une sauvegarde" onchange=${function (ev) { lire(ev.currentTarget.files[0]); ev.currentTarget.value = ''; }}>`;
@@ -167,7 +167,7 @@
   }
   function resume(l) { return h`<dl class="resume">${l.map(function (x) { return h`<div><dt>${x[0]}</dt><dd>${T.nombre(x[1])}</dd></div>`; })}</dl>`; }
 
-  /* Assemblage ---------------------------------------------------------------------------------------------- */
+  /* Assemblage */
   var DESSIN = { theme: apparence, coordonnees: coordonnees, annonce: bandeau, pages: visibles, referencement: referencement, sauvegarde: sauvegarde };
   function ouvrir(id) {
     actif = DESSIN[id] ? id : 'theme'; var o = ONGLETS.filter(function (x) { return x.id === actif; })[0];

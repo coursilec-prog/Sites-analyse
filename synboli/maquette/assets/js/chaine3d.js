@@ -1,12 +1,4 @@
 /* Synboli, page Technologie : la chaîne de polymère qu'on fait pousser à la main
-
-   1. Gabarits : un motif de chaque parité par famille, tirés de la géométrie de manuel d'atelier3d.js
-   2. Scène : la chaîne vient du fond et finit au premier plan, là où les monomères s'accrochent
-      Chaque monomère arrive plan, avec sa double liaison ; elle s'ouvre, le motif se ferme sur la chaîne d'un coup sec,
-      et l'à coup remonte de motif en motif (ressorts couplés). La chaîne avance d'un cran : seuls les derniers motifs sont tracés,
-      elle peut donc pousser sans limite
-   3. Page : choix de la famille, poignée au bout de la chaîne, bouton qu'on tient, compteur n, description
-
    Aucun texte visible n'est écrit ici : les noms sont dans le HTML, le script n'écrit que le compteur
    Sans WebGL le dessin SVG de la page reste affiché, et le sélecteur le change ; avec ?capture=1 ou prefers-reduced-motion,
    la chaîne est posée d'un coup, un monomère au contact, et les boutons agissent sans mouvement */
@@ -19,9 +11,7 @@ const entreeCube = (t) => t * t * t;
 const rebond = (t) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
 const TOUR = Math.PI * 2;
 
-/* --------------------------------------------------------------------------
-   1. Gabarits : positions rapportées au début du motif ; prof compte les liaisons depuis le squelette (0 : commun aux trois familles)
-   -------------------------------------------------------------------------- */
+/* Gabarits : positions rapportées au début du motif ; prof compte les liaisons depuis le squelette (0 : commun aux trois familles) */
 const memoire = {};
 function gabarits(nom) {
   if (memoire[nom]) return memoire[nom];
@@ -40,9 +30,7 @@ function gabarits(nom) {
   }));
 }
 
-/* --------------------------------------------------------------------------
-   2. Scène
-   -------------------------------------------------------------------------- */
+/* Scène */
 const T_APPROCHE = .56, T_REACTION = .34, T_PRISE = .24;      /* arrivée, ouverture de la double liaison, instant du déclic dans la réaction */
 const DEPART = [6.4, 2.6, 3.4], ATTENTE = [.75, -.25, 0], VRILLE = (() => { const a = [.35, .8, .5], n = Math.hypot(...a); return a.map((v) => v / n); })();
 const RT = .15, RD = .085, ED = .17;                          /* liaison simple, liaison double et son écart */
@@ -209,9 +197,7 @@ function fabrique(c, vue) {
   };
 }
 
-/* --------------------------------------------------------------------------
-   3. Page
-   -------------------------------------------------------------------------- */
+/* Page */
 class Chimie {
   constructor(el) {
     const un = (s) => el.querySelector(s);

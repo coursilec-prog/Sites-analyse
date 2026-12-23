@@ -25,7 +25,7 @@ for page in public/*.html public/fr/*.html public/dashboard/*.html; do
   grep -q '<meta name="robots"' "$page" \
     || sed -i "s#<meta charset=\"utf-8\">#<meta charset=\"utf-8\">\n<meta name=\"robots\" content=\"noindex, nofollow\">#" "$page"
   grep -q 'twitter:card' "$page" \
-    || sed -i "s#<meta property=\"og:image\" content=\"assets/img/partage.jpg\">#<meta property=\"og:image\" content=\"assets/img/partage.jpg\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">#" "$page"
+    || sed -i "s#<meta property=\"og:image\" content=\"\(assets/img/partage[a-z-]*\.jpg\)\">#<meta property=\"og:image\" content=\"\1\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">#" "$page"
   sed -i "s#<meta property=\"og:image\" content=\"assets/#<meta property=\"og:image\" content=\"https://$DOMAINE/assets/#" "$page"
 done
 

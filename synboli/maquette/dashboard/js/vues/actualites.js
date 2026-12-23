@@ -162,7 +162,7 @@
 
   const collection = C.Collection({
     cle: 'actualites', page: 'news.html', icone: 'actualites', genre: 'f', route: 'nouvelle', champs: ['titre', 'texte', 'etiquette', 'lienTexte'],
-    mots: { titre: 'Actualités', texte: 'Le registre de la page Actualités, les trois plus récentes paraissent aussi sur l’accueil', nouveau: 'Nouvelle actualité', un: 'Actualité', sans: 'Actualité sans titre', cherche: 'Rechercher une actualité', vide: 'Aucune actualité', videTexte: 'Écrivez la première, en français et en anglais', absent: 'Cette actualité n’existe pas', retour: 'Toutes les actualités' },
+    mots: { titre: 'Actualités', texte: 'Toutes les actualités du site, les trois plus récentes paraissent aussi sur l’accueil', nouveau: 'Nouvelle actualité', un: 'Actualité', sans: 'Actualité sans titre', cherche: 'Rechercher une actualité', vide: 'Aucune actualité', videTexte: 'Écrivez la première, en français et en anglais', absent: 'Cette actualité n’existe pas', retour: 'Toutes les actualités' },
     modele: () => ({ id: M.id('actu'), date: aujourdhui(), type: 'company', statut: 'brouillon', fr: { titre: '', texte: '' }, en: { titre: '', texte: '' } }),
     etat: (x, p) => (x.statut === 'brouillon' ? ['Brouillon', 'attente', 'brouillon'] : futur(x) ? ['Programmée', 'acier', 'programme'] : p && visible(p) ? ['En ligne', 'vert', 'ligne'] : ['Publiée', 'neutre', 'ligne']),
     choix: { cle: 'type', nom: 'Type d’actualité', tous: 'Tous les types', valeurs: TYPES.map((t) => [t[0], t[1]]) },
@@ -172,7 +172,7 @@
     ligne: (x, c) => ({
       date: `<time datetime="${ech(x.date || '')}">${T.date(x.date, 'court')}</time>`,
       titre: `<a class="co-lien" href="#/actualites/${encodeURIComponent(x.id)}"><span class="co-nom">${ech(c.nom(x))}</span><span class="co-detail coupe">${ech(C.brut((x.fr || {}).texte || (x.en || {}).texte || ''))}</span></a>`,
-      type: `${ech(type(x.type)[1])}${x.forte ? '<span class="co-forte" data-bulle="Mise en avant dans le registre">Mise en avant</span>' : ''}`,
+      type: `${ech(type(x.type)[1])}${x.forte ? '<span class="co-forte" data-bulle="Mise en avant sur la page Actualités">Mise en avant</span>' : ''}`,
       langues: c.langues(x),
       etat: c.etats(x).map((e) => String(T.badge(e[0], e[1]))).join('') + (futur(x) ? `<span class="co-quand">${T.date(x.publication, 'complet')}</span>` : '')
     }),
@@ -200,7 +200,7 @@
       });
       const deuxCols = C.creer('<div class="ed-deux"></div>');
       deuxCols.append(champDate(f), sType);
-      const forte = C.creer('<div class="ed-ligne"><span><span class="ct-champ__nom">Mettre en avant</span><small class="pale">Titre plus grand et repère de couleur dans le registre</small></span><button type="button" class="bascule" role="switch" data-droit="modifier" aria-label="Mettre en avant"><span></span></button></div>');
+      const forte = C.creer('<div class="ed-ligne"><span><span class="ct-champ__nom">Mettre en avant</span><small class="pale">Titre plus grand et pastille de couleur sur la page Actualités</small></span><button type="button" class="bascule" role="switch" data-droit="modifier" aria-label="Mettre en avant"><span></span></button></div>');
       const b = forte.querySelector('button');
       b.setAttribute('aria-checked', !!x.forte);
       b.addEventListener('click', () => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', v); f.ecrire(['forte'], v || null); });

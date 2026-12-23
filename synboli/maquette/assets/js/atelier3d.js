@@ -1,24 +1,15 @@
 /* Synboli, atelier commun des scènes 3D (module, chargé par chaine3d.js, recette3d.js, criblage3d.js, boucle3d.js, union3d.js et flacons3d.js)
-
-   1. Géométrie de manuel des trois chaînes vinyliques (longueurs et angles de liaison usuels, zigzag tout trans)
-   2. Modèle boules et bâtons : atomes et liaisons en maillages instanciés, aux teintes --mol-… de la feuille de style
-   3. Billes instanciées
-   4. Formes d'atelier : pièces tournées aux arêtes adoucies, blocs, tubes, verrerie
-   5. Poignée HTML qui suit un point de la scène, compteur, progression au défilement
-
    Le rendu, la lumière et la vie des toiles sont dans socle3d.js. Aucun texte visible n'est écrit ici */
 
 import { borne } from './socle3d.js';
 
 const RAD = Math.PI / 180;
 
-/* --------------------------------------------------------------------------
-   1. Géométrie de manuel
+/* Géométrie de manuel
    Unités : ångströms. L'axe de la chaîne est x, le zigzag du squelette est dans le plan xy.
    Motif j : carbone 2j (CH2, en bas) et carbone 2j+1 (carbone substitué, en haut).
    Les deux groupes du carbone substitué occupent les fentes A et B, de part et d'autre du plan du squelette ;
-   pour le PMMA et le polystyrène ils alternent d'un motif au suivant (enchaînement syndiotactique).
-   -------------------------------------------------------------------------- */
+   pour le PMMA et le polystyrène ils alternent d'un motif au suivant (enchaînement syndiotactique). */
 const L = { CC: 1.54, CH: 1.09, CF: 1.35, CAR: 1.51, CCO: 1.52, CO2: 1.21, CO1: 1.34, OC: 1.44, AR: 1.39, ARH: 1.08, VINYLE: 1.34 };
 const ANGLE_CHAINE = 112 * RAD;
 export const PAS = L.CC * Math.sin(ANGLE_CHAINE / 2);
@@ -144,11 +135,9 @@ export function construire(nom, n) {
   return { nom, n, atomes, liaisons, cycles };
 }
 
-/* --------------------------------------------------------------------------
-   2. Modèle boules et bâtons
+/* Modèle boules et bâtons
    debut(), puis atome(), lien() et cycle() autant de fois qu'il faut, puis fin()
-   L'ombre portée est tracée par un double allégé des atomes, qui partage leurs matrices
-   -------------------------------------------------------------------------- */
+   L'ombre portée est tracée par un double allégé des atomes, qui partage leurs matrices */
 export const RAYONS = { C: .44, H: .29, O: .42, F: .4 };
 const VARIABLES = { C: '--mol-carbone', H: '--mol-hydrogene', O: '--mol-oxygene', F: '--mol-fluor' };
 
@@ -223,9 +212,7 @@ export function ecrireTige(m, k, x, y, z, dx, dy, dz, lg, r) {
   m[k + 8] = wx * r; m[k + 9] = wy * r; m[k + 10] = wz * r; m[k + 11] = 0; m[k + 12] = x; m[k + 13] = y; m[k + 14] = z; m[k + 15] = 1;
 }
 
-/* --------------------------------------------------------------------------
-   3. Billes instanciées : poser(i, x, y, z, r), teinter(i, couleur), puis envoyer()
-   -------------------------------------------------------------------------- */
+/* Billes instanciées : poser(i, x, y, z, r), teinter(i, couleur), puis envoyer() */
 export function billes(c, parent, n, { segments = 20, ombre = false, recoit = true, geometrie = null, matiere = null } = {}) {
   const T = c.T, o = new T.InstancedMesh(geometrie || new T.SphereGeometry(1, segments, Math.round(segments * .68)), matiere || c.matiere('#ffffff'), n);
   o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); o.instanceColor.setUsage(T.DynamicDrawUsage);
@@ -252,9 +239,7 @@ export function tiges(c, parent, n, { cotes = 10, matiere = null, ombre = false 
   };
 }
 
-/* --------------------------------------------------------------------------
-   4. Formes d'atelier
-   -------------------------------------------------------------------------- */
+/* Formes d'atelier */
 /* téléphone : des tours moins fins, l'oeil n'y voit rien à cette taille */
 const ECO = matchMedia('(pointer: coarse)').matches;
 /* pièce tournée : points [rayon, hauteur, arrondi facultatif], les angles arrondis sont échantillonnés pour prendre la lumière */
@@ -303,9 +288,7 @@ export function fondre(T, liste) {
 }
 export const deplacer = (g, x, y, z, ry = 0, e = 1) => { if (e !== 1) g.scale(e, e, e); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; };
 
-/* --------------------------------------------------------------------------
-   5. Entre la scène et la page
-   -------------------------------------------------------------------------- */
+/* Entre la scène et la page */
 /* pose un élément HTML sur un point du monde ; renvoie vrai si le point est devant la caméra */
 export function epingler(c, el, v, dx = 0, dy = 0) {
   v.project(c.camera); const vu = v.z < 1; el.style.transform = `translate3d(${((v.x * .5 + .5) * c.largeur + dx).toFixed(1)}px,${((.5 - v.y * .5) * c.hauteur + dy).toFixed(1)}px,0)`; return vu;

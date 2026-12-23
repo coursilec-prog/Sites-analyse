@@ -1,7 +1,7 @@
 /* Synboli, tableau de bord : pages
-   1. Liste   2. Éditeur   3. Volet : sections, images, référencement   4. Petits écrans */
+   Liste   2. Éditeur   3. Volet : sections, images, référencement   4. Petits écrans */
 
-/* 1. Liste ------------------------------------------------------------------------------------------------ */
+/* Liste */
 .pl { display: grid; gap: 26px; }
 .pl-groupe { min-width: 0; }
 .pl-groupe__tete, .pl-ligne { display: grid; grid-template-columns: minmax(0, 1fr) 158px 92px 128px 128px 34px; align-items: center; gap: 0 16px; }
@@ -42,7 +42,7 @@
 .pl-ajout .ic { color: var(--acier-texte); }
 .pl-ajout__detail { color: var(--texte-pale); font-weight: 400; font-size: .8125rem; }
 
-/* 2. Éditeur ---------------------------------------------------------------------------------------------- */
+/* Éditeur */
 .pe { --volet: clamp(400px, 34%, 540px); display: grid; grid-template-rows: 52px minmax(0, 1fr); height: 100%; }
 .pe-barre { display: grid; grid-template-columns: auto minmax(0, auto) auto 1fr auto; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--ligne); }
 .pe-nom { display: flex; align-items: center; gap: 6px; min-width: 0; height: 34px; padding: 0 8px; border-radius: 4px; font-size: .9375rem; font-weight: 500; letter-spacing: -.008em; }
@@ -63,7 +63,7 @@
 .pe-bascule { display: none; }
 .pe-menu { max-height: min(560px, 74dvh); }
 
-/* 3. Volet ------------------------------------------------------------------------------------------------ */
+/* Volet */
 .pe-chercher { position: sticky; top: 0; z-index: 6; display: grid; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--ligne); background: var(--surface); }
 .pe-filtres { display: flex; flex-wrap: wrap; gap: 4px; }
 .pe-section { border-bottom: 1px solid var(--ligne); }
@@ -116,7 +116,7 @@
 .pe-partage__texte { max-height: 3em; overflow: hidden; color: var(--texte-doux); font-size: .8125rem; line-height: 1.5; }
 .pe-gestes { padding-top: 18px; border-top: 1px solid var(--ligne); }
 
-/* 4. Petits écrans ---------------------------------------------------------------------------------------- */
+/* Petits écrans */
 @media (max-width: 1360px) {
   .pl-groupe__tete, .pl-ligne { grid-template-columns: minmax(0, 1fr) 150px 86px 108px 104px 34px; }
 }

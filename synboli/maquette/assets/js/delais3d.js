@@ -1,8 +1,7 @@
 /* Synboli, comparaison des délais en volume (delais3d.js, module ES), dans la frise de l'accueil
    Une bille par mois, posées à la même cadence sur les trois lignes : la voie classique en écarte, en remplace et continue
    au delà de la rupture, celles de Synboli s'arrêtent à leur dernier mois. Grosse bille : durée la plus courte, petite : jusqu'à la plus longue
-   Les durées sont lues dans la page (--de et --a de chaque ligne), les barres restent dessous pour les appareils sans WebGL
-*/
+   Les durées sont lues dans la page (--de et --a de chaque ligne), les barres restent dessous pour les appareils sans WebGL */
 import { monter3D, borne, lisse, vers, alea } from './socle3d.js';
 import { billes3D } from './billes3d.js';
 

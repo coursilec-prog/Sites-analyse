@@ -1,13 +1,4 @@
 /* Synboli, tableau de bord : lettre d'information (#/newsletter, #/newsletter/<idCampagne>, #/newsletter/nouvelle)
-
-   1. Outils, inscrits, actualités visibles sur le site
-   2. Courriel : HTML en tableaux et styles en ligne, lisible par toutes les messageries, et sa version texte
-   3. Images et archive ZIP pour l'export
-   4. Accueil de la vue : campagnes et inscrits
-   5. Import CSV
-   6. Composeur par blocs, aperçu, vérifications, envoi test et envoi simulés
-   7. Vue
-
    Campagne : { id, date, maj, nom, statut: 'brouillon' | 'envoyee', objet: { fr, en }, apercu: { fr, en }, blocs: [], cible: { mode, langue, source, ids }, tests: [], envoi: { date, destinataires, simule }, resultats }
    Blocs    : titre { niveau, fr, en }, texte { fr, en }, image { image, alt, legende }, bouton { texte, lien: { page } ou { url } }, actualites { mode, nombre, ids }, filet */
 (function () {
@@ -24,7 +15,7 @@
   const combien = (n, un, plusieurs) => T.nombre(n) + '\u00a0' + (n > 1 ? plusieurs : un);
   const pourcent = (a, b) => (b ? Math.round(a / b * 100) : 0) + '\u00a0%';
 
-  /* 1. Inscrits et actualités */
+  /* Inscrits et actualités */
 
   const inscrits = () => M.liste('inscrits');
   const actifs = () => inscrits().filter((i) => i.statut !== 'desinscrit');
@@ -74,9 +65,9 @@
     return c;
   }
 
-  /* 2. Courriel */
+  /* Courriel */
 
-  const SANS = "Figtree, 'Helvetica Neue', Helvetica, Arial, sans-serif", MONO = SANS;
+  const SANS = "Figtree, 'Helvetica Neue', Helvetica, Arial, sans-serif";
   const MOTS = {
     fr: { lettre: 'Lettre d’information', lire: 'Lire la suite', raison: 'Vous recevez ce message parce que vous êtes inscrit à la lettre d’information de Synboli', quitter: 'Se désinscrire', site: 'Voir le site', nouvelles: 'Dernières actualités' },
     en: { lettre: 'Newsletter', lire: 'Read more', raison: 'You receive this message because you subscribed to the Synboli newsletter', quitter: 'Unsubscribe', site: 'Visit the site', nouvelles: 'Latest news' }
@@ -116,7 +107,7 @@
         const src = img[b.id], leg = (b.legende || {})[l];
         if (!src) return o.repere ? rang(b, 'padding:26px 40px 0;font:400 14px/1.5 ' + SANS + ';color:#625D5D;', 'Image à choisir') : '';
         return rang(b, 'padding:26px 40px 0;', '<img src="' + e(src) + '" width="520" alt="' + e((b.alt || {})[l] || '') + '" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:4px;">' +
-          (leg ? '<p style="margin:8px 0 0;font:400 11px/1.5 ' + MONO + ';letter-spacing:.04em;text-transform:uppercase;color:#625D5D;">' + e(leg) + '</p>' : ''));
+          (leg ? '<p style="margin:8px 0 0;font:400 13px/1.5 ' + SANS + ';color:#625D5D;">' + e(leg) + '</p>' : ''));
       }
       if (b.type === 'bouton') {
         const t = (b.texte || {})[l], a = adresse(b.lien, l);
@@ -127,9 +118,9 @@
       if (b.type === 'actualites') {
         const n = choisies(b);
         if (!n.length) return o.repere ? rang(b, 'padding:24px 40px 0;font:400 14px/1.5 ' + SANS + ';color:#625D5D;', 'Aucune actualité choisie') : '';
-        return rang(b, 'padding:34px 40px 0;', '<p style="margin:0;padding:0 0 10px;font:400 11px/1.5 ' + MONO + ';letter-spacing:.08em;text-transform:uppercase;color:#625D5D;">' + w.nouvelles + '</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' + n.map((a) => {
+        return rang(b, 'padding:34px 40px 0;', '<p style="margin:0;padding:0 0 10px;font:400 13px/1.5 ' + SANS + ';color:#625D5D;">' + w.nouvelles + '</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' + n.map((a) => {
           const x = a[l] && a[l].titre ? a[l] : a[l === 'fr' ? 'en' : 'fr'] || {};
-          return '<tr><td style="padding:16px 0 18px;border-top:1px solid #D6D5D7;"><p style="margin:0;font:400 11px/1.5 ' + MONO + ';letter-spacing:.04em;text-transform:uppercase;color:#625D5D;">' + e(dateLettre(a.date, l)) + '</p>' +
+          return '<tr><td style="padding:16px 0 18px;border-top:1px solid #D6D5D7;"><p style="margin:0;font:400 13px/1.5 ' + SANS + ';color:#625D5D;">' + e(dateLettre(a.date, l)) + '</p>' +
             '<p style="margin:4px 0 0;font:600 17px/1.35 ' + SANS + ';color:#272836;">' + e(brut(x.titre)) + '</p>' + (brut(x.texte) ? '<p style="margin:5px 0 0;font:400 15px/1.55 ' + SANS + ';color:#363537;">' + e(brut(x.texte)) + '</p>' : '') +
             '<p style="margin:8px 0 0;font:600 14px/1.4 ' + SANS + ';"><a href="' + e(lienNews(a, l)) + '" target="_blank" style="color:#005348;text-decoration:underline;">' + w.lire + '</a></p></td></tr>';
         }).join('') + '</table>');
@@ -138,11 +129,11 @@
     }).join('\n');
     return '<!DOCTYPE html>\n<html lang="' + l + '" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="x-apple-disable-message-reformatting">\n<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">\n<meta name="color-scheme" content="light">\n<meta name="supported-color-schemes" content="light">\n<title>' + e((c.objet || {})[l] || 'Synboli') + '</title>\n' +
       '<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>*{font-family:Arial,sans-serif !important}</style><![endif]-->\n' +
-      '<style>\nbody,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}\ntable,td{mso-table-lspace:0;mso-table-rspace:0}\nimg{-ms-interpolation-mode:bicubic}\n@media only screen and (max-width:620px){.marge{padding-left:24px !important;padding-right:24px !important}.grand{font-size:27px !important}.dehors{padding:0 !important}}\n' + (o.repere ? "@font-face{font-family:Figtree;src:url('" + SITE + "assets/fonts/figtree-latin.woff2') format('woff2');font-weight:300 900}@font-face{font-family:'IBM Plex Mono';src:url('" + SITE + "assets/fonts/plex-mono-400.woff2') format('woff2')}[data-bloc]{cursor:pointer}[data-bloc]:hover td.marge,[data-bloc].est-vise td.marge{box-shadow:inset 2px 0 0 #759AAB}html{overflow:hidden}" : '') + '</style>\n</head>\n' +
+      '<style>\nbody,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}\ntable,td{mso-table-lspace:0;mso-table-rspace:0}\nimg{-ms-interpolation-mode:bicubic}\n@media only screen and (max-width:620px){.marge{padding-left:24px !important;padding-right:24px !important}.grand{font-size:27px !important}.dehors{padding:0 !important}}\n' + (o.repere ? "@font-face{font-family:Figtree;src:url('" + SITE + "assets/fonts/figtree-latin.woff2') format('woff2');font-weight:300 900}[data-bloc]{cursor:pointer}[data-bloc]:hover td.marge,[data-bloc].est-vise td.marge{box-shadow:inset 2px 0 0 #759AAB}html{overflow:hidden}" : '') + '</style>\n</head>\n' +
       '<body style="margin:0;padding:0;width:100%;background:#EFEDEA;">\n<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#EFEDEA;">' + e((c.apercu || {})[l] || '') + '&#8199;&#847;'.repeat(40) + '</div>\n' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EFEDEA" style="background:#EFEDEA;">\n<tr><td class="dehors" align="center" style="padding:28px 12px;">\n<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->\n' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;margin:0 auto;background:#ffffff;">\n' +
-      '<tr><td class="marge" bgcolor="#272836" style="padding:22px 40px;background:#272836;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="left"><a href="' + e(SITE + (l === 'fr' ? 'fr/' : '')) + 'index.html" target="_blank"><img src="' + e(img.logo || '') + '" width="112" height="33" alt="Synboli" style="display:block;border:0;color:#ffffff;font:600 20px/1.2 ' + SANS + ';"></a></td><td align="right" style="font:400 11px/1.4 ' + MONO + ';letter-spacing:.06em;text-transform:uppercase;color:#D6D5D7;">' + w.lettre + '</td></tr></table></td></tr>\n' +
+      '<tr><td class="marge" bgcolor="#272836" style="padding:22px 40px;background:#272836;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="left"><a href="' + e(SITE + (l === 'fr' ? 'fr/' : '')) + 'index.html" target="_blank"><img src="' + e(img.logo || '') + '" width="112" height="33" alt="Synboli" style="display:block;border:0;color:#ffffff;font:600 20px/1.2 ' + SANS + ';"></a></td><td align="right" style="font:400 13px/1.4 ' + SANS + ';color:#D6D5D7;">' + w.lettre + '</td></tr></table></td></tr>\n' +
       corps + '\n<tr><td style="height:40px;line-height:40px;font-size:1px;">&nbsp;</td></tr>\n' +
       '<tr><td class="marge" bgcolor="#F6F2EC" style="padding:24px 40px 28px;background:#F6F2EC;font:400 13px/1.6 ' + SANS + ';color:#625D5D;"><p style="margin:0;">' + w.raison + '</p><p style="margin:8px 0 0;">Synboli, ' + e([k.adresse, k.ville].filter(Boolean).join(', ')) + '</p>' +
       '<p style="margin:12px 0 0;"><a href="{{lien_desinscription}}" style="color:#363537;text-decoration:underline;">' + w.quitter + '</a> &nbsp; <a href="' + e(SITE + (l === 'fr' ? 'fr/' : '')) + 'index.html" target="_blank" style="color:#363537;text-decoration:underline;">' + w.site + '</a> &nbsp; <a href="' + e(k.linkedin) + '" target="_blank" style="color:#363537;text-decoration:underline;">LinkedIn</a></p></td></tr>\n' +
@@ -162,7 +153,7 @@
     return r.join('\n\n').replace(/\n/g, '\r\n');
   }
 
-  /* 3. Images et archive */
+  /* Images et archive */
 
   function adresseImage(ref) {
     if (!ref) return Promise.resolve(null);
@@ -230,7 +221,7 @@
       });
   }
 
-  /* 4. Accueil de la vue */
+  /* Accueil de la vue */
 
   let onglet = 'campagnes', filtre = { q: '', langue: '', statut: '', source: '' }, coches = {}, page = 0;
   const PAR_PAGE = 25;
@@ -448,7 +439,7 @@
     setTimeout(() => f.elements.email.focus(), 60);
   }
 
-  /* 5. Import CSV */
+  /* Import CSV */
 
   function lireCsv(t) {
     t = t.replace(/^\ufeff/, '');
@@ -540,7 +531,7 @@
     etat();
   }
 
-  /* 6. Composeur */
+  /* Composeur */
 
   const TYPES = { titre: ['Titre', 'titre'], texte: ['Texte', 'texte'], image: ['Image', 'image'], bouton: ['Bouton', 'bouton'], actualites: ['Actualités', 'actualites'], filet: ['Séparation', 'moins'] };
   const idBloc = () => 'b' + Math.random().toString(36).slice(2, 8);
@@ -947,7 +938,7 @@
       <dl class="nl-recap"><div><dt>Désinscriptions</dt><dd>${T.nombre(r.desinscriptions || 0)}</dd></div>${(r.liens || []).map((x) => h`<div><dt>${x.nom}</dt><dd>${combien(x.clics, 'clic', 'clics')}</dd></div>`)}</dl></div></section>`);
   }
 
-  /* 7. Vue */
+  /* Vue */
 
   let element = null;
   function monter(el, params, requete) {

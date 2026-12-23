@@ -1,13 +1,10 @@
 /* Synboli, la boucle de découverte en maquette d'atelier (accueil et page Technologie), module
-
    Quatre stations posées sur la page, reliées par une rigole où circulent des billes :
      1 la base de données, des colonnes de billes qui se remplissent    2 le modèle d'IA, un réseau tenu entre trois plaques de verre
      3 le laboratoire, une fiole d'où sort une chaîne, et ses flacons   4 le passage à l'échelle, une cuve et ses fûts
    Le flux va de 1 à 2 puis à 3 ; de 3 il revient vers 1 par la rigole droite, et le polymère retenu part vers 4
-
    La maquette tourne sur elle même au défilement et présente la station lue ; on peut la faire tourner à la main, elle revient ensuite
    Cliquer une station, ou son étiquette, mène à son texte
-
    HTML : [data-boucle3d] contient [data-b3-boite] (la scène, avec un bouton [data-b3-station="1…4"] par station) et les blocs [data-b3-etape="1…4"]
    Le script pose est-actif sur l'étape lue. Avec ?capture=1 ou prefers-reduced-motion : vue d'ensemble fixe */
 
@@ -54,7 +51,7 @@ function fabrique(c, vue) {
   const flux = billes(c, plateau, total, { segments: seg, ombre: true });
   const teintesFlux = [['acier', 'sable', 'acier', 'nuit', 'cuivre'], ['carmin', 'acier', 'carmin'], ['cuivre'], ['acier', 'nuit', 'acier']];
 
-  /* 1. Base de données : colonnes de billes sur une tablette, tiges métalliques */
+  /* Base de données : colonnes de billes sur une tablette, tiges métalliques */
   const G1 = stations[0].leve, NX = 6, NZ = 4, HC = 8, r1 = .108, col = [];
   ajouter(deplacer(bloc(T, 2.05, .12, 1.42, .1, .03), 0, HP, 0), m.nuit, G1);
   const tigesC = tiges(c, G1, NX * NZ, { matiere: m.metal, cotes: 8 });
@@ -74,7 +71,7 @@ function fabrique(c, vue) {
   let prochaine = .4;
   const deposer = () => { const libres = col.filter((k) => k.n < HC), k = libres[Math.floor(hasard() * libres.length)]; if (k && libres.length > 6) { const b = k.l[k.n]; b.y = HC * 2 * r1 + .35; b.v = 0; b.e = 0; k.n++; } else col.forEach((x) => { if (x.n > 3) x.n -= Math.floor(hasard() * 3); }); };
 
-  /* 2. Modèle : trois plaques de verre, un réseau de billes, des signaux qui passent d'une couche à l'autre */
+  /* Modèle : trois plaques de verre, un réseau de billes, des signaux qui passent d'une couche à l'autre */
   const G2 = stations[1].leve, NC = [9, 9, 4], XC = [-.72, 0, .72], noeuds = [], aretes = [];
   NC.forEach((n, k) => { const d = n === 9 ? 3 : 2; for (let i = 0; i < n; i++) noeuds.push({ k, x: XC[k], y: HP + 1.06 + (Math.floor(i / d) - (d - 1) / 2) * .46, z: ((i % d) - (d - 1) / 2) * .46, a: 0 }); });
   noeuds.forEach((a, i) => noeuds.forEach((b, j) => { if (b.k === a.k + 1 && Math.hypot(a.y - b.y, a.z - b.z) < .56) aretes.push([i, j]); }));
@@ -92,7 +89,7 @@ function fabrique(c, vue) {
     noeuds.forEach((n, i) => { n.a = Math.max(0, n.a - dt * 1.7); reseau.poser(i, n.x, n.y, n.z, .118 * (1 + n.a * .34)); reseau.melanger(i, n.k === 2 ? t.cuivre : t.acier, t.carmin, n.a * n.a); }); reseau.envoyer();
   }
 
-  /* 3. Laboratoire : fiole conique, chaîne qui en sort, flacons remplis */
+  /* Laboratoire : fiole conique, chaîne qui en sort, flacons remplis */
   const G3 = stations[2].leve, E = erlenmeyer(T); [E.verre, E.liquide].forEach((g) => deplacer(g, -.42, HP, -.1, 0, 1.75));
   ajouter(E.liquide, m.carmin, G3); const fiole = ajouter(E.verre, m.verre, G3); fiole.renderOrder = 4;
   const F = flacon(T), ech = .52, places = [[.32, .86, .2], [.92, .46, -.15], [1.02, -.2, .1]], corps = [], bouchons = [], contenus = [];
@@ -106,7 +103,7 @@ function fabrique(c, vue) {
     const d = (tps * .55) % 2; for (let i = 0; i < NB; i++) { const u = borne((i + d) / (NB + 1)), p = pts[Math.round(u * 400)], gros = (i & 1), e = lisse(0, .03, u) * (1 - lisse(.965, 1, u)); brin.poser(i, p.x, p.y + Math.sin(tps * 1.1 + i * .16) * .02, p.z, (gros ? .098 : .064) * e); } brin.envoyer(false);
   }
 
-  /* 4. Passage à l'échelle : cuve sur pieds, passerelle, deux fûts, un filet de billes */
+  /* Passage à l'échelle : cuve sur pieds, passerelle, deux fûts, un filet de billes */
   const G4 = stations[3].leve, cuve = [deplacer(tournee(T, [[.09, .5], [.13, .62, .03], [.66, 1.02, .12], [.66, 2.2, .16], [.34, 2.46, .1], [.14, 2.5, .02], [.14, 2.62, .02], [0, 2.62]], 56), -.3, HP, -.2)];
   [1.12, 2.06].forEach((y) => cuve.push(deplacer(tournee(T, [[.66, y - .03], [.695, y - .03, .012], [.695, y + .03, .012], [.66, y + .03]], 56, 3), -.3, HP, -.2)));
   ajouter(fondre(T, cuve), m.metal, G4);
@@ -167,9 +164,7 @@ function fabrique(c, vue) {
   };
 }
 
-/* --------------------------------------------------------------------------
-   Page : étapes, boutons, défilement
-   -------------------------------------------------------------------------- */
+/* Page : étapes, boutons, défilement */
 class Boucle {
   constructor(el) {
     this.el = el; this.boite = el.querySelector('[data-b3-boite]'); this.etapes = Array.from(el.querySelectorAll('[data-b3-etape]')); if (!this.boite || !this.etapes.length) return;

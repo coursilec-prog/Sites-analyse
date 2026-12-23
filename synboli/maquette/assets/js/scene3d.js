@@ -1,10 +1,8 @@
 /* Synboli, ouverture de l'accueil : la base de polymères en galaxie, une bille par polymère, une teinte par famille
-
    La toile reste collée à l'écran derrière l'ouverture et le contexte ([data-plongee]), le défilement est une caméra.
    Dans l'ouverture, on tire une chaîne de billes hors de la galaxie (tirage3d.js) : elle devient un polymère, avec sa fiche.
    En défilant on plonge dedans, une centaine de billes s'enfilent et tiennent les trois besoins ([data-chaine-besoin]).
    « Explorer la base » ([data-base3d]) : la même galaxie en plein écran, trois propriétés cibles et sept familles
-
    Lumière et toile : socle3d.js. Billes : billes3d.js. Données tirées au sort : galaxie3d.js. Textes : index.html
    Avec accueil.js, window.SynboliOuverture : entree (vrai une fois l'entrée lancée, évènement ouverture:entree) et defile (0 à 1)
    window.Scene3D = { etat(), avancer(secondes), mesurer(images) } sert aux essais */
@@ -206,13 +204,13 @@ function fabriquer(c) {
 
   /* On tire dès que la souris glisse ; au doigt, un départ horizontal ou un appui maintenu. Un départ vertical reste au défilement */
   function acquerir() {
-    if (!geste || geste.acquis) return; clearTimeout(geste.minuterie); geste.acquis = true; immobiliser(); fermerFiche(); demo.fini = true;
+    if (!geste || geste.acquis) return; clearTimeout(geste.minuterie); geste.acquis = true; immobiliser(); fermerFiche(); demo.fini = true; demo.en = false;
     tirage.saisir(geste.x, geste.y); boite.classList.add('est-tire'); invite.classList.add('est-suivie');
   }
   function appuyer(e) {
     lire(e); doigts.set(e.pointerId, [e.clientX, e.clientY]); if (e.button) return;
     if (base.ouverte) { if (doigts.size === 2) { immobiliser(); ecart = distance(); geste = null; } else geste = { id: e.pointerId, x: pt.x, y: pt.y, base: true }; return; }
-    if (geste || defile > .12 || depuisEntree < 1.4) return;
+    if (geste || defile > .12 || relais > .4 || depuisEntree < 1.4) return;
     const souris = e.pointerType === 'mouse', chaine = tirage.phase === 'forme' && tirage.touche(pt.x, pt.y, 30), pres = !chaine && viser(souris ? 34 : 44) >= 0;
     if (pres) immobiliser();
     geste = { id: e.pointerId, x: pt.x, y: pt.y, souris, pres, chaine, minuterie: pres && !souris ? setTimeout(acquerir, 170) : 0 };
@@ -259,11 +257,11 @@ function fabriquer(c) {
   const fiche2 = un('[data-polymere3d]'), invite = un('[data-invite3d]'), boutonCreer = un('[data-polymere-creer]'), commandes = un('[data-commandes3d]'), annonce2 = un('[data-polymere-annonce]'), doigt = un('[data-doigt3d]'), defi2 = un('[data-polymere-defi]');
   const tirage = tirage3D({ b, n: N, V, rayons: g.r, familles: g.famille, rendre: (i) => { voisinesDeRang(i); remettre(i); }, accrochee: () => vibrer(7) });
   tirage.calme = figee;
-  const demo = { fini: figee, attente: 0 }, poly = { signe: false, attend: false, cibles: [0, 0, 0] };
+  const demo = { fini: figee, en: false, attente: 0 }, poly = { signe: false, attend: false, cibles: [0, 0, 0] };
   const nomGrain = (f) => (FAMILLES[f].ton === 'grisClair' ? 'gris' : FAMILLES[f].ton);
   function finir(nb) { if (nb) { poly.attend = true; ecrirePolymere(); mesurer(); c.dessiner(); } else fermerFiche(); }
   function creer(px, py) {
-    fermerFiche(); demo.fini = true; invite.classList.add('est-suivie'); const l = c.largeur, serre = l < 900, x = px === undefined ? V.cx - (serre ? l * .12 : 60) : px, y = py === undefined ? V.cy + (serre ? 10 : 20) : py;
+    fermerFiche(); demo.fini = true; demo.en = false; invite.classList.add('est-suivie'); const l = c.largeur, serre = l < 900, x = px === undefined ? V.cx - (serre ? l * .12 : 60) : px, y = py === undefined ? V.cy + (serre ? 10 : 20) : py;
     tirage.montrer(borne(x, l * (serre ? .3 : .55), l * .72), y, serre ? l * .33 : 230, serre ? 118 : 190, finir); c.dessiner();
   }
   /* les valeurs sont les moyennes des billes réellement tirées */
@@ -287,7 +285,7 @@ function fabriquer(c) {
   function demontrer(p, dt) {
     if (demo.fini || p > .02 || hautBoite() - lieux.haut > c.hauteur * .3 || base.ouverte || depuisEntree < 3.4 || doc.querySelector('dialog[open]')) { if (demo.en && tirage.nb && !geste) { tirage.dissoudre(); } demo.en = false; return; }
     if (demo.en) { if (tirage.phase === 'forme' && tirage.age > 4.2) { tirage.dissoudre(); demo.en = false; demo.attente = -5; } return; }
-    demo.attente += pt.la && pt.vite > 60 ? 0 : dt; if (demo.attente < 1.6 || geste || c.tour.saisi) return;
+    demo.attente = survol >= 0 ? 0 : demo.attente + (pt.la && pt.vite > 60 ? 0 : dt); if (demo.attente < 1.6 || geste || c.tour.saisi) return;
     const l = c.largeur, serre = l < 900; demo.en = true; tirage.montrer(V.cx - (serre ? l * .12 : 60), V.cy + 14, serre ? l * .33 : 230, serre ? 118 : 190);
   }
 

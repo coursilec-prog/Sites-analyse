@@ -1,10 +1,4 @@
 /* Synboli, tableau de bord : outils communs aux vues de contenu (window.Contenus)
-   1. Données d'amorce (textes d'origine, images du site, vocabulaire des applications)
-   2. Écriture dans l'étage de travail, historique annuler et rétablir
-   3. Suivi des traductions : repère la langue qui n'a pas suivi
-   4. Champs de saisie : texte mis en forme, ligne simple, deux langues côte à côte, puces
-   5. Images : adresse, usages, choix dans la médiathèque
-   6. Liste à réordonner, à la souris, au doigt et au clavier
    Tout s'écrit dans travail par Magasin ; « Mettre en ligne » publie. */
 (function () {
   'use strict';
@@ -29,7 +23,7 @@
   const plat = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/<[^>]*>/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
   const egal = (a, b) => stable(a) === stable(b);
 
-  /* 1. Données d'amorce */
+  /* Données d'amorce */
 
   const donnees = { pages: [], parId: {}, champs: {}, actualites: [], postes: [], images: [], vocabulaire: null };
   const lireJson = (adresse) => fetch(adresse).then((r) => { if (!r.ok) throw new Error(adresse); return r.json(); });
@@ -86,7 +80,7 @@
     return v;
   }
 
-  /* 2. Écriture et historique */
+  /* Écriture et historique */
 
   const modifiees = {};
   /* Retient la date de dernière modification d'une page ou d'une liste, une fois par minute au plus */
@@ -213,7 +207,7 @@
     }).join('');
   }
 
-  /* 3. Suivi des traductions */
+  /* Suivi des traductions */
 
   function empreinte(t) { let h = 5381; const s = normal(t || ''); for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
   let dernierGeste = '';
@@ -286,7 +280,7 @@
   }
   function pagePersonnalisee(page) { const t = M.contenu('travail'); return ['textes', 'images', 'seo'].some((k) => !!(t[k] || {})[page]); }
 
-  /* 4. Champs de saisie */
+  /* Champs de saisie */
 
   const ID = () => 'c' + Math.random().toString(36).slice(2, 9);
 
@@ -500,7 +494,7 @@
     return { el: el, poser(v) { valeur = (v || []).slice(); dessiner(); } };
   }
 
-  /* 5. Images */
+  /* Images */
 
   /* Adresse affichable dans le tableau de bord : { media }, { src } ou un chemin du site */
   function adresseImage(ref) {
@@ -580,7 +574,7 @@
     zone.addEventListener('drop', (e) => { if (!fichiers(e)) return; e.preventDefault(); n = 0; zone.classList.remove('est-survolee'); if (e.dataTransfer.files.length) sur(e.dataTransfer.files); });
   }
 
-  /* 6. Liste à réordonner : glisser la poignée, ou flèches haut et bas sur la poignée
+  /* Liste à réordonner : glisser la poignée, ou flèches haut et bas sur la poignée
      o : { items: 'sélecteur', poignee: 'sélecteur', sur(de, vers), nom(li) } */
   function reordonner(liste, o) {
     const items = () => Array.prototype.slice.call(liste.querySelectorAll(o.items));

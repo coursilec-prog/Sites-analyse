@@ -1,16 +1,12 @@
 /* Synboli, thème clair ou sombre (window.SynboliTheme), chargé par le fragment tete.html sur toutes les pages
-
    Le script en ligne de l'en tête du document a déjà posé <html data-theme="clair|sombre"> avant le premier rendu, dans cet ordre :
    paramètre ?theme=, choix du visiteur (localStorage synboli.ambiance), réglage du site (reglages.theme du magasin), sinon clair
    Ce fichier s'occupe de la suite : boutons, transition, et changement de réglage pendant que la page est ouverte
-
    [data-theme-bascule]           bouton de l'en tête : passe d'un thème à l'autre, aria-pressed vrai en sombre
    [data-theme-choix="sombre"]    boutons du menu mobile : un par thème, aria-pressed vrai sur le thème en cours
-
    SynboliTheme.valeur                      'clair' ou 'sombre'
    SynboliTheme.appliquer(theme, options)   options : garder (mémorise le choix du visiteur), origine (élément d'où part la transition), sec (sans transition)
    SynboliTheme.basculer(origine)
-
    À chaque changement, document émet « synboli:theme » (detail : 'clair' ou 'sombre'), après la pose de l'attribut :
    les visuels dessinés en JavaScript relisent alors leurs couleurs et se repeignent dans la même image */
 (function () {

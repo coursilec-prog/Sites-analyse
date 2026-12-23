@@ -1,17 +1,10 @@
 /* Synboli, script des pages Carrières et Contact (chargé après le pied, avec defer)
-
-   1. Outils
-   2. Carrières : filtre des postes par équipe, curseur glissant, chaîne des postes, poste ouvert par son ancre, choix du poste dans le formulaire de candidature
-   3. Contact et candidature (form data-contact) : sujet, conseils, validation accessible, demande gardée dans le navigateur
-      (SynboliContenu.demander, lue par le tableau de bord), message à ouvrir en courriel (mailto) ou à copier
-
    Aucun texte visible n'est écrit ici : les messages viennent du HTML (éléments masqués, attributs data-…)
-   Avec ?capture=1 ou si l'on réduit les animations, rien ne glisse : tout est posé à l'état final
-*/
+   Avec ?capture=1 ou si l'on réduit les animations, rien ne glisse : tout est posé à l'état final */
 (function () {
   'use strict';
 
-  /* 1. Outils */
+  /* Outils */
 
   var doc = document;
   var DEUX_POINTS = doc.documentElement.lang === 'fr' ? '\u00a0: ' : ': ';
@@ -20,7 +13,7 @@
     return String(modele || '').replace(/\{(\w+)\}/g, function (m, cle) { return valeurs[cle] != null ? valeurs[cle] : ''; });
   }
 
-  /* 2. Carrières */
+  /* Carrières */
 
   function carrieres(S) {
     var outils = doc.querySelector('[data-outils]');
@@ -156,7 +149,7 @@
     window.addEventListener('hashchange', ouvrirAncre);
   }
 
-  /* 3. Contact et candidature */
+  /* Contact et candidature */
 
   function contact(S, form) {
     var zone = form.parentNode;

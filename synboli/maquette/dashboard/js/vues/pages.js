@@ -26,7 +26,7 @@
   });
   function interdit(el) { el.appendChild(T.vide({ icone: 'cadenas', titre: 'Création réservée', texte: 'Votre rôle permet de consulter les pages, pas d’en créer', action: C.creer('<a class="bt" href="#/pages">Revenir aux pages</a>') })); return null; }
 
-  /* ---------------------------------------------------------------- Liste */
+  /* Liste */
 
   function etatSite(p) {
     const masquees = M.valeur('reglages.masquees', 'travail') || [];
@@ -162,7 +162,7 @@
     });
   }
 
-  /* ---------------------------------------------------------------- Éditeur */
+  /* Éditeur */
 
   function editeur(el, id, cleDepart) {
     const site = C.donnees.parId[id] || null;

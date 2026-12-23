@@ -1,5 +1,4 @@
 /* Synboli, scènes en trois dimensions des deux offres et du défi matériau (sur socle3d.js)
-
    data-offre3d : casier (Perform), gabarit et bocal (Discover), duo et exemple (accueil), defi et resultat (défi)
    Le casier suit le plan d'essais d'offres.js, le polymère du défi suit les réponses de challenge.js
    Essais et valeurs sont inventés. Avec ?capture=1 ou en mouvement réduit, chaque scène pose son état final */

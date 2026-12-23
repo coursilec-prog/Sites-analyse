@@ -1,7 +1,7 @@
 /* Synboli, tableau de bord : pièces communes aux vues de contenu
-   1. Champs en deux langues   2. Puces   3. Le site dans un cadre   4. Formulaire d'une page Application   5. Assistant de création   6. Petits écrans */
+   Champs en deux langues   2. Puces   3. Le site dans un cadre   4. Formulaire d'une page Application   5. Assistant de création   6. Petits écrans */
 
-/* 1. Champs en deux langues ------------------------------------------------------------------------------- */
+/* Champs en deux langues */
 .ct-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ct-champ { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .ct-champ__tete { display: flex; align-items: center; gap: 8px; min-height: 26px; }
@@ -55,7 +55,7 @@
 .ct-etiquette--action::after { content: ''; width: 9px; height: 5px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg) translate(1px, -1px); }
 .ct-etiquette--action:hover, .ct-etiquette--action:focus-visible { background: color-mix(in srgb, var(--cuivre) 30%, transparent); }
 
-/* 2. Puces ------------------------------------------------------------------------------------------------ */
+/* Puces */
 .ct-puces { position: relative; }
 .ct-puces__zone { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid var(--ligne-forte); border-radius: var(--rayon-s); background: var(--champ); transition: border-color .15s, box-shadow .15s; }
 .ct-puces__zone:focus-within { border-color: var(--acier); box-shadow: 0 0 0 3px var(--acier-fond); }
@@ -87,7 +87,7 @@ img.est-perdue { opacity: .3; }
 .est-en-ordre > * { transition: transform .2s var(--courbe); }
 .est-en-ordre > .est-portee { position: relative; z-index: 5; transition: none; background: var(--surface-3) !important; box-shadow: var(--ombre); }
 
-/* 3. Le site dans un cadre -------------------------------------------------------------------------------- */
+/* Le site dans un cadre */
 .cd { display: grid; grid-template-rows: 24px minmax(0, 1fr); gap: 6px; width: 100%; height: 100%; min-width: 0; min-height: 0; }
 .cd-regle { position: relative; display: flex; align-items: center; gap: 10px; max-width: 100%; margin: 0 auto; color: var(--texte-pale); font: 400 .6875rem/1 var(--police); letter-spacing: .04em; white-space: nowrap; transition: width .3s var(--courbe); }
 .cd-regle::before, .cd-regle::after { content: ''; position: absolute; top: 7px; bottom: 7px; width: 1px; background: var(--ligne-forte); }
@@ -108,7 +108,7 @@ img.est-perdue { opacity: .3; }
 .cd--extrait .cd-boite { transition: none; }
 .cd--extrait.est-perdu { opacity: .4; }
 
-/* 4. Formulaire d'une page Application -------------------------------------------------------------------- */
+/* Formulaire d'une page Application */
 .ap-form { gap: 26px; }
 .ap-bloc { display: grid; gap: 16px; }
 .ap-bloc__titre { padding-bottom: 8px; border-bottom: 1px solid var(--ligne); color: var(--texte-doux); font-size: .8125rem; font-weight: 600; }
@@ -182,7 +182,7 @@ button:hover > .ap-image__action { background: #1c1d28; opacity: 1; }
 .as-manques--lus li { padding: 8px 4px; color: var(--texte-doux); }
 .as-bon { display: flex; align-items: center; gap: 8px; color: var(--vert-texte); }
 
-/* 5. Assistant de création -------------------------------------------------------------------------------- */
+/* Assistant de création */
 .as { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
 .as-tete { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--ligne); }
 .as-titre { font-size: .9375rem; }
@@ -234,7 +234,7 @@ button:hover > .ap-image__action { background: #1c1d28; opacity: 1; }
 .as-source__nom { font-weight: 500; }
 .as-source__detail { color: var(--texte-doux); font-size: .75rem; }
 
-/* 6. Petits écrans ---------------------------------------------------------------------------------------- */
+/* Petits écrans */
 @media (max-width: 1180px) {
   .as-corps { grid-template-columns: minmax(400px, 1fr) minmax(0, 1fr); }
   .as-etapes__nom { font-size: .75rem; }

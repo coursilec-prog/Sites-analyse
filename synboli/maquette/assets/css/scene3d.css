@@ -21,7 +21,7 @@
 
 /* Sous la galaxie : l'invite et les deux actions ; la fiche du polymère prend leur place */
 .ouverture__commandes { z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 10px; transition: opacity .3s, visibility .3s; }
-.ouverture__commandes.est-retiree { opacity: 0 !important; visibility: hidden; }
+.ouverture__commandes.est-retiree { opacity: 0 !important; visibility: hidden !important; }
 .ouverture__invite { margin: 0; color: var(--encre); font-size: 1rem; font-weight: 500; transition: opacity .5s; }
 .ouverture__invite.est-suivie { opacity: 0; }
 .ouverture__action { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule); background: var(--papier); color: var(--encre);
@@ -51,7 +51,7 @@
   .ouverture__commandes { justify-content: center; padding-bottom: 14px; } .ouverture__invite { width: 100%; text-align: center; }
   .polymere3d { margin: 0 -8px 10px; }
 }
-@media (max-width: 559px) { .polymere3d__familles li:nth-child(n + 4) .polymere3d__famille { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ouverture__action { flex: 1 1 0; padding: 0 10px; font-size: .875rem; } .polymere3d { gap: 9px; padding: 14px 16px 10px; } .polymere3d__actions .bouton { flex: 1 1 auto; } }
+@media (max-width: 559px) { .polymere3d__familles { gap: 3px 12px; font-size: .8125rem; } .ouverture__action { flex: 1 1 0; padding: 0 10px; font-size: .875rem; } .polymere3d { gap: 9px; padding: 14px 16px 10px; } .polymere3d__actions .bouton { flex: 1 1 auto; } }
 @media (min-width: 900px) {
   .ouverture__commandes { position: absolute; right: 0; bottom: 0; justify-content: flex-end; } .ouverture__invite { margin-right: 14px; }
   .polymere3d { position: absolute; right: 0; bottom: 0; width: min(100%, 560px); grid-template-columns: auto 1fr; align-items: center; padding: 22px 24px 18px; }
@@ -164,7 +164,8 @@ html.base3d-ouverte .plongee__scene { touch-action: none; position: fixed; inset
   .fiche3d *, .base3d *, .polymere3d { animation: none !important; transition: none !important; }
 }
 .plongee__scene[data-etat3d="repli"] { overflow: visible; }
-.plongee__scene[data-etat3d="repli"] .plongee__secours--clair, html[data-theme="sombre"] .plongee__scene[data-etat3d="repli"] .plongee__secours--sombre { position: absolute; right: 0; top: 80px; display: block; width: 51.4vw; height: auto; }
+.plongee__scene[data-etat3d="repli"] .plongee__secours--clair, html[data-theme="sombre"] .plongee__scene[data-etat3d="repli"] .plongee__secours--sombre { position: absolute; right: 0; top: 60px; display: block; width: 61.1vw; height: auto; }
 html[data-theme="sombre"] .plongee__scene[data-etat3d="repli"] .plongee__secours--clair { display: none; }
 .plongee__scene[data-etat3d="repli"] ~ .ouverture .ouverture__commandes { display: none; }
-@media (max-width: 899px) { .plongee__scene[data-etat3d="repli"] .plongee__secours--clair, html[data-theme="sombre"] .plongee__scene[data-etat3d="repli"] .plongee__secours--sombre { top: 262px; width: 106vw; } }
+@media (max-width: 899px) { .plongee__scene[data-etat3d="repli"] ~ .ouverture .ouverture__visuel { height: 112vw; } }
+@media (max-width: 899px) { .plongee__scene[data-etat3d="repli"] .plongee__secours--clair, html[data-theme="sombre"] .plongee__scene[data-etat3d="repli"] .plongee__secours--sombre { top: 220px; width: 118vw; max-width: none; } }

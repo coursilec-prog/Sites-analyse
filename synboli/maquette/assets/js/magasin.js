@@ -1,9 +1,7 @@
 /* Synboli, magasin de contenus partagé par le site et le tableau de bord (window.Magasin)
-
    Démonstration : tout est gardé dans le navigateur du visiteur, rien ne part sur un serveur.
    À la livraison, seules les fonctions lire, ecrire, ajouterMedia et urlMedia changent (base de données),
    le reste du site et du tableau de bord garde les mêmes appels.
-
    contenu (travail et enligne ont la même forme ; clé absente = le HTML d'origine s'applique)
      textes      { page: { cle: { fr: html, en: html } } }          page sans extension : index, energy…
      images      { page: { cle: { media: id } ou { src: chemin }, alt: { fr, en } } }

@@ -1,11 +1,7 @@
 /* Synboli, pages Carrières, Contact, Mentions légales et 404 (careers.html, contact.html, legal.html, 404.html)
-   Chargée après pages.css. Préfixes : con- (contact et éléments partagés), car- (carrières), leg- (mentions légales), err- (page 404)
-   1. Partagé : flèche vers le bas, repères d'ouverture
-   2. Carrières : atouts  3. Laboratoire et photos  4. Chaîne des postes  5. Filtre par équipe  6. Postes dépliables
-   7. Contact : deux voies  8. Formulaire  9. Résumé des erreurs, conseils, envoi  10. Message prêt  11. Plan schématique
-   12. Mentions légales  13. Page 404  14. Mouvement réduit et capture */
+   Chargée après pages.css. Préfixes : con- (contact et éléments partagés), car- (carrières), leg- (mentions légales), err- (page 404) */
 
-/* 1. Partagé */
+/* Partagé */
 
 /* Repères d'ouverture (même famille que l'ouverture du constructeur de défi) :
    <ul class="con-liens"><li><svg class="icone">…</svg>Texte</li></ul>, ou un lien par ligne */
@@ -22,14 +18,14 @@
 
 @keyframes con-entree { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* 2. Carrières : quatre raisons de nous rejoindre */
+/* Carrières : quatre raisons de nous rejoindre */
 .car-atouts { display: grid; gap: 40px var(--gouttiere); }
 .car-atout { display: grid; gap: 12px; align-content: start; }
 .car-atout .doux { max-width: 24em; }
 @media (min-width: 640px) { .car-atouts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px var(--gouttiere); } }
 @media (min-width: 1080px) { .car-atouts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* 3. Laboratoire : texte, fiche et deux photos décalées (chacune bien en dessous de 560 px) */
+/* Laboratoire : texte, fiche et deux photos décalées (chacune bien en dessous de 560 px) */
 .car-labo { margin-top: clamp(88px, 11vw, 160px); }
 .car-labo .texte { max-width: 30em; }
 .car-labo__fiche { justify-self: stretch; margin-top: 10px; }
@@ -47,12 +43,12 @@
   .car-labo.duo--inverse .duo__texte { grid-column: 9 / span 4; }
 }
 
-/* 4. Chaîne des postes : six maillons par équipe, un septième en pointillés pour le stage qui commence plus tard
+/* Chaîne des postes : six maillons par équipe, un septième en pointillés pour le stage qui commence plus tard
    Le filtre pose data-filtre sur la figure : les maillons des autres équipes s'effacent */
 /* tracé à l'entrée dans l'écran : les liaisons se dessinent, les maillons apparaissent un à un */
 @media (max-width: 899px) { .car-roles .entete-section { gap: 40px; } }
 
-/* 5. Filtre par équipe : pilules, un curseur encre glisse sous la pilule choisie (posé par contact.js) */
+/* Filtre par équipe : pilules, un curseur encre glisse sous la pilule choisie (posé par contact.js) */
 .car-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-bottom: clamp(32px, 4vw, 52px); }
 .car-outils__titre { color: var(--texte-doux); }
 .car-filtre { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -68,7 +64,7 @@
 .car-filtre.sans-transition .car-filtre__curseur { transition: none; }
 @media (max-width: 479px) { .car-filtre { gap: 6px; } .car-filtre button { padding: 0 13px; font-size: .875rem; } }
 
-/* 6. Postes dépliables : chaque ligne est un <details> dont le <summary> reprend la ligne .poste du socle */
+/* Postes dépliables : chaque ligne est un <details> dont le <summary> reprend la ligne .poste du socle */
 .car-tableau { min-width: 0; }
 .car-poste { border-bottom: 1px solid var(--ligne); }
 .car-poste > .poste { border-bottom: 0; list-style: none; cursor: pointer; }
@@ -105,7 +101,7 @@
 .car-total .icone { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; color: var(--acier-fonce); }
 
 .car-vide { padding-block: 28px; border-top: 1px solid var(--encre); border-bottom: 1px solid var(--ligne); }
-/* 6 bis. Candidature : texte à gauche, formulaire à droite (mêmes champs et même confirmation que la page contact) */
+/* Candidature : texte à gauche, formulaire à droite (mêmes champs et même confirmation que la page contact) */
 .car-candidature__grille { display: grid; gap: clamp(36px, 5vw, 56px) var(--gouttiere); }
 .car-candidature__texte { display: grid; gap: 1rem; align-content: start; }
 .car-candidature__texte > p:not(.surtitre) { max-width: 30em; }
@@ -118,7 +114,7 @@
 .con-mention a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .con-mention a:hover { color: var(--encre); }
 
-/* 7. Contact : deux voies, le défi matériau (recommandé, sur brume) et le message général */
+/* Contact : deux voies, le défi matériau (recommandé, sur brume) et le message général */
 .con-ouverture .ouverture-page__pied { margin-top: clamp(44px, 5.5vw, 80px); }
 .con-voies { display: grid; gap: var(--gouttiere); }
 .con-voie { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: clamp(24px, 3.2vw, 44px); overflow: hidden;
@@ -139,7 +135,7 @@
   .con-voie:not(.con-voie--defi) { grid-column: 8 / span 5; }
 }
 
-/* 8. Formulaire général (section givre) et colonne du lieu */
+/* Formulaire général (section givre) et colonne du lieu */
 .con-message__grille { display: grid; gap: clamp(72px, 9vw, 120px) var(--gouttiere); }
 .con-message__corps { min-width: 0; }
 .con-message__corps .titre-section { margin-bottom: 14px; }
@@ -159,7 +155,7 @@
 .con-compte { margin-left: auto; font-size: .8125rem; color: var(--texte-doux); white-space: nowrap; }
 .con-compte.est-proche { color: var(--carmin); }
 
-/* 9. Résumé des erreurs, conseils selon le sujet, rangée d'envoi */
+/* Résumé des erreurs, conseils selon le sujet, rangée d'envoi */
 .con-resume { display: grid; gap: 8px; margin-bottom: 32px; padding: 18px 22px; border-left: 2px solid var(--carmin-point); border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--blanc); }
 .con-resume:focus { outline: none; }
 .con-resume:focus-visible { outline: 2px solid var(--acier-fonce); outline-offset: 3px; }
@@ -179,7 +175,7 @@
 .con-mention .icone { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; color: var(--acier-fonce); }
 @media (min-width: 640px) { .con-envoi { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; } }
 
-/* 10. Message prêt : récapitulatif après l'ouverture de la messagerie */
+/* Message prêt : récapitulatif après l'ouverture de la messagerie */
 .con-envoye { display: grid; gap: 18px; justify-items: start; padding: clamp(24px, 3.6vw, 44px); border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--blanc); }
 .con-envoye:focus { outline: none; }
 .con-envoye__icone { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--ligne-forte); border-radius: 50%; color: var(--acier-fonce); }
@@ -194,7 +190,7 @@
 .con-envoye [data-copier].est-copie { border-color: var(--acier-fonce); color: var(--acier-fonce); }
 .con-envoye [data-copier].est-copie::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--acier); }
 
-/* 11. Plan schématique du lieu : style instrument, sans tuile externe ; libellés en HTML posés en pourcentage du cadre (repère de 400) */
+/* Plan schématique du lieu : style instrument, sans tuile externe ; libellés en HTML posés en pourcentage du cadre (repère de 400) */
 .con-lieu { display: grid; gap: 24px; align-content: start; min-width: 0; }
 .con-plan { margin-top: 6px; }
 .con-plan__cadre { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid var(--ligne); border-radius: 2px; background: var(--blanc); }
@@ -224,7 +220,7 @@
   .con-lieu__coordonnees { margin-top: 6px; }
 }
 
-/* 12. Mentions légales : fiche d'ouverture, identifiants en chiffres tabulaires */
+/* Mentions légales : fiche d'ouverture, identifiants en chiffres tabulaires */
 /* sur téléphone, la rangée de pilules du sommaire garde la marge de page à gauche (le reset ol[class] du socle l'annule) */
 @media (max-width: 899px) { .leg-sommaire .sommaire__liste { padding: 2px var(--marge); scroll-padding-inline: var(--marge); } }
 .leg-fiche { width: 100%; }
@@ -233,7 +229,7 @@
 .leg-prose dd { min-width: 0; overflow-wrap: anywhere; }
 .leg-prose h3 { margin-top: 2.25em; }
 
-/* 13. Page 404 : code au trait, chaîne de polymère cassée (le maillon manquant tourne, la partie droite dérive), liens de retour */
+/* Page 404 : code au trait, chaîne de polymère cassée (le maillon manquant tourne, la partie droite dérive), liens de retour */
 .err-page .erreur__grille { align-items: center; }
 .err-visuel { display: grid; gap: 22px; min-width: 0; margin: 0; }
 .err-visuel .erreur__code { grid-column: auto; }
@@ -267,7 +263,7 @@
   .err-liens a { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto; grid-template-areas: "nom resume fleche"; }
 }
 
-/* 14. Mouvement réduit et capture : tout à l'état final, sans balayage ni onde */
+/* Mouvement réduit et capture : tout à l'état final, sans balayage ni onde */
 .capture .con-plan__onde { display: none; }
 .capture :is(.car-filtre, .car-postes, .con-formulaire, .con-resume, .con-envoye, .err-chaine) *,
 .capture :is(.con-resume, .con-envoye, .con-conseil) { animation: none !important; transition: none !important; }

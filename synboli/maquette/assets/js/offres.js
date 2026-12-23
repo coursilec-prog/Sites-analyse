@@ -1,5 +1,4 @@
 /* Synboli, plan d'essais de la page Perform (data-plan)
-
    Une petite régression par processus gaussien apprend les essais déjà connus, prédit les autres, puis choisit ceux qui promettent
    un bon résultat ou qui apprennent le plus. Un essai choisi rejoint les données et le plan est recalculé
    offres3d.js lit racine.synboliPlan pour le montrer en relief, la grille de boutons reste pour le clavier et sans WebGL

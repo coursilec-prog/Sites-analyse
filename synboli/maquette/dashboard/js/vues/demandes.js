@@ -1,13 +1,4 @@
-/* Synboli, tableau de bord : boîte de réception des formulaires (#/demandes, #/demandes/<id>)
-
-   1. Libellés : identifiants de challenge.json, ou texte écrit par le site, vers un nom français (window.TableauDemandes.nom)
-   2. État de la vue, filtres, tri
-   3. Liste, sélection multiple
-   4. Tableau par statut : glisser déposer à la souris, au doigt et au clavier
-   5. Fiche : défi, contact, candidature ; statut, attribution, étiquettes, note, suivi
-   6. Réponse par courriel, modèles en deux langues
-   7. Export CSV et impression
-   8. Vue */
+/* Synboli, tableau de bord : boîte de réception des formulaires (#/demandes, #/demandes/<id>) */
 (function () {
   'use strict';
 
@@ -15,7 +6,7 @@
   var doc = document;
   if (window.TableauIcones && !window.TableauIcones.imprimer) window.TableauIcones.imprimer = '<path d="M7 8.500v-5h10v5M7 16.500H4v-8h16v8h-3"/><path d="M7 13.500h10v7H7z"/>';
 
-  /* 1. Libellés */
+  /* Libellés */
 
   var D = null; /* { fr: challenge.fr.json, en: challenge.json } */
   var index = {};
@@ -129,7 +120,7 @@
 
   window.TableauDemandes = { nom: nom, fiche: fiche, offre: offreDe, sujet: sujetDe, sources: SOURCES, statuts: STATUTS, pret: charge };
 
-  /* 2. État, filtres, tri */
+  /* État, filtres, tri */
 
   var VIDE = { q: '', source: '', statut: '', assignee: '', offre: '', etiquette: '', langue: '' };
   var F = Object.assign({}, VIDE);
@@ -230,7 +221,7 @@
     });
   }
 
-  /* 3. Liste */
+  /* Liste */
 
   function ligne(d) {
     var s = statutDe(d), o = offreDe(d), coche = !!choix[d.id];
@@ -396,7 +387,7 @@
     if (tous[i]) { e.preventDefault(); tous[i].focus(); if (ouverte) T.aller(tous[i].getAttribute('href'), true); }
   }
 
-  /* 4. Tableau par statut */
+  /* Tableau par statut */
 
   function carte(d) {
     var o = offreDe(d);
@@ -551,7 +542,7 @@
   }
   function dire(t) { if (R.voix) { R.voix.textContent = ''; setTimeout(function () { if (R.voix) R.voix.textContent = t; }, 30); } }
 
-  /* 5. Fiche */
+  /* Fiche */
 
   function bloc(titre, contenu, num) {
     return h`<section class="dem-bloc"><header class="dem-bloc__tete"><h3 class="mono">${titre}</h3>${num ? h`<span class="mono pale">${num}</span>` : ''}</header>${contenu}</section>`;
@@ -717,7 +708,7 @@
     }
   }
 
-  /* 6. Réponse */
+  /* Réponse */
 
   /* {objet, texte} ; les repères {nom}, {usage}, {proprietes}, {offre}, {poste}, {reference} sont remplacés */
   var MODELES = {
@@ -825,7 +816,7 @@
     poser();
   }
 
-  /* 7. Export et impression */
+  /* Export et impression */
 
   function exporter(liste) {
     if (!liste.length) { T.message('Aucune demande à exporter', { ton: 'info' }); return; }
@@ -848,7 +839,7 @@
     var page = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>' + e('Synboli, ' + sujetDe(d) + ', ' + qui(d)) + '</title><style>' +
       "@font-face{font-family:Figtree;src:url('" + base + "assets/fonts/figtree-latin.woff2') format('woff2');font-weight:300 900}" +
       '@page{size:A4;margin:16mm 16mm 18mm}*{box-sizing:border-box}body{margin:0;font:10.5pt/1.5 Figtree,Arial,sans-serif;color:#363537;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-      'header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #363537;padding-bottom:10px}header img{height:30px}.mono,h3{font:400 8pt/1.4 Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#625D5D}' +
+      'header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #363537;padding-bottom:10px}header img{height:30px}.mono,h3{font:400 9pt/1.4 Figtree,sans-serif;color:#625D5D}' +
       'h1{font-size:22pt;line-height:1.1;letter-spacing:-.02em;font-weight:600;margin:20px 0 4px}.qui{margin:0 0 16px}table{width:100%;border-collapse:collapse;margin:0 0 16px}th,td{text-align:left;vertical-align:top;padding:6px 0;border-bottom:1px solid #D6D5D7;font-weight:400}th{width:36%;color:#625D5D}' +
       '.offre{display:flex;justify-content:space-between;gap:20px;padding:12px 16px;border-radius:4px;margin:0 0 16px;break-inside:avoid}.offre strong{font-size:14pt;display:block}.discover{background:#E8F1EF}.discover strong{color:#005348}.perform{background:#F6EFE6}.perform strong{color:#865223}.offre p{margin:0}' +
       '.props{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:0 0 16px;break-inside:avoid}ul{list-style:none;margin:6px 0 0;padding:0}li{padding:4px 0 4px 18px;position:relative}li:before{content:"";position:absolute;left:0;top:10px;width:8px;height:8px;border-radius:50%;border:1.5px solid #363537}.plein li:before{background:#363537}' +
@@ -875,7 +866,7 @@
     doc.body.appendChild(cadre);
   }
 
-  /* 8. Vue */
+  /* Vue */
 
   function monter(el, params) {
     R = {};

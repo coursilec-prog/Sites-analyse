@@ -4,9 +4,7 @@
 .visite header { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 10px; } .visite header .badge { margin-left: auto; }
 .visite__signe { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--acier); border-radius: 50%; color: var(--acier-texte); }
 .visite__etapes { width: 100%; margin: 12px 0 18px; }
-.visite__etapes li { position: relative; padding: 5px 0 5px 24px; color: var(--texte-doux); }
-.visite__etapes li::before { content: ''; position: absolute; left: 3px; top: 11px; width: 9px; height: 9px; border: 1.5px solid var(--acier); border-radius: 50%; }
-.visite__etapes li:not(:last-child)::after { content: ''; position: absolute; left: 7px; top: 20px; bottom: -11px; width: 1px; background: var(--acier); opacity: .6; }
+.visite__etapes li { padding: 4px 0; color: var(--texte-doux); }
 .visite > .bt { margin-top: auto; }
 .questions + .questions { margin-top: 28px; }
 .questions h2 { padding-bottom: 8px; color: var(--texte-pale); }
@@ -26,6 +24,6 @@
 .guide__texte { display: grid; gap: 5px; margin: 6px 0 16px; color: var(--texte-doux); text-wrap: pretty; }
 .guide__pied { display: flex; align-items: center; gap: 6px; } .guide__jauge { display: flex; gap: 4px; margin-right: auto; } .guide__jauge i { width: 14px; height: 3px; background: var(--ligne-forte); transition: background-color .3s; } .guide__jauge .plein { background: var(--cuivre); }
 .guide__fermer { position: absolute; right: 8px; top: 8px; }
-@media (max-width: 1180px) { .visites { grid-template-columns: 1fr; } .visite__etapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; } .visite__etapes li::after { display: none; } }
+@media (max-width: 1180px) { .visites { grid-template-columns: 1fr; } .visite__etapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; } }
 @media (max-width: 720px) { .visite__etapes { grid-template-columns: 1fr; } .visite > .bt { width: 100%; } .questions details > div { padding-right: 4px; } .guide__pied .bt { min-height: 38px; } }
 @media (prefers-reduced-motion: reduce) { .guide, .guide__trou, .guide__carte { transition: none; } }

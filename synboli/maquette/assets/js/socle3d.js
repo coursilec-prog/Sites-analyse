@@ -1,9 +1,6 @@
-/* ==========================================================================
-   Synboli, socle commun des scènes 3D (socle3d.js, module ES)
-   --------------------------------------------------------------------------
+/* Synboli, socle commun des scènes 3D (socle3d.js, module ES)
    Une même lumière de studio pour tout le site : objets satinés aux couleurs de la charte,
    posés sur la page blanche avec une ombre douce ; en thème sombre, la même scène de nuit
-
      import { monter3D } from './socle3d.js';
      monter3D(boite, async (c) => {
        const bille = new c.T.Mesh(new c.T.SphereGeometry(1, 48, 32), c.matiere(c.teintes.acier));
@@ -17,20 +14,16 @@
          detruire() {}                                             facultatif
        };
      }, { champ: 32, distance: 9 });
-
    La boîte reçoit un <canvas class="toile3d" aria-hidden="true"> et l'attribut data-etat3d : attente, pret, repli
    La scène n'est montée qu'à l'approche de l'écran, ne tourne que visible, et se libère quand elle est loin
    Sans WebGL 2, si three ne charge pas ou si le contexte est perdu : data-etat3d="repli", le contenu de secours de la boîte reste visible
    Avec ?capture=1 ou prefers-reduced-motion : une seule image, redessinée au changement de taille ou de thème
-
    Options : champ (angle de vue en degrés), distance (de la caméra), ombres (carte d'ombres réelles), tournable (glisser pour tourner, avec élan,
    sans retenir le défilement vertical sur téléphone), clavier (flèches quand la boîte a le focus), marge (approche, en hauteurs d'écran), densite (plafond de pixels)
-
    Contexte c : T (three), rendu, scene, camera, boite, largeur, hauteur, teintes, sombre, calme, tactile,
      pointeur { x, y (de -1 à 1, lissés), vx, vy (vitesse), dedans, bas }, tour { x, y (radians, avec élan), saisi },
      matiere(couleur, { mat, verre, metal }), ombre(largeur, profondeur, force), viser(objets) (premier objet sous le pointeur),
-     plan(z) (point du plan z sous le pointeur), dessiner() (demande une image quand la scène est calme)
-   ========================================================================== */
+     plan(z) (point du plan z sous le pointeur), dessiner() (demande une image quand la scène est calme) */
 
 const doc = document, racine = doc.documentElement;
 

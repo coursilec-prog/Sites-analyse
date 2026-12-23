@@ -1,22 +1,12 @@
 /* Synboli, photographies du laboratoire
    Les vraies photos du kit presse et leur révélation « tirage photographique »
-
-   1. Contexte : capture, mouvement réduit, GSAP, contrat SynboliMotion
-   2. Plaques [data-plaque] : masque qui s'ouvre, bichromie qui se développe, recadrage interne, lecture mono au survol
-   3. Cadres photo existants (.photo) : développement sobre, sans masque
-   4. Tirage [data-tirage] : la grande séquence de l'accueil, de la plaque cadrée au plein écran
-   5. Bande [data-bande] : trois plaques qui glissent avec le défilement
-   6. Profondeur : sur les photos du laboratoire, chaque point se déplace selon sa distance (cartes dans img/presse/profondeur),
-      au pointeur et au défilement ; jamais sur un portrait ni sur la photo d'équipe
-   7. Filets de sécurité et interface publique window.SynboliPhotos
-
    Avec ?capture=1 ou si l'on réduit les animations : rien n'est armé, tout reste à l'état final de photos.css
    Sans GSAP : repli par IntersectionObserver et transitions CSS ; la séquence et la bande gardent leur mise en page statique
    Aucun texte visible n'est écrit ici : la lecture au survol recopie la légende de la plaque */
 (function () {
   'use strict';
 
-  /* 1. Contexte */
+  /* Contexte */
   var doc = document;
   var racine = doc.documentElement;
   var capture = racine.classList.contains('capture') || /[?&]capture=1/.test(window.location.search);
@@ -63,7 +53,7 @@
     return r.width > 0 && r.top < h * .9 && r.bottom > h * .06;
   }
 
-  /* 2. Plaques */
+  /* Plaques */
 
   /* La lecture mono au survol recopie le numéro et la date de la légende, rien n'est inventé ici */
   function poserLecture(fig) {
@@ -222,7 +212,7 @@
     });
   }
 
-  /* 3. Cadres photo existants : uniquement ceux que personne d'autre n'anime */
+  /* Cadres photo existants : uniquement ceux que personne d'autre n'anime */
   function cadresExistants() {
     if (!anime || !avecObservateur) return;
     var liste = tous('.photo').filter(function (el) {
@@ -247,7 +237,7 @@
     });
   }
 
-  /* 4. Tirage : la séquence de l'accueil */
+  /* Tirage : la séquence de l'accueil */
   function tirage(section) {
     var scene = section.querySelector('.tirage__scene');
     var image = section.querySelector('.tirage__image');
@@ -350,7 +340,7 @@
     });
   }
 
-  /* 5. Bande : la piste dépasse l'écran et glisse pendant que l'on défile, sans rien épingler */
+  /* Bande : la piste dépasse l'écran et glisse pendant que l'on défile, sans rien épingler */
   function bande(el) {
     var piste = el.querySelector('.bande__piste');
     if (!piste || !anime || !avecGsap) return;
@@ -381,7 +371,7 @@
     });
   }
 
-  /* 6. Profondeur : un seul contexte WebGL pour toute la page, son image est recopiée dans la toile posée sur chaque photo */
+  /* Profondeur : un seul contexte WebGL pour toute la page, son image est recopiée dans la toile posée sur chaque photo */
   var SOMMETS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
   var COULEURS = 'precision mediump float;varying vec2 v;uniform sampler2D photo,carte;uniform vec4 cadre;uniform vec2 oeil;' +
     'float p(vec2 u){return texture2D(carte,u).r;}' +
@@ -503,7 +493,7 @@
     nettoyages.push(function () { scenes.forEach(function (e) { e.toile.remove(); e.photo = null; }); });
   }
 
-  /* 7. Filets de sécurité */
+  /* Filets de sécurité */
 
   /* Tout remettre à l'état final : rien ne reste masqué si quelque chose se passe mal */
   function secours() {

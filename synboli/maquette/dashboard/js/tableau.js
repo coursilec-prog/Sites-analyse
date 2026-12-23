@@ -1,9 +1,4 @@
 /* Synboli, coquille du tableau de bord (window.Tableau)
-
-   1. Outils et gabarit   2. Rôles et droits   3. Avis, fenêtres, panneaux, menus   4. Champs de formulaire
-   5. Composants          6. Contenus, exemples, différences   7. Navigation et vues   8. Barre haute, publication
-   9. Palette de commandes et raccourcis   10. Démarrage
-
    Chaque vue s'enregistre avec Tableau.vue(nom, { titre, monter, quitter }) ; une vue absente n'empêche rien. */
 (function () {
   'use strict';
@@ -13,7 +8,7 @@
   var T = window.Tableau = {};
   var A = window.Ambiance, CALME = A.calme();
 
-  /* 1. Outils et gabarit ------------------------------------------------------------------------------------ */
+  /* Outils et gabarit */
 
   function q(s, el) { return (el || D).querySelector(s); }
   function qq(s, el) { return Array.prototype.slice.call((el || D).querySelectorAll(s)); }
@@ -149,7 +144,7 @@
   }
   function badge(texte, ton) { return brut('<span class="badge badge--' + e(ton || 'neutre') + '">' + e(typo(texte)) + '</span>'); }
 
-  /* 2. Rôles et droits -------------------------------------------------------------------------------------- */
+  /* Rôles et droits */
 
   var DROITS = [
     { id: 'modifier', nom: 'Modifier les contenus', note: 'Textes, images, actualités, postes, pages Applications' },
@@ -224,7 +219,7 @@
     l.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) appliquerDroits(n); }); });
   }).observe(R, { childList: true, subtree: true });
 
-  /* 3. Avis, fenêtres, panneaux, menus ---------------------------------------------------------------------- */
+  /* Avis, fenêtres, panneaux, menus */
 
   function dialogueOuvert() { var l = qq('dialog[open]:not(.sort)'); return l[l.length - 1] || null; }
 
@@ -428,7 +423,7 @@
     D.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cacher(); }, true);
   })();
 
-  /* 4. Champs de formulaire --------------------------------------------------------------------------------- */
+  /* Champs de formulaire */
 
   /* valeur livrée avec le site : un contenu qui y revient ne compte plus comme modifié */
   function origine(chemin) {
@@ -544,7 +539,7 @@
     return el;
   }
 
-  /* 5. Composants ------------------------------------------------------------------------------------------- */
+  /* Composants */
 
   function entete(o) {
     return h`<header class="vue-tete">
@@ -587,7 +582,7 @@
     return el;
   }
 
-  /* 6. Contenus, exemples, différences ---------------------------------------------------------------------- */
+  /* Contenus, exemples, différences */
 
   var amorceLue = { pages: [], actualites: [], postes: [], reglages: {}, absente: true };
   T.amorce = fetch('../assets/data/contenu.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
@@ -785,7 +780,7 @@
     return k.slice(0, 3).join(', ') + (k.length > 3 ? ' et ' + (k.length - 3) + ' autre' + (k.length > 4 ? 's' : '') : '');
   }
 
-  /* 7. Navigation et vues ----------------------------------------------------------------------------------- */
+  /* Navigation et vues */
 
   var vues = {}, courante = null, elVue = null, pret = false;
   var NAV = [
@@ -896,7 +891,7 @@
     d.replaceChildren(autre ? h`<p>${icone('oeil', 16)}<span><strong>Vu comme ${ROLES[r].nom}</strong><span class="vu-comme__long"> : l'interface se limite à ses droits</span></span></p><button type="button" class="bt bt--mini" onclick=${function () { voirComme('administrateur'); }}>Quitter cet aperçu</button>` : '');
   }
 
-  /* 8. Barre haute, publication ----------------------------------------------------------------------------- */
+  /* Barre haute, publication */
 
   var minEnregistre = null;
   function etatEnregistrement(e2) {
@@ -994,7 +989,7 @@
     });
   }
 
-  /* 9. Palette de commandes et raccourcis ------------------------------------------------------------------- */
+  /* Palette de commandes et raccourcis */
 
   var actions = [
     { id: 'publier', titre: 'Mettre en ligne', icone: 'publier', mots: 'publier envoyer déployer', droit: 'publier', faire: publier },
@@ -1166,7 +1161,7 @@
     else if ((ev.key === 'b' || ev.key === 'B') && innerWidth >= 960) replier(!R.classList.contains('cote-replie'));
   });
 
-  /* 10. Démarrage ------------------------------------------------------------------------------------------- */
+  /* Démarrage */
 
   function dater(o) {
     if (Array.isArray(o)) return o.map(dater);

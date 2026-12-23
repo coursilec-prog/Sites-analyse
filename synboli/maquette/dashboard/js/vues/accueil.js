@@ -7,7 +7,7 @@
   var ORDRE = ['Accueil', 'Offres', 'Technologie', 'Applications', 'Entreprise', 'Pages légales'];
   var molecule = null, zones = {}, jours = 30, precedents = {};
 
-  /* Une bille par page, avec ce qui attend d'être publié ------------------------------------------------- */
+  /* Une bille par page, avec ce qui attend d'être publié */
   function pagesDuSite() {
     var a = M.contenu('enligne'), b = M.contenu('travail'), enligne = JSON.stringify(a.pages || []);
     function changes(o, p) { var x = (a[o] || {})[p] || {}, y = (b[o] || {})[p] || {}, n = 0; Object.keys(Object.assign({}, x, y)).forEach(function (k) { if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) n++; }); return n; }
@@ -52,7 +52,7 @@
     }));
   }
 
-  /* Chiffres sur la période ------------------------------------------------------------------------------- */
+  /* Chiffres sur la période */
   function jour(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function reelles(n) {
     var r = [], k = {}, d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n + 1);
@@ -95,7 +95,7 @@
   }
   function resserrer2(l, n) { if (l.length <= n) return l; var r = []; for (var i = 0; i < n; i++) r.push(l[Math.round(i * (l.length - 1) / (n - 1))]); return r; }
 
-  /* Demandes ----------------------------------------------------------------------------------------------- */
+  /* Demandes */
   var SOURCES = { defi: ['Défi', 'cuivre'], contact: ['Contact', 'acier'], candidature: ['Candidature', 'vert'] };
   function dessinerDemandes() {
     if (!T.peut('demandes')) { zones.demandes.replaceChildren(T.vide({ icone: 'cadenas', titre: 'Accès réservé', texte: 'Ce rôle ne lit pas les demandes' })); return; }
@@ -108,7 +108,7 @@
     })}</ul>`);
   }
 
-  /* Modifications, activité, état -------------------------------------------------------------------------- */
+  /* Modifications, activité, état */
   function dessinerModifs() {
     var l = T.differences(M.contenu('enligne'), M.contenu('travail')), v = M.liste('versions')[0];
     zones.nbModifs.textContent = l.length ? T.nombre(l.length) : ''; zones.nbModifs.hidden = !l.length;
@@ -166,7 +166,7 @@
     })}</ul>`);
   }
 
-  /* Ouverture ---------------------------------------------------------------------------------------------- */
+  /* Ouverture */
   function dessinerTitre() {
     var n = T.peut('demandes') ? M.liste('demandes').filter(function (x) { return !x.lue && x.statut !== 'archivee'; }).length : 0, m = T.differences(M.contenu('enligne'), M.contenu('travail')).length;
     var voit = T.peut('demandes'), un = n ? T.nombre(n) + (n > 1 ? ' demandes à lire' : ' demande à lire') : voit ? 'Tout est lu' : 'Bonjour', deux = m ? T.nombre(m) + (m > 1 ? ' modifications à publier' : ' modification à publier') : 'Le site est à jour';

@@ -1,11 +1,4 @@
-/* Synboli, tableau de bord : statistiques de visite (#/statistiques)
-
-   1. Deux sources, jamais mélangées : visites d'exemple (js/exemples.js) ou visites réelles de ce navigateur (Magasin.visites)
-      Les deux sont ramenées à la même forme : { t, visiteur, langue, theme, appareil, source, pays, pages: [], temps: [], duree, defi, demande, envois }
-   2. Découpage en périodes et mesures
-   3. Dessin : chiffres, courbe, parcours, pages, origine, audience, rythme
-   4. Export CSV
-   5. Vue */
+/* Synboli, tableau de bord : statistiques de visite (#/statistiques) */
 (function () {
   'use strict';
 
@@ -25,7 +18,7 @@
   const nomsPays = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['fr'], { type: 'region' }) : null;
   const pluriel = (n, un, plusieurs) => T.nombre(n) + '\u00a0' + (n > 1 ? plusieurs : un);
 
-  /* 1. Sources */
+  /* Sources */
 
   let mode = 'exemple', jours = 30, page = '', compare = true, mesure = 'visites', toutesPages = false;
   let vue = null;
@@ -75,7 +68,7 @@
     return page ? l.filter((s) => s.pages.indexOf(page) >= 0) : l;
   }
 
-  /* 2. Périodes et mesures */
+  /* Périodes et mesures */
 
   function periode() {
     const maintenant = Date.now(), d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - jours + 1);
@@ -119,7 +112,7 @@
     return Object.keys(r).map((k) => ({ nom: k, valeur: r[k] })).sort((a, b) => b.valeur - a.valeur);
   }
 
-  /* 3. Dessin */
+  /* Dessin */
 
   function fiche(titre, classe) {
     const f = h`<section class="fiche ${classe || ''}"><header class="fiche__tete"><h2 class="fiche__titre">${titre}</h2>${mode === 'exemple' ? T.badge('Exemple', 'exemple') : ''}</header><div class="fiche__corps"></div></section>`;
@@ -265,7 +258,7 @@
     repos(); zone.append(boite);
   }
 
-  /* 4. Export */
+  /* Export */
 
   function exporter(quoi) {
     const p = periode(), l = toutes(jours * 2).filter((s) => s.t >= p.debut && s.t <= p.fin), genre = mode === 'reel' ? 'réelles, ce navigateur' : 'exemple', nom = 'synboli-statistiques-' + (mode === 'reel' ? 'reelles' : 'exemple') + '-' + (jours === 365 ? '12-mois' : jours + '-jours');
@@ -287,7 +280,7 @@
     T.message(pluriel(r.length - 1, 'ligne exportée', 'lignes exportées') + (mode === 'reel' ? '' : ', données d’exemple'));
   }
 
-  /* 5. Vue */
+  /* Vue */
 
   function monter(el) {
     const permis = T.avecExemples ? T.avecExemples() : true;

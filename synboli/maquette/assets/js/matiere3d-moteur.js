@@ -1,19 +1,13 @@
-/* ==========================================================================
-   Synboli, une seule matière (matiere3d-moteur.js, module ES)
-   --------------------------------------------------------------------------
+/* Synboli, une seule matière (matiere3d-moteur.js, module ES)
    Quelques milliers de billes de polymère qui s'assemblent en objets, et passent de l'un à l'autre
    en se réorganisant : décrochage, vol, ressort, prise
-
      monter3D(boite, async (c) => { const m = creerMatiere(c, { forme: 'batterie' }); return m; });
-
    m.changer(nom)     la matière quitte l'objet en cours et prend la forme demandée
    m.ouvrir(v)        geste propre à l'objet, de 0 à 1 (ouvrir la cellule, faire couler l'eau, faire germer)
    m.montrer(partie)  met une partie en avant, le reste pâlit ; null pour tout rendre
    m.ouverture, m.forme, m.triangles
-
    Une bille est un dôme de 24 triangles tourné vers la caméra ; l'ombrage lisse, le creux entre deux billes
-   et l'ombre portée se calculent dans le shader, à partir de la matière commune du socle
-   ========================================================================== */
+   et l'ombre portée se calculent dans le shader, à partir de la matière commune du socle */
 import { borne, melange, lisse, vers, alea } from './socle3d.js';
 import { FORMES, outils } from './matiere3d-formes.js';
 

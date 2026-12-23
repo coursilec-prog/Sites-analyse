@@ -1,5 +1,4 @@
 /* Synboli, page Technologie : le criblage en volume (module)
-
    Un plateau, trois propriétés pour axes, une bille par structure candidate, et la cible en volume de verre
      étape 1  l'espace virtuel : les familles de structures flottent en amas
      étape 2  la prédiction : chaque bille prend place selon ses propriétés, une plaque balaie le volume,
@@ -7,7 +6,6 @@
      étape 3  la synthèse : les meilleures montent et descendent chacune dans un flacon, qui se remplit
      étape 4  le retour : le modèle mis à jour propose une nouvelle génération, plus proche de la cible
    Les billes ont une vraie dynamique (pesanteur, rebond, rappel) : le défilement et les curseurs changent leur but, jamais leur place
-
    HTML : [data-criblage] contient [data-cr-boite], les blocs [data-espace-etape], les curseurs [data-cr-min="0|1|2"], le compteur
    [data-cr-n], le total [data-cr-total], la poignée [data-cr-coin] et les noms d'axes [data-cr-axe="x|y|z"]
    Les données sont tirées au hasard, avec une graine fixe : c'est une illustration, la légende le dit */

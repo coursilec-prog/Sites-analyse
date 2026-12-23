@@ -1,9 +1,7 @@
 /* Moteur de mouvement, chargé sur toutes les pages après main.js
    Défilement doux (Lenis), ancres, préchargeur, passages d'une page à l'autre, premier écran des pages intérieures, en tête qui se replie
-
    window.SynboliMotion = { actif, pret, lenis, surPret(fn), defilerVers(cible), rafraichir(), attendre(promesse) }
    « motion:pret » est émis sur document. Avec ?capture=1, mouvement réduit ou sans GSAP, actif vaut false et rien ne bouge
-
    data-revele="nom"      la page anime elle même l'intérieur du bloc quand .est-visible est posée
    data-sans-split        titre qu'on ne découpe pas en lignes dans le premier écran
    data-curseur="Texte"   étiquette qui suit le pointeur
@@ -12,7 +10,7 @@
 (function () {
   'use strict';
 
-  /* 0. Contrat public */
+  /* Contrat public */
 
   var doc = document;
   var racine = doc.documentElement;
@@ -53,7 +51,7 @@
     return;
   }
 
-  /* 1. Contexte, courbes, outils */
+  /* Contexte, courbes, outils */
 
   M.actif = true;
   var SplitText = window.SplitText;
@@ -107,7 +105,7 @@
     return false;
   }
 
-  /* 2. Registre des apparitions
+  /* Registre des apparitions
      Un item : { el, jouer(delai, fin), poser() } ; états : 0 en attente (masqué), 1 en cours, 2 fini
      Trois filets : l'observateur d'intersection, la veille (toutes les 1,2 s, tout ce qui est à l'écran et encore masqué part),
      et poserTout() qui remet tout à l'état final (erreur, impression, retour depuis le cache) */
@@ -222,7 +220,7 @@
     cibles.forEach(function (el) { if (el.style.transition === 'none') el.style.transition = ''; });
   }
 
-  /* 3. Familles animées */
+  /* Familles animées */
 
   /* 3.2 Blocs data-revele */
   function armerBlocs(ctx) {
@@ -312,7 +310,7 @@
     armerBlocs(ctx);
   }
 
-  /* 4. Premier écran des pages intérieures : une seule séquence, jouée quand le préchargeur ou le rideau a fini
+  /* Premier écran des pages intérieures : une seule séquence, jouée quand le préchargeur ou le rideau a fini
      fil d'Ariane, titre ligne par ligne, chapo, boutons, visuel ou repères, pied de l'ouverture */
 
   var hero = null;
@@ -406,7 +404,7 @@
     decalageDepart = borne(t + .25, .3, .8);
   }
 
-  /* 5. Défilement doux, ancres internes, verrous */
+  /* Défilement doux, ancres internes, verrous */
 
   var lenis = null;
   var verrous = {};
@@ -515,7 +513,7 @@
     });
   }
 
-  /* 6. Préchargeur, rideau, transitions de page */
+  /* Préchargeur, rideau, transitions de page */
 
   function precharger(fin) {
     var boite = doc.querySelector('[data-prechargeur]');
@@ -687,7 +685,7 @@
     });
   }
 
-  /* 7. En tête qui se replie, progression de lecture, pastille */
+  /* En tête qui se replie, progression de lecture, pastille */
 
   function armerEntete() {
     var entete = doc.querySelector('[data-entete]');
@@ -753,7 +751,7 @@
     racine.addEventListener('pointerleave', function () { etiquette.classList.remove('est-visible'); vu = false; });
   }
 
-  /* 9. Démarrage et filets de sécurité */
+  /* Démarrage et filets de sécurité */
 
   function secours(err) {
     try { poserTout(); if (hero) hero.poser(); } catch (e) { /* rien */ }

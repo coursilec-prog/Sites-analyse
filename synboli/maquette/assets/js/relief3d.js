@@ -1,8 +1,5 @@
-/* ==========================================================================
-   Synboli, scènes en relief des pages société, de l'appel final et de la fenêtre de maquette (relief3d.js, module ES)
-   --------------------------------------------------------------------------
+/* Synboli, scènes en relief des pages société, de l'appel final et de la fenêtre de maquette (relief3d.js, module ES)
    Une boîte par scène : <div data-relief="nom">contenu de secours</div>, montée par socle3d.js à l'approche de l'écran
-
      symbole    société, ouverture : le symbole sculpté, une chaîne de polymère passe dans ses deux canaux ; se tourne, revient de face
      jalons     société, chronologie : sept jalons enfilés sur une chaîne, la caméra la parcourt au défilement, au glisser, aux boutons
      rencontre  carrières : une boucle où les billes de la chimie deviennent les cubes de la donnée, puis redeviennent billes
@@ -10,10 +7,8 @@
      rompue     404 : le nombre est écrit en billes, il manque une unité à l'anneau ; on la remet, la chaîne se referme et ramène à l'accueil
      relance    appel final (pied) : une chaîne suspendue que l'on pousse, que l'on tire, et qui revient
      ambiance   fenêtre de maquette : le symbole sous la lampe, la lumière suit le choix clair ou sombre
-
    Aucun texte visible n'est écrit ici : dates, repères et boutons sont dans le HTML, placés par les scènes quand il le faut
-   Sans WebGL : le contenu de secours reste, les listes et les liens fonctionnent sans la scène
-   ========================================================================== */
+   Sans WebGL : le contenu de secours reste, les listes et les liens fonctionnent sans la scène */
 import { monter3D, borne, melange, lisse, vers, alea, calme, webgl } from './socle3d.js';
 
 const doc = document, racine = doc.documentElement;
@@ -21,7 +16,7 @@ const TAU = Math.PI * 2;
 const tous = (s, r) => Array.from((r || doc).querySelectorAll(s));
 const petit = () => innerWidth < 700;
 
-/* --- Outils de matière ---------------------------------------------------- */
+/* --- Outils de matière */
 
 /* Chapelet : n billes en une seule géométrie instanciée ; poser(i, x, y, z, rayon), teindre(i, couleur), envoyer() */
 function chapelet(c, n, o = {}) {
@@ -109,7 +104,7 @@ function filSymbole(T, ampleur = 1) {
 }
 const SUITE = ['nuit', 'sable', 'nuit', 'cuivre', 'nuit', 'blanc', 'nuit', 'carmin', 'nuit', 'sable', 'nuit', 'vert', 'nuit', 'blanc'];
 
-/* --- 1. Le symbole -------------------------------------------------------- */
+/* --- 1. Le symbole */
 
 function sceneSymbole(c, o = {}) {
   const { T, scene, camera } = c, g = new T.Group(), leger = c.tactile || petit();
@@ -151,7 +146,7 @@ function sceneSymbole(c, o = {}) {
   };
 }
 
-/* --- 2. Les jalons -------------------------------------------------------- */
+/* --- 2. Les jalons */
 
 /* Profils tournés : fiole, liquide, demi bille */
 function tour(T, points, n = 40) { return new T.LatheGeometry(points.map(([x, y]) => new T.Vector2(x, y)), n); }
@@ -284,7 +279,7 @@ function sceneJalons(c) {
   };
 }
 
-/* --- Outils communs aux scènes suivantes ----------------------------------- */
+/* --- Outils communs aux scènes suivantes */
 
 /* Unités qui passent de la bille au cube : la forme se calcule dans la matière, une valeur de 0 à 1 par unité */
 function metamorphes(c, n) {
@@ -318,7 +313,7 @@ function viseur(c) {
 /* Rappel de face : le tour lancé à la main s'éteint, l'objet se représente de lui même */
 function rappel(q, dt, force = 2.6) { if (!q.saisi) q.vx += (Math.round(q.x / TAU) * TAU - q.x) * force * dt; }
 
-/* --- 3. La rencontre : chimie et IA dans la même boucle -------------------- */
+/* --- 3. La rencontre : chimie et IA dans la même boucle */
 
 function sceneRencontre(c) {
   const { T, scene, camera, teintes: t } = c, g = new T.Group(), leger = c.tactile || petit(); scene.add(g);
@@ -368,7 +363,7 @@ function sceneRencontre(c) {
   };
 }
 
-/* --- 4. Le lieu : le plan schématique, en plateau de matière --------------- */
+/* --- 4. Le lieu : le plan schématique, en plateau de matière */
 
 function barre(T, l, h, p, r) {
   const s = new T.Shape(), x = l / 2 - r, y = p / 2 - r; s.absarc(x, y, r, 0, Math.PI / 2); s.absarc(-x, y, r, Math.PI / 2, Math.PI); s.absarc(-x, -y, r, Math.PI, Math.PI * 1.5); s.absarc(x, -y, r, Math.PI * 1.5, TAU);
@@ -416,7 +411,7 @@ function sceneLieu(c) {
   };
 }
 
-/* --- 5. Rompue : 404 en billes, il manque une unité à l'anneau -------------- */
+/* --- 5. Rompue : 404 en billes, il manque une unité à l'anneau */
 
 function sceneRompue(c) {
   const { T, scene, camera, boite, teintes: t } = c, hote = boite.closest('[data-scene]') || boite, prise = hote.querySelector('[data-bille]'), SOL = -1.72, PAS = .322;
@@ -486,7 +481,7 @@ function sceneRompue(c) {
   };
 }
 
-/* --- 6. La relance : une chaîne suspendue sous l'appel final ---------------- */
+/* --- 6. La relance : une chaîne suspendue sous l'appel final */
 
 function sceneRelance(c) {
   const { T, scene, camera, boite, teintes: t } = c, leger = c.tactile || petit(), MAX = 71; let N = MAX; const billes = chapelet(c, MAX, { ombres: true, l: leger ? 16 : 22, h: leger ? 11 : 15 }); scene.add(billes.mesh);
@@ -530,7 +525,7 @@ function sceneRelance(c) {
   };
 }
 
-/* --- 7. L'ambiance : la lampe change de côté avec le thème ------------------ */
+/* --- 7. L'ambiance : la lampe change de côté avec le thème */
 
 function sceneAmbiance(c) {
   const s = sceneSymbole(c, { pas: 56, ampleur: 1.7, recul: 5.4 }), image = s.image, theme = s.theme; let angle = c.sombre ? 1 : 0, elan = 0;
@@ -539,7 +534,7 @@ function sceneAmbiance(c) {
   return { ...s, image(dt, tt) { const but = c.sombre ? 1 : 0; elan += ((but - angle) * 46 - elan * 9) * dt; angle += elan * dt; lampe(); image(dt, tt); }, theme() { theme(); if (c.calme) { angle = c.sombre ? 1 : 0; lampe(); } else c.tour.vx += c.sombre ? 5.4 : -5.4; } };
 }
 
-/* --- Montage -------------------------------------------------------------- */
+/* --- Montage */
 
 const SCENES = {
   symbole: [(c) => sceneSymbole(c, { ampleur: 1.75, decale: .285, recul: 7.3 }), { champ: 30, distance: 6.4, ombres: 3.2, tournable: true, clavier: true }],

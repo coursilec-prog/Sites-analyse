@@ -1,9 +1,7 @@
 /* Synboli, page Technologie : partir des propriétés, obtenir la recette (module)
-
    Le visiteur choisit ses propriétés cibles et un candidat ; la chaîne se recompose sous ses yeux :
    une onde la parcourt, chaque groupe latéral qui change se détache et le nouveau vient se clipser sur le squelette
    Une couleur par propriété, la même sur les boutons, dans la chaîne et dans la recette
-
    HTML : [data-recette] contient [data-rc-boite] (la scène), les boutons [data-rc-propriete="0|1|2"] et [data-rc-candidat="0…3"]
    (aria-pressed), et les parts [data-rc-part="base|0|1|2"] de la recette
    Notes et parts sont inventées pour l'exemple : la légende dit « illustration » */

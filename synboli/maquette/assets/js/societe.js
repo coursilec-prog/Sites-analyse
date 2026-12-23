@@ -1,6 +1,6 @@
 /* Synboli, pages Technologie (technology.html) et Société (company.html)
-   1. Sommaire de technology : état collé et progression de lecture (main.js marque déjà la partie lue)
-   2. Frise chronologique de company : boutons, glisser à la souris, curseur de progression, bords estompés
+   Sommaire de technology : état collé et progression de lecture (main.js marque déjà la partie lue)
+   Frise chronologique de company : boutons, glisser à la souris, curseur de progression, bords estompés
    Aucun texte visible n'est écrit ici. */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
     var doc = document;
     var reduit = !!S.reduit;
 
-    /* 1. Sommaire collant */
+    /* Sommaire collant */
     var sommaire = doc.querySelector('[data-tec-sommaire]');
     if (sommaire) {
       var attente = false;
@@ -28,7 +28,7 @@
       mesurer();
     }
 
-    /* 2. Frise chronologique (défilement horizontal dès 900 px, liste verticale en dessous) */
+    /* Frise chronologique (défilement horizontal dès 900 px, liste verticale en dessous) */
     doc.querySelectorAll('[data-soc-frise]').forEach(function (frise) {
       var fenetre = frise.querySelector('[data-soc-fenetre]');
       if (!fenetre) return;

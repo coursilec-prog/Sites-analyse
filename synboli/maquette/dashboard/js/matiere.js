@@ -1,6 +1,5 @@
 /* Synboli, tableau de bord : scènes de matière (window.Matiere), posées sur le socle commun assets/js/socle3d.js
    Un dessin SVG des mêmes billes occupe la place dès la première image ; il reste si WebGL manque
-
    Matiere.molecule(hote, { pages, surVue, surChoix })   le site en molécule : une bille par page, sa taille suit le nombre de textes, sa teinte la rubrique,
      un anneau cuivre entoure les pages dont des changements attendent. Rend { maj, viser, rubrique, pulser, detruire }
      page : { id, nom, rubrique, textes, images, attente }
@@ -26,7 +25,7 @@
     return '<defs>' + Object.keys(a).map(function (k) { return '<radialGradient id="' + id + k + '" cx=".36" cy=".28" r=".78"><stop offset="0" stop-color="' + a[k][0] + '"/><stop offset=".48" stop-color="' + a[k][1] + '"/><stop offset="1" stop-color="' + a[k][2] + '"/></radialGradient>'; }).join('') + '</defs>';
   }
 
-  /* Molécule du site ---------------------------------------------------------------------------------------- */
+  /* Molécule du site */
 
   /* départ de chaque chaîne depuis l'accueil, puis la courbure à chaque bille */
   var DIRECTIONS = { Offres: [-.92, .42, .5, -.42], Technologie: [.3, 1, -.3, 0], Applications: [1, .62, -.35, -.56], Entreprise: [-.8, -.52, -.3, .52], 'Pages légales': [.12, -1, .55, .5] };
@@ -185,7 +184,7 @@
     };
   }
 
-  /* Chaîne de billes : chaque bille tient à sa place par un ressort et à ses voisines par un autre, un geste se propage donc en vague ------ */
+  /* Chaîne de billes : chaque bille tient à sa place par un ressort et à ses voisines par un autre, un geste se propage donc en vague */
 
   function chaine(c, S, places, suite, fin) {
     var T = c.T, n = places.length, i, geo = new T.SphereGeometry(1, fin ? 28 : 40, fin ? 20 : 26), m = new T.InstancedMesh(geo, c.matiere(0xffffff), n);
@@ -212,7 +211,7 @@
   }
   function sol(c, y, force) { var s = new c.T.Mesh(new c.T.PlaneGeometry(80, 50), new c.T.ShadowMaterial({ opacity: force })); s.rotation.x = -Math.PI / 2; s.position.y = y; s.receiveShadow = true; c.scene.add(s); return s; }
 
-  /* Écran de connexion -------------------------------------------------------------------------------------- */
+  /* Écran de connexion */
 
   /* billes et liens alternent, posés au contact le long d'une courbe ; le même tracé sert au dessin et à la 3D */
   function fil(etroit) {
@@ -280,7 +279,7 @@
     return { partir: function () { parti = performance.now(); }, revenir: function () { parti = 0; }, detruire: function () { fini = true; tailleur.disconnect(); D.removeEventListener('synboli:theme', dessiner); if (scene) scene.demonter(); secours.remove(); } };
   }
 
-  /* Mise en ligne : les billes cuivre attendent au dessus de la chaîne, puis prennent leur place et passent au vert ------------------------ */
+  /* Mise en ligne : les billes cuivre attendent au dessus de la chaîne, puis prennent leur place et passent au vert */
 
   function assemblage(hote, n) {
     var scene = null, fini = false, parti = false, ctx = null; n = borne(n, 1, 6);

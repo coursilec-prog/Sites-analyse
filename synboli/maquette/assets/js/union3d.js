@@ -1,9 +1,7 @@
 /* Synboli, accueil, « Deux innovations réunies » : la chimie et le modèle s'emboîtent (module)
-
    À droite un réseau de noeuds, creusé d'une gorge vide ; à gauche une chaîne de billes qui a la forme exacte de cette gorge
    Au défilement la chaîne entre dans le réseau, bille après bille, les noeuds s'écartent à son passage ;
    une fois en place, des liaisons se tendent entre les deux : il n'y a plus qu'un objet, qu'on fait tourner à la main
-
    HTML : [data-union] contient [data-union-boite] (la scène), [data-union-tirer] (poignée au bout de la chaîne),
    [data-union-bouton] (assembler ou séparer) et les noms [data-union-nom="chimie|modele"]
    Avec ?capture=1 ou prefers-reduced-motion : l'objet assemblé, fixe ; le bouton reste utilisable */

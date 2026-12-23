@@ -1,18 +1,6 @@
-/* ==========================================================================
-   Synboli, une seule matière, six applications (matiere3d.js, module ES)
-   --------------------------------------------------------------------------
+/* Synboli, une seule matière, six applications (matiere3d.js, module ES)
    Pose la matière (matiere3d-moteur.js, matiere3d-formes.js) dans les pages, sur le socle commun (socle3d.js)
-
-   1. Ouverture d'une page d'application : <figure data-matiere="batterie"> contient [data-matiere-boite] et le bouton [data-matiere-geste]
-      Toucher l'objet ou presser le bouton déclenche son geste : ouvrir la cellule, filtrer l'eau, faire germer, réparer le béton…
-      Glisser le fait tourner, avec élan ; les flèches du clavier aussi quand la boîte a le focus
-   2. Cas d'usage : industries.js annonce le choix (évènement synboli:usage), [data-matiere-usages] montre la partie concernée ou une autre pièce
-      Sur téléphone, la scène entre dans la fiche ouverte
-   3. Accueil : [data-matiere-liste], la liste des applications commande l'objet, au défilement, au survol et au focus
-   4. Bas de page : [data-matiere-suite], l'objet de l'application suivante se forme, celui de la précédente au survol de son lien
-
-   Sans WebGL, avec le mouvement réduit ou en capture : image fixe, ou image de secours de la boîte
-   ========================================================================== */
+   Sans WebGL, avec le mouvement réduit ou en capture : image fixe, ou image de secours de la boîte */
 import { monter3D } from './socle3d.js';
 import { creerMatiere } from './matiere3d-moteur.js';
 
@@ -70,7 +58,7 @@ function surToucher(boite, fn) {
   boite.addEventListener('pointerup', (e) => { if (t && performance.now() - t < 380 && Math.hypot(e.clientX - x, e.clientY - y) < 7) fn(); t = 0; });
 }
 
-/* 1. Ouverture */
+/* Ouverture */
 tous('[data-matiere]').forEach((figure) => {
   const boite = figure.querySelector('[data-matiere-boite]'), geste = figure.querySelector('[data-matiere-geste]'); if (!boite) return;
   const etat = { forme: figure.dataset.matiere, ouverture: undefined, partie: null }; let ouvert = false;
@@ -84,7 +72,7 @@ tous('[data-matiere]').forEach((figure) => {
   dire();
 });
 
-/* 2. Cas d'usage */
+/* Cas d'usage */
 const usages = doc.querySelector('[data-matiere-usages]');
 if (usages) {
   const bloc = usages.parentNode, boite = usages.querySelector('[data-matiere-boite]'), page = usages.dataset.matiereUsages;
@@ -102,7 +90,7 @@ if (usages) {
   const depart = ouvert(); if (depart) suivre(depart); else if (large.matches) suivre('app-1');
 }
 
-/* 3. Accueil */
+/* Accueil */
 const liste = doc.querySelector('[data-matiere-liste]');
 if (liste) {
   const boite = liste.querySelector('[data-matiere-boite]');
@@ -133,7 +121,7 @@ if (liste) {
   choisir(lignes()[0]);
 }
 
-/* 4. Bas de page */
+/* Bas de page */
 const suite = doc.querySelector('[data-matiere-suite]');
 if (suite) {
   const liens = tous('a.suite__lien', suite.parentNode), boite = suite.querySelector('[data-matiere-boite]');

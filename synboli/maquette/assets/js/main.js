@@ -1,25 +1,13 @@
 /* Synboli, script commun (chargé par le pied de chaque page, avec defer)
-
-   1. Outils
-   2. En tête : filet et fond translucide dès qu'on défile
-   3. Panneaux de navigation Offers et Applications (boutons data-mega)
-   4. Menu mobile plein écran (bouton data-burger)
-   5. Fenêtre « Demonstration mockup » et pastille « Mockup »
-   6. Apparitions au défilement (data-revele), quand le moteur de mouvement ne s'en charge pas
-   7. Sommaire de page (nav data-sommaire) : aria-current sur la partie lue
-   8. Interface publique : window.Synboli et évènement « synboli:pret »
-
    Aucun texte visible n'est écrit ici : tout est dans le HTML des fragments
    Avec ?capture=1 (classe .capture sur <html>) ou si l'on réduit les animations, tout est à l'état final
-
    Version 2 : motion.js (chargé juste après) anime le site avec GSAP et Lenis quand <html> porte .mouvement
    Ce script reste autonome : sans GSAP, il retire .mouvement et le site retrouve les transitions CSS de la version 1
-   Il prévient motion.js par trois évènements sur document : synboli:mega, synboli:menu, synboli:fenetre (detail.ouvert)
-*/
+   Il prévient motion.js par trois évènements sur document : synboli:mega, synboli:menu, synboli:fenetre (detail.ouvert) */
 (function () {
   'use strict';
 
-  /* 1. Outils */
+  /* Outils */
 
   var doc = document;
   var racine = doc.documentElement;
@@ -58,7 +46,7 @@
     doc.querySelectorAll('img[loading="lazy"]').forEach(function (img) { img.loading = 'eager'; });
   }
 
-  /* 2. En tête */
+  /* En tête */
 
   var entete = doc.querySelector('[data-entete]');
   var attenteDefilement = false;
@@ -71,7 +59,7 @@
   }, { passive: true });
   etatEntete();
 
-  /* 3. Panneaux de navigation (Offers, Applications) : clic, survol avec un court délai, Échap, clic ou focus hors du panneau
+  /* Panneaux de navigation (Offers, Applications) : clic, survol avec un court délai, Échap, clic ou focus hors du panneau
      Chaque bouton data-mega ouvre le panneau nommé par son aria-controls ; un seul panneau est ouvert à la fois */
 
   var megas = Array.prototype.map.call(doc.querySelectorAll('[data-mega]'), function (bouton) {
@@ -143,7 +131,7 @@
     }, { passive: true });
   }
 
-  /* 4. Menu mobile : focus piégé entre le bouton et le menu, Échap ferme et rend le focus au bouton */
+  /* Menu mobile : focus piégé entre le bouton et le menu, Échap ferme et rend le focus au bouton */
 
   var burger = doc.querySelector('[data-burger]');
   var menuMobile = doc.querySelector('[data-menu-mobile]');
@@ -193,7 +181,7 @@
     }
   });
 
-  /* 5. Fenêtre « Demonstration mockup » : ouverte à la première visite de la session, rouverte par la pastille
+  /* Fenêtre « Demonstration mockup » : ouverte à la première visite de la session, rouverte par la pastille
      Le dialogue natif gère le focus piégé et la touche Échap ; on rend le focus à l'élément d'origine
      Avec le moteur de mouvement, elle attend la fin du préchargeur (évènement motion:pret) : préchargeur d'abord, fenêtre ensuite */
 
@@ -243,7 +231,7 @@
     }
   }
 
-  /* 6. Apparitions au défilement : la classe est-visible est posée une fois, l'observateur se retire ensuite
+  /* Apparitions au défilement : la classe est-visible est posée une fois, l'observateur se retire ensuite
      Avec le moteur de mouvement, c'est motion.js qui pose est-visible et anime les blocs
      secours() reprend la main si le moteur n'a pas démarré (appelé par le script en ligne de l'en tête, ou par motion.js en cas d'erreur) */
 
@@ -272,7 +260,7 @@
   }
   if (!moteur) reveler(false);
 
-  /* 7. Sommaire de page : le lien de la partie qui occupe le haut de l'écran reçoit aria-current="true"
+  /* Sommaire de page : le lien de la partie qui occupe le haut de l'écran reçoit aria-current="true"
      <nav class="sommaire" data-sommaire> ... <a href="#partie"> ; chaque cible est un id présent dans la page */
 
   doc.querySelectorAll('[data-sommaire]').forEach(function (sommaire) {
@@ -306,7 +294,7 @@
     marquer();
   });
 
-  /* 8. Interface publique pour les scripts des pages */
+  /* Interface publique pour les scripts des pages */
 
   window.Synboli = {
     capture: capture,

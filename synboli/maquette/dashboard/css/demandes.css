@@ -1,7 +1,7 @@
 /* Synboli, tableau de bord : demandes
-   1. Trame   2. Liste   3. Tableau par statut   4. Fiche   5. Réponse et impression   6. Petits écrans */
+   Trame   2. Liste   3. Tableau par statut   4. Fiche   5. Réponse et impression   6. Petits écrans */
 
-/* 1. Trame ------------------------------------------------------------------------------------------------ */
+/* Trame */
 .dem { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .dem > * { flex: none; }
 .dem-haut { padding: 24px var(--marge) 0; }
@@ -30,7 +30,7 @@
 .dem-defile { flex: 1 1 0; min-height: 0; overflow: auto; outline: none; }
 .dem-droite { position: relative; min-width: 0; min-height: 0; border-left: 1px solid var(--ligne); background: var(--surface); }
 
-/* 2. Liste ------------------------------------------------------------------------------------------------ */
+/* Liste */
 .dem-ligne { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr) 26px; align-items: center; gap: 0 14px; padding: 0 var(--marge); border-bottom: 1px solid var(--ligne); transition: background-color .12s; }
 .dem-ligne:hover { background: var(--surface-2); }
 .dem-ligne.est-cochee { background: var(--acier-fond); }
@@ -78,7 +78,7 @@
   .dem-ligne__membre { display: none; }
 }
 
-/* 3. Tableau par statut ----------------------------------------------------------------------------------- */
+/* Tableau par statut */
 .dem-tableau { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(266px, 1fr); gap: 0; height: 100%; min-width: min-content; }
 .dem-colonne { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--ligne); transition: background-color .15s; }
 .dem-colonne:last-child { border-right: 0; }
@@ -117,7 +117,7 @@
 .dem-etiquette button { display: grid; place-items: center; width: 18px; height: 18px; margin-right: -6px; border-radius: 3px; color: var(--texte-pale); }
 .dem-etiquette button:hover { color: var(--texte); background: var(--surface-3); }
 
-/* 4. Fiche ------------------------------------------------------------------------------------------------ */
+/* Fiche */
 .dem-fiche { display: flex; flex-direction: column; height: 100%; container: fiche / inline-size; }
 .dem-fiche__barre { display: flex; align-items: center; gap: 8px; flex: none; min-height: 46px; padding: 0 14px 0 20px; border-bottom: 1px solid var(--ligne); }
 .dem-fiche__retour { display: none; }
@@ -180,14 +180,14 @@
   .dem-interne { padding: 18px; }
 }
 
-/* 5. Réponse et impression -------------------------------------------------------------------------------- */
+/* Réponse et impression */
 .dem-modeles { display: flex; flex-wrap: wrap; gap: 6px; }
 .dem-modeles [aria-pressed='true'] { border-color: var(--acier); background: var(--acier-fond); }
 .dem-info { display: flex; gap: 9px; }
 .dem-reponse textarea { line-height: 1.55; }
 .dem-impression { position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0; visibility: hidden; }
 
-/* 6. Petits écrans ---------------------------------------------------------------------------------------- */
+/* Petits écrans */
 @media (max-width: 1320px) {
   .dem-bouton-filtres { display: inline-flex; }
   .dem-filtres { display: none; }

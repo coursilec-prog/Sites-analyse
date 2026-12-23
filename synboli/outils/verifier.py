@@ -8,7 +8,7 @@
 
 Ce qui est vérifié
     rédaction   aucun point, aucun tiret, aucun point de suspension ni puce dans le texte visible,
-                aucune des formules creuses typiques des textes écrits par une IA
+                aucune des formules creuses
                 (les adresses de courriel, les noms de domaine et les liens sont admis)
                 le texte des fichiers assets/data/*.json est contrôlé de la même façon
     français    en plus : apostrophes courbes, espace insécable avant : ; ? ! % € et dans les durées,

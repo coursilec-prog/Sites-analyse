@@ -1,8 +1,4 @@
 /* Synboli, moteur de mouvement : transitions, titres, curseur, défilement doux
-   1. Courbes  2. Défilement doux (Lenis)  3. Préchargeur d'entrée  4. Rideau de changement de page (repli sans View Transitions)
-   5. Transitions de page (View Transitions entre documents)  6. États d'attente avant animation  7. Titres découpés et textes décodés
-   9. Étiquette du pointeur  10. En tête qui se replie et pastille  11. Capture, mouvement réduit, impression
-
    Classes posées sur <html> :
    .mouvement        le moteur est attendu (ni ?capture=1, ni mouvement réduit) ; retirée par le filet de sécurité si motion.js n'a pas démarré
    .prechargement    première visite de la session : le préchargeur couvre la page dès le premier rendu
@@ -10,21 +6,19 @@
    .mouvement-arme   motion.js a posé ses états de départ : les masques CSS d'attente sont levés
    .mouvement-pret   préchargeur et rideau finis
    .entete-cachee, .curseur-actif   états pilotés par le défilement et le pointeur (la pastille de la maquette suit .entete-cachee, voir style.css)
-
    Règle de sécurité : tout ce qui est masqué ici dépend de .mouvement ou de .prechargement, que le script en ligne de l'en tête
    retire au bout de 4,5 s si le moteur n'a pas répondu ; le préchargeur et le rideau ont en plus une sortie CSS autonome */
 
-/* 1. Courbes */
+/* Courbes */
 :root {
   --mv-sortie: cubic-bezier(.16, 1, .3, 1);
-  --mv-double: cubic-bezier(.7, 0, .2, 1);
 }
 
-/* 2. Défilement doux : Lenis pilote la molette et le pavé tactile, le tactile reste natif */
+/* Défilement doux : Lenis pilote la molette et le pavé tactile, le tactile reste natif */
 html.lenis, html.lenis body { height: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 
-/* 3. Préchargeur d'entrée : le symbole en matière, un collier de billes se forme avec le chargement réel, puis s'ouvre et laisse voir la page
+/* Préchargeur d'entrée : le symbole en matière, un collier de billes se forme avec le chargement réel, puis s'ouvre et laisse voir la page
    Fond du thème, jamais une bande sombre en thème clair ; sans JavaScript il n'existe pas ; si le script échoue, la sortie CSS le retire après 4 s */
 .prechargeur, .prechargeur__anneau, .rideau { display: none; }
 .prechargement .prechargeur, .rideau.est-actif, .rideau-entree .rideau {
@@ -43,12 +37,12 @@ html.lenis, html.lenis body { height: auto; }
 .prechargeur__anneau i:nth-child(8n+7) { background-image: url("../img/matiere/bille-acier.webp"); }
 @keyframes mv-sortie-secours { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
 
-/* 4. Rideau de changement de page, pour les navigateurs sans View Transitions entre documents
+/* Rideau de changement de page, pour les navigateurs sans View Transitions entre documents
    À la sortie, une bille naît sous le pointeur et couvre l'écran ; à l'arrivée il couvre la page dès le premier rendu puis s'ouvre en son centre */
 .rideau.est-actif, .rideau-entree .rideau { position: fixed; inset: 0; z-index: 195; display: block; background: var(--papier); }
 .rideau-entree .rideau { animation: mv-sortie-secours .6s linear 3.5s both; }
 
-/* 5. Transitions de page : une bille de matière naît sous le pointeur, grandit et devient la page suivante (point de départ --pt-x, --pt-y, --pt-r
+/* Transitions de page : une bille de matière naît sous le pointeur, grandit et devient la page suivante (point de départ --pt-x, --pt-y, --pt-r
    posé par le script en ligne de l'en tête à l'arrivée) ; l'en tête, la pastille et le curseur restent en place */
 .bille-passage { position: fixed; z-index: 120; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; background: var(--papier) url("../img/matiere/bille-blanc.webp") center / cover no-repeat; }
 [data-theme="sombre"] .bille-passage { background-image: url("../img/matiere/bille-nuit.webp"); }
@@ -78,7 +72,7 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes theme-disque { from { clip-path: circle(9px at var(--theme-x) var(--theme-y)); } to { clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y)); } }
 .theme-fondu, .theme-fondu :is(*, *::before, *::after) { transition: background-color .32s linear, border-color .32s linear, color .32s linear, fill .32s linear, stroke .32s linear !important; }
 
-/* 6. États d'attente : uniquement le premier écran des pages intérieures et les titres découpés, pour qu'ils ne clignotent pas avant que
+/* États d'attente : uniquement le premier écran des pages intérieures et les titres découpés, pour qu'ils ne clignotent pas avant que
    motion.js ait posé ses états de départ ; tout le reste est masqué par motion.js lui même au moment où il s'arme
    L'entrée CSS de la version 1 est coupée tant que le moteur est là (elle revient si .mouvement est retirée) */
 html.mouvement.js:not(.capture) .ouverture-page :is(.fil, .ouverture-page__texte > *, .ouverture-page__aside) { animation: none; }
@@ -87,7 +81,7 @@ html.mouvement:not(.mouvement-arme) :is(
   .erreur__texte > *, .err-visuel,
   .defi-ouverture :is(.defi-ariane, h1, .defi-chapo, .defi-reperes)) { opacity: 0; }
 
-/* 7. Titres découpés en lignes masquées (SplitText) : la marge du masque laisse passer jambages, accents et italiques
+/* Titres découpés en lignes masquées (SplitText) : la marge du masque laisse passer jambages, accents et italiques
    Textes décodés et compteurs : le vrai texte garde sa place et reste lu par les lecteurs d'écran, le double animé est posé par dessus */
 .mv-ligne-mask { padding: .1em .08em .18em; margin: -.1em -.08em -.18em; }
 .mv-ligne { will-change: transform; }
@@ -100,12 +94,12 @@ html.mouvement:not(.mouvement-arme) :is(
 .curseur-etiquette.est-visible { opacity: 1; }
 @media (hover: none) { .curseur-etiquette { display: none; } }
 
-/* 10. En tête : se replie quand on descend, revient quand on remonte ; la pastille suit le même mouvement */
+/* En tête : se replie quand on descend, revient quand on remonte ; la pastille suit le même mouvement */
 .entete { transition: background-color .35s var(--courbe), border-color .35s var(--courbe), -webkit-backdrop-filter .35s, backdrop-filter .35s,
   transform .6s var(--mv-sortie); }
 .entete-cachee .entete { transform: translateY(-100%); }
 
-/* 11. Capture, mouvement réduit, impression : rien de tout cela */
+/* Capture, mouvement réduit, impression : rien de tout cela */
 .capture :is(.prechargeur, .rideau, .curseur-etiquette) { display: none !important; }
 .capture .entete { transform: none !important; }
 @media (prefers-reduced-motion: reduce) {

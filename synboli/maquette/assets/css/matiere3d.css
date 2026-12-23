@@ -1,7 +1,7 @@
 /* Synboli, une seule matière, six applications : boîtes des scènes de matiere3d.js
-   1. Boîte et secours  2. Ouverture d'une page d'application  3. Accueil, liste des applications  4. Cas d'usage  5. Bas de page  6. Capture */
+   Boîte et secours  2. Ouverture d'une page d'application  3. Accueil, liste des applications  4. Cas d'usage  5. Bas de page  6. Capture */
 
-/* 1. Boîte et secours : l'image de secours ne se montre que si la scène ne peut pas naître */
+/* Boîte et secours : l'image de secours ne se montre que si la scène ne peut pas naître */
 .mat-boite { position: relative; width: 100%; height: 100%; outline: 0; }
 .mat-boite:focus-visible { outline: 2px solid var(--acier-fonce); outline-offset: -6px; border-radius: var(--rayon); }
 .mat-secours { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; animation: mat-secours .6s 6s forwards; }
@@ -11,7 +11,7 @@
 .mat-boite[data-etat3d="repli"] ~ .mat-scene__pied .mat-geste, :is(.mat-usages, .mat-suite):has([data-etat3d="repli"]) { display: none; }
 @keyframes mat-secours { to { opacity: 1; } }
 
-/* 2. Ouverture : l'objet occupe la moitié droite et déborde jusqu'au bord de l'écran */
+/* Ouverture : l'objet occupe la moitié droite et déborde jusqu'au bord de l'écran */
 .mat-scene { position: relative; display: grid; margin: 0; }
 .mat-scene__boite { height: clamp(330px, 88vw, 460px); margin-inline: calc(-1 * var(--marge)); }
 .mat-scene__pied { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
@@ -44,7 +44,7 @@
   -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 5%); -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 5%); mask-composite: intersect; }
 
-/* 3. Accueil : la liste à gauche, l'objet collant à droite ; sur téléphone l'objet reste en haut, les noms défilent dessous */
+/* Accueil : la liste à gauche, l'objet collant à droite ; sur téléphone l'objet reste en haut, les noms défilent dessous */
 .industries__bloc { position: relative; }
 .industries__liste { margin: 0; padding: 0; list-style: none; }
 .industries__scene { position: sticky; top: 0; z-index: 2; height: 46svh; margin-inline: calc(-1 * var(--marge)); background: linear-gradient(var(--papier) 92%, transparent); }
@@ -77,7 +77,7 @@
   .industries__bloc:has([data-etat3d="repli"]) .industrie__nom { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
 }
 
-/* 4. Cas d'usage : la scène prend la place libre sous la liste, ou entre dans la fiche ouverte sur téléphone */
+/* Cas d'usage : la scène prend la place libre sous la liste, ou entre dans la fiche ouverte sur téléphone */
 .mat-usages { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; height: 350px; }
 .mat-usages[hidden] { display: none; }
 .mat-usages .legende { margin: 0; }
@@ -86,7 +86,7 @@
 }
 @media (min-width: 1200px) { .ind-apps .mat-usages { grid-column: 1 / span 6; margin-inline: 0; } }
 
-/* 5. Bas de page : l'objet de l'application suivante entre les deux noms */
+/* Bas de page : l'objet de l'application suivante entre les deux noms */
 .ind-suite .mat-suite { height: 240px; margin-inline: calc(-1 * var(--marge)); order: -1; }
 @media (min-width: 900px) {
   .ind-suite.suite { grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 400px) minmax(0, 1fr); align-items: center; }
@@ -98,7 +98,7 @@
   .ind-suite.suite:has([data-etat3d="repli"]) .suite__lien--suivant { grid-column: 2; }
 }
 
-/* 6. Capture et mouvement réduit */
+/* Capture et mouvement réduit */
 .capture .mat-secours { animation: none; }
 .capture :is(.industrie__nom, .industrie__fleche) { transition: none; }
 @media print { .industries__scene, .mat-usages, .mat-suite { display: none; } }

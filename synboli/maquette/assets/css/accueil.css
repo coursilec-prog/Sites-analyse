@@ -1,11 +1,7 @@
 /* Synboli, accueil (index.html)
-   a. Ouverture  b. Contexte  c. Délais et preuve  d. Deux innovations  e. Boucle
-   f. Offres  g. Industries  h. Constructeur de défi  i. Origine  j. Carrières
-   Les visualisations génératives (.polymere) sont dessinées par polymere.js et polymere.css :
-   ici, seulement leurs cadres et un fond statique de repli
-   La galaxie de l'ouverture, la chaîne du contexte et l'explorateur sont dans scene3d.js et scene3d.css */
+   L'ouverture en 3D et l'explorateur de la base sont dans scene3d.css */
 
-/* a. Ouverture : pleine hauteur, texte à gauche, la galaxie derrière et à droite (scene3d.css) */
+/* Ouverture : pleine hauteur, texte à gauche, la galaxie derrière et à droite (scene3d.css) */
 .ouverture { position: relative; display: grid; min-height: max(640px, 100svh); padding-top: var(--entete-h); }
 .ouverture__corps { position: relative; display: grid; gap: 0; align-content: start; padding-block: clamp(12px, 3vw, 48px) 28px; }
 .ouverture__texte { position: relative; z-index: 2; }
@@ -55,7 +51,7 @@
 @keyframes monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
 
-/* b. Contexte : la chaîne de la scène 3D traverse le passage, longe la marge et tient les trois besoins (voir scene3d.css) ; texte éditorial avec photos en pilule */
+/* Contexte : la chaîne de la scène 3D traverse le passage, longe la marge et tient les trois besoins (voir scene3d.css) ; texte éditorial avec photos en pilule */
 .contexte { padding-top: 0; }
 .contexte__tete { margin-bottom: clamp(12px, 1.6vw, 24px); }
 .contexte__tete h2 { color: var(--encre); }
@@ -80,7 +76,7 @@
 @media (min-width: 900px) { .besoins__intro { padding-top: 116px; } } /* la chaîne passe au dessus, l'intro s'aligne sur les titres */
 @media (max-width: 899px) { .contexte__tete { margin-bottom: 8px; } .besoins__intro { margin-top: 48px; } .besoins { margin-top: 56px; } }
 
-/* c. Délais : frise comparée qui se dessine au défilement, puis la preuve du laboratoire */
+/* Délais : frise comparée qui se dessine au défilement, puis la preuve du laboratoire */
 .frise { --zone: 58%; --rupture: 4%; position: relative; }
 .frise__scene { position: absolute; z-index: 1; inset: 0 calc(-1 * var(--marge)); pointer-events: none; }
 .frise:has(.frise__scene[data-etat3d="pret"]) .frise__barre { visibility: hidden; }
@@ -131,7 +127,7 @@
 .echantillons { display: inline-flex; gap: 5px; margin-right: 12px; vertical-align: -1px; }
 .echantillons i { width: 14px; height: 14px; background: url(../img/matiere/bille-acier.webp) center / contain no-repeat; }
 
-/* d. Deux innovations : voir union3d.css
+/* Deux innovations : voir union3d.css
    e. Boucle : voir boucle3d.css */
 
 /* Deux offres : les couleurs viennent de .ton-perform et .ton-discover */
@@ -159,7 +155,7 @@
   .voie { grid-row: span 6; grid-template-rows: subgrid; }
 }
 
-/* g. Industries : grandes lignes, photo qui suit le pointeur sur ordinateur, vignettes sur téléphone */
+/* Industries : grandes lignes, photo qui suit le pointeur sur ordinateur, vignettes sur téléphone */
 
 /* Constructeur de défi : la fiche d'exemple se remplit quand elle arrive à l'écran */
 .defi__grille { align-items: center; row-gap: 56px; }
@@ -175,7 +171,7 @@
 .js .fiche .fiche__valeur { opacity: 0; transition: opacity .5s var(--courbe) calc(.5s + var(--i) * .5s); }
 .js .fiche.est-visible .fiche__valeur { opacity: 1; }
 
-/* i. Origine et écosystème : grille de logos à filets, puis rangée de preuves en texte */
+/* Origine et écosystème : grille de logos à filets, puis rangée de preuves en texte */
 .origine__grille { align-items: start; row-gap: 48px; }
 .origine__texte { display: grid; gap: 18px; justify-items: start; }
 .origine__texte h2 { margin-bottom: 6px; }
@@ -200,7 +196,7 @@
 @media (min-width: 900px) { .partenaire { padding: 20px; } .partenaire__logo img { max-height: 60px; } .partenaire__logo .partenaire__img--carre { max-height: 80px; } }
 @media (min-width: 1080px) { .jalons { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
-/* j. Carrières */
+/* Carrières */
 .carrieres__texte { display: grid; gap: 18px; justify-items: start; align-content: start; }
 .carrieres__texte h2 { margin-bottom: 6px; }
 .carrieres__texte .lien-fleche { margin-top: 8px; }

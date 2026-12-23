@@ -1,8 +1,6 @@
 /* Synboli, billes pleines en grand nombre
-
    Chaque bille est un carré tourné vers l'oeil, le shader y calcule la vraie sphère : deux triangles, un bord net à toute taille
    et une profondeur exacte. Ses six voisines lui donnent l'ombre de contact, l'ombre portée et le reflet
-
      const b = billes3D(c, 2400, { reflets: 1 });
      b.pos    4 par bille : x, y, z dans le repère de la caméra, puis rayon
      b.ton    4 par bille : rouge, vert, bleu (linéaires), puis présence de 0 à 1 ; b.tonsChanges() après écriture
@@ -15,7 +13,6 @@
                                 brume [début, fin, force], proche [disparue, entière]
      b.reserve([[x0, y0, x1, y1], …], marge, force, haut)   trois rectangles de texte au plus, en pixels : les billes y rapetissent
      b.theme()                  relit la couleur de la page
-
    batonnets3D(c, n, couleur) : liaisons entre deux billes, dans le même repère */
 
 const VOISINES = 6, LARGE = 64, PORTEUSES = 24;
