@@ -514,7 +514,7 @@ def champs_page(en, fr):
     collecter(main_en, [], reste)
     reste = [c for c in reste if c['cle'] not in vus]
     if reste:
-        sorties.insert(0, {'id': 'content', 'titre': {'fr': 'Page', 'en': 'Page'}, 'champs': reste})
+        sorties.append({'id': 'content', 'titre': {'fr': 'Autres textes de la page', 'en': 'Other texts on the page'}, 'champs': reste})
     return [s for s in sorties if s['champs']]
 
 
