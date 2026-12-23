@@ -267,7 +267,7 @@
       try {
         if (!revele) gsap.set(el, { opacity: 0 });
         decoupe = SplitText.create(el, {
-          type: 'lines', mask: 'lines', linesClass: 'mv-ligne', autoSplit: true,
+          type: 'lines', mask: 'lines', linesClass: 'mv-ligne', autoSplit: true, reduceWhiteSpace: false, wordDelimiter: { delimiter: / /, replaceWith: ' ' },   /* l'espace insécable ne coupe pas */
           onSplit: function (self) {
             if (!etat.joue) gsap.set(self.lines, { yPercent: 130 });
             if (!revele) gsap.set(el, { clearProps: 'opacity' });

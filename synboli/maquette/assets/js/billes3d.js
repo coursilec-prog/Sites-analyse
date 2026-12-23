@@ -11,15 +11,15 @@
      b.dessiner()               une fois par image, après avoir écrit pos
      b.oeil                     focale (px), net (distance de netteté), ouverture (flou, px), avant (part du flou devant le net),
                                 brume [début, fin, force], proche [disparue, entière]
-     b.reserve([[x0, y0, x1, y1], …], marge, force, haut)   trois rectangles de texte au plus, en pixels : les billes y rapetissent
+     b.reserve([[x0, y0, x1, y1], …], marge, force, haut)   six rectangles de texte au plus, en pixels : les billes y rapetissent
      b.theme()                  relit la couleur de la page
    batonnets3D(c, n, couleur) : liaisons entre deux billes, dans le même repère */
 
-const VOISINES = 6, LARGE = 64, PORTEUSES = 24;
+const VOISINES = 6, LARGE = 64, PORTEUSES = 24, ZONES = 6;
 
 const EN_TETE = `
 uniform highp sampler2D tPos; uniform highp sampler2D tTon; uniform highp sampler2D tVoisines;
-uniform vec4 uOeil; uniform vec4 uReserve; uniform vec4 uCadre; uniform vec4 uReserve2; uniform vec4 uReserve3; uniform vec2 uProche;
+uniform vec4 uOeil; uniform vec4 uReserve[${ZONES}]; uniform vec4 uCadre; uniform vec2 uProche;
 uniform vec4 uPorte[${PORTEUSES}]; uniform int uPorteuses; uniform float uReflets;
 attribute float rang;
 flat varying vec4 vCentre; flat varying vec4 vTon; flat varying vec4 vReflet; flat varying vec4 vProche[${VOISINES}]; flat varying float vStudio;
@@ -35,8 +35,8 @@ bool blibre = bj2.w > .5;
 /* zone de texte : les billes qui y entrent rapetissent jusqu'à disparaître */
 if (uCadre.w > 0. && !blibre) {
   vec4 bq = projectionMatrix * vec4(vCentre.xyz, 1.); vec2 be = (bq.xy / max(bq.w, .01) * vec2(.5, -.5) + .5) * uCadre.xy;
-  vec2 bo = max(uReserve.xy - be, be - uReserve.zw), bo2 = max(uReserve2.xy - be, be - uReserve2.zw), bo3 = max(uReserve3.xy - be, be - uReserve3.zw);
-  float bh = min(min(length(max(bo, 0.)), length(max(bo2, 0.))), length(max(bo3, 0.))) - max(vCentre.w * uOeil.x / max(-vCentre.z, .01) - 6., 0.);
+  float bh = 1e4; for (int k = 0; k < ${ZONES}; k++) bh = min(bh, length(max(max(uReserve[k].xy - be, be - uReserve[k].zw), 0.)));
+  bh -= max(vCentre.w * uOeil.x / max(-vCentre.z, .01) - 6., 0.);
   vCentre.w *= mix(1., smoothstep(0., uCadre.z, bh), uCadre.w);
 }
 float br = vCentre.w, bz = max(-vCentre.z, .01);
@@ -132,7 +132,7 @@ export function billes3D(c, n, options = {}) {
   const texture = (d, l) => { const t = new T.DataTexture(d, l, lignes, T.RGBAFormat, T.FloatType); t.needsUpdate = true; return t; };
   const tPos = texture(pos, LARGE), tTon = texture(ton, LARGE), tVoisines = texture(vois, LARGE * 2);
   const oeil = { focale: 900, net: 9, ouverture: 0, avant: 1, brume: [1e3, 2e3, 0], proche: [0, .01], contact: 1, portee: .95 };
-  const u = { tPos: { value: tPos }, tTon: { value: tTon }, tVoisines: { value: tVoisines }, uOeil: { value: new T.Vector4() }, uReserve: { value: new T.Vector4() }, uCadre: { value: new T.Vector4(0, 0, 0, 0) }, uReserve2: { value: new T.Vector4(-1e4, -1e4, -9e3, -9e3) }, uReserve3: { value: new T.Vector4(-1e4, -1e4, -9e3, -9e3) },
+  const u = { tPos: { value: tPos }, tTon: { value: tTon }, tVoisines: { value: tVoisines }, uOeil: { value: new T.Vector4() }, uReserve: { value: Array.from({ length: ZONES }, () => new T.Vector4(-1e4, -1e4, -9e3, -9e3)) }, uCadre: { value: new T.Vector4(0, 0, 0, 0) },
     uPorte: { value: Array.from({ length: PORTEUSES }, () => new T.Vector4()) }, uPorteuses: { value: 0 }, uReflets: { value: o.reflets }, uProche: { value: new T.Vector2() }, uBrume: { value: new T.Vector3() },
     uPapier: { value: new T.Vector3() }, uProf: { value: new T.Vector2() }, uForce: { value: new T.Vector2(1, 1) } };
 
@@ -178,7 +178,7 @@ export function billes3D(c, n, options = {}) {
 
   /* tri du fond vers l'avant, par cases : d² moins r², l'ordre exact d'occultation de sphères qui ne se coupent pas */
   const CASES = 4096, rangs = new Float32Array(n), compte = new Uint32Array(CASES + 1), cases = new Uint16Array(n);
-  const zones = [u.uReserve.value, u.uReserve2.value, u.uReserve3.value];
+  const zones = u.uReserve.value;
   let nb = 0, porteuses = null;
   const b = {
     n, pos, ton, oeil, matiere: mat, fuite: uo.uFuite.value, force: .2,   /* fuite : dérive de l'ombre par unité de hauteur, puis flou */
@@ -189,7 +189,7 @@ export function billes3D(c, n, options = {}) {
     tonsChanges() { tTon.needsUpdate = true; },
     voisinesChangees() { tVoisines.needsUpdate = true; },
     reserve(l, marge = 60, force = 1, haut = 0) {
-      for (let k = 0; k < 3; k++) { const a = l[k]; if (a) zones[k].set(a[0], a[1] - haut, a[2], a[3] - haut); else zones[k].set(-1e4, -1e4, -9e3, -9e3); }
+      for (let k = 0; k < ZONES; k++) { const a = l[k]; if (a) zones[k].set(a[0], a[1] - haut, a[2], a[3] - haut); else zones[k].set(-1e4, -1e4, -9e3, -9e3); }
       u.uCadre.value.set(c.largeur, c.hauteur, marge, l.length ? force : 0);
     },
     theme() {

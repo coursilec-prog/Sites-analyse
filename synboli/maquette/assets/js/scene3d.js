@@ -109,11 +109,12 @@ function fabriquer(c) {
     lieux.besoins = tous('[data-chaine-besoin]').map(rect);
     /* les billes laissent le texte tranquille */
     const large = innerWidth >= 900, titre = union(tous('.ouverture__titre .ligne > span')), suite = union(tous('.ouverture__chapo, .ouverture__boutons')), bas = union(tous(large ? '.ouverture__invite, .ouverture__action' : '.ouverture__invite')), fin = rect(un('[data-ouverture]'));
-    lieux.suite = suite[1]; lieux.textes = large ? [[-400, titre[1] - 40, titre[0] + (titre[2] - titre[0]) * .74, titre[3]], [-400, suite[1] - 20, suite[2] + 16, suite[3] + 24]] : [[-400, 0, innerWidth + 400, titre[3] - 4], [-400, suite[1] - 6, innerWidth + 400, fin.y + fin.h]];
+    lieux.suite = suite[1]; lieux.textes = large ? [...tous('.ouverture__titre .ligne > span').map(rect).map((q) => [-400, q.y - 10, q.x + q.l, q.y + q.h]), [-400, suite[1] - 20, suite[2] + 16, suite[3] + 24], [-400, -400, innerWidth + 400, lieux.haut + doc.querySelector('[data-entete]').offsetHeight - 20]] : [[-400, 0, innerWidth + 400, titre[3] - 4], [-400, suite[1] - 6, innerWidth + 400, fin.y + fin.h]];
     if (bas) lieux.textes.push([bas[0] - 10, bas[1] - 6, bas[2] + 10, bas[3] + 6]);
     /* la chaîne finie se tient au dessus de sa fiche */
     const cachee = fiche2.hidden; fiche2.hidden = false; const q = rect(fiche2); fiche2.hidden = cachee;
-    const v0 = lieux.galaxie, haut = large ? lieux.haut + 96 : v0.y - 6, k = tirage.cadre; k.l = large ? innerWidth - v0.x - 20 : innerWidth - 20; k.x = large ? v0.x + k.l / 2 : innerWidth / 2; k.h = q.y - haut - 12; lieux.chaine = haut + k.h / 2; lieux.sol = (large ? fin.y + fin.h : rect(commandes).y) - 14; k.y = lieux.chaine - hautBoite();
+    const v0 = lieux.galaxie, haut = large ? lieux.haut + 96 : v0.y - 6, k = tirage.cadre; k.l = large ? innerWidth - v0.x - 20 : innerWidth - 20; k.x = large ? v0.x + k.l / 2 : innerWidth / 2; k.h = q.y - haut - 12; lieux.chaine = haut + k.h / 2; if (!large && q.x > innerWidth * .3) { k.l = q.x - 24; k.x = q.x / 2 + 4; k.h = q.h - 24; lieux.chaine = q.y + q.h / 2; } /* téléphone couché : la chaîne à gauche, sa fiche à droite */
+    lieux.sol = (large ? fin.y + fin.h : rect(commandes).y) - 14; k.y = lieux.chaine - hautBoite();
     tirage.rayonPx = large ? borne(innerWidth * .015, 15, 25) : 17; tirage.pas = large ? 30 : 22; if (tirage.phase === 'forme') tirage.former();
     if (base.ouverte) { const s = un('[data-base-scene]').getBoundingClientRect(); lieux.base = { x: s.left, y: s.top, l: s.width, h: s.height };
       lieux.noms = tous('[data-base-retenus] > li:not([hidden]) p').map(rect).map((q) => [q.x, q.y, q.x + q.l, q.y + q.h]);
@@ -257,12 +258,17 @@ function fabriquer(c) {
   const fiche2 = un('[data-polymere3d]'), invite = un('[data-invite3d]'), boutonCreer = un('[data-polymere-creer]'), commandes = un('[data-commandes3d]'), annonce2 = un('[data-polymere-annonce]'), doigt = un('[data-doigt3d]'), defi2 = un('[data-polymere-defi]');
   const tirage = tirage3D({ b, n: N, V, rayons: g.r, familles: g.famille, rendre: (i) => { voisinesDeRang(i); remettre(i); }, accrochee: () => vibrer(7) });
   tirage.calme = figee;
-  const demo = { fini: figee, en: false, attente: 0 }, poly = { signe: false, attend: false, cibles: [0, 0, 0] };
+  const demo = { fini: figee, en: false, attente: 0 }, poly = { signe: false, attend: false, glisse: 0, cibles: [0, 0, 0] };
   const nomGrain = (f) => (FAMILLES[f].ton === 'grisClair' ? 'gris' : FAMILLES[f].ton);
   function finir(nb) { if (nb) { poly.attend = true; ecrirePolymere(); mesurer(); c.dessiner(); } else fermerFiche(); }
   function creer(px, py) {
     fermerFiche(); demo.fini = true; demo.en = false; invite.classList.add('est-suivie'); const l = c.largeur, serre = l < 900, x = px === undefined ? V.cx - (serre ? l * .12 : 60) : px, y = py === undefined ? V.cy + (serre ? 10 : 20) : py;
-    tirage.montrer(borne(x, l * (serre ? .3 : .55), l * .72), y, serre ? l * .33 : 230, serre ? 118 : 190, finir); c.dessiner();
+    if (serre) cadrer(); tirage.montrer(borne(x, l * (serre ? .3 : .55), l * .72), y, serre ? l * .33 : 230, serre ? 118 : 190, finir); c.dessiner();
+  }
+  /* petit écran ou téléphone couché : la page vient se placer pour montrer la chaîne et sa fiche ensemble */
+  function cadrer() {
+    const bas = rect(commandes), y = Math.min(lieux.chaine - 24, Math.max(lieux.haut, bas.y + bas.h - c.hauteur)); if (scrollY < lieux.chaine - 24 && scrollY >= y - 40) return;
+    poly.glisse = temps + 1.6; window.scrollTo({ top: y, behavior: figee ? 'auto' : 'smooth' });
   }
   /* les valeurs sont les moyennes des billes réellement tirées */
   function ecrirePolymere() {
@@ -337,7 +343,7 @@ function fabriquer(c) {
     defile = va(defile, figee || base.ouverte ? 0 : serre ? borne((oy - lieux.passage.y) / H / .52 + .54) : borne(O.defile || 0), 11); const p = defile * (1 - plein);
     /* pendant le geste la galaxie recule un peu, puis tout à fait quand la chaîne prend forme */
     const kF = doux(recul = va(recul, tirage.phase === 'forme' ? 1 : tirage.phase === 'tire' ? .5 : 0, 2.6));
-    const loin = serre && oy > lieux.chaine; if ((p > .14 || loin) && tirage.nb && !geste) rendre();
+    const loin = serre && oy > lieux.chaine && temps > poly.glisse; if ((p > .14 || loin) && tirage.nb && !geste) rendre();
     zk = va(zk, base.ouverte ? zoom : 0, 3.6); if (zk < .002 && !zoom) { zk = 0; vol = -1; }
 
     /* composition */

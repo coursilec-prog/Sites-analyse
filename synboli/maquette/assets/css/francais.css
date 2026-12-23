@@ -20,3 +20,8 @@
 @media (min-width: 1553px) {
   .pastille-maquette { left: calc(max(var(--marge), 50% - 720px) + 112px); }
 }
+
+/* Titres des pages sur téléphone : « Pour une spécification » et « des bâtiments durables » tiennent sur une ligne (10,2 fois la taille du texte) */
+@media (max-width: 639px) {
+  .titre-page, .off-ouverture .titre-page, .soc-ouverture .soc-ouverture__titre { font-size: min(2.25rem, calc((100vw - 2 * var(--marge)) / 10.3)); line-height: 1.08; }
+}
