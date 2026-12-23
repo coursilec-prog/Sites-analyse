@@ -1,11 +1,11 @@
 #!/bin/sh
 # Prépare le lien de démonstration de la maquette Synboli sur Vercel
 #
-# La maquette est lue dans le dépôt GitHub à une version précise, puis adaptée :
-# le lien ne doit pas être référencé par Google, et l'image d'aperçu
-# (WhatsApp, iMessage, LinkedIn) doit porter une adresse complète
+# La maquette est prise dans le dossier voisin quand il est là, sinon dans le dépôt GitHub
+# à une version précise. Elle est ensuite adaptée : le lien ne doit pas être référencé
+# par Google, et l'image d'aperçu (WhatsApp, iMessage, LinkedIn) doit porter une adresse complète
 #
-# Pour publier une nouvelle version : changer VERSION, puis redéployer
+# Sur son ordinateur : cd demo, puis sh preparer.sh, le site prêt à publier est dans demo/public
 set -eu
 
 DEPOT="coursilec-prog/sites-analyse"
@@ -14,8 +14,12 @@ DOMAINE="${VERCEL_PROJECT_PRODUCTION_URL:-synboli-maquette.vercel.app}"
 
 rm -rf public
 mkdir -p public
-curl -fsSL "https://codeload.github.com/$DEPOT/tar.gz/$VERSION" \
-  | tar -xz -C public --strip-components=3 --wildcards "*/synboli/maquette/*"
+if [ -d ../maquette ]; then
+  cp -R ../maquette/. public/
+else
+  curl -fsSL "https://codeload.github.com/$DEPOT/tar.gz/$VERSION" \
+    | tar -xz -C public --strip-components=3 --wildcards "*/synboli/maquette/*"
+fi
 test -f public/index.html
 test -f public/dashboard/index.html
 

@@ -24,7 +24,7 @@ Les pages ne s'ouvrent pas par double clic : les scènes en 3D et les données o
 | `maquette/assets/css` et `js` | Les styles et les scripts, un fichier par sujet |
 | `maquette/assets/vendor/` | Les bibliothèques : Three.js, GSAP et Lenis |
 | `outils/` | L'assemblage des pages, la traduction, les contrôles |
-| `demo/` | La mise en ligne sur Vercel |
+| `demo/` | La préparation de la version à mettre en ligne |
 
 ## Changer un texte
 
@@ -59,3 +59,14 @@ L'ouverture de l'accueil est dans `scene3d.js` et `galaxie3d.js`
 Dans la maquette, tout est enregistré dans le navigateur de la personne qui l'essaie : rien n'est envoyé, et le bouton de remise à zéro rend les données d'exemple
 
 Pour le vrai site, le fichier `assets/js/magasin.js` est le seul à relier à une base de données
+
+## Mettre en ligne
+
+```
+cd demo
+sh preparer.sh
+```
+
+Le site compressé est alors dans `demo/public/`, à déposer chez n'importe quel hébergeur de fichiers, avec `vercel.json` pour Vercel. Il faut Node installé
+
+Le lien de démonstration demande aux moteurs de recherche de ne pas le référencer : pour le vrai site, retirer `X-Robots-Tag` de `vercel.json` et la ligne `robots` de `preparer.sh`
