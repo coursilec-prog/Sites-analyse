@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="assets/css/style.css?v=43831271">
 <link rel="stylesheet" href="assets/css/motion.css?v=f3a2f517">
 <link rel="stylesheet" href="assets/css/photos.css?v=57b1c4bd">
-<link rel="stylesheet" href="assets/css/architecture.css?v=33070652">
+<link rel="stylesheet" href="assets/css/architecture.css?v=2db0dd04">
 <link rel="stylesheet" href="assets/css/socle3d.css?v=0f5eabe2">
 <link rel="stylesheet" href="assets/css/relief3d.css?v=a4b0d6b1">
 <link rel="stylesheet" href="assets/css/sombre.css?v=c5b81b4c">
@@ -34,8 +34,8 @@
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=b75e17b8">
-<link rel="stylesheet" href="assets/css/industries.css?v=6cf7d437">
+<link rel="stylesheet" href="assets/css/pages.css?v=1e07a5a8">
+<link rel="stylesheet" href="assets/css/industries.css?v=49bd7806">
 <link rel="stylesheet" href="assets/css/matiere3d.css?v=f4877fd1">
 </head>
 <body data-sans-appel>
@@ -60,8 +60,8 @@
                 <a class="lien-fleche" href="perform.html#compare">Compare the two offers</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Improve a product</span><span class="mega__nom">Perform</span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
-              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Meet a specification</span><span class="mega__nom">Discover</span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span><span class="mega__nom">Perform</span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span><span class="mega__nom">Discover</span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -306,8 +306,7 @@
           <p class="doux" data-e="k104">Models predict the properties of new structures before synthesis, and rank candidates against targets such as ionic conductivity or thermal stability</p>
         </article>
         <aside class="encart ind-preuve" aria-labelledby="titre-preuve">
-          <p class="encart__titre" data-e="k105">Lab note 2026</p>
-          <h3 class="titre-m" id="titre-preuve" data-e="k106">AI predicts, our lab delivers</h3>
+          <h3 class="titre-m" id="titre-preuve" data-e="k106">Five polymers designed by AI, already made</h3>
           <p class="doux petit" data-e="k107">Five polymers designed by our AI models, 50 g each, were synthesised within a few weeks and then sent to a client for testing</p>
           <a class="lien-fleche petit" href="technology.html"><span data-iso data-e="k108">How the technology works</span></a>
         </aside>
@@ -316,16 +315,14 @@
         <p class="ind-offres__titre" id="titre-offres" data-e="k129">Two ways to work with us</p>
         <ol class="ind-offres__liste" aria-labelledby="titre-offres">
           <li><a class="ind-offre ton-perform" href="perform.html">
-            <span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span>
-            <span class="ind-offre__besoin" data-e="k130">Improve a product</span>
             <span class="ind-offre__nom" data-e="k113">Perform</span>
+            <span class="ind-offre__besoin" data-e="k130">Improve a product</span>
             <span class="ind-offre__texte" data-e="k131">Improve an electrolyte, a binder or a membrane you already make with a model trained on your own R&amp;D data, which tells you which trials to run</span>
             <span class="ind-offre__livre" data-e="k132">Database, trained model, software</span>
           </a></li>
           <li><a class="ind-offre ton-discover" href="discover.html">
-            <span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span>
-            <span class="ind-offre__besoin" data-e="k133">Meet a specification</span>
             <span class="ind-offre__nom" data-e="k110">Discover</span>
+            <span class="ind-offre__besoin" data-e="k133">Meet a specification</span>
             <span class="ind-offre__texte" data-e="k134">For a specification no current material meets, for example ionic conductivity with mechanical strength, we design, make and test the polymer in our lab</span>
             <span class="ind-offre__livre" data-e="k135">A validated polymer, up to 1 kg</span>
           </a></li>

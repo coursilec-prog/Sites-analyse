@@ -67,15 +67,10 @@
 
 /* Panneau Offers : deux offres côte à côte, le sceau à la place de la vignette */
 .mega--offres .mega__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mega__offre { grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: 18px; padding: 16px 14px; }
-.mega__offre .sceau { --cote: 56px; transition: transform .5s var(--courbe); }
-.mega__offre:hover .sceau { transform: translateY(-3px); }
-.mega__num { display: block; margin-bottom: 4px; font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
-.mega__offre .mega__num { color: var(--offre-texte); }
+.mega__offre { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 16px 14px; }
 .mega__offre .mega__nom { font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.15; }
 .mega__offre .mega__resume { max-width: 26em; margin-top: 6px; font-size: .9375rem; }
-.mega__livre { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-family: var(--police); font-size: .8125rem; color: var(--encre); }
-.mega__livre::before { content: ''; flex: 0 0 auto; width: 18px; height: 2px; background: var(--offre); }
+.mega__livre { display: block; margin-top: 10px; font-size: .9375rem; color: var(--encre); }
 
 /* Panneau Applications : noms plus longs que les anciens secteurs ; entre 1080 et 1279 px, deux colonnes de trois lignes */
 .mega__nom { line-height: 1.25; }
@@ -296,4 +291,4 @@ main.contenu-maj { animation: contenu-maj .7s var(--courbe); }
 @media (prefers-reduced-motion: reduce) { main.contenu-maj { animation: none; } }
 
 /* 9. Capture et mouvement réduit : état final immédiat */
-.capture :is(.infolettre__champ, .actu-carte, .mega__offre .sceau) { transition: none !important; }
+.capture :is(.infolettre__champ, .actu-carte) { transition: none !important; }

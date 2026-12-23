@@ -77,30 +77,31 @@ function calme() { return racine.classList.contains('capture') || matchMedia('(p
 
 function fabriquer(c) {
   const T = c.T, grand = matchMedia('(min-width: 900px)').matches && !c.tactile, N = grand ? 2300 : 1150, POUSSIERE = grand ? 900 : 260;
+  /* premier plan : de grosses billes nettes, hors du disque, qui glissent plus vite que lui [x et y en rayons, distance, rayon, famille] */
+  const PREMIER = grand
+    ? [[.69, .52, 4.1, .4, 2], [.36, .66, 4.9, .17, 6], [.8, -.36, 4.8, .2, 4], [-.5, .5, 5.6, .13, 0], [.55, .24, 5.8, .1, 3], [-.2, -.6, 6.2, .1, 1], [.05, .78, 4.4, .25, 5], [-.72, .16, 6.4, .08, 6]]
+    : [[.52, .5, 4.1, .4, 2], [-.44, .62, 4.6, .25, 5], [.44, -.44, 5, .17, 4], [.1, .66, 5.2, .13, 6], [-.5, -.1, 5.6, .11, 3], [.3, .3, 6.2, .08, 1]];
+  const SATELLITES = PREMIER.length;
   const g = construire(N, SATELLITES + POUSSIERE), total = g.total, POUDRE = N + SATELLITES, h = alea(77);
-  const b = billes3D(c, total), sticks = batonnets3D(c, 100, c.teintes.grisClair), pos = b.pos, ton = b.ton;
+  const b = billes3D(c, total, { reflets: 1 }), sticks = batonnets3D(c, MAXI, c.teintes.grisClair), pos = b.pos, ton = b.ton;
   /* écart au rang (repère de la caméra) et sa vitesse, chute dans l'explorateur, taille */
   const ex = new Float32Array(total), ey = new Float32Array(total), ez = new Float32Array(total), ux = new Float32Array(total), uy = new Float32Array(total), uz = new Float32Array(total);
   const chute = new Float32Array(total), vchute = new Float32Array(total), lx = new Float32Array(total), lz = new Float32Array(total), attente = new Float32Array(total), etat = new Uint8Array(total);
-  const presence = new Float32Array(total).fill(1), part = new Float32Array(total), taille = FAMILLES.map(() => 1), teinteBase = new Float32Array(total * 3);
+  const presence = new Float32Array(total).fill(1), part = new Float32Array(total), teinteBase = new Float32Array(total * 3);
   let tonsSales = true, temps = 0, depuisEntree = O.entree ? 0 : -1, plein = 0, defile = 0, figee = c.calme, garnie = false;
 
   for (let i = 0; i < N; i++) { b.voisines(i, g.voisines.subarray(i * 6, i * 6 + 6)); part[i] = borne(Math.hypot(g.x[i], g.z[i]) / RAYON, 0, 1.1); }
   for (let i = N; i < total; i++) part[i] = borne(Math.hypot(g.x[i], g.z[i]) / RAYON, 0, 1.2);
   const voisinesDeRang = (i) => { if (i < N) b.voisines(i, g.voisines.subarray(i * 6, i * 6 + 6)); else b.voisines(i, null); };
 
-  /* premier plan : quelques grosses billes proches de l'objectif, hors du disque [x et y en rayons, distance, rayon, famille, flou assumé] */
-  const PREMIER = grand
-    ? [[.7, .47, 4.4, .42, 2], [.47, .6, 5.2, .15, 6], [.66, -.5, 5, .2, 4], [-.6, .3, 6, .12, 6], [.5, .3, 6.2, .09, 3], [-.3, -.62, 6.6, .1, 1]]
-    : [[.64, .42, 4.6, .34, 2], [.4, .56, 5.4, .13, 6], [.6, -.44, 5.4, .17, 4], [-.86, .3, 6, .11, 6], [.3, .3, 6.4, .08, 3], [-.4, -.5, 7, .08, 1]];
-  PREMIER.forEach((s, k) => { g.r[N + k] = s[3]; g.famille[N + k] = s[4]; });
+  PREMIER.forEach((s, k) => { g.r[N + k] = s[3]; g.famille[N + k] = s[4]; b.regler(N + k, 0, false); });
 
   function teinter() {
     for (let i = 0; i < total; i++) { const k = c.teintes[FAMILLES[g.famille[i]].ton]; teinteBase[i * 3] = k.r; teinteBase[i * 3 + 1] = k.g; teinteBase[i * 3 + 2] = k.b; ton[i * 4] = k.r; ton[i * 4 + 1] = k.g; ton[i * 4 + 2] = k.b; ton[i * 4 + 3] = presence[i]; }
     sticks.matiere.color.copy(c.teintes.grisClair); b.theme(); tonsSales = true;
   }
 
-  /* ---- Places lues dans la page, en pixels depuis le haut du document ---- */
+  /* Places lues dans la page, en pixels depuis le haut du document */
   const lieux = { haut: 0, bas: 1, galaxie: null, textes: [], passage: null, besoins: [], base: null, retenus: [] };
   const rect = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, l: r.width, h: r.height }; };
   const union = (l) => { const r = l.filter(Boolean).map(rect).filter((q) => q.h); if (!r.length) return null; return [Math.min(...r.map((q) => q.x)), Math.min(...r.map((q) => q.y)), Math.max(...r.map((q) => q.x + q.l)), Math.max(...r.map((q) => q.y + q.h))]; };
@@ -108,20 +109,25 @@ function fabriquer(c) {
     const v = rect(plongee); lieux.haut = v.y; lieux.bas = v.y + v.h;
     lieux.galaxie = rect(un('[data-galaxie]')); lieux.passage = rect(un('[data-chaine-passage]'));
     lieux.besoins = tous('[data-chaine-besoin]').map(rect);
-    const tete = tous('.ouverture__etiquette, .ouverture__titre .ligne > span'), suite = tous('.ouverture__chapo, .ouverture__boutons'), bas = tous('.ouverture__commandes, .ouverture__figure .legende');
-    /* les billes laissent le texte tranquille : colonne de gauche et bandeau du bas sur ordinateur, dessus et dessous sur téléphone */
-    const t1 = innerWidth >= 900 ? union(tete.concat(suite)) : union(tete), t2 = innerWidth >= 900 ? union(bas) : union(suite), fin = rect(un('[data-ouverture]'));
-    lieux.textes = innerWidth >= 900 ? [[-400, t1[1] - 60, t1[2] + 40, fin.y + fin.h], [t2[0] - 60, t2[1] - 6, innerWidth + 400, fin.y + fin.h]] : [[-400, 0, innerWidth + 400, t1[3] + 2], [-400, t2[1] + 6, innerWidth + 400, fin.y + fin.h]];
+    /* les billes laissent le texte tranquille */
+    const large = innerWidth >= 900, titre = union(tous('.ouverture__titre .ligne > span')), suite = union(tous('.ouverture__chapo, .ouverture__boutons')), bas = union(tous(large ? '.ouverture__invite, .ouverture__action' : '.ouverture__invite')), fin = rect(un('[data-ouverture]'));
+    lieux.suite = suite[1]; lieux.textes = large ? [[-400, titre[1] - 40, titre[0] + (titre[2] - titre[0]) * .74, titre[3]], [-400, suite[1] - 20, suite[2] + 16, suite[3] + 24]] : [[-400, 0, innerWidth + 400, titre[3] - 4], [-400, suite[1] - 6, innerWidth + 400, fin.y + fin.h]];
+    if (bas) lieux.textes.push([bas[0] - 10, bas[1] - 6, bas[2] + 10, bas[3] + 6]);
+    /* la chaîne finie se tient au dessus de sa fiche */
+    const cachee = fiche2.hidden; fiche2.hidden = false; const q = rect(fiche2); fiche2.hidden = cachee;
+    const v0 = lieux.galaxie, haut = large ? lieux.haut + 96 : v0.y - 6, k = tirage.cadre; k.l = large ? innerWidth - v0.x - 20 : innerWidth - 20; k.x = large ? v0.x + k.l / 2 : innerWidth / 2; k.h = q.y - haut - 12; lieux.chaine = haut + k.h / 2; k.y = lieux.chaine - hautBoite();
+    tirage.rayonPx = large ? borne(innerWidth * .0142, 15, 24) : 14; tirage.pas = large ? 27 : 21; if (tirage.phase === 'forme') tirage.former();
     if (base.ouverte) { const s = un('[data-base-scene]').getBoundingClientRect(); lieux.base = { x: s.left, y: s.top, l: s.width, h: s.height };
       lieux.retenus = tous('.base3d__bille').map((e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; }); }
     garnir();
   }
   const hautBoite = () => (base.ouverte ? scrollY : figee ? lieux.haut : borne(scrollY, lieux.haut, Math.max(lieux.haut, lieux.bas - c.hauteur)));
 
-  /* ---- La chaîne du défilement : un tracé dans la page, des billes enfilées dessus ---- */
+  /* La chaîne du défilement : un tracé dans la page, des billes enfilées dessus */
   const grosses = [], petites = [];
   { const ordre = Array.from({ length: N }, (_, i) => i).sort((p, q) => g.r[q] - g.r[p]); ordre.forEach((i, k) => { if (k < N * .16) grosses.push(i); else if (g.famille[i] === 2) petites.push(i); }); melanger(grosses); melanger(petites); }
   function melanger(l) { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } }
+  const V = { f: 900, cx: 0, cy: 0 };
   let fil = [];
   function garnir() {
     const P = lieux.passage, B = lieux.besoins, L = c.largeur; if (!P || !B.length || figee) return;
@@ -156,24 +162,7 @@ function fabriquer(c) {
   }
   const remettre = (i) => { ton[i * 4] = teinteBase[i * 3]; ton[i * 4 + 1] = teinteBase[i * 3 + 1]; ton[i * 4 + 2] = teinteBase[i * 3 + 2]; tonsSales = true; };
 
-  /* ---- Une famille s'assemble en chaîne ---- */
-  let famille = -1, montage = null, avancee = 0, repos = 0;
-  function choisir(f) {
-    if (f === famille) f = -1; famille = f; repos = 0;
-    tous('[data-famille3d]').forEach((e) => e.setAttribute('aria-pressed', String(+e.dataset.famille3d === f)));
-    if (f >= 0) {
-      if (montage) demonter();
-      const m = chaine(f, c.largeur < 900 ? 20 : 32), l = []; for (let i = 0; i < N; i++) if (g.famille[i] === f) l.push(i); l.sort((p, q) => g.r[q] - g.r[p]);
-      const rangs = Array.from(m.r.keys()).sort((p, q) => m.r[q] - m.r[p]), membres = []; rangs.forEach((a, k) => { membres[a] = l[k % l.length]; });
-      const moyenne = [0, 1, 2].map((k) => { let s = 0; l.forEach((i) => { s += g.proprietes[i * 3 + k]; }); return s / l.length; }), centre = [0, 0, 0]; l.forEach((i) => { centre[0] += g.x[i] / l.length; centre[1] += g.y[i] / l.length; centre[2] += g.z[i] / l.length; });
-      montage = { f, m, membres, moyenne, centre, k: new Float32Array(membres.length), retard: Array.from(m.x, (x) => (x / m.longueur + .5) * .9 + h() * .12) }; avancee = figee ? 9 : 0;
-      const pres = membres.map(() => []); m.liens.forEach(([p, q]) => { pres[p].push(membres[q]); pres[q].push(membres[p]); }); membres.forEach((i, a) => b.voisines(i, pres[a])); b.voisinesChangees();
-    }
-    c.dessiner();
-  }
-  function demonter() { montage.membres.forEach((i) => { voisinesDeRang(i); remettre(i); }); b.voisinesChangees(); montage = null; }
-
-  /* ---- Explorateur : qui reste, qui monte ---- */
+  /* Explorateur : qui reste, qui monte */
   const retenus = [0, 1, 2].map(() => ({ i: -1, k: 0 })), partants = [], dansLaBase = new Uint8Array(N).fill(1), monte = new Uint8Array(total);
   let vuChange = -1, compte = N, affiche = N, annonce = 0;
   const voletRetenus = tous('[data-base-retenus] > li'), noms = tous('[data-base-famille-nom]').map((e) => e.textContent.trim());
@@ -206,22 +195,58 @@ function fabriquer(c) {
     if (annonce > 0 && (annonce -= figee ? 1 : dt) <= 0 && base.ouverte) dire.textContent = compte ? nombre(compte) + ' ' + (compte === 1 ? mot.dataset.un : mot.dataset.plusieurs) : mot.dataset.sansFamille;
   }
 
-  /* ---- Pointeur, en pixels de la toile ---- */
+  /* Pointeur, en pixels de la toile */
   const pt = { x: 0, y: 0, vx: 0, vy: 0, la: false, vite: 0, force: 0, avantX: 0, avantY: 0 };
-  let survol = -1, gonfle = 0, vedette = -1, appui = null;
+  let survol = -1, gonfle = 0, geste = null, zoom = 0, zk = 0, vol = -1, ecart = 0;
+  const doigts = new Map(), vise = new T.Vector3();
+  const lire = (e) => { const r = boite.getBoundingClientRect(); pt.x = e.clientX - r.left; pt.y = e.clientY - r.top; };
+  const immobiliser = () => { c.tour.saisi = false; c.tour.vx = c.tour.vy = 0; boite.classList.remove('est-saisi'); };
+  const vibrer = (ms) => { if (geste && !geste.souris && navigator.vibrate) navigator.vibrate(ms); };
+
+  /* On tire dès que la souris glisse ; au doigt, un départ horizontal ou un appui maintenu. Un départ vertical reste au défilement */
+  function acquerir() {
+    if (!geste || geste.acquis) return; clearTimeout(geste.minuterie); geste.acquis = true; immobiliser(); fermerFiche(); demo.fini = true;
+    tirage.saisir(geste.x, geste.y); boite.classList.add('est-tire'); invite.classList.add('est-suivie');
+  }
+  function appuyer(e) {
+    lire(e); doigts.set(e.pointerId, [e.clientX, e.clientY]); if (e.button) return;
+    if (base.ouverte) { if (doigts.size === 2) { immobiliser(); ecart = distance(); geste = null; } else geste = { id: e.pointerId, x: pt.x, y: pt.y, base: true }; return; }
+    if (geste || defile > .12 || depuisEntree < 1.4) return;
+    const souris = e.pointerType === 'mouse', chaine = tirage.phase === 'forme' && tirage.touche(pt.x, pt.y, 30), pres = !chaine && viser(souris ? 34 : 44) >= 0;
+    if (pres) immobiliser();
+    geste = { id: e.pointerId, x: pt.x, y: pt.y, souris, pres, chaine, minuterie: pres && !souris ? setTimeout(acquerir, 170) : 0 };
+  }
+  const distance = () => { const [p, q] = [...doigts.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; };
+  function bouger(e) {
+    lire(e); const dans = e.target.closest && e.target.closest('[data-plongee]');
+    pt.la = !!dans && (e.pointerType === 'mouse' || c.tour.saisi) && !e.target.closest('a, button, label, .base3d__volet, .polymere3d');
+    if (doigts.has(e.pointerId)) doigts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (base.ouverte && doigts.size === 2) { const d = distance(); approcher(Math.log2(d / ecart) * .8); ecart = d; immobiliser(); return; }
+    if (!geste || e.pointerId !== geste.id) return;
+    const dx = Math.abs(pt.x - geste.x), dy = Math.abs(pt.y - geste.y);
+    if (!geste.acquis && geste.pres) { if (geste.souris ? dx + dy > 4 : dx > 7 && dx > dy * 1.1) acquerir(); else if (!geste.souris && dy > 9) { quitter(); return; } }
+    if (dx + dy > 9) geste.loin = true;
+    if (geste.acquis) { tirage.tirer(pt.x, pt.y); if (figee) c.dessiner(); }
+  }
+  function quitter() { if (geste) clearTimeout(geste.minuterie); geste = null; boite.classList.remove('est-tire'); }
+  function relever(e) {
+    doigts.delete(e.pointerId); if (!geste || e.pointerId !== geste.id) return; const q = geste;
+    if (q.base) { if (!q.loin && e.type === 'pointerup') { vol = viser(c.tactile ? 16 : 6); if (vol >= 0 && !dansLaBase[vol]) vol = -1; zoom = vol >= 0 ? 1 : 0; c.dessiner(); } }
+    else if (q.acquis) { vibrer(18); finir(tirage.lacher()); }
+    else if (!q.loin && e.type === 'pointerup' && !q.chaine) { if (tirage.phase === 'forme') rendre(); else if (q.pres) creer(q.x, q.y); }
+    quitter();
+  }
+  /* explorateur : molette ou pincement ; sans bille choisie, on approche de la plus proche du pointeur */
+  function approcher(d) { zoom = borne(zoom + d); if (zoom > .02 && vol < 0) { vol = viser(90); if (vol >= 0 && !dansLaBase[vol]) vol = -1; } c.dessiner(); }
   const ecoutes = [
-    [window, 'pointermove', (e) => { const r = boite.getBoundingClientRect(); pt.x = e.clientX - r.left; pt.y = e.clientY - r.top; const dans = e.target.closest && e.target.closest('[data-plongee]');
-      pt.la = !!dans && (e.pointerType === 'mouse' || c.tour.saisi) && !e.target.closest('a, button, label, .base3d__volet, .fiche3d__carte'); if (appui && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 7) appui = null; }],
-    [doc, 'pointerleave', () => { pt.la = false; }],
-    [boite, 'pointerdown', (e) => { const r = boite.getBoundingClientRect(); pt.x = e.clientX - r.left; pt.y = e.clientY - r.top; appui = e.button ? null : { x: e.clientX, y: e.clientY }; }],
-    [boite, 'pointerup', () => { if (!appui || defile > .2) return; appui = null; if (base.ouverte) return; const i = viser(c.tactile ? 16 : 4); if (i >= 0) choisir(g.famille[i]); else choisir(-1); }],
+    [window, 'pointermove', bouger], [doc, 'pointerleave', () => { pt.la = false; }], [boite, 'pointerdown', appuyer], [window, 'pointerup', relever], [window, 'pointercancel', relever],
+    [boite, 'touchmove', (e) => { if (geste && geste.acquis && e.cancelable) e.preventDefault(); }, true],
+    [boite, 'wheel', (e) => { if (!base.ouverte) return; e.preventDefault(); approcher(-e.deltaY * (e.ctrlKey ? .01 : .0014)); }, true],
+    [doc, 'keydown', (e) => { if (base.ouverte && (e.key === '+' || e.key === '=' || e.key === '-') && !e.ctrlKey && !e.metaKey) approcher(e.key === '-' ? -.25 : .25); }],
     [window, 'resize', () => mesurer()], [window, 'load', () => mesurer()]
   ];
-  ecoutes.forEach(([n, t, f]) => n.addEventListener(t, f, { passive: true }));
-  const legendes = tous('[data-famille3d]');
-  /* téléphone : les noms sont sous le texte, on remonte à la galaxie pour voir la famille s'assembler */
-  function ramener() { const y = Math.max(0, lieux.galaxie.y - c.hauteur * .2), l = window.SynboliMotion && window.SynboliMotion.lenis; if (l) l.scrollTo(y); else scrollTo({ top: y, behavior: figee ? 'auto' : 'smooth' }); }
-  legendes.forEach((e) => { const f = +e.dataset.famille3d; e.onclick = () => { choisir(f); if (famille >= 0 && c.largeur < 900) ramener(); }; e.onpointerenter = (v) => { if (v.pointerType === 'mouse') vedette = f; }; e.onpointerleave = () => { vedette = -1; }; e.onfocus = () => { if (e.matches(':focus-visible')) vedette = f; }; e.onblur = () => { vedette = -1; }; });
+  ecoutes.forEach(([n, t, f, actif]) => n.addEventListener(t, f, { passive: !actif }));
+
   /* la bille la plus proche de l'oeil sous le pointeur, à quelques pixels près */
   function viser(tolerance) {
     let m = -1, mz = 1e9; const { f, cx, cy } = V;
@@ -229,36 +254,72 @@ function fabriquer(c) {
     return m;
   }
 
-  /* ---- Fiche ---- */
+  /* Le polymère : fait à la main, par le bouton ou d'un appui sur une bille */
+  const fiche2 = un('[data-polymere3d]'), invite = un('[data-invite3d]'), boutonCreer = un('[data-polymere-creer]'), commandes = un('[data-commandes3d]'), annonce2 = un('[data-polymere-annonce]'), doigt = un('[data-doigt3d]'), defi2 = un('[data-polymere-defi]');
+  const tirage = tirage3D({ b, n: N, V, rayons: g.r, familles: g.famille, rendre: (i) => { voisinesDeRang(i); remettre(i); }, accrochee: () => vibrer(7) });
+  tirage.calme = figee;
+  const demo = { fini: figee, attente: 0 }, poly = { signe: false, attend: false, cibles: [0, 0, 0] };
+  const nomGrain = (f) => (FAMILLES[f].ton === 'grisClair' ? 'gris' : FAMILLES[f].ton);
+  function finir(nb) { if (nb) { poly.attend = true; c.dessiner(); } else fermerFiche(); }
+  function creer(px, py) {
+    fermerFiche(); demo.fini = true; invite.classList.add('est-suivie'); const l = c.largeur, serre = l < 900, x = px === undefined ? V.cx - (serre ? l * .12 : 60) : px, y = py === undefined ? V.cy + (serre ? 10 : 20) : py;
+    tirage.montrer(borne(x, l * (serre ? .3 : .55), l * .72), y, serre ? l * .27 : 190, serre ? 84 : 140, finir); c.dessiner();
+  }
+  /* les valeurs sont les moyennes des billes réellement tirées */
+  function ecrirePolymere() {
+    const n = tirage.nb, m = [0, 0, 0], parts = FAMILLES.map((_, f) => ({ f, n: 0 })), mot = un('[data-polymere-mot]'), liste = un('[data-polymere-familles]');
+    for (let a = 0; a < n; a++) { const i = tirage.qui[a]; parts[g.famille[i]].n++; for (let k = 0; k < 3; k++) m[k] += g.proprietes[i * 3 + k] / n; }
+    un('[data-polymere-nombre]').textContent = nombre(n); mot.textContent = n === 1 ? mot.dataset.un : mot.dataset.plusieurs;
+    liste.replaceChildren(...parts.filter((q) => q.n).sort((p, q) => q.n - p.n).map((q) => { const li = doc.createElement('li'), s = doc.createElement('span'); s.className = 'grain grain--' + nomGrain(q.f); s.setAttribute('aria-hidden', 'true'); li.append(s, noms[q.f] + ' ' + q.n); return li; }));
+    tous('[data-polymere-valeur]').forEach((e, k) => { e.textContent = nombre(VALEURS[k](m[k])) + '\u00a0' + UNITES[k]; });
+    versDefi(defi2, m); poly.cibles = m;
+  }
+  function ouvrirFiche() {
+    poly.attend = false; poly.signe = true; ecrirePolymere(); const clavier = doc.activeElement === boutonCreer; fiche2.hidden = false; commandes.classList.add('est-retiree'); if (clavier) defi2.focus({ preventScroll: true });
+    annonce2.textContent = [un('.polymere3d__titre').textContent.trim(), ...tous('li', fiche2).map((e) => e.textContent.trim()), ...tous('dl > div', fiche2).map((e) => e.children[0].textContent + ' ' + e.children[1].textContent)].join(', ');
+  }
+  function fermerFiche() { poly.attend = false; if (!poly.signe) return; poly.signe = false; const dedans = fiche2.contains(doc.activeElement); fiche2.hidden = true; commandes.classList.remove('est-retiree'); annonce2.textContent = ''; if (dedans) boutonCreer.focus({ preventScroll: true }); }
+  /* tout revient à son rang */
+  function rendre() { tirage.dissoudre(); fermerFiche(); c.dessiner(); }
+  boutonCreer.onclick = () => creer(); un('[data-polymere-refaire]').onclick = rendre;
+  /* au repos, la galaxie montre le geste elle même, jusqu'à ce que le visiteur l'ait fait */
+  function demontrer(p, dt) {
+    if (demo.fini || p > .02 || base.ouverte || depuisEntree < 3.4 || doc.querySelector('dialog[open]')) { if (demo.en && tirage.nb && !geste) { tirage.dissoudre(); } demo.en = false; return; }
+    if (demo.en) { if (tirage.phase === 'forme' && tirage.age > 4.2) { tirage.dissoudre(); demo.en = false; demo.attente = -5; } return; }
+    demo.attente += pt.la && pt.vite > 60 ? 0 : dt; if (demo.attente < 1.6 || geste || c.tour.saisi) return;
+    const l = c.largeur, serre = l < 900; demo.en = true; tirage.montrer(V.cx - (serre ? l * .12 : 60), V.cy + 14, serre ? l * .27 : 190, serre ? 84 : 140);
+  }
+
+  /* Fiche d'une bille survolée ou visée */
   const fiche = un('[data-fiche3d]'), carte = un('[data-fiche-carte]'), filFiche = un('[data-fiche-fil]'), ficheNom = un('[data-fiche-nom]'), fichePuce = un('.grain', fiche), ficheVal = tous('[data-fiche-valeur]'), ficheJauges = tous('.jauge3d i');
-  const F = { cle: '', x: 0, y: 0, l: 0, h: 0 };
-  function ecrireFiche(cle, f, nom, valeurs) {
-    if (F.cle === cle) return; F.cle = cle; fiche.hidden = !cle; if (!cle) return;
-    ficheNom.textContent = nom; fichePuce.className = 'grain grain--' + (FAMILLES[f].ton === 'grisClair' ? 'gris' : FAMILLES[f].ton);
-    valeurs.forEach((v, k) => { ficheVal[k].textContent = nombre(VALEURS[k](v)) + '\u00a0' + UNITES[k]; ficheJauges[k].style.setProperty('--v', v.toFixed(3)); });
+  const F = { cle: -1, x: 0, y: 0, l: 0, h: 0 };
+  function ecrireFiche(i) {
+    if (F.cle === i) return; F.cle = i; fiche.hidden = i < 0; if (i < 0) return;
+    ficheNom.textContent = nomDe(i); fichePuce.className = 'grain grain--' + nomGrain(g.famille[i]);
+    for (let k = 0; k < 3; k++) { const v = g.proprietes[i * 3 + k]; ficheVal[k].textContent = nombre(VALEURS[k](v)) + '\u00a0' + UNITES[k]; ficheJauges[k].style.setProperty('--v', v.toFixed(3)); }
     F.l = carte.offsetWidth; F.h = carte.offsetHeight; F.neuve = true; fiche.classList.remove('est-la'); void fiche.offsetWidth; fiche.classList.add('est-la');
   }
   function placerFiche(px, py, r, dt) {
-    const aGauche = px + r + 64 + F.l > c.largeur - 20, y = borne(py - F.h * .42, 84, c.hauteur - F.h - 16), x = aGauche ? Math.max(12, px - r - 64 - F.l) : px + r + 64;
+    const serre = c.largeur < 900, aGauche = px + r + 64 + F.l > c.largeur - 20, y = serre ? py + r + 34 : borne(py - F.h * .42, 84, c.hauteur - F.h - 16), x = serre ? (c.largeur - F.l) / 2 : aGauche ? Math.max(12, px - r - 64 - F.l) : px + r + 64;
     if (F.neuve || figee) { F.x = x; F.y = y; F.neuve = false; } else { F.x = vers(F.x, x, 12, dt); F.y = vers(F.y, y, 12, dt); }
     carte.style.transform = `translate(${F.x.toFixed(1)}px,${F.y.toFixed(1)}px)`;
-    const bx = aGauche ? F.x + F.l : F.x, by = F.y + 26, a = Math.atan2(by - py, bx - px), d = Math.hypot(bx - px, by - py) - r - 3;
+    const bx = serre ? px : aGauche ? F.x + F.l : F.x, by = serre ? F.y : F.y + 26, a = Math.atan2(by - py, bx - px), d = Math.hypot(bx - px, by - py) - r - 3;
     filFiche.style.transform = `translate(${(px + Math.cos(a) * (r + 3)).toFixed(1)}px,${(py + Math.sin(a) * (r + 3)).toFixed(1)}px) rotate(${a.toFixed(3)}rad) scaleX(${Math.max(d, 0).toFixed(1)})`;
   }
 
-  /* ---- Vue : une composition en pixels (centre, focale), une distance, une hauteur ---- */
-  const V = { f: 900, cx: 0, cy: 0 }, A = new T.Matrix4(), R1 = new T.Matrix4(), R2 = new T.Matrix4(), W = new T.Matrix4(), W2 = new T.Matrix4(), S = new T.Matrix4(), cible = new T.Vector3(), tmp = new T.Vector3();
-  function composer(l) { /* place de la galaxie dans l'ouverture */
-    const p = lieux.galaxie, etroit = c.largeur < 900;
-    if (etroit && relais) { l.cx = c.largeur * .52; l.cy = lieux.passage.y + c.hauteur * .42; l.R = c.largeur * .62; l.e = 34; l.roulis = -24; }
-    else if (etroit) { l.cx = p.x + p.l * .58; l.cy = p.y + p.h * .5; l.R = Math.min(p.l * .66, p.h * .74); l.e = 40; l.roulis = -24; }
-    else { l.cx = p.x + p.l * .585; l.cy = p.y + p.h * .47; l.R = Math.min(p.l * .7, p.h * .71); l.e = 37; l.roulis = -18; }
+  /* Vue : une composition en pixels (centre, focale), une distance, une hauteur */
+  const A = new T.Matrix4(), R1 = new T.Matrix4(), R2 = new T.Matrix4(), W = new T.Matrix4(), W2 = new T.Matrix4(), S = new T.Matrix4(), cible = new T.Vector3(), tmp = new T.Vector3();
+  function composer(l) { /* la galaxie remplit son cadre et déborde : à droite et en bas sur ordinateur, d'un bord à l'autre sur téléphone */
+    const p = lieux.galaxie, L = c.largeur;
+    if (L < 900 && relais) { l.cx = L * .52; l.cy = lieux.passage.y + c.hauteur * .42; l.R = L * .66; l.e = 34; l.roulis = -24; }
+    else if (L < 900) { l.cx = L * .53; l.cy = p.y + p.h * .44; l.R = Math.max(L * .74, Math.min(p.h * .6, L * .92)); l.e = 46; l.roulis = -26; }
+    else { l.cx = p.x + (L - p.x) * .5; l.cy = lieux.haut + c.hauteur * .5; l.R = Math.min(L * .42, c.hauteur * .7); l.e = 36; l.roulis = -18; }
   }
   let relais = false;   /* téléphone : le texte défile sur la galaxie, elle sort donc avec lui et revient dans le passage, où l'on plonge */
   const comp = { cx: 0, cy: 0, R: 1, e: 0, roulis: 0 };
 
   /* tout ce qui sert à chaque image est créé une fois pour toutes */
-  const RIEN = []; let pas = 0;
+  const RIEN = []; let pas = 0, recul = 0, avantOy = 0;
   const va = (v, x, k) => (figee ? x : vers(v, x, k, pas));
   function situer(d, er, az, hausse, m) {
     c.camera.rotation.set(-er, az, 0, 'YXZ'); c.camera.position.set(Math.sin(az) * Math.cos(er) * d, Math.sin(er) * d + hausse, Math.cos(az) * Math.cos(er) * d).add(cible);
@@ -272,22 +333,24 @@ function fabriquer(c) {
     if (figee) depuisEntree = 99;
     if (vuChange !== base.change) filtrer();
     plein = va(plein, base.ouverte ? 1 : 0, 3.4); if (plein < .0005) plein = 0; if (plein > .9995) plein = 1;
-    const oy = hautBoite(), L = c.largeur, H = c.hauteur, serre = L < 900; relais = serre && !base.ouverte && !figee && oy > lieux.textes[1][1] - 16;
+    const oy = hautBoite(), L = c.largeur, H = c.hauteur, serre = L < 900; relais = serre && !base.ouverte && !figee && oy > lieux.suite - 16;
     defile = va(defile, figee || base.ouverte ? 0 : serre ? borne((oy - lieux.passage.y) / H / .52 + .54) : borne(O.defile || 0), 11); const p = defile * (1 - plein);
-    avancee = figee ? (famille >= 0 ? 9 : 0) : borne(avancee + (famille >= 0 && p < .12 ? dt : -dt * 1.7), 0, 2.4); if (famille >= 0 && p >= .12) choisir(-1);
-    const kF = doux(avancee / 1.1); if (montage && avancee <= 0) demonter();
-    if (famille >= 0 && !figee) { repos = c.tour.saisi || Math.abs(c.tour.vx) > .1 || pt.la && pt.vite > 30 ? 0 : repos + dt; if (repos > 9) choisir(-1); }
+    /* pendant le geste la galaxie recule un peu, puis tout à fait quand la chaîne prend forme */
+    const kF = doux(recul = va(recul, tirage.phase === 'forme' ? 1 : tirage.phase === 'tire' ? .36 : 0, 2.6));
+    if (p > .14 && tirage.nb && !geste) rendre();
+    zk = va(zk, base.ouverte ? zoom : 0, 3.6); if (zk < .002 && !zoom) { zk = 0; vol = -1; }
 
     /* composition */
     composer(comp);
     let cx = comp.cx, cy = comp.cy - oy, R = comp.R, e = comp.e, roulis = comp.roulis;
     if (plein && lieux.base) { const k = doux(plein), q = lieux.base; cx = melange(cx, q.x + q.l * .5, k); cy = melange(cy, q.y + q.h * .54, k); R = melange(R, L < 900 ? Math.min(q.l * .64, q.h * .84) : Math.min(q.l * .46, q.h * .66), k); e = melange(e, 30, k); roulis = melange(roulis, -9, k); }
-    const plonge = doux(p / .94), a = lisse(0, .5, p), f0 = R * D0 / RAYON, D = melange(D0, -9.5, plonge) + (depuisEntree < 3.2 ? (1 - amorti(depuisEntree / 3)) * 3.2 : 0) + kF * 3.2;
+    const plonge = doux(p / .94), a = lisse(0, .5, p), f0 = R * D0 / RAYON, D = melange(melange(D0, -9.5, plonge) + (depuisEntree < 3.2 ? (1 - amorti(depuisEntree / 3)) * 3.2 : 0) + kF * 3.4, 3.3, zk);
     V.f = melange(f0, Math.max(L, H) * 1.35, lisse(.62, .98, p)); V.cx = melange(cx, L / 2, a); V.cy = melange(cy, H / 2, a);
-    e = melange(e, 9, a) + c.tour.y / RAD * .5 - c.pointeur.y * 2.2 * (1 - a); const az = c.pointeur.x * .045 * (1 - a);
+    e = melange(e, 9, a) + c.tour.y / RAD * .5 - c.pointeur.y * 2.2 * (1 - a); const az = (c.pointeur.x * .07 + (figee ? 0 : Math.sin(temps * .23) * .05)) * (1 - a);
     const tourne = ANGLE + (figee ? 0 : temps * .02) + c.tour.x + plonge * .5;
     A.makeRotationZ(roulis * RAD * (1 - a * .6)).multiply(R1.makeRotationX(5 * RAD)).multiply(R2.makeRotationY(tourne));
-    cible.set(0, 0, 0); if (montage) { tmp.fromArray(montage.centre).applyMatrix4(A); cible.addScaledVector(tmp, kF * .5); }
+    cible.set(0, 0, 0); if (vol >= 0) { tmp.set(g.x[vol], g.y[vol], g.z[vol]); if (zk < .05) vise.copy(tmp); else vise.lerp(tmp, figee ? 1 : 1 - Math.exp(-4 * dt)); }
+    if (zk > 0) cible.copy(vise).applyMatrix4(A).multiplyScalar(doux(zk));
     const er = e * RAD, hausse = Math.sin(borne(p / .9) * Math.PI) * .85;
     if (p > .001) situer(Math.max(D, 3.4), er, az, hausse, W2);
     situer(D, er, az, hausse, W); if (p <= .001) W2.copy(W);
@@ -299,16 +362,15 @@ function fabriquer(c) {
     if (dt > 0) { pt.vx = vers(pt.vx, (pt.x - pt.avantX) / dt, 14, dt); pt.vy = vers(pt.vy, (pt.y - pt.avantY) / dt, 14, dt); pt.avantX = pt.x; pt.avantY = pt.y; }
     pt.vite = Math.hypot(pt.vx, pt.vy); pt.force = va(pt.force, pt.la && depuisEntree > 1.6 ? borne(.42 + pt.vite / 900, 0, 1.25) : 0, 7);
     const portee = Math.min(130, L * .2) * (p > .6 ? .8 : 1), pousse = pt.force > .01, amp = Math.min(54, L * .09) * pt.force, qx = (pt.x - V.cx) / V.f, qy = -(pt.y - V.cy) / V.f;
-    for (let k = 0; k < 7; k++) taille[k] = va(taille[k], vedette < 0 || base.ouverte ? 1 : vedette === k ? 1.16 : .62, 7);
     const petit = va(b.poudre === undefined ? 1 : b.poudre, base.ouverte ? 0 : 1, 5); b.poudre = petit;
-    const entre = depuisEntree < 3.4, fin = Math.min(total, b.limite), secoue = dt > 0 && !figee, raide = 74, frein = 9.5;
+    const entre = depuisEntree < 3.4, ouvre = p > .05 || zk > .1, ccx = (tirage.cadre.x - V.cx) / V.f, ccy = -(tirage.cadre.y - V.cy) / V.f, fin = Math.min(total, b.limite), secoue = dt > 0 && !figee, raide = 74, frein = 9.5;
 
     for (let i = 0; i < fin; i++) {
-      const j = i * 4; let x = g.x[i], y = g.y[i], z = g.z[i], r = g.r[i] * (i < N ? taille[g.famille[i]] : i < POUDRE ? 1 : petit);
+      const j = i * 4; let x = g.x[i], y = g.y[i], z = g.z[i], r = g.r[i] * (i < POUDRE ? 1 : petit);
       if (i >= N && i < POUDRE) { /* premier plan, attaché à l'image et non au disque */
-        const s = PREMIER[i - N], d = s[2] - plonge * 13 - kF * -3 + (entre ? (1 - amorti((depuisEntree - .9) / 1.6)) * -4 : 0), q = 1 + Math.sin(temps * .5 + i) * .012;
-        x = (cx + s[0] * R - V.cx) / V.f * s[2]; y = -(cy + s[1] * R * q - V.cy) / V.f * s[2]; z = -d; r *= (1 - plein) * R / 450 * (450 * D0 / RAYON) / V.f * melange(1, .6, kF);
-        x += -c.pointeur.x * .05; y += -c.pointeur.y * .04;
+        const s = PREMIER[i - N], d = s[2] - plonge * 13 + kF * 5 + (entre ? (1 - amorti((depuisEntree - .9) / 1.6)) * -4 : 0), pr = D0 / s[2] - 1;
+        x = (cx + s[0] * R - V.cx) / V.f * s[2]; y = -(cy + s[1] * R - (relais || p > 0 ? 0 : oy * pr * .3) - V.cy) / V.f * s[2]; z = -d; r *= (1 - plein) * R / V.f * D0 / RAYON;
+        x += (-c.pointeur.x * .09 + (figee ? 0 : Math.sin(temps * .31 + i * 1.7) * .035)) * pr; y += (-c.pointeur.y * .07 + (figee ? 0 : Math.cos(temps * .27 + i * 2.1) * .03)) * pr;
       } else {
         if (entre) { /* la galaxie se déroule du coeur vers le bord */
           const t = (depuisEntree - .1 - part[i] * .95 - g.grain[i] * .3) / 1.5; if (t <= 0) { pos[j + 3] = 0; continue; }
@@ -326,13 +388,17 @@ function fabriquer(c) {
         }
         const vx = m[0] * x + m[4] * y + m[8] * z + m[12], vy = m[1] * x + m[5] * y + m[9] * z + m[13], vz = m[2] * x + m[6] * y + m[10] * z + m[14];
         x = vx - hx * chute[i]; y = vy - hy * chute[i]; z = vz - hz * chute[i]; if (lx[i]) { x += lx[i] * 1.4; z += lz[i]; }
-        if (p > .05 && z > -2.8 && z < 0) { /* on plonge : les billes s'ouvrent devant l'objectif au lieu de le toucher */
+        if (kF > .01) { /* la galaxie s'écarte derrière la chaîne */
+          const dx = x + ccx * z, dy = y + ccy * z, e = 1 + kF * .5 * Math.exp((dx * dx + dy * dy) * -.05); x = e * dx - ccx * z; y = e * dy - ccy * z; }
+        if (ouvre && z > -2.8 && z < 0 && i !== vol) { /* on plonge : les billes s'ouvrent devant l'objectif au lieu de le toucher */
           const o = Math.hypot(x, y) + .001, k = 1 + lisse(2.8, .5, -z) * (r * 1.3 + .5) * Math.exp(-o * .7) / o; x *= k; y *= k; }
       }
       pos[j] = x; pos[j + 1] = y; pos[j + 2] = z; pos[j + 3] = z > -.05 ? 0 : r;
     }
 
-    if (montage) assembler(kF, dt);
+    if (p < .5) { tirage.cadre.y = lieux.chaine - oy; tirage.tour = c.tour.x * 1.2; demontrer(p, dt); if (oy !== avantOy) tirage.suivre(oy - avantOy); if (tirage.nb || tirage.retours) tirage.poser(dt, temps); }
+    avantOy = oy; b.ombrer(tirage.qui, tirage.nb);
+    if (poly.attend && tirage.phase === 'forme' && tirage.age > .85) ouvrirFiche();
     if (p > .16) enfiler(p, oy, dt, W2.elements); else if (garnie) { fil.forEach((q) => { voisinesDeRang(q.i); remettre(q.i); }); b.voisinesChangees(); garnie = false; }
     if (plein > .01 || partants.length) monterRetenus(dt);
 
@@ -340,7 +406,7 @@ function fabriquer(c) {
     if (secoue) {
       const tenue = survol;
       for (let i = 0; i < fin; i++) {
-        const j = i * 4, r = pos[j + 3]; if (r <= 0) continue; let tx = 0, ty = 0, tz = 0; const z = -pos[j + 2];
+        const j = i * 4, r = pos[j + 3]; if (r <= 0 || i < N && tirage.pris[i]) continue; let tx = 0, ty = 0, tz = 0; const z = -pos[j + 2];
         if (pousse && z > .3) { const dx = pos[j] - qx * z, dy = pos[j + 1] - qy * z, px = V.f / z, d = Math.hypot(dx, dy) * px;
           if (d < portee && i !== tenue) { const w = 1 - d / portee, k = w * w * amp / px / Math.max(d / px, .02) / (.72 + r * 1.4); tx = dx * k; ty = dy * k; tz = -w * w * .35 * pt.force; } }
         if (i === tenue) { tz = Math.min(1.5, z * .16) * gonfle; }
@@ -353,14 +419,13 @@ function fabriquer(c) {
     }
 
     /* bâtonnets, une fois les billes à leur place */
-    sticks.debut(); if (montage && kF > .5) { const q = montage, l = q.m.liens; for (let a = 0; a < l.length; a++) { const u = l[a][0], v = l[a][1], k = lisse(.86, 1, Math.min(q.k[u], q.k[v])); if (k > 0) sticks.poser(pos, q.membres[u], q.membres[v], .062 * q.echelle, k); } } sticks.fin();
+    sticks.debut(); tirage.maillons(sticks); sticks.fin();
 
     survoler(p, dt); if (plein > 0 || base.ouverte) compter(dt);
 
     /* optique : la netteté est sur la galaxie, puis sur la chaîne ; le lointain se perd dans la page */
-    const o = b.oeil, k1 = lisse(.7, 1, p); o.focale = V.f; o.net = melange(melange(Math.max(D - 1, 2.5), ZF, kF), 10, k1); o.ouverture = melange(melange(3.4, 11, kF), 5, k1) * (L < 900 ? .7 : 1);
-    const k2 = lisse(.3, .62, p); o.brume[0] = melange(Math.max(D, 3) + (kF ? -4 * kF : -1), 14, k2); o.brume[1] = o.brume[0] + melange(8.5, 3.6, kF); o.brume[2] = melange(.8, .84, kF) * (1 - k2); o.proche = PROCHE;
-    if (montage) { o.brume[0] = melange(D - 1, ZF + 1.1, kF); }
+    const o = b.oeil, k1 = lisse(.7, 1, p); o.focale = V.f; o.net = melange(melange(melange(Math.max(D - 1, 2.5), D, zk), ZF, kF), 10, k1); o.ouverture = melange(melange(3.6 + zk * 3, 13, kF), 5, k1) * (L < 900 ? .7 : 1); o.avant = melange(.3, 1, Math.max(k1, zk));
+    const k2 = lisse(.3, .62, p); o.brume[0] = melange(Math.max(D, 3) - 1 - kF * 3.5, 14, k2); o.brume[1] = o.brume[0] + melange(8.5, 3.6, kF); o.brume[2] = melange(.8, .84, kF) * (1 - k2); o.proche = PROCHE;
     const libre = (serre ? 1 - lisse(.5, .7, p) : 1 - lisse(.16, .32, p)) * (1 - plein);
     if (libre > .001 && lieux.textes.length) b.reserve(lieux.textes, L < 900 ? 26 : 34, libre, oy); else b.reserve(RIEN);
     if (p < .6) { S.makeTranslation(0, -sol, 0).multiply(c.camera.matrixWorld); b.recevoir(S, 9.5, 9.5); b.fuite.set(.3, -.35, .34); b.force = (c.sombre ? .34 : .2) * (1 - lisse(.08, .4, p)) * (1 - kF * .6) * borne(depuisEntree / 1.6); }
@@ -368,21 +433,6 @@ function fabriquer(c) {
     if (tonsSales) { b.tonsChanges(); tonsSales = false; }
     b.dessiner();
   }
-  const ZF = 6.4, PROCHE = [.4, 1];
-
-  /* la famille choisie : ses billes viennent devant l'objectif, prennent leur place dans le motif, la chaîne vrille doucement */
-  function assembler(kF, dt) {
-    const q = montage, M = q.m, etroit = c.largeur < 900, bord0 = etroit ? 26 : lieux.textes[0][2] + 74, bord1 = c.largeur - (etroit ? 26 : 34), large = Math.min(bord1 - bord0, 860), s = Math.min(large / (M.longueur + .6), lieux.galaxie.h * .27) * ZF / V.f; q.echelle = s;
-    const x0 = ((bord0 + bord1) / 2 - V.cx) / V.f * ZF, y0 = -(comp.cy - hautBoite() - V.cy) / V.f * ZF, vr = (figee ? .5 : temps * .32) + c.tour.x * 1.4, cr = Math.cos(vr), sr = Math.sin(vr);
-    for (let a = 0; a < q.membres.length; a++) {
-      const i = q.membres[a], j = i * 4, k = doux((avancee - q.retard[a]) / 1.05); q.k[a] = k; if (k <= 0) continue;
-      const x = M.x[a], yy = M.y[a], zz = M.z[a], tw = x * .16, ct = Math.cos(tw), st = Math.sin(tw), y1 = yy * ct - zz * st, z2 = yy * st + zz * ct;
-      const y = y1 * cr - z2 * sr + Math.sin(x * .62 + .4) * .5, z = y1 * sr + z2 * cr + Math.cos(x * .5) * .35, arc = Math.sin(k * Math.PI) * .6;
-      pos[j] = melange(pos[j], x0 + x * s, k); pos[j + 1] = melange(pos[j + 1], y0 + y * s, k) + arc * (q.retard[a] - .5) * .8; pos[j + 2] = melange(pos[j + 2], -ZF + z * s, k) + arc; pos[j + 3] = melange(pos[j + 3], M.r[a] * s * 1.12, k);
-      const t = M.tons[a]; if (t !== 'famille') { const u = c.teintes[t]; ton[j] = melange(teinteBase[i * 3], u.r, k); ton[j + 1] = melange(teinteBase[i * 3 + 1], u.g, k); ton[j + 2] = melange(teinteBase[i * 3 + 2], u.b, k); tonsSales = true; }
-    }
-  }
-
   /* la chaîne du défilement : détachées de la galaxie, les billes passent devant l'écran puis se posent sur le tracé */
   function enfiler(p, oy, dt, w) {
     if (!fil.length) return;
@@ -410,39 +460,24 @@ function fabriquer(c) {
     for (let a = partants.length - 1; a >= 0; a--) { const q = partants[a]; q.k -= figee ? 1 : dt / .8; if (q.k <= 0) partants.splice(a, 1); else presenter(q.i, q.k, lieux.retenus[q.p], q.p); }
   }
 
-  /* la bille sous le pointeur sort du rang avec sa fiche ; une famille assemblée montre la sienne */
-  let fixee = 0, tournable = true, etiquete = null;
+  /* la bille sous le pointeur sort du rang avec sa fiche ; dans l'explorateur, celle qu'on a rejointe garde la sienne */
+  let fixee = 0, tournable = true;
   function survoler(p, dt) {
-    let f = -1, cle = '';
-    if (montage && avancee > 1.3) { f = montage.f; cle = 'f' + f; if (F.cle !== cle) ecrireFiche(cle, f, noms[f], montage.moyenne); }
-    const peut = !montage && p < .1 && pt.la && !c.tour.saisi && depuisEntree > 2.6;
-    if (survol >= 0) { const j = survol * 4, z = -pos[j + 2], d = Math.hypot(V.cx + pos[j] / z * V.f - pt.x, V.cy - pos[j + 1] / z * V.f - pt.y); if (!peut || d > Math.max(pos[j + 3] / z * V.f * 1.25, 12) + 6 || monte[survol]) { survol = -1; gonfle = 0; fixee = 0; } }
-    if (peut && survol < 0 && pt.vite < 420) { fixee += dt; if (fixee > .07) { const i = viser(2); if (i >= 0 && !monte[i] && dansLaBase[i]) { survol = i; gonfle = .01; } } } else if (survol < 0) fixee = 0;
-    if (survol >= 0) { gonfle = vers(gonfle, 1, 10, dt); cle = 'b' + survol; if (F.cle !== cle) ecrireFiche(cle, g.famille[survol], nomDe(survol), [0, 1, 2].map((k) => g.proprietes[survol * 3 + k])); }
-    if (!cle && F.cle) ecrireFiche('');
-    if (boite.classList.contains('sur-bille') !== survol >= 0) boite.classList.toggle('sur-bille', survol >= 0);
-    /* l'étiquette du curseur ne se montre que près de la galaxie, et s'efface devant une fiche */
-    const montrer = p < .2 && survol < 0 && !montage && pt.la && Math.hypot(pt.x - V.cx, pt.y - V.cy) < comp.R * 1.1;
-    if (montrer !== etiquete) { etiquete = montrer; boite.setAttribute('data-curseur', montrer ? INVITE : ''); if (boite.matches(':hover')) boite.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); }
+    const posee = base.ouverte && vol >= 0 && zoom > .5, peut = !posee && tirage.phase === 'repos' && !geste && p < .1 && pt.la && !c.tour.saisi && depuisEntree > 2.6;
+    if (survol >= 0 && survol !== vol) { const j = survol * 4, z = -pos[j + 2], d = Math.hypot(V.cx + pos[j] / z * V.f - pt.x, V.cy - pos[j + 1] / z * V.f - pt.y); if (!peut || d > Math.max(pos[j + 3] / z * V.f * 1.25, 12) + 6 || monte[survol] || tirage.pris[survol]) { survol = -1; gonfle = 0; fixee = 0; } }
+    else if (survol >= 0 && !posee) { survol = -1; gonfle = 0; }
+    if (posee && survol !== vol && (zk > .7 || figee)) { survol = vol; gonfle = .01; }
+    if (peut && survol < 0 && pt.vite < 420) { fixee += dt; if (fixee > .07) { const i = viser(2); if (i >= 0 && !monte[i] && dansLaBase[i] && !tirage.pris[i]) { survol = i; gonfle = .01; } } } else if (survol < 0) fixee = 0;
+    if (survol >= 0) gonfle = vers(gonfle, posee ? 0 : 1, 10, dt);
+    ecrireFiche(survol);
+    const proche = survol >= 0 || peut && viser(24) >= 0; if (boite.classList.contains('sur-bille') !== proche) boite.classList.toggle('sur-bille', proche);
     if (p < .3 !== tournable) { tournable = !tournable; boite.classList.toggle('est-tournable', tournable); }
     if (survol >= 0) { const j = survol * 4, z = -pos[j + 2]; placerFiche(V.cx + pos[j] / z * V.f, V.cy - pos[j + 1] / z * V.f, pos[j + 3] / z * V.f, dt); }
-    else if (cle) { const q = montage, etroit = c.largeur < 900; if (q.ancre === undefined) q.ancre = ancrer(q, etroit);
-      const j = q.ancre * 4, z = -pos[j + 2]; placerFamille(V.cx + pos[j] / z * V.f, V.cy - pos[j + 1] / z * V.f, pos[j + 3] / z * V.f, etroit); }
+    /* le doigt imaginaire de la démonstration */
+    const d = tirage.seule && !figee ? borne(tirage.seule.t * 8) * lisse(1.05, .95, tirage.seule.t) : 0;
+    if (d !== doigtVu) { doigtVu = d; doigt.style.opacity = d.toFixed(2); } if (d) doigt.style.transform = `translate(${tirage.x.toFixed(1)}px,${tirage.y.toFixed(1)}px)`;
   }
-  /* l'atome qui tient la fiche : le plus haut du milieu de la chaîne, le plus bas sur téléphone */
-  function ancrer(q, etroit) {
-    let m = q.membres[0], my = 1e9;
-    q.membres.forEach((i, a) => { const j = i * 4, y = (V.cy + pos[j + 1] / pos[j + 2] * V.f) * (etroit ? -1 : 1); if (q.m.tons[a] === 'famille' && y < my - 2 && Math.abs(q.m.x[a]) < q.m.longueur * .3) { my = y; m = i; } });
-    return m;
-  }
-  /* fiche d'une famille : au dessus de la chaîne sur ordinateur, dessous sur téléphone, tenue par un filet vertical */
-  function placerFamille(px, py, r, etroit) {
-    const x = etroit ? (c.largeur - F.l) / 2 : borne(px - F.l * .5, 12, c.largeur - F.l - 16), y = etroit ? borne(lieux.galaxie.y + lieux.galaxie.h - hautBoite() - 16, py + r + 30, c.hauteur - F.h - 8) : Math.max(84, py - r - 54 - F.h); F.neuve = false;
-    if (F.pose !== F.cle || figee) { F.x = x; F.y = y; F.pose = F.cle; } else { F.x += (x - F.x) * .06; F.y += (y - F.y) * .06; }
-    carte.style.transform = `translate(${F.x.toFixed(1)}px,${F.y.toFixed(1)}px)`;
-    const bx = borne(px, F.x + 20, F.x + F.l - 20), by = etroit ? F.y : F.y + F.h, a = Math.atan2(by - py, bx - px), d = Math.hypot(bx - px, by - py) - r - 2;
-    filFiche.style.transform = `translate(${(px + Math.cos(a) * (r + 2)).toFixed(1)}px,${(py + Math.sin(a) * (r + 2)).toFixed(1)}px) rotate(${a.toFixed(3)}rad) scaleX(${Math.max(d, 0).toFixed(1)})`;
-  }
+  let doigtVu = 0;
 
   teinter(); b.voisinesChangees();
   doc.addEventListener('ouverture:entree', () => { if (depuisEntree < 0) depuisEntree = 0; dejaVue = true; }, { once: true });
@@ -450,17 +485,17 @@ function fabriquer(c) {
   /* la toile a pu être rendue pendant qu'on était loin : elle revient sans rejouer l'entrée */
   if (dejaVue) { depuisEntree = 99; defile = borne(O.defile || 0); }
   scene = {
-    choisir, mesurer, reveiller() { c.dessiner(); },
-    etat: () => ({ depuisEntree, plein, defile, famille, compte, survol, montage: !!montage, billes: total, fil: fil.length, infos: { ...c.rendu.info.render } }),
+    mesurer, reveiller() { c.dessiner(); }, rendre(tout) { if (tirage.phase === 'forme' || !tout) rendre(); zoom = 0; },
+    etat: () => ({ depuisEntree, plein, defile, compte, survol, zoom: zk, vol, phase: tirage.phase, chaine: tirage.nb, retours: tirage.retours, tour: c.tour.x, billes: total, fil: fil.length, vue: { ...V }, infos: { ...c.rendu.info.render } }),
     avancer(s) { for (let t = 0; t < s; t += 1 / 30) image(1 / 30); },
     mesurerImage(n = 60) { const t = performance.now(); for (let k = 0; k < n; k++) image(1 / 60); return (performance.now() - t) / n; }
   };
   return {
     image(dt) { image(dt); },
-    fixe() { figee = c.calme; image(0); },
+    fixe() { figee = tirage.calme = c.calme; image(0); },
     taille() { mesurer(); },
-    theme() { teinter(); if (garnie || montage) { /* les teintes mêlées se recalculent à l'image suivante */ } },
+    theme() { teinter(); },
     allege(k) { b.limite = POUDRE + Math.round(POUSSIERE * (k === 1 ? .35 : 0)); },
-    detruire() { ecoutes.forEach(([n, t, f]) => n.removeEventListener(t, f)); legendes.forEach((e) => { e.onclick = e.onpointerenter = e.onpointerleave = e.onfocus = e.onblur = null; }); guet.disconnect(); ecrireFiche(''); b.detruire(); scene = null; }
+    detruire() { ecoutes.forEach(([n, t, f]) => n.removeEventListener(t, f)); quitter(); boutonCreer.onclick = null; guet.disconnect(); ecrireFiche(-1); fermerFiche(); b.detruire(); scene = null; }
   };
 }

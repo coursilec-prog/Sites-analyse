@@ -73,11 +73,6 @@
   .ind-apps.est-pret .ind-app__tete:nth-last-child(2) .ind-app__bouton,
   .ind-apps.est-pret .ind-app__tete:last-of-type .ind-app__bouton { border-bottom: 1px solid var(--ligne); }
   .ind-apps.est-pret .ind-app__bouton { min-height: 96px; padding: 22px 0; }
-  .ind-apps.est-pret .ind-app__bouton:hover { padding-left: 12px; }
-  .ind-apps.est-pret .ind-app__bouton[aria-expanded="true"] { padding-left: 12px; }
-  .ind-apps.est-pret .ind-app__bouton::after { content: ''; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px; background: var(--encre);
-    transform: scaleY(0); transform-origin: top center; transition: transform .45s var(--courbe); }
-  .ind-apps.est-pret .ind-app__bouton[aria-expanded="true"]::after { transform: none; }
   .ind-apps.est-pret .ind-app__bouton:not([aria-expanded="true"]) .ind-app__nom { color: var(--texte-doux); }
   .ind-apps.est-pret .ind-app__bouton:not([aria-expanded="true"]):hover .ind-app__nom { color: var(--encre); }
   .ind-apps.est-pret .ind-app__signe::before { display: none; }
@@ -126,19 +121,18 @@
 
 .ind-offres { margin-top: clamp(56px, 7vw, 104px); }
 .ind-offres__titre { padding-bottom: 12px; border-bottom: 1px solid var(--encre); font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--texte-doux); }
-.ind-offre { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--ligne);
+.ind-offre { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; align-items: start; padding: 24px 0; border-bottom: 1px solid var(--ligne);
   color: inherit; text-decoration: none; transition: padding .45s var(--courbe); }
-.ind-offre .sceau { grid-row: 1 / span 2; }
-.ind-offre__besoin { grid-column: 2; align-self: end; font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--offre-texte); }
-.ind-offre__nom { grid-column: 2; align-self: start; font-size: clamp(1.1875rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.25; letter-spacing: -.014em; }
+.ind-offre__besoin { font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
+.ind-offre__nom { font-size: clamp(1.5rem, 2vw, 1.875rem); font-weight: 500; line-height: 1.25; letter-spacing: -.014em; }
 .ind-offre__texte { grid-column: 1 / -1; max-width: 34em; margin-top: 12px; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
 .ind-offre__livre { grid-column: 1 / -1; display: inline-flex; align-items: baseline; gap: 10px; margin-top: 8px; font-size: .9375rem; font-weight: 500; line-height: 1.45; }
 @media (min-width: 900px) {
-  .ind-offre { grid-template-columns: 48px repeat(11, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: var(--gouttiere); padding: 28px 0; }
-  .ind-offre__besoin, .ind-offre__nom { grid-column: 2 / span 3; }
+  .ind-offre { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: var(--gouttiere); padding: 28px 0; }
+  .ind-offre__besoin, .ind-offre__nom { grid-column: 1 / span 4; }
   .ind-offre__texte { grid-area: 1 / 5 / span 2 / span 4; margin: 0; }
   .ind-offre__livre { grid-area: 1 / 9 / span 2 / span 3; margin: 0; }
-  .ind-offre:hover { padding-left: 12px; }
+  .ind-offre:hover .ind-offre__nom { color: var(--offre-texte); }
 }
 
 /* 6. Galerie « In this application » : petites figures légendées ; défilement à aimantation sur téléphone */

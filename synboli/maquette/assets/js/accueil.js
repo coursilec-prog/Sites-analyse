@@ -99,7 +99,7 @@
         if (!large) {
           /* téléphone : le texte défile naturellement, les lignes du titre se dissolvent en passant sous l'en-tête */
           var fonte = gs.timeline({ defaults: { ease: 'none' },
-            scrollTrigger: { trigger: un('.ouverture__titre'), start: 'top 84px', end: 'bottom 44px', scrub: true } });
+            scrollTrigger: { trigger: un('.ouverture__titre'), start: 'top 72px', end: 'bottom 44px', scrub: true } });
           blocs.forEach(function (bloc, i) {
             fonte.fromTo(bloc, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: .5, immediateRender: false }, i * .25);
           });

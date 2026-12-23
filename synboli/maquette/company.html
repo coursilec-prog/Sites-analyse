@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="assets/css/style.css?v=43831271">
 <link rel="stylesheet" href="assets/css/motion.css?v=f3a2f517">
 <link rel="stylesheet" href="assets/css/photos.css?v=57b1c4bd">
-<link rel="stylesheet" href="assets/css/architecture.css?v=33070652">
+<link rel="stylesheet" href="assets/css/architecture.css?v=2db0dd04">
 <link rel="stylesheet" href="assets/css/socle3d.css?v=0f5eabe2">
 <link rel="stylesheet" href="assets/css/relief3d.css?v=a4b0d6b1">
 <link rel="stylesheet" href="assets/css/sombre.css?v=c5b81b4c">
@@ -34,7 +34,7 @@
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=b75e17b8">
+<link rel="stylesheet" href="assets/css/pages.css?v=1e07a5a8">
 <link rel="stylesheet" href="assets/css/societe.css?v=769aafd0">
 </head>
 <body class="page-societe" data-sans-appel>
@@ -59,8 +59,8 @@
                 <a class="lien-fleche" href="perform.html#compare">Compare the two offers</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Improve a product</span><span class="mega__nom">Perform</span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
-              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Meet a specification</span><span class="mega__nom">Discover</span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span><span class="mega__nom">Perform</span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span><span class="mega__nom">Discover</span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -190,10 +190,10 @@
         </div>
       </div>
       <ol class="etapes soc-lignee" style="--n:4" aria-label="From research to company">
-        <li class="etape" style="--i:0"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k19">CNRS and University of Bordeaux</h3><p class="etape__texte" data-e="k20">Public research in boron chemistry, at the origin of the innovation</p></li>
-        <li class="etape" style="--i:1"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k22">Institute of Molecular Sciences</h3><p class="etape__texte" data-e="k23">The ISM in Bordeaux, where the innovation took shape</p></li>
-        <li class="etape" style="--i:2"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k25">Aquitaine Science Transfert</h3><p class="etape__texte" data-e="k26">The transfer that made the company possible</p></li>
-        <li class="etape etape--retenue" style="--i:3"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k28">Synboli SAS</h3><p class="etape__texte" data-e="k29">Founded in October 2024, with its lab in Mérignac since November 2025</p></li>
+        <li class="etape" style="--i:0"><h3 class="etape__titre" data-e="k19">CNRS and University of Bordeaux</h3><p class="etape__texte" data-e="k20">Public research in boron chemistry, at the origin of the innovation</p></li>
+        <li class="etape" style="--i:1"><h3 class="etape__titre" data-e="k22">Institute of Molecular Sciences</h3><p class="etape__texte" data-e="k23">The ISM in Bordeaux, where the innovation took shape</p></li>
+        <li class="etape" style="--i:2"><h3 class="etape__titre" data-e="k25">Aquitaine Science Transfert</h3><p class="etape__texte" data-e="k26">The transfer that made the company possible</p></li>
+        <li class="etape" style="--i:3"><h3 class="etape__titre" data-e="k28">Synboli SAS</h3><p class="etape__texte" data-e="k29">Founded in October 2024, with its lab in Mérignac since November 2025</p></li>
       </ol>
 
       <!-- Deux plaques du laboratoire, vraies photos du kit presse (photos.css, photos.js) -->

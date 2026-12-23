@@ -98,12 +98,15 @@
 @container defi-etapes (max-width: 539.98px) {
   .defi-industrie { padding: 14px 14px 16px; }
   .defi-industrie-detail { font-size: .8125rem; }
-  .defi-pastille { top: 12px; right: 12px; }
 }
 .defi-pastille { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border: 1px solid var(--champ-bord); border-radius: 50%;
   transition: border-color .24s var(--courbe); }
 .defi-pastille::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--carmin-point); transform: scale(0); transition: transform .24s var(--courbe); }
 .defi-industrie.est-choisi { border-color: var(--encre); box-shadow: inset 0 0 0 1px var(--encre); }
+@container defi-etapes (max-width: 539.98px) {
+  .defi-pastille { position: relative; top: auto; right: auto; order: -1; margin-bottom: 8px; }
+  .defi-industrie-nom { padding-right: 0; }
+}
 .defi-industrie.est-choisi .defi-pastille { border-color: var(--encre); }
 .defi-industrie.est-choisi .defi-pastille::after { transform: scale(1); }
 .defi-industrie:has(input:focus-visible), .defi-appli:has(input:focus-visible), .defi-depart:has(input:focus-visible), .defi-puce:has(input:focus-visible) {

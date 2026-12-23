@@ -5,77 +5,50 @@
    ici, seulement leurs cadres et un fond statique de repli
    La galaxie de l'ouverture, la chaîne du contexte et l'explorateur sont dans scene3d.js et scene3d.css */
 
-/* a. Ouverture : pleine hauteur, texte à gauche, place de la galaxie à droite. La toile 3D est collée derrière (voir scene3d.css) */
-.ouverture { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: max(640px, calc(100svh - 40px)); padding-top: var(--entete-h); }
-.ouverture__corps { position: relative; display: grid; gap: 0; align-content: start; padding-block: clamp(20px, 5vw, 48px) 28px; }
+/* a. Ouverture : pleine hauteur, texte à gauche, la galaxie derrière et à droite (scene3d.css) */
+.ouverture { position: relative; display: grid; min-height: max(640px, 100svh); padding-top: var(--entete-h); }
+.ouverture__corps { position: relative; display: grid; gap: 0; align-content: start; padding-block: clamp(12px, 3vw, 48px) 28px; }
 .ouverture__texte { position: relative; z-index: 2; }
-.ouverture__etiquette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: clamp(16px, 3.4vh, 36px); color: var(--acier-fonce); }
-.ouverture__filet { width: 36px; height: 1px; background: currentColor; opacity: .45; transform-origin: left center; }
 .ouverture__titre { margin-bottom: clamp(22px, 3.4vh, 36px); font-size: clamp(2.875rem, 6vw, 6.25rem); }
 .ligne { display: block; overflow: hidden; padding-bottom: .09em; margin-bottom: -.09em; }
 .ligne > span { display: block; will-change: transform; }
-.ligne--douce { color: var(--texte-doux); }
 .ouverture__chapo { max-width: 29em; margin-bottom: clamp(24px, 4.4vh, 44px); }
-.ouverture__figure { position: relative; display: flex; flex-direction: column; min-width: 0; }
-.ouverture__visuel { flex: 1 1 auto; }
-.ouverture__figure .legende { position: relative; z-index: 2; }
-.ouverture__pied { position: relative; z-index: 2; }
-.ouverture__rangee { position: relative; display: grid; gap: 14px 32px; padding-block: 20px 24px; }
-.ouverture__rangee::before { content: ''; position: absolute; top: 0; left: var(--marge); right: var(--marge); height: 1px; background: var(--ligne);
-  transform: scaleX(var(--trait, 1)); transform-origin: left center; }
-.ouverture__rangee-titre { color: var(--texte-doux); }
-.ouverture__industries { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 0 16px; }
-.ouverture__industries a { position: relative; display: inline-flex; align-items: center; min-height: 36px; color: var(--encre); font-family: var(--police);
-  font-size: .875rem; text-decoration: none; transition: color .25s, transform .45s var(--courbe); }
-.ouverture__industries a::before { content: ''; position: absolute; left: -11px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%;
-  background: var(--carmin-point); opacity: 0; transform: scale(.4); transition: opacity .25s, transform .35s var(--courbe); }
-.ouverture__industries a:hover { color: var(--acier-fonce); transform: translateX(4px); }
-.ouverture__industries a:hover::before { opacity: 1; transform: none; }
-.ouverture__origine { color: var(--texte-doux); }
+.ouverture__figure { position: relative; min-width: 0; }
 
-/* téléphone et tablette : le titre, la galaxie à fond perdu, puis le chapo et les boutons ; tout tient dans le premier écran */
+/* téléphone et tablette : le titre, la galaxie jusqu'au bas du premier écran, puis le chapo et les boutons */
 @media (max-width: 899px) {
   .ouverture__texte, .ouverture__figure { display: contents; }
-  .ouverture__etiquette { order: 1; } .ouverture__titre { order: 2; margin-bottom: 0; } .ouverture__visuel { order: 3; height: clamp(236px, 37svh, 420px); }
-  .ouverture__chapo { order: 4; font-size: 1.0625rem; margin-bottom: 20px; } .ouverture__boutons { order: 5; } .ouverture__commandes { order: 6; margin-top: 36px; } .ouverture__figure .legende { order: 7; }
-  .ouverture__corps > *, .ouverture__texte > *, .ouverture__figure > * { position: relative; z-index: 2; }
+  .ouverture__corps > *, .ouverture__texte > *, .ouverture__figure > * { grid-column: 1; }
+  .ouverture__titre { z-index: 2; grid-row: 1; margin-bottom: 0; }
+  .ouverture__visuel { grid-row: 2; height: max(400px, calc(100svh - var(--entete-h) - 12px - 3.03 * min(2.875rem, (100vw - 2 * var(--marge)) / 7.9))); }
+  .ouverture__commandes, .polymere3d { grid-row: 2; align-self: end; }
+  .ouverture__chapo { z-index: 2; grid-row: 3; margin: 28px 0 24px; font-size: 1.0625rem; } .ouverture__boutons { z-index: 2; grid-row: 4; }
 }
 @media (max-width: 559px) {
+  .ouverture__titre { font-size: min(2.875rem, calc((100vw - 2 * var(--marge)) / 7.9)); }
   .ouverture__boutons { gap: 10px; }
   .ouverture__boutons .bouton { flex: 1 1 100%; }
-  .ouverture__etiquette { gap: 8px 12px; }
-  .ouverture__filet { width: 1px; height: 11px; opacity: .4; transform-origin: center top; }
 }
 @media (min-width: 900px) {
-  .ouverture { min-height: max(640px, 100svh); }
-  .ouverture__corps { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gouttiere); align-content: stretch; align-items: center;
-    padding-block: clamp(20px, 3vh, 40px) clamp(16px, 2.4vh, 26px); }
+  .ouverture__corps { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gouttiere); align-content: stretch; align-items: center; padding-block: clamp(20px, 3vh, 40px); }
   .ouverture__texte { grid-column: 1 / span 6; }
   .ouverture__figure { grid-column: 7 / -1; align-self: stretch; }
-  .ouverture__visuel { min-height: 320px; }
-  .ouverture__rangee { grid-template-columns: auto 1fr auto; align-items: center; padding-block: 0; min-height: 68px; }
-  .ouverture__industries { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2.2vw, 32px); }
-}
-@media (min-width: 900px) and (max-width: 1339px) {
-  /* les six applications tiennent sur une ligne, l'origine passe dessous */
-  .ouverture__rangee { grid-template-columns: auto 1fr; }
-  .ouverture__origine { grid-column: 1 / -1; padding-bottom: 16px; }
+  .ouverture__visuel { position: absolute; inset: 0; }
 }
 
-/* Entrée de l'ouverture : chorégraphiée par accueil.js avec GSAP après SynboliMotion.surPret.
+/* Entrée de l'ouverture, jouée par accueil.js avec GSAP après SynboliMotion.surPret
    Avant que le script ne prenne la main, tout attend masqué ; s'il ne vient jamais, le texte apparaît seul après 6 s.
    Sans GSAP (classe .sans-gsap), l'entrée se joue en CSS. Jamais en capture, ni si l'on réduit les animations */
 @media (prefers-reduced-motion: no-preference) {
-  .js:not(.capture) .ouverture:not(.est-lancee) :is(.ouverture__etiquette, .ouverture__titre .ligne > span, .ouverture__chapo, .ouverture__boutons, .ouverture__commandes, .ouverture__figure .legende, .ouverture__pied) {
+  .js:not(.capture) .ouverture:not(.est-lancee) :is(.ouverture__titre .ligne > span, .ouverture__chapo, .ouverture__boutons, .ouverture__commandes) {
     animation: ouverture-secours .8s var(--courbe) 6s both; }
   .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne > span { animation: ligne-monte 1.05s var(--courbe) both; }
   .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne:nth-child(2) > span { animation-delay: .09s; }
   .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne:nth-child(3) > span { animation-delay: .18s; }
-  .js:not(.capture) .ouverture.sans-gsap :is(.ouverture__etiquette, .ouverture__chapo, .ouverture__boutons, .ouverture__pied) { animation: monte .9s var(--courbe) both; }
+  .js:not(.capture) .ouverture.sans-gsap :is(.ouverture__chapo, .ouverture__boutons) { animation: monte .9s var(--courbe) both; }
   .js:not(.capture) .ouverture.sans-gsap .ouverture__chapo { animation-delay: .3s; }
   .js:not(.capture) .ouverture.sans-gsap .ouverture__boutons { animation-delay: .4s; }
-  .js:not(.capture) .ouverture.sans-gsap :is(.ouverture__commandes, .ouverture__figure .legende) { animation: fondu 1.4s var(--courbe) .2s both; }
-  .js:not(.capture) .ouverture.sans-gsap .ouverture__pied { animation-delay: .55s; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__commandes { animation: fondu 1.4s var(--courbe) .2s both; }
 }
 @keyframes ouverture-secours { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ligne-monte { from { transform: translateY(108%); } to { transform: none; } }
@@ -85,7 +58,6 @@
 /* b. Contexte : la chaîne de la scène 3D traverse le passage, longe la marge et tient les trois besoins (voir scene3d.css) ; texte éditorial avec photos en pilule */
 .contexte { padding-top: 0; }
 .contexte__tete { margin-bottom: clamp(12px, 1.6vw, 24px); }
-.contexte__tete .surtitre { margin-bottom: 1rem; }
 .contexte__tete h2 { color: var(--encre); }
 .editorial { font-size: clamp(2rem, 3.4vw, 3.4rem); font-weight: 500; line-height: 1.16; letter-spacing: -.028em; }
 /* les photos sont des capsules posées sur la page : épaisseur, reflet en haut, ombre dessous */
@@ -100,7 +72,6 @@
 @media (prefers-reduced-motion: reduce) { .js:not(.capture) .editorial .pilule-photo { scale: 1; transition: none; } }
 .besoins__intro, .besoins { margin-top: clamp(72px, 15vw, 224px); }
 .besoins__intro { display: grid; gap: 10px; align-content: start; }
-.besoins__intro .mono { color: var(--acier-fonce); }
 .besoins__intro .doux { max-width: 16em; }
 .besoins { display: grid; gap: 32px var(--gouttiere); }
 .besoin { display: grid; gap: 10px; align-content: start; }

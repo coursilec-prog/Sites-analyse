@@ -1,49 +1,64 @@
-/* Synboli, la base de polymères en galaxie (scene3d.css), avec scene3d.js
-   1. Toile collée derrière l'ouverture et le contexte   2. Grains et familles   3. Fiche d'une bille
-   4. Explorer la base   5. Passage de la chaîne et besoins   6. Image fixe et replis */
+/* Synboli, la base de polymères en galaxie, avec scene3d.js et tirage3d.js */
 
-/* 1. La toile reste à l'écran pendant tout le voyage : les sections défilent dessus et laissent passer le pointeur là où elles sont vides */
+/* La toile reste à l'écran pendant tout le voyage : les sections défilent dessus et laissent passer le pointeur là où elles sont vides */
 .plongee { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); margin-top: calc(-1 * var(--entete-h)); }
 .plongee__scene { position: sticky; top: 0; z-index: 0; grid-area: 1 / 1 / span 2 / 2; align-self: start; height: 100vh; height: 100lvh; overflow: hidden; }
 .plongee > .ouverture { grid-area: 1 / 1; } .plongee > .contexte { grid-area: 2 / 1; }
 .plongee__scene .toile3d { transition-duration: .5s; }
-.plongee__scene.sur-bille { cursor: pointer; }
+.plongee__scene { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.plongee__scene.sur-bille { cursor: grab; } .plongee__scene.est-tire { cursor: grabbing; } .base3d-ouverte .plongee__scene.sur-bille { cursor: pointer; }
 .plongee__secours { display: none; }
 .ouverture { z-index: 1; pointer-events: none; }
-.ouverture :is(.ouverture__texte > *, .ouverture__commandes, .legende, .ouverture__pied, .ouverture__titre .ligne > span) { pointer-events: auto; }
-.ouverture :is(.ouverture__titre, .ouverture__titre .ligne, .ouverture__pied) { pointer-events: none; }
-.ouverture__pied :is(a, p) { pointer-events: auto; }
+.ouverture :is(.ouverture__titre .ligne > span, .ouverture__chapo, .ouverture__boutons > *, .ouverture__action, .polymere3d) { pointer-events: auto; }
 .contexte { z-index: 1; }
 
-/* 2. Un grain : la bille d'une famille, en petit */
+/* Un grain : la bille d'une famille, en petit */
 .grain { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--grain), #fff 62%), var(--grain) 52%, color-mix(in srgb, var(--grain), #14151f 34%));
   box-shadow: 0 2px 3px -1px rgba(var(--voile-rgb), .34); }
 .grain--acier { --grain: #759aab; } .grain--vert { --grain: #005348; } .grain--nuit { --grain: #272836; } .grain--cuivre { --grain: #d49c6a; }
 .grain--sable { --grain: #e4d7c5; } .grain--gris { --grain: #d6d5d7; } .grain--carmin { --grain: #9f2436; }
 [data-theme="sombre"] .grain--vert { --grain: #1f8a78; } [data-theme="sombre"] .grain--nuit { --grain: #6d7388; } [data-theme="sombre"] .grain--carmin { --grain: #d9304a; }
 
-.ouverture__commandes { position: relative; z-index: 2; display: grid; gap: 14px 28px; align-items: center; }
-.ouverture__explorer { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 18px 0 22px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule); background: var(--papier);
-  color: var(--encre); font: 500 .9375rem/1.2 var(--police); white-space: nowrap; cursor: pointer; transition: border-color .25s, background-color .25s, color .25s; }
-.ouverture__explorer:hover { border-color: var(--encre); background: var(--encre); color: var(--papier); }
-.ouverture__explorer .icone { width: 18px; height: 18px; transition: transform .45s var(--courbe); }
-.ouverture__explorer:hover .icone { transform: translate(2px, -2px); }
-.familles3d { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; }
-.familles3d button { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; margin: 0; padding: 0; border: 0; background: none; color: var(--texte-doux); font: 500 .8125rem/1.2 var(--police); white-space: nowrap; cursor: pointer; transition: color .25s; }
-.familles3d button:disabled { cursor: default; }
-.familles3d .grain { transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
-.familles3d button:is(:hover, [aria-pressed="true"]) { color: var(--encre); }
-.familles3d button:is(:hover, [aria-pressed="true"]) .grain { transform: scale(1.35); }
-@media (max-width: 899px) {
-  .ouverture__explorer { min-height: 48px; justify-self: start; }
-  .familles3d { gap: 0 20px; } .familles3d button { min-height: 44px; font-size: .875rem; }
-  .ouverture__figure .legende { margin-top: 6px; }
-}
-@media (max-width: 559px) { .ouverture__explorer { width: 100%; } }
-@media (min-width: 900px) { .ouverture__commandes { grid-template-columns: auto minmax(0, 1fr); } .ouverture__figure .legende { margin-top: 12px; } }
-@media (min-width: 900px) and (max-width: 1199px) { .ouverture__commandes { grid-template-columns: 1fr; justify-items: start; } }
+/* Sous la galaxie : l'invite et les deux actions ; la fiche du polymère prend leur place */
+.ouverture__commandes { z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 10px; transition: opacity .3s, visibility .3s; }
+.ouverture__commandes.est-retiree { opacity: 0 !important; visibility: hidden; }
+.ouverture__invite { margin: 0; color: var(--encre); font-size: 1rem; font-weight: 500; transition: opacity .5s; }
+.ouverture__invite.est-suivie { opacity: 0; }
+.ouverture__action { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule); background: var(--papier); color: var(--encre);
+  font: 500 .9375rem/1.2 var(--police); white-space: nowrap; cursor: pointer; transition: border-color .25s, background-color .25s, color .25s; }
+.ouverture__action:hover { border-color: var(--encre); background: var(--encre); color: var(--papier); }
 
-/* 3. Fiche : un filet part de la bille, la carte se pose au bout */
+.polymere3d { z-index: 3; display: grid; gap: 10px 28px; padding: 18px 20px; border-radius: 16px; background: var(--blanc); color: var(--encre); box-shadow: 0 0 0 1px var(--ligne), 0 26px 60px -28px rgba(var(--voile-rgb), .42); animation: polymere-entre .6s var(--courbe) both; }
+.polymere3d[hidden] { display: none; }
+@keyframes polymere-entre { from { opacity: 0; transform: translateY(24px); } }
+.polymere3d p { margin: 0; }
+.polymere3d__titre { font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
+.polymere3d__nombre { font-variant-numeric: tabular-nums; }
+.polymere3d__familles { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: .875rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.polymere3d__familles li { display: inline-flex; align-items: center; gap: 7px; }
+.polymere3d__valeurs { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 16px; margin: 0; }
+.polymere3d__valeurs dt { color: var(--texte-doux); font-size: .8125rem; line-height: 1.25; } .polymere3d__valeurs dd { margin: 2px 0 0; font-size: 1rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.polymere3d__note { color: var(--texte-doux); font-size: .8125rem; }
+.polymere3d__actions { display: flex; align-items: center; gap: 6px 18px; }
+.polymere3d__actions .bouton { min-height: 46px; white-space: nowrap; }
+.polymere3d__refaire { min-height: 46px; padding: 0 4px; border: 0; background: none; color: var(--encre); font: 500 .9375rem/1.2 var(--police); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ligne-forte); white-space: nowrap; cursor: pointer; }
+.polymere3d__refaire:hover { text-decoration-color: currentColor; }
+
+/* le doigt de la démonstration */
+.doigt3d { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border: 1.5px solid var(--encre); border-radius: 50%; background: rgba(var(--voile-rgb), .1); opacity: 0; pointer-events: none; }
+
+@media (max-width: 899px) {
+  .ouverture__commandes { justify-content: center; padding-bottom: 14px; } .ouverture__invite { width: 100%; text-align: center; }
+  .polymere3d { margin: 0 -8px 10px; }
+}
+@media (max-width: 559px) { .ouverture__action { flex: 1 1 0; padding: 0 10px; font-size: .875rem; } .polymere3d { gap: 9px; padding: 14px 16px 10px; } .polymere3d__actions .bouton { flex: 1 1 auto; } }
+@media (min-width: 900px) {
+  .ouverture__commandes { position: absolute; right: 0; bottom: 0; justify-content: flex-end; } .ouverture__invite { margin-right: 14px; }
+  .polymere3d { position: absolute; right: 0; bottom: 0; width: min(100%, 620px); grid-template-columns: auto 1fr; align-items: center; padding: 22px 24px 18px; }
+  .polymere3d__familles { justify-content: flex-end; } .polymere3d__valeurs { grid-column: 1 / -1; padding-block: 6px; } .polymere3d__note { order: 1; justify-self: end; }
+}
+
+/* Fiche d'une bille : un filet part de la bille, la carte se pose au bout */
 .fiche3d { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 .plongee:has(.plongee__scene) > .fiche3d { position: fixed; }
 .base3d-ouverte .fiche3d { z-index: 97; }
@@ -71,9 +86,9 @@
 @keyframes fiche-carte { from { translate: 0 8px; opacity: 0; } }
 @keyframes fiche-jauge { from { transform: scaleX(0); } }
 
-/* 4. Explorer la base : la même toile passe en plein écran, le volet se pose à gauche (en bas sur téléphone) */
+/* Explorer la base : la même toile passe en plein écran, le volet se pose à gauche (en bas sur téléphone) */
 .base3d-ouverte { overflow: hidden; }
-html.base3d-ouverte .plongee__scene { position: fixed; inset: 0; z-index: 94; align-self: stretch; height: auto; margin: 0; background: var(--papier); }
+html.base3d-ouverte .plongee__scene { touch-action: none; position: fixed; inset: 0; z-index: 94; align-self: stretch; height: auto; margin: 0; background: var(--papier); }
 .base3d { position: fixed; inset: 0; z-index: 95; display: grid; grid-template-columns: 392px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); pointer-events: none; color: var(--encre); }
 .base3d[hidden] { display: none; }
 .base3d > :is(.base3d__volet, .base3d__fermer) { pointer-events: auto; }
@@ -135,13 +150,13 @@ html.base3d-ouverte .plongee__scene { position: fixed; inset: 0; z-index: 94; al
 }
 @keyframes base-volet-bas { from { opacity: 0; transform: translateY(40px); } }
 
-/* 5. Contexte : le passage vide où la chaîne se pose, puis la bille de chaque besoin (dessinée par la scène ; en CSS sans elle) */
+/* Contexte : le passage vide où la chaîne se pose, puis la bille de chaque besoin (dessinée par la scène ; en CSS sans elle) */
 .contexte__passage { height: clamp(440px, 86vh, 900px); }
 .besoin__bille { display: block; width: 84px; height: 84px; margin-bottom: 18px; }
 @media (max-width: 899px) { .contexte__passage { height: clamp(560px, 104vh, 1040px); } }
 @media (max-width: 639px) { .besoin { grid-template-columns: 56px minmax(0, 1fr); gap: 6px 20px; min-height: 148px; } .besoin__bille { grid-row: 1 / span 2; width: 56px; height: 56px; margin: 0; } .besoin h3 { align-self: end; } }
 
-/* 6. Image fixe (capture, mouvement réduit) : la galaxie reste dans l'ouverture. Sans WebGL : la même galaxie en photo */
+/* Image fixe (capture, mouvement réduit) : la galaxie reste dans l'ouverture. Sans WebGL : la même galaxie en photo */
 .capture .plongee__scene, .plongee__scene[data-etat3d="repli"] { position: absolute; inset: 0 0 auto; height: 100vh; margin: 0; }
 :is(.capture .contexte__passage, .plongee__scene[data-etat3d="repli"] ~ .contexte .contexte__passage) { height: clamp(48px, 8vw, 120px); }
 :is(.capture, html:not(.js)) .besoin__bille, .plongee__scene[data-etat3d="repli"] ~ .contexte .besoin__bille { border-radius: 50%; background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--grain), #fff 58%), var(--grain) 50%, color-mix(in srgb, var(--grain), #14151f 38%)); box-shadow: 0 16px 20px -12px rgba(var(--voile-rgb), .4); }
@@ -149,10 +164,10 @@ html.base3d-ouverte .plongee__scene { position: fixed; inset: 0; z-index: 94; al
 @media (prefers-reduced-motion: reduce) {
   .plongee__scene { position: absolute; inset: 0 0 auto; height: 100vh; margin: 0; } .contexte__passage { height: clamp(48px, 8vw, 120px); }
   .besoin__bille { border-radius: 50%; background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--grain), #fff 58%), var(--grain) 50%, color-mix(in srgb, var(--grain), #14151f 38%)); box-shadow: 0 16px 20px -12px rgba(var(--voile-rgb), .4); }
-  .fiche3d *, .base3d * { animation: none !important; transition: none !important; }
+  .fiche3d *, .base3d *, .polymere3d { animation: none !important; transition: none !important; }
 }
 .plongee__scene[data-etat3d="repli"] { overflow: visible; }
 .plongee__scene[data-etat3d="repli"] .plongee__secours--clair, html[data-theme="sombre"] .plongee__scene[data-etat3d="repli"] .plongee__secours--sombre { position: absolute; right: 0; top: 80px; display: block; width: 51.4vw; height: auto; }
 html[data-theme="sombre"] .plongee__scene[data-etat3d="repli"] .plongee__secours--clair { display: none; }
-.plongee__scene[data-etat3d="repli"] ~ .ouverture .ouverture__explorer { display: none; }
+.plongee__scene[data-etat3d="repli"] ~ .ouverture .ouverture__commandes { display: none; }
 @media (max-width: 899px) { .plongee__scene[data-etat3d="repli"] .plongee__secours--clair, html[data-theme="sombre"] .plongee__scene[data-etat3d="repli"] .plongee__secours--sombre { top: 262px; width: 106vw; } }
