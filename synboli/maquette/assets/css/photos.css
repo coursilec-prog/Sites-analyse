@@ -1,0 +1,213 @@
+/* Synboli, photographies du laboratoire
+   Les vraies photos du kit presse (assets/img/presse/) et leur révélation « tirage photographique »
+   Sans script, avec ?capture=1 ou si l'on réduit les animations : tout est à l'état final,
+   couleurs développées, aucun masque. Les états cachés n'existent que sous les classes posées par photos.js */
+
+/* Variables animables : enregistrées pour pouvoir être transitionnées en CSS quand GSAP n'est pas là */
+@property --plaque-o { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --plaque-dev { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+/* Plaque
+   <figure class="plaque" data-plaque><div class="plaque__cadre"><img …></div><figcaption class="legende">…</figcaption></figure>
+   Réglages par plaque, en style ou par une classe : --plaque-ratio (16 / 9), --plaque-pos (50% 50%), --plaque-zoom (1),
+   --plaque-origine (centre du zoom), et leurs équivalents téléphone --plaque-ratio-m, --plaque-pos-m, --plaque-zoom-m */
+.plaque { --_ratio: var(--plaque-ratio, 16 / 9); --_pos: var(--plaque-pos, 50% 50%); --_zoom: var(--plaque-zoom, 1);
+  --plaque-o: 1; --plaque-dev: 1;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin: 0; }
+@media (max-width: 639px) {
+  .plaque { --_ratio: var(--plaque-ratio-m, var(--plaque-ratio, 16 / 9)); --_pos: var(--plaque-pos-m, var(--plaque-pos, 50% 50%));
+    --_zoom: var(--plaque-zoom-m, var(--plaque-zoom, 1)); }
+}
+.plaque__cadre { grid-area: 1 / 1; position: relative; overflow: hidden; aspect-ratio: var(--_ratio); border-radius: 2px; background: var(--brume); isolation: isolate; }
+.plaque__cadre picture { display: contents; }
+.plaque__cadre :is(img, .photo-relief) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--_pos);
+  filter: saturate(.82) contrast(1.04); transform: scale(var(--_zoom)); transform-origin: var(--plaque-origine, 50% 50%); }
+.plaque > .legende { grid-row: 2; }
+/* Avant que photos.js n'arme la plaque, le cadre attend sans se montrer (pas d'éclair de l'état final) ;
+   si le script n'arrive jamais, il apparaît tout seul au bout d'une seconde et demie */
+.js:not(.capture) .plaque[data-plaque]:not(.plaque--vive):not(.est-developpee) .plaque__cadre { animation: plaque-attente 1.5s steps(1, end) both; }
+@keyframes plaque-attente { from { opacity: 0; } to { opacity: 1; } }
+
+/* Plaque vivante
+   photos.js pose plaque--vive et pilote deux nombres : --plaque-o (ouverture du masque, 0 à 1) et --plaque-dev (développement, 0 à 1)
+   puis est-developpee quand le tirage est fini : le masque et les voiles sont alors retirés */
+.plaque--vive .plaque__cadre { clip-path: inset(0 calc((1 - var(--plaque-o)) * 100%) 0 0); }
+.plaque--vive .plaque__cadre :is(img, .photo-relief) { will-change: transform;
+  filter: grayscale(calc(1 - var(--plaque-dev))) saturate(calc(1 - .18 * var(--plaque-dev))) contrast(calc(.7 + .34 * var(--plaque-dev))); opacity: calc(.1 + .9 * var(--plaque-dev));
+  transform: translate3d(calc(var(--plaque-parx, 0) * 1% + var(--plaque-mx, 0) * 1px), calc(var(--plaque-par, 0) * 1% + var(--plaque-my, 0) * 1px), 0)
+    scale(calc(var(--_zoom) * (1.09 + .07 * (1 - var(--plaque-dev))))); }
+.plaque--vive.est-developpee .plaque__cadre { clip-path: none; }
+.plaque--vive.est-developpee .plaque__cadre :is(img, .photo-relief) { filter: saturate(.82) contrast(1.04); }
+.plaque--vive.est-developpee .plaque__cadre :is(img, .photo-relief) { opacity: 1; }
+/* repli sans GSAP : photos.js pose plaque--css, puis est-revelee à l'entrée dans l'écran */
+.plaque--css { --plaque-o: 0; --plaque-dev: 0; transition: --plaque-o 1.2s var(--courbe), --plaque-dev 2s var(--courbe) .35s; }
+.plaque--css.est-revelee { --plaque-o: 1; --plaque-dev: 1; }
+
+/* Variantes */
+.plaque--portrait { --plaque-ratio: 3 / 4; }
+.section--nuit .plaque { }
+
+/* Lecture mono au survol (posée par photos.js à partir de la légende) */
+.plaque__lecture { position: absolute; left: 10px; bottom: 10px; z-index: 4; display: flex; align-items: center; padding: 5px 9px 4px; border-radius: 1px;
+  background: rgba(var(--voile-rgb), .8); color: var(--nuit-texte); font-family: var(--police); font-size: .75rem; line-height: 1.5; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(6px);
+  transition: opacity .35s var(--courbe), transform .5s var(--courbe); }
+.plaque__lecture span + span::before { content: ''; display: inline-block; width: 16px; height: 1px; margin: 0 8px; background: currentColor; opacity: .5; vertical-align: middle; }
+@media (hover: hover) and (pointer: fine) {
+  .plaque.est-developpee:hover .plaque__lecture { opacity: 1; transform: none; }
+}
+
+/* Cadres photo existants : photos.js pose photo--tirage sur les .photo qui ne sont animés par personne d'autre,
+   l'image arrive en bichromie acier puis se développe vers ses couleurs, sans masque */
+.photo--tirage::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--tirage); mix-blend-mode: multiply; pointer-events: none;
+  transition: opacity 1.6s var(--courbe) .15s; }
+.photo.photo--tirage img { filter: grayscale(1) contrast(1.12) brightness(.94); transition: filter 1.6s var(--courbe) .15s, transform 1.2s var(--courbe); }
+.photo--tirage.est-developpee::before { opacity: 0; }
+.photo.photo--tirage.est-developpee img { filter: saturate(.82) contrast(1.04); }
+
+/* Tirage (accueil)
+   Par défaut : état final, la photo en grand et le texte posé dessus (téléphone : photo, titre à cheval, fiche dessous)
+   photos.js pose tirage--anime, et tirage--epingle sur ordinateur (scène collante, plaque qui grandit) ou tirage--mobile sur téléphone
+   Trois nombres pilotent tout : --tirage-o (masque d'entrée), --tirage-e (agrandissement), --tirage-dev (développement) */
+.tirage { --tirage-o: 1; --tirage-e: 1; --tirage-dev: 1; --tirage-bord: max(var(--marge), calc((100% - var(--conteneur-large)) / 2));
+  position: relative; background: var(--papier); color: var(--nuit-texte); }
+.tirage__scene { position: relative; }
+.tirage__accroche--encre, .tirage__cadre { display: none; }
+.tirage__vitre { position: relative; }
+.tirage__image { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; overflow: hidden; background: #0b1216; isolation: isolate; }
+.tirage__image :is(img, .photo-relief) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 44% 50%;
+  filter: saturate(.82) contrast(1.04); }
+.tirage__voile { position: absolute; top: 0; left: 0; z-index: 2; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; pointer-events: none;
+  background:
+    radial-gradient(90% 40% at 100% 0%, rgba(var(--voile-rgb), .7) 0%, rgba(var(--voile-rgb), 0) 100%); }
+.tirage__accroche { position: relative; z-index: 3; margin-top: 32px; padding-inline: var(--marge); color: var(--encre); }
+.tirage__titre { margin: 0; font-size: clamp(2.5rem, 11vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.036em; text-wrap: wrap; }
+.tirage__ligne { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
+.tirage__ligne > span { display: block; }
+.tirage__note { position: relative; z-index: 3; margin-top: 30px; color: var(--encre); padding: 0 var(--marge) clamp(56px, 13vw, 88px); }
+.tirage__texte { max-width: 30em; margin-bottom: 28px; color: var(--encre); }
+.tirage__legende { position: absolute; top: 18px; right: var(--marge); z-index: 3; margin: 0; color: var(--nuit-doux); }
+.tirage__legende .legende__num { color: var(--nuit-texte); }
+
+@media (min-width: 900px) {
+  .tirage__scene { height: 100svh; min-height: 620px; max-height: 1100px; overflow: hidden; }
+  .tirage__vitre { position: absolute; inset: 0; background: var(--nuit); }
+  .tirage__image { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; }
+  .tirage__image :is(img, .photo-relief) { object-position: 50% 50%; }
+  .tirage__voile { inset: 0; width: auto; aspect-ratio: auto; max-height: none; background:
+    radial-gradient(120% 100% at 0% 100%, rgba(var(--voile-rgb), .86) 0%, rgba(var(--voile-rgb), .58) 36%, rgba(var(--voile-rgb), 0) 66%),
+    radial-gradient(100% 90% at 100% 0%, rgba(var(--voile-rgb), .84) 0%, rgba(var(--voile-rgb), .5) 42%, rgba(var(--voile-rgb), 0) 70%),
+    linear-gradient(to top, rgba(var(--voile-rgb), .5) 0%, rgba(var(--voile-rgb), 0) 24%); }
+  .tirage__vitre .tirage__accroche { color: var(--nuit-texte); }
+  .tirage__vitre .tirage__accroche em { color: #a9c3cf; }
+  .tirage__accroche { position: absolute; left: var(--tirage-bord); bottom: clamp(44px, 8.5vh, 96px); width: min(52%, 760px); margin: 0; padding: 0; }
+  .tirage__titre { font-size: clamp(3.25rem, 5.6vw, 6rem); line-height: .98; }
+  .tirage__ligne { white-space: nowrap; }
+  /* la fiche du laboratoire : un carton plein à la couleur de la page */
+  .tirage__note { position: absolute; top: calc(var(--entete-h) + clamp(60px, 9.5vh, 108px)); right: calc(var(--tirage-bord) - 24px);
+    width: calc(min(35%, 468px) + 48px); margin: 0; padding: 22px 24px 8px; border-radius: 2px;
+    background: var(--papier); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .5); }
+  .tirage__note .specs__ligne:last-child { border-bottom: 0; }
+  .tirage__texte { margin-bottom: 22px; }
+  .tirage__legende { top: calc(var(--entete-h) + clamp(18px, 3.2vh, 34px)); right: var(--tirage-bord); }
+}
+
+/* Séquence animée : bichromie pilotée par --tirage-dev, sur ordinateur comme sur téléphone */
+.tirage--anime .tirage__image :is(img, .photo-relief) { will-change: transform;
+  filter: grayscale(calc(1 - var(--tirage-dev))) saturate(calc(1 - .18 * var(--tirage-dev))) contrast(calc(1.14 - .1 * var(--tirage-dev))) brightness(calc(.92 + .08 * var(--tirage-dev))); }
+.tirage--anime .tirage__image::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  opacity: calc(1 - var(--tirage-dev)); }
+.tirage--anime .tirage__image::before { background: var(--tirage); mix-blend-mode: multiply; }
+
+/* Téléphone : pas d'épinglage, la plaque passe du cadre à la pleine largeur pendant qu'elle traverse l'écran */
+.tirage--mobile .tirage__image { clip-path: inset(calc(12% * (1 - var(--tirage-e))) calc(10% * (1 - var(--tirage-e))) round 2px); }
+.tirage--mobile .tirage__image :is(img, .photo-relief) { transform: scale(calc(1 + .24 * (1 - var(--tirage-e)))); }
+.tirage--mobile :is(.tirage__voile, .tirage__legende) { opacity: var(--tirage-e); }
+
+/* Ordinateur : la scène reste collée pendant que l'on défile (--tirage-course), la plaque grandit jusqu'au plein écran
+   Le titre existe en deux couches identiques : encre sous la photo, blanc dans la photo, la plaque le retourne en passant
+   La scène est un conteneur de taille : --il --it --ir --ib sont les marges du cadre de départ, colonnes 6 à 12 de la grille */
+@media (min-width: 900px) and (min-height: 620px) {
+  .tirage--epingle { height: calc(100vh + var(--tirage-course, 190vh)); background: var(--givre); }
+  .tirage--epingle .tirage__scene { position: sticky; top: 0; height: 100vh; min-height: 0; max-height: none; background: var(--givre); container-type: size;
+    --bord: max(var(--marge), calc((100cqw - var(--conteneur-large)) / 2));
+    --il: calc(var(--bord) + (100cqw - 2 * var(--bord)) * 5 / 12 + 10px); --ir: var(--bord);
+    --fw: calc(100cqw - var(--il) - var(--ir)); --fh: calc(var(--fw) * 9 / 16);
+    --it: calc(var(--entete-h) + clamp(28px, 6cqh, 72px)); --ib: calc(100cqh - var(--it) - var(--fh));
+    --lt: calc(var(--entete-h) + clamp(18px, 3.2vh, 34px)); }
+  .tirage--epingle .tirage__accroche--encre { display: block; z-index: 1; color: var(--encre); }
+  .tirage--epingle .tirage__vitre { z-index: 2; will-change: clip-path;
+    clip-path: inset(calc(var(--it) * (1 - var(--tirage-e))) calc(var(--ir) * (1 - var(--tirage-e)) + var(--fw) * (1 - var(--tirage-o)))
+      calc(var(--ib) * (1 - var(--tirage-e))) calc(var(--il) * (1 - var(--tirage-e))) round 2px); }
+  .tirage--epingle .tirage__image :is(img, .photo-relief) {
+    transform: translate3d(calc(var(--tirage-tx, 0px) * (1 - var(--tirage-e))), calc(var(--tirage-ty, 0px) * (1 - var(--tirage-e))), 0)
+      scale(calc((var(--tirage-s0, .5) + (1 - var(--tirage-s0, .5)) * var(--tirage-e)) * (1.04 + .1 * (1 - var(--tirage-e)) - .04 * var(--tirage-z, 0)))); }
+  .tirage--epingle .tirage__legende { z-index: 4; opacity: var(--tirage-o);
+    transform: translate3d(calc(-14px * (1 - var(--tirage-e))), calc((var(--it) + 14px - var(--lt)) * (1 - var(--tirage-e))), 0); }
+  .tirage--epingle .tirage__cadre { display: block; visibility: hidden; position: absolute; top: var(--it); right: var(--ir); bottom: var(--ib); left: var(--il); pointer-events: none; }
+}
+
+/* Bande : trois plaques du laboratoire
+   Par défaut une grille (une grande, deux petites) ; photos.js pose bande--defile : la bande dépasse l'écran et glisse avec le défilement */
+.bande { --bande-bord: max(var(--marge), calc((100% - var(--conteneur-large)) / 2)); position: relative; overflow: hidden; margin-top: clamp(56px, 7vw, 104px); padding-block: 10px 4px; }
+.bande__piste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px var(--gouttiere); margin: 0; padding: 0 var(--bande-bord); list-style: none; }
+.bande__piste > li { min-width: 0; }
+.bande__piste > li:first-child { grid-column: 1 / -1; }
+.bande__piste > li:not(:first-child) .plaque { --plaque-ratio: 8 / 9; --plaque-ratio-m: 8 / 9; }
+@media (min-width: 900px) {
+  .bande__piste { grid-template-columns: 2fr 1fr 1fr; }
+  .bande__piste > li:first-child { grid-column: auto; }
+}
+.bande--defile .bande__piste { display: flex; gap: var(--gouttiere); width: max-content; padding-inline: max(var(--marge), calc((100vw - var(--conteneur-large)) / 2)); will-change: transform; }
+.bande--defile .bande__piste > li { flex: 0 0 auto; width: 72vw; }
+.bande--defile .bande__piste > li .plaque { --plaque-ratio-m: 4 / 5; }
+@media (min-width: 640px) {
+  .bande--defile .bande__piste > li { width: min(30vw, 450px); }
+  .bande--defile .bande__piste > li:first-child { width: min(60vw, 900px); }
+}
+
+/* Mises en page propres aux pages */
+
+/* company.html : la photo d'équipe en grand dans la section des fondateurs, cadrée large sur ordinateur, serrée sur téléphone
+   (le zoom et son centre gardent les visages loin des bords, y compris pendant la révélation) */
+.ph-equipe { --plaque-ratio: 2.2 / 1; --plaque-pos: 50% 55%; --plaque-zoom: 1.14; --plaque-origine: 50% 45%;
+  --plaque-ratio-m: 4 / 3; --plaque-pos-m: 50% 50%; --plaque-zoom-m: 1; margin-top: clamp(40px, 5vw, 72px); }
+
+/* company.html : deux plaques décalées dans la section origine */
+.ph-paire { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 36px var(--gouttiere); align-items: start; margin-top: clamp(64px, 8vw, 120px); }
+.ph-paire__grande { grid-column: 1 / -1; }
+.ph-paire__petite { grid-column: 5 / -1; }
+@media (min-width: 900px) {
+  .ph-paire__grande { grid-column: 1 / span 8; }
+  .ph-paire__petite { grid-column: 10 / span 3; margin-top: clamp(96px, 13vw, 200px); }
+}
+
+/* careers.html : ouverture en deux colonnes, la photo d'équipe à droite, les repères en rangée dessous */
+.ph-equipe-serree { --plaque-ratio: 4 / 3; --plaque-origine: 50% 45%; }
+@media (min-width: 900px) {
+  .ph-ouverture-duo .ouverture-page__texte { grid-column: 1 / span 7; }
+  .ph-ouverture-duo .ouverture-page__aside { grid-column: 8 / span 5; }
+}
+
+/* careers.html : la paillasse en grand, une plaque du laboratoire décalée à côté (grille .car-photos de contact.css) */
+.ph-paillasse { --plaque-origine: 85% 45%; }
+
+/* technology.html#proof : une grande plaque en bandeau qui ferme la section */
+.ph-preuve { --plaque-ratio: 2.4 / 1; --plaque-ratio-m: 4 / 3; --plaque-pos: 50% 46%; --plaque-pos-m: 46% 50%; margin-top: clamp(64px, 8vw, 120px); }
+
+/* Impression : tout à l'état final */
+@media print {
+  .plaque--vive .plaque__cadre { clip-path: none !important; }
+  .plaque--vive .plaque__cadre :is(img, .photo-relief) { filter: saturate(.82) contrast(1.04) !important; transform: none !important; }
+  .plaque--vive .plaque__cadre::before, .plaque--vive .plaque__cadre::after, .plaque--vive::after { content: none !important; }
+  .tirage--epingle { height: auto !important; }
+  .tirage--epingle .tirage__scene { position: relative !important; }
+}
+
+/* Relief des photos : la toile reprend exactement la place, le cadrage et les réglages de l'image qu'elle recouvre */
+.photo-relief { display: block; pointer-events: none; }
+.bande--defile { perspective: 1500px; }
+.bande--defile .bande__piste, .bande--defile .bande__piste > li { transform-style: preserve-3d; }
+/* une plaque reculée passe derrière le plan de sa ligne : c'est elle qui reçoit le pointeur */
+.bande--defile :is(.bande__piste, .bande__piste > li) { pointer-events: none; }
+.bande--defile [data-plaque] { pointer-events: auto; }
+.bande--defile [data-plaque] { transform: translateZ(var(--plaque-tz, 0px)) rotateY(var(--plaque-ry, 0deg)); }

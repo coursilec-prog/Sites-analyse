@@ -1,0 +1,29 @@
+/* Synboli, tableau de bord : aide et visites guidées */
+.visites { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gouttiere); margin-bottom: 34px; }
+.visite { align-items: flex-start; gap: 6px; padding: 20px; }
+.visite header { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 10px; } .visite header .badge { margin-left: auto; }
+.visite__signe { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--acier); border-radius: 50%; color: var(--acier-texte); }
+.visite__etapes { width: 100%; margin: 12px 0 18px; }
+.visite__etapes li { padding: 4px 0; color: var(--texte-doux); }
+.visite > .bt { margin-top: auto; }
+.questions + .questions { margin-top: 28px; }
+.questions h2 { padding-bottom: 8px; color: var(--texte-pale); }
+.questions details { border-top: 1px solid var(--ligne); } .questions details:last-child { border-bottom: 1px solid var(--ligne); }
+.questions summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 8px 4px; font-weight: 500; list-style: none; cursor: pointer; } .questions summary::-webkit-details-marker { display: none; }
+.questions summary .ic { color: var(--texte-pale); transition: transform .25s var(--courbe); } .questions summary:hover .ic { color: var(--texte); } .questions [open] summary .ic { transform: rotate(180deg); }
+.questions details > div { display: grid; justify-items: start; gap: 5px; padding: 0 40px 18px 4px; color: var(--texte-doux); } .questions details p { max-width: 64ch; text-wrap: pretty; } .questions details .bt { margin-top: 8px; }
+.aide__clavier { align-self: start; } .aide__clavier dl { width: 100%; } .aide__clavier dl > div { display: flex; align-items: center; justify-content: space-between; min-height: 38px; border-bottom: 1px solid var(--ligne); } .aide__clavier dd { display: flex; gap: 4px; } .aide__clavier .bt { align-self: flex-start; }
+
+/* Projecteur */
+.guide { position: fixed; inset: 0; z-index: 900; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.guide.prete { opacity: 1; }
+.guide__trou { position: absolute; border-radius: 9px; box-shadow: 0 0 0 1.5px var(--cuivre), 0 0 0 200vmax var(--voile); transition: left .38s var(--courbe), top .38s var(--courbe), width .38s var(--courbe), height .38s var(--courbe); }
+.guide__carte { position: absolute; left: 0; top: 0; width: min(348px, calc(100vw - 24px)); padding: 18px 18px 14px; border: 1px solid var(--ligne-forte); border-radius: 10px; background: var(--leve); box-shadow: var(--ombre); pointer-events: auto; transition: transform .38s var(--courbe); }
+.guide__carte:focus { outline: 0; }
+.guide__pas { display: flex; gap: 10px; margin: 0 34px 10px 0; color: var(--cuivre-texte); } .guide__pas span { color: var(--texte-pale); white-space: nowrap; }
+.guide__texte { display: grid; gap: 5px; margin: 6px 0 16px; color: var(--texte-doux); text-wrap: pretty; }
+.guide__pied { display: flex; align-items: center; gap: 6px; } .guide__jauge { display: flex; gap: 4px; margin-right: auto; } .guide__jauge i { width: 14px; height: 3px; background: var(--ligne-forte); transition: background-color .3s; } .guide__jauge .plein { background: var(--cuivre); }
+.guide__fermer { position: absolute; right: 8px; top: 8px; }
+@media (max-width: 1180px) { .visites { grid-template-columns: 1fr; } .visite__etapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; } }
+@media (max-width: 720px) { .visite__etapes { grid-template-columns: 1fr; } .visite > .bt { width: 100%; } .questions details > div { padding-right: 4px; } .guide__pied .bt { min-height: 38px; } }
+@media (prefers-reduced-motion: reduce) { .guide, .guide__trou, .guide__carte { transition: none; } }

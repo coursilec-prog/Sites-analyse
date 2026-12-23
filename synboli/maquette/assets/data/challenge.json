@@ -1,0 +1,748 @@
+{
+  "steps": [
+    "Application",
+    "Use case",
+    "Properties",
+    "Constraints"
+  ],
+  "industries": [
+    {
+      "id": "energy",
+      "name": "Energy and batteries",
+      "applications": [
+        {
+          "id": "electrolytes",
+          "name": "Solid and gel polymer electrolytes",
+          "detail": "Polymer electrolytes for the next generation of cells, starting from PEO and PVDF",
+          "families": [
+            "PEO",
+            "PVDF"
+          ],
+          "tag": "Priority in 2026"
+        },
+        {
+          "id": "binders",
+          "name": "Electrode binders",
+          "detail": "More reliable PVDF and PTFE binders for high performance batteries",
+          "families": [
+            "PVDF",
+            "PTFE"
+          ],
+          "tag": "Priority in 2026"
+        },
+        {
+          "id": "membranes",
+          "name": "Membranes and thermal management",
+          "detail": "Membranes and thermal management materials around the cell",
+          "families": []
+        },
+        {
+          "id": "solar",
+          "name": "Organic solar cells",
+          "detail": "Lightweight, flexible substrates and active layers",
+          "families": [
+            "PEEK",
+            "PVDF"
+          ]
+        }
+      ],
+      "properties": [
+        "ionic_conductivity",
+        "electrochemical_stability",
+        "binding",
+        "thermal_stability",
+        "mechanical_strength",
+        "thermal_management",
+        "fire_resistance",
+        "flexibility",
+        "lightweight",
+        "barrier"
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water treatment",
+      "applications": [
+        {
+          "id": "membranes",
+          "name": "Filtration membranes",
+          "detail": "Membranes for ultrafiltration, nanofiltration and reverse osmosis",
+          "families": [
+            "PVDF",
+            "Polyethersulfone",
+            "Polyamides"
+          ]
+        },
+        {
+          "id": "flocculants",
+          "name": "Flocculants and coagulants",
+          "detail": "Water soluble polymers that gather suspended particles so that they settle or filter out",
+          "families": [
+            "Polyacrylamides",
+            "PolyDADMAC"
+          ]
+        },
+        {
+          "id": "resins",
+          "name": "Ion exchange resins",
+          "detail": "Crosslinked polymer beads that capture dissolved ions",
+          "families": [
+            "Styrene divinylbenzene copolymers",
+            "Acrylic resins"
+          ]
+        },
+        {
+          "id": "fluorine_free",
+          "name": "Alternatives to persistent fluorinated compounds",
+          "detail": "Membrane and coating materials designed without persistent fluorinated chemistry",
+          "families": []
+        }
+      ],
+      "properties": [
+        "permeability",
+        "selectivity",
+        "fouling_resistance",
+        "chemical_resistance",
+        "mechanical_strength",
+        "flocculation",
+        "exchange_capacity",
+        "fluorine_free",
+        "biodegradability"
+      ]
+    },
+    {
+      "id": "agriculture",
+      "name": "Agriculture",
+      "applications": [
+        {
+          "id": "fertiliser",
+          "name": "Fertiliser coatings",
+          "detail": "Coatings that keep the fertiliser performing, then biodegrade instead of leaving microplastics in the field",
+          "families": [
+            "Biodegradable polymers"
+          ]
+        },
+        {
+          "id": "seed",
+          "name": "Seed coatings",
+          "detail": "Film coatings that protect the seed, then break down fully in the soil",
+          "families": [
+            "Bio based polymers",
+            "Biodegradable polymers"
+          ]
+        },
+        {
+          "id": "mulch",
+          "name": "Biodegradable mulch films",
+          "detail": "Films that protect the crop through the season, then decompose in the soil without residue",
+          "families": [
+            "Bio based polymers",
+            "Biodegradable polymers"
+          ]
+        },
+        {
+          "id": "agrochemicals",
+          "name": "Sustainable agrochemicals",
+          "detail": "Polymer ingredients for crop care formulas that leave no persistent microplastics",
+          "families": []
+        }
+      ],
+      "properties": [
+        "soil_biodegradation",
+        "nutrient_release",
+        "crop_protection",
+        "coating_adhesion",
+        "film_forming",
+        "mechanical_strength",
+        "weathering",
+        "uv_resistance",
+        "biobased"
+      ]
+    },
+    {
+      "id": "construction",
+      "name": "Construction",
+      "applications": [
+        {
+          "id": "cement",
+          "name": "Cement and concrete additives",
+          "detail": "Biodegradable polymer additives for processability, flexibility, bonding strength and durability",
+          "families": [
+            "Acrylic polymers",
+            "Polyesters"
+          ]
+        },
+        {
+          "id": "coatings",
+          "name": "Coatings and sealants",
+          "detail": "Durable, weather resistant coatings and sealants for building protection",
+          "families": [
+            "PU",
+            "Silicones",
+            "Acrylic polymers"
+          ]
+        },
+        {
+          "id": "insulation",
+          "name": "Insulation materials",
+          "detail": "Fire resistant, lower impact polymers for energy efficient insulation and multi wall glazing",
+          "families": [
+            "PU foams",
+            "Polycarbonate"
+          ]
+        },
+        {
+          "id": "flooring",
+          "name": "Flooring",
+          "detail": "Sustainable polymers for durable, wear resistant and low emission flooring",
+          "families": [
+            "Polyamides"
+          ]
+        }
+      ],
+      "properties": [
+        "durability",
+        "bonding",
+        "flexibility",
+        "weathering",
+        "uv_resistance",
+        "fire_resistance",
+        "thermal_insulation",
+        "wear_resistance",
+        "low_emission",
+        "biodegradability",
+        "processability"
+      ]
+    },
+    {
+      "id": "pharma",
+      "name": "Pharma",
+      "applications": [
+        {
+          "id": "patches",
+          "name": "Transdermal patches and muco adhesive films",
+          "detail": "Pressure sensitive adhesives that hold on skin or mucosa and manage drug release",
+          "families": [
+            "Acrylate polymers",
+            "PVP",
+            "Aliphatic polyurethanes"
+          ]
+        },
+        {
+          "id": "nanoparticles",
+          "name": "Polymeric nanoparticles, micelles and conjugates",
+          "detail": "Functionalized PEG for more stable conjugates with longer circulation in vivo",
+          "families": [
+            "PEG"
+          ]
+        },
+        {
+          "id": "hydrogels",
+          "name": "Injectable hydrogels for drug delivery",
+          "detail": "Gels injected in place for local, sustained release",
+          "families": [
+            "PEG",
+            "Hyaluronic acid",
+            "Thermosensitive polymers"
+          ]
+        },
+        {
+          "id": "oral",
+          "name": "Controlled release oral excipients",
+          "detail": "Coatings and matrices that set where and when the drug is released",
+          "families": [
+            "Methacrylate copolymers",
+            "HPMC",
+            "Cellulose ethers",
+            "PVP"
+          ]
+        },
+        {
+          "id": "implants",
+          "name": "Long acting injectables and implants",
+          "detail": "Controlled degradation for predictable, long term drug delivery",
+          "families": [
+            "PLA",
+            "PLGA",
+            "PCL"
+          ]
+        }
+      ],
+      "properties": [
+        "biocompatibility",
+        "controlled_release",
+        "adhesion",
+        "degradation",
+        "film_forming",
+        "flexibility",
+        "thermoresponsive",
+        "viscosity",
+        "circulation"
+      ]
+    },
+    {
+      "id": "cosmetics",
+      "name": "Cosmetics",
+      "applications": [
+        {
+          "id": "sunscreen",
+          "name": "Sunscreen spray",
+          "detail": "Water resistant, ethanol soluble and biodegradable film forming polymers, in a stable formula",
+          "families": [
+            "Alkyl acrylate crosspolymers",
+            "Polyacrylamides"
+          ]
+        },
+        {
+          "id": "lipstick",
+          "name": "Long wear lipstick",
+          "detail": "Biodegradable film forming polymers with strong adhesion and a non drying feel",
+          "families": []
+        },
+        {
+          "id": "hairspray",
+          "name": "Hair spray",
+          "detail": "Biodegradable polymers with high fixative strength and humidity resistance",
+          "families": [
+            "Acrylates copolymers"
+          ]
+        },
+        {
+          "id": "serum",
+          "name": "Hydrating serum",
+          "detail": "Biodegradable hydrogels for hydration, cooling and selective delivery of active ingredients",
+          "families": [
+            "Dimethicone derivatives",
+            "Hydrogels"
+          ]
+        }
+      ],
+      "properties": [
+        "film_forming",
+        "water_resistance",
+        "biodegradability",
+        "adhesion_cosmetic",
+        "humidity_resistance",
+        "sensory",
+        "viscosity",
+        "solubility",
+        "active_delivery",
+        "stability",
+        "biobased"
+      ]
+    }
+  ],
+  "crossApplications": [
+    {
+      "id": "pfas",
+      "name": "PFAS free non stick coatings",
+      "detail": "Alternatives to fluorinated chemistry in non stick and release coatings",
+      "families": [],
+      "industries": [
+        "construction"
+      ],
+      "tag": "Cross application"
+    }
+  ],
+  "other": {
+    "name": "Other use case",
+    "detail": "Describe it in a few words",
+    "label": "Your use case",
+    "placeholder": "For example a release liner for wound dressings"
+  },
+  "properties": {
+    "active_delivery": {
+      "name": "Delivery of actives",
+      "hint": "Carries and releases active ingredients where needed"
+    },
+    "adhesion": {
+      "name": "Adhesion",
+      "hint": "Holds on skin or mucosa for the wear time"
+    },
+    "adhesion_cosmetic": {
+      "name": "Adhesion",
+      "hint": "Stays on skin, lips or hair through the day"
+    },
+    "barrier": {
+      "name": "Barrier properties",
+      "hint": "Blocks moisture and oxygen"
+    },
+    "binding": {
+      "name": "Binding strength",
+      "hint": "Holds active particles together and on the current collector"
+    },
+    "biobased": {
+      "name": "Bio based content",
+      "hint": "Share of renewable feedstock"
+    },
+    "biocompatibility": {
+      "name": "Biocompatibility",
+      "hint": "Safe contact with tissue and body fluids"
+    },
+    "biodegradability": {
+      "name": "Biodegradability",
+      "hint": "Breaks down after use"
+    },
+    "bonding": {
+      "name": "Bonding strength",
+      "hint": "Adhesion to concrete, masonry or metal"
+    },
+    "chemical_resistance": {
+      "name": "Chemical resistance",
+      "hint": "Withstands chlorine and cleaning agents"
+    },
+    "circulation": {
+      "name": "Circulation time in vivo",
+      "hint": "Stability of the carrier in the bloodstream"
+    },
+    "coating_adhesion": {
+      "name": "Coating adhesion",
+      "hint": "Stays on the seed or the granule during handling and sowing"
+    },
+    "controlled_release": {
+      "name": "Controlled release",
+      "hint": "Rate and profile of drug release"
+    },
+    "crop_protection": {
+      "name": "Protection through the season",
+      "hint": "Keeps protecting the seed or the crop for as long as needed"
+    },
+    "degradation": {
+      "name": "Controlled degradation",
+      "hint": "Predictable breakdown over the target period"
+    },
+    "durability": {
+      "name": "Durability",
+      "hint": "Performance kept over the life of the building"
+    },
+    "electrochemical_stability": {
+      "name": "Electrochemical stability",
+      "hint": "No breakdown across the working voltage of the cell"
+    },
+    "exchange_capacity": {
+      "name": "Exchange capacity",
+      "hint": "Quantity of ions captured per volume of resin"
+    },
+    "film_forming": {
+      "name": "Film forming",
+      "hint": "Continuous film on drying or curing"
+    },
+    "fire_resistance": {
+      "name": "Fire resistance",
+      "hint": "Slows ignition and flame spread"
+    },
+    "flexibility": {
+      "name": "Flexibility",
+      "hint": "Bends and conforms without cracking"
+    },
+    "flocculation": {
+      "name": "Flocculation efficiency",
+      "hint": "Gathers suspended particles at a low dose"
+    },
+    "fluorine_free": {
+      "name": "Fluorine free composition",
+      "hint": "No persistent fluorinated compound in the material"
+    },
+    "fouling_resistance": {
+      "name": "Fouling resistance",
+      "hint": "Keeps its flux as deposits build up"
+    },
+    "humidity_resistance": {
+      "name": "Humidity resistance",
+      "hint": "Keeps its hold in damp air"
+    },
+    "ionic_conductivity": {
+      "name": "Ionic conductivity",
+      "hint": "Ion transport in electrolytes and membranes"
+    },
+    "lightweight": {
+      "name": "Low density",
+      "hint": "Same performance with less weight"
+    },
+    "low_emission": {
+      "name": "Low emissions",
+      "hint": "Low release of volatile compounds indoors"
+    },
+    "mechanical_strength": {
+      "name": "Mechanical strength",
+      "hint": "Stiffness, tensile and flexural strength"
+    },
+    "nutrient_release": {
+      "name": "Controlled nutrient release",
+      "hint": "Feeds the crop at the pace it needs"
+    },
+    "permeability": {
+      "name": "Permeability",
+      "hint": "Water flux through the membrane"
+    },
+    "processability": {
+      "name": "Processability",
+      "hint": "Mixing, pumping and setting on site"
+    },
+    "selectivity": {
+      "name": "Selectivity",
+      "hint": "Retains the targeted particles, salts or molecules"
+    },
+    "sensory": {
+      "name": "Sensory feel",
+      "hint": "Texture, finish and comfort on skin or hair"
+    },
+    "soil_biodegradation": {
+      "name": "Biodegradation in soil",
+      "hint": "Breaks down fully in the field, without residue"
+    },
+    "solubility": {
+      "name": "Solvent compatibility",
+      "hint": "Soluble in ethanol, water or the target solvent"
+    },
+    "stability": {
+      "name": "Formulation stability",
+      "hint": "No separation or drift over shelf life"
+    },
+    "thermal_insulation": {
+      "name": "Thermal insulation",
+      "hint": "Low heat transfer for energy efficient buildings"
+    },
+    "thermal_management": {
+      "name": "Thermal management",
+      "hint": "Moves heat away from the cell or the active parts"
+    },
+    "thermal_stability": {
+      "name": "Thermal stability",
+      "hint": "Keeps its properties at high temperature"
+    },
+    "thermoresponsive": {
+      "name": "Thermoresponsive gelation",
+      "hint": "Turns into a gel at body temperature"
+    },
+    "uv_resistance": {
+      "name": "UV resistance",
+      "hint": "No loss of properties in sunlight"
+    },
+    "viscosity": {
+      "name": "Viscosity control",
+      "hint": "Flow, thickening, spraying or injection"
+    },
+    "water_resistance": {
+      "name": "Water resistance",
+      "hint": "Holds up to water and sweat"
+    },
+    "wear_resistance": {
+      "name": "Wear resistance",
+      "hint": "Resists abrasion under foot traffic"
+    },
+    "weathering": {
+      "name": "Weather resistance",
+      "hint": "Holds up to rain, frost and temperature cycles"
+    }
+  },
+  "levels": [
+    "Not needed",
+    "Nice to have",
+    "Must have"
+  ],
+  "mustLimit": 6,
+  "starts": [
+    {
+      "id": "data",
+      "name": "Improve a product with our own R&D data",
+      "detail": "You already have trials and measurements, and want to know which trials to run next, and which to skip"
+    },
+    {
+      "id": "spec",
+      "name": "Meet a specification no current material reaches",
+      "detail": "You know the values the material has to reach, and nothing on the market gets there"
+    }
+  ],
+  "regulations": [
+    {
+      "id": "reach",
+      "name": "REACH compliance"
+    },
+    {
+      "id": "pfas",
+      "name": "PFAS free"
+    },
+    {
+      "id": "battery",
+      "name": "Battery regulation"
+    },
+    {
+      "id": "water",
+      "name": "Drinking water contact"
+    },
+    {
+      "id": "fertiliser",
+      "name": "Fertilising products regulation"
+    },
+    {
+      "id": "cosmetics",
+      "name": "Cosmetics regulation"
+    },
+    {
+      "id": "pharma",
+      "name": "Pharmaceutical grade"
+    },
+    {
+      "id": "food",
+      "name": "Food contact"
+    },
+    {
+      "id": "none",
+      "name": "None yet"
+    }
+  ],
+  "horizons": [
+    {
+      "id": "short",
+      "name": "Under 6 months"
+    },
+    {
+      "id": "mid",
+      "name": "6 to 12 months"
+    },
+    {
+      "id": "open",
+      "name": "No fixed date"
+    }
+  ],
+  "quantities": [
+    {
+      "id": "grams",
+      "name": "A few grams"
+    },
+    {
+      "id": "tens",
+      "name": "Tens of grams"
+    },
+    {
+      "id": "kilo",
+      "name": "Up to 1 kg"
+    }
+  ],
+  "records": [
+    {
+      "id": "few",
+      "name": "Under 100"
+    },
+    {
+      "id": "some",
+      "name": "100 to 1000"
+    },
+    {
+      "id": "many",
+      "name": "Over 1000"
+    }
+  ],
+  "notesMax": 400,
+  "offers": [
+    {
+      "id": "perform",
+      "href": "perform.html",
+      "name": "Perform",
+      "need": "Improve a product",
+      "line": "a model trained on your own R&D data",
+      "delivered": "Database, trained model, software",
+      "summary": "We turn your R&D data into a model that tells you which trials to run, and which to skip"
+    },
+    {
+      "id": "discover",
+      "href": "discover.html",
+      "name": "Discover",
+      "need": "Meet a specification",
+      "line": "a new polymer designed for your specification",
+      "delivered": "A validated polymer, up to 1 kg",
+      "summary": "We design, validate and deliver 1 kg of the qualified polymer",
+      "duration": "6 to 9 months",
+      "range": [
+        6,
+        9
+      ],
+      "proof": "In 2026, five polymers designed by our AI were synthesised in a few weeks, 50 g each, and sent to a client for testing"
+    }
+  ],
+  "rules": {
+    "data": {
+      "offer": "perform",
+      "why": "You have a product to improve and R&D data on it, and with Perform your data and your tests stay with you",
+      "also": "discover",
+      "alsoWhy": "if your specification turns out to be out of reach for current materials"
+    },
+    "spec": {
+      "offer": "discover",
+      "why": "You have a specification that no current material meets, and with Discover we design a new polymer for it, then synthesise and test it in our lab, using our patented boron chemistry when it helps",
+      "also": "perform",
+      "alsoWhy": "if you also have a product to improve and R&D data on it"
+    }
+  },
+  "ui": {
+    "refPrefix": "SYN CH",
+    "continue": "Continue",
+    "build": "Build my brief",
+    "view": "See my brief",
+    "status": {
+      "draft": "Draft",
+      "ready": "Ready to send"
+    },
+    "fieldsCount": "{n} of {total} fields",
+    "mustCount": "{n} of {max}",
+    "mustOver": "{n}, above {max}",
+    "mustOverNote": "More than six must haves narrows the field a lot, you can move some to Nice to have",
+    "familiesNone": "To define with the team",
+    "notesCount": "{n} of {max} characters",
+    "startOverConfirm": "Click again to clear",
+    "copied": "Copied",
+    "linkCopied": "Link copied",
+    "copyFailed": "The browser blocked the copy, select the text and copy it",
+    "invalid": {
+      "1": "Choose an application to continue",
+      "2": "Choose a use case, or describe yours under Other use case",
+      "3": "Set at least one property to Nice to have or Must have",
+      "4": "Choose a starting point to build the brief"
+    },
+    "missing": "To build the brief, complete",
+    "announce": {
+      "set": "Sheet updated, {field}, {value}",
+      "cleared": "Sheet updated, {field} cleared",
+      "step": "Step {n} of 4, {name}",
+      "offer": "Recommended offer {offer}, {line}",
+      "reset": "Challenge cleared, new reference {ref}"
+    }
+  },
+  "fields": {
+    "industry": "Application",
+    "application": "Use case",
+    "families": "Polymer families in play",
+    "must": "Must have",
+    "nice": "Nice to have",
+    "start": "Starting point",
+    "regulatory": "Regulatory context",
+    "horizon": "Desired horizon",
+    "records": "Trials on record",
+    "quantity": "Quantity needed",
+    "notes": "Notes",
+    "offer": "Recommended offer"
+  },
+  "brief": {
+    "subject": "Material challenge {ref}, {industry}, {application}",
+    "subjectEmpty": "Material challenge {ref}",
+    "greeting": "Hello Synboli team",
+    "intro": "Here is our material challenge, prepared with the challenge builder on synboli.com",
+    "reference": "Reference",
+    "date": "Date",
+    "empty": "Not specified",
+    "offerTitle": "Recommended offer",
+    "delivered": "What you receive",
+    "why": "Why this offer",
+    "also": "Also worth discussing",
+    "link": "Link to this brief",
+    "contactTitle": "Our details",
+    "contactFields": [
+      "Name",
+      "Company",
+      "Role",
+      "Phone"
+    ],
+    "notesTitle": "Anything else we should know"
+  }
+}

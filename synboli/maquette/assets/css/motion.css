@@ -1,0 +1,111 @@
+/* Synboli, moteur de mouvement : transitions, titres, curseur, défilement doux
+   Classes posées sur <html> :
+   .mouvement        le moteur est attendu (ni ?capture=1, ni mouvement réduit) ; retirée par le filet de sécurité si motion.js n'a pas démarré
+   .prechargement    première visite de la session : le préchargeur couvre la page dès le premier rendu
+   .rideau-entree    arrivée par le rideau (navigateur sans View Transitions)
+   .mouvement-arme   motion.js a posé ses états de départ : les masques CSS d'attente sont levés
+   .mouvement-pret   préchargeur et rideau finis
+   .entete-cachee, .curseur-actif   états pilotés par le défilement et le pointeur (la pastille de la maquette suit .entete-cachee, voir style.css)
+   Règle de sécurité : tout ce qui est masqué ici dépend de .mouvement ou de .prechargement, que le script en ligne de l'en tête
+   retire au bout de 4,5 s si le moteur n'a pas répondu ; le préchargeur et le rideau ont en plus une sortie CSS autonome */
+
+/* Courbes */
+:root {
+  --mv-sortie: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Défilement doux : Lenis pilote la molette et le pavé tactile, le tactile reste natif */
+html.lenis, html.lenis body { height: auto; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+
+/* Préchargeur d'entrée : le symbole en matière, un collier de billes se forme avec le chargement réel, puis s'ouvre et laisse voir la page
+   Fond du thème, jamais une bande sombre en thème clair ; sans JavaScript il n'existe pas ; si le script échoue, la sortie CSS le retire après 4 s */
+.prechargeur, .prechargeur__anneau, .rideau { display: none; }
+.prechargement .prechargeur, .rideau.est-actif, .rideau-entree .rideau {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--trou, 0px) - 1px), #000 var(--trou, 0px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--trou, 0px) - 1px), #000 var(--trou, 0px)); }
+.prechargement .prechargeur { position: fixed; inset: 0; z-index: 200; display: block; background: var(--papier); animation: mv-sortie-secours .6s linear 4s both; }
+.prechargement .prechargeur__anneau { display: block; position: fixed; left: 50%; top: 50%; z-index: 201; width: 208px; height: 208px; margin: -104px 0 0 -104px; pointer-events: none; animation: mv-sortie-secours .6s linear 4s both; }
+.prechargement .prechargeur__symbole { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; background: url("../img/matiere/symbole-relief-264.webp") center / contain no-repeat; animation: mv-symbole .5s var(--mv-sortie) both; }
+@keyframes mv-symbole { from { transform: scale(.7) rotate(-24deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.prechargeur__anneau i { --a: calc(var(--i) * 360deg / 16); --t: 26px; position: absolute; left: 50%; top: 50%; width: var(--t); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2);
+  background: url("../img/matiere/bille-nuit.webp") center / contain no-repeat; translate: calc(cos(var(--a)) * 91px) calc(sin(var(--a)) * 91px); transform: scale(0); }
+.prechargeur__anneau i:nth-child(odd) { --t: 40px; }
+.prechargeur__anneau i:nth-child(8n+1) { background-image: url("../img/matiere/bille-carmin.webp"); }
+.prechargeur__anneau i:nth-child(8n+3) { background-image: url("../img/matiere/bille-sable.webp"); }
+.prechargeur__anneau i:nth-child(8n+5) { background-image: url("../img/matiere/bille-cuivre.webp"); }
+.prechargeur__anneau i:nth-child(8n+7) { background-image: url("../img/matiere/bille-acier.webp"); }
+@keyframes mv-sortie-secours { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+
+/* Rideau de changement de page, pour les navigateurs sans View Transitions entre documents
+   À la sortie, une bille naît sous le pointeur et couvre l'écran ; à l'arrivée il couvre la page dès le premier rendu puis s'ouvre en son centre */
+.rideau.est-actif, .rideau-entree .rideau { position: fixed; inset: 0; z-index: 195; display: block; background: var(--papier); }
+.rideau-entree .rideau { animation: mv-sortie-secours .6s linear 3.5s both; }
+
+/* Transitions de page : une bille de matière naît sous le pointeur, grandit et devient la page suivante (point de départ --pt-x, --pt-y, --pt-r
+   posé par le script en ligne de l'en tête à l'arrivée) ; l'en tête, la pastille et le curseur restent en place */
+.bille-passage { position: fixed; z-index: 120; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; background: var(--papier) url("../img/matiere/bille-blanc.webp") center / cover no-repeat; }
+[data-theme="sombre"] .bille-passage { background-image: url("../img/matiere/bille-nuit.webp"); }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .entete { view-transition-name: entete; }
+  .pastille-maquette { view-transition-name: pastille-maquette; }
+  .bille-passage { view-transition-name: bille; }
+  ::view-transition-group(root) { animation-duration: .6s; }
+  ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation: none; z-index: 0; }
+  ::view-transition-new(root) { z-index: 1; animation: mv-page-entre .6s cubic-bezier(.6, 0, .25, 1) both; }
+  ::view-transition-group(bille) { z-index: 2; animation-duration: .6s; }
+  ::view-transition-old(bille) { animation: mv-bille .6s cubic-bezier(.6, 0, .25, 1) both; mix-blend-mode: normal; }
+  ::view-transition-group(entete), ::view-transition-group(pastille-maquette) { z-index: 3; animation-duration: .5s; animation-timing-function: var(--mv-sortie); }
+}
+@keyframes mv-page-entre { from { clip-path: circle(0px at var(--pt-x, 50vw) var(--pt-y, 50vh)); } to { clip-path: circle(var(--pt-r, 120vmax) at var(--pt-x, 50vw) var(--pt-y, 50vh)); } }
+@keyframes mv-bille { 0% { opacity: 1; transform: none; } 30% { opacity: 1; } 78% { opacity: 0; } 100% { opacity: 0; transform: scale(var(--pt-e, 40)); } }
+
+/* Changement de thème (theme.js) : le nouveau thème s'ouvre en disque depuis le bouton, comme le symbole de la marque
+   L'en tête et la pastille rejoignent l'image de la page le temps du passage, pour que tout change d'un seul geste
+   Sans View Transitions, .theme-fondu fait passer les couleurs en un court fondu */
+.theme-passage :is(.entete, .pastille-maquette) { view-transition-name: none; }
+.theme-passage::view-transition-group(root) { animation-duration: .62s; }
+.theme-passage::view-transition-old(root) { animation: none; z-index: 0; }
+.theme-passage::view-transition-new(root) { z-index: 1; animation: theme-disque .62s cubic-bezier(.6, 0, .2, 1) both; }
+@keyframes theme-disque { from { clip-path: circle(9px at var(--theme-x) var(--theme-y)); } to { clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y)); } }
+.theme-fondu, .theme-fondu :is(*, *::before, *::after) { transition: background-color .32s linear, border-color .32s linear, color .32s linear, fill .32s linear, stroke .32s linear !important; }
+
+/* États d'attente : uniquement le premier écran des pages intérieures et les titres découpés, pour qu'ils ne clignotent pas avant que
+   motion.js ait posé ses états de départ ; tout le reste est masqué par motion.js lui même au moment où il s'arme
+   L'entrée CSS de la version 1 est coupée tant que le moteur est là (elle revient si .mouvement est retirée) */
+html.mouvement.js:not(.capture) .ouverture-page :is(.fil, .ouverture-page__texte > *, .ouverture-page__aside) { animation: none; }
+html.mouvement:not(.mouvement-arme) :is(
+  .ouverture-page :is(.fil, .ouverture-page__texte > *, .ouverture-page__aside, .ouverture-page__pied),
+  .erreur__texte > *, .err-visuel,
+  .defi-ouverture :is(.defi-ariane, h1, .defi-chapo, .defi-reperes)) { opacity: 0; }
+
+/* Titres découpés en lignes masquées (SplitText) : la marge du masque laisse passer jambages, accents et italiques
+   Textes décodés et compteurs : le vrai texte garde sa place et reste lu par les lecteurs d'écran, le double animé est posé par dessus */
+.mv-ligne-mask { padding: .1em .08em .18em; margin: -.1em -.08em -.18em; }
+.mv-ligne { will-change: transform; }
+.mv-cible:focus { outline: none; }
+
+/* Étiquette qui suit le pointeur sur les éléments data-curseur="Texte" */
+.curseur-etiquette { position: fixed; left: 0; top: 0; z-index: 191; margin: 16px 0 0 16px; opacity: 0; pointer-events: none; padding: 5px 9px 4px; border-radius: var(--pilule); background: var(--encre); color: var(--blanc);
+  font-family: var(--police); font-size: .75rem; line-height: 1.2; white-space: nowrap;
+  transition: opacity .2s; }
+.curseur-etiquette.est-visible { opacity: 1; }
+@media (hover: none) { .curseur-etiquette { display: none; } }
+
+/* En tête : se replie quand on descend, revient quand on remonte ; la pastille suit le même mouvement */
+.entete { transition: background-color .35s var(--courbe), border-color .35s var(--courbe), -webkit-backdrop-filter .35s, backdrop-filter .35s,
+  transform .6s var(--mv-sortie); }
+.entete-cachee .entete { transform: translateY(-100%); }
+
+/* Capture, mouvement réduit, impression : rien de tout cela */
+.capture :is(.prechargeur, .rideau, .curseur-etiquette) { display: none !important; }
+.capture .entete { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .prechargeur, .rideau, .curseur-etiquette { display: none !important; }
+  .entete, .pastille-maquette { transform: none !important; }
+}
+@media print {
+  .prechargeur, .rideau, .curseur-etiquette { display: none !important; }
+}

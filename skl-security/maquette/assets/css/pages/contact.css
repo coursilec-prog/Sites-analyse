@@ -1,0 +1,463 @@
+/* ==========================================================================
+   SKL Security, page Contact (V2)
+   Chargée après style.css. Classes propres à la page : .contact-…
+   et formulaire de devis en quatre étapes : .devis…
+   1. Héros : téléphone en grand dans un cadre or, coordonnées
+   2. Demande de devis guidée
+   3. Avant votre appel, demande urgente
+   4. Siège : cadre du module carte et repli statique
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Héros
+   -------------------------------------------------------------------------- */
+.contact-hero__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas:
+    "titre tel"
+    "actions coordonnees";
+  gap: clamp(2.5rem, 1.8rem + 2vw, 3rem) clamp(2.5rem, 1rem + 5vw, 6.5rem);
+  align-items: end;
+}
+.contact-hero__titre { grid-area: titre; }
+.contact-hero__actions { grid-area: actions; align-self: start; }
+.contact-hero .contact-hero__actions { margin-top: 0; }
+.contact-hero .titre-xl { max-width: 14ch; }
+
+/* Téléphone : grand numéro or dans un cadre or, tout le bloc est le lien */
+.contact-tel {
+  grid-area: tel;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+  border: 1px solid var(--or);
+  color: var(--or);
+  text-decoration: none;
+  transition: background-color var(--transition), color var(--transition);
+}
+.contact-tel__libelle,
+.contact-tel__info {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.contact-tel__libelle { color: var(--gris-sur-noir); }
+.contact-tel__numero {
+  font-size: clamp(1.75rem, 11.4cqi, 3.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--or);
+}
+.contact-tel__info { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--blanc); }
+.contact-tel__info .icone { color: var(--or); }
+.contact-tel:hover { background: var(--or); }
+.contact-tel:hover :is(.contact-tel__libelle, .contact-tel__numero, .contact-tel__info, .icone) { color: var(--noir); }
+.contact-tel:focus-visible { outline-offset: 4px; }
+
+/* Coordonnées : intitulé à gauche, valeur à droite, filets fins */
+.contact-coordonnees {
+  grid-area: coordonnees;
+  align-self: start;
+  margin: 0;
+  border-top: 1px solid var(--ligne-sombre);
+}
+.contact-coordonnees__ligne {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-block: 0.25rem;
+  border-bottom: 1px solid var(--ligne-sombre);
+}
+.contact-coordonnees dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gris-sur-noir);
+}
+.contact-coordonnees dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  margin: 0;
+  color: var(--blanc);
+  overflow-wrap: anywhere;
+}
+.contact-coordonnees__lien,
+.contact-coordonnees__plan {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color var(--transition);
+}
+.contact-coordonnees__lien {
+  text-decoration: underline;
+  text-decoration-color: var(--or);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.contact-coordonnees__plan {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--or);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+}
+.contact-coordonnees__lien:hover { color: var(--or); }
+.contact-coordonnees__plan:hover { color: var(--blanc); }
+
+@media (max-width: 900px) {
+  .contact-hero__grille {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "titre" "tel" "actions" "coordonnees";
+    gap: 2rem;
+  }
+  .contact-tel { max-width: 34rem; }
+}
+@media (max-width: 560px) {
+  .contact-hero .groupe-btn .btn--or { width: 100%; }
+  .contact-hero__actions { gap: 0.5rem; }
+  .contact-coordonnees__ligne { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 0.75rem 0.35rem; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Demande de devis guidée
+   -------------------------------------------------------------------------- */
+.contact-devis__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 3rem clamp(3rem, 1rem + 5vw, 6.5rem);
+  align-items: start;
+}
+.contact-devis__intro { position: sticky; top: calc(var(--hauteur-entete) + 2.5rem); }
+.contact-devis__texte { max-width: 34ch; margin-top: 1.75rem; }
+.contact-devis__suite { margin-top: 2.25rem; list-style: none; border-top: 1px solid var(--or); }
+.contact-devis__suite li { padding-block: 0.85rem; border-bottom: 1px solid var(--ligne-claire); font-size: 0.9375rem; }
+.contact-devis__appel { margin-top: 2.75rem; }
+.contact-devis__appel .libelle { margin-bottom: 0.75rem; }
+.contact-devis__appel .tel-cadre { color: var(--or-texte); }
+.contact-devis__appel .tel-cadre:hover { color: var(--noir); }
+
+/* Panneau du formulaire */
+.devis {
+  align-content: start;
+  gap: 1.5rem 1.25rem;
+  padding: clamp(1.5rem, 0.9rem + 2.4vw, 3rem);
+  background: var(--gris-clair);
+  border-top: 2px solid var(--or);
+}
+
+/* Progression : quatre filets, or pour les étapes faites et l’étape en cours */
+.devis__progression {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 0.5rem;
+  list-style: none;
+}
+.devis__repere {
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ligne-claire);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5d6268;
+  transition: border-color var(--transition), color var(--transition);
+}
+.devis__repere.est-fait { border-top-color: var(--or); color: var(--ardoise); }
+.devis__repere[aria-current="step"] { border-top-color: var(--or); font-weight: 700; color: var(--ardoise); }
+
+/* Une étape : grille de deux colonnes, comme le formulaire */
+.devis__etape {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1.25rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.devis__etape[hidden] { display: none; }
+.devis [data-champ-societe][hidden] { display: none; }
+.devis__entete { grid-column: 1 / -1; }
+.devis__titre { display: grid; gap: 0.5rem; margin: 0; font-weight: 400; }
+.devis__titre .titre-m { display: block; }
+.devis__compteur {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--or-texte);
+}
+.devis__titre:focus { outline: none; }
+.devis__aide { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--ardoise); }
+.devis__missions .devis__aide { flex-basis: 100%; margin-bottom: 0.35rem; }
+.devis .choix legend { margin-bottom: 0.75rem; }
+.devis .choix legend .facultatif {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: inherit;
+}
+.devis .champ input[type="date"],
+.devis .champ input[type="time"] { min-width: 0; }
+
+/* Récapitulatif avant l’envoi */
+.devis__recap {
+  grid-column: 1 / -1;
+  padding: 1.25rem 1.5rem;
+  background: var(--blanc);
+  border-left: 2px solid var(--or);
+}
+.devis__recap[hidden] { display: none; }
+.devis__recap .libelle { margin-bottom: 0.75rem; }
+.devis__recap-liste {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.45rem 1.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.devis__recap-liste dt {
+  padding-top: 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5d6268;
+}
+.devis__recap-liste dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Navigation entre les étapes */
+.devis__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: 0.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ligne-claire);
+}
+.devis__actions .btn { margin-left: auto; }
+.devis__obligatoire { margin: 0; font-size: 0.8125rem; }
+.devis__retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.25rem 0.5rem 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ardoise);
+  transition: color var(--transition);
+}
+.devis__retour .icone { transform: rotate(90deg); color: var(--or-texte); }
+.devis__retour:hover { color: var(--or-texte); }
+.devis__demo { grid-column: 1 / -1; margin: 0; }
+.devis .formulaire__succes { background: var(--blanc); }
+
+@media (max-width: 960px) {
+  .contact-devis__grille { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+  .contact-devis__intro { position: static; }
+  .contact-devis__texte { max-width: 52ch; margin-top: 1.25rem; }
+  .contact-devis__suite { margin-top: 1.5rem; }
+  .contact-devis__appel { display: none; }
+}
+@media (max-width: 620px) {
+  .devis { margin-inline: calc(var(--gouttiere) * -1); padding: 1.75rem var(--gouttiere) 2rem; gap: 1.25rem; }
+  .devis__etape { gap: 1.25rem 0.75rem; }
+  .devis__etape > :not(.devis__demi) { grid-column: 1 / -1; }
+  /* Sur petit écran, la progression n’affiche que les filets ; l’en-tête de l’étape dit où l’on en est */
+  .devis__repere { padding-top: 0; }
+  .devis__repere-nom {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .devis__actions { padding-top: 1.25rem; }
+  .devis__actions .btn { flex: 1 1 auto; }
+  .devis__obligatoire { flex-basis: 100%; }
+  .devis__recap { padding: 1rem 1.15rem; }
+  .devis__recap-liste { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .devis__recap-liste dd + dt { margin-top: 0.6rem; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Avant votre appel, demande urgente
+   -------------------------------------------------------------------------- */
+.contact-preparer__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 3rem clamp(2rem, 1rem + 4vw, 6rem);
+  align-items: start;
+}
+.contact-preparer__liste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  list-style: none;
+  border-top: 1px solid var(--or);
+}
+.contact-preparer__liste li { padding-block: 1.35rem 1.5rem; border-bottom: 1px solid var(--ligne-sombre); }
+.contact-preparer__liste h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blanc);
+}
+.contact-preparer__liste p { max-width: 38ch; margin-top: 0.4rem; color: var(--gris-sur-noir); }
+
+.contact-urgence {
+  padding: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  background: var(--anthracite);
+  border-top: 2px solid var(--or);
+}
+.contact-urgence .titre-m { margin-bottom: 1.25rem; }
+.contact-urgence p + p { margin-top: 0.75rem; }
+.contact-urgence .tel-cadre { margin-top: 2rem; }
+
+@media (max-width: 980px) {
+  .contact-preparer__grille { grid-template-columns: minmax(0, 1fr); }
+  .contact-urgence { max-width: 36rem; }
+}
+@media (max-width: 680px) {
+  .contact-preparer__liste { grid-template-columns: minmax(0, 1fr); }
+  .contact-preparer__liste li { padding-block: 1.1rem 1.2rem; }
+  .contact-urgence .tel-cadre { display: flex; align-items: center; text-align: center; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Siège : cadre du module carte (assets/js/plan.js, mode adresse)
+   Le repli statique est placé dans l’élément [data-plan] : il reste affiché
+   jusqu’au démarrage du module, qui le remplace par la carte ou par son propre repli.
+   -------------------------------------------------------------------------- */
+.contact-plan {
+  position: relative;
+  container: contact-plan / inline-size;
+  height: clamp(34rem, 26rem + 14vw, 38rem);
+  background: #f2f2f0;
+  border: 1px solid var(--ligne-claire);
+  overflow: hidden;
+}
+.contact-plan > [data-plan] { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.contact-plan__repli { position: absolute; inset: 0; background: #f2f2f0; color: var(--ardoise); }
+.contact-plan__fiche {
+  position: absolute;
+  z-index: 1;
+  top: 16px;
+  left: 16px;
+  width: 300px;
+  padding: 20px 20px 0;
+  background: var(--blanc);
+  border: 1px solid var(--bord-champ);
+}
+.contact-plan__nom { margin: 0; font-size: 1.1875rem; line-height: 1.1; color: #1d2125; }
+.contact-plan__adresse { margin-top: 0.6rem; font-size: 0.90625rem; line-height: 1.5; }
+.contact-plan__tel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1d2125;
+  transition: color var(--transition);
+}
+.contact-plan__tel:hover { color: var(--or-texte); }
+.contact-plan__itineraire {
+  margin: 0.4rem 0 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--or-texte);
+}
+.contact-plan__liens { margin: 0.5rem -20px 0; padding: 0; list-style: none; }
+.contact-plan__liens li { border-top: 1px solid var(--ligne-claire); }
+.contact-plan__liens a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 6px 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1d2125;
+  transition: color var(--transition), background-color var(--transition);
+}
+.contact-plan__liens a:hover { color: var(--or-texte); background: #f5f3ee; }
+.contact-plan__liens .icone { color: var(--or-texte); transform: rotate(-45deg); }
+.contact-plan__liens a:focus-visible { outline-offset: -3px; }
+
+/* Repère de SKL au centre du repli, dessiné comme celui de la carte */
+.contact-plan__repere {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  transform: translate(-20px, -50%);
+}
+.contact-plan__badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--noir);
+  border: 1px solid var(--or);
+}
+.contact-plan__badge img { width: 26px; height: auto; }
+.contact-plan__etiquette {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin-left: -1px;
+  padding: 0 12px;
+  background: var(--noir);
+  border: 1px solid var(--or);
+  color: var(--blanc);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+@container contact-plan (max-width: 639px) {
+  .contact-plan__fiche { top: auto; left: 0; right: 0; bottom: 0; width: auto; padding: 16px 16px 0; border-width: 1px 0 0; }
+  .contact-plan__liens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0.5rem -16px 0; border-top: 1px solid var(--ligne-claire); }
+  .contact-plan__liens li { border-top: 0; }
+  .contact-plan__liens li + li { border-left: 1px solid var(--ligne-claire); }
+  .contact-plan__liens a { justify-content: center; padding: 6px 8px; font-size: 0.8125rem; font-weight: 600; text-align: center; }
+  .contact-plan__repere { top: 32%; }
+}

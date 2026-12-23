@@ -1,0 +1,56 @@
+/* Synboli, la boucle de découverte en maquette d'atelier (boucle3d.js), accueil et page Technologie
+   La scène reste collée derrière, sur toute la largeur ; les quatre étapes défilent à droite (dessous sur téléphone)
+   Le criblage de la page Technologie (.cr3, chaine3d.css) reprend cette mise en page */
+
+.b3 { position: relative; display: grid; }
+.b3__scene { position: sticky; top: var(--entete-h); z-index: 1; height: 50svh; min-height: 330px; background: var(--nuit); }
+.b3__boite { width: 100%; height: 100%; overflow: hidden; outline-offset: -4px; }
+.b3__boite.sur-station { cursor: pointer; }
+.b3__scene::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none; background: linear-gradient(var(--nuit), rgba(var(--nuit-rgb), 0)); }
+/* l'en tête peut se replier : le papier remplit sa place, le texte ne passe pas au dessus de la scène */
+.b3__scene::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--entete-h); background: var(--nuit); }
+.b3__secours { position: absolute; inset: 0; display: grid; place-items: center; }
+.b3__secours svg { width: min(78%, 420px); height: auto; max-height: 82%; }
+.b3__etapes { position: relative; }
+.b3__liste ol { margin: 0; padding: 0; list-style: none; }
+.b3__etape { display: grid; align-content: center; justify-items: start; gap: 14px; min-height: 58svh; padding-block: 48px; }
+.b3__etape :is(h3, p) { max-width: 26em; }
+.b3__etape h3 { font-size: clamp(1.75rem, 2.6vw, 2.375rem); font-weight: 500; line-height: 1.1; letter-spacing: -.024em; max-width: 13em; text-wrap: balance; }
+.b3__texte { font-size: 1.0625rem; line-height: 1.58; color: var(--nuit-doux); }
+.b3__sortie { display: grid; gap: 2px; margin-top: 8px; font-size: 1.0625rem; font-weight: 500; line-height: 1.45; }
+.b3__sortie span { font-weight: 400; font-size: .9375rem; color: var(--nuit-doux); }
+.b3__fin { display: grid; gap: 10px; padding-top: 8px; }
+.b3__fin p:last-child { max-width: 30em; font-size: clamp(1.25rem, 1.8vw, 1.625rem); font-weight: 500; line-height: 1.28; letter-spacing: -.018em; }
+.b3 .etiquette3d { --fond-etiquette: var(--nuit-rgb); color: var(--nuit-texte); }
+.b3__legende { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 2; margin: 0; pointer-events: none; }
+
+@media (min-width: 900px) {
+  .b3__scene { grid-area: 1 / 1; top: var(--entete-h); height: calc(100svh - var(--entete-h)); min-height: 560px; background: none; }
+  .b3__scene::after, .b3__scene::before { display: none; }
+  /* la maquette s'efface vers la droite, là où passe le texte */
+  .b3__boite > .toile3d { -webkit-mask-image: linear-gradient(to right, #000 52%, transparent 63%); mask-image: linear-gradient(to right, #000 52%, transparent 63%); }
+  html:not(.capture) :is(.b3__scene, .cr3__scene) .b3__secours { right: 42%; }
+  .b3__etapes { grid-area: 1 / 1; z-index: 2; pointer-events: none; }
+  .b3__liste { margin-left: calc((100% + var(--gouttiere)) / 12 * 7.4); }
+  .b3__etape { min-height: 92svh; padding-block: 56px; }
+  .b3__etape > * { pointer-events: auto; transition: opacity .5s var(--courbe); }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) { .js:not(.capture) .b3__etape:not(.est-actif) > * { opacity: .3; } }
+/* accueil : l'en tête se replie au défilement, la scène va jusqu'en haut de l'écran et l'en tête passe devant */
+html:not(.capture) .page-accueil .b3__scene { top: 0; height: calc(50svh + var(--entete-h)); }
+.page-accueil .b3__scene::before { display: none; }
+@media (min-width: 900px) { html:not(.capture) .page-accueil .b3__scene { height: 100svh; } }
+/* page Technologie : le sommaire collant prend 57 px de plus */
+@media (min-width: 900px) { .tec-boucle .b3__scene { top: calc(var(--entete-h) + 57px); height: calc(100svh - var(--entete-h) - 57px); } }
+
+/* image fixe et impression : la vue d'ensemble, puis les étapes en grille */
+.capture .b3__scene { position: relative; top: 0; height: 620px; grid-area: auto; z-index: 0; }
+.capture .b3__boite > .toile3d { -webkit-mask-image: none; mask-image: none; }
+.capture .b3__etapes { grid-area: auto; }
+.capture .b3__liste { margin: 32px 0 0; }
+.capture .b3__liste ol { display: grid; gap: 40px var(--gouttiere); }
+.capture .b3__fin { margin-top: 48px; }
+.capture .b3__etape { min-height: 0; padding: 0; align-content: start; }
+@media (min-width: 900px) { .capture .b3__liste ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } .capture .b3__etape h3 { font-size: 1.375rem; } .capture .b3__texte { font-size: .9375rem; } }
+@media (max-width: 899px) { .capture .b3__scene { height: 380px; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 900px) { .b3__boite > .toile3d { -webkit-mask-image: linear-gradient(to right, #000 56%, transparent 66%); mask-image: linear-gradient(to right, #000 56%, transparent 66%); } }

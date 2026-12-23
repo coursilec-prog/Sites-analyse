@@ -1,0 +1,517 @@
+/* ==========================================================================
+   SKL Security, page « Événements » (V2)
+   Maquette de refonte conçue par Levan Olhesashvili
+   Chargée après style.css, classes préfixées even
+   Sommaire
+     1. Ancres et héros
+     2. Sommaire collant des types d'événements
+     3. Éléments communs d'un type : intertitres, ce qui compte, postes, mention
+     4. Fond perdu : la photo sur une moitié de l'écran, les postes en dessous
+     5. Portrait : le texte à gauche, le portrait collant à droite
+     6. Bandeau : grande photo puis trois colonnes séparées de filets or
+     7. Scène : photo et facteurs côte à côte, postes en cinq colonnes
+     8. Réception : photo à gauche, texte à droite
+     9. Liste de contrôle de l'organisateur et cases à cocher
+    10. Impression : la page entière, ou la seule liste de contrôle
+   ========================================================================== */
+
+:root { --hauteur-sommaire: 3.5rem; }
+@media (max-width: 720px) { :root { --hauteur-sommaire: 3rem; } }
+
+/* Les ancres passent sous l'en-tête et le sommaire collant */
+html { scroll-padding-top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) + 1.25rem); }
+
+/* ==========================================================================
+   1. Héros
+   ========================================================================== */
+.even-hero .hero-page__media img { object-position: 50% 35%; }
+
+/* ==========================================================================
+   2. Sommaire collant : six types et la liste de contrôle
+   ========================================================================== */
+.even-sommaire {
+  position: sticky;
+  top: var(--hauteur-entete);
+  z-index: 30;
+  background: var(--noir);
+  border-bottom: 1px solid var(--ligne-sombre);
+}
+.even-sommaire__liste {
+  display: flex;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-inline: max(var(--gouttiere), (100% - var(--conteneur)) / 2);
+}
+.even-sommaire__liste::-webkit-scrollbar { display: none; }
+.even-sommaire__liste li { position: relative; flex: none; }
+.even-sommaire__liste li + li::before {
+  content: "";
+  position: absolute; left: 0; top: 50%;
+  width: 1px; height: 1.1rem;
+  background: var(--or);
+  transform: translateY(-50%);
+}
+/* La liste de contrôle se range à droite, comme un outil à part */
+.even-sommaire__liste .even-sommaire__liste-controle { margin-left: auto; }
+.even-sommaire__liste .even-sommaire__liste-controle::before { display: none; }
+.even-sommaire__liste a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--hauteur-sommaire);
+  padding-inline: 1.15rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gris-sur-noir);
+  transition: color var(--transition);
+}
+.even-sommaire__liste li:first-child a { padding-left: 0; }
+.even-sommaire__liste .even-sommaire__liste-controle a { padding-right: 0; color: var(--or); }
+.even-sommaire__liste a::after {
+  content: "";
+  position: absolute; left: 1.15rem; right: 1.15rem; bottom: 0;
+  height: 2px;
+  background: var(--or);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.even-sommaire__liste li:first-child a::after { left: 0; }
+.even-sommaire__liste .even-sommaire__liste-controle a::after { right: 0; }
+.even-sommaire__liste a:hover { color: var(--blanc); }
+.even-sommaire__liste a[aria-current="true"] { color: var(--or); }
+.even-sommaire__liste a[aria-current="true"]::after { opacity: 1; }
+.even-sommaire__liste a:focus-visible { outline-offset: -4px; }
+@media (max-width: 1100px) {
+  .even-sommaire__liste a { padding-inline: 0.95rem; }
+  .even-sommaire__liste a::after { left: 0.95rem; right: 0.95rem; }
+  .even-sommaire__liste .even-sommaire__liste-controle { margin-left: 0; }
+  .even-sommaire__liste .even-sommaire__liste-controle::before { display: block; }
+  .even-sommaire__liste .even-sommaire__liste-controle a { padding-right: 0.95rem; }
+}
+@media (max-width: 720px) {
+  .even-sommaire__liste a { font-size: 0.65625rem; letter-spacing: 0.12em; }
+}
+
+/* ==========================================================================
+   3. Éléments communs d'un type d'événement
+   ========================================================================== */
+.even-type .chapo { margin-top: 1.5rem; }
+.even-type__intertitre {
+  margin-top: clamp(2.25rem, 1.8rem + 1.2vw, 3rem);
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--or);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-titre);
+}
+
+/* Ce qui compte : public, alcool, horaires, lieu */
+.even-facteurs { margin: 0; }
+.even-facteurs__ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+  align-content: start;
+  gap: 0.3rem 1.5rem;
+  padding-block: 1rem 1.05rem;
+  border-bottom: 1px solid var(--c-ligne);
+}
+.even-facteurs dt {
+  padding-top: 0.22rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+.even-facteurs dd { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--c-texte); }
+/* Variante en deux colonnes : chaque facteur porte son intitulé au dessus */
+.even-facteurs--grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 0.8rem + 2vw, 3rem);
+}
+.even-facteurs--grille .even-facteurs__ligne { grid-template-columns: minmax(0, 1fr); padding-block: 1.1rem 1.25rem; }
+
+/* Les postes habituels : le nom mène à la prestation, la ligne dit ce que fait le poste */
+.even-postes { list-style: none; }
+.even-postes li {
+  display: grid;
+  grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+  align-content: start;
+  gap: 0.3rem 1.5rem;
+  padding-block: 1rem 1.05rem;
+  border-bottom: 1px solid var(--c-ligne);
+}
+.even-postes__nom {
+  align-self: start;
+  padding-top: 0.12rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-titre);
+  text-decoration: underline;
+  text-decoration-color: var(--or);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+  transition: color var(--transition);
+}
+.even-postes__nom:hover { color: var(--c-accent); }
+.even-postes p { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--c-texte); }
+
+.even-type__mention {
+  max-width: 52ch;
+  margin-top: 1.75rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--or);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--c-texte-doux);
+}
+.even-type__action { margin-top: 2.25rem; }
+
+@media (max-width: 560px) {
+  .even-facteurs__ligne, .even-postes li { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+  .even-facteurs--grille { grid-template-columns: minmax(0, 1fr); }
+  .even-facteurs--grille .even-facteurs__ligne { padding-block: 1rem 1.05rem; }
+  .even-type__action { width: 100%; }
+}
+
+/* ==========================================================================
+   4. Fond perdu : photo jusqu'au bord de l'écran, texte aligné sur le conteneur,
+   puis les postes sur toute la largeur
+   ========================================================================== */
+.even-moitie {
+  display: grid;
+  grid-template-columns:
+    [plein-debut] minmax(var(--gouttiere), 1fr)
+    [contenu-debut] minmax(0, calc(var(--conteneur) * 5 / 12))
+    [milieu] minmax(0, calc(var(--conteneur) * 7 / 12))
+    [contenu-fin] minmax(var(--gouttiere), 1fr) [plein-fin];
+}
+.even-moitie--inverse {
+  grid-template-columns:
+    [plein-debut] minmax(var(--gouttiere), 1fr)
+    [contenu-debut] minmax(0, calc(var(--conteneur) * 7 / 12))
+    [milieu] minmax(0, calc(var(--conteneur) * 5 / 12))
+    [contenu-fin] minmax(var(--gouttiere), 1fr) [plein-fin];
+}
+.even-moitie__photo {
+  position: relative;
+  grid-column: plein-debut / milieu;
+  grid-row: 1;
+  min-height: 32rem;
+  background: var(--anthracite);
+  overflow: hidden;
+}
+.even-moitie__photo img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.even-moitie__texte {
+  grid-column: milieu / contenu-fin;
+  grid-row: 1;
+  padding-block: var(--section) clamp(3rem, 2rem + 3vw, 5rem);
+  padding-left: clamp(2.5rem, 0.5rem + 5vw, 6rem);
+}
+.even-moitie--inverse .even-moitie__photo { grid-column: milieu / plein-fin; }
+.even-moitie--inverse .even-moitie__texte { grid-column: contenu-debut / milieu; padding-left: 0; padding-right: clamp(2.5rem, 0.5rem + 5vw, 6rem); }
+.even-moitie--inverse .even-moitie__photo img { object-position: 50% 50%; }
+/* Les postes passent sous la photo et le texte, sur deux colonnes */
+.even-moitie__suite {
+  grid-column: contenu-debut / contenu-fin;
+  grid-row: 2;
+  padding-bottom: var(--section);
+}
+.even-moitie__suite > .even-type__intertitre:first-child { margin-top: clamp(3rem, 2rem + 3vw, 5rem); }
+.even-moitie__suite .even-postes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 1rem + 4vw, 6rem);
+}
+.even-moitie__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: 2rem;
+}
+.even-moitie__pied .even-type__mention, .even-moitie__pied .even-type__action { margin-top: 0; }
+@media (max-width: 960px) {
+  .even-moitie, .even-moitie--inverse {
+    grid-template-columns: [plein-debut] var(--gouttiere) [contenu-debut] minmax(0, 1fr) [contenu-fin] var(--gouttiere) [plein-fin];
+  }
+  .even-moitie__photo, .even-moitie--inverse .even-moitie__photo { grid-column: plein-debut / plein-fin; grid-row: 1; min-height: 0; aspect-ratio: 16 / 10; }
+  .even-moitie__texte, .even-moitie--inverse .even-moitie__texte { grid-column: contenu-debut / contenu-fin; grid-row: 2; padding: clamp(2.5rem, 1.5rem + 4vw, 4rem) 0 0; }
+  .even-moitie__suite { grid-row: 3; }
+  .even-moitie__suite > .even-type__intertitre:first-child { margin-top: clamp(2.25rem, 1.8rem + 1.2vw, 3rem); }
+  .even-moitie__suite > .even-type__intertitre:first-child { margin-top: clamp(3rem, 2rem + 3vw, 5rem); }
+.even-moitie__suite .even-postes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .even-moitie__photo, .even-moitie--inverse .even-moitie__photo { aspect-ratio: 4 / 3; }
+}
+
+/* ==========================================================================
+   5. Portrait : texte sur huit colonnes, portrait collant sur quatre
+   ========================================================================== */
+.even-portrait__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 3rem clamp(3rem, 1rem + 5vw, 6.5rem);
+  align-items: start;
+}
+.even-portrait__photo {
+  position: sticky;
+  top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) + 2.5rem);
+  background: var(--anthracite);
+}
+.even-portrait__photo img { width: 100%; }
+@media (max-width: 960px) {
+  .even-portrait__grille { grid-template-columns: minmax(0, 1fr); }
+  .even-portrait__photo { position: static; grid-row: 1; max-width: 30rem; }
+  .even-portrait__photo img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 45%; }
+}
+
+/* ==========================================================================
+   6. Bandeau : grande photo, puis présentation, facteurs et postes
+   en trois colonnes séparées de filets or
+   ========================================================================== */
+.even-bandeau__photo { margin: 0 0 clamp(2.5rem, 1.5rem + 3vw, 4.5rem); background: var(--anthracite); overflow: hidden; }
+.even-bandeau__photo img { width: 100%; aspect-ratio: 12 / 5; object-fit: cover; object-position: 50% 50%; }
+.even-bandeau__colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.even-bandeau__colonne { padding-right: clamp(1.5rem, 0.5rem + 2.5vw, 3.5rem); }
+.even-bandeau__colonne + .even-bandeau__colonne { padding-left: clamp(1.5rem, 0.5rem + 2.5vw, 3.5rem); border-left: 1px solid var(--or); }
+.even-bandeau__colonne:last-child { padding-right: 0; }
+.even-bandeau__colonne > .even-type__intertitre:first-child { margin-top: 0; }
+.even-bandeau .even-facteurs__ligne,
+.even-bandeau .even-postes li { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+@media (max-width: 960px) {
+  .even-bandeau__colonnes { grid-template-columns: minmax(0, 1fr); }
+  .even-bandeau__colonne, .even-bandeau__colonne + .even-bandeau__colonne { padding: 0; border-left: 0; }
+  .even-bandeau__colonne + .even-bandeau__colonne { margin-top: clamp(2.25rem, 1.8rem + 1.2vw, 3rem); }
+  .even-bandeau__photo img { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 560px) {
+  .even-bandeau__photo { margin-inline: calc(var(--gouttiere) * -1); }
+  /* La photo du hall porte deux fines bandes noires : un léger agrandissement les fait sortir du cadre */
+  .even-bandeau__photo img { aspect-ratio: 4 / 3; transform: scale(1.05); }
+}
+
+/* ==========================================================================
+   7. Scène : photo et facteurs côte à côte, puis les postes en cinq colonnes
+   ========================================================================== */
+.even-scene__haut {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 3rem clamp(3rem, 1rem + 5vw, 6.5rem);
+  align-items: start;
+}
+.even-scene__photo { position: sticky; top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) + 2.5rem); }
+.even-scene__photo img { width: 100%; background: var(--anthracite); }
+.even-scene__texte .even-type__intertitre { margin-top: 2.5rem; }
+.even-scene__intertitre { margin-top: clamp(3rem, 2rem + 3vw, 5rem); }
+.even-postes--bandeau { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.even-postes--bandeau li {
+  display: block;
+  padding: 1.5rem clamp(1rem, 0.25rem + 1.2vw, 1.75rem) 0;
+  border-bottom: 0;
+}
+.even-postes--bandeau li + li { border-left: 1px solid var(--or); }
+.even-postes--bandeau li:first-child { padding-left: 0; }
+.even-postes--bandeau li:last-child { padding-right: 0; }
+.even-postes--bandeau .even-postes__nom { display: inline-block; }
+.even-postes--bandeau p { margin-top: 0.85rem; }
+@media (max-width: 1100px) {
+  .even-postes--bandeau { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1.5rem; }
+  .even-postes--bandeau li:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 960px) {
+  .even-scene__haut { grid-template-columns: minmax(0, 1fr); }
+  .even-scene__photo { position: static; }
+}
+@media (max-width: 720px) {
+  .even-postes--bandeau { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .even-postes--bandeau li, .even-postes--bandeau li + li { padding: 1rem 0 1.05rem; border-left: 0; border-bottom: 1px solid var(--c-ligne); }
+  .even-postes--bandeau p { margin-top: 0.35rem; }
+}
+
+/* ==========================================================================
+   8. Réception : la photo et la tenue à gauche, le texte à droite
+   ========================================================================== */
+.even-reception__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem clamp(3rem, 1rem + 6vw, 7.5rem);
+  align-items: start;
+}
+.even-reception__photo {
+  position: sticky;
+  top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) + 2.5rem);
+}
+.even-reception__photo img { width: 100%; max-width: 31.25rem; background: var(--anthracite); }
+@media (max-width: 960px) {
+  .even-reception__grille { grid-template-columns: minmax(0, 1fr); }
+  .even-reception__photo { position: static; max-width: 30rem; }
+}
+
+/* ==========================================================================
+   9. Liste de contrôle : présentation collante à gauche, feuille à droite
+   ========================================================================== */
+.even-liste__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 3rem clamp(3rem, 1rem + 6vw, 7.5rem);
+  align-items: start;
+}
+.even-liste__intro { position: sticky; top: calc(var(--hauteur-entete) + var(--hauteur-sommaire) + 2.5rem); }
+.even-liste__intro .chapo { margin-top: 1.5rem; }
+.even-liste__intro .chapo + p { margin-top: 1rem; }
+.even-liste__suivi { margin-top: 2.25rem; }
+.even-liste__compteur {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-titre);
+}
+.even-liste__jauge { height: 4px; margin-top: 0.75rem; background: var(--ligne-claire); }
+.even-liste__jauge span { display: block; width: 0; height: 100%; background: var(--or); transition: width var(--transition); }
+.even-liste__imprimer { margin-top: 2rem; }
+/* Sans JavaScript, le bouton reste masqué : la page s'imprime alors en entier */
+.even-liste__imprimer[hidden] { display: none; }
+
+.even-liste__feuille {
+  padding: clamp(0.5rem, 0.25rem + 1.2vw, 1.25rem) clamp(1.25rem, 0.5rem + 2.5vw, 3rem) clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  border-top: 1px solid var(--or);
+  background: var(--blanc);
+}
+.even-liste__points { list-style: none; }
+.even-liste__points li + li { border-top: 1px solid var(--ligne-claire); }
+.even-liste__note { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--ligne-claire); }
+.even-liste__entete-impression, .even-liste__pied-impression { display: none; }
+
+/* Case à cocher : la case native reste là, invisible, pour le clavier et les lecteurs d'écran */
+.even-case {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-block: 1.2rem 1.25rem;
+  cursor: pointer;
+}
+.even-case input {
+  position: absolute;
+  top: 1.2rem; left: 0;
+  width: 1.5rem; height: 1.5rem;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.even-case__boite {
+  position: relative;
+  width: 1.5rem; height: 1.5rem;
+  margin-top: 0.05rem;
+  border: 1px solid var(--ardoise);
+  background: var(--blanc);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+.even-case__boite::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 45%;
+  width: 0.4rem; height: 0.75rem;
+  border: solid var(--noir);
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.even-case:hover .even-case__boite { border-color: var(--or-texte); }
+.even-case input:checked + .even-case__boite { border-color: var(--or); background: var(--or); }
+.even-case input:checked + .even-case__boite::after { opacity: 1; }
+.even-case input:focus-visible + .even-case__boite { outline: 2px solid var(--focus); outline-offset: 3px; }
+.even-case__titre {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-titre);
+}
+.even-case__detail { display: block; margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.6; color: var(--c-texte); }
+
+@media (max-width: 960px) {
+  .even-liste__grille { grid-template-columns: minmax(0, 1fr); }
+  .even-liste__intro { position: static; }
+}
+@media (max-width: 560px) {
+  .even-liste__feuille { margin-inline: calc(var(--gouttiere) * -1); padding-inline: var(--gouttiere); }
+  .even-case { gap: 1rem; }
+  .even-liste__imprimer { width: 100%; }
+}
+
+/* ==========================================================================
+   10. Impression
+   Page entière : noir sur blanc, sans photos ni navigation.
+   Bouton « Imprimer la liste » : html.impression-liste, la seule feuille sur une page A4.
+   ========================================================================== */
+@page { size: A4; margin: 14mm 14mm 12mm; }
+@media print {
+  html { scroll-padding-top: 0; }
+  .even-sommaire, .even-type__action, .even-liste__imprimer, .even-liste__suivi,
+  .even-moitie__photo, .even-portrait__photo, .even-bandeau__photo, .even-scene__photo img, .even-reception__photo img,
+  .cta-final .groupe-btn { display: none !important; }
+  .even-hero .btn { display: none !important; }
+  .even-hero { padding-top: 0; background: #fff !important; color: #000 !important; }
+  .even-type h2, .even-liste h2, .even-type__intertitre { break-after: avoid; }
+  .even-facteurs__ligne, .even-postes li { break-inside: avoid; }
+  .even-hero::before, .even-hero .hero-page__media { display: none !important; }
+  .even-hero, .even-type, .even-liste { --c-titre: #000; --c-texte: #000; --c-texte-doux: #000; --c-accent: #000; --c-ligne: rgba(0, 0, 0, 0.25); }
+  .even-type { background: #fff !important; }
+  .even-moitie__texte, .even-moitie--inverse .even-moitie__texte { grid-column: contenu-debut / contenu-fin; padding-inline: 0; }
+  .even-portrait__photo, .even-reception__photo, .even-liste__intro { position: static; }
+  .even-liste__entete-impression, .even-liste__pied-impression { display: block; }
+  .even-liste__feuille { padding: 0; border: 0; }
+  .even-case { break-inside: avoid; }
+  .even-case__boite, .even-case input:checked + .even-case__boite { border-color: #000; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .even-case__boite::after { border-color: #000; }
+
+  /* En tête et pied de la feuille imprimée */
+  .even-liste__entete-impression { margin-bottom: 4mm; padding-bottom: 4mm; border-bottom: 0.75pt solid #000; }
+  .even-liste__entete-impression img { width: 34mm; height: auto; }
+  .even-liste__titre-impression { margin-top: 3mm; font-size: 13pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .even-liste__champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5mm 8mm; margin: 5mm 0 0; }
+  .even-liste__champs div { display: flex; align-items: flex-end; gap: 2.5mm; }
+  .even-liste__champs dt { font-size: 7.5pt; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+  .even-liste__champs dd { flex: 1; height: 5mm; margin: 0; border-bottom: 0.5pt solid #000; }
+  .even-liste__pied-impression { margin-top: 4mm; padding-top: 3mm; border-top: 0.75pt solid #000; font-size: 7.5pt; line-height: 1.5; }
+
+  /* La seule liste de contrôle */
+  .impression-liste body > *:not(main),
+  .impression-liste main > *:not(.even-chapitres),
+  .impression-liste .even-chapitres > *:not(#liste-controle),
+  .impression-liste .even-liste__intro { display: none !important; }
+  .impression-liste body { background: #fff; }
+  .impression-liste #liste-controle { padding: 0 !important; background: #fff !important; }
+  .impression-liste #liste-controle .conteneur { display: block; width: auto; max-width: none; padding: 0; }
+  .impression-liste .even-case { gap: 4mm; grid-template-columns: 5mm minmax(0, 1fr); padding-block: 2.6mm 2.8mm; }
+  .impression-liste .even-case__boite { width: 5mm; height: 5mm; margin-top: 0.2mm; }
+  .impression-liste .even-case__titre { font-size: 8.5pt; letter-spacing: 0.08em; }
+  .impression-liste .even-case__detail { margin-top: 0.6mm; font-size: 9pt; line-height: 1.45; }
+  .impression-liste .even-liste__note { margin-top: 2mm; padding-top: 2.5mm; font-size: 8pt; }
+}

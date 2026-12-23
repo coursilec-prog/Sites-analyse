@@ -1,0 +1,9 @@
+/* Synboli, boîtes des scènes 3D (socle3d.js) : la toile remplit sa boîte, le contenu de secours reste dessous jusqu'à ce que la scène soit prête */
+[data-etat3d], .boite3d { position: relative; }
+.toile3d { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s var(--courbe); }
+[data-etat3d="pret"] > .toile3d { opacity: 1; }
+.capture .toile3d { transition: none; }
+.boite3d__secours { transition: opacity .6s var(--courbe); }
+[data-etat3d="pret"] > .boite3d__secours { opacity: 0; visibility: hidden; }
+.est-tournable { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.est-tournable.est-saisi { cursor: grabbing; }

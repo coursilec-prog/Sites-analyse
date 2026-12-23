@@ -1,0 +1,436 @@
+/* PUR Maison de beauté
+   La carte des soins : styles propres à tarifs.html
+
+   1. Outils de la carte : recherche, compte, impression
+   2. Barre des univers
+   3. Carte complète
+   4. Recherche en cours
+   5. Impression */
+
+:root {
+  --sommaire: 3.25rem;
+}
+
+/* Les ancres s'arrêtent sous l'en tête et sous la barre des univers */
+html {
+  scroll-padding-top: calc(var(--entete) + var(--sommaire));
+}
+
+.impression {
+  display: none;
+}
+
+/* 1. Outils de la carte
+   Ils ne servent qu'avec le script : sans lui, la carte reste entière et lisible */
+
+html:not(.js) .outils,
+html:not(.js) .sommaire__recherche {
+  display: none;
+}
+
+.outils {
+  margin-top: 2.25rem;
+}
+
+.recherche__zone {
+  position: relative;
+  display: block;
+}
+
+.recherche__saisie {
+  padding-right: 5.5rem;
+}
+
+.recherche__saisie:focus {
+  box-shadow: 0 1px 0 var(--encre);
+}
+
+.recherche__saisie::-webkit-search-cancel-button,
+.recherche__saisie::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.recherche__effacer {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  padding: 0.5rem 0 0.5rem 1rem;
+  color: var(--gris);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  transform: translateY(-50%);
+  transition: color var(--transition);
+}
+
+.recherche__effacer:hover {
+  color: var(--encre);
+}
+
+.outils__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  min-height: 1.75rem;
+  margin-top: 1rem;
+}
+
+.outils__note {
+  max-width: 34rem;
+  margin-top: 2rem;
+}
+
+/* 2. Barre des univers
+   Elle reste en vue sous l'en tête tant que la carte défile
+   Chaque lien porte une marge intérieure, pour que le contour du focus entoure le mot sans être rogné par la liste qui défile */
+
+.sommaire {
+  --retrait: 0.75rem;
+  position: sticky;
+  top: var(--entete);
+  z-index: 60;
+  background: var(--blanc);
+  border-bottom: 1px solid var(--filet);
+}
+
+.sommaire__barre {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  height: var(--sommaire);
+}
+
+.sommaire__liste {
+  display: flex;
+  flex: 1;
+  gap: clamp(0rem, 0.9vw, 0.75rem);
+  min-width: 0;
+  margin-left: calc(-1 * var(--retrait));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.sommaire__liste::-webkit-scrollbar {
+  display: none;
+}
+
+.sommaire__liste li {
+  display: flex;
+  flex: none;
+}
+
+.sommaire a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--retrait);
+  color: var(--gris);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color var(--transition);
+}
+
+.sommaire a:hover,
+.sommaire a[aria-current] {
+  color: var(--encre);
+}
+
+.sommaire a::after {
+  content: "";
+  position: absolute;
+  right: var(--retrait);
+  bottom: 0;
+  left: var(--retrait);
+  height: 1px;
+  background: var(--encre);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--transition);
+}
+
+.sommaire a[aria-current]::after {
+  transform: scaleX(1);
+}
+
+.sommaire a:focus-visible {
+  outline-offset: -0.5rem;
+}
+
+/* Retour au champ de recherche, séparé des univers par un filet
+   Une loupe sur mobile, le mot sur bureau */
+.sommaire .sommaire__recherche {
+  flex: none;
+  margin-right: calc(-1 * var(--retrait));
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--filet);
+}
+
+.sommaire__recherche span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 60em) {
+  .sommaire .sommaire__recherche {
+    padding-left: 1.75rem;
+  }
+
+  .sommaire__recherche .icone {
+    display: none;
+  }
+
+  .sommaire__recherche span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+/* Sur mobile, la liste file jusqu'au bord gauche de l'écran */
+@media (max-width: 59.99em) {
+  .sommaire__liste {
+    margin-left: calc(-1 * var(--marge));
+    padding-left: calc(var(--marge) - var(--retrait));
+    scroll-padding-inline: calc(var(--marge) - var(--retrait)) 0;
+  }
+}
+
+/* 3. Carte complète */
+
+@media (min-width: 60em) {
+  .carte-complete .duo__fixe {
+    top: calc(var(--entete) + var(--sommaire) + 2.5rem);
+  }
+}
+
+.cartes-soins {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* Les cartes de soins n'ont pas de bouton d'ajout : leur prix reste dans la colonne des autres prix
+   Sur petit écran, la place revient au nom de la carte */
+@media (min-width: 36.01em) {
+  .cartes-soins .tarif__prix {
+    margin-right: 2.9rem;
+  }
+}
+
+.filets p {
+  text-wrap: balance;
+}
+
+/* 4. Recherche en cours
+   Les univers gardés se resserrent et se suivent sur fond blanc, séparés par un filet */
+
+.carte-complete[data-filtre] > .section {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  background: none;
+  border-bottom: 1px solid var(--filet);
+}
+
+.carte-complete[data-filtre] > .aucun {
+  padding-block: var(--section);
+}
+
+.carte-complete[data-filtre] .carte__groupe {
+  margin-top: 0;
+}
+
+.carte-complete[data-filtre] .carte__groupe:not([hidden]) ~ .carte__groupe,
+.carte-complete[data-filtre] .cartes-soins {
+  margin-top: 2.5rem;
+}
+
+.carte-complete[data-filtre] .carte:not(:has(.ligne:not([hidden]))) + .cartes-soins {
+  margin-top: 0;
+}
+
+/* 5. Impression
+   La carte seule, en noir sur blanc et sur deux colonnes : ni barres, ni boutons, ni recherche
+   Un groupe de soins n'est jamais coupé entre deux colonnes ou deux pages */
+
+@media print {
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+
+  html {
+    scroll-padding-top: 0;
+  }
+
+  body {
+    font-size: 9pt;
+    line-height: 1.45;
+  }
+
+  .impression {
+    display: block;
+  }
+
+  .sommaire,
+  .outils,
+  .fil,
+  .aucun,
+  .sombre,
+  #offrir,
+  .carte-complete .duo__fixe p {
+    display: none !important;
+  }
+
+  /* Les blocs encore jamais vus à l'écran s'impriment aussi */
+  .js .apparait {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .conteneur {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .duo {
+    display: block;
+  }
+
+  .ouverture-simple {
+    margin-bottom: 1.5rem;
+    padding-block: 0 1rem;
+    border-bottom-color: var(--encre);
+  }
+
+  .ouverture-simple .surtitre {
+    margin-bottom: 0.5rem;
+    font-size: 7.5pt;
+  }
+
+  .titre-xl {
+    font-size: 20pt;
+  }
+
+  .ouverture-simple .chapo {
+    max-width: none;
+    margin-top: 0.4rem;
+    font-size: 9.5pt;
+  }
+
+  .carte-complete {
+    columns: 2;
+    column-gap: 10mm;
+  }
+
+  .section,
+  .section--voile {
+    padding-block: 0;
+    background: none;
+  }
+
+  .carte-complete .section + .section {
+    margin-top: 1.25rem;
+  }
+
+  /* La marge haute garde l'accent d'une capitale sur la page de son titre */
+  .titre-l {
+    margin-bottom: 0.6rem;
+    padding-top: 0.3em;
+    font-size: 13pt;
+    break-after: avoid;
+  }
+
+  .carte-complete .duo__fixe {
+    break-after: avoid;
+  }
+
+  .carte__groupe,
+  .cartes-soins {
+    break-inside: avoid;
+  }
+
+  .carte__groupe + .carte__groupe,
+  .cartes-soins {
+    margin-top: 1.1rem;
+  }
+
+  .carte__titre {
+    padding-bottom: 0.3rem;
+    font-size: 7.5pt;
+    letter-spacing: 0.12em;
+    break-after: avoid;
+  }
+
+  .ligne {
+    gap: 0.1rem 1rem;
+    padding-block: 0.24rem;
+    border-bottom-color: var(--gris-clair);
+  }
+
+  .ligne__nom {
+    padding-top: 0;
+    line-height: 1.4;
+  }
+
+  .ligne__tarifs {
+    gap: 0.05rem;
+  }
+
+  .tarif {
+    gap: 0.6rem;
+  }
+
+  .tarif__prix {
+    min-width: 0;
+  }
+
+  .tarif__detail {
+    font-size: 8pt;
+  }
+
+  .cartes-soins .tarif .tarif__prix {
+    margin-right: 0;
+  }
+
+  .carte__note {
+    margin-top: 0.4rem;
+    font-size: 8pt;
+    break-before: avoid;
+  }
+
+  #reservation {
+    margin-top: 1.75rem;
+    break-inside: avoid;
+  }
+
+  #reservation .surtitre {
+    display: none;
+  }
+
+  .filets > * {
+    padding-block: 0.4rem;
+  }
+
+  .filets .titre-s {
+    font-size: 8pt;
+  }
+
+  .adresses {
+    margin-top: 1.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--encre);
+    break-inside: avoid;
+  }
+}

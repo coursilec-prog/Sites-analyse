@@ -1,0 +1,205 @@
+/* Synboli, accueil (index.html)
+   L'ouverture en 3D et l'explorateur de la base sont dans scene3d.css */
+
+/* Ouverture : pleine hauteur, texte à gauche, la galaxie derrière et à droite (scene3d.css) */
+.ouverture { position: relative; display: grid; min-height: max(640px, 100svh); padding-top: var(--entete-h); }
+.ouverture__corps { position: relative; display: grid; gap: 0; align-content: start; padding-block: clamp(12px, 3vw, 48px) 28px; }
+.ouverture__texte { position: relative; z-index: 2; }
+.ouverture__titre { margin-bottom: clamp(22px, 3.4vh, 36px); font-size: clamp(2.875rem, 6vw, 6.25rem); }
+.ligne { display: block; overflow: hidden; padding-bottom: .09em; margin-bottom: -.09em; }
+.ligne > span { display: block; will-change: transform; }
+.ouverture__chapo { max-width: 29em; margin-bottom: clamp(24px, 4.4vh, 44px); }
+.ouverture__figure { position: relative; min-width: 0; }
+
+/* téléphone et tablette : le titre, la galaxie jusqu'au bas du premier écran, puis le chapo et les boutons */
+@media (max-width: 899px) {
+  .ouverture__texte, .ouverture__figure { display: contents; }
+  .ouverture__corps > *, .ouverture__texte > *, .ouverture__figure > * { grid-column: 1; }
+  .ouverture__titre { z-index: 2; grid-row: 1; margin-bottom: 0; }
+  .ouverture__visuel { grid-row: 2; height: max(400px, calc(100svh - var(--entete-h) - 12px - 3.03 * min(2.875rem, (100vw - 2 * var(--marge)) / 7.9))); }
+  .ouverture__commandes, .polymere3d { grid-row: 2; align-self: end; }
+  .ouverture__chapo { z-index: 2; grid-row: 3; margin: 28px 0 24px; font-size: 1.0625rem; } .ouverture__boutons { z-index: 2; grid-row: 4; }
+}
+@media (max-width: 559px) {
+  .ouverture__titre { font-size: min(2.875rem, calc((100vw - 2 * var(--marge)) / 7.9)); }
+  .ouverture__boutons { gap: 10px; }
+  .ouverture__boutons .bouton { flex: 1 1 100%; }
+}
+@media (min-width: 900px) {
+  .ouverture__corps { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gouttiere); align-content: stretch; align-items: center; padding-block: clamp(20px, 3vh, 40px); }
+  .ouverture__texte { grid-column: 1 / span 6; }
+  .ouverture__figure { grid-column: 7 / -1; align-self: stretch; }
+  .ouverture__visuel { position: absolute; inset: 0; }
+}
+
+/* Entrée de l'ouverture, jouée par accueil.js avec GSAP après SynboliMotion.surPret
+   Avant que le script ne prenne la main, tout attend masqué ; s'il ne vient jamais, le texte apparaît seul après 6 s.
+   Sans GSAP (classe .sans-gsap), l'entrée se joue en CSS. Jamais en capture, ni si l'on réduit les animations */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.capture) .ouverture:not(.est-lancee) :is(.ouverture__titre .ligne > span, .ouverture__chapo, .ouverture__boutons, .ouverture__commandes) {
+    animation: ouverture-secours .8s var(--courbe) 6s both; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne > span { animation: ligne-monte 1.05s var(--courbe) both; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne:nth-child(2) > span { animation-delay: .09s; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__titre .ligne:nth-child(3) > span { animation-delay: .18s; }
+  .js:not(.capture) .ouverture.sans-gsap :is(.ouverture__chapo, .ouverture__boutons) { animation: monte .9s var(--courbe) both; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__chapo { animation-delay: .3s; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__boutons { animation-delay: .4s; }
+  .js:not(.capture) .ouverture.sans-gsap .ouverture__commandes { animation: fondu 1.4s var(--courbe) .2s both; }
+}
+@keyframes ouverture-secours { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ligne-monte { from { transform: translateY(108%); } to { transform: none; } }
+@keyframes monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+
+/* Contexte : la chaîne de la scène 3D traverse le passage, longe la marge et tient les trois besoins (voir scene3d.css) ; texte éditorial avec photos en pilule */
+.contexte { padding-top: 0; }
+.contexte__tete { margin-bottom: clamp(12px, 1.6vw, 24px); }
+.contexte__tete h2 { color: var(--encre); }
+.editorial { font-size: clamp(2rem, 3.4vw, 3.4rem); font-weight: 500; line-height: 1.16; letter-spacing: -.028em; }
+/* les photos sont des capsules posées sur la page : épaisseur, reflet en haut, ombre dessous */
+.pilule-photo { position: relative; display: inline-block; width: 1.86em; height: .84em; margin: 0 .05em; vertical-align: -.09em; border-radius: var(--pilule); background: var(--brume);
+  box-shadow: 0 .05em .06em rgba(var(--voile-rgb), .22), 0 .16em .26em -.04em rgba(var(--voile-rgb), .34); transition: transform .6s var(--courbe), box-shadow .6s var(--courbe); }
+.pilule-photo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 .045em .05em rgba(255, 255, 255, .62), inset 0 -.07em .1em rgba(var(--voile-rgb), .5), inset .04em 0 .06em rgba(255, 255, 255, .18), inset -.04em 0 .08em rgba(var(--voile-rgb), .26); }
+.pilule-photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+@media (hover: hover) { .pilule-photo:hover { transform: translateY(-.07em) scale(1.06); box-shadow: 0 .08em .08em rgba(var(--voile-rgb), .16), 0 .3em .4em -.06em rgba(var(--voile-rgb), .36); } }
+.js:not(.capture) .editorial .pilule-photo { scale: 0; transition: scale 1.1s cubic-bezier(.3, 1.5, .5, 1) calc(.2s + var(--i) * .12s), transform .6s var(--courbe), box-shadow .6s var(--courbe); }
+.js:not(.capture) .editorial.est-visible .pilule-photo { scale: 1; }
+@media (prefers-reduced-motion: reduce) { .js:not(.capture) .editorial .pilule-photo { scale: 1; transition: none; } }
+.besoins__intro, .besoins { margin-top: clamp(72px, 15vw, 224px); }
+.besoins__intro { display: grid; gap: 10px; align-content: start; }
+.besoins__intro .doux { max-width: 16em; }
+.besoins { display: grid; gap: 32px var(--gouttiere); }
+.besoin { display: grid; gap: 10px; align-content: start; }
+.besoin .doux { max-width: 22em; }
+@media (min-width: 640px) { .besoins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .besoins__intro { padding-top: 116px; } } /* la chaîne passe au dessus, l'intro s'aligne sur les titres */
+@media (max-width: 899px) { .contexte__tete { margin-bottom: 8px; } .besoins__intro { margin-top: 48px; } .besoins { margin-top: 56px; } }
+
+/* Délais : frise comparée qui se dessine au défilement, puis la preuve du laboratoire */
+.frise { --zone: 58%; --rupture: 4%; position: relative; }
+.frise__scene { position: absolute; z-index: 1; inset: 0 calc(-1 * var(--marge)); pointer-events: none; }
+.frise:has(.frise__scene[data-etat3d="pret"]) .frise__barre { visibility: hidden; }
+.frise__axe, .frise__ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px var(--gouttiere); align-items: center; }
+.frise__axe { padding-bottom: 12px; border-bottom: 1px solid var(--ligne-forte); }
+.frise__axe-nom { display: none; color: var(--texte-doux); }
+.frise__graduations { position: relative; grid-column: 1 / -1; height: 18px; color: var(--texte-doux); font-size: .6875rem; }
+.frise__graduations > span[style] { position: absolute; top: 0; left: calc(var(--x) / 12 * var(--zone)); transform: translateX(-50%); }
+.frise__graduations > span[style]:first-child { transform: none; }
+.frise__graduations .frise__rupture { position: absolute; top: 2px; bottom: 2px; left: var(--zone); width: var(--rupture); transform: skewX(-24deg);
+  border-left: 1px solid var(--ligne-forte); border-right: 1px solid var(--ligne-forte); }
+.frise__annees { position: absolute; top: 0; right: 0; }
+.frise__ligne { padding-block: 20px; border-bottom: 1px solid var(--ligne); }
+.frise__nom { display: grid; gap: 2px; }
+.frise__nom .mono { font-size: .6875rem; color: var(--texte-doux); }
+.frise__nom span:last-child { font-weight: 500; font-size: 1.0625rem; letter-spacing: -.01em; }
+.frise__piste { position: relative; grid-column: 1 / -1; height: 14px; margin-block: 8px 4px; }
+.frise__piste::before { content: ''; position: absolute; top: -20px; bottom: -20px; left: 0; width: calc(var(--zone) + 1px); pointer-events: none;
+  --g: linear-gradient(var(--ligne), var(--ligne));
+  background: var(--g) 0 0 / 1px 100% no-repeat, var(--g) 25% 0 / 1px 100% no-repeat, var(--g) 50% 0 / 1px 100% no-repeat,
+    var(--g) 75% 0 / 1px 100% no-repeat, var(--g) 100% 0 / 1px 100% no-repeat; opacity: .6; }
+.frise__barre { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--a) / 12 * var(--zone)); border-radius: 1px; transform-origin: left center;
+  background: linear-gradient(to right, var(--acier) calc(var(--de) / var(--a) * 100%), rgba(var(--acier-rgb), .34) 0); }
+.frise__ligne--forte .frise__barre { background: linear-gradient(to right, var(--acier-fonce) calc(var(--de) / var(--a) * 100%), rgba(var(--acier-fonce-rgb), .3) 0); }
+.frise__barre::after { content: ''; position: absolute; right: -1px; top: -5px; bottom: -5px; width: 1px; background: var(--encre); }
+.frise__ligne--classique .frise__barre { width: 100%; background: repeating-linear-gradient(-45deg, rgba(var(--encre-rgb), .3) 0 1px, transparent 1px 6px);
+  box-shadow: inset 0 0 0 1px var(--ligne-forte); }
+.frise__ligne--classique .frise__barre::after { display: none; }
+.frise__piste .frise__rupture { position: absolute; top: -6px; bottom: -6px; left: var(--zone); width: var(--rupture); transform: skewX(-24deg);
+  background: var(--papier); border-left: 1px solid var(--encre); border-right: 1px solid var(--encre); }
+.frise__valeur { justify-self: end; grid-row: 1; grid-column: 2; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.frise__ligne--classique .frise__valeur { color: var(--texte-doux); font-weight: 500; }
+.frise .legende { margin-top: 18px; }
+.js .frise .frise__barre { transform: scaleX(0); transition: transform 1.6s var(--courbe) var(--d, 0s); }
+.js .frise .frise__valeur { opacity: 0; transition: opacity .7s var(--courbe) calc(var(--a, 4) * .27s); }
+.js .frise.est-visible :is(.frise__barre, .frise__valeur) { transform: none; opacity: 1; }
+@media (min-width: 900px) {
+  .frise__axe, .frise__ligne { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .frise__axe-nom { display: block; grid-column: 1 / span 3; }
+  .frise__graduations { grid-column: 4 / span 7; }
+  .frise__nom { grid-column: 1 / span 3; }
+  .frise__piste { grid-column: 4 / span 7; grid-row: 1; margin-block: 0; }
+  .frise__valeur { grid-column: 11 / span 2; grid-row: 1; justify-self: start; }
+  .frise__ligne { padding-block: 38px; }
+  .frise__piste::before { top: -38px; bottom: -38px; }
+}
+.preuve { margin-top: clamp(64px, 8vw, 120px); align-items: start; }
+.echantillons { display: inline-flex; gap: 5px; margin-right: 12px; vertical-align: -1px; }
+.echantillons i { width: 14px; height: 14px; background: url(../img/matiere/bille-acier.webp) center / contain no-repeat; }
+
+/* Deux innovations : voir union3d.css
+   e. Boucle : voir boucle3d.css */
+
+/* Deux offres : les couleurs viennent de .ton-perform et .ton-discover */
+.voies { position: relative; z-index: 1; display: grid; gap: 72px clamp(40px, 6vw, 112px); }
+.voie { display: grid; align-content: start; min-width: 0; }
+/* emplacement de l'objet, dessiné par la toile commune aux deux colonnes (offres3d.js) ; sans elle, la figure plate */
+.voie__objet { display: grid; place-items: center; height: clamp(280px, 27vw, 420px); }
+.voie__figure { display: block; width: 100%; max-width: 440px; height: auto; transition: opacity .6s var(--courbe); }
+.voie__nom { margin-top: clamp(14px, 1.6vw, 24px); font-size: clamp(2rem, 3.4vw, 3.25rem); font-weight: 500; line-height: 1.06; letter-spacing: -.03em; }
+.voie__besoin { margin-top: 18px; font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.35; letter-spacing: -.014em; text-wrap: balance; }
+.voie__promesse { max-width: 30em; margin-top: 22px; font-size: 1.0625rem; line-height: 1.55; }
+.voie__points { display: grid; gap: 6px; align-content: start; margin-top: 18px; font-size: 1.0625rem; line-height: 1.5; color: var(--texte-doux); }
+.voie__liens { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 20px; }
+.voie__liens a { display: inline-flex; align-items: center; min-height: 44px; }
+.voie-lancer { fill: var(--offre-plein); }
+.voie-passer { fill: rgba(var(--acier-rgb), .5); }
+.voie-connu { fill: var(--encre); }
+.voie-axe { stroke: var(--ligne-forte); }
+.voie-fenetre { fill: var(--offre-fond); stroke: var(--offre); }
+.voie-rate { fill: none; stroke: var(--texte-doux); stroke-opacity: .32; }
+.voie-passe { fill: none; stroke: var(--offre); stroke-width: 2.5; stroke-linecap: round; }
+.voie-point { fill: var(--offre); stroke: var(--blanc); stroke-width: 1.5; }
+@media (min-width: 900px) {
+  .voies { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
+  .voie { grid-row: span 6; grid-template-rows: subgrid; }
+}
+
+/* Industries : grandes lignes, photo qui suit le pointeur sur ordinateur, vignettes sur téléphone */
+
+/* Constructeur de défi : la fiche d'exemple se remplit quand elle arrive à l'écran */
+.defi__grille { align-items: center; row-gap: 56px; }
+.defi__texte .chapo { margin-top: 24px; }
+.defi__texte .bouton { margin-top: 36px; }
+.defi__figure { min-width: 0; }
+.fiche { padding: clamp(22px, 3vw, 36px); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--ombre-douce); }
+.fiche__scene { height: clamp(200px, 19vw, 280px); margin-inline: calc(-1 * clamp(22px, 3vw, 36px)); }
+.fiche__scene[data-etat3d="repli"] { display: none; }
+.fiche__specs { border-top: 0; }
+.fiche__valeur { display: block; }
+.js [data-revele="fiche"] { opacity: 1; transform: none; }
+.js .fiche .fiche__valeur { opacity: 0; transition: opacity .5s var(--courbe) calc(.5s + var(--i) * .5s); }
+.js .fiche.est-visible .fiche__valeur { opacity: 1; }
+
+/* Origine et écosystème : grille de logos à filets, puis rangée de preuves en texte */
+.origine__grille { align-items: start; row-gap: 48px; }
+.origine__texte { display: grid; gap: 18px; justify-items: start; }
+.origine__texte h2 { margin-bottom: 6px; }
+.origine__texte p { max-width: 26em; }
+.origine__texte .lien-fleche { margin-top: 8px; }
+.partenaires { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ligne); border-left: 1px solid var(--ligne); }
+.partenaire { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; aspect-ratio: 4 / 3; padding: 16px; border-right: 1px solid var(--ligne);
+  border-bottom: 1px solid var(--ligne); transition: background-color .35s var(--courbe); }
+.partenaire__logo { display: grid; place-items: center; min-height: 0; }
+.partenaire__logo img { width: auto; height: auto; max-width: 74%; max-height: 52px; object-fit: contain; filter: grayscale(1); opacity: .7; mix-blend-mode: multiply;
+  transition: filter .45s var(--courbe), opacity .45s var(--courbe); }
+.partenaire__logo .partenaire__img--carre { max-height: 68px; }
+.partenaire .mono { font-size: .8125rem; color: var(--texte-doux); }
+.partenaire:hover { background: var(--blanc); }
+.partenaire:hover img { filter: none; opacity: 1; mix-blend-mode: normal; }
+.jalons__titre { margin-top: clamp(56px, 7vw, 104px); margin-bottom: 18px; color: var(--texte-doux); }
+.jalons { display: grid; gap: 0 var(--gouttiere); }
+.jalon { display: grid; gap: 8px; align-content: start; padding-block: 16px 20px; border-top: 1px solid var(--encre); }
+.jalon__date { color: var(--acier-fonce); }
+.jalon p { font-size: 1rem; font-weight: 500; line-height: 1.4; letter-spacing: -.005em; }
+@media (min-width: 640px) { .jalons { grid-template-columns: repeat(2, minmax(0, 1fr)); } .partenaires { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .partenaire { padding: 20px; } .partenaire__logo img { max-height: 60px; } .partenaire__logo .partenaire__img--carre { max-height: 80px; } }
+@media (min-width: 1080px) { .jalons { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* Carrières */
+.carrieres__texte { display: grid; gap: 18px; justify-items: start; align-content: start; }
+.carrieres__texte h2 { margin-bottom: 6px; }
+.carrieres__texte .lien-fleche { margin-top: 8px; }
+.carrieres__postes { min-width: 0; }
+.carrieres__candidature { margin-top: 20px; }
+@media (max-width: 899px) { .carrieres__postes { margin-top: 24px; } }

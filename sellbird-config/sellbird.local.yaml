@@ -1,0 +1,167 @@
+# Configuration Sellbird — prospection des installateurs de pergolas & vérandas (France)
+# Copiée par installer.sh dans le dossier de Sellbird. Les champs « À REMPLIR » sont à compléter.
+
+persona:
+  name: "À REMPLIR"                # ton prénom (signature des e-mails)
+  company: "À REMPLIR"             # ta marque / ton nom commercial
+  role: "Webdesigner pour les pros de l'extérieur"
+  email: "À REMPLIR"               # l'adresse d'envoi, sur ton domaine SECONDAIRE
+  linkedin: ""
+  tone: "direct, chaleureux, concret, vouvoiement, jamais commercial ni pompeux"
+
+product:
+  name: "Site premium pour installateurs de pergolas et vérandas"
+  description: >-
+    Création de sites vitrines premium pour les installateurs de pergolas bioclimatiques,
+    vérandas et aménagements extérieurs : pensés mobile d'abord, galerie de réalisations,
+    avis Google mis en avant, formulaire de devis en 4 étapes, référencement local par ville.
+    Objectif unique : transformer les visiteurs en demandes de devis.
+  pricing: "À partir de 5 900 € HT, puis 149 € HT par mois (hébergement, maintenance, référencement local)"
+  key_benefits:
+    - "Plus de demandes de devis : formulaire guidé et bouton d'appel visibles sur téléphone"
+    - "Vos avis Google et vos chantiers mis en valeur, là où les particuliers comparent"
+    - "Un site rentabilisé par un seul chantier signé en plus"
+    - "Zéro gestion : hébergement, mises à jour et référencement local inclus"
+  objection_responses:
+    "trop cher": "Je comprends. Sur une pergola à 10 000 € ou plus, un seul chantier signé en plus grâce au site le rembourse. La maquette est gratuite : regardez-la, et décidez ensuite."
+    "j'ai déjà un site": "Justement, la maquette part de votre site actuel. Elle vous montre ce qu'il pourrait rapporter, sans engagement."
+    "pas le temps": "Je m'occupe de tout : textes, photos, mise en ligne. Il me faut 30 minutes de votre temps au total."
+    "on a assez de travail": "Tant mieux. Un bon site sert aussi à choisir ses chantiers et à vendre plus haut de gamme."
+  offer:
+    primary: "Site premium sur mesure + abonnement de maintenance et référencement local"
+    # L'offre gratuite proposée à la fin du premier e-mail. Valide-la ou change-la dans le
+    # tableau de bord : Your company → Your offer.
+    entry: "une maquette gratuite de votre future page d'accueil, avec vos photos et vos avis Google, prête sous 48 h"
+    goal: "get_reply"
+    booking_method: "ask_preference"
+    booking_url: ""                # ton lien d'agenda (Calendly, Google Agenda…) si tu en as un
+    meeting_duration: "15 minutes"
+    meeting_owner: "À REMPLIR"
+
+icp:
+  industries:
+    - "pergola bioclimatique"
+    - "véranda"
+  keyword_variants:
+    "pergola bioclimatique": ["installateur pergola", "pergola aluminium"]
+    "véranda": ["véranda aluminium", "installateur véranda"]
+  titles: ["Gérant", "Gérante", "Dirigeant", "Président", "Fondateur", "Directeur", "Co-gérant"]
+  company_size: "1-50 salariés"
+  geography:
+    - "Marseille"
+    - "Nice"
+    - "Toulon"
+    - "Aix-en-Provence"
+    - "Avignon"
+    - "Montpellier"
+    - "Nîmes"
+    - "Perpignan"
+    - "Béziers"
+    - "Toulouse"
+    - "Bordeaux"
+    - "Bayonne"
+    - "Pau"
+    - "La Rochelle"
+    - "Nantes"
+    - "Lyon"
+    - "Grenoble"
+    - "Annecy"
+    - "Valence"
+    - "Paris"
+    - "Lille"
+    - "Strasbourg"
+    - "Rennes"
+    - "Tours"
+    - "Dijon"
+    - "Clermont-Ferrand"
+    - "Ajaccio"
+  # Centre-ville de chaque ville + rayon de recherche en km.
+  geo_coordinates:
+    "Marseille": "43.2965,5.3698,30"
+    "Nice": "43.7102,7.2620,30"
+    "Toulon": "43.1242,5.9280,30"
+    "Aix-en-Provence": "43.5297,5.4474,25"
+    "Avignon": "43.9493,4.8055,30"
+    "Montpellier": "43.6108,3.8767,30"
+    "Nîmes": "43.8367,4.3601,30"
+    "Perpignan": "42.6887,2.8948,30"
+    "Béziers": "43.3442,3.2158,30"
+    "Toulouse": "43.6047,1.4442,35"
+    "Bordeaux": "44.8378,-0.5792,35"
+    "Bayonne": "43.4929,-1.4748,30"
+    "Pau": "43.2951,-0.3708,30"
+    "La Rochelle": "46.1603,-1.1511,30"
+    "Nantes": "47.2184,-1.5536,35"
+    "Lyon": "45.7640,4.8357,35"
+    "Grenoble": "45.1885,5.7245,30"
+    "Annecy": "45.8992,6.1294,30"
+    "Valence": "44.9334,4.8924,30"
+    "Paris": "48.8566,2.3522,40"
+    "Lille": "50.6292,3.0573,30"
+    "Strasbourg": "48.5734,7.7521,30"
+    "Rennes": "48.1173,-1.6778,30"
+    "Tours": "47.3941,0.6848,30"
+    "Dijon": "47.3220,5.0415,30"
+    "Clermont-Ferrand": "45.7772,3.0870,30"
+    "Ajaccio": "41.9192,8.7386,40"
+  hiring_signals: []
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"              # Google Workspace sur ton domaine secondaire
+    max_daily_sends: 30            # monte à 50 une fois le domaine bien chauffé
+    require_approval: true         # tu valides chaque e-mail ; passe en autopilot après 1 ou 2 lots
+    send_to_risky: false
+    min_write_score: 50
+    max_bounce_rate: 0.04
+    # Tes propres domaines : ton site principal et celui des maquettes.
+    # link_domains: ["ton-site.fr", "maquettes-ton-nom.vercel.app"]
+    # phone_numbers: ["+33 6 00 00 00 00"]
+    warmup:
+      start_date: ""               # AAAA-MM-JJ : le jour où le chauffage de la boîte a commencé
+      min_days: 14
+      start_sends: 5
+      daily_increase: 3
+      dkim_selector: ""
+    send_window:
+      start: "08:30"
+      end: "17:30"
+      weekdays_only: true
+      recipient_timezone: true
+    signature:
+      logo: ""
+      width: 120
+      alt: ""
+      link: ""
+      direction: "auto"
+  linkedin:
+    enabled: false                 # jamais d'automatisation LinkedIn (bannissement)
+
+usage:
+  max_daily_claude_percent: 60     # laisse de la marge pour ton propre usage de Claude
+  heartbeat_interval_minutes: 15
+  quiet_hours:
+    start: "21:00"
+    end: "07:30"
+    timezone: "Europe/Paris"
+
+writer:
+  email_rules: "skills/email_rules.md"
+  sequence_length: 3
+  site_facts: true
+  require_tip: true                # n'écrit qu'aux prospects pour qui il a un vrai constat
+
+compliance:
+  postal_address: ""               # À REMPLIR : ton adresse pro (obligation d'identification de l'expéditeur)
+  opt_out_line: "Pas intéressé ? Répondez-moi simplement et je ne vous écrirai plus."
+  do_not_contact: []
+  precleared:
+    enabled: false
+    sender_country: "FR"
+    address_source: "unknown"
+    prospect_country: "FR"
+
+# Quand un prospect dit oui à la maquette : Sellbird le marque « Said yes to your offer »,
+# coupe ses relances et prépare une réponse. La maquette se génère alors avec la machine
+# du dossier prospection/ (voir INSTALLATION.md, « Quand un prospect dit oui »).

@@ -1,0 +1,170 @@
+/* Synboli, tableau de bord : newsletter
+   Lettres   2. Inscrits et import   3. Composeur   4. Aperçu   5. Envoi et résultats   6. Petits écrans */
+
+/* Lettres */
+.nl-tuiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gouttiere); margin-bottom: 26px; }
+.nl-lettres { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gouttiere); }
+.nl-lettre { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--surface); overflow: hidden; transition: border-color .15s; }
+.nl-lettre:hover { border-color: var(--ligne-forte); }
+.nl-lettre__lien { display: grid; gap: 6px; flex: 1; align-content: start; padding: 0 18px 14px; color: inherit; text-decoration: none; }
+.nl-lettre__lien:focus-visible { outline-offset: -3px; border-radius: var(--rayon); }
+.nl-lettre__vignette { position: relative; display: block; height: 216px; margin: 0 -18px 10px; border-bottom: 1px solid var(--ligne); background: #f1f1f3; overflow: hidden; container: vignette / inline-size; }
+.nl-lettre__vignette iframe { position: absolute; left: 50%; top: 0; width: 680px; height: 900px; border: 0; transform: translateX(-50%) scale(.52); transform-origin: 50% 0; pointer-events: none; transition: translate .8s var(--courbe); }
+.nl-lettre:hover .nl-lettre__vignette iframe { translate: 0 -28px; }
+.nl-lettre__etat { display: flex; gap: 6px; }
+.nl-lettre__nom { font-size: 1rem; font-weight: 500; letter-spacing: -.012em; }
+.nl-lettre__objet { color: var(--texte-doux); font-size: .8125rem; }
+.nl-lettre__pied { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 10px 8px 18px; border-top: 1px solid var(--ligne); color: var(--texte-pale); }
+.nl-lettre__pied dl { display: flex; gap: 22px; }
+.nl-lettre__pied dt { font-size: .75rem; }
+.nl-lettre__pied dd { color: var(--texte); font: 400 .8125rem/1.3 var(--police); }
+.nl-lettre__pied .mono { text-transform: none; letter-spacing: 0; }
+
+/* Inscrits et import */
+.nl-inscrits .outils > .saisie { width: auto; }
+.nl-inscrits .recherche { flex: 1 1 220px; max-width: 320px; }
+.nl-lot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; padding: 7px 8px 7px 14px; border: 1px solid var(--ligne-forte); border-radius: var(--rayon); background: var(--surface-2); }
+.nl-lot .mono { margin-right: 8px; }
+.nl-table { border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--surface); overflow: hidden; }
+.nl-table > .vide { padding: 56px 24px; }
+.nl-coche { width: 46px; }
+.nl-tab .coche { display: block; }
+.nl-tab td:not([data-nom='Adresse']) { white-space: nowrap; }
+.nl-adresse { margin-right: 10px; font-weight: 500; overflow-wrap: anywhere; }
+.nl-tab tr.est-parti td { color: var(--texte-pale); }
+.nl-tab tr.est-parti .nl-adresse { font-weight: 400; }
+.nl-langue { padding: 4px 8px; border: 1px solid var(--ligne-forte); border-radius: 4px; }
+.nl-langue:hover:not(:disabled) { border-color: var(--acier); color: var(--acier-texte); }
+.nl-action { width: 52px; text-align: right; }
+.nl-pages { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 8px 18px; border-top: 1px solid var(--ligne); color: var(--texte-pale); }
+.nl-erreur { color: var(--carmin-texte); }
+.nl-accord { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.nl-accord .coche { margin-top: 2px; }
+.nl-depot { position: relative; display: grid; justify-items: center; gap: 6px; padding: 34px 24px; border: 1px dashed var(--ligne-forte); border-radius: var(--rayon); text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.nl-depot .ic { color: var(--acier-texte); }
+.nl-depot:hover, .nl-depot.est-survolee, .nl-depot:focus-within { border-color: var(--acier); background: var(--acier-fond); }
+.nl-import__colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.nl-bilan { display: grid; gap: 1px; border: 1px solid var(--ligne); border-radius: var(--rayon); overflow: hidden; }
+.nl-bilan li { display: flex; align-items: baseline; gap: 12px; padding: 8px 14px; color: var(--texte-doux); }
+.nl-bilan li + li { border-top: 1px solid var(--ligne); }
+.nl-bilan strong { min-width: 3ch; font: 400 .9375rem/1.3 var(--police); text-align: right; }
+.nl-bilan .est-bon { background: var(--vert-fond); color: var(--texte); }
+
+/* Composeur */
+.nl-atelier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: 24px; }
+.nl-volets { display: none; }
+.nl-atelier__saisie { display: grid; gap: var(--gouttiere); min-width: 0; }
+.nl-atelier__apercu { position: sticky; top: 20px; min-width: 0; }
+.nl-langue-champ { margin-left: 8px; padding: 1px 5px; border-radius: 3px; background: var(--surface-3); color: var(--texte-doux); }
+.nl-liste-blocs { display: grid; gap: 10px; }
+.nl-bloc { border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--surface-2); transition: border-color .2s, box-shadow .2s; }
+.nl-bloc:focus-within { border-color: var(--ligne-forte); }
+.nl-bloc.est-vise, .fiche.est-vise, .champ.est-vise .saisie { border-color: var(--cuivre); box-shadow: 0 0 0 3px var(--cuivre-fond); }
+.nl-bloc.est-portee { opacity: .6; }
+.nl-bloc__tete { display: flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 6px 0 4px; color: var(--texte-doux); }
+.nl-bloc__tete > .mono { display: flex; align-items: center; gap: 8px; }
+.nl-bloc__tete .bt--icone { width: 30px; min-height: 30px; }
+.nl-bloc__poignee { display: grid; place-items: center; width: 30px; height: 34px; border-radius: 4px; color: var(--texte-pale); cursor: grab; touch-action: none; }
+.nl-bloc__poignee:hover { color: var(--texte); }
+.nl-bloc__alerte { flex: 1; display: flex; justify-content: flex-end; min-width: 0; }
+.nl-manque { padding: 4px 8px; border-radius: 4px; background: var(--cuivre-fond); color: var(--cuivre-texte); text-align: left; }
+.nl-manque:hover { text-decoration: underline; }
+.nl-bloc__corps { display: grid; gap: 12px; padding: 2px 14px 14px; }
+.nl-bloc__corps:empty { display: none; }
+.nl-bloc__outils { display: flex; gap: 2px; margin: -6px 0 0 -6px; }
+.nl-bloc__outils:has(.segments) { margin: 0; }
+.nl-bloc__outils .bt--icone { width: 30px; min-height: 30px; }
+.nl-saisie--titre { font-size: 1.125rem; font-weight: 500; letter-spacing: -.012em; }
+.nl-saisie--texte { min-height: 84px; }
+.nl-saisie--texte p + p, .nl-saisie--texte div + div { margin-top: .6em; }
+.nl-image { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px; border: 1px dashed var(--ligne-forte); border-radius: var(--rayon); font-weight: 500; }
+.nl-image:hover:not(:disabled) { border-color: var(--acier); background: var(--acier-fond); }
+.nl-image__vue { display: grid; place-items: center; width: 96px; height: 60px; flex: none; border-radius: 4px; background: var(--fond-creux); color: var(--texte-pale); overflow: hidden; }
+.nl-image__vue img { width: 100%; height: 100%; object-fit: cover; }
+.nl-actus { display: grid; gap: 12px; }
+.nl-actus__liste { display: grid; gap: 2px; max-height: 250px; overflow: auto; }
+.nl-actus__liste label { display: flex; align-items: flex-start; gap: 11px; padding: 7px 4px; cursor: pointer; }
+.nl-actus__liste .coche { margin-top: 2px; }
+.nl-actus__liste .mono { display: block; color: var(--texte-pale); }
+.nl-ajout { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ligne); }
+.nl-ajout > .mono { margin-right: 6px; color: var(--texte-pale); }
+.nl-aucun { padding: 18px 0; text-align: center; }
+.nl-choix { max-height: 240px; overflow: auto; border: 1px solid var(--ligne); border-radius: var(--rayon); }
+.nl-choix label { display: flex; align-items: center; gap: 11px; min-height: 36px; padding: 0 12px; cursor: pointer; }
+.nl-choix li + li { border-top: 1px solid var(--ligne); }
+.nl-choix .mono { margin-left: auto; }
+.nl-deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.nl-compte { color: var(--texte-doux); }
+.nl-controles ul, .nl-controles--modale { display: grid; gap: 2px; }
+.nl-controles li { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; }
+.nl-controles li .ic { margin-top: 2px; }
+.nl-controles li button { text-align: left; text-decoration: underline; text-decoration-color: var(--ligne-forte); text-underline-offset: 3px; }
+.nl-controles li button:hover { text-decoration-color: currentColor; }
+.nl-controles .est-bloquant .ic { color: var(--carmin-texte); }
+.nl-controles .est-conseil .ic { color: var(--cuivre-texte); }
+.nl-controles .est-bon { color: var(--texte-doux); }
+.nl-controles .est-bon .ic { color: var(--vert-texte); }
+
+/* Aperçu : la lettre garde ses vraies couleurs, quel que soit le thème du tableau de bord */
+.nl-apercu__barre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.nl-apercu__scene { position: relative; overflow: hidden; }
+.nl-courrier { transform-origin: 0 0; border: 1px solid var(--ligne-forte); border-radius: 10px; background: #fff; overflow: hidden; }
+.nl-courrier__tete { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 14px; padding: 18px 22px 16px; border-bottom: 1px solid #e2e2e6; color: #272836; }
+.nl-courrier__rond { grid-row: span 3; width: 40px; height: 40px; }
+.nl-courrier__de { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
+.nl-courrier__de span { color: #6d6b75; font-size: .8125rem; }
+.nl-courrier__objet { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: anywhere; }
+.nl-courrier__objet.est-vide { color: #6a6873; font-weight: 400; }
+.nl-courrier__apercu { color: #595860; font-size: .875rem; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+.nl-courrier__apercu:empty { display: none; }
+.nl-courrier__cadre { background: #f1f1f3; }
+.nl-courrier iframe { display: block; width: 100%; height: 400px; border: 0; }
+[data-ecran='telephone'] .nl-courrier { border-radius: 26px; }
+
+/* Envoi et résultats */
+.nl-demo { display: flex; gap: 11px; padding: 12px 14px; border-radius: var(--rayon); background: var(--acier-fond); }
+.nl-demo .ic { margin-top: 1px; color: var(--acier-texte); }
+.nl-recap { display: grid; }
+.nl-recap > div { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-bottom: 1px solid var(--ligne); }
+.nl-recap > div:last-child { border-bottom: 0; }
+.nl-recap dt { flex: none; color: var(--texte-doux); }
+.nl-recap dd { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.nl-progres { display: grid; gap: 9px; }
+.nl-progres__barre { display: block; height: 4px; background: var(--ligne); border-radius: 2px; overflow: hidden; }
+.nl-progres__barre > span, .nl-progres > span > span { display: block; height: 100%; background: var(--vert); transition: width .2s linear; }
+.nl-grand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.nl-grand strong { font-size: 2.75rem; font-weight: 500; line-height: 1; letter-spacing: -.04em; }
+.nl-grand span { color: var(--texte-doux); }
+.nl-entonnoir { display: grid; gap: 14px; }
+.nl-entonnoir li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 14px; }
+.nl-entonnoir__rail { grid-column: 1 / -1; grid-row: 2; height: 10px; background: var(--fond-creux); box-shadow: inset 0 0 0 1px var(--ligne); border-radius: 0 3px 3px 0; }
+.nl-entonnoir__rail > span { display: block; height: 100%; background: var(--serie-1); border-radius: 0 3px 3px 0; }
+.nl-entonnoir__val { display: flex; align-items: baseline; gap: 12px; }
+.nl-entonnoir__val strong { font: 400 1rem/1 var(--police); }
+.nl-entonnoir__val .mono { min-width: 5ch; color: var(--texte-doux); text-align: right; }
+
+/* Petits écrans */
+@media (max-width: 960px) {
+  .nl-atelier { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .nl-volets { display: flex; }
+  .nl-volets button { min-height: 34px; }
+  .nl-atelier__apercu { position: static; }
+  .nl-atelier[data-volet='ecrire'] .nl-atelier__apercu, .nl-atelier[data-volet='voir'] .nl-atelier__saisie { display: none; }
+}
+@media (max-width: 720px) {
+  .nl-tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .nl-inscrits .recherche { flex: 1 1 100%; max-width: none; }
+  .nl-inscrits .outils > .saisie { flex: 1 1 calc(50% - 5px); min-width: 0; min-height: 40px; }
+  .nl-inscrits .outils__fin { margin-left: 0; width: 100%; }
+  .nl-inscrits .outils__fin .bt { flex: 1; }
+  /* une adresse par carte : l'adresse, puis langue, statut, origine et date sur une ligne */
+  .nl-tab tr { position: relative; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 10px 14px 12px 46px; }
+  .nl-tab tbody td { min-height: 0; padding: 0 !important; font-size: .8125rem; }
+  .nl-tab td[data-nom]::before { content: none; }
+  .nl-tab td.nl-coche { position: absolute; left: 16px; top: 14px; width: auto; }
+  .nl-tab td[data-nom='Adresse'] { grid-column: 1 / -1; justify-content: flex-start; min-height: 26px; padding-right: 40px !important; font-size: .875rem; text-align: left; }
+  .nl-tab td[data-nom='Origine'] { justify-content: flex-start; text-align: left; }
+  .nl-tab td.nl-action { position: absolute; right: 6px; top: 4px; width: auto; }
+  .nl-pages { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .nl-lettre__vignette iframe { transition: none; } .nl-lettre:hover .nl-lettre__vignette iframe { translate: none; } }

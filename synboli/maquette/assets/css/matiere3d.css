@@ -1,0 +1,112 @@
+/* Synboli, une seule matière, six applications : boîtes des scènes de matiere3d.js
+   Boîte et secours  2. Ouverture d'une page d'application  3. Accueil, liste des applications  4. Cas d'usage  5. Bas de page  6. Capture */
+
+/* Boîte et secours : l'image de secours ne se montre que si la scène ne peut pas naître */
+.mat-boite { position: relative; width: 100%; height: 100%; outline: 0; }
+.mat-boite:focus-visible { outline: 2px solid var(--acier-fonce); outline-offset: -6px; border-radius: var(--rayon); }
+.mat-secours { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; animation: mat-secours .6s 6s forwards; }
+.mat-boite[data-etat3d="repli"] > .mat-secours, html:not(.js) .mat-secours { opacity: 1; animation: none; }
+.mat-boite[data-etat3d="pret"] > .mat-secours { display: none; }
+/* rien à animer : le bouton du geste, la scène des usages et celle du bas de page se retirent */
+.mat-boite[data-etat3d="repli"] ~ .mat-scene__pied .mat-geste, :is(.mat-usages, .mat-suite):has([data-etat3d="repli"]) { display: none; }
+@keyframes mat-secours { to { opacity: 1; } }
+
+/* Ouverture : l'objet occupe la moitié droite et déborde jusqu'au bord de l'écran */
+.mat-scene { position: relative; display: grid; margin: 0; }
+.mat-scene__boite { height: clamp(330px, 88vw, 460px); margin-inline: calc(-1 * var(--marge)); }
+.mat-scene__pied { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.mat-scene__pied .legende { margin: 0; }
+.mat-geste { background: var(--papier); }
+.mat-geste [hidden] { display: none; }
+@media (max-width: 899.98px) {
+  /* téléphone : l'objet vient juste sous le titre, avant le texte */
+  .ind-ouverture .ouverture-page__grille { gap: 0; }
+  .ind-ouverture .ouverture-page__grille > .fil { order: 0; margin-bottom: 32px; }
+  .ind-ouverture .ouverture-page__texte { display: contents; }
+  .ind-ouverture .ouverture-page__texte > * { order: 2; justify-self: start; }
+  .ind-ouverture .ouverture-page__texte > :is(.surtitre, .titre-page) { order: 1; }
+  .ind-ouverture .ouverture-page__aside { order: 1; margin-top: 8px; }
+}
+@media (min-width: 900px) {
+  .ind-ouverture { padding-top: 24px; }
+  .ind-ouverture .ouverture-page__grille { align-items: center; grid-template-rows: auto minmax(0, 1fr); row-gap: 0; }
+  .ind-ouverture .fil { grid-column: 1 / span 6; grid-row: 1; position: relative; z-index: 2; }
+  .ind-ouverture .ouverture-page__texte { grid-row: 2; position: relative; z-index: 2; pointer-events: none; }
+  .ind-ouverture .ouverture-page__texte > * { pointer-events: auto; }
+  .ind-ouverture .ouverture-page__aside { grid-row: 1 / span 2; }
+  .mat-scene__boite { height: clamp(500px, calc(100svh - var(--entete-h) - 96px), 860px); margin-inline: calc(-1.5 * var(--gouttiere)) calc(-1 * max(var(--marge), (100vw - var(--conteneur-large)) / 2 * .5)); }
+  .mat-scene__pied { padding-left: var(--gouttiere); margin-top: -8px; }
+  .ind-ouverture .ouverture-page__pied { margin-top: clamp(28px, 3vw, 48px); }
+}
+
+/* les billes qui volent s'effacent avant les bords de la toile */
+.mat-scene__boite .toile3d, .industries__scene .toile3d {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 5%); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(transparent, #000 5%); mask-composite: intersect; }
+
+/* Accueil : la liste à gauche, l'objet collant à droite ; sur téléphone l'objet reste en haut, les noms défilent dessous */
+.industries__bloc { position: relative; }
+.industries__liste { margin: 0; padding: 0; list-style: none; }
+.industries__scene { position: sticky; top: 0; z-index: 2; height: 46svh; margin-inline: calc(-1 * var(--marge)); background: linear-gradient(var(--papier) 92%, transparent); }
+.industrie { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 14px 20px; align-content: center; align-items: center; min-height: 34svh; padding-block: 24px;
+  color: inherit; text-decoration: none; border-bottom: 1px solid var(--ligne); }
+.industries__liste > li:last-child .industrie { border-bottom: 0; }
+.industrie__vignette { display: none; }
+.industrie__nom { font-size: clamp(2.25rem, 9.4vw, 3rem); font-weight: 500; line-height: 1; letter-spacing: -.036em; text-wrap: balance; color: var(--texte-doux); opacity: .7;
+  transition: color .5s var(--courbe), opacity .5s var(--courbe); }
+.industrie__apps { grid-column: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
+.industrie__apps > .pastille { margin-bottom: 8px; color: var(--encre); background: var(--papier); }
+.industrie.est-active .industrie__nom { color: var(--encre); opacity: 1; }
+/* sans 3D, la photo de chaque application reprend sa place dans la ligne */
+.industries__bloc:has([data-etat3d="repli"]) .industries__scene { display: none; }
+.industries__bloc:has([data-etat3d="repli"]) .industrie__vignette { grid-column: 1; display: block; overflow: hidden; width: min(100%, 420px); aspect-ratio: 16 / 9; border-radius: 3px; }
+.industries__bloc:has([data-etat3d="repli"]) .industrie__vignette img { width: 100%; height: 100%; object-fit: cover; }
+.industries__bloc:has([data-etat3d="repli"]) .industrie__nom { color: var(--encre); opacity: 1; }
+@media (min-width: 900px) {
+  .industries__bloc { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gouttiere); align-items: start; }
+  .industries__liste { position: relative; z-index: 3; grid-column: 1 / span 5; grid-row: 1; padding-bottom: 16vh; }
+  .industries__scene { grid-column: 6 / -1; grid-row: 1; height: 100vh; min-height: 560px; margin-inline: 0 calc(-1 * max(var(--marge), (100vw - var(--conteneur-large)) / 2 * .6)); background: none; }
+  .industrie { grid-template-columns: minmax(0, 1fr) 48px; min-height: max(30vh, 230px); padding-block: 30px; }
+  .industrie__nom { font-size: clamp(2.5rem, 4.3vw, 4.25rem); line-height: .98; }
+  .industrie__apps { font-size: 1rem; }
+}
+
+@media (min-width: 900px) {
+  .industries__bloc:has([data-etat3d="repli"]) .industries__liste { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gouttiere); padding-bottom: 0; }
+  .industries__bloc:has([data-etat3d="repli"]) .industrie { align-content: start; height: 100%; }
+  .industries__bloc:has([data-etat3d="repli"]) .industrie__nom { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
+}
+
+/* Cas d'usage : la scène prend la place libre sous la liste, ou entre dans la fiche ouverte sur téléphone */
+.mat-usages { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; height: 350px; }
+.mat-usages[hidden] { display: none; }
+.mat-usages .legende { margin: 0; }
+@media (min-width: 900px) {
+  .ind-apps .mat-usages { grid-column: 1 / span 6; grid-row: -2 / -1; align-self: stretch; height: auto; min-height: 460px; margin: 12px 0 0; }
+}
+@media (min-width: 1200px) { .ind-apps .mat-usages { grid-column: 1 / span 6; margin-inline: 0; } }
+
+/* Bas de page : l'objet de l'application suivante entre les deux noms */
+.ind-suite .mat-suite { height: 240px; margin-inline: calc(-1 * var(--marge)); order: -1; }
+@media (min-width: 900px) {
+  .ind-suite.suite { grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 400px) minmax(0, 1fr); align-items: center; }
+  .ind-suite .mat-suite { order: 0; height: clamp(300px, 26vw, 380px); margin: 0; }
+  .ind-suite .suite__lien { padding-block: 24px; }
+  .ind-suite .suite__lien--suivant { grid-column: 3; border-left: 0; padding-left: 0; }
+  .ind-suite .suite__nom { font-size: clamp(2rem, 3.5vw, 3.5rem); }
+  .ind-suite.suite:has([data-etat3d="repli"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ind-suite.suite:has([data-etat3d="repli"]) .suite__lien--suivant { grid-column: 2; }
+}
+
+/* Capture et mouvement réduit */
+.capture .mat-secours { animation: none; }
+.capture :is(.industrie__nom, .industrie__fleche) { transition: none; }
+@media print { .industries__scene, .mat-usages, .mat-suite { display: none; } }
+
+/* petit portable : le titre se resserre pour que le bouton reste dans le premier écran */
+@media (min-width: 900px) and (max-height: 760px) {
+  .ind-ouverture { padding-top: 12px; }
+  .ind-ouverture .titre-page { font-size: min(4vw, 7.4svh); }
+  .ind-ouverture .chapo { margin-top: 18px; font-size: 1.0625rem; } .ind-ouverture .boutons { margin-top: 22px; }
+  .mat-scene__boite { height: clamp(440px, calc(100svh - var(--entete-h) - 96px), 860px); }
+}

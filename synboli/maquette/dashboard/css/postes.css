@@ -1,0 +1,22 @@
+/* Synboli, tableau de bord : le propre des postes ; liste et éditeur communs dans actualites.css */
+.co--postes .co-tete, .co--postes .co-ligne { grid-template-columns: minmax(0, 1fr) 170px 118px 92px 230px 34px; }
+.co--postes .co-tete { padding-left: 26px; }
+.co-nombre { font-size: .8125rem; color: var(--texte); }
+.co-ligne .co-candidatures { font-size: .8125rem; }
+.ed-contrats { margin-top: -10px; }
+.ed-missions ol { display: grid; gap: 10px; }
+.ed-missions ol:empty { display: none; }
+.ed-mission { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) 26px; gap: 4px; align-items: start; background: var(--surface); border-radius: var(--rayon); }
+.ed-mission .pl-poignee { position: static; translate: none; width: 22px; height: 36px; }
+.ed-mission > .ct-outil { margin-top: 5px; }
+.ed-mission .ct-champ__tete { display: none; }
+.ed-candidatures { border-top: 1px solid var(--ligne); }
+.ed-candidatures li { border-bottom: 1px solid var(--ligne); }
+.ed-candidatures a { display: flex; align-items: center; gap: 10px; min-height: 42px; text-decoration: none; }
+.ed-candidatures__nom { font-weight: 500; }
+.ed-candidatures__date { margin-left: auto; color: var(--texte-pale); font-size: .8125rem; white-space: nowrap; }
+.ed-candidatures .ic { width: 16px; height: 16px; color: var(--texte-pale); transition: transform .2s var(--courbe); }
+.ed-candidatures a:hover .ic { transform: translateX(3px); }
+@media (max-width: 1360px) { .co--postes .co-tete, .co--postes .co-ligne { grid-template-columns: minmax(0, 1fr) 150px 104px 84px 190px 34px; } }
+@media (max-width: 1180px) { .co--postes .co-tete, .co--postes .co-ligne { grid-template-columns: minmax(0, 1fr) 140px 100px 180px 34px; } .co--postes .co-tete .co-langues, .co--postes .co-ligne .co-langues { display: none; } }
+@media (max-width: 720px) { .co--postes .co-candidatures:has(.pale) { display: none; } .co--postes .co-nombre { text-transform: none; letter-spacing: 0; } .co--postes .co-nombre::after { content: ' candidatures'; } .co--postes .co-nombre[data-n='1']::after { content: ' candidature'; } }

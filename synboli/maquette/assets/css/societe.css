@@ -1,0 +1,318 @@
+/* Synboli, pages Technologie (technology.html, classes tec-) et Société (company.html, classes soc-)
+   Chargée après style.css et pages.css. Ne redéfinit aucune règle commune : elle ajoute des classes à côté. */
+
+/* TECHNOLOGIE */
+
+/* Ouverture : texte à gauche, colonne des trois piliers (chimie + IA = in silico et laboratoire) */
+@media (min-width: 900px) {
+  .tec-ouverture .ouverture-page__grille { align-items: end; }
+  .tec-ouverture .ouverture-page__texte { grid-column: 1 / span 6; }
+  .tec-ouverture .ouverture-page__aside { grid-column: 8 / span 5; }
+}
+.tec-ouverture__titre { white-space: normal; }
+.tec-piliers { position: relative; display: grid; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); }
+.tec-pilier { position: relative; }
+.tec-pilier + .tec-pilier { border-top: 1px solid var(--ligne); }
+.tec-pilier__lien { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 22px 22px 24px 20px;
+  color: inherit; text-decoration: none; transition: background-color .35s var(--courbe); }
+.tec-pilier:first-child .tec-pilier__lien { border-radius: var(--rayon) var(--rayon) 0 0; }
+.tec-pilier:last-child .tec-pilier__lien { border-radius: 0 0 var(--rayon) var(--rayon); }
+.tec-pilier__corps { display: grid; gap: 6px; min-width: 0; }
+.tec-pilier__nom { font-size: 1.125rem; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; color: var(--encre); }
+.tec-pilier__texte { max-width: 30em; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
+.tec-pilier__lien:hover { background: var(--givre); }
+.tec-pilier__lien:focus-visible { outline-offset: -3px; }
+/* signes « plus » et « égal » posés sur le filet, comme dans une équation */
+
+/* Sommaire : rangée de pilules sous l'ouverture sur téléphone, barre collante sous l'en tête dès 900 px
+   main.js pose aria-current="true" sur le lien de la partie lue ; societe.js pose .est-colle et la progression de lecture */
+.tec-sommaire { position: relative; z-index: 40; border-block: 1px solid var(--ligne); background: rgba(var(--papier-rgb), .88);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+.tec-sommaire__titre { display: none; }
+ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(--marge)); padding: 12px var(--marge); overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; }
+.tec-sommaire__liste::-webkit-scrollbar { display: none; }
+.tec-sommaire__liste a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px; border: 1px solid var(--ligne-forte);
+  border-radius: var(--pilule); color: var(--encre); font-size: .9375rem; text-decoration: none; white-space: nowrap;
+  transition: background-color .3s, border-color .3s, color .3s; }
+.tec-sommaire__liste a[aria-current="true"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+@media (min-width: 900px) {
+  html:has(.tec-sommaire) { scroll-padding-top: calc(var(--entete-h) + 76px); }
+  .tec-sommaire { position: sticky; top: var(--entete-h); transition: border-color .3s; }
+  .tec-sommaire.est-colle { border-top-color: transparent; }
+  .tec-sommaire__barre { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gouttiere); align-items: center; }
+  .tec-sommaire__titre { display: flex; align-items: center; gap: 10px; grid-column: 1 / span 2; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
+  .tec-sommaire__titre::before { content: ''; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
+  ol.tec-sommaire__liste { grid-column: 3 / -1; justify-content: space-between; gap: 0 24px; margin: 0; padding: 0; overflow: visible; }
+  .tec-sommaire__liste a { position: relative; gap: 10px; min-height: 56px; padding: 0; border: 0; border-radius: 0; color: var(--texte-doux);
+    font-family: var(--police); font-size: .875rem;
+    background: linear-gradient(var(--encre), var(--encre)) 0 100% / 0 1px no-repeat; transition: color .3s, background-size .5s var(--courbe); }
+  .tec-sommaire__liste a:hover { color: var(--encre); background-size: 100% 1px; }
+  .tec-sommaire__liste a[aria-current="true"] { background: linear-gradient(var(--encre), var(--encre)) 0 100% / 100% 1px no-repeat; color: var(--encre); }
+}
+@media (min-width: 900px) and (max-width: 1179px) {
+  .tec-sommaire__titre { display: none; }
+  ol.tec-sommaire__liste { grid-column: 1 / -1; }
+}
+
+/* Chimie : plaque des familles de monomères vinyliques (squelettes génériques dessinés), chaîne et fiche technique */
+@media (min-width: 900px) {
+  .tec-chimie__fiche { grid-column: 9 / span 4; }
+}
+.tec-monomere__dessin { grid-row: 1 / span 3; width: 100%; height: auto; aspect-ratio: 130 / 80; overflow: visible; fill: none; stroke: var(--encre); stroke-width: 1.4;
+  stroke-linecap: round; stroke-linejoin: round; }
+.tec-monomere__dessin path, .tec-monomere__dessin circle { vector-effect: non-scaling-stroke; }
+.tec-monomere__dessin .tec-monomere__vinyle { stroke: var(--acier-fonce); stroke-width: 1.9; transition: stroke .4s var(--courbe); }
+.tec-monomere__halo { fill: var(--brume); stroke: none; transition: fill .4s var(--courbe); }
+.tec-monomere__atome { fill: var(--encre); stroke: none; font-size: 9.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.tec-monomere__nom { font-size: 1.1875rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
+.tec-monomere__exemple { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
+@media (min-width: 640px) {
+  .tec-monomere__dessin { grid-row: auto; max-width: 220px; margin: 6px auto 18px; }
+}
+.tec-chimie__fiche { min-width: 0; }
+.tec-chimie__note { margin-top: 36px; }
+.tec-chimie__note p:not(.encart__titre) { color: var(--texte-doux); font-size: .9375rem; line-height: 1.55; }
+
+/* IA : quatre capacités, sous la conception inverse (chaine3d.css) */
+.tec-capacites { display: grid; gap: 40px var(--gouttiere); margin-top: clamp(64px, 7vw, 104px); }
+.tec-capacite { display: grid; gap: 12px; align-content: start; justify-items: start; }
+.tec-capacite p { max-width: 26em; color: var(--texte-doux); font-size: .9375rem; line-height: 1.55; }
+.tec-capacite .lien-fleche { margin-top: 6px; font-size: .9375rem; }
+@media (max-width: 639px) {
+  .tec-capacites { gap: 0; }
+  .tec-capacite { gap: 8px; padding-block: 0 32px; }
+}
+@media (min-width: 640px) { .tec-capacites { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .tec-capacites { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Criblage et 6. Méthode : voir chaine3d.css et boucle3d.css */
+
+/* Preuve : le parcours en trois temps et le laboratoire de Mérignac ; les flacons sont dans chaine3d.css */
+.tec-preuve__grille { display: grid; gap: 64px var(--gouttiere); }
+@media (min-width: 900px) {
+  .tec-preuve__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+  .tec-labo { grid-column: 9 / span 4; }
+}
+.tec-labo { display: grid; gap: 16px; align-content: start; justify-items: start; min-width: 0; }
+.tec-labo .figure { width: 100%; margin-bottom: 12px; }
+.tec-labo .doux { max-width: 28em; }
+
+/* Questions : titre à gauche, accordéons à droite */
+.tec-questions__grille { display: grid; gap: 40px var(--gouttiere); }
+.tec-questions__tete { display: grid; gap: 18px; align-content: start; }
+.tec-questions__tete .doux { max-width: 22em; }
+.tec-questions__liste .liste-simple { gap: .5rem; }
+@media (min-width: 900px) {
+  .tec-questions__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+  .tec-questions__tete { grid-column: 1 / span 4; position: sticky; top: calc(var(--entete-h) + 96px); }
+  .tec-questions__liste { grid-column: 6 / span 7; }
+}
+
+/* Appel final de la page */
+.tec-fin__bandeau .boutons { justify-content: flex-start; }
+
+/* SOCIÉTÉ */
+
+/* Ouverture : la promesse sur dix colonnes, une chaîne de polymère, puis les faits */
+@media (min-width: 900px) { .soc-ouverture .soc-ouverture__texte { grid-column: 1 / span 11; } }
+.soc-ouverture .soc-ouverture__titre { max-width: 17.5em; }
+@media (max-width: 639px) { .soc-ouverture .soc-ouverture__titre { font-size: 2.25rem; } }
+.soc-ouverture__texte .chapo { max-width: 36em; }
+.soc-ouverture__pied { margin-top: clamp(28px, 3vw, 44px); }
+
+/* L'origine */
+.soc-lignee .etape__titre { max-width: 14em; }
+
+/* Fondateurs : cartes blanches, monogramme en disque acier avec orbite pointillée (écho au logo et aux atomes) */
+.soc-fondateurs { display: grid; gap: var(--gouttiere); }
+.soc-fondateur { position: relative; display: flex; flex-direction: column; gap: 10px; padding: clamp(24px, 2.6vw, 36px); background: var(--blanc);
+  border: 1px solid rgba(var(--encre-rgb), .08); border-radius: var(--rayon); transition: border-color .35s var(--courbe), box-shadow .35s var(--courbe); }
+.soc-fondateur:hover { border-color: var(--ligne-forte); box-shadow: var(--ombre-douce); }
+.soc-fondateur__haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.soc-monogramme { width: 104px; height: 104px; margin: -8px 0 0 -14px; }
+.soc-monogramme__disque { fill: var(--acier); transition: fill .45s var(--courbe); }
+.soc-monogramme__initiales { fill: var(--blanc); font-family: var(--police); font-size: 25px; font-weight: 500; letter-spacing: 0; text-anchor: middle; dominant-baseline: central; }
+.soc-fondateur:hover .soc-monogramme__disque { fill: var(--acier-fonce); }
+.soc-fondateur__nom { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.022em; }
+.soc-fondateur__role { font-family: var(--police); font-size: .8125rem; line-height: 1.5; color: var(--acier-fonce); }
+.soc-fondateur__texte { max-width: 30em; margin-bottom: 18px; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
+.soc-fondateur__domaine { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--ligne); font-family: var(--police);
+  font-size: .8125rem; color: var(--encre); }
+@media (min-width: 640px) and (max-width: 899px) {
+  .soc-fondateur { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 24px; }
+  .soc-fondateur > * { grid-column: 2; }
+  .soc-fondateur__haut { grid-column: 1; grid-row: 1 / span 5; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; margin: 0; }
+}
+@media (min-width: 900px) { .soc-fondateurs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.soc-equipe__pied { display: grid; gap: 24px var(--gouttiere); margin-top: clamp(48px, 6vw, 80px); padding-top: 28px; border-top: 1px solid var(--encre); }
+.soc-equipe__phrase { max-width: 20em; font-size: clamp(1.5rem, 2.1vw, 2rem); font-weight: 500; line-height: 1.14; letter-spacing: -.022em; }
+.soc-equipe__liens { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.soc-equipe__liens .icone:not(.icone--fleche, .icone--diagonale) { width: 18px; height: 18px; color: var(--acier-fonce); }
+@media (min-width: 900px) {
+  .soc-equipe__pied { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+  .soc-equipe__phrase { grid-column: 1 / span 7; }
+  .soc-equipe__liens { grid-column: 8 / span 5; justify-content: flex-end; }
+}
+
+/* Chronologie : liste verticale reliée sur téléphone, frise horizontale qui défile dès 900 px
+   (boutons, glisser à la souris, flèches du clavier, curseur de progression posé par societe.js) */
+.soc-frise { position: relative; }
+.soc-frise__piste { position: relative; display: grid; }
+.soc-jalon { position: relative; display: grid; gap: 6px; align-content: start; justify-items: start; padding: 0 0 34px 40px; min-width: 0; }
+.soc-jalon::before { content: ''; position: absolute; left: 7px; top: 22px; bottom: 2px; width: 1px; background: var(--ligne-forte); }
+.soc-jalon:last-child { padding-bottom: 0; }
+.soc-jalon:last-child::before { display: none; }
+.soc-jalon:has(+ .soc-jalon--futur)::before { background: repeating-linear-gradient(to bottom, var(--ligne-forte) 0 4px, transparent 4px 9px); }
+.soc-jalon__noeud { position: absolute; left: 0; top: 3px; width: 15px; height: 15px; border: 1.5px solid var(--acier-fonce); border-radius: 50%; background: var(--papier); }
+.soc-jalon--retenu .soc-jalon__noeud { border-color: var(--carmin-point); background: var(--carmin-point); box-shadow: 0 0 0 4px rgba(var(--carmin-rgb), .12); }
+.soc-jalon--futur .soc-jalon__noeud { border-style: dashed; border-color: var(--texte-doux); }
+.soc-jalon__date { font-family: var(--police); font-size: .875rem; line-height: 1.5; color: var(--acier-fonce); }
+.soc-jalon__titre { margin-top: 2px; font-size: clamp(1.1875rem, 1.45vw, 1.375rem); font-weight: 500; line-height: 1.22; letter-spacing: -.014em; }
+.soc-jalon__texte { max-width: 24em; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
+.soc-jalon__type { display: inline-flex; align-items: center; min-height: 24px; margin-top: 8px; padding: 2px 10px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule);
+  font-family: var(--police); font-size: .75rem; color: var(--texte-doux); }
+.soc-jalon--retenu .soc-jalon__type { border-color: transparent; background: var(--brume); color: var(--encre); }
+.soc-frise__commandes { display: none; }
+@media (min-width: 900px) {
+  .soc-frise__fenetre { margin-inline: calc(-1 * var(--marge)); padding: 4px var(--marge) 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--marge); overscroll-behavior-x: contain; }
+  .soc-frise__fenetre::-webkit-scrollbar { display: none; }
+  .soc-frise.est-defilable .soc-frise__fenetre { cursor: grab; }
+  .soc-frise.est-glisse .soc-frise__fenetre { cursor: grabbing; scroll-snap-type: none; -webkit-user-select: none; user-select: none; }
+  .soc-frise__fenetre { --debut: #000; --fin: #000; -webkit-mask-image: linear-gradient(to right, var(--debut), #000 72px, #000 calc(100% - 140px), var(--fin));
+    mask-image: linear-gradient(to right, var(--debut), #000 72px, #000 calc(100% - 140px), var(--fin)); }
+  .soc-frise[data-debut="non"] .soc-frise__fenetre { --debut: transparent; }
+  .soc-frise[data-fin="non"] .soc-frise__fenetre { --fin: transparent; }
+  .soc-frise__piste { grid-auto-flow: column; grid-auto-columns: clamp(280px, 23vw, 336px); width: max-content; }
+  .soc-jalon { display: flex; flex-direction: column; align-items: flex-start; padding: 46px 36px 6px 0; scroll-snap-align: start; }
+  .soc-jalon__type { margin-top: auto; }
+  .soc-jalon:last-child { padding-bottom: 6px; }
+  .soc-jalon__texte { margin-bottom: 14px; }
+  .soc-jalon::before { left: 24px; right: 0; top: 7px; bottom: auto; width: auto; height: 1px; }
+  .soc-jalon:last-child::before { display: block; right: 30%; background: linear-gradient(to right, var(--ligne-forte), transparent); }
+  .soc-jalon:has(+ .soc-jalon--futur)::before { background: repeating-linear-gradient(to right, var(--ligne-forte) 0 4px, transparent 4px 9px); }
+  .soc-jalon__noeud { top: 0; }
+  /* rupture d'échelle entre 2026 et 2030 */
+  .soc-jalon--futur::after { content: ''; position: absolute; left: -44px; top: 0; width: 9px; height: 15px; border-left: 1px solid var(--encre); border-right: 1px solid var(--encre);
+    background: var(--papier); transform: skewX(-24deg); }
+  .soc-jalon__texte { max-width: 21em; }
+  .soc-frise__commandes { display: flex; align-items: center; gap: 12px; margin-top: 36px; }
+  .soc-frise__progression { position: relative; flex: 1 1 auto; height: 1px; margin-right: 20px; background: var(--ligne); }
+  .soc-frise__progression span { position: absolute; top: -1px; height: 3px; border-radius: 2px; background: var(--encre);
+    width: calc(var(--taille, .4) * 100%); left: calc(var(--position, 0) * (100% - var(--taille, .4) * 100%)); transition: left .15s linear; }
+  .soc-frise__bouton { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--ligne-forte); border-radius: 50%;
+    background: transparent; color: var(--encre); cursor: pointer; transition: background-color .3s, border-color .3s, color .3s, opacity .3s; }
+  .soc-frise__bouton .icone { width: 18px; height: 18px; transition: transform .45s var(--courbe); }
+  .soc-frise__bouton:first-of-type .icone { transform: scaleX(-1); }
+  .soc-frise__bouton:not(:disabled):hover { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+  .soc-frise__bouton:disabled { opacity: .32; cursor: default; }
+  .soc-frise:not(.est-defilable) .soc-frise__commandes { display: none; }
+}
+
+/* Investisseurs et écosystème : plaque de la levée (texte, aucun faux logo), logos des partenaires, mentions en texte */
+.soc-levee { position: relative; display: grid; background: var(--blanc); border: 1px solid rgba(var(--encre-rgb), .08); border-radius: var(--rayon); }
+.soc-levee__montant { display: grid; gap: 10px; align-content: start; padding: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--ligne); }
+.soc-levee__etiquette { font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
+.soc-levee__chiffre { font-size: clamp(2.5rem, 4.6vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.soc-levee__date { font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
+.soc-levee__fonds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.soc-fonds { display: grid; gap: 8px; align-content: space-between; min-width: 0; padding: clamp(24px, 3vw, 40px); }
+.soc-fonds + .soc-fonds { border-left: 1px solid var(--ligne); }
+.soc-fonds__role { display: inline-flex; align-items: center; gap: 8px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
+.soc-fonds__nom { margin-top: clamp(16px, 3vw, 40px); font-size: clamp(2.25rem, 4.2vw, 4rem); font-weight: 600; line-height: .95; letter-spacing: -.045em; transition: color .35s; }
+.soc-fonds__fonds { font-family: var(--police); font-size: .875rem; color: var(--encre); }
+.soc-fonds:hover .soc-fonds__nom { color: var(--acier-fonce); }
+@media (min-width: 900px) {
+  .soc-levee { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .soc-levee__montant { grid-column: 1 / span 5; align-content: space-between; border-bottom: 0; border-right: 1px solid var(--ligne); }
+  .soc-levee__fonds { grid-column: 6 / -1; }
+}
+.soc-soutiens__titre { margin: clamp(64px, 7vw, 104px) 0 18px; font-family: var(--police); font-size: .875rem; font-weight: 400;
+  color: var(--texte-doux); }
+.soc-partenaires { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ligne); border-left: 1px solid var(--ligne); }
+.soc-partenaire { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; aspect-ratio: 4 / 3; padding: 16px; border-right: 1px solid var(--ligne);
+  border-bottom: 1px solid var(--ligne); transition: background-color .35s var(--courbe); }
+.soc-partenaire__logo { display: grid; place-items: center; min-height: 0; }
+.soc-partenaire__logo img { width: auto; height: auto; max-width: 74%; max-height: 50px; object-fit: contain; filter: grayscale(1); opacity: .7; mix-blend-mode: multiply;
+  transition: filter .45s var(--courbe), opacity .45s var(--courbe); }
+.soc-partenaire__logo .soc-partenaire__img--carre { max-height: 66px; }
+.soc-partenaire__role { font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
+.soc-partenaire:hover { background: var(--blanc); }
+.soc-partenaire:hover img { filter: none; opacity: 1; mix-blend-mode: normal; }
+@media (min-width: 640px) { .soc-partenaires { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1080px) {
+  .soc-partenaires { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .soc-partenaire { padding: 18px; }
+  .soc-partenaire__logo img { max-height: 54px; }
+  .soc-partenaire__logo .soc-partenaire__img--carre { max-height: 72px; }
+}
+.soc-mentions { display: grid; gap: 0 var(--gouttiere); margin-top: 40px; }
+.soc-mention { display: grid; gap: 6px; align-content: start; padding-block: 18px 22px; border-top: 1px solid var(--encre); }
+.soc-mention__nom { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+.soc-mention__texte { font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
+@media (min-width: 640px) { .soc-mentions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .soc-mentions { grid-template-columns: repeat(6, minmax(0, 1fr)); } .soc-mention { grid-column: span 3; } }
+
+/* Le lieu : texte et coordonnées à gauche, plan schématique dessiné (style instrument) à droite */
+.soc-lieu__grille { display: grid; gap: 48px var(--gouttiere); }
+.soc-lieu__texte { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.soc-lieu__texte .doux { max-width: 26em; }
+.soc-lieu__coordonnees { margin-top: 18px; }
+@media (min-width: 900px) {
+  .soc-lieu__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; }
+  .soc-lieu__texte { grid-column: 1 / span 5; }
+  .soc-plan { grid-column: 7 / span 6; }
+}
+.soc-plan { min-width: 0; }
+.soc-plan__cadre { position: relative; overflow: hidden; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); }
+.soc-plan__cadre.reperes { overflow: visible; }
+.soc-plan__dessin { display: block; width: 100%; height: auto; border-radius: inherit; }
+.soc-plan__zone { fill: rgba(var(--acier-rgb), .1); stroke: rgba(var(--acier-fonce-rgb), .5); stroke-width: 1; stroke-dasharray: 3 4; }
+.soc-plan__zone--fine { fill: rgba(var(--acier-rgb), .07); }
+.soc-plan__fleuve { fill: none; stroke: var(--acier); stroke-width: 1.5; stroke-linecap: round; }
+.soc-plan__fleuve--berge { stroke-width: 1; opacity: .45; }
+.soc-plan__route { fill: none; stroke: rgba(var(--encre-rgb), .3); stroke-width: 1; stroke-dasharray: 2 5; }
+.soc-plan__aeroport rect { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.25; }
+.soc-plan__ville circle { fill: var(--blanc); stroke: var(--encre); stroke-width: 1.25; }
+.soc-plan__ville .soc-plan__centre { fill: var(--encre); stroke: none; }
+.soc-plan__point { fill: var(--carmin-point); }
+.soc-plan__anneau { fill: none; stroke: var(--carmin-point); stroke-width: 1; }
+.soc-plan__onde { fill: none; stroke: var(--carmin-point); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.js:not(.capture) .soc-plan__onde { animation: soc-onde 3.2s var(--courbe) infinite; }
+.js:not(.capture) .soc-plan__onde--2 { animation-delay: 1.6s; }
+@keyframes soc-onde { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(3.6); } }
+.soc-plan__renvoi { fill: none; stroke: var(--encre); stroke-width: 1; }
+.soc-plan__etiquette { fill: var(--texte-doux); font-family: var(--police); font-size: 13px; }
+.soc-plan__etiquette--forte { fill: var(--encre); font-size: 14px; font-weight: 500; }
+.soc-plan__etiquette--fleuve { fill: var(--acier-fonce); font-size: 11px; }
+.soc-plan__nord circle { fill: var(--blanc); stroke: var(--ligne-forte); stroke-width: 1; }
+.soc-plan__nord path { fill: var(--encre); }
+.soc-plan__nord text { fill: var(--encre); font-family: var(--police); font-size: 11px; font-weight: 500; }
+@media (max-width: 639px) {
+  .soc-plan__etiquette { font-size: 18px; letter-spacing: .06em; }
+  .soc-plan__etiquette--forte { font-size: 20px; }
+  .soc-plan__etiquette--fleuve { font-size: 17px; }
+  .soc-plan__nord text { font-size: 17px; }
+}
+
+/* Suite : carrières et contact, deux grands liens */
+.soc-suite__liste { display: grid; border-top: 1px solid var(--encre); }
+.soc-suite__lien { position: relative; display: grid; gap: 10px; align-content: start; padding: 30px 72px 34px 0; border-bottom: 1px solid var(--ligne); color: inherit;
+  text-decoration: none; }
+.soc-suite__titre { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -.034em; transition: transform .6s var(--courbe), color .3s; }
+.soc-suite__texte { max-width: 28em; color: var(--texte-doux); }
+.soc-suite__lien:hover .soc-suite__titre { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
+@media (min-width: 900px) {
+  .soc-suite__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .soc-suite__lien { padding-block: 40px 44px; border-bottom: 0; }
+  .soc-suite__liste > li + li .soc-suite__lien { padding-left: var(--gouttiere); border-left: 1px solid var(--ligne); }
+  .soc-suite__liste > li:first-child .soc-suite__lien { padding-right: calc(72px + var(--gouttiere)); }
+}
+
+/* Capture et mouvement réduit : état final immédiat, aucune animation */
+.capture :is(.tec-inverse, .tec-flacons, .soc-frise, .soc-plan, .tec-sommaire) * { animation: none !important; transition: none !important; }
+.capture .soc-plan__onde { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .soc-plan__onde { animation: none !important; opacity: 0; }
+}

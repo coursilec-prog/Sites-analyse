@@ -1,0 +1,81 @@
+/* Synboli, thème sombre : html[data-theme="sombre"]
+   Même palette officielle, lue à l'envers : le bleu nuit #272836 devient la page, les surfaces montent par paliers,
+   le carmin, le vert et l'acier foncé sont éclaircis quand ils portent un texte ou un filet
+   Ce fichier redéfinit les jetons de style.css ; les quelques règles qui suivent traitent ce qu'un jeton ne peut pas dire
+   Écran seulement : à l'impression, la page repasse aux jetons clairs */
+
+@media screen {
+  html[data-theme="sombre"] {
+    color-scheme: dark;
+
+    --encre: #f2f2f4;
+    --encre-rgb: 242, 242, 244;
+    --graphite: #ffffff;
+    --acier: #759aab;
+    --acier-fonce: #a3c0cd;
+    --acier-fonce-rgb: 163, 192, 205;
+    --acier-profond: #cfdfe6;
+    --acier-clair: #a9c3cf;
+    --brume: #363849;
+    --givre: #22232f;
+    --papier: #272836;
+    --papier-rgb: 39, 40, 54;
+    --blanc: #2f3141;
+    --carmin: #e8808c;
+    --carmin-rgb: 232, 128, 140;
+    --carmin-point: #e23e57;
+    --texte-doux: #b9b8c0;
+    --ligne: rgba(var(--encre-rgb), .13);
+    --ligne-forte: rgba(var(--encre-rgb), .27);
+    --nuit: #1b1c27;
+    --nuit-rgb: 27, 28, 39;
+
+    --dessin-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23f2f2f4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    --dessin-coche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1c27' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+
+    --surface: #2f3141;
+    --surface-2: #393b4d;
+    --ombre-douce: 0 1px 2px rgba(10, 10, 16, .24), 0 24px 48px -24px rgba(10, 10, 16, .6);
+
+    --perform: #d49c6a;
+    --perform-fond: #44372f;
+    --perform-texte: #e9c5a1;
+    --discover: #62b6a2;
+    --discover-fond: #1b3a3b;
+    --discover-texte: #a5d8cb;
+
+    --logo-marque: #759aab;
+    --logo-mot: #ffffff;
+    --champ-bord: #7f8193;
+    --selection-fond: #759aab;
+    --selection-texte: #1b1c27;
+    --texte-pale: #a5a4ae;
+
+    --mol-trait: #d6d5d7;
+    --mol-carbone: #6d7388;
+    --mol-oxygene: #d9304a;
+    --mol-fluor: #8fb8ca;
+
+  }
+
+  /* Logos des partenaires : fichiers dessinés pour un fond clair ; passés en négatif, leur fond blanc disparaît par superposition */
+  [data-theme="sombre"] :is(.partenaire__logo, .soc-partenaire__logo) img { filter: grayscale(1) invert(1) contrast(1.12); mix-blend-mode: screen; opacity: .74; }
+  [data-theme="sombre"] :is(.partenaire, .soc-partenaire):hover img { filter: grayscale(1) invert(1) contrast(1.2); mix-blend-mode: screen; opacity: 1; }
+
+  /* Photos : un cran moins lumineuses, pour ne pas éblouir au milieu d'une page sombre */
+  [data-theme="sombre"] :is(.photo:not(.photo--tirage), .pilule-photo, .industrie__vignette, .mega__vignette) img { filter: saturate(.86) contrast(1.02) brightness(.9); }
+
+  /* Panneaux et fenêtres : l'ombre se perd sur le bleu nuit, un filet clair dessine le bord */
+  [data-theme="sombre"] .mega { box-shadow: 0 40px 64px -32px rgba(10, 10, 16, .7); }
+  [data-theme="sombre"] .fenetre { box-shadow: 0 0 0 1px var(--ligne-forte), 0 48px 96px -32px rgba(10, 10, 16, .8); }
+  [data-theme="sombre"] .fenetre::backdrop { background: rgba(14, 14, 21, .66); }
+  [data-theme="sombre"] :is(.fiche, .scene3d__fiche) { box-shadow: 0 0 0 1px var(--ligne), var(--ombre-douce); }
+
+  /* Barre du brief sur téléphone : une surface qui flotte, pas un aplat blanc */
+  [data-theme="sombre"] .defi-fiche-barre { background: var(--surface-2); color: var(--encre); box-shadow: 0 0 0 1px var(--ligne-forte), 0 16px 32px rgba(10, 10, 16, .5); }
+  [data-theme="sombre"] .defi-fiche-barre-ref { color: var(--encre); }
+  [data-theme="sombre"] .defi-fiche-barre-action { background: var(--encre); color: var(--nuit); }
+
+  /* Monogrammes : initiales nuit sur le disque acier */
+  [data-theme="sombre"] .soc-monogramme__initiales { fill: var(--nuit); }
+}

@@ -1,0 +1,127 @@
+/* Synboli, accueil (chargé après main.js et motion.js, avec defer)
+   Ouverture : entrée chorégraphiée après SynboliMotion.surPret, sortie du texte au défilement (GSAP et ScrollTrigger s'ils sont là)
+      Contrat avec scene3d.js : window.SynboliOuverture = { entree, defile } et l'évènement ouverture:entree
+   Aucun texte visible n'est écrit ici */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var capture = doc.documentElement.classList.contains('capture');
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Ouverture */
+
+  var ouverture = doc.querySelector('[data-ouverture]');
+  var O = window.SynboliOuverture || (window.SynboliOuverture = {});
+  O.defile = 0;
+
+  if (ouverture) (function () {
+    var M = window.SynboliMotion;
+    var figee = capture || reduit || !!(M && M.actif === false);
+    var plongee = doc.querySelector('[data-plongee]');
+    var passage = doc.querySelector('[data-chaine-passage]');
+    var un = function (s) { return ouverture.querySelector(s); };
+    var tous = function (s) { return Array.prototype.slice.call(ouverture.querySelectorAll(s)); };
+
+    /* Entrée : les lignes du titre montent sous leur masque, puis le chapo, les boutons et les commandes de la galaxie.
+       La scène 3D part au même signal. Image fixe : tout est en place */
+    function lancer() {
+      if (O.entree) return;
+      O.entree = true;
+      doc.dispatchEvent(new CustomEvent('ouverture:entree'));
+      var gsap = window.gsap;
+      if (figee) { ouverture.classList.add('est-lancee'); return; }
+      if (!gsap) { ouverture.classList.add('est-lancee', 'sans-gsap'); return; }
+
+      var greffons = [window.ScrollTrigger, window.SplitText, window.CustomEase].filter(Boolean);
+      if (greffons.length) gsap.registerPlugin.apply(gsap, greffons);
+      var courbe = window.CustomEase ? window.CustomEase.create('synboli-ouverture', 'M0,0 C0.2,0.7 0.2,1 1,1') : 'power3.out';
+
+      var lignes = tous('.ouverture__titre .ligne > span');
+      var chapo = un('.ouverture__chapo');
+      var boutons = tous('.ouverture__boutons .bouton');
+      var commandes = tous('.ouverture__invite, .ouverture__action');
+
+      /* états de départ, posés avant de retirer le masque d'attente de la feuille de style */
+      gsap.set(lignes, { yPercent: 112 });
+      gsap.set([chapo].concat(boutons, commandes), { opacity: 0 });
+      ouverture.classList.add('est-lancee');
+
+      var tl = gsap.timeline({ defaults: { ease: courbe } });
+      tl.to(lignes, { yPercent: 0, duration: 1.3, stagger: .11, ease: 'expo.out' }, .05);
+
+      /* chapo : chaque ligne monte sous son masque, puis le texte retrouve son balisage d'origine */
+      if (chapo && window.SplitText) {
+        tl.add(function () {
+          var decoupe;
+          try { decoupe = window.SplitText.create(chapo, { type: 'lines', mask: 'lines' }); } catch (e) { decoupe = null; }
+          gsap.set(chapo, { opacity: 1 });
+          if (!decoupe || !decoupe.lines || !decoupe.lines.length) return;
+          gsap.from(decoupe.lines, { yPercent: 105, duration: 1.05, stagger: .075, ease: courbe, onComplete: function () { decoupe.revert(); } });
+        }, .5);
+      } else if (chapo) tl.fromTo(chapo, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .95 }, .5);
+
+      tl.fromTo(boutons, { y: 18 }, { y: 0, opacity: 1, duration: .9, stagger: .09, clearProps: 'transform' }, .78);
+      tl.fromTo(commandes, { y: 8 }, { y: 0, opacity: 1, duration: .8, stagger: .08, clearProps: 'transform,opacity' }, 1.5);
+    }
+
+    /* dernier filet : si le signal n'arrive jamais (moteur bloqué), l'ouverture entre seule */
+    setTimeout(lancer, 6500);
+    if (M && typeof M.surPret === 'function') M.surPret(lancer);
+    else {
+      /* sans moteur de mouvement : on part quand la police du titre est là, au plus tard après 900 ms */
+      doc.addEventListener('motion:pret', lancer, { once: true });
+      var pret = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+      Promise.race([pret, new Promise(function (r) { setTimeout(r, 900); })]).then(function () { setTimeout(lancer, 80); });
+    }
+
+    /* Sortie au défilement : la progression est publiée pour scene3d.js (la caméra plonge, puis la chaîne se pose dans le passage),
+       et le texte part vers le haut, ligne après ligne. Rien de tout cela en image fixe */
+    if (figee) return;
+    var gs = window.gsap, ST = window.ScrollTrigger;
+    if (gs && ST) {
+      gs.registerPlugin(ST);
+      var noter = function (self) { O.defile = self.progress; };
+      /* du haut de la page jusqu'à la chaîne au milieu de l'écran */
+      if (plongee && passage) ST.create({ trigger: plongee, start: 'top top', endTrigger: passage, end: 'center center', onUpdate: noter, onRefresh: noter });
+      gs.matchMedia().add({ large: '(min-width: 900px)', etroit: '(max-width: 899px)' }, function (contexte) {
+        var large = contexte.conditions.large;
+        var blocs = tous('.ouverture__titre .ligne');
+        if (!large) {
+          /* téléphone : le texte défile naturellement, les lignes du titre se dissolvent en passant sous l'en-tête */
+          var fonte = gs.timeline({ defaults: { ease: 'none' },
+            scrollTrigger: { trigger: un('.ouverture__titre'), start: 'top 72px', end: 'bottom 44px', scrub: true } });
+          blocs.forEach(function (bloc, i) {
+            fonte.fromTo(bloc, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: .5, immediateRender: false }, i * .25);
+          });
+          return;
+        }
+        /* ordinateur : le texte part du bas vers le haut, boutons et chapo d'abord, le titre en dernier */
+        var depart = gs.timeline({ defaults: { ease: 'none' },
+          scrollTrigger: { trigger: ouverture, start: 'top top', end: '+=46%', scrub: .4 } });
+        /* départ et arrivée explicites, rendus seulement au défilement : l'entrée peut encore être en cours */
+        var vers = function (cible, de, a, position) {
+          a.immediateRender = false;
+          if (cible) depart.fromTo(cible, de, a, position);
+        };
+        vers(un('.ouverture__boutons'), { y: 0, autoAlpha: 1 }, { y: -26, autoAlpha: 0, duration: .42 }, 0);
+        vers(un('.ouverture__chapo'), { y: 0, opacity: 1 }, { y: -40, opacity: 0, duration: .5 }, .06);
+        blocs.forEach(function (bloc, i) {
+          var rang = blocs.length - 1 - i;
+          vers(bloc, { y: 0 }, { y: -52 - rang * 22, duration: 1 }, 0);
+          vers(bloc, { opacity: 1 }, { opacity: 0, duration: .5 }, .22 + rang * .12);
+        });
+        vers(un('.ouverture__commandes'), { autoAlpha: 1 }, { autoAlpha: 0, duration: .34 }, 0);
+      });
+    } else {
+      /* sans ScrollTrigger : la progression est mesurée à la main, le texte reste en place */
+      var attente = false;
+      var mesurer = function () {
+        attente = false;
+        var haut = plongee.getBoundingClientRect().top, bas = passage.getBoundingClientRect();
+        O.defile = Math.max(0, Math.min(1, -haut / Math.max(1, bas.top + bas.height / 2 - haut - window.innerHeight / 2)));
+      };
+      window.addEventListener('scroll', function () { if (!attente) { attente = true; requestAnimationFrame(mesurer); } }, { passive: true });
+    }
+  })();
+})();
