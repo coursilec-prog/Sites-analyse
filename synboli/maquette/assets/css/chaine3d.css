@@ -79,14 +79,9 @@ ul.ch3-familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)
 .ch3-repli { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 6px 4%; overflow: visible; }
 .ch3-repli[hidden] { display: none; }
 .ch3-repli path, .ch3-m path, path.ch3-m { fill: none; stroke: var(--mol-trait); stroke-width: 5.4; stroke-linecap: round; }
-.ch3-m .d { stroke-width: 3.6; }
 .ch3-repli .t2 { opacity: .55; }
 .ch3-repli .t3 { opacity: .3; }
-.ch3-repli .v { fill: var(--ch3-fond); stroke: none; opacity: .1; }
 .ch3-m circle { fill: var(--mol-carbone); stroke: var(--ch3-fond); stroke-width: 4.8; paint-order: stroke; }
-.ch3-m .h { fill: var(--mol-hydrogene); stroke: var(--mol-trait); stroke-width: 1.5; }
-.ch3-m .o { fill: var(--mol-oxygene); stroke: var(--mol-trait); stroke-width: 1.5; }
-.ch3-m .f { fill: var(--mol-fluor); stroke: var(--mol-trait); stroke-width: 1.5; }
 .ch3-m ellipse { fill: none; stroke: var(--mol-trait); stroke-width: 1.8; }
 @media (min-width: 900px) { .ch3-repli { padding: 120px 4% 150px; } }
 
@@ -248,8 +243,6 @@ a.ev-ligne::before { content: ''; position: absolute; left: 0; right: 0; bottom:
   transition: transform .6s var(--courbe); }
 a.ev-ligne:hover::before, a.ev-ligne:focus-visible::before { transform: none; }
 a.ev-ligne:hover .ev-ligne__fleche, a.ev-ligne:focus-visible .ev-ligne__fleche { transform: translateX(4px); color: var(--carmin); }
-.ev-ligne__reserve { display: inline-flex; align-items: center; gap: 7px; flex-basis: 100%; color: var(--acier-fonce); }
-.ev-ligne__reserve::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--carmin-point); }
 .ev-ligne--gabarit { border-bottom-style: dashed; }
 .ev-ligne--gabarit .ev-ligne__meta span:first-child { color: var(--texte-doux); }
 .ev-ligne--gabarit .ev-ligne__titre { font-family: var(--police); font-size: .875rem; font-weight: 400; line-height: 1.6; color: var(--acier-fonce); }

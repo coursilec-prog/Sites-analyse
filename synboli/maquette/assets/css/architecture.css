@@ -59,11 +59,6 @@
   --offre-plein: var(--perform-plein); --offre-sur: var(--perform-sur); }
 .ton-discover { --offre: var(--discover); --offre-rgb: var(--discover-rgb); --offre-fond: var(--discover-fond); --offre-texte: var(--discover-texte);
   --offre-plein: var(--discover-plein); --offre-sur: var(--discover-sur); --sceau-point: var(--cuivre); }
-.sceau { --cote: 48px; display: inline-grid; place-items: center; flex: 0 0 auto; width: var(--cote); height: var(--cote); border-radius: 20%;
-  background: var(--offre-plein); color: var(--offre-sur); }
-.sceau .icone { width: calc(var(--cote) * .78); height: calc(var(--cote) * .78); stroke-width: 1.75; }
-.sceau--petit { --cote: 32px; }
-.sceau--grand { --cote: 64px; }
 
 /* Panneau Offers : deux offres côte à côte, le sceau à la place de la vignette */
 .mega--offres .mega__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -224,7 +219,6 @@
 }
 
 /* 6 bis. news.html : compteurs de l'ouverture, barre de filtre, bloc d'inscription */
-.actus-compte { font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .actus-ouverture .titre-page { max-width: 12em; }
 .actus-barre { display: grid; gap: 4px; padding-bottom: 4px; }
 .actus-registre .actus-annee:first-of-type { padding-top: clamp(28px, 3vw, 44px); }

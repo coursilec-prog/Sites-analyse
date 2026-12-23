@@ -131,10 +131,7 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 .soc-ouverture .soc-ouverture__titre { max-width: 17.5em; }
 @media (max-width: 639px) { .soc-ouverture .soc-ouverture__titre { font-size: 2.25rem; } }
 .soc-ouverture__texte .chapo { max-width: 36em; }
-.soc-ouverture__chaine { position: relative; margin-top: clamp(40px, 5vw, 72px); }
-.soc-ouverture__chaine .cadre-visuel--chaine { --h: 64px; }
 .soc-ouverture__pied { margin-top: clamp(28px, 3vw, 44px); }
-.js:not(.capture) .soc-ouverture__chaine { animation: page-fondu 1.2s var(--courbe) .3s both; }
 
 /* L'origine : la chaîne des étapes de pages.css, nœud final carmin */
 .soc-lignee .etape__titre { max-width: 14em; }
@@ -326,7 +323,7 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 }
 
 /* 16. Capture et mouvement réduit : état final immédiat, aucune animation */
-.capture :is(.tec-inverse, .tec-flacons, .soc-frise, .soc-plan, .tec-sommaire) *, .capture .soc-ouverture__chaine { animation: none !important; transition: none !important; }
+.capture :is(.tec-inverse, .tec-flacons, .soc-frise, .soc-plan, .tec-sommaire) * { animation: none !important; transition: none !important; }
 .capture .soc-plan__onde { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .soc-plan__onde { animation: none !important; opacity: 0; }

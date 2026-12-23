@@ -327,7 +327,7 @@
     var nom = enfants[0].tagName;
     if (/^(P|H1|H2|H3|H4|SPAN|A|BUTTON|BR|SVG|IMG)$/i.test(nom)) return null;
     if (!enfants.every(function (e) { return e.tagName === nom; })) return null;
-    if (enfants.some(sensibleRapide)) return null;
+    if (enfants.some(function (e) { return e.matches(SENSIBLE) || !!e.querySelector(SENSIBLE); })) return null;
     return enfants;
   }
 

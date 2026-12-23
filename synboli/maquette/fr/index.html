@@ -24,10 +24,10 @@
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=43831271">
-<link rel="stylesheet" href="../assets/css/motion.css?v=f3a2f517">
-<link rel="stylesheet" href="../assets/css/photos.css?v=57b1c4bd">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=2db0dd04">
+<link rel="stylesheet" href="../assets/css/style.css?v=aa2762bb">
+<link rel="stylesheet" href="../assets/css/motion.css?v=d4e3e95a">
+<link rel="stylesheet" href="../assets/css/photos.css?v=91ef7503">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=6c3981f7">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
 <link rel="stylesheet" href="../assets/css/relief3d.css?v=a4b0d6b1">
 <link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
@@ -36,11 +36,10 @@
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
 <link rel="stylesheet" href="../assets/css/offres3d.css?v=f5308049">
-<link rel="stylesheet" href="../assets/css/polymere.css?v=89d827e3">
-<link rel="stylesheet" href="../assets/css/accueil.css?v=b1124b47">
-<link rel="stylesheet" href="../assets/css/matiere3d.css?v=f4877fd1">
-<link rel="stylesheet" href="../assets/css/scene3d.css?v=ea25cd68">
-<link rel="stylesheet" href="../assets/css/atelier3d.css?v=e7035ea8">
+<link rel="stylesheet" href="../assets/css/accueil.css?v=73b955a1">
+<link rel="stylesheet" href="../assets/css/matiere3d.css?v=dc299694">
+<link rel="stylesheet" href="../assets/css/scene3d.css?v=2cc0d6d1">
+<link rel="stylesheet" href="../assets/css/atelier3d.css?v=2697c5f6">
 <link rel="stylesheet" href="../assets/css/boucle3d.css?v=c50bd33a">
 <link rel="stylesheet" href="../assets/css/union3d.css?v=d1983f1a">
 <link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
@@ -157,7 +156,7 @@
 <!-- /entete -->
 <main id="content">
 
-  <!-- Plongée : la scène 3D (scene3d.js) reste collée à l'écran derrière l'ouverture et le contexte, le défilement est sa caméra -->
+  <!-- La scène 3D (scene3d.js) reste collée à l'écran derrière l'ouverture et le contexte, le défilement est sa caméra -->
   <div class="plongee" data-plongee>
   <div class="plongee__scene" data-scene3d>
     <!-- secours sans WebGL : la même galaxie, en image -->
@@ -171,10 +170,7 @@
     <div class="conteneur conteneur--large ouverture__corps">
       <div class="ouverture__texte">
         <h1 class="titre-ouverture ouverture__titre" id="ouverture-titre" data-sans-split>
-          <span class="ligne"><span data-e="k3">Create a polymer</span></span>
-          <span class="ligne"><span data-e="k4">in months,</span></span>
-          <span class="ligne"><span data-e="k5">not years</span></span>
-        </h1>
+          <span class="ligne"><span data-e="k3">Créer un polymère</span></span> <span class="ligne"><span data-e="k4">en quelques mois,</span></span> <span class="ligne"><span data-e="k5">pas en années</span></span></h1>
         <p class="chapo ouverture__chapo" data-e="k6">Synboli associe une chimie des polymères brevetée à des modèles d’IA spécialisés pour concevoir, synthétiser et tester les matériaux dont votre application a besoin</p>
         <div class="boutons ouverture__boutons">
           <a class="bouton" href="challenge.html"><span data-iso data-e="k7">Soumettre un défi matériau</span></a>
@@ -185,23 +181,23 @@
         <!-- place de la galaxie, lue par scene3d.js -->
         <div class="ouverture__visuel" data-galaxie aria-hidden="true"></div>
         <div class="ouverture__commandes" data-commandes3d>
-          <p class="ouverture__invite" data-invite3d data-e="k324">Pull a chain of beads</p>
-          <button type="button" class="ouverture__action" data-polymere-creer data-e="k325">Create a polymer</button>
+          <p class="ouverture__invite" data-invite3d data-e="k324">Tirez une chaîne de billes</p>
+          <button type="button" class="ouverture__action" data-polymere-creer data-e="k325">Créer un polymère</button>
           <button type="button" class="ouverture__action" data-base-ouvrir aria-haspopup="dialog" aria-controls="base3d" data-e="k9">Explorer la base</button>
         </div>
         <!-- fiche du polymère tiré à la main, remplie par scene3d.js -->
-        <div class="polymere3d" data-polymere3d role="group" aria-label="Your polymer" hidden>
-          <p class="polymere3d__titre"><span class="polymere3d__nombre" data-polymere-nombre></span> <span data-polymere-mot data-un="bead" data-plusieurs="beads"></span></p>
+        <div class="polymere3d" data-polymere3d role="group" aria-label="Votre polymère" hidden>
+          <p class="polymere3d__titre"><span class="polymere3d__nombre" data-polymere-nombre></span> <span data-polymere-mot data-un="bille" data-plusieurs="billes"></span></p>
           <ul class="polymere3d__familles" data-polymere-familles aria-label="Familles"></ul>
           <dl class="polymere3d__valeurs">
             <div><dt data-e="k326">Module de traction</dt><dd data-polymere-valeur></dd></div>
             <div><dt data-e="k327">Transition vitreuse</dt><dd data-polymere-valeur></dd></div>
             <div><dt data-e="k328">Conductivité ionique</dt><dd data-polymere-valeur></dd></div>
           </dl>
-          <p class="polymere3d__note" data-e="k329">These values are invented</p>
+          <p class="polymere3d__note" data-e="k329">Ces valeurs sont inventées</p>
           <div class="polymere3d__actions">
-            <a class="bouton" href="challenge.html" data-polymere-defi data-e="k330">Turn it into a challenge</a>
-            <button type="button" class="polymere3d__refaire" data-polymere-refaire data-e="k331">Start again</button>
+            <a class="bouton" href="challenge.html" data-polymere-defi data-e="k330">En faire un défi</a>
+            <button type="button" class="polymere3d__refaire" data-polymere-refaire data-e="k331">Recommencer</button>
           </div>
         </div>
         <p class="visuellement-cache" role="status" data-polymere-annonce></p>
@@ -241,9 +237,8 @@
     </div>
   </section>
 
-  <!-- Fiche de la bille survolée ou de la famille assemblée, remplie par scene3d.js -->
+  <!-- Fiche de la bille survolée ou visée, remplie par scene3d.js -->
   <div class="fiche3d" data-fiche3d hidden>
-    <span class="fiche3d__fil" data-fiche-fil aria-hidden="true"></span>
     <div class="fiche3d__carte" data-fiche-carte>
       <p class="fiche3d__nom"><span class="grain" aria-hidden="true"></span><span data-fiche-nom></span></p>
       <dl class="fiche3d__lignes">
@@ -251,7 +246,7 @@
         <div><dt data-e="k225">Transition vitreuse</dt><dd data-fiche-valeur="1"></dd><dd class="jauge3d" aria-hidden="true"><i></i></dd></div>
         <div><dt data-e="k235">Conductivité ionique</dt><dd data-fiche-valeur="2"></dd><dd class="jauge3d" aria-hidden="true"><i></i></dd></div>
       </dl>
-      <p class="fiche3d__pied" data-e="k284">Valeurs illustratives</p>
+      <p class="fiche3d__pied" data-e="k332">Ces valeurs sont inventées</p>
     </div>
   </div>
 
@@ -283,7 +278,7 @@
         <a class="bouton" href="challenge.html" data-base-defi><span data-iso data-e="k298">Soumettre un défi matériau</span></a>
         <button type="button" class="lien base3d__zero" data-base-zero data-e="k299">Réinitialiser les cibles</button>
       </div>
-      <p class="legende" data-e="k300">Données illustratives, une bille par polymère</p>
+      <p class="legende" data-e="k333">Une bille par polymère, les valeurs sont inventées</p>
     </div>
     <ol class="base3d__retenus" data-base-retenus aria-label="Meilleurs candidats">
       <li hidden><span class="base3d__bille" aria-hidden="true"></span><p><strong data-retenu-nom></strong><span data-retenu-valeur="0"></span><span data-retenu-valeur="1"></span><span data-retenu-valeur="2"></span></p></li>
@@ -397,7 +392,6 @@
   <!-- d bis) Tirage : la preuve au laboratoire, une vraie photo qui passe de la plaque cadrée au plein écran (photos.css, photos.js) -->
   <section class="tirage" data-tirage data-sans-mouvement aria-labelledby="tirage-titre">
     <div class="tirage__scene">
-      <div class="tirage__trame" aria-hidden="true"></div>
       <div class="tirage__accroche tirage__accroche--encre" aria-hidden="true">
         <p class="tirage__titre"><span class="tirage__ligne"><span data-e-copie="k66">Cinq polymères</span></span><span class="tirage__ligne"><span><span data-e-copie="k67">conçus par l’IA</span></span></span></p>
       </div>
@@ -413,7 +407,6 @@
         </div>
         <div class="tirage__note">
           <p class="tirage__texte" data-e="k68">En 2026, cinq polymères conçus par nos modèles d’IA ont été synthétisés en quelques semaines, puis envoyés en test chez un client</p>
-          <p class="specs__titre"><span data-e="k69">Note de laboratoire</span><span data-e="k70">2026</span></p>
           <dl class="specs">
             <div class="specs__ligne"><dt data-e="k71">Polymères</dt><dd><span class="echantillons" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-iso data-e="k72">5, conçus par l’IA</span></dd></div>
             <div class="specs__ligne"><dt data-e="k73">Quantité</dt><dd data-e="k74">50 g de chaque polymère</dd></div>
@@ -423,7 +416,7 @@
         </div>
       </div>
       <p class="legende tirage__legende"><span data-e="k79">Au laboratoire, juin 2025</span></p>
-      <div class="tirage__reperes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="tirage__cadre" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -930,16 +923,15 @@
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=3702b08a" defer></script>
-<script src="../assets/js/photos.js?v=6d683fb2" defer></script>
+<script src="../assets/js/motion.js?v=5611d07a" defer></script>
+<script src="../assets/js/photos.js?v=52dde297" defer></script>
 <script src="../assets/js/architecture.js?v=8895bfac" defer></script>
 <script type="module" src="../assets/js/relief3d.js?v=545c1c3f"></script>
 <!-- /pied -->
 <script type="module" src="../assets/js/offres3d.js?v=10307fad"></script>
-<script src="../assets/js/polymere.js?v=4117e4b3" defer></script>
 <script src="../assets/js/accueil.js?v=0ec47ad5" defer></script>
 <script type="module" src="../assets/js/matiere3d.js?v=167c6504"></script>
-<script type="module" src="../assets/js/scene3d.js?v=4334b7a5"></script>
+<script type="module" src="../assets/js/scene3d.js?v=378190ec"></script>
 <script type="module" src="../assets/js/delais3d.js?v=89abd25b"></script>
 <script type="module" src="../assets/js/union3d.js?v=891628cc"></script>
 <script type="module" src="../assets/js/boucle3d.js?v=c8b9dcb9"></script>

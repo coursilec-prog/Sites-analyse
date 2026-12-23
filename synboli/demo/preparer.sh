@@ -33,10 +33,9 @@ done
 node -e 'const f=require("fs");for(const d of ["public","public/fr","public/dashboard"])if(f.existsSync(d))for(const n of f.readdirSync(d))if(n.endsWith(".html")){const p=d+"/"+n;f.writeFileSync(p,f.readFileSync(p,"utf8").replace(/[ \t]*<!--[\s\S]*?-->\n?/g,""))}'
 
 # Le code publié est compressé : plus léger à charger, sans commentaires de travail
-npx --yes esbuild@0.24.2 --version > /dev/null
-find public -type f \( -name '*.js' -o -name '*.css' \) ! -path '*/vendor/*' ! -name '*.min.*' | while read -r f; do
-  npx esbuild@0.24.2 "$f" --minify --charset=utf8 --target=es2020,safari15 --log-level=error --allow-overwrite --outfile="$f"
-done
+find public -type f \( -name '*.js' -o -name '*.css' \) ! -path '*/vendor/*' ! -name '*.min.*' > fichiers.txt
+xargs npx --yes esbuild@0.24.2 --minify --charset=utf8 --target=es2020,safari15 --log-level=error --allow-overwrite --outbase=public --outdir=public < fichiers.txt
+rm fichiers.txt
 
 # La page introuvable peut s'afficher à n'importe quelle adresse : ses liens partent de la racine
 if [ -f public/404.html ]; then

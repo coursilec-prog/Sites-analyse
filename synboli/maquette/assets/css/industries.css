@@ -158,61 +158,25 @@
 .ind-suite { margin-top: clamp(56px, 7vw, 104px); }
 
 /* 8. Pages d'offre : étapes, ce que l'on reçoit, appel au générateur de défi */
-.sol-offre__corps { display: grid; gap: 48px var(--gouttiere); margin-top: clamp(40px, 5vw, 64px); }
-.sol-offre__etapes, .sol-offre__cote { min-width: 0; }
-.sol-offre__cote { display: grid; gap: 36px; align-content: start; }
-.sol-etiquette { margin-bottom: 26px; padding-bottom: 12px; border-bottom: 1px solid var(--encre); font-family: var(--police); font-size: .8125rem; font-weight: 400;
-  line-height: 1.4; color: var(--texte-doux); }
-.sol-offre__recu .sol-etiquette { margin-bottom: 18px; }
-.sol-offre__recu .liste-coches { gap: .75rem; }
-.sol-offre__appel { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: clamp(36px, 4vw, 52px); padding-top: 28px;
-  border-top: 1px solid var(--ligne); }
-.sol-offre__aide { font-family: var(--police); font-size: .8125rem; line-height: 1.5; color: var(--texte-doux); }
-@media (min-width: 1080px) {
-  .sol-offre__corps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 56px); }
-}
-
-/* étapes verticales dans une offre, quelle que soit la largeur */
-.etapes.sol-etapes { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.sol-etapes .etape { gap: 6px; padding: 0 0 30px 40px; }
-.sol-etapes .etape:last-child { padding-bottom: 0; }
-.sol-etapes .etape::before { left: 7px; right: auto; top: 22px; bottom: 4px; width: 1px; height: auto; }
-.sol-etapes .etape__noeud { top: 3px; }
-.sol-etapes .etape__titre { font-size: clamp(1.0625rem, 1.2vw, 1.1875rem); }
-.sol-etapes .etape__texte { font-size: .9375rem; line-height: 1.55; }
-
-.sol-preuve { gap: 10px; }
 
 /* 9. Comparatif des offres : deux colonnes, colonne survolée mise en valeur */
 .sol-comparatif__defile { margin-top: clamp(32px, 4vw, 56px); }
 .sol-comparatif { min-width: 640px; table-layout: fixed; }
 .sol-comparatif thead th:first-child { width: 22%; }
 .sol-comparatif thead th { vertical-align: bottom; padding-right: 20px; }
-.sol-comparatif__num { display: block; margin-bottom: 8px; color: var(--acier-fonce); }
 .sol-comparatif__nom { display: block; font-family: var(--police); font-size: 1.0625rem; font-weight: 500; line-height: 1.3; letter-spacing: -.008em;
   text-transform: none; color: var(--encre); text-decoration: none; text-wrap: balance; }
 .sol-comparatif__nom:hover { color: var(--acier-fonce); }
 .sol-comparatif tbody th { font-family: var(--police); font-size: .8125rem; font-weight: 400; line-height: 1.9;
   color: var(--texte-doux); }
 .sol-comparatif td { padding-right: 20px; font-size: .9375rem; line-height: 1.5; color: var(--encre); }
-.sol-comparatif td.sol-comparatif__livre { font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em; }
 .sol-comparatif :is(th, td) { transition: background-color .3s; }
-.sol-comparatif__accent td { padding-block: 22px; }
 .sol-comparatif__liens :is(th, td) { padding-block: 22px 4px; border-bottom: 0; }
-.sol-comparatif__lien { font-family: var(--police); font-size: .9375rem; letter-spacing: 0; white-space: nowrap; }
 .sol-comparatif:has(:is(td, th):nth-child(2):hover) :is(td, thead th):nth-child(2),
 .sol-comparatif:has(:is(td, th):nth-child(3):hover) :is(td, thead th):nth-child(3) { background: var(--givre); }
 .sol-comparatif :is(td, thead th):not(:first-child) { padding-inline: 14px; }
 
-/* 10. Premiers pas */
-.sol-debut .chapo { margin-top: 20px; }
-.sol-debut__etapes { margin-top: clamp(40px, 5vw, 64px); }
-.sol-debut__boutons { margin-top: clamp(40px, 5vw, 64px); }
-.sol-debut__boutons .bouton--contour .icone { width: 18px; height: 18px; margin: 0 2px 0 -4px; }
-
 /* 11. Pages d'offre : pastilles vers les applications, colonne en cours du comparatif, fin de page (le reste est dans offres.css) */
-.pastille--lien { text-decoration: none; transition: background-color .25s, border-color .25s, color .25s; }
-.pastille--lien:hover { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
 .sol-comparatif span.sol-comparatif__nom { color: var(--encre); }
 /* téléphone : le critère passe au dessus, les deux offres restent côte à côte (les attributs role gardent la lecture en tableau) */
 @media (max-width: 639.98px) {
@@ -223,12 +187,10 @@
   .sol-comparatif tr:nth-child(n) > :is(th, td):nth-child(n) { width: auto; padding-inline: 0; border-bottom: 0; }
   .sol-comparatif thead th:first-child { position: absolute; }
   .sol-comparatif tbody th { grid-column: 1 / -1; padding-block: 18px 4px; }
-  .sol-comparatif tbody td, .sol-comparatif__accent td { padding-block: 0 18px; }
+  .sol-comparatif tbody td { padding-block: 0 18px; }
   .sol-comparatif__liens { border-bottom: 0 !important; }
-  .sol-comparatif__lien { white-space: normal; }
   .sol-comparatif:has(:is(td, th):hover) :is(td, thead th) { background: none !important; }
 }
-.sol-section-fin .bandeau { background: var(--blanc); }
 
 /* 12. Capture et mouvement réduit : état final immédiat */
 .capture :is(.ind-app__panneau, .ind-app__bouton, .ind-app__bouton::after) { animation: none !important; transition: none !important; }

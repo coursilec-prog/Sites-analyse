@@ -57,13 +57,7 @@
 
 /* 4. Variantes */
 .plaque--portrait { --plaque-ratio: 3 / 4; }
-.plaque--large { --plaque-ratio: 2 / 1; }
-.plaque--pleine { --plaque-ratio: 21 / 9; --plaque-ratio-m: 4 / 3; }
-.plaque--pleine .plaque__cadre { border-radius: 0; }
-.plaque--pleine > .legende { padding-inline: max(var(--marge), calc((100% - var(--conteneur-large)) / 2)); }
-.plaque--nuit, .section--nuit .plaque { --repere: rgba(var(--nuit-texte-rgb), .34); }
-.plaque--nuit > .legende { color: var(--nuit-doux); }
-.plaque--nuit > .legende .legende__num { color: var(--nuit-texte); }
+.section--nuit .plaque { --repere: rgba(var(--nuit-texte-rgb), .34); }
 
 /* 5. Lecture mono au survol (posée par photos.js à partir de la légende) */
 .plaque__lecture { position: absolute; left: 10px; bottom: 10px; z-index: 4; display: flex; align-items: center; padding: 5px 9px 4px; border-radius: 1px;
@@ -89,7 +83,7 @@
 .tirage { --tirage-o: 1; --tirage-e: 1; --tirage-dev: 1; --tirage-bord: max(var(--marge), calc((100% - var(--conteneur-large)) / 2));
   position: relative; background: var(--papier); color: var(--nuit-texte); }
 .tirage__scene { position: relative; }
-.tirage__trame, .tirage__accroche--encre, .tirage__reperes { display: none; }
+.tirage__accroche--encre, .tirage__cadre { display: none; }
 .tirage__vitre { position: relative; }
 .tirage__image { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 78svh; overflow: hidden; background: #0b1216; isolation: isolate; }
 .tirage__image :is(img, .photo-relief) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 44% 50%;
@@ -135,21 +129,11 @@
 .tirage--anime .tirage__image::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   opacity: calc(1 - var(--tirage-dev)); }
 .tirage--anime .tirage__image::before { background: var(--tirage); mix-blend-mode: multiply; }
-.tirage__reperes i { position: absolute; width: 13px; height: 13px;
-  background: linear-gradient(var(--repere), var(--repere)) 6px 0 / 1px 13px no-repeat, linear-gradient(var(--repere), var(--repere)) 0 6px / 13px 1px no-repeat; }
 
 /* Téléphone : pas d'épinglage, la plaque passe du cadre à la pleine largeur pendant qu'elle traverse l'écran */
 .tirage--mobile .tirage__image { clip-path: inset(calc(12% * (1 - var(--tirage-e))) calc(10% * (1 - var(--tirage-e))) round 2px); }
 .tirage--mobile .tirage__image :is(img, .photo-relief) { transform: scale(calc(1 + .24 * (1 - var(--tirage-e)))); }
 .tirage--mobile :is(.tirage__voile, .tirage__legende) { opacity: var(--tirage-e); }
-@media (max-width: 899px) {
-  .tirage--mobile .tirage__reperes { --repere: rgba(var(--nuit-texte-rgb), .4); display: block; position: absolute; top: 0; left: 0; z-index: 4; width: 100%; aspect-ratio: 4 / 5;
-    max-height: 78svh; pointer-events: none; opacity: calc(1 - var(--tirage-e) * 2.4); }
-  .tirage--mobile .tirage__reperes i:nth-child(1) { top: calc(12% - 7px); left: calc(10% - 7px); }
-  .tirage--mobile .tirage__reperes i:nth-child(2) { top: calc(12% - 7px); right: calc(10% - 7px); }
-  .tirage--mobile .tirage__reperes i:nth-child(3) { bottom: calc(12% - 7px); left: calc(10% - 7px); }
-  .tirage--mobile .tirage__reperes i:nth-child(4) { bottom: calc(12% - 7px); right: calc(10% - 7px); }
-}
 
 /* Ordinateur : la scène reste collée pendant que l'on défile (--tirage-course), la plaque grandit jusqu'au plein écran
    Le titre existe en deux couches identiques : encre sous la photo, blanc dans la photo, la plaque le retourne en passant
@@ -163,10 +147,6 @@
     --fw: calc(100cqw - var(--il) - var(--ir)); --fh: calc(var(--fw) * 9 / 16);
     --it: calc(var(--entete-h) + clamp(28px, 6cqh, 72px)); --ib: calc(100cqh - var(--it) - var(--fh));
     --lt: calc(var(--entete-h) + clamp(18px, 3.2vh, 34px)); }
-  .tirage--epingle .tirage__trame { display: block; position: absolute; top: 0; bottom: 0; left: var(--tirage-bord); right: var(--tirage-bord);
-    border-right: 1px solid var(--ligne-tres);
-    background: linear-gradient(to right, var(--ligne-tres) 1px, transparent 1px) 0 0 / calc((100% + var(--gouttiere)) / 12) 100%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent); }
   .tirage--epingle .tirage__accroche--encre { display: block; z-index: 1; color: var(--encre); }
   .tirage--epingle .tirage__vitre { z-index: 2; will-change: clip-path;
     clip-path: inset(calc(var(--it) * (1 - var(--tirage-e))) calc(var(--ir) * (1 - var(--tirage-e)) + var(--fw) * (1 - var(--tirage-o)))
@@ -176,12 +156,7 @@
       scale(calc((var(--tirage-s0, .5) + (1 - var(--tirage-s0, .5)) * var(--tirage-e)) * (1.04 + .1 * (1 - var(--tirage-e)) - .04 * var(--tirage-z, 0)))); }
   .tirage--epingle .tirage__legende { z-index: 4; opacity: var(--tirage-o);
     transform: translate3d(calc(-14px * (1 - var(--tirage-e))), calc((var(--it) + 14px - var(--lt)) * (1 - var(--tirage-e))), 0); }
-  .tirage--epingle .tirage__reperes { display: block; position: absolute; top: var(--it); right: var(--ir); bottom: var(--ib); left: var(--il); z-index: 3;
-    pointer-events: none; opacity: calc((1 - var(--tirage-e)) * 2.6); }
-  .tirage--epingle .tirage__reperes i:nth-child(1) { top: -7px; left: -7px; transform: translate3d(calc(var(--il) * var(--tirage-e) * -1), calc(var(--it) * var(--tirage-e) * -1), 0); }
-  .tirage--epingle .tirage__reperes i:nth-child(2) { top: -7px; right: -7px; transform: translate3d(calc(var(--ir) * var(--tirage-e)), calc(var(--it) * var(--tirage-e) * -1), 0); }
-  .tirage--epingle .tirage__reperes i:nth-child(3) { bottom: -7px; left: -7px; transform: translate3d(calc(var(--il) * var(--tirage-e) * -1), calc(var(--ib) * var(--tirage-e)), 0); }
-  .tirage--epingle .tirage__reperes i:nth-child(4) { bottom: -7px; right: -7px; transform: translate3d(calc(var(--ir) * var(--tirage-e)), calc(var(--ib) * var(--tirage-e)), 0); }
+  .tirage--epingle .tirage__cadre { display: block; visibility: hidden; position: absolute; top: var(--it); right: var(--ir); bottom: var(--ib); left: var(--il); pointer-events: none; }
 }
 
 /* 8. Bande : trois plaques du laboratoire

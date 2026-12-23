@@ -6,8 +6,9 @@
      const t = tirage3D({ b, n, V, rayons, familles, rendre(i), accrochee() });
      t.saisir(x, y), t.tirer(x, y), t.lacher(), t.dissoudre()   x, y en pixels de la toile
      t.montrer(x, y)            la même chose toute seule, depuis ce point
-     t.poser(dt, temps)         à chaque image, une fois les billes posées à leur rang
+     t.poser(dt)                à chaque image, une fois les billes posées à leur rang
      t.phase                    'repos', 'tire', 'forme'
+     t.sol                      hauteur où la chaîne se pose quand elle pend, en pixels de la toile
      t.cadre                    { x, y, l, h } : où se tient la chaîne finie, en pixels de la toile
      t.pris[i]                  vrai tant que la bille i n'est pas revenue à son rang
 
@@ -15,14 +16,14 @@
 import { borne, melange, lisse, vers } from './socle3d.js';
 
 export const MAXI = 24;
-const MINI = 5, LIEN = 1.32, DEVANT = 6.4, TOUR = 6.2, doux = (x) => { x = borne(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+const MINI = 5, LIEN = 1.4, OUVERT = 1.62, DEVANT = 6.4, TOUR = 5.6, doux = (x) => { x = borne(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 
 export function tirage3D({ b, n, V, rayons, familles, rendre, accrochee }) {
   const pos = b.pos, pris = new Uint8Array(b.n), qui = new Int16Array(MAXI), F = () => new Float32Array(MAXI);
   const x = F(), y = F(), z = F(), vx = F(), vy = F(), vz = F(), ax = F(), ay = F(), az = F(), k = F(), gros = F(), sx = F(), sy = F(), sz = F();
   /* billes sur le chemin du retour */
   const R = MAXI * 3, ri = new Int16Array(R).fill(-1), rk = new Float32Array(R), rx = new Float32Array(R), ry = new Float32Array(R), rz = new Float32Array(R), rr = new Float32Array(R);
-  const t = { phase: 'repos', nb: 0, qui, pris, retours: 0, x: 0, y: 0, age: 0, tour: 0, seule: null, cadre: { x: 0, y: 0, l: 300, h: 200 }, rayonPx: 15, pas: 24, calme: false, k };
+  const t = { phase: 'repos', nb: 0, qui, pris, retours: 0, x: 0, y: 0, age: 0, tour: 0, seule: null, cadre: { x: 0, y: 0, l: 300, h: 200 }, rayonPx: 15, pas: 24, sol: 1e4, calme: false, k };
   let chemin = 0, ancreX = 0, ancreY = 0, rayon = 15, avantX = 0, avantY = 0, epaisse = 1;
 
   /* la voisine la plus proche d'un point de l'écran, de préférence grosse, devant, et d'une autre famille que la précédente */
@@ -50,7 +51,7 @@ export function tirage3D({ b, n, V, rayons, familles, rendre, accrochee }) {
 
   /* une image de la corde : poids, frottement, puis les maillons reprennent leur longueur */
   function corde(dt) {
-    const u = unite(), poids = 760 * u, f = Math.exp(-3.4 * dt), m = t.nb, tx = (t.x - V.cx) * u, ty = -(t.y - V.cy) * u;
+    const u = unite(), poids = 620 * u, f = Math.exp(-3.4 * dt), m = t.nb, tx = (t.x - V.cx) * u, ty = -(t.y - V.cy) * u, bas = -(t.sol - V.cy) * u;
     for (let a = 0; a < m; a++) {
       ax[a] = x[a]; ay[a] = y[a]; az[a] = z[a];
       vx[a] *= f; vy[a] = vy[a] * f - poids * dt; vz[a] *= f;
@@ -63,6 +64,7 @@ export function tirage3D({ b, n, V, rayons, familles, rendre, accrochee }) {
       for (let a = 1; a < m; a++) tenir(a - 1, a, maillon(a), a === 1 ? 0 : .5, .92, false);
       for (let a = 2; a < m; a++) tenir(a - 2, a, (maillon(a) + maillon(a - 1)) * .8, a === 2 ? 0 : .5, .5, true);
       if (tour % 3 === 0) for (let a = 3; a < m; a++) for (let c = 0; c < a - 2; c++) tenir(c, a, (gros[a] + gros[c]) * rayon * u, c ? .5 : 0, .6, true);
+      for (let a = 1; a < m; a++) y[a] = Math.max(y[a], bas + gros[a] * rayon * u);
     }
     for (let a = 1; a < m; a++) { vx[a] = (x[a] - ax[a]) / dt; vy[a] = (y[a] - ay[a]) / dt; vz[a] = (z[a] - az[a]) / dt; }
   }
@@ -74,23 +76,24 @@ export function tirage3D({ b, n, V, rayons, familles, rendre, accrochee }) {
 
   /* la forme finale : une hélice sur un axe légèrement cintré, à la longueur exacte des maillons */
   function former() {
-    const m = t.nb, moyen = 2 * LIEN, r = moyen / (2 * Math.sin(Math.PI / TOUR)) * .96, montee = moyen * 1.12;
+    const m = t.nb, moyen = 2 * OUVERT, montee = moyen * 1.45, r = Math.sqrt(Math.max(moyen * moyen - (montee / TOUR) ** 2, .1)) / (2 * Math.sin(Math.PI / TOUR));
     let s = 0, g = 0, h = 0, l = 0, e = 0;
     for (let a = 0; a < m; a++) { if (a) s += (gros[a] + gros[a - 1]) / 2; const o = s / TOUR * Math.PI * 2; sx[a] = s / TOUR * montee; sy[a] = Math.sin(o) * r; sz[a] = Math.cos(o) * r; }
     const milieu = sx[m - 1] / 2; for (let a = 0; a < m; a++) { sx[a] -= milieu; sy[a] -= sx[a] * sx[a] * .035; g += sx[a]; h += sy[a]; l += sz[a]; }
     for (let a = 0; a < m; a++) { sx[a] -= g / m; sy[a] -= h / m; sz[a] -= l / m; e = Math.max(e, Math.hypot(sx[a], sz[a]) + 1.2); h = Math.max(a ? h : 0, Math.abs(sy[a]) + 1.2); }
     epaisse = Math.min(t.cadre.l / 2 / (e * 1.12), t.cadre.h / 2 / (h * 1.12 + e * .3), t.rayonPx * 2.1);
   }
-  function tenue(dt, temps) {
+  function tenue(dt) {
     const u = unite(), m = t.nb, q = t.cadre, X = (q.x - V.cx) * u, Y = -(q.y - V.cy) * u, vol = doux((t.age - .16) / .95), droit = lisse(.45, 0, t.age);
     rayon = melange(t.rayonPx, epaisse, doux((t.age - .1) / .9));
-    const an = t.calme ? .5 : temps * .34 + t.tour, ca = Math.cos(an), sa = Math.sin(an), pi = -.32, cp = Math.cos(pi), sp = Math.sin(pi), long = Math.min(q.l * .84, m * 2 * LIEN * rayon), e = rayon * u, raide = t.calme ? 400 : 95, frein = t.calme ? 40 : 12.5;
+    const an = (t.calme ? .4 : .2 + Math.sin(t.age * .5) * .75) + t.tour, ca = Math.cos(an), sa = Math.sin(an), pi = -.32, cp = Math.cos(pi), sp = Math.sin(pi), long = Math.min(q.l * .8, m * 2 * LIEN * rayon), e = rayon * u, raide = t.calme ? 400 : 95, frein = t.calme ? 40 : 12.5;
     for (let a = 0; a < m; a++) {
       const hx = sx[a] * ca + sz[a] * sa, hz = sz[a] * ca - sx[a] * sa, hy = sy[a], px = hx * cp - hy * sp, py = hx * sp + hy * cp;
       const lx = (a / Math.max(m - 1, 1) - .5) * -long * u, tx = X + melange(lx, px * e, vol), ty = Y + melange(lx * .16, py * e, vol), tz = -DEVANT + melange(0, hz * e, vol) + .5 * vol, f = raide * lisse(0, .3, t.age - a * .012) * (1 + droit);
       vx[a] += ((tx - x[a]) * f - vx[a] * frein) * dt; vy[a] += ((ty - y[a]) * f - vy[a] * frein) * dt; vz[a] += ((tz - z[a]) * f - vz[a] * frein) * dt;
       x[a] += vx[a] * dt; y[a] += vy[a] * dt; z[a] += vz[a] * dt;
     }
+    for (let tour = 0; tour < 3; tour++) for (let a = 1; a < m; a++) for (let c = 0; c < a; c++) tenir(c, a, (gros[a] + gros[c]) * e * 1.02, .5, .6, true);
   }
 
   Object.assign(t, {
@@ -109,18 +112,18 @@ export function tirage3D({ b, n, V, rayons, familles, rendre, accrochee }) {
     },
     montrer(px, py, largeur, hauteur, fini) { t.saisir(px, py); t.seule = { t: 0, x: px, y: py, l: largeur, h: hauteur, fini }; },
     former,
-    poser(dt, temps) {
+    poser(dt) {
       const u = unite();
-      if (t.seule) { /* un doigt imaginaire : une boucle qui s'ouvre, puis il lâche */
-        const s = t.seule; s.t = t.calme ? 1 : s.t + dt / 2.5; const e = doux(borne(s.t)), o = -2.3 - e * 5.1, r = Math.sin(e * Math.PI * .56);
-        t.tirer(s.x + (Math.cos(o) - Math.cos(-2.3) * (1 - e)) * r * s.l, s.y + (Math.sin(o) - Math.sin(-2.3) * (1 - e)) * r * s.h);
-        if (s.t >= 1.06 || t.calme) { const fini = s.fini; if (t.calme) while (t.nb < 16 && accrocher(ancreX, ancreY)); const nb = t.lacher(); if (fini) fini(nb); }
+      if (t.seule) { /* un doigt imaginaire : il sort du coeur, passe par dessus, s'arrête un instant et lâche */
+        const s = t.seule; s.t = t.calme ? 2 : s.t + dt / 2.7; const e = doux(borne(s.t)), o = 3.7 - e * 4.1, r = lisse(0, .5, e);
+        t.tirer(s.x + Math.cos(o) * r * s.l, s.y - Math.sin(o) * r * s.h);
+        if (s.t >= 1.16 || t.calme) { const fini = s.fini; if (t.calme) while (t.nb < 14 && accrocher(ancreX, ancreY)); const nb = t.lacher(); if (fini) fini(nb); }
       }
       if (t.phase === 'tire') {
-        t.age += dt; let vu = 0; while (t.nb < MAXI && chemin > t.nb * t.pas && vu++ < 2) if (!accrocher(ancreX, ancreY)) break;
+        t.age += dt; let vu = 0; const max = t.seule ? 14 : MAXI; while (t.nb < max && chemin > t.nb * t.pas * (t.seule ? 1.25 : 1) && vu++ < 2) if (!accrocher(ancreX, ancreY)) break;
         if (t.calme || dt > 0) { const e = t.calme ? 1 / 60 : Math.min(dt, .05) / 3; for (let a = t.calme ? 12 : 3; a; a--) corde(e); }
       } else if (t.phase === 'forme') {
-        t.age += dt; if (t.calme) { t.age = 9; for (let a = 0; a < 80; a++) tenue(1 / 60, temps); } else if (dt > 0) { const e = Math.min(dt, .05) / 2; tenue(e, temps); tenue(e, temps); }
+        t.age += dt; if (t.calme) { t.age = 9; for (let a = 0; a < 80; a++) tenue(1 / 60); } else if (dt > 0) { const e = Math.min(dt, .05) / 2; tenue(e); tenue(e); }
       }
       for (let a = 0; a < t.nb; a++) {
         k[a] = t.calme ? 1 : Math.min(1, k[a] + dt / .5); const j = qui[a] * 4, e = doux(k[a]), arc = Math.sin(e * Math.PI) * .7;

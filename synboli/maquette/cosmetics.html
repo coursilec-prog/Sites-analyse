@@ -23,10 +23,10 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=43831271">
-<link rel="stylesheet" href="assets/css/motion.css?v=f3a2f517">
-<link rel="stylesheet" href="assets/css/photos.css?v=57b1c4bd">
-<link rel="stylesheet" href="assets/css/architecture.css?v=2db0dd04">
+<link rel="stylesheet" href="assets/css/style.css?v=aa2762bb">
+<link rel="stylesheet" href="assets/css/motion.css?v=d4e3e95a">
+<link rel="stylesheet" href="assets/css/photos.css?v=91ef7503">
+<link rel="stylesheet" href="assets/css/architecture.css?v=6c3981f7">
 <link rel="stylesheet" href="assets/css/socle3d.css?v=0f5eabe2">
 <link rel="stylesheet" href="assets/css/relief3d.css?v=a4b0d6b1">
 <link rel="stylesheet" href="assets/css/sombre.css?v=c5b81b4c">
@@ -34,9 +34,9 @@
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=1e07a5a8">
-<link rel="stylesheet" href="assets/css/industries.css?v=49bd7806">
-<link rel="stylesheet" href="assets/css/matiere3d.css?v=f4877fd1">
+<link rel="stylesheet" href="assets/css/pages.css?v=9209fb14">
+<link rel="stylesheet" href="assets/css/industries.css?v=c1457e18">
+<link rel="stylesheet" href="assets/css/matiere3d.css?v=dc299694">
 </head>
 <body data-sans-appel>
 <!-- entete -->
@@ -592,8 +592,8 @@
 <script src="assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="assets/js/main.js?v=90b48eda" defer></script>
-<script src="assets/js/motion.js?v=3702b08a" defer></script>
-<script src="assets/js/photos.js?v=6d683fb2" defer></script>
+<script src="assets/js/motion.js?v=5611d07a" defer></script>
+<script src="assets/js/photos.js?v=52dde297" defer></script>
 <script src="assets/js/architecture.js?v=8895bfac" defer></script>
 <script type="module" src="assets/js/relief3d.js?v=545c1c3f"></script>
 <!-- /pied -->

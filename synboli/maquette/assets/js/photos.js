@@ -252,8 +252,8 @@
     var scene = section.querySelector('.tirage__scene');
     var image = section.querySelector('.tirage__image');
     var img = image ? image.querySelector('img') : null;
-    var reperes = section.querySelector('.tirage__reperes');
-    if (!scene || !img || !reperes || !anime || !avecGsap || typeof gsap.matchMedia !== 'function') return;
+    var cadre = section.querySelector('.tirage__cadre');
+    if (!scene || !img || !cadre || !anime || !avecGsap || typeof gsap.matchMedia !== 'function') return;
 
     var voile = section.querySelector('.tirage__voile');
     var note = section.querySelector('.tirage__note');
@@ -277,13 +277,13 @@
       /* L'image a la taille de la scène ; on calcule l'échelle et le décalage qui la logent exactement dans le cadre de départ */
       function mesurer() {
         var W = scene.clientWidth, H = scene.clientHeight;
-        var fw = reperes.offsetWidth, fh = reperes.offsetHeight;
+        var fw = cadre.offsetWidth, fh = cadre.offsetHeight;
         if (!W || !H || !fw || !fh) return;
         var ratio = (parseFloat(img.getAttribute('width')) / parseFloat(img.getAttribute('height'))) || (16 / 9);
         var rw = Math.max(W, H * ratio), rh = rw / ratio;
         section.style.setProperty('--tirage-s0', Math.max(fw / rw, fh / rh).toFixed(5));
-        section.style.setProperty('--tirage-tx', (reperes.offsetLeft + fw / 2 - W / 2).toFixed(2) + 'px');
-        section.style.setProperty('--tirage-ty', (reperes.offsetTop + fh / 2 - H / 2).toFixed(2) + 'px');
+        section.style.setProperty('--tirage-tx', (cadre.offsetLeft + fw / 2 - W / 2).toFixed(2) + 'px');
+        section.style.setProperty('--tirage-ty', (cadre.offsetTop + fh / 2 - H / 2).toFixed(2) + 'px');
       }
       mesurer();
       ST.addEventListener('refreshInit', mesurer);

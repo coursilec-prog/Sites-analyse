@@ -7,10 +7,6 @@
 
 /* 1. Partagé */
 
-/* flèche du sprite tournée vers le bas, pour un lien vers une ancre de la page */
-.bouton .con-icone-bas { transform: rotate(90deg); }
-.bouton:hover .con-icone-bas { transform: rotate(90deg) translateX(3px); }
-
 /* Repères d'ouverture (même famille que l'ouverture du constructeur de défi) :
    <ul class="con-liens"><li><svg class="icone">…</svg>Texte</li></ul>, ou un lien par ligne */
 .con-liens { display: grid; border-top: 1px solid var(--ligne-forte); }
@@ -137,8 +133,6 @@
   border-radius: var(--pilule); color: var(--encre); font-family: var(--police); font-size: .8125rem; text-decoration: none;
   transition: border-color .25s var(--courbe), background-color .25s var(--courbe); }
 .con-voie__sujets a:hover { border-color: var(--encre); background: var(--givre); }
-@media (min-width: 640px) {
-}
 @media (min-width: 900px) {
   .con-voies { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .con-voie--defi { grid-column: 1 / span 7; }
@@ -274,11 +268,11 @@
 }
 
 /* 14. Mouvement réduit et capture : tout à l'état final, sans balayage ni onde */
-.capture .con-plan__balai, .capture .con-plan__onde { display: none; }
+.capture .con-plan__onde { display: none; }
 .capture :is(.car-filtre, .car-postes, .con-formulaire, .con-resume, .con-envoye, .err-chaine) *,
 .capture :is(.con-resume, .con-envoye, .con-conseil) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .con-plan__balai, .con-plan__onde { display: none; }
+  .con-plan__onde { display: none; }
   .err-chaine__droite, .err-chaine__manque, .err-chaine .err-liaison { animation: none !important; }
 }
 

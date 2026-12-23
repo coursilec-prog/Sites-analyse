@@ -1,7 +1,7 @@
 /* Synboli, moteur de mouvement : transitions, titres, curseur, défilement doux
    1. Courbes  2. Défilement doux (Lenis)  3. Préchargeur d'entrée  4. Rideau de changement de page (repli sans View Transitions)
    5. Transitions de page (View Transitions entre documents)  6. États d'attente avant animation  7. Titres découpés et textes décodés
-   8. Filets qui se tracent  9. Curseur réticule  10. En tête qui se replie et pastille  11. Capture, mouvement réduit, impression
+   9. Étiquette du pointeur  10. En tête qui se replie et pastille  11. Capture, mouvement réduit, impression
 
    Classes posées sur <html> :
    .mouvement        le moteur est attendu (ni ?capture=1, ni mouvement réduit) ; retirée par le filet de sécurité si motion.js n'a pas démarré
@@ -100,8 +100,7 @@ html.mouvement:not(.mouvement-arme) :is(
 .curseur-etiquette.est-visible { opacity: 1; }
 @media (hover: none) { .curseur-etiquette { display: none; } }
 
-/* 10. En tête : se replie quand on descend, revient quand on remonte ; un filet fin marque la progression de lecture juste sous la barre
-   (il reste visible en haut de l'écran quand l'en tête est repliée) ; la pastille suit le même mouvement */
+/* 10. En tête : se replie quand on descend, revient quand on remonte ; la pastille suit le même mouvement */
 .entete { transition: background-color .35s var(--courbe), border-color .35s var(--courbe), -webkit-backdrop-filter .35s, backdrop-filter .35s,
   transform .6s var(--mv-sortie); }
 .entete-cachee .entete { transform: translateY(-100%); }
@@ -114,4 +113,5 @@ html.mouvement:not(.mouvement-arme) :is(
   .entete, .pastille-maquette { transform: none !important; }
 }
 @media print {
-  .prechargeur, .rideau, .curseur-etiquette, }
+  .prechargeur, .rideau, .curseur-etiquette { display: none !important; }
+}
