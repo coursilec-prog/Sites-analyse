@@ -19,20 +19,13 @@
 .innovations__duo { display: grid; gap: 48px var(--gouttiere); margin-top: clamp(40px, 5vw, 72px); }
 .innovation { display: grid; align-content: start; gap: 16px; }
 .innovation__texte { max-width: 28em; font-size: 1.125rem; line-height: 1.55; }
-.innovation .liste-reperes { margin-top: 4px; max-width: 32em; color: var(--texte-doux); }
-.innovations__resultat { display: grid; gap: 18px var(--gouttiere); margin-top: clamp(56px, 7vw, 104px); padding-top: 28px; border-top: 1px solid var(--encre); }
-.innovations__egal { color: var(--acier-fonce); }
-.innovations__phrase { max-width: 20em; }
-.innovations__suite { display: grid; gap: 22px; align-content: start; justify-items: start; }
+.innovation .liste-simple { margin-top: 4px; max-width: 32em; color: var(--texte-doux); }
 
 @media (min-width: 900px) {
   .innovations__duo { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .innovation:first-child { grid-column: 1 / span 5; }
   .innovation:last-child { grid-column: 8 / span 5; }
-  .innovations__resultat { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .innovations__egal { grid-column: 1 / span 2; align-self: start; padding-top: .45em; }
-  .innovations__phrase { grid-column: 3 / span 5; }
-  .innovations__suite { grid-column: 8 / span 5; }
 }
 @media (max-width: 899px) { .union__scene { height: clamp(500px, 74svh, 620px); overflow: hidden; } }
 @media (max-width: 599px) { .union .poignee3d .icone { transform: rotate(90deg); } }
+.innovations__suite { margin-top: clamp(40px, 4vw, 56px); }

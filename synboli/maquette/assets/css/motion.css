@@ -83,72 +83,35 @@ html.lenis, html.lenis body { height: auto; }
    L'entrée CSS de la version 1 est coupée tant que le moteur est là (elle revient si .mouvement est retirée) */
 html.mouvement.js:not(.capture) .ouverture-page :is(.fil, .ouverture-page__texte > *, .ouverture-page__aside) { animation: none; }
 html.mouvement:not(.mouvement-arme) :is(
-  .ouverture-page > .trame, .ouverture-page :is(.fil, .ouverture-page__texte > *, .ouverture-page__aside, .ouverture-page__pied),
-  .erreur > .trame, .erreur__texte > *, .err-visuel,
+  .ouverture-page :is(.fil, .ouverture-page__texte > *, .ouverture-page__aside, .ouverture-page__pied),
+  .erreur__texte > *, .err-visuel,
   .defi-ouverture :is(.defi-ariane, h1, .defi-chapo, .defi-reperes)) { opacity: 0; }
-html.mouvement:not(.mouvement-arme) :is(main, .appel) :is(.titre-section, .bandeau__titre, .appel__titre):where(:not([data-sans-split], .ouverture *, [data-plaque] *, [data-chaine3d] *)) { opacity: 0; }
 
 /* 7. Titres découpés en lignes masquées (SplitText) : la marge du masque laisse passer jambages, accents et italiques
    Textes décodés et compteurs : le vrai texte garde sa place et reste lu par les lecteurs d'écran, le double animé est posé par dessus */
 .mv-ligne-mask { padding: .1em .08em .18em; margin: -.1em -.08em -.18em; }
 .mv-ligne { will-change: transform; }
-.mv-double { position: relative; }
-.mv-double > .mv-reel { opacity: 0; }
-.mv-double > .mv-jeu { position: absolute; left: 0; top: 0; right: 0; pointer-events: none; }
-:where(span, a, b, strong, em, i, small).mv-double > .mv-jeu { right: auto; white-space: pre; }
-[data-compteur] { font-variant-numeric: tabular-nums; }
 .mv-cible:focus { outline: none; }
 
-/* 8. Filets de section : tracés de gauche à droite quand la section entre à l'écran (classe .est-trace posée par motion.js) */
-.mouvement :is(.section--filet, .appel)::before { transform: scaleX(0); transform-origin: left center; transition: transform 1.5s var(--mv-double); }
-.mouvement :is(.section--filet, .appel).est-trace::before { transform: none; }
-
-/* 9. Curseur réticule (pointeur fin seulement) : un petit anneau et quatre graduations, qui suit le pointeur natif sans le remplacer
-   Le réticule se mélange par différence : sombre sur le papier, clair sur les fonds nuit, sans rien calculer
-   Sur un lien ou un bouton l'anneau s'ouvre ; sur un élément [data-curseur="Texte"] une étiquette mono reprend le texte de l'attribut */
-.curseur, .curseur-etiquette { display: none; }
-.curseur-actif :is(.curseur, .curseur-etiquette) { position: fixed; left: 0; top: 0; z-index: 190; display: block; pointer-events: none; opacity: 0;
-  transition: opacity .35s var(--courbe); }
-.curseur-actif .curseur { width: 0; height: 0; color: #fff; mix-blend-mode: difference; }
-.curseur-actif .curseur.est-visible { opacity: 1; }
-.curseur-actif .curseur.est-discret { opacity: 0; }
-.curseur__reticule { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; transition: transform .55s var(--mv-sortie); }
-.curseur__reticule::before { content: ''; position: absolute; inset: 4px; border: 1px solid currentColor; border-radius: 50%;
-  transition: transform .55s var(--mv-sortie), background-color .3s; }
-.curseur__reticule::after { content: ''; position: absolute; inset: -5px; transition: opacity .25s, transform .55s var(--mv-sortie);
-  background:
-    linear-gradient(currentColor, currentColor) 50% 0 / 1px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 50% 100% / 1px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 50% / 6px 1px no-repeat,
-    linear-gradient(currentColor, currentColor) 100% 50% / 6px 1px no-repeat; }
-.curseur.est-lien .curseur__reticule::before { transform: scale(1.75); background-color: rgba(255, 255, 255, .08); }
-.curseur.est-lien .curseur__reticule::after { opacity: 0; transform: scale(1.5) rotate(45deg); }
-.curseur.est-etiquete .curseur__reticule::before { transform: scale(.34); background-color: currentColor; }
-.curseur.est-etiquete .curseur__reticule::after { transform: rotate(45deg); }
-.curseur.est-appuye .curseur__reticule { transform: scale(.8); }
-.curseur-actif .curseur-etiquette { z-index: 191; margin: 16px 0 0 16px; padding: 5px 9px 4px; border-radius: var(--pilule); background: var(--encre); color: var(--blanc);
+/* Étiquette qui suit le pointeur sur les éléments data-curseur="Texte" */
+.curseur-etiquette { position: fixed; left: 0; top: 0; z-index: 191; margin: 16px 0 0 16px; opacity: 0; pointer-events: none; padding: 5px 9px 4px; border-radius: var(--pilule); background: var(--encre); color: var(--blanc);
   font-family: var(--police); font-size: .75rem; line-height: 1.2; white-space: nowrap;
-  clip-path: inset(0 100% 0 0 round 999px); transition: opacity .2s, clip-path .5s var(--mv-sortie); }
-.curseur-actif .curseur-etiquette.est-visible { opacity: 1; clip-path: inset(0 0 0 0 round 999px); }
+  transition: opacity .2s; }
+.curseur-etiquette.est-visible { opacity: 1; }
+@media (hover: none) { .curseur-etiquette { display: none; } }
 
 /* 10. En tête : se replie quand on descend, revient quand on remonte ; un filet fin marque la progression de lecture juste sous la barre
    (il reste visible en haut de l'écran quand l'en tête est repliée) ; la pastille suit le même mouvement */
 .entete { transition: background-color .35s var(--courbe), border-color .35s var(--courbe), -webkit-backdrop-filter .35s, backdrop-filter .35s,
   transform .6s var(--mv-sortie); }
 .entete-cachee .entete { transform: translateY(-100%); }
-.entete__progression { position: absolute; left: 0; right: 0; top: 100%; height: 2px; overflow: hidden; pointer-events: none; }
-.entete__progression > span { display: block; height: 100%; background: var(--acier-fonce); transform: scaleX(0); transform-origin: left center; }
-.entete.mega-ouvert .entete__progression, .menu-ouvert .entete__progression { opacity: 0; }
 
 /* 11. Capture, mouvement réduit, impression : rien de tout cela */
-.capture :is(.prechargeur, .rideau, .curseur, .curseur-etiquette) { display: none !important; }
+.capture :is(.prechargeur, .rideau, .curseur-etiquette) { display: none !important; }
 .capture .entete { transform: none !important; }
-.capture .entete__progression { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .prechargeur, .rideau, .curseur, .curseur-etiquette { display: none !important; }
+  .prechargeur, .rideau, .curseur-etiquette { display: none !important; }
   .entete, .pastille-maquette { transform: none !important; }
 }
 @media print {
-  .prechargeur, .rideau, .curseur, .curseur-etiquette, .entete__progression { display: none !important; }
-  .mouvement :is(.section--filet, .appel)::before { transform: none !important; }
-}
+  .prechargeur, .rideau, .curseur-etiquette, }

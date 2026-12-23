@@ -1,48 +1,37 @@
-/* ==========================================================================
-   Synboli, ouverture de l'accueil : la base de polymères en galaxie (scene3d.js, module ES)
-   --------------------------------------------------------------------------
-   Une bille satinée par polymère, une teinte de la charte par famille. La lumière, la toile et le glisser viennent de
-   socle3d.js, les billes de billes3d.js, les données tirées au sort de galaxie3d.js
+/* Synboli, ouverture de l'accueil : la base de polymères en galaxie, une bille par polymère, une teinte par famille
 
-   La toile reste collée à l'écran derrière l'ouverture et le contexte ([data-plongee]) : le défilement est une caméra.
-     1. la galaxie, à la place du cadre [data-galaxie] : elle s'écarte du curseur, tourne quand on la glisse, montre la fiche
-        de la bille survolée, et assemble en chaîne la famille choisie
-     2. on plonge dedans ; une centaine de billes s'en détachent, passent devant l'écran et s'enfilent
-     3. la chaîne prend sa place dans la page : [data-chaine-passage], la marge du texte, puis les trois [data-chaine-besoin]
-   « Explorer la base » ([data-base3d]) : la même galaxie en plein écran, trois propriétés cibles et sept familles ;
-   les billes hors cible tombent, les trois meilleures montent
+   La toile reste collée à l'écran derrière l'ouverture et le contexte ([data-plongee]), le défilement est une caméra.
+   Dans l'ouverture, on tire une chaîne de billes hors de la galaxie (tirage3d.js) : elle devient un polymère, avec sa fiche.
+   En défilant on plonge dedans, une centaine de billes s'enfilent et tiennent les trois besoins ([data-chaine-besoin]).
+   « Explorer la base » ([data-base3d]) : la même galaxie en plein écran, trois propriétés cibles et sept familles
 
-   Tous les textes sont dans index.html, ce script n'écrit que des nombres
-   Contrat avec accueil.js (window.SynboliOuverture) : entree (vrai quand l'entrée a démarré, évènement ouverture:entree),
-   defile (0 à 1, du haut de la page jusqu'à la chaîne posée)
-   window.Scene3D = { etat(), avancer(secondes), mesurer(images) } : avance la scène sans attendre, durée d'une image en ms, pour les essais
-   ========================================================================== */
+   Lumière et toile : socle3d.js. Billes : billes3d.js. Données tirées au sort : galaxie3d.js. Textes : index.html
+   Avec accueil.js, window.SynboliOuverture : entree (vrai une fois l'entrée lancée, évènement ouverture:entree) et defile (0 à 1)
+   window.Scene3D = { etat(), avancer(secondes), mesurer(images) } sert aux essais */
 import { monter3D, borne, melange, lisse, vers, alea } from './socle3d.js';
 import { billes3D, batonnets3D } from './billes3d.js';
-import { construire, chaine, FAMILLES, RAYON } from './galaxie3d.js';
+import { construire, FAMILLES, RAYON } from './galaxie3d.js';
+import { tirage3D, MAXI } from './tirage3d.js';
 
 const doc = document, racine = doc.documentElement, O = window.SynboliOuverture || (window.SynboliOuverture = {});
 const plongee = doc.querySelector('[data-plongee]'), boite = plongee && plongee.querySelector('[data-scene3d]');
 const un = (s, r = plongee) => r.querySelector(s), tous = (s, r = plongee) => Array.from(r.querySelectorAll(s));
-const RAD = Math.PI / 180, D0 = 11, ANGLE = 1.4, SATELLITES = 6;
+const RAD = Math.PI / 180, D0 = 9.4, ANGLE = 1.4, ZF = 6.4, PROCHE = [.4, 1];
 const FR = /^fr/i.test(racine.lang), nombre = (n) => n.toLocaleString(FR ? 'fr-FR' : 'en-GB');
-/* valeurs affichées, inventées : la page les signale comme une illustration */
+/* valeurs affichées, inventées : la page le dit */
 const VALEURS = [(v) => Math.round(v * 80) * 50, (v) => 150 + Math.round(v * 35) * 10, (v) => Math.round(v * 100) * 10], UNITES = ['MPa', 'K', 'µS/cm'];
 const amorti = (x) => 1 - Math.pow(1 - borne(x), 3), doux = (x) => { x = borne(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 
-/* --------------------------------------------------------------------------
-   Explorateur : l'interface vit sans la scène, la scène lit base.*
-   -------------------------------------------------------------------------- */
+/* Explorateur : l'interface vit sans la scène, la scène lit base */
 const base = { ouverte: false, cibles: [0, 0, 0], familles: FAMILLES.map(() => true), change: 0 };
 let scene = null, dejaVue = false;
-const INVITE = boite ? boite.getAttribute('data-curseur') || '' : '';
 
 if (boite) {
   naviguer();
   const vue = monter3D(boite, fabriquer, { tournable: true, marge: 1, densite: 1.75 });
-  /* le préchargeur du moteur de mouvement, s'il tourne, attend la première image (il a son propre plafond) ; sans 3D, l'explorateur et les familles se taisent */
+  /* le préchargeur du moteur de mouvement, s'il tourne, attend la première image (il a son propre plafond) ; sans 3D, les commandes de la galaxie se taisent */
   const M = window.SynboliMotion; let montee = () => {}; if (M && M.attendre) M.attendre(new Promise((fait) => { montee = fait; }));
-  new MutationObserver(() => { const e = boite.dataset.etat3d; if (e !== 'attente') montee(); if (e === 'repli' && base.ouverte) un('[data-base-fermer]').click(); tous('[data-famille3d]').forEach((b) => { b.disabled = e === 'repli'; }); }).observe(boite, { attributes: true, attributeFilter: ['data-etat3d'] });
+  new MutationObserver(() => { const e = boite.dataset.etat3d; if (e !== 'attente') montee(); if (e === 'repli' && base.ouverte) un('[data-base-fermer]').click(); }).observe(boite, { attributes: true, attributeFilter: ['data-etat3d'] });
   window.Scene3D = { etat: () => scene && scene.etat(), avancer: (s) => scene && scene.avancer(s), mesurer: (n) => scene && scene.mesurerImage(n), vue };
 }
 
@@ -55,8 +44,7 @@ function naviguer() {
       s.textContent = v ? s.dataset.modele.replace('{valeur}', nombre(VALEURS[k](v))) : s.dataset.libelle; e.setAttribute('aria-valuetext', s.textContent); });
     cases.forEach((e, k) => { base.familles[k] = e.checked; });
     /* la cible suit le visiteur : elle devient la note du défi */
-    const notes = reglages.map((e, k) => (base.cibles[k] ? e.closest('label').querySelector('.reglage3d__nom').textContent.trim() + (FR ? '\u00a0: ' : ': ') + e.getAttribute('aria-valuetext') : '')).filter(Boolean);
-    if (defi) defi.setAttribute('href', defi.getAttribute('href').split('#')[0] + (notes.length ? '#e=1&t=' + encodeURIComponent(notes.join('\n')) : ''));
+    if (defi) versDefi(defi, base.cibles);
     base.change++; if (scene) scene.reveiller();
   };
   const poser = (v) => { reglages.forEach((e, k) => { e.value = v[k]; }); montrer(); };
@@ -68,7 +56,7 @@ function naviguer() {
     if (base.ouverte === oui) return; base.ouverte = oui;
     const L = window.SynboliMotion && window.SynboliMotion.lenis; if (L) { if (oui) L.stop(); else L.start(); }
     racine.classList.toggle('base3d-ouverte', oui); volet.hidden = !oui; isoler(oui);
-    if (scene) { scene.choisir(-1); scene.mesurer(); }
+    if (scene) { scene.rendre(); scene.mesurer(); }
     if (oui) { titre.focus({ preventScroll: true }); poser([0, 0, 0]); cases.forEach((e) => { e.checked = true; });
       /* la première cible se règle seule, une fois : on voit tout de suite à quoi servent les curseurs */
       const d = calme() ? 0 : 1100; clearTimeout(basculer.minuterie); basculer.minuterie = setTimeout(() => { if (base.ouverte && !base.touche) glisser([44, 40, 24]); }, d); }
@@ -78,13 +66,15 @@ function naviguer() {
   reglages.concat(cases).forEach((e) => { e.addEventListener('pointerdown', () => { base.touche = true; }); e.addEventListener('keydown', () => { base.touche = true; }); e.addEventListener('input', () => { base.touche = true; montrer(); }); });
   un('[data-base-zero]').addEventListener('click', () => { base.touche = true; cases.forEach((e) => { e.checked = true; }); poser([0, 0, 0]); });
   ouvrir.addEventListener('click', () => basculer(true)); fermer.addEventListener('click', () => basculer(false));
-  doc.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (base.ouverte) { e.preventDefault(); basculer(false); } else if (scene) scene.choisir(-1); });
+  doc.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (base.ouverte) { e.preventDefault(); basculer(false); } else if (scene) scene.rendre(true); });
+}
+/* des cibles de 0 à 1 deviennent la note du constructeur de défi */
+function versDefi(lien, cibles) {
+  const notes = tous('[data-base-cible]').map((e, k) => { const l = e.closest('label'); return cibles[k] ? un('.reglage3d__nom', l).textContent.trim() + (FR ? '\u00a0: ' : ': ') + un('[data-base-valeur]', l).dataset.modele.replace('{valeur}', nombre(VALEURS[k](cibles[k]))) : ''; }).filter(Boolean);
+  lien.setAttribute('href', lien.getAttribute('href').split('#')[0] + (notes.length ? '#e=1&t=' + encodeURIComponent(notes.join('\n')) : ''));
 }
 function calme() { return racine.classList.contains('capture') || matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
-/* --------------------------------------------------------------------------
-   Scène
-   -------------------------------------------------------------------------- */
 function fabriquer(c) {
   const T = c.T, grand = matchMedia('(min-width: 900px)').matches && !c.tactile, N = grand ? 2300 : 1150, POUSSIERE = grand ? 900 : 260;
   const g = construire(N, SATELLITES + POUSSIERE), total = g.total, POUDRE = N + SATELLITES, h = alea(77);

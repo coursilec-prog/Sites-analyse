@@ -1,26 +1,15 @@
-/* ==========================================================================
-   Synboli, les deux offres et le défi matériau en trois dimensions (offres3d.js, module ES, sur socle3d.js)
-   --------------------------------------------------------------------------
-   1. Outils : ressorts, plaques arrondies, pose de la caméra
-   2. Casier (Perform) : douze colonnes, huit rangées, une tige par essai possible ; à mener elle se lève, à écarter elle s'enfonce,
-      déjà dans les données elle est de nuit. Une lame de verre passe quand le modèle recalcule. L'état vient d'offres.js (data-plan)
-   3. Gabarit (Discover) : une plaque percée, un lobe par propriété ; les matériaux actuels ne passent pas ou traversent, le polymère
-      conçu pour elle prend ses mesures et s'y ajuste. Les chaînes sont des cordes simulées ici, on peut les saisir et les lancer
-   4. Bocal (Discover) : un kilogramme de granulés, versé au défilement, pesé sur une balance ; on peut saisir le bocal et le secouer
-   5. Duo de l'accueil : un casier et un gabarit dans une seule toile, placés sous leurs textes
-   6. Polymère du défi : construit bille après bille selon les réponses (challenge.js) ou selon la fiche d'exemple (accueil)
-   7. Montage : data-offre3d="casier|gabarit|bocal|duo|defi|resultat|exemple"
+/* Synboli, scènes en trois dimensions des deux offres et du défi matériau (sur socle3d.js)
 
-   Aucun texte visible n'est écrit ici : tout vient du HTML. Valeurs et essais sont inventés, les légendes le disent
-   Avec ?capture=1 ou en mouvement réduit, chaque scène pose directement son état final
-   ========================================================================== */
+   data-offre3d : casier (Perform), gabarit et bocal (Discover), duo et exemple (accueil), defi et resultat (défi)
+   Le casier suit le plan d'essais d'offres.js, le polymère du défi suit les réponses de challenge.js
+   Essais et valeurs sont inventés. Avec ?capture=1 ou en mouvement réduit, chaque scène pose son état final */
 
 import { monter3D, borne, melange, lisse, vers, alea, calme } from './socle3d.js';
 
 const doc = document;
 const TAU = Math.PI * 2;
 
-/* 1. Outils */
+/* Outils */
 
 /* ressorts en nombre : valeurs v, vitesses w, cibles c ; raideur et frottement au choix */
 function ressorts(n, raideur, frein) {
@@ -61,7 +50,7 @@ function decaler(c, dx, dy) {
   c.camera.setViewOffset(c.largeur, c.hauteur, -dx * c.largeur, -dy * c.hauteur, c.largeur, c.hauteur);
 }
 
-/* 2. Casier */
+/* Casier */
 
 function creerCasier(c, o) {
   const T = c.T, { cols, lignes, textes } = { ...o }, N = cols * lignes, fin = !c.tactile && !o.leger;
@@ -107,14 +96,14 @@ function creerCasier(c, o) {
     decal.imprimer = () => {
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, k.width, k.height); x.setTransform(e, 0, 0, e, k.width / 2, k.height / 2);
       x.fillStyle = 'rgba(39,40,54,.72)'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = '400 .135px "Plex Mono", monospace'; x.letterSpacing = '0px';
+      x.font = '400 .135px Figtree, sans-serif'; x.letterSpacing = '0px';
       for (let i = 0; i < cols; i++) x.fillText(String(i + 1), (i - (cols - 1) / 2) * PAS, -P / 2 + .19);
       for (let i = 0; i < lignes; i++) x.fillText('ABCDEFGH'[i], -L / 2 + .2, (i - (lignes - 1) / 2) * PAS);
       x.font = '500 .17px Figtree, sans-serif'; x.textAlign = 'left'; x.fillText(textes[0] || '', -L / 2 + MARGE - R, P / 2 - .17);
       x.save(); x.translate(L / 2 - .17, P / 2 - MARGE + R); x.rotate(-Math.PI / 2); x.fillText(textes[1] || '', 0, 0); x.restore();
       tx.needsUpdate = true;
     };
-    decal.imprimer(); if (doc.fonts) Promise.all([doc.fonts.load('500 20px Figtree'), doc.fonts.load('400 20px "Plex Mono"')]).then(() => { decal.imprimer(); c.dessiner(); }, () => {});
+    decal.imprimer(); if (doc.fonts) Promise.all([doc.fonts.load('500 20px Figtree'), doc.fonts.load('400 20px Figtree')]).then(() => { decal.imprimer(); c.dessiner(); }, () => {});
   }
 
   /* lame de verre : le modèle qui passe */
@@ -231,7 +220,7 @@ function sceneCasier(c) {
   };
 }
 
-/* 3. Gabarit */
+/* Gabarit */
 
 const COL = .15;
 /* place les lobes l'un après l'autre, en léger zigzag, centrés sur zéro */
@@ -457,7 +446,7 @@ function sceneGabarit(c) {
   };
 }
 
-/* 4. Bocal */
+/* Bocal */
 
 /* verre : à peine teinté de face, dense sur les bords, et l'éclat des lampes reste plein */
 function verre(c, teinte, face = .045, bord = .66) {
@@ -531,7 +520,7 @@ function sceneBocal(c) {
 
   function afficher(g) {
     if (g === affiche) return; affiche = g; const t = String(g); if (sortie) sortie.textContent = t; c.boite.dataset.masse = t;
-    x.clearRect(0, 0, 640, 176); x.fillStyle = c.sombre ? '#12131b' : '#272836'; x.beginPath(); x.roundRect(4, 4, 632, 168, 22); x.fill(); x.fillStyle = '#e4d7c5'; x.font = '500 118px "Plex Mono", monospace'; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillText(t, 486, 94); x.font = '400 74px "Plex Mono", monospace'; x.fillStyle = 'rgba(228,215,197,.7)'; x.fillText('g', 580, 100); tx.needsUpdate = true;
+    x.clearRect(0, 0, 640, 176); x.fillStyle = c.sombre ? '#12131b' : '#272836'; x.beginPath(); x.roundRect(4, 4, 632, 168, 22); x.fill(); x.fillStyle = '#e4d7c5'; x.font = '500 118px Figtree, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillText(t, 486, 94); x.font = '400 74px Figtree, sans-serif'; x.fillStyle = 'rgba(228,215,197,.7)'; x.fillText('g', 580, 100); tx.needsUpdate = true;
   }
   function tourner(i, dt) {
     const a = i * 3, vx = G.V[a], vy = G.V[a + 1], vz = G.V[a + 2], v = Math.sqrt(vx * vx + vy * vy + vz * vz); if (v < .3) return; const b = i * 4;
@@ -597,7 +586,7 @@ function sceneBocal(c) {
   }
   if (doc.fonts) doc.fonts.ready.then(() => { cadre(); c.dessiner(); }, () => {});
   theme(c.teintes); if (c.calme) remplirTout(); else { dessiner(0); peser(0); poser(); }
-  if (doc.fonts) doc.fonts.load('500 20px "Plex Mono"').then(() => { const v = affiche; affiche = -1; afficher(v); c.dessiner(); }, () => {});
+  if (doc.fonts) doc.fonts.load('500 20px Figtree').then(() => { const v = affiche; affiche = -1; afficher(v); c.dessiner(); }, () => {});
   function theme(t) { mCorps.color.copy(c.sombre ? t.grisClair : t.blanc); mPlateau.color.copy(t.blanc); mCouvercle.color.copy(t.nuit); mVerre.color.copy(t.acier).lerp(t.blanc, .35); clair.set(c.sombre ? 0x63c3ae : 0x1f8f79); sol.regler(); contact.material.opacity = c.sombre ? .6 : .34; const v = affiche; affiche = -1; if (v >= 0) afficher(v); sale = true; dessiner(0); }
   return {
     taille: cadre,
@@ -607,7 +596,7 @@ function sceneBocal(c) {
   };
 }
 
-/* 5. Duo de l'accueil */
+/* Duo de l'accueil */
 
 /* une seule toile derrière les deux colonnes ; chaque objet se place sur l'emplacement que la page lui réserve [data-voie-objet] */
 const SPECS = [[.5, .3, .43, .33, .47], [.34, .5, .31, .46, .38], [.42, .35, .52, .3, .4], [.3, .44, .36, .52, .34]];
@@ -662,7 +651,7 @@ function sceneDuo(c) {
   };
 }
 
-/* 6. Polymère du défi */
+/* Polymère du défi */
 
 /* deux tons pour la chaîne, un pour les propriétés visées */
 const TONS = { '': ['blanc', 'grisClair', 'grisClair'], energy: ['cuivre', 'nuit', 'sable'], water: ['acier', 'blanc', 'nuit'], agriculture: ['vert', 'sable', 'cuivre'], construction: ['anthracite', 'sable', 'acier'], pharma: ['blanc', 'carmin', 'acier'], cosmetics: ['sable', 'cuivre', 'carmin'] };
@@ -817,7 +806,7 @@ function sceneExemple(c) {
   return { image(dt) { if (k < EXEMPLE.length && fiche.classList.contains('est-visible')) { t = t || performance.now(); const passe = (performance.now() - t) / 1000; let neuf = false; while (k < EXEMPLE.length && passe > EXEMPLE[k][0]) { Object.assign(s, EXEMPLE[k++][1]); neuf = true; } if (neuf) poly.definir({ ...s }); } vue.image(dt); }, fixe() { vue.image(0); }, theme: vue.theme };
 }
 
-/* 7. Montage */
+/* Montage */
 
 const REGLAGES = {
   casier: [sceneCasier, { champ: 26, ombres: 6, tournable: true }],

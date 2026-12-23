@@ -1,12 +1,11 @@
-/* Synboli, scènes en trois dimensions des deux offres et du défi matériau (offres3d.js), chargée après socle3d.css
-   1. Commun  2. Perform, casier d'essais  3. Discover, gabarit  4. Discover, bocal  5. Accueil, les deux offres
+/* Synboli, scènes en trois dimensions des deux offres (offres3d.js), chargée après socle3d.css
    Le polymère du défi se place dans challenge.css et accueil.css */
 
-/* 1. Commun */
+/* Commun */
 [data-offre3d] { min-width: 0; }
 [data-offre3d].vise-essai { cursor: pointer; }
 
-/* 2. Perform : la scène déborde de sa colonne vers le bord de la page, le pupitre reste dans la grille */
+/* Perform : la scène déborde de sa colonne vers le bord de la page, le pupitre reste dans la grille */
 .per-plan__scene { position: relative; }
 .per-plan__toile { display: grid; place-items: center; }
 .per-plan__toile .per-plan__zone { width: 100%; max-width: 560px; }
@@ -23,7 +22,7 @@
   .per-plan__toile { position: absolute; inset: -110px calc(-1 * max(var(--marge), (100vw - var(--conteneur-large)) / 2 + var(--marge))) -70px max(-13%, min(0px, (1240px - 100vw) * .45)); height: auto; margin: 0; }
 }
 
-/* 3. Discover, ouverture : même composition que Perform, cinq curseurs pour la spécification */
+/* Discover, ouverture : même composition que Perform, cinq curseurs pour la spécification */
 .dis-spec { display: grid; width: 100%; }
 .dis-spec__scene { position: relative; }
 .dis-spec__toile { display: grid; place-items: center; height: clamp(300px, 84vw, 460px); margin-inline: calc(-1 * var(--marge)); }
@@ -46,7 +45,7 @@
   .dis-spec__toile { position: absolute; inset: -110px calc(-1 * max(var(--marge), (100vw - var(--conteneur-large)) / 2 + var(--marge))) -60px max(-13%, min(0px, (1240px - 100vw) * .45)); height: auto; margin: 0; }
 }
 
-/* 4. Discover, le livrable : la scène reste en place pendant que le bocal se remplit */
+/* Discover, le livrable : la scène reste en place pendant que le bocal se remplit */
 .dis-kilo { position: relative; height: 300vh; }
 .dis-kilo__scene { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
 .dis-kilo__toile { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
@@ -77,7 +76,7 @@
 .dis-kilo:has([data-etat3d="repli"]) [data-kilo-secouer], .capture [data-kilo-secouer] { display: none; }
 @media (prefers-reduced-motion: reduce) { .dis-kilo { height: auto; } .dis-kilo__scene { position: relative; } [data-kilo-secouer] { display: none; } }
 
-/* 5. Accueil, les deux offres : une seule toile derrière les deux colonnes, les textes restent au dessus */
+/* Accueil, les deux offres : une seule toile derrière les deux colonnes, les textes restent au dessus */
 .voies-cadre { position: relative; margin: -72px calc(-1 * var(--marge)) 0; padding: 72px var(--marge) 0; }
 .voies-cadre > .toile3d { pointer-events: none; }
 .voies-cadre [data-voie-objet] { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }

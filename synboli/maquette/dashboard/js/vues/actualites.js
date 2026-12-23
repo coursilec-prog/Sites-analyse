@@ -162,7 +162,7 @@
 
   const collection = C.Collection({
     cle: 'actualites', page: 'news.html', icone: 'actualites', genre: 'f', route: 'nouvelle', champs: ['titre', 'texte', 'etiquette', 'lienTexte'],
-    mots: { titre: 'Actualités', texte: 'Le registre de la page Actualités ; les trois plus récentes paraissent aussi sur l’accueil', nouveau: 'Nouvelle actualité', un: 'Actualité', sans: 'Actualité sans titre', cherche: 'Rechercher une actualité', vide: 'Aucune actualité', videTexte: 'Écrivez la première, en français et en anglais', absent: 'Cette actualité n’existe pas', retour: 'Toutes les actualités' },
+    mots: { titre: 'Actualités', texte: 'Le registre de la page Actualités, les trois plus récentes paraissent aussi sur l’accueil', nouveau: 'Nouvelle actualité', un: 'Actualité', sans: 'Actualité sans titre', cherche: 'Rechercher une actualité', vide: 'Aucune actualité', videTexte: 'Écrivez la première, en français et en anglais', absent: 'Cette actualité n’existe pas', retour: 'Toutes les actualités' },
     modele: () => ({ id: M.id('actu'), date: aujourdhui(), type: 'company', statut: 'brouillon', fr: { titre: '', texte: '' }, en: { titre: '', texte: '' } }),
     etat: (x, p) => (x.statut === 'brouillon' ? ['Brouillon', 'attente', 'brouillon'] : futur(x) ? ['Programmée', 'acier', 'programme'] : p && visible(p) ? ['En ligne', 'vert', 'ligne'] : ['Publiée', 'neutre', 'ligne']),
     choix: { cle: 'type', nom: 'Type d’actualité', tous: 'Tous les types', valeurs: TYPES.map((t) => [t[0], t[1]]) },

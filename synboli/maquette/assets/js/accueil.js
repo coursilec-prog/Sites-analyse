@@ -26,7 +26,7 @@
     var un = function (s) { return ouverture.querySelector(s); };
     var tous = function (s) { return Array.prototype.slice.call(ouverture.querySelectorAll(s)); };
 
-    /* 0.1 Entrée : lignes du titre qui montent sous masque, étiquette qui se décode, chapo ligne à ligne,
+    /* 0.1 Entrée : lignes du titre qui montent sous masque, chapo ligne à ligne,
        boutons, légende, puis la rangée des applications en cascade. La scène 3D suit le même signal
        (la galaxie se déroule du cœur vers le bord). Image fixe : tout est en place, rien ne bouge */
     function lancer() {
@@ -37,13 +37,11 @@
       if (figee) { ouverture.classList.add('est-lancee'); return; }
       if (!gsap) { ouverture.classList.add('est-lancee', 'sans-gsap'); return; }
 
-      var greffons = [window.ScrollTrigger, window.SplitText, window.ScrambleTextPlugin, window.CustomEase].filter(Boolean);
+      var greffons = [window.ScrollTrigger, window.SplitText, window.CustomEase].filter(Boolean);
       if (greffons.length) gsap.registerPlugin.apply(gsap, greffons);
       var courbe = window.CustomEase ? window.CustomEase.create('synboli-ouverture', 'M0,0 C0.2,0.7 0.2,1 1,1') : 'power3.out';
 
       var lignes = tous('.ouverture__titre .ligne > span');
-      var decodes = tous('.ouverture__etiquette [data-decode]');
-      var filet = un('.ouverture__filet');
       var chapo = un('.ouverture__chapo');
       var boutons = tous('.ouverture__boutons .bouton');
       var notes = tous('.ouverture__explorer, .familles3d li, .ouverture__figure .legende');
@@ -53,21 +51,11 @@
       /* états de départ, posés avant de retirer le masque d'attente de la feuille de style */
       gsap.set(lignes, { yPercent: 112 });
       gsap.set([chapo].concat(boutons, notes, entrees), { opacity: 0 });
-      gsap.set(decodes, { opacity: 0 });
-      if (filet) gsap.set(filet, { scaleX: 0, scaleY: 0 });
       if (rangee) gsap.set(rangee, { '--trait': 0 });
       ouverture.classList.add('est-lancee');
 
       var tl = gsap.timeline({ defaults: { ease: courbe } });
       tl.to(lignes, { yPercent: 0, duration: 1.3, stagger: .11, ease: 'expo.out' }, .05);
-      decodes.forEach(function (el, i) {
-        var debut = .2 + i * .32;
-        tl.set(el, { opacity: 1 }, debut);
-        if (window.ScrambleTextPlugin) {
-          tl.to(el, { duration: .95, ease: 'none', scrambleText: { text: el.textContent, chars: 'upperCase', speed: .55, tweenLength: false } }, debut);
-        } else tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: .6 }, debut);
-      });
-      if (filet) tl.to(filet, { scaleX: 1, scaleY: 1, duration: .7 }, .42);
 
       /* chapo : chaque ligne monte sous son masque, puis le texte retrouve son balisage d'origine */
       if (chapo && window.SplitText) {

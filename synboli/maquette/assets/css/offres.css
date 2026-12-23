@@ -1,75 +1,77 @@
-/* Synboli, pages Perform et Discover (chargée après pages.css et industries.css)
-   La page porte .ton-perform ou .ton-discover sur <main> : les règles ne citent que --offre et ses dérivés
+/* Pages Perform et Discover, chargée après pages.css et industries.css
+   <main> porte .ton-perform ou .ton-discover, les règles ne citent que --offre et ses dérivés */
 
-   1. Ouverture et éléments communs aux deux pages (off-)
-   2. Couloirs : qui fait quoi (off-couloirs)
-   3. Perform : plan d'essais interactif (per-plan), piloté par offres.js, mis en relief par offres3d.js
-   4. Discover : dessin de secours de l'ouverture (dis-cible), sous la scène d'offres3d.js
-   5. Capture et mouvement réduit */
-
-/* 1. Ouverture et éléments communs */
-.off-nom { display: flex; align-items: center; gap: 14px; margin-bottom: 1.5rem; font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em; }
-.off-ouverture .titre-page { max-width: 11.5em; font-size: clamp(2.375rem, 4.7vw, 4.375rem); }
-.off-ouverture .titre-page em { display: block; color: var(--offre-texte); }
+/* Ouverture */
+.off-nom { margin-bottom: 1.25rem; font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; }
+.off-ouverture .titre-page { max-width: 10.5em; font-size: clamp(2.375rem, 4.7vw, 4.375rem); text-wrap: balance; }
 @media (min-width: 1000px) {
   .off-ouverture .ouverture-page__grille { grid-template-rows: auto minmax(0, 1fr); row-gap: 0; }
   .off-ouverture .fil { grid-area: 1 / 1 / 2 / 7; margin: 0; }
   .off-ouverture .ouverture-page__texte { grid-row: 2; align-self: center; padding-block: 40px; }
   .off-ouverture .ouverture-page__aside { grid-row: 1 / span 2; }
 }
-.off-reperes { margin-top: clamp(24px, 2.6vw, 36px); font-size: .9375rem; color: var(--texte-doux); }
-main:is(.ton-perform, .ton-discover) .liste-coches > li::before { border-color: var(--offre-texte); }
-.off-chapo { margin-top: 20px; }
-.off-pour { margin-top: 36px; }
-.off-pour .specs__ligne { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-@media (min-width: 560px) { .off-pour .specs__ligne { grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1.25rem; } }
+.off-ouverture .off-reperes { display: grid; gap: 6px; margin-top: clamp(28px, 3vw, 44px); font-size: 1rem; color: var(--texte-doux); }
 
-.off-livres { display: grid; }
-.off-livres > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; align-items: start; padding-block: 16px; border-bottom: 1px solid var(--ligne); }
-.off-livres > li:first-child { padding-top: 0; }
-.off-livres__picto { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 5px; background: var(--offre-fond); color: var(--offre-texte); }
-.off-livres__picto .icone { width: 20px; height: 20px; }
-.off-livres strong { display: block; font-weight: 500; font-size: 1.0625rem; letter-spacing: -.01em; }
-.off-livres strong + span { display: block; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
-.off-encart { background: var(--offre-fond); }
-.off-encart .encart__titre { color: var(--offre-texte); }
-.off-encart .lien-fleche { justify-self: start; }
-.off-encart .sceau .icone { width: calc(var(--cote) * .78); height: calc(var(--cote) * .78); }
-main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-color: var(--offre); background: var(--offre); box-shadow: 0 0 0 4px rgba(var(--offre-rgb), .18); }
+/* Pour qui : la première phrase porte la section */
+.off-pour__grille { display: grid; gap: 28px var(--gouttiere); }
+.off-pour__texte { display: grid; gap: 22px; max-width: 40rem; font-size: 1.0625rem; line-height: 1.6; }
+.off-pour__texte > p:first-child { margin-bottom: 8px; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.28; letter-spacing: -.018em; text-wrap: balance; }
+.off-pour__applis a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--ligne-forte); transition: text-decoration-color .2s; }
+.off-pour__applis a:hover { text-decoration-color: currentColor; }
+@media (min-width: 900px) { .off-pour__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); } .off-pour__grille > h2 { grid-column: 1 / span 5; } .off-pour__texte { grid-column: 7 / span 6; } }
 
-.off-colonne { display: flex; align-items: center; gap: 12px; }
-.off-colonne .sol-comparatif__num { margin-bottom: 2px; }
-.off-croise .off-nom { margin-bottom: 1rem; }
+/* Livrables : trois mots en grand */
+.off-livre__liste { display: grid; gap: clamp(28px, 3.4vw, 48px); margin-top: clamp(40px, 5vw, 72px); }
+.off-livre__liste > div { display: grid; gap: 8px var(--gouttiere); }
+.off-livre__liste dt { font-size: clamp(2.25rem, 5.4vw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; color: var(--offre-texte); }
+.off-livre__liste dd { max-width: 22em; font-size: 1.0625rem; line-height: 1.5; }
+@media (min-width: 900px) { .off-livre__liste > div { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: baseline; } .off-livre__liste dt { grid-column: 1 / span 7; } .off-livre__liste dd { grid-column: 8 / span 5; } }
 
-/* Durées annoncées de Discover, sur un an */
-.off-frise { display: grid; margin-top: clamp(32px, 4vw, 52px); border-top: 1px solid var(--encre); }
-.off-frise__ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: baseline; padding-block: 22px; border-bottom: 1px solid var(--ligne); }
-.off-frise__nom { font-weight: 500; font-size: 1.0625rem; letter-spacing: -.01em; }
-.off-frise__duree { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.off-frise__piste { position: relative; grid-column: 1 / -1; align-self: center; height: 14px;
-  background: linear-gradient(var(--ligne-forte), var(--ligne-forte)) 0 50% / 100% 1px no-repeat, linear-gradient(to right, var(--ligne-forte) 1px, transparent 1px) 0 0 / calc((100% - 1px) / 4) 100% repeat-x; }
-.off-frise__plage { position: absolute; top: 3px; bottom: 3px; left: calc(var(--de) / 12 * 100%); width: calc((var(--a) - var(--de)) / 12 * 100%); border-radius: 2px; background: var(--offre); transform-origin: left; }
-.off-frise__piste::before { content: ''; position: absolute; top: 6px; left: 0; width: calc(var(--de) / 12 * 100%); height: 2px; background: var(--offre); }
-.off-frise__graduations { position: relative; height: 1.5em; margin-top: 10px; font-family: var(--mono); font-size: .6875rem; line-height: 1.5; color: var(--texte-doux); }
+/* Durées de Discover sur un an */
+.off-frise { display: grid; gap: clamp(36px, 4.4vw, 64px); margin-top: clamp(40px, 5vw, 72px); }
+.off-frise__ligne { display: grid; gap: 4px 24px; }
+.off-frise__duree { font-size: clamp(2.25rem, 5.4vw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.off-frise__nom { font-size: 1.0625rem; line-height: 1.5; }
+.off-frise__piste { position: relative; height: 10px; margin-top: 16px; border-radius: 5px; background: var(--ligne); }
+.off-frise__plage { position: absolute; inset-block: 0; left: calc(var(--de) / 12 * 100%); width: calc((var(--a) - var(--de)) / 12 * 100%); border-radius: 5px; background: var(--offre-texte); transform-origin: left; }
+.off-frise__graduations { position: relative; height: 1.5em; margin-top: calc(-1 * clamp(20px, 3vw, 44px)); font-size: .875rem; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--texte-doux); }
 .off-frise__graduations > span { position: absolute; left: calc(var(--x) / 12 * 100%); transform: translateX(-50%); white-space: nowrap; }
 .off-frise__graduations > span:first-child { transform: none; }
 .off-frise__graduations > span:last-child { transform: translateX(-100%); }
-.off-frise .legende { margin-top: 14px; }
-@media (min-width: 900px) {
-  .off-frise__ligne { grid-template-columns: 10.5rem minmax(0, 1fr) 8rem; align-items: center; }
-  .off-frise__piste { grid-column: 2; }
-  .off-frise__duree { text-align: right; }
-  .off-frise__graduations { margin-inline: calc(10.5rem + 24px) calc(8rem + 24px); }
-}
-.js .off-frise .off-frise__plage { transform: scaleX(0); transition: transform 1.1s var(--courbe) calc(.5s + var(--i, 0) * .2s); }
-.js .off-frise .off-frise__piste::before { transform: scaleX(0); transform-origin: left; transition: transform .6s var(--courbe) calc(.05s + var(--i, 0) * .2s); }
-.js .off-frise.est-visible .off-frise__plage, .js .off-frise.est-visible .off-frise__piste::before { transform: none; }
+@media (min-width: 900px) { .off-frise__ligne { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; } .off-frise__piste { grid-column: 1 / -1; } }
+.off-duree__exemple { max-width: 34em; margin-top: clamp(40px, 5vw, 72px); font-size: 1.0625rem; line-height: 1.6; }
+.js .off-frise .off-frise__plage { transform: scaleX(0); transition: transform 1.1s var(--courbe) calc(.2s + var(--i, 0) * .25s); }
+.js .off-frise.est-visible .off-frise__plage { transform: none; }
 
-/* 2. Couloirs : deux bandes, « With you » et « With Synboli » ; la boucle passe de l'une à l'autre
-   Sur ordinateur les bandes sont horizontales, sur téléphone elles sont côte à côte et la lecture descend */
-.off-couloirs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto repeat(4, minmax(148px, auto)); margin-top: clamp(32px, 4vw, 52px); }
+/* Comparatif */
+.off-comparer .sol-comparatif { min-width: 0; }
+.off-comparer .sol-comparatif__nom { font-size: clamp(1.375rem, 2.2vw, 2rem); letter-spacing: -.022em; line-height: 1.15; }
+.off-comparer a.sol-comparatif__nom { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.off-comparer .sol-comparatif :is(td, thead th):not(:first-child) { padding-inline: 0 32px; }
+.off-comparer .sol-comparatif tr > :is(td, th) { background: none !important; }
+.off-comparer .sol-comparatif tbody th { font-size: .9375rem; line-height: 1.5; }
+.off-comparer .sol-comparatif td { font-size: 1.0625rem; }
+
+/* Démarrer */
+.off-debut__grille { display: grid; gap: 48px var(--gouttiere); }
+.off-debut .boutons { align-items: center; gap: 16px 28px; margin-top: 32px; }
+.off-debut__liste { display: grid; gap: 36px; }
+.off-debut__liste h3 { font-size: 1.375rem; font-weight: 500; line-height: 1.25; letter-spacing: -.018em; }
+.off-debut__liste p { max-width: 32em; margin-top: 8px; font-size: 1.0625rem; line-height: 1.55; color: var(--texte-doux); }
+@media (min-width: 900px) { .off-debut__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); } .off-debut__tete { grid-column: 1 / span 5; } .off-debut__liste { grid-column: 7 / span 6; } }
+.off-suite { padding-bottom: clamp(48px, 6vw, 96px); }
+
+/* Qui fait quoi : deux bandes, le client et Synboli, et le travail qui passe de l'une à l'autre
+   Horizontales sur ordinateur, côte à côte sur téléphone */
+.off-roles .chapo { margin-top: 20px; }
+.off-couloirs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto repeat(4, minmax(148px, 1fr)); margin-top: clamp(32px, 4vw, 56px); }
+@media (min-width: 1100px) {
+  .off-roles--cote .off-roles__grille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gouttiere); align-items: center; }
+  .off-roles--cote .off-roles__texte { grid-column: 1 / span 4; }
+  .off-roles--cote .off-couloirs { grid-column: 5 / span 8; margin-top: 0; }
+}
 .off-couloirs__liste { display: contents; }
-.off-couloirs__nom { z-index: 1; align-self: start; padding: 14px 14px 0; font-family: var(--police); font-size: .8125rem; line-height: 1.4; }
+.off-couloirs__nom { z-index: 1; align-self: start; padding: 14px 14px 0; font-size: .9375rem; font-weight: 500; line-height: 1.4; }
 .off-couloirs__nom--vous { grid-area: 1 / 1; color: var(--texte-doux); }
 .off-couloirs__nom--nous { grid-area: 1 / 2; color: var(--offre-texte); }
 .off-couloirs::before, .off-couloirs::after { content: ''; grid-row: 1 / 6; border-radius: var(--rayon); }
@@ -79,17 +81,14 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 .off-couloirs__traits--large { display: none; }
 .off-trait { fill: none; stroke: var(--offre-texte); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .off-trait--retour { stroke-dasharray: 2 6; stroke-linecap: round; }
-.off-noeud { z-index: 2; display: grid; gap: 4px; align-content: start; place-self: center; width: calc(100% - 32px); padding: 14px; border: 1px solid var(--ligne-forte); border-radius: var(--rayon); background: var(--blanc); }
+.off-noeud { z-index: 2; display: grid; gap: 4px; align-content: start; place-self: center; width: calc(100% - 32px); margin-block: 10px; padding: 14px; border-radius: var(--rayon); background: var(--blanc); box-shadow: 0 1px 2px rgba(var(--voile-rgb), .1), 0 10px 26px -14px rgba(var(--voile-rgb), .3); }
 .off-noeud--1 { grid-area: 2 / 1; } .off-noeud--2 { grid-area: 3 / 2; } .off-noeud--3 { grid-area: 4 / 2; } .off-noeud--4 { grid-area: 5 / 1; }
-.off-noeud__tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: var(--offre-texte); }
-.off-noeud__tete .icone { width: 22px; height: 22px; }
-.off-noeud__titre { font-size: 1.0625rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
-.off-noeud__texte { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
-.off-couloirs__retour { z-index: 2; grid-area: 3 / 1 / 5 / 2; place-self: center; margin: 0 6px; padding: 6px 2px; background: var(--papier); font-family: var(--police); font-size: .8125rem; line-height: 1.5; text-align: center; color: var(--offre-texte); }
+.off-noeud__titre { font-size: 1.1875rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
+.off-noeud__texte { font-size: .9375rem; line-height: 1.45; color: var(--texte-doux); }
+.off-couloirs__retour { z-index: 2; grid-area: 3 / 1 / 5 / 2; place-self: center; margin: 0 6px; padding: 6px 2px; background: var(--papier); font-size: .8125rem; line-height: 1.5; text-align: center; color: var(--offre-texte); }
 .off-couloirs--boucle .off-couloirs__retour { grid-area: 5 / 2; align-self: end; margin: 0 0 10px 5px; background: none; }
-.off-couloirs .legende { grid-column: 1 / -1; grid-row: 6; margin-top: 16px; }
 @media (min-width: 720px) {
-  .off-couloirs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(226px, auto)); }
+  .off-couloirs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(212px, 1fr)); }
   .off-couloirs::before { grid-area: 1 / 1 / 2 / -1; margin: 0 0 5px; }
   .off-couloirs::after { grid-area: 2 / 1 / 3 / -1; margin: 5px 0 0; }
   .off-couloirs__nom--vous { grid-area: 1 / 1; padding: 16px; }
@@ -97,18 +96,16 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
   .off-couloirs__traits { grid-area: 1 / 1 / 3 / -1; }
   .off-couloirs__traits--large { display: block; }
   .off-couloirs__traits--etroit { display: none; }
-  .off-noeud { width: calc(100% - 24px); }
+  .off-noeud { width: calc(100% - 24px); padding: 18px; }
   .off-noeud--1 { grid-area: 1 / 1; } .off-noeud--2 { grid-area: 2 / 2; } .off-noeud--3 { grid-area: 2 / 3; } .off-noeud--4 { grid-area: 1 / 4; }
-  .off-noeud:is(.off-noeud--1, .off-noeud--4) { transform: translateY(10px); }
   .off-couloirs__retour { grid-area: 1 / 2 / 2 / 4; max-width: none; margin: 0; padding: 6px 10px; }
   .off-couloirs--boucle .off-couloirs__retour { grid-area: 2 / 2 / 3 / 4; align-self: end; margin: 0; padding: 4px 10px; background: var(--offre-fond); }
-  .off-couloirs .legende { grid-row: 3; }
 }
 .js .off-couloirs[data-revele] .off-couloirs__traits { clip-path: inset(-4px 100% -4px -4px); transition: clip-path 1.5s cubic-bezier(.6, 0, .2, 1) .2s; }
 .js .off-couloirs[data-revele].est-visible .off-couloirs__traits { clip-path: inset(-4px); }
 @media (max-width: 719.98px) { .js .off-couloirs[data-revele]:not(.est-visible) .off-couloirs__traits { clip-path: inset(-4px -4px 100% -4px); } }
 
-/* 3. Perform : plan d'essais
+/* Perform, plan d'essais
    Une case par essai possible ; la taille dit la décision (grande : à lancer, petite : à éviter), la couleur dit l'attente du modèle,
    le point plein dit que le résultat est déjà dans les données ; data-phase 0 : données seules, 1 : prédiction, 2 : décision */
 .per-plan { display: grid; width: 100%; }
@@ -122,7 +119,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 .per-plan__chiffre { min-width: 1.2em; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 500; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .per-plan__mot { font-size: .9375rem; color: var(--texte-doux); }
 .per-plan__zone { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; }
-.per-plan__axe { font-family: var(--police); font-size: .75rem; line-height: 1.4; color: var(--texte-doux); }
+.per-plan__axe { font-size: .75rem; line-height: 1.4; color: var(--texte-doux); }
 .per-plan__axe--y { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; }
 .per-plan__axe--x { grid-column: 2; }
 .per-plan__grille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding: 5px; border-left: 1px solid var(--ligne-forte); border-bottom: 1px solid var(--ligne-forte); min-height: 178px; touch-action: manipulation; }
@@ -161,7 +158,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
   .per-plan__grille { padding: 2px; }
 }
 
-/* 4. Discover, dessin de secours : cinq propriétés, une fenêtre par propriété ; les matériaux actuels en manquent une, le polymère livré passe partout */
+/* Discover, dessin de secours : cinq propriétés, une fenêtre par propriété ; les matériaux actuels en manquent une, le polymère livré passe partout */
 .dis-axe { stroke: var(--ligne-forte); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .dis-fenetre { fill: var(--offre-fond); stroke: var(--offre); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .dis-ligne { fill: none; stroke-width: 1.25; stroke-linecap: round; vector-effect: non-scaling-stroke; }
@@ -174,7 +171,7 @@ main:is(.ton-perform, .ton-discover) .etape--retenue .etape__noeud { border-colo
 .dis-retenu .dis-point { fill: var(--offre); stroke: var(--blanc); stroke-width: 2; }
 .dis-coche { fill: none; stroke: var(--blanc); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 5. Capture et mouvement réduit : état final immédiat */
+/* Capture et mouvement réduit : état final immédiat */
 .capture :is(.per-plan, .dis-cible, .off-frise, .off-couloirs) :is(*, *::before, *::after) { transition: none !important; }
 .capture .off-couloirs[data-revele] .off-couloirs__traits { clip-path: none !important; }
 @media (prefers-reduced-motion: reduce) { .js .off-couloirs[data-revele] .off-couloirs__traits { clip-path: none; } }

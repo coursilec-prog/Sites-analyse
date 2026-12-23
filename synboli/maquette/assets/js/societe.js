@@ -13,12 +13,6 @@
     /* 1. Sommaire collant */
     var sommaire = doc.querySelector('[data-tec-sommaire]');
     if (sommaire) {
-      var barre = sommaire.querySelector('[data-tec-progression]');
-      var cibles = Array.prototype.map.call(sommaire.querySelectorAll('a[href^="#"]'), function (a) {
-        return doc.getElementById(a.getAttribute('href').slice(1));
-      }).filter(Boolean);
-      var premiere = cibles[0];
-      var derniere = cibles[cibles.length - 1];
       var attente = false;
       var mesurer = function () {
         attente = false;
@@ -26,12 +20,6 @@
         var haut = parseFloat(style.top);
         var colle = style.position === 'sticky' && !isNaN(haut) && sommaire.getBoundingClientRect().top <= haut + .5;
         sommaire.classList.toggle('est-colle', colle);
-        if (!barre || !premiere || !derniere) return;
-        var y = window.scrollY;
-        var debut = premiere.getBoundingClientRect().top + y - window.innerHeight * .32;
-        var fin = derniere.getBoundingClientRect().bottom + y - window.innerHeight;
-        var p = Math.min(1, Math.max(0, (y - debut) / Math.max(1, fin - debut)));
-        barre.style.transform = 'scaleX(' + p.toFixed(4) + ')';
       };
       window.addEventListener('scroll', function () {
         if (!attente) { attente = true; requestAnimationFrame(mesurer); }

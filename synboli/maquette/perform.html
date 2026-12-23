@@ -23,11 +23,10 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=38a0226c">
-<link rel="stylesheet" href="assets/css/motion.css?v=e8679ee0">
-<link rel="stylesheet" href="assets/css/photos.css?v=30de2601">
-<link rel="stylesheet" href="assets/css/architecture.css?v=39434fde">
+<link rel="stylesheet" href="assets/css/style.css?v=43831271">
+<link rel="stylesheet" href="assets/css/motion.css?v=f3a2f517">
+<link rel="stylesheet" href="assets/css/photos.css?v=57b1c4bd">
+<link rel="stylesheet" href="assets/css/architecture.css?v=33070652">
 <link rel="stylesheet" href="assets/css/socle3d.css?v=0f5eabe2">
 <link rel="stylesheet" href="assets/css/relief3d.css?v=a4b0d6b1">
 <link rel="stylesheet" href="assets/css/sombre.css?v=c5b81b4c">
@@ -35,10 +34,10 @@
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="assets/css/pages.css?v=c7ac199a">
-<link rel="stylesheet" href="assets/css/industries.css?v=2ac24617">
-<link rel="stylesheet" href="assets/css/offres3d.css?v=101fc387">
-<link rel="stylesheet" href="assets/css/offres.css?v=dae84410">
+<link rel="stylesheet" href="assets/css/pages.css?v=b75e17b8">
+<link rel="stylesheet" href="assets/css/industries.css?v=6cf7d437">
+<link rel="stylesheet" href="assets/css/offres3d.css?v=f5308049">
+<link rel="stylesheet" href="assets/css/offres.css?v=3cf68279">
 </head>
 <body data-sans-appel>
 <!-- entete -->
@@ -58,13 +57,12 @@
           <div class="mega mega--offres" id="panneau-offres" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
-                <p class="surtitre">Offers</p>
                 <p class="mega__titre">Two ways to work with us</p>
-                <a class="lien-fleche" href="perform.html#compare">Compare the two offers<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="lien-fleche" href="perform.html#compare">Compare the two offers</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre ton-perform" href="perform.html" aria-current="page"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Improve a product</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
-              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Meet a specification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html" aria-current="page"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Improve a product</span><span class="mega__nom">Perform</span><span class="mega__resume">Your R&amp;D data becomes a model that tells you which trials to run, and which to skip</span><span class="mega__livre">Database, trained model, software</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Meet a specification</span><span class="mega__nom">Discover</span><span class="mega__resume">A new polymer designed, synthesised and tested in our lab when no current material fits</span><span class="mega__livre">A validated polymer, up to 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -75,17 +73,16 @@
           <div class="mega" id="panneau-applications" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
-                <p class="surtitre">Applications</p>
-                <p class="mega__titre">Your application, our discovery platform</p>
-                <a class="lien-fleche" href="challenge.html">Start from your application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Applications</p>
+                <a class="lien-fleche" href="challenge.html">Start from your application</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Energy and batteries<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymer electrolytes, electrode binders and membranes</span></span></a></li>
-              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Water treatment<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Filtration membranes, flocculants and ion exchange resins</span></span></a></li>
-              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Coatings and mulch films that leave no microplastics in the soil</span></span></a></li>
-              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
-              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
-              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
+              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Energy and batteries</span><span class="mega__resume">Polymer electrolytes, electrode binders and membranes</span></span></a></li>
+              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Water treatment</span><span class="mega__resume">Filtration membranes, flocculants and ion exchange resins</span></span></a></li>
+              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture</span><span class="mega__resume">Coatings and mulch films that leave no microplastics in the soil</span></span></a></li>
+              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction</span><span class="mega__resume">Concrete additives, sealants, insulation foams and flooring</span></span></a></li>
+              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharma</span><span class="mega__resume">Polymers for drug delivery, from transdermal patches to injectable hydrogels</span></span></a></li>
+              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmetics</span><span class="mega__resume">Biodegradable film formers, hydrogels and fixative polymers</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -101,12 +98,11 @@
         <span class="langues__courant" lang="en" aria-current="true">EN</span>
         <a class="langues__lien" href="fr/perform.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
       </div>
-      <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="bouton bouton--petit entete__cta" href="challenge.html">Submit a challenge</a>
       <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Dark theme"><span class="theme-bascule__piste" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16"><path d="M13.2 9.9A5.8 5.8 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><span class="theme-bascule__disque"></span></span></button>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
   </div>
-  <span class="entete__progression" aria-hidden="true"><span data-progression></span></span>
 </header>
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Main menu">
@@ -120,7 +116,7 @@
       <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
-      <p class="surtitre">Applications</p>
+      <p class="menu-mobile__titre">Applications</p>
       <ul class="menu-mobile__industries">
         <li><a href="energy.html">Energy and batteries</a></li>
         <li><a href="water.html">Water treatment</a></li>
@@ -131,7 +127,7 @@
       </ul>
     </div>
     <div class="menu-mobile__bloc menu-mobile__actions">
-      <a class="bouton bouton--bloc" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="bouton bouton--bloc" href="challenge.html">Submit a challenge</a>
       <div class="langues menu-mobile__langues" role="group" aria-label="Language">
         <span class="langues__courant" lang="en" aria-current="true">EN</span>
         <a class="langues__lien" href="fr/perform.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
@@ -156,7 +152,7 @@
 
 <main id="content" class="ton-perform">
 
-  <!-- 1. Ouverture -->
+  <!-- Ouverture -->
   <section class="ouverture-page ouverture-page--visuel off-ouverture" aria-labelledby="titre-page">
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Breadcrumb">
@@ -167,14 +163,14 @@
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="off-nom"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span data-e="k113">Synboli Perform</span></p>
-        <h1 class="titre-page" id="titre-page" data-e="k114">Improve a product <em>with your own R&amp;D data</em></h1>
+        <p class="off-nom" data-e="k113">Synboli Perform</p>
+        <h1 class="titre-page" id="titre-page" data-e="k209">Improve a product with your own R&amp;D data</h1>
         <p class="chapo" data-e="k115">We turn your data into a model that tells you which trials to run, and which to skip</p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html#s=data&amp;e=1"><span data-iso data-e="k6">Start a Perform challenge</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="bouton bouton--contour" href="#steps" data-e="k7">See the steps</a>
+          <a class="bouton" href="challenge.html#s=data&amp;e=1" data-e="k6">Start a Perform challenge</a>
+          <a class="bouton bouton--contour" href="#steps" data-e="k210">See how it works</a>
         </div>
-        <ul class="liste-coches off-reperes"><li data-e="k116">Your data and your tests stay with you</li><li data-e="k117">AI only, no new material needed</li></ul>
+        <ul class="off-reperes"><li data-e="k116">Your data and your tests stay with you</li><li data-e="k117">AI only, no new material needed</li></ul>
       </div>
       <div class="ouverture-page__aside">
         <figure class="per-plan" data-plan data-sans-mouvement>
@@ -197,11 +193,11 @@
               <output for="plan-budget" data-plan-valeur data-e="k126">10</output>
             </div>
             <div class="per-plan__lecture">
-              <p data-plan-lecture data-e="k199">Pick a trial to run it: its result joins your data and the plan updates</p>
+              <p data-plan-lecture data-e="k199">Pick a trial to run it, its result joins your data and the plan updates</p>
               <button class="per-plan__reprise" type="button" data-plan-reprise hidden>Start over</button>
             </div>
             <ul hidden data-plan-textes>
-              <li data-cas="repos">Pick a trial to run it: its result joins your data and the plan updates</li>
+              <li data-cas="repos">Pick a trial to run it, its result joins your data and the plan updates</li>
               <li data-cas="prometteur">Run, the model expects a strong result here</li>
               <li data-cas="instructif">Run, little is known here and the result will teach the model</li>
               <li data-cas="proche">Skip, too close to results you already have</li>
@@ -217,147 +213,100 @@
     </div>
   </section>
 
-
-  <!-- 2. L'offre, avec sommaire collant -->
-  <div class="section section--filet sol-section-offres">
-    <div class="conteneur conteneur--large">
-      <div class="avec-sommaire">
-        <nav class="sommaire" aria-label="On this page" data-sommaire>
-          <p class="sommaire__titre" aria-hidden="true" data-e="k112">On this page</p>
-          <ol class="sommaire__liste">
-            <li><a href="#for-whom"><span data-iso data-e="k11">For whom</span></a></li>
-            <li><a href="#steps"><span data-iso data-e="k12">Steps and deliverables</span></a></li>
-            <li><a href="#who-does-what"><span data-iso data-e="k128">Who does what</span></a></li>
-            <li><a href="#compare"><span data-iso data-e="k14">Compare the offers</span></a></li>
-            <li><a href="#start"><span data-iso data-e="k15">How a project starts</span></a></li>
-          </ol>
-        </nav>
-        <div class="avec-sommaire__corps">
-          <section class="partie" id="for-whom" aria-labelledby="titre-for-whom">
-            <p class="surtitre"><span data-iso data-e="k18">For whom</span></p>
-            <h2 class="titre-section" id="titre-for-whom" data-e="k129">You have the product, <em>and the data behind it</em></h2>
-            <dl class="specs off-pour">
-              <div class="specs__ligne"><dt data-e="k130">The need</dt><dd data-e="k131">You want to improve a product using your own R&amp;D data</dd></div>
-              <div class="specs__ligne"><dt data-e="k22">Starting point</dt><dd data-e="k132">The results you already have on that product, for example formulations, process settings and measured properties</dd></div>
-              <div class="specs__ligne"><dt data-e="k133">New material</dt><dd data-e="k134">None needed, Perform is AI only</dd></div>
-              <div class="specs__ligne"><dt data-e="k26">Applications</dt><dd><ul class="pastilles"><li><a class="pastille pastille--lien" href="energy.html" data-e="k27">Energy and batteries</a></li><li><a class="pastille pastille--lien" href="water.html" data-e="k28">Water treatment</a></li><li><a class="pastille pastille--lien" href="agriculture.html" data-e="k29">Agriculture</a></li><li><a class="pastille pastille--lien" href="construction.html" data-e="k30">Construction</a></li><li><a class="pastille pastille--lien" href="pharma.html" data-e="k31">Pharma</a></li><li><a class="pastille pastille--lien" href="cosmetics.html" data-e="k32">Cosmetics</a></li></ul></dd></div>
-            </dl>
-          </section>
-
-          <section class="partie" id="steps" aria-labelledby="titre-steps">
-            <p class="surtitre"><span data-iso data-e="k33">Steps and deliverables</span></p>
-            <h2 class="titre-section" id="titre-steps" data-e="k135">From your data <em>to your next trials</em></h2>
-            <div class="sol-offre__corps">
-              <div class="sol-offre__etapes">
-                <h3 class="sol-etiquette" data-e="k35">What we do</h3>
-                <ol class="etapes sol-etapes">
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k202">Step 1</p><h4 class="etape__titre" data-e="k136">Your R&amp;D data</h4><p class="etape__texte" data-e="k137">We start from the results you already have on the product to improve, good and bad alike</p></li>
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k203">Step 2</p><h4 class="etape__titre" data-e="k138">Database</h4><p class="etape__texte" data-e="k139">Those results are organised into one database that a model can learn from</p></li>
-                  <li class="etape"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k204">Step 3</p><h4 class="etape__titre" data-e="k140">Trained model</h4><p class="etape__texte" data-e="k141">We train an AI model on it, so that it predicts the result of a trial before you run it</p></li>
-                  <li class="etape etape--retenue"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k205">Step 4</p><h4 class="etape__titre" data-e="k142">Run or skip</h4><p class="etape__texte" data-e="k143">The model tells you which trials to run and which to skip, and your team carries out the tests</p></li>
-                </ol>
-              </div>
-              <div class="sol-offre__cote">
-                <div class="sol-offre__recu">
-                  <h3 class="sol-etiquette" data-e="k44">What you receive</h3>
-                  <ul class="off-livres">
-                    <li><span class="off-livres__picto"><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg></span><span><strong data-e="k144">Database</strong><span data-e="k145">Your R&amp;D results, organised in one place</span></span></li>
-                    <li><span class="off-livres__picto"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><span><strong data-e="k146">Trained model</strong><span data-e="k147">It has learned from your data, for your product</span></span></li>
-                    <li><span class="off-livres__picto"><svg class="icone" aria-hidden="true"><use href="#i-screen"/></svg></span><span><strong data-e="k148">Software</strong><span data-e="k149">To choose the next trials with the model</span></span></li>
-                  </ul>
-                </div>
-                <aside class="encart off-encart ton-discover" aria-labelledby="titre-aussi">
-                  <p class="encart__titre"><span class="sceau sceau--petit"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span data-iso data-e="k150">Synboli Discover</span></p>
-                  <p class="titre-s" id="titre-aussi" data-e="k151">When the answer is a new material</p>
-                  <p class="doux petit" data-e="k152">If no current material can reach your target, more trials on the same product will not get there: that is where Discover begins</p>
-                  <a class="lien-fleche" href="discover.html"><span data-iso data-e="k105">See Discover</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-                </aside>
-              </div>
-            </div>
-            <div class="sol-offre__appel">
-              <a class="bouton" href="challenge.html#s=data&amp;e=1"><span data-iso data-e="k50">Start a Perform challenge</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              <p class="sol-offre__aide" data-e="k51">Opens the challenge builder with this starting point selected</p>
-            </div>
-          </section>
-
-          <section class="partie" id="who-does-what" aria-labelledby="titre-who-does-what">
-            <p class="surtitre"><span data-iso data-e="k153">Who does what</span></p>
-            <h2 class="titre-section" id="titre-who-does-what" data-e="k154">Your data and your tests <em>stay with you</em></h2>
-            <p class="chapo off-chapo" data-e="k155">We work on the database and the model, your team keeps the bench</p>
-            <figure class="off-couloirs" data-revele="couloirs">
-              <p class="off-couloirs__nom off-couloirs__nom--vous" data-e="k156">Stays with you</p>
-              <p class="off-couloirs__nom off-couloirs__nom--nous" data-e="k157">Our work</p>
-              <svg class="off-couloirs__traits off-couloirs__traits--large" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="off-trait" d="M50 50V150H350V50"/><path class="off-trait off-trait--retour" d="M350 50H50"/></svg>
-              <svg class="off-couloirs__traits off-couloirs__traits--etroit" viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="off-trait" d="M50 50H150V350H50"/><path class="off-trait off-trait--retour" d="M50 350V50"/></svg>
-              <ol class="off-couloirs__liste">
-                <li class="off-noeud off-noeud--1"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-sheet"/></svg></span><h3 class="off-noeud__titre" data-e="k158">R&amp;D data</h3><p class="off-noeud__texte" data-e="k159">The results you already have</p></li>
-                <li class="off-noeud off-noeud--2"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg></span><h3 class="off-noeud__titre" data-e="k160">Database</h3><p class="off-noeud__texte" data-e="k161">Your results, ready for a model</p></li>
-                <li class="off-noeud off-noeud--3"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg></span><h3 class="off-noeud__titre" data-e="k162">Trained model</h3><p class="off-noeud__texte" data-e="k163">It ranks the trials still to run</p></li>
-                <li class="off-noeud off-noeud--4"><span class="off-noeud__tete"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg></span><h3 class="off-noeud__titre" data-e="k164">Selected trials</h3><p class="off-noeud__texte" data-e="k165">Your team runs them, and skips the rest</p></li>
-              </ol>
-              <p class="off-couloirs__retour" data-e="k166">New results feed the data</p>
-              <figcaption class="legende"><span data-e="k167">How the work is shared in a Perform project</span></figcaption>
-            </figure>
-          </section>
-
-          <section class="partie sol-compare" id="compare" aria-labelledby="titre-compare">
-            <p class="surtitre"><span data-iso data-e="k62">Compare</span></p>
-            <h2 class="titre-section" id="titre-compare" data-e="k63">The two offers <em>side by side</em></h2>
-            <div class="tableau-defile sol-comparatif__defile" role="region" aria-label="Comparison of the two offers" tabindex="0">
-              <table class="tableau sol-comparatif" role="table">
-                <caption><span data-e="k168">Two ways to work with us</span></caption>
-                <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"><span class="visuellement-cache" data-e="k66">Criterion</span></th><th role="columnheader" scope="col" class="ton-perform"><span class="off-colonne"><span class="sceau sceau--petit"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="sol-comparatif__num" data-e="k169">This page</span><span class="sol-comparatif__nom" data-e="k69">Perform</span></span></span></th><th role="columnheader" scope="col" class="ton-discover"><span class="off-colonne"><span class="sceau sceau--petit"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="sol-comparatif__num" data-e="k107">Other offer</span><a class="sol-comparatif__nom" href="discover.html" data-e="k67">Discover</a></span></span></th></tr></thead>
-                <tbody role="rowgroup">
-                <tr role="row"><th role="rowheader" scope="row" data-e="k170">The need</th><td role="cell" data-e="k171">You want to improve a product using your own R&amp;D data</td><td role="cell" data-e="k172">You have a specification that no current material meets</td></tr>
-                <tr role="row"><th role="rowheader" scope="row" data-e="k173">What we do</th><td role="cell" data-e="k174">We turn your data into a model that tells you which trials to run, and which to skip</td><td role="cell" data-e="k175">We design, validate and deliver 1 kg of the qualified polymer</td></tr>
-                <tr role="row"><th role="rowheader" scope="row" data-e="k176">Tests</th><td role="cell" data-e="k177">They stay with you, with your data</td><td role="cell" data-e="k178">They run in our lab, with design and synthesis</td></tr>
-                <tr role="row"><th role="rowheader" scope="row" data-e="k179">New material</th><td role="cell" data-e="k180">None needed, AI only</td><td role="cell" data-e="k201">A new polymer, using our patented boron chemistry when it helps</td></tr>
-                <tr class="sol-comparatif__accent" role="row"><th role="rowheader" scope="row" data-e="k182">Delivered</th><td role="cell" class="sol-comparatif__livre" data-e="k183">Database, trained model, software</td><td role="cell" class="sol-comparatif__livre" data-e="k184">A validated polymer, up to 1 kg</td></tr>
-                <tr class="sol-comparatif__liens" role="row"><th role="rowheader" scope="row" data-e="k88">Challenge builder</th><td role="cell"><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=data&amp;e=1"><span data-iso data-e="k185">Start from your data</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td><td role="cell"><a class="lien-fleche sol-comparatif__lien" href="challenge.html#s=spec&amp;e=1"><span data-iso data-e="k186">Start from a specification</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="partie sol-debut" id="start" aria-labelledby="titre-start">
-            <p class="surtitre"><span data-iso data-e="k91">First steps</span></p>
-            <h2 class="titre-section" id="titre-start" data-e="k92">How a project <em>starts</em></h2>
-            <ol class="etapes sol-debut__etapes" style="--n:3" data-revele>
-                  <li class="etape" style="--i:0"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k206">Step 1</p><h3 class="etape__titre" data-e="k94">Describe the challenge</h3><p class="etape__texte" data-e="k187">Use the challenge builder, or write to us with the product to improve and the data you have</p></li>
-                  <li class="etape" style="--i:1"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k207">Step 2</p><h3 class="etape__titre" data-e="k96">Scope it together</h3><p class="etape__texte" data-e="k188">Our chemists and AI team review the brief with you and confirm the offer that fits</p></li>
-                  <li class="etape etape--retenue" style="--i:2"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k208">Step 3</p><h3 class="etape__titre" data-e="k98">Start the work</h3><p class="etape__texte" data-e="k189">The database comes first, then the model, on the scope agreed together</p></li>
-            </ol>
-            <div class="boutons sol-debut__boutons">
-              <a class="bouton" href="challenge.html"><span data-iso data-e="k100">Start the challenge builder</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              <a class="bouton bouton--contour" href="mailto:contact@synboli.com"><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg><span data-iso data-e="k101">contact@synboli.com</span></a>
-            </div>
-          </section>
-        </div>
+  <!-- Pour qui -->
+  <section class="section off-pour" id="for-whom" aria-labelledby="titre-pour">
+    <div class="conteneur conteneur--large off-pour__grille">
+      <h2 class="titre-section" id="titre-pour" data-e="k211">Who Perform is for</h2>
+      <div class="off-pour__texte">
+        <p data-e="k131">You want to improve a product using your own R&amp;D data</p>
+        <p data-e="k212">We start from the results you already have, for example formulations, process settings and measured properties, good and bad alike</p>
+        <p data-e="k213">Perform is AI only, so no new material is needed</p>
+        <p class="off-pour__applis" data-e="k214">We work on <a href="energy.html">energy and batteries</a>, <a href="water.html">water treatment</a>, <a href="agriculture.html">agriculture</a>, <a href="construction.html">construction</a>, <a href="pharma.html">pharma</a> and <a href="cosmetics.html">cosmetics</a></p>
       </div>
-    </div>
-  </div>
-
-
-  <!-- 3. L'autre offre -->
-  <section class="section section--givre sol-section-fin" aria-labelledby="titre-croise">
-    <div class="conteneur conteneur--large">
-      <div class="bandeau off-croise ton-discover" data-revele>
-        <div class="bandeau__texte">
-          <p class="off-nom"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span data-e="k190">Synboli Discover</span></p>
-          <h2 class="bandeau__titre" id="titre-croise" data-e="k191">No current material <em>meets your specification?</em></h2>
-          <p data-e="k192">Discover designs, validates and delivers the polymer that does, in our own lab, up to 1 kg</p>
-        </div>
-        <div class="boutons">
-          <a class="bouton" href="discover.html"><span data-iso data-e="k193">See Discover</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="bouton bouton--contour" href="challenge.html" data-e="k106">Let the builder recommend</a>
-        </div>
-      </div>
-      <nav class="suite ind-suite" aria-label="Continue">
-        <a class="suite__lien suite__lien--precedent" href="technology.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg><span data-iso data-e="k194">How it works</span></span><span class="suite__nom" data-e="k195">Technology</span></a>
-        <a class="suite__lien suite__lien--suivant" href="discover.html"><span class="suite__sens"><span data-iso data-e="k196">Other offer</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom" data-e="k108">Discover</span></a>
-      </nav>
     </div>
   </section>
+
+  <!-- Qui fait quoi -->
+  <section class="section off-roles" id="steps" aria-labelledby="titre-roles">
+    <div class="conteneur conteneur--large off-roles__grille">
+      <div class="off-roles__texte">
+        <h2 class="titre-section" id="titre-roles" data-e="k215">Your data and your tests stay with you</h2>
+        <p class="chapo" data-e="k216">We build the database and the model, your team runs the trials</p>
+      </div>
+      <figure class="off-couloirs" data-revele="couloirs">
+        <p class="off-couloirs__nom off-couloirs__nom--vous" data-e="k217">With you</p>
+        <p class="off-couloirs__nom off-couloirs__nom--nous" data-e="k218">With Synboli</p>
+        <svg class="off-couloirs__traits off-couloirs__traits--large" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="off-trait" d="M50 50V150H350V50"/><path class="off-trait off-trait--retour" d="M350 50H50"/></svg>
+        <svg class="off-couloirs__traits off-couloirs__traits--etroit" viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="off-trait" d="M50 50H150V350H50"/><path class="off-trait off-trait--retour" d="M50 350V50"/></svg>
+        <ol class="off-couloirs__liste">
+          <li class="off-noeud off-noeud--1"><h3 class="off-noeud__titre" data-e="k158">R&amp;D data</h3><p class="off-noeud__texte" data-e="k219">The results you already have on the product to improve</p></li>
+          <li class="off-noeud off-noeud--2"><h3 class="off-noeud__titre" data-e="k138">Database</h3><p class="off-noeud__texte" data-e="k220">Your results in one place, organised so that a model can learn from them</p></li>
+          <li class="off-noeud off-noeud--3"><h3 class="off-noeud__titre" data-e="k140">Trained model</h3><p class="off-noeud__texte" data-e="k221">It predicts the result of a trial before you run it</p></li>
+          <li class="off-noeud off-noeud--4"><h3 class="off-noeud__titre" data-e="k164">Selected trials</h3><p class="off-noeud__texte" data-e="k222">Your team runs the trials the model selects, and skips the rest</p></li>
+        </ol>
+        <p class="off-couloirs__retour" data-e="k166">New results feed the data</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Livrables -->
+  <section class="section off-livre" aria-labelledby="titre-livre">
+    <div class="conteneur conteneur--large">
+      <h2 class="titre-section" id="titre-livre" data-e="k44">What you receive</h2>
+      <dl class="off-livre__liste">
+        <div><dt data-e="k144">Database</dt><dd data-e="k145">Your R&amp;D results, organised in one place</dd></div>
+        <div><dt data-e="k146">Trained model</dt><dd data-e="k147">It has learned from your data, for your product</dd></div>
+        <div><dt data-e="k148">Software</dt><dd data-e="k149">To choose the next trials with the model</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Comparatif -->
+  <section class="section off-comparer" id="compare" aria-labelledby="titre-compare">
+    <div class="conteneur conteneur--large">
+      <h2 class="titre-section" id="titre-compare" data-e="k223">Perform and Discover compared</h2>
+      <div class="tableau-defile sol-comparatif__defile" role="region" aria-label="Comparison of the two offers" tabindex="0">
+        <table class="tableau sol-comparatif" role="table">
+          <caption class="visuellement-cache" data-e="k224">Comparison of the two offers</caption>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"><span class="visuellement-cache" data-e="k66">Criterion</span></th><th role="columnheader" scope="col" class="ton-perform"><span class="sol-comparatif__nom" data-e="k69">Perform</span></th><th role="columnheader" scope="col" class="ton-discover"><a class="sol-comparatif__nom" href="discover.html" data-e="k67">Discover</a></th></tr></thead>
+          <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row" data-e="k130">The need</th><td role="cell" data-e="k171">You want to improve a product using your own R&amp;D data</td><td role="cell" data-e="k172">You have a specification that no current material meets</td></tr>
+          <tr role="row"><th role="rowheader" scope="row" data-e="k35">What we do</th><td role="cell" data-e="k174">We turn your data into a model that tells you which trials to run, and which to skip</td><td role="cell" data-e="k175">We design, validate and deliver 1 kg of the qualified polymer</td></tr>
+          <tr role="row"><th role="rowheader" scope="row" data-e="k176">Tests</th><td role="cell" data-e="k177">They stay with you, with your data</td><td role="cell" data-e="k178">They run in our lab, with design and synthesis</td></tr>
+          <tr role="row"><th role="rowheader" scope="row" data-e="k133">New material</th><td role="cell" data-e="k180">None needed, AI only</td><td role="cell" data-e="k201">A new polymer, using our patented boron chemistry when it helps</td></tr>
+          <tr role="row"><th role="rowheader" scope="row" data-e="k182">Delivered</th><td role="cell" data-e="k183">Database, trained model, software</td><td role="cell" data-e="k184">A validated polymer, up to 1 kg</td></tr>
+          <tr class="sol-comparatif__liens" role="row"><th role="rowheader" scope="row" data-e="k88">Challenge builder</th><td role="cell"><a class="lien" href="challenge.html#s=data&amp;e=1" data-e="k185">Start from your data</a></td><td role="cell"><a class="lien" href="challenge.html#s=spec&amp;e=1" data-e="k186">Start from a specification</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Démarrer -->
+  <section class="section off-debut" id="start" aria-labelledby="titre-start">
+    <div class="conteneur conteneur--large off-debut__grille">
+      <div class="off-debut__tete">
+        <h2 class="titre-section" id="titre-start" data-e="k15">How a project starts</h2>
+        <div class="boutons">
+          <a class="bouton" href="challenge.html" data-e="k100">Start the challenge builder</a>
+          <a class="lien" href="mailto:contact@synboli.com" data-e="k101">contact@synboli.com</a>
+        </div>
+      </div>
+      <ol class="off-debut__liste">
+        <li><h3 data-e="k94">Describe the challenge</h3><p data-e="k187">Use the challenge builder, or write to us with the product to improve and the data you have</p></li>
+        <li><h3 data-e="k96">Scope it together</h3><p data-e="k188">Our chemists and AI team review the brief with you and confirm the offer that fits</p></li>
+        <li><h3 data-e="k98">Start the work</h3><p data-e="k189">The database comes first, then the model, on the scope agreed together</p></li>
+      </ol>
+    </div>
+  </section>
+
+
+  <div class="conteneur conteneur--large off-suite">
+    <nav class="suite" aria-label="Continue">
+      <a class="suite__lien suite__lien--precedent" href="technology.html"><span class="suite__sens"><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg><span data-iso data-e="k225">Previous</span></span><span class="suite__nom" data-e="k195">Technology</span></a>
+      <a class="suite__lien suite__lien--suivant" href="discover.html"><span class="suite__sens"><span data-iso data-e="k226">Next</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="suite__nom" data-e="k108">Discover</span></a>
+    </nav>
+  </div>
 
 </main>
 
@@ -366,10 +315,10 @@
   <section class="appel" aria-labelledby="appel-titre">
     <div class="conteneur conteneur--large appel__grille">
       <h2 class="appel__titre" id="appel-titre">Have a material challenge?</h2>
-      <div class="appel__suite" data-revele style="--d:.1s">
+      <div class="appel__suite">
         <p>Tell us about the application and the properties you need, our chemists and AI team will get back to you</p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html">Submit a challenge<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton" href="challenge.html">Submit a challenge</a>
           <a class="bouton bouton--contour" href="contact.html">Contact us</a>
         </div>
       </div>
@@ -455,9 +404,9 @@
           <div class="infolettre__champ">
             <label class="visuellement-cache" for="lettre-pied">Email address</label>
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="name@company.com" required aria-describedby="lettre-pied-note">
-            <button class="infolettre__bouton" type="submit">Subscribe<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="infolettre__bouton" type="submit">Subscribe</button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">Your address stays in this browser, this mockup sends nothing: see how data is handled in the <a href="privacy.html">privacy policy</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Your address stays in this browser, this mockup sends nothing, see how data is handled in the <a href="privacy.html">privacy policy</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Enter your email address</span>
             <span data-cas="format" hidden>Enter an email address in the format name@company.com</span>
@@ -494,7 +443,7 @@
   <div class="fenetre__boite">
     <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">This site is a mockup</h2>
-    <p class="fenetre__chapo">A redesign proposal prepared for Synboli, with its logo, colours and typeface: it is not the official site, which remains <span class="insecable">synboli.com</span></p>
+    <p class="fenetre__chapo">A redesign proposal prepared for Synboli with its logo, colours and typeface, the official site is still <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
       <p id="maquette-theme">Choose the look, the button at the top right switches at any time</p>
       <div class="fenetre__themes">
@@ -502,7 +451,7 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Dark</span></button>
       </div>
     </div>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="dashboard/">Open the dashboard</a></div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>View the mockup</button><a class="bouton bouton--contour" href="dashboard/">Open the dashboard</a></div>
     <ul class="fenetre__notes">
       <li>Texts reuse public information from synboli.com and remain to be reviewed</li>
       <li>Visualisations are illustrations</li>
@@ -513,14 +462,13 @@
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Mockup</button>
-<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
   <aside class="annonce" data-modele="annonce" aria-label="Announcement">
     <div class="conteneur conteneur--large annonce__ligne">
       <p class="annonce__texte" data-annonce-texte></p>
-      <a class="annonce__lien" href="index.html"><span data-annonce-lien>Learn more</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>Learn more</span></a>
       <button class="annonce__fermer" type="button" aria-label="Close the announcement"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
   </aside>
@@ -569,21 +517,19 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="assets/js/contenu.js?v=061791b1" data-edition-js="assets/js/edition.js?v=004d0bbb" data-edition-css="assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="assets/js/contenu.js?v=7c4a230d" data-edition-js="assets/js/edition.js?v=004d0bbb" data-edition-css="assets/css/edition.css?v=f500257a" defer></script>
 <script src="assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
-<script src="assets/vendor/gsap/ScrambleTextPlugin.min.js" defer></script>
-<script src="assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="assets/js/main.js?v=90b48eda" defer></script>
-<script src="assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="assets/js/motion.js?v=3702b08a" defer></script>
 <script src="assets/js/photos.js?v=6d683fb2" defer></script>
 <script src="assets/js/architecture.js?v=8895bfac" defer></script>
 <script type="module" src="assets/js/relief3d.js?v=545c1c3f"></script>
 <!-- /pied -->
-<script src="assets/js/offres.js?v=42aa40de" defer></script>
-<script type="module" src="assets/js/offres3d.js?v=d2062d4a"></script>
+<script src="assets/js/offres.js?v=c0d8ffc5" defer></script>
+<script type="module" src="assets/js/offres3d.js?v=10307fad"></script>
 </body>
 </html>

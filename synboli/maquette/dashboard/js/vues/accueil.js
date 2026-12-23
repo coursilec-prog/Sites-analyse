@@ -169,9 +169,9 @@
   /* Ouverture ---------------------------------------------------------------------------------------------- */
   function dessinerTitre() {
     var n = T.peut('demandes') ? M.liste('demandes').filter(function (x) { return !x.lue && x.statut !== 'archivee'; }).length : 0, m = T.differences(M.contenu('enligne'), M.contenu('travail')).length;
-    var voit = T.peut('demandes'), un = n ? T.nombre(n) + (n > 1 ? ' demandes à lire' : ' demande à lire') : voit ? 'Tout est lu' : 'Bonjour', deux = m ? T.nombre(m) + (m > 1 ? ' modifications à publier' : ' modification à publier') : 'site à jour';
-    zones.titre.replaceChildren(document.createTextNode(un + ','), document.createElement('br'), h`<em>${deux}</em>`);
-    zones.boutons.replaceChildren(m ? h`<button type="button" class="bt bt--cuivre" data-droit="publier" onclick=${T.publier}>${T.icone('publier', 16)}Vérifier et publier</button>` : n ? h`<a class="bt bt--plein" href="#/demandes">Lire les demandes${T.icone('fleche-droite', 16)}</a>` : h`<a class="bt bt--plein" href="#/pages">${T.peut('modifier') ? 'Modifier le site' : 'Parcourir les pages'}${T.icone('fleche-droite', 16)}</a>`, h`<a class="bt" href="#/pages/index">Ouvrir l'accueil du site</a>`);
+    var voit = T.peut('demandes'), un = n ? T.nombre(n) + (n > 1 ? ' demandes à lire' : ' demande à lire') : voit ? 'Tout est lu' : 'Bonjour', deux = m ? T.nombre(m) + (m > 1 ? ' modifications à publier' : ' modification à publier') : 'Le site est à jour';
+    zones.titre.replaceChildren(document.createTextNode(un), h`<small class="poste__etat">${deux}</small>`);
+    zones.boutons.replaceChildren(m ? h`<button type="button" class="bt bt--cuivre" data-droit="publier" onclick=${T.publier}>${T.icone('publier', 16)}Vérifier et publier</button>` : n ? h`<a class="bt bt--plein" href="#/demandes">Lire les demandes</a>` : h`<a class="bt bt--plein" href="#/pages">${T.peut('modifier') ? 'Modifier le site' : 'Parcourir les pages'}</a>`, h`<a class="bt" href="#/pages/index">Ouvrir l'accueil du site</a>`);
   }
   var RACCOURCIS = [
     { nom: 'Modifier un texte', texte: 'Dans la page même', icone: 'crayon', lien: '#/pages', droit: 'modifier' },

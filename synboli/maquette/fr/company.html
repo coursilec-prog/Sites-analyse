@@ -24,11 +24,10 @@
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=38a0226c">
-<link rel="stylesheet" href="../assets/css/motion.css?v=e8679ee0">
-<link rel="stylesheet" href="../assets/css/photos.css?v=30de2601">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=39434fde">
+<link rel="stylesheet" href="../assets/css/style.css?v=43831271">
+<link rel="stylesheet" href="../assets/css/motion.css?v=f3a2f517">
+<link rel="stylesheet" href="../assets/css/photos.css?v=57b1c4bd">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=33070652">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
 <link rel="stylesheet" href="../assets/css/relief3d.css?v=a4b0d6b1">
 <link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
@@ -36,8 +35,8 @@
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/pages.css?v=c7ac199a">
-<link rel="stylesheet" href="../assets/css/societe.css?v=288c1ec6">
+<link rel="stylesheet" href="../assets/css/pages.css?v=b75e17b8">
+<link rel="stylesheet" href="../assets/css/societe.css?v=769aafd0">
 <link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
 </head>
 <body class="page-societe" data-sans-appel>
@@ -58,13 +57,12 @@
           <div class="mega mega--offres" id="panneau-offres" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
-                <p class="surtitre">Offres</p>
                 <p class="mega__titre">Deux façons de travailler avec nous</p>
-                <a class="lien-fleche" href="perform.html#compare">Comparer les deux offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="lien-fleche" href="perform.html#compare">Comparer les deux offres</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Améliorer un produit</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Vos données de R&amp;D deviennent un modèle qui vous dit quels essais mener, et lesquels écarter</span><span class="mega__livre">Base de données, modèle entraîné, logiciel</span></span></a></li>
-              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Répondre à une spécification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Un nouveau polymère conçu, synthétisé et testé dans notre laboratoire quand aucun matériau actuel ne convient</span><span class="mega__livre">Un polymère validé, jusqu’à 1 kg</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Améliorer un produit</span><span class="mega__nom">Perform</span><span class="mega__resume">Vos données de R&amp;D deviennent un modèle qui vous dit quels essais mener, et lesquels écarter</span><span class="mega__livre">Base de données, modèle entraîné, logiciel</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Répondre à une spécification</span><span class="mega__nom">Discover</span><span class="mega__resume">Un nouveau polymère conçu, synthétisé et testé dans notre laboratoire quand aucun matériau actuel ne convient</span><span class="mega__livre">Un polymère validé, jusqu’à 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -75,17 +73,16 @@
           <div class="mega" id="panneau-applications" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
-                <p class="surtitre">Applications</p>
-                <p class="mega__titre">Votre application, notre plateforme</p>
-                <a class="lien-fleche" href="challenge.html">Partir de votre application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Applications</p>
+                <a class="lien-fleche" href="challenge.html">Partir de votre application</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="../assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Énergie et batteries<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Électrolytes polymères, liants d’électrode et membranes</span></span></a></li>
-              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="../assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Traitement de l’eau<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Membranes de filtration, floculants et résines échangeuses d’ions</span></span></a></li>
-              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="../assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Enrobages et films de paillage qui ne laissent pas de microplastiques dans le sol</span></span></a></li>
-              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="../assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Adjuvants pour béton, mastics, mousses isolantes et revêtements de sol</span></span></a></li>
-              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="../assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharmaceutique<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymères pour l’administration de médicaments, du patch transdermique à l’hydrogel injectable</span></span></a></li>
-              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmétique<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Agents filmogènes biodégradables, hydrogels et polymères fixants</span></span></a></li>
+              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="../assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Énergie et batteries</span><span class="mega__resume">Électrolytes polymères, liants d’électrode et membranes</span></span></a></li>
+              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="../assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Traitement de l’eau</span><span class="mega__resume">Membranes de filtration, floculants et résines échangeuses d’ions</span></span></a></li>
+              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="../assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture</span><span class="mega__resume">Enrobages et films de paillage qui ne laissent pas de microplastiques dans le sol</span></span></a></li>
+              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="../assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction</span><span class="mega__resume">Adjuvants pour béton, mastics, mousses isolantes et revêtements de sol</span></span></a></li>
+              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="../assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharmaceutique</span><span class="mega__resume">Polymères pour l’administration de médicaments, du patch transdermique à l’hydrogel injectable</span></span></a></li>
+              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmétique</span><span class="mega__resume">Agents filmogènes biodégradables, hydrogels et polymères fixants</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -101,12 +98,11 @@
         <a class="langues__lien" href="../company.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
       </div>
-      <a class="bouton bouton--petit entete__cta" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="bouton bouton--petit entete__cta" href="challenge.html">Soumettre un défi</a>
       <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__piste" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16"><path d="M13.2 9.9A5.8 5.8 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><span class="theme-bascule__disque"></span></span></button>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
   </div>
-  <span class="entete__progression" aria-hidden="true"><span data-progression></span></span>
 </header>
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
@@ -120,7 +116,7 @@
       <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
-      <p class="surtitre">Applications</p>
+      <p class="menu-mobile__titre">Applications</p>
       <ul class="menu-mobile__industries">
         <li><a href="energy.html">Énergie et batteries</a></li>
         <li><a href="water.html">Traitement de l’eau</a></li>
@@ -131,7 +127,7 @@
       </ul>
     </div>
     <div class="menu-mobile__bloc menu-mobile__actions">
-      <a class="bouton bouton--bloc" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="bouton bouton--bloc" href="challenge.html">Soumettre un défi</a>
       <div class="langues menu-mobile__langues" role="group" aria-label="Langue">
         <a class="langues__lien" href="../company.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
@@ -158,7 +154,6 @@
 
   <!-- 1. Ouverture : la promesse, une phrase d'origine, une chaîne, les faits -->
   <section class="ouverture-page soc-ouverture" aria-labelledby="titre-page">
-    <div class="trame" aria-hidden="true"></div>
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Fil d’Ariane">
         <ol>
@@ -167,8 +162,7 @@
         </ol>
       </nav>
       <div class="ouverture-page__texte soc-ouverture__texte">
-        <p class="surtitre" data-e="k3">Société</p>
-        <h1 class="titre-page soc-ouverture__titre" id="titre-page" data-e="k4">Accélérer la découverte de polymères <em>pour des matériaux performants et durables</em></h1>
+        <h1 class="titre-page soc-ouverture__titre" id="titre-page" data-e="k4">Accélérer la découverte de polymères pour des matériaux performants et durables</h1>
         <p class="chapo" data-e="k5">Synboli est née d’une innovation du CNRS et de l’Université de Bordeaux, et a été fondée par des chercheurs du CNRS et des experts en génie logiciel</p>
       </div>
     </div>
@@ -186,23 +180,22 @@
   </section>
 
   <!-- 2. L'origine : du CNRS à la société -->
-  <section class="section section--filet soc-origine" id="origin" aria-labelledby="t-origine">
+  <section class="section soc-origine" id="origin" aria-labelledby="t-origine">
     <div class="conteneur conteneur--large">
-      <div class="entete-section">
+      <div class="entete-section entete-section--cote">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k14">Origine</span></p>
-          <h2 class="titre-section" id="t-origine" data-e="k15">De la recherche publique <em>à l’entreprise deeptech</em></h2>
+          <h2 class="titre-section" id="t-origine" data-e="k15">D’où vient Synboli</h2>
         </div>
         <div class="entete-section__texte">
           <p class="chapo" data-e="k16">La chimie du bore brevetée sur laquelle repose Synboli est issue de la recherche du CNRS et de l’Université de Bordeaux</p>
           <p class="doux" data-e="k17">Aquitaine Science Transfert a rendu possible le passage du laboratoire à l’entreprise</p>
         </div>
       </div>
-      <ol class="etapes soc-lignee" style="--n:4" data-revele aria-label="De la recherche à l’entreprise">
-        <li class="etape" style="--i:0"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k18">Recherche</p><h3 class="etape__titre" data-e="k19">CNRS et Université de Bordeaux</h3><p class="etape__texte" data-e="k20">Recherche publique en chimie du bore, à l’origine de l’innovation</p></li>
-        <li class="etape" style="--i:1"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k21">Laboratoire</p><h3 class="etape__titre" data-e="k22">Institut des Sciences Moléculaires</h3><p class="etape__texte" data-e="k23">L’ISM, à Bordeaux, où l’innovation a pris forme</p></li>
-        <li class="etape" style="--i:2"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k24">Transfert de technologie</p><h3 class="etape__titre" data-e="k25">Aquitaine Science Transfert</h3><p class="etape__texte" data-e="k26">Le transfert qui a rendu l’entreprise possible</p></li>
-        <li class="etape etape--retenue" style="--i:3"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k27">Société</p><h3 class="etape__titre" data-e="k28">Synboli SAS</h3><p class="etape__texte" data-e="k29">Fondée en octobre 2024, avec son laboratoire à Mérignac depuis novembre 2025</p></li>
+      <ol class="etapes soc-lignee" style="--n:4" aria-label="De la recherche à l’entreprise">
+        <li class="etape" style="--i:0"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k19">CNRS et Université de Bordeaux</h3><p class="etape__texte" data-e="k20">Recherche publique en chimie du bore, à l’origine de l’innovation</p></li>
+        <li class="etape" style="--i:1"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k22">Institut des Sciences Moléculaires</h3><p class="etape__texte" data-e="k23">L’ISM, à Bordeaux, où l’innovation a pris forme</p></li>
+        <li class="etape" style="--i:2"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k25">Aquitaine Science Transfert</h3><p class="etape__texte" data-e="k26">Le transfert qui a rendu l’entreprise possible</p></li>
+        <li class="etape etape--retenue" style="--i:3"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k28">Synboli SAS</h3><p class="etape__texte" data-e="k29">Fondée en octobre 2024, avec son laboratoire à Mérignac depuis novembre 2025</p></li>
       </ol>
 
       <!-- Deux plaques du laboratoire, vraies photos du kit presse (photos.css, photos.js) -->
@@ -230,10 +223,9 @@
   <!-- 3. Les fondateurs : monogrammes dessinés, aucun portrait nominatif ; la photo d'équipe suit, sans nommer personne -->
   <section class="section section--givre soc-equipe" id="team" aria-labelledby="t-equipe">
     <div class="conteneur conteneur--large">
-      <div class="entete-section">
+      <div class="entete-section entete-section--cote">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k32">Fondateurs</span></p>
-          <h2 class="titre-section" id="t-equipe" data-e="k33">Fondée par des chercheurs du CNRS <em>et des experts en génie logiciel</em></h2>
+          <h2 class="titre-section" id="t-equipe" data-e="k33">Les fondateurs</h2>
         </div>
         <div class="entete-section__texte">
           <p class="chapo" data-e="k34">Chimie du bore, génie logiciel et développement commercial, réunis dès le premier jour</p>
@@ -242,11 +234,9 @@
       </div>
 
       <ul class="soc-fondateurs">
-        <li class="soc-fondateur" data-revele>
+        <li class="soc-fondateur">
           <div class="soc-fondateur__haut">
             <svg class="soc-monogramme" viewBox="0 0 112 112" aria-hidden="true" focusable="false">
-              <circle class="soc-monogramme__orbite" cx="56" cy="56" r="53"/>
-              <g class="soc-monogramme__satellite"><circle cx="56" cy="3" r="3.5"/></g>
               <circle class="soc-monogramme__disque" cx="56" cy="56" r="42"/>
               <text class="soc-monogramme__initiales" x="56" y="57">MP</text>
             </svg>
@@ -254,13 +244,11 @@
           <h3 class="soc-fondateur__nom" data-e="k36">Mathieu Pucheault</h3>
           <p class="soc-fondateur__role" data-e="k37">Président</p>
           <p class="soc-fondateur__texte" data-e="k38">Directeur de recherche au CNRS, spécialiste de la chimie du bore à l’Institut des Sciences Moléculaires (ISM) de Bordeaux</p>
-          <p class="soc-fondateur__domaine"><svg class="icone" aria-hidden="true"><use href="#i-flask"/></svg><span data-iso data-e="k39">Chimie du bore</span></p>
+          <p class="soc-fondateur__domaine" data-e="k39">Chimie du bore</p>
         </li>
-        <li class="soc-fondateur" data-revele style="--d:.08s">
+        <li class="soc-fondateur">
           <div class="soc-fondateur__haut">
             <svg class="soc-monogramme" viewBox="0 0 112 112" aria-hidden="true" focusable="false">
-              <circle class="soc-monogramme__orbite" cx="56" cy="56" r="53"/>
-              <g class="soc-monogramme__satellite"><circle cx="56" cy="3" r="3.5"/></g>
               <circle class="soc-monogramme__disque" cx="56" cy="56" r="42"/>
               <text class="soc-monogramme__initiales" x="56" y="57">EK</text>
             </svg>
@@ -268,13 +256,11 @@
           <h3 class="soc-fondateur__nom" data-e="k40">Erwan Keraudy</h3>
           <p class="soc-fondateur__role" data-e="k41">Cofondateur</p>
           <p class="soc-fondateur__texte" data-e="k42">Responsable du développement commercial, il fait le lien entre les défis matériaux des industriels et le laboratoire</p>
-          <p class="soc-fondateur__domaine"><svg class="icone" aria-hidden="true"><use href="#i-target"/></svg><span data-iso data-e="k43">Développement commercial</span></p>
+          <p class="soc-fondateur__domaine" data-e="k43">Développement commercial</p>
         </li>
-        <li class="soc-fondateur" data-revele style="--d:.16s">
+        <li class="soc-fondateur">
           <div class="soc-fondateur__haut">
             <svg class="soc-monogramme" viewBox="0 0 112 112" aria-hidden="true" focusable="false">
-              <circle class="soc-monogramme__orbite" cx="56" cy="56" r="53"/>
-              <g class="soc-monogramme__satellite"><circle cx="56" cy="3" r="3.5"/></g>
               <circle class="soc-monogramme__disque" cx="56" cy="56" r="42"/>
               <text class="soc-monogramme__initiales" x="56" y="57">VS</text>
             </svg>
@@ -282,7 +268,7 @@
           <h3 class="soc-fondateur__nom" data-e="k44">Vincent Simonet</h3>
           <p class="soc-fondateur__role" data-e="k45">Cofondateur</p>
           <p class="soc-fondateur__texte" data-e="k46">Ancien directeur de l’ingénierie chez Google France, il met le génie logiciel au service de la découverte de polymères</p>
-          <p class="soc-fondateur__domaine"><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg><span data-iso data-e="k47">Génie logiciel</span></p>
+          <p class="soc-fondateur__domaine" data-e="k47">Génie logiciel</p>
         </li>
       </ul>
 
@@ -300,9 +286,9 @@
       </figure>
 
       <div class="soc-equipe__pied">
-        <p class="soc-equipe__phrase" data-e="k49">Chimie des polymères et recherche en IA, <em>sous un même toit à Mérignac</em></p>
+        <p class="soc-equipe__phrase" data-e="k49">Nos chimistes et nos chercheurs en IA travaillent dans le même bâtiment à Mérignac</p>
         <div class="soc-equipe__liens">
-          <a class="lien-fleche" href="careers.html"><span data-iso data-e="k50">Postes ouverts</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="lien-fleche" href="careers.html"><span data-iso data-e="k50">Postes ouverts</span></a>
           <a class="lien-fleche" href="https://www.linkedin.com/company/synboli/" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-linkedin"/></svg><span data-iso data-e="k51">Synboli sur LinkedIn</span><svg class="icone icone--diagonale" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
         </div>
       </div>
@@ -317,8 +303,7 @@
     <div class="conteneur conteneur--large voyage__texte">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k52">Chronologie</span></p>
-          <h2 class="titre-section" id="t-chrono" data-e="k53">De la création <em>aux échantillons livrés</em></h2>
+          <h2 class="titre-section" id="t-chrono" data-e="k53">Synboli depuis 2024</h2>
         </div>
         <div class="entete-section__texte">
           <p class="chapo" data-e="k54">Du premier jour de l’entreprise aux cinq polymères conçus par l’IA et envoyés en test chez un client</p>
@@ -395,15 +380,14 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k83">Investisseurs</span></p>
-          <h2 class="titre-section" id="t-investisseurs" data-e="k84">Une levée d’amorçage <em>menée par Aquiti et Wind</em></h2>
+          <h2 class="titre-section" id="t-investisseurs" data-e="k84">Une levée d’amorçage menée par Aquiti et Wind</h2>
         </div>
         <div class="entete-section__texte">
-          <p class="chapo" data-e="k85">Deux investisseurs en capital ont rejoint Synboli en septembre 2025 : Aquiti, avec son fonds AVA 1, et Wind, avec son fonds Wind II</p>
+          <p class="chapo" data-e="k85">Aquiti, avec son fonds AVA 1, et Wind, avec son fonds Wind II, ont rejoint Synboli en septembre 2025</p>
         </div>
       </div>
 
-      <div class="soc-levee reperes" data-revele>
+      <div class="soc-levee">
         <div class="soc-levee__montant">
           <p class="soc-levee__etiquette" data-e="k86">Levée d’amorçage</p>
           <p class="soc-levee__chiffre" data-e="k87">3 500 000 €</p>
@@ -422,7 +406,7 @@
           </li>
         </ul>
       </div>
-      <p class="soc-levee__suite"><a class="lien-fleche" href="news.html#seed-round"><span data-iso data-e="k95">La levée dans les actualités</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p class="soc-levee__suite"><a class="lien-fleche" href="news.html#seed-round"><span data-iso data-e="k95">La levée dans les actualités</span></a></p>
     </div>
   </section>
 
@@ -431,8 +415,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k96">Partenaires</span></p>
-          <h2 class="titre-section" id="t-partenaires" data-e="k97">Des partenaires de recherche <em>et d’innovation</em></h2>
+          <h2 class="titre-section" id="t-partenaires" data-e="k97">Nos partenaires de recherche et d’innovation</h2>
         </div>
         <div class="entete-section__texte">
           <p class="chapo" data-e="k98">La recherche publique, le transfert de technologie et les programmes d’innovation soutiennent Synboli depuis l’origine</p>
@@ -440,7 +423,7 @@
       </div>
 
       <h3 class="soc-soutiens__titre" id="t-ecosysteme" data-e="k99">Recherche, transfert et soutien</h3>
-      <ul class="soc-partenaires reperes" aria-labelledby="t-ecosysteme">
+      <ul class="soc-partenaires" aria-labelledby="t-ecosysteme">
         <li class="soc-partenaire"><span class="soc-partenaire__logo"><img class="soc-partenaire__img--carre" src="../assets/img/partenaires/cnrs.webp" width="512" height="512" alt="CNRS" loading="lazy" decoding="async" data-ei="i3"></span><span class="soc-partenaire__role" data-e="k100">Origine scientifique</span></li>
         <li class="soc-partenaire"><span class="soc-partenaire__logo"><img src="../assets/img/partenaires/universite-bordeaux.webp" width="980" height="398" alt="Université de Bordeaux" loading="lazy" decoding="async" data-ei="i4"></span><span class="soc-partenaire__role" data-e="k101">Origine scientifique</span></li>
         <li class="soc-partenaire"><span class="soc-partenaire__logo"><img src="../assets/img/partenaires/aquitaine-science-transfert.webp" width="330" height="134" alt="Aquitaine Science Transfert" loading="lazy" decoding="async" data-ei="i5"></span><span class="soc-partenaire__role" data-e="k102">Transfert de technologie</span></li>
@@ -456,40 +439,36 @@
   </section>
 
   <!-- 5 ter. Actualités : les trois dernières entrées de news.html (architecture.css) -->
-  <section class="section section--filet soc-actus" id="news" aria-labelledby="t-actus">
+  <section class="section soc-actus" id="news" aria-labelledby="t-actus">
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k110">Actualités</span></p>
-          <h2 class="titre-section" id="t-actus" data-e="k111">Les dernières nouvelles <em>de l’entreprise</em></h2>
-        </div>
-        <div class="entete-section__texte">
-          <p class="chapo" data-e="k112">Les trois derniers articles du registre des actualités, chacun daté et sourcé</p>
+          <h2 class="titre-section" id="t-actus" data-e="k111">Dernières nouvelles</h2>
         </div>
       </div>
       <ul class="actus-bandeau" data-liste="actualites">
-        <li><a class="actu-carte" href="news.html#slush-2026" data-revele>
+        <li><a class="actu-carte" href="news.html#slush-2026">
           <span class="actu__meta"><span class="actu__date">17 novembre 2026</span><span class="actu__type">Événement</span></span>
           <span class="actu__titre">Synboli sera à Slush 2026, à Helsinki</span>
           <span class="actu__texte">L’équipe annonce sa participation à ce salon des jeunes entreprises technologiques</span>
-          <span class="actu-carte__suite">Lire l’article<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          <span class="actu-carte__suite">Lire l’article</span>
         </a></li>
-        <li><a class="actu-carte" href="news.html#podcast-ia-sans-filtre" data-revele style="--d:.08s">
+        <li><a class="actu-carte" href="news.html#podcast-ia-sans-filtre">
           <span class="actu__meta"><span class="actu__date">12 novembre 2026</span><span class="actu__type">Médias</span></span>
           <span class="actu__titre">Invité du podcast L’IA sans Filtre</span>
           <span class="actu__texte">Mathieu Pucheault est l’invité du podcast de FeuilleBlanche et Bpifrance, enregistré à BIG 2026</span>
-          <span class="actu-carte__suite">Lire l’article<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          <span class="actu-carte__suite">Lire l’article</span>
         </a></li>
-        <li><a class="actu-carte" href="news.html#six-positions" data-revele style="--d:.16s">
+        <li><a class="actu-carte" href="news.html#six-positions">
           <span class="actu__meta"><span class="actu__date">13 octobre 2026</span><span class="actu__type">Équipe</span></span>
           <span class="actu__titre">Six postes ouverts à Mérignac</span>
-          <span class="actu__texte">Quatre en chimie des polymères et deux en IA : l’équipe accélère</span>
-          <span class="actu-carte__suite">Lire l’article<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          <span class="actu__texte">Quatre en chimie des polymères et deux en IA</span>
+          <span class="actu-carte__suite">Lire l’article</span>
         </a></li>
       </ul>
       <div class="actus-pied">
-        <a class="lien-fleche" href="news.html"><span data-iso data-e="k128">Toutes les actualités</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="lien-fleche" href="news.html#newsletter"><span data-iso data-e="k129">Recevoir la lettre d’information</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="lien-fleche" href="news.html"><span data-iso data-e="k128">Toutes les actualités</span></a>
+        <a class="lien-fleche" href="news.html#newsletter"><span data-iso data-e="k129">Recevoir la lettre d’information</span></a>
       </div>
     </div>
   </section>
@@ -498,8 +477,7 @@
   <section class="section soc-lieu" id="location" aria-labelledby="t-lieu">
     <div class="conteneur conteneur--large soc-lieu__grille">
       <div class="soc-lieu__texte">
-        <p class="surtitre"><span data-iso data-e="k130">Adresse</span></p>
-        <h2 class="titre-section" id="t-lieu" data-e="k131">Laboratoire et bureaux <em>à Mérignac</em></h2>
+        <h2 class="titre-section" id="t-lieu" data-e="k131">Laboratoire et bureaux à Mérignac</h2>
         <p class="doux" data-e="k132">Notre laboratoire a ouvert en novembre 2025 sur le même site que nos bureaux, dans la métropole bordelaise</p>
         <dl class="coordonnees soc-lieu__coordonnees">
           <div><dt data-e="k133">Laboratoire et bureaux</dt><dd><address data-e="k134">10 rue Joule<br>33700 Mérignac, France</address></dd></div>
@@ -508,16 +486,10 @@
           <div><dt data-e="k139">Nous suivre</dt><dd><a href="https://www.linkedin.com/company/synboli/" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-linkedin"/></svg><span data-iso data-e="k140">LinkedIn</span></a></dd></div>
         </dl>
       </div>
-      <figure class="soc-plan" data-revele="fondu">
+      <figure class="soc-plan">
         <div class="soc-plan__cadre" data-scene data-sans-mouvement>
           <div class="soc-plan__scene" data-relief="lieu" tabindex="0" role="img" aria-label="Plan schématique : Synboli au 10 rue Joule à Mérignac, entre l’aéroport de Bordeaux Mérignac et le centre de Mérignac, à l’ouest de Bordeaux">
           <svg class="soc-plan__dessin boite3d__secours" viewBox="0 0 640 480" aria-hidden="true" focusable="false">
-            <defs>
-              <pattern id="soc-trame" width="32" height="32" patternUnits="userSpaceOnUse"><path class="soc-plan__croix" d="M13 16h6M16 13v6"/></pattern>
-            </defs>
-            <rect class="soc-plan__fond" x="0" y="0" width="640" height="480" fill="url(#soc-trame)"/>
-            <!-- graduations du cadre -->
-            <path class="soc-plan__graduation" d="M32 0v8M96 0v8M160 0v8M224 0v8M288 0v8M352 0v8M416 0v8M480 0v8M544 0v8M608 0v8M32 480v-8M96 480v-8M160 480v-8M224 480v-8M288 480v-8M352 480v-8M416 480v-8M480 480v-8M544 480v-8M608 480v-8M0 48h8M0 112h8M0 176h8M0 240h8M0 304h8M0 368h8M0 432h8M640 48h-8M640 112h-8M640 176h-8M640 240h-8M640 304h-8M640 368h-8M640 432h-8"/>
             <!-- zones urbaines, en pointillés -->
             <path class="soc-plan__zone" d="M430 150c40-26 104-22 132 14 26 34 20 92-6 128-28 38-88 52-128 28-40-24-52-70-44-104 5-26 22-50 46-66z"/>
             <path class="soc-plan__zone soc-plan__zone--fine" d="M262 232c22-22 66-22 84 2 16 22 10 58-12 74-24 18-62 14-78-8-14-20-12-50 6-68z"/>
@@ -581,18 +553,14 @@
       <ul class="soc-suite__liste">
         <li>
           <a class="soc-suite__lien" href="careers.html">
-            <span class="soc-suite__etiquette" data-e="k143">Carrières</span>
-            <span class="soc-suite__titre" data-e="k144">Rejoindre l’équipe <em>à Mérignac</em></span>
+            <span class="soc-suite__titre" data-e="k144">Rejoindre l’équipe à Mérignac</span>
             <span class="soc-suite__texte" data-e="k145">Postes ouverts en chimie des polymères et en recherche en IA</span>
-            <span class="soc-suite__fleche" aria-hidden="true"><svg class="icone"><use href="#i-arrow"/></svg></span>
           </a>
         </li>
         <li>
           <a class="soc-suite__lien" href="contact.html">
-            <span class="soc-suite__etiquette" data-e="k146">Contact</span>
-            <span class="soc-suite__titre" data-e="k147">Nous parler <em>d’un matériau</em></span>
+            <span class="soc-suite__titre" data-e="k147">Nous parler d’un matériau</span>
             <span class="soc-suite__texte" data-e="k148">Nos chimistes et notre équipe IA reviennent vers vous</span>
-            <span class="soc-suite__fleche" aria-hidden="true"><svg class="icone"><use href="#i-arrow"/></svg></span>
           </a>
         </li>
       </ul>
@@ -606,10 +574,10 @@
   <section class="appel" aria-labelledby="appel-titre">
     <div class="conteneur conteneur--large appel__grille">
       <h2 class="appel__titre" id="appel-titre">Un défi matériau à relever ?</h2>
-      <div class="appel__suite" data-revele style="--d:.1s">
+      <div class="appel__suite">
         <p>Décrivez l’application et les propriétés recherchées, nos chimistes et notre équipe IA reviennent vers vous</p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton" href="challenge.html">Soumettre un défi</a>
           <a class="bouton bouton--contour" href="contact.html">Nous contacter</a>
         </div>
       </div>
@@ -695,9 +663,9 @@
           <div class="infolettre__champ">
             <label class="visuellement-cache" for="lettre-pied">Adresse électronique</label>
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nom@entreprise.com" required aria-describedby="lettre-pied-note">
-            <button class="infolettre__bouton" type="submit">S’inscrire<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="infolettre__bouton" type="submit">S’inscrire</button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">Votre adresse reste dans ce navigateur, cette maquette n’envoie rien : le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Votre adresse reste dans ce navigateur, cette maquette n’envoie rien, et le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Saisissez votre adresse électronique</span>
             <span data-cas="format" hidden>Saisissez une adresse de la forme nom@entreprise.com</span>
@@ -734,7 +702,7 @@
   <div class="fenetre__boite">
     <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="../assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
-    <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
+    <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli avec son logo, ses couleurs et sa police, le site officiel reste <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
       <p id="maquette-theme">Choisissez l’ambiance, le bouton en haut à droite permet d’en changer à tout moment</p>
       <div class="fenetre__themes">
@@ -742,7 +710,7 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
       </div>
     </div>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette</button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <ul class="fenetre__notes">
       <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
       <li>Les visualisations sont des illustrations</li>
@@ -753,14 +721,13 @@
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
-<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
   <aside class="annonce" data-modele="annonce" aria-label="Annonce">
     <div class="conteneur conteneur--large annonce__ligne">
       <p class="annonce__texte" data-annonce-texte></p>
-      <a class="annonce__lien" href="index.html"><span data-annonce-lien>En savoir plus</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>En savoir plus</span></a>
       <button class="annonce__fermer" type="button" aria-label="Fermer l’annonce"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
   </aside>
@@ -809,20 +776,18 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="../assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="../assets/js/contenu.js?v=061791b1" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="../assets/js/contenu.js?v=7c4a230d" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=f500257a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
-<script src="../assets/vendor/gsap/ScrambleTextPlugin.min.js" defer></script>
-<script src="../assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="../assets/js/motion.js?v=3702b08a" defer></script>
 <script src="../assets/js/photos.js?v=6d683fb2" defer></script>
 <script src="../assets/js/architecture.js?v=8895bfac" defer></script>
 <script type="module" src="../assets/js/relief3d.js?v=545c1c3f"></script>
 <!-- /pied -->
-<script src="../assets/js/societe.js?v=6cff9bdb" defer></script>
+<script src="../assets/js/societe.js?v=68374d53" defer></script>
 </body>
 </html>

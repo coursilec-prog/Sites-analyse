@@ -1,18 +1,13 @@
-/* Synboli, visuels des pages Perform et Discover (chargé après le pied, avec defer)
+/* Synboli, plan d'essais de la page Perform (data-plan)
 
-   1. Outils
-   2. Perform : plan d'essais (data-plan). Une petite régression par processus gaussien, calculée ici, apprend les essais déjà connus,
-      prédit tous les autres, puis choisit un par un ceux qui promettent un bon résultat ou qui apprennent le plus
-      Choisir un essai le mène : son résultat rejoint les données et le plan est recalculé
-      Le plan se montre en trois dimensions (offres3d.js, qui lit racine.synboliPlan) ; la grille de boutons reste pour le clavier,
-      et redevient visible quand WebGL manque
-
-   Les essais et leurs résultats sont inventés : le visuel montre un principe, jamais une performance
-   Aucun texte visible n'est écrit ici : tout vient du HTML. Avec ?capture=1 ou en mouvement réduit, l'état final est posé tout de suite */
+   Une petite régression par processus gaussien apprend les essais déjà connus, prédit les autres, puis choisit ceux qui promettent
+   un bon résultat ou qui apprennent le plus. Un essai choisi rejoint les données et le plan est recalculé
+   offres3d.js lit racine.synboliPlan pour le montrer en relief, la grille de boutons reste pour le clavier et sans WebGL
+   Les essais et leurs résultats sont inventés */
 (function () {
   'use strict';
 
-  /* 1. Outils */
+  /* Outils */
 
   var doc = document;
   var S = window.Synboli || {};
@@ -34,7 +29,7 @@
     if (M && typeof M.surPret === 'function') M.surPret(armer); else armer();
   }
 
-  /* 2. Plan d'essais */
+  /* Plan d'essais */
 
   function plan(racine) {
     var COLS = 12, LIGNES = 8, N = COLS * LIGNES, MAX = 24;

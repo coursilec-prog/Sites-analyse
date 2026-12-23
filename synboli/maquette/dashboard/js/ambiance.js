@@ -49,7 +49,7 @@
     fr: {
       titre: 'Ce tableau de bord est une maquette', chapo: 'Une proposition préparée pour Synboli\u00a0: toutes les actions fonctionnent, et ce que vous faites reste dans ce navigateur',
       choix: 'Choisissez l’ambiance, le bouton en haut à droite en change à tout moment', clair: 'Clair', sombre: 'Sombre',
-      notes: ['Rien n’est envoyé ni publié sur synboli.com', 'Les chiffres, les demandes et les inscrits sont des exemples', 'Essayez sans crainte, tout se remet à zéro en un geste'],
+      notes: ['Rien n’est envoyé ni publié sur synboli.com', 'Les chiffres, les demandes et les inscrits sont des exemples', 'Vous pouvez tout remettre à zéro quand vous voulez'],
       entrer: 'Découvrir le tableau de bord', site: 'Voir le site', signature: 'Maquette conçue par Levan Olhesashvili', fermer: 'Fermer', langue: 'Langue de cette fenêtre', page: '../fr/index.html'
     },
     en: {

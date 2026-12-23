@@ -1,4 +1,4 @@
-/* Synboli, page Technologie : la chaîne de polymère qu'on fait pousser à la main, et l'entrée des trois piliers
+/* Synboli, page Technologie : la chaîne de polymère qu'on fait pousser à la main
 
    1. Gabarits : un motif de chaque parité par famille, tirés de la géométrie de manuel d'atelier3d.js
    2. Scène : la chaîne vient du fond et finit au premier plan, là où les monomères s'accrochent
@@ -6,7 +6,6 @@
       et l'à coup remonte de motif en motif (ressorts couplés). La chaîne avance d'un cran : seuls les derniers motifs sont tracés,
       elle peut donc pousser sans limite
    3. Page : choix de la famille, poignée au bout de la chaîne, bouton qu'on tient, compteur n, description
-   4. Ouverture : les trois piliers se posent comme une équation
 
    Aucun texte visible n'est écrit ici : les noms sont dans le HTML, le script n'écrit que le compteur
    Sans WebGL le dessin SVG de la page reste affiché, et le sélecteur le change ; avec ?capture=1 ou prefers-reduced-motion,
@@ -254,24 +253,4 @@ class Chimie {
   }
 }
 
-/* --------------------------------------------------------------------------
-   4. Ouverture : les trois piliers se posent l'un après l'autre, chimie plus IA égale laboratoire
-   -------------------------------------------------------------------------- */
-function ouverture() {
-  const liste = document.querySelector('.tec-piliers'), gsap = window.gsap, M = window.SynboliMotion; if (!liste || !gsap || !M || !M.actif) return;
-  const piliers = Array.from(liste.querySelectorAll('.tec-pilier')), textes = piliers.map((p) => Array.from(p.querySelectorAll('.tec-pilier__nom, .tec-pilier__texte'))), fleches = piliers.map((p) => p.querySelector('.tec-pilier__fleche'));
-  const resultat = liste.querySelector('.tec-pilier--egal .tec-pilier__lien');
-  liste.classList.add('ch3-entree'); gsap.set(piliers, { '--ch3-signe': 0 }); gsap.set(textes.flat(), { opacity: 0, y: 14 }); gsap.set(fleches, { opacity: 0 }); if (resultat) gsap.set(resultat, { clipPath: 'inset(0% 100% 0% 0%)' });
-  M.surPret(() => {
-    const tl = gsap.timeline({ delay: .58, defaults: { ease: 'power3.out' } });
-    piliers.forEach((p, i) => {
-      const t = i * .26; if (i) tl.to(p, { '--ch3-signe': 1, duration: .7, ease: 'back.out(2.2)' }, t - .08);
-      if (resultat && p.contains(resultat)) tl.to(resultat, { clipPath: 'inset(0% 0% 0% 0%)', duration: .9, ease: 'power3.inOut' }, t - .04);
-      tl.to(textes[i], { opacity: 1, y: 0, duration: .8, stagger: .07 }, t + .08); if (fleches[i]) tl.to(fleches[i], { opacity: 1, duration: .6 }, t + .34);
-    });
-    tl.add(() => { gsap.set([...textes.flat(), ...fleches, resultat].filter(Boolean), { clearProps: 'opacity,transform,clipPath' }); piliers.forEach((p) => p.style.removeProperty('--ch3-signe')); liste.classList.remove('ch3-entree'); });
-  });
-}
-
 document.querySelectorAll('[data-chaine3d]').forEach((el) => { el.chimie = new Chimie(el); });
-ouverture();

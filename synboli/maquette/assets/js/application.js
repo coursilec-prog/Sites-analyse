@@ -51,11 +51,8 @@
     galerie.style.setProperty('--n', photo.hidden ? 2 : 3);
 
     un('[data-app-familles]').replaceChildren.apply(un('[data-app-familles]'), familles.map(pastille));
-    un('[data-app-nombre="usages"]').textContent = usages.length;
-    un('[data-app-nombre="familles"]').textContent = familles.length;
-    un('[data-app-nombre="familles"]').parentNode.hidden = !familles.length;
     un('[data-app-familles]').closest('.fait').hidden = !familles.length;
-    un('[data-app-faits]').hidden = !usages.length && !familles.length;
+    un('[data-app-faits]').hidden = !familles.length;
     un('[data-app-section-usages]').hidden = !usages.length;
     un('[data-app-vers-usages]').hidden = !usages.length;
     rendreUsages(usages, api);

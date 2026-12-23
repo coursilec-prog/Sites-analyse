@@ -1,31 +1,14 @@
-/* Synboli, moteur de mouvement, chargé sur toutes les pages après main.js
-   0. Contrat public : window.SynboliMotion et évènement « motion:pret »
-   1. Contexte, courbes, outils
-   2. Registre des apparitions : chaque élément masqué au départ a son filet de sécurité (observateur, veille, mise à l'état final)
-   3. Familles animées : blocs data-revele, titres découpés, textes, cascades, filets, compteurs, parallaxe, chaîne du pied
-   4. Premier écran des pages intérieures
-   5. Défilement doux (Lenis), ancres internes, verrous (menu, panneau Industries, fenêtres)
-   6. Préchargeur d'entrée, rideau et transitions de page
-   7. En tête qui se replie, progression de lecture, pastille de la maquette
-   8. Pointeur fin : boutons aimantés et curseur réticule
-   9. Démarrage et filets de sécurité
+/* Moteur de mouvement, chargé sur toutes les pages après main.js
+   Défilement doux (Lenis), ancres, préchargeur, passages d'une page à l'autre, premier écran des pages intérieures, en tête qui se replie
 
-   Contrat : window.SynboliMotion = { actif, pret, lenis, surPret(fn) } ; « motion:pret » est émis sur document
-   Avec ?capture=1, mouvement réduit ou sans GSAP : actif vaut false, rien ne bouge, tout est à l'état final (celui du HTML et du CSS)
-   En plus du contrat : defilerVers(cible), rafraichir() après une insertion de contenu, attendre(promesse) pendant le préchargeur
+   window.SynboliMotion = { actif, pret, lenis, surPret(fn), defilerVers(cible), rafraichir(), attendre(promesse) }
+   « motion:pret » est émis sur document. Avec ?capture=1, mouvement réduit ou sans GSAP, actif vaut false et rien ne bouge
 
-   Attributs gérés ici, sur tout le site :
-   data-revele            bloc qui entre à l'écran ("" glisse, "fondu", "trait") ; une autre valeur laisse la page animer l'intérieur
-   data-sans-split        titre qu'on ne découpe pas en lignes ; data-split découpe un titre hors de la liste automatique
-   data-parallaxe="0.12"  parallaxe verticale légère (fraction de la hauteur d'écran)
-   data-compteur          nombre réel qui défile jusqu'à la valeur écrite dans le HTML
-   data-cascade           les enfants directs entrent l'un après l'autre
-   data-curseur="Texte"   étiquette du curseur au survol (le texte vient de l'attribut)
-   data-sans-mouvement    zone que le moteur n'anime jamais ; data-sans-aimant : bouton non aimanté
-   data-entete-fixe       sur n'importe quel élément : l'en tête ne se replie pas sur cette page ; data-lenis-prevent : zone à défilement propre
-
-   Jamais animés ici : la section .ouverture de l'accueil, [data-plaque], [data-chaine3d], les canvas .polymere
-   Aucun texte visible n'est écrit ici, hormis les chiffres des compteurs */
+   data-revele="nom"      la page anime elle même l'intérieur du bloc quand .est-visible est posée
+   data-sans-split        titre qu'on ne découpe pas en lignes dans le premier écran
+   data-curseur="Texte"   étiquette qui suit le pointeur
+   data-entete-fixe       l'en tête ne se replie pas sur cette page
+   data-lenis-prevent     zone à défilement propre */
 (function () {
   'use strict';
 
@@ -74,14 +57,13 @@
 
   M.actif = true;
   var SplitText = window.SplitText;
-  var avecTrace = !!window.DrawSVGPlugin;
   var survolFin = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   var avecVT = 'CSSViewTransitionRule' in window;
   var rideauForce = false;
   try { rideauForce = window.sessionStorage.getItem('synboli-transition') === 'rideau'; } catch (err) { rideauForce = false; }
 
   gsap.registerPlugin(ST);
-  [SplitText, window.ScrambleTextPlugin, window.DrawSVGPlugin, window.CustomEase].forEach(function (p) { if (p) gsap.registerPlugin(p); });
+  [SplitText, window.CustomEase].forEach(function (p) { if (p) gsap.registerPlugin(p); });
   var courbe = window.CustomEase ? window.CustomEase.create('synboliSortie', '.16,1,.3,1') : 'expo.out';
   var courbeDouble = window.CustomEase ? window.CustomEase.create('synboliDouble', '.7,0,.2,1') : 'power3.inOut';
 
@@ -92,18 +74,12 @@
   var COLLE = '.boucle__visuel, .sommaire, .avec-aside__aside, .tec-sommaire, .tec-espace__visuel, .tec-questions__tete, .tirage__scene, .defi-fiche, [data-colle]';
   var SENSIBLE = '[data-plaque], [data-chaine3d], .polymere, canvas, ' + COLLE;
   var HEROS = [
-    { racine: '.ouverture-page', pieces: ':scope > .trame, .fil, .ouverture-page__texte > *, .ouverture-page__aside, .ouverture-page__pied' },
-    { racine: '.erreur', pieces: ':scope > .trame, .erreur__texte > *, .err-visuel' },
+    { racine: '.ouverture-page', pieces: '.fil, .ouverture-page__texte > *, .ouverture-page__aside, .ouverture-page__pied' },
+    { racine: '.erreur', pieces: '.erreur__texte > *, .err-visuel' },
     { racine: '.defi-ouverture', pieces: '.defi-ariane, h1, .defi-chapo, .defi-reperes' }
   ];
   var SEL_HEROS = HEROS.map(function (h) { return h.racine; }).join(', ');
   var SEL_TITRES = '.titre-page, .titre-section, .bandeau__titre, .appel__titre, [data-split]';
-  var SEL_TEXTES = '.surtitre, .chapo, .entete-section__texte > *, .legende, .pied__marque, .pied__contact > *, .pied__soutiens > .pied__titre, .pied__bas';
-  var SEL_CASCADES = '.liste-reperes, .liste-coches, .liste-filets, .specs, .postes, .pastilles, .faits, .etapes, .pied__logos, .pied__nav, [data-cascade]';
-  /* compteurs : l'attribut, et les deux décomptes réels du premier écran des pages industrie (applications, familles de polymères) */
-  var SEL_COMPTEURS = '[data-compteur], .ind-compte';
-
-  var racineCurseur = doc.querySelector('[data-curseur-racine]');
 
   function tous(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
   function rendu(el) { return el.getClientRects().length > 0; }
@@ -248,32 +224,6 @@
 
   /* 3. Familles animées */
 
-  /* 3.1 Double animé des compteurs : le vrai texte garde sa place (opacité nulle, toujours lu), un double aria-hidden joue par dessus */
-  function doubler(el) {
-    var texte = el.textContent;
-    var reel = doc.createElement('span');
-    var jeu = doc.createElement('span');
-    reel.className = 'mv-reel';
-    reel.textContent = texte;
-    jeu.className = 'mv-jeu';
-    jeu.setAttribute('aria-hidden', 'true');
-    el.textContent = '';
-    el.appendChild(reel);
-    el.appendChild(jeu);
-    el.classList.add('mv-double');
-    var defait = false;
-    return {
-      jeu: jeu,
-      defaire: function () {
-        if (defait) return;
-        defait = true;
-        gsap.killTweensOf(jeu);
-        el.classList.remove('mv-double');
-        el.textContent = texte;
-      }
-    };
-  }
-
   /* 3.2 Blocs data-revele */
   function armerBlocs(ctx) {
     tous('[data-revele]', ctx).forEach(function (el) {
@@ -358,176 +308,12 @@
     return inscrire(el, jouer, poserTitre);
   }
 
-  function armerTitres(ctx) {
-    tous(SEL_TITRES, ctx).forEach(function (el) {
-      if (el.hasAttribute('data-sans-split') || el.closest(HORS) || el.closest(SEL_HEROS)) return;
-      if (el.closest('.appel') && !rendu(el)) return;
-      armerTitre(el, false);
-    });
-  }
-
-  /* 3.4 Textes : surtitres, chapos, légendes, blocs du pied */
-  function armerTextes(ctx) {
-    tous(SEL_TEXTES, ctx).forEach(function (el) {
-      if (parElement.has(el) || el.closest(HORS) || el.closest(SEL_HEROS) || el.matches(SEL_TITRES)) return;
-      if (el.hasAttribute('data-revele') || el.closest('[data-revele]') || el.querySelector('[data-revele], ' + SEL_TITRES)) return;
-      if (el.closest(SEL_CASCADES) || sensibleRapide(el)) return;
-      var mono = el.matches('.surtitre, .legende');
-      gsap.set(el, { opacity: 0, y: mono ? 10 : 22 });
-      inscrire(el, function (delai, fin) {
-        monter([el], { delai: delai, y: mono ? 10 : 22, duree: mono ? .7 : .95, fin: fin });
-      }, function () { relacher([el]); });
-    });
-  }
-  function sensibleRapide(el) { return el.matches(SENSIBLE) || !!el.querySelector(SENSIBLE); }
-
-  /* 3.5 Cascades : les enfants directs d'une liste, d'un tableau de spécifications, d'un groupe de cartes entrent l'un après l'autre */
-  function armerCascade(conteneur, enfants) {
-    if (parElement.has(conteneur) || !enfants.length || enfants.length > 30) return;
-    if (enfants.some(function (e) { return parElement.has(e) || sensibleRapide(e); })) return;
-    gsap.set(enfants, { opacity: 0, y: 20 });
-    inscrire(conteneur, function (delai, fin) {
-      var visibles = enfants.filter(rendu);
-      var caches = enfants.filter(function (e) { return visibles.indexOf(e) < 0; });
-      if (caches.length) relacher(caches);
-      if (!visibles.length) { fin(); return; }
-      monter(visibles, { delai: delai, y: 20, pas: borne(.5 / visibles.length, .035, .09), duree: .85, fin: fin });
-    }, function () { relacher(enfants); });
-  }
-
-  function armerCascades(ctx) {
-    tous(SEL_CASCADES, ctx).forEach(function (el) {
-      if (el.closest(HORS) || el.closest(SEL_HEROS) || el.hasAttribute('data-revele') || el.closest('[data-revele]')) return;
-      if (el.parentElement && el.parentElement.closest(SEL_CASCADES)) return;
-      if (el.closest('.appel') && !rendu(el)) return;
-      var enfants = Array.prototype.slice.call(el.children).filter(function (e) { return !e.hasAttribute('data-revele') && !e.querySelector('[data-revele]'); });
-      armerCascade(el, enfants);
-    });
-    /* groupes de cartes sœurs */
-    var parents = [];
-    tous('.carte', ctx).forEach(function (c) {
-      if (c.hasAttribute('data-revele') || c.closest('[data-revele]') || c.closest(HORS) || c.closest(SEL_HEROS) || c.closest(SEL_CASCADES)) return;
-      if (c.parentElement && parents.indexOf(c.parentElement) < 0) parents.push(c.parentElement);
-    });
-    parents.forEach(function (p) {
-      var cartes = Array.prototype.slice.call(p.children).filter(function (e) { return e.classList.contains('carte'); });
-      if (cartes.length > 1) armerCascade(p, cartes);
-    });
-  }
-
-  /* 3.6 Filets de section tracés de gauche à droite (pseudo éléments pilotés par la classe est-trace), filets hr */
-  function armerFilets(ctx) {
-    tous('.section--filet, .appel', ctx).forEach(function (el) {
-      if (el.closest(HORS) || el.classList.contains('est-trace')) return;
-      if (!rendu(el)) { el.classList.add('est-trace'); return; }
-      var cible = el;
-      /* la section peut déjà porter un item (data-revele) : le filet se pose alors sur un témoin sans effet visuel */
-      if (parElement.has(el)) { el.classList.add('est-trace'); return; }
-      inscrire(cible, function (delai, fin) {
-        setTimeout(function () { el.classList.add('est-trace'); fin(); }, delai * 1000);
-      }, function () { el.classList.add('est-trace'); });
-    });
-    tous('hr.filet', ctx).forEach(function (el) {
-      if (el.closest(HORS) || el.closest('[data-revele]') || el.hasAttribute('data-revele')) return;
-      gsap.set(el, { scaleX: 0, transformOrigin: '0 50%' });
-      inscrire(el, function (delai, fin) {
-        gsap.to(el, { scaleX: 1, duration: 1.4, delay: delai, ease: courbeDouble, clearProps: 'transform,transformOrigin', onComplete: fin });
-      }, function () { gsap.killTweensOf(el); gsap.set(el, { clearProps: 'transform,transformOrigin' }); });
-    });
-  }
-
-  /* 3.8 Compteurs : seulement de vrais nombres écrits dans le HTML ; le double part de zéro, le vrai texte reste lu */
-  function formater(valeur, modele) {
-    var chiffres = modele.replace(/\D/g, '').length;
-    var texte = String(Math.round(valeur));
-    while (texte.length < chiffres) texte = '0' + texte;
-    var sortie = '';
-    var k = texte.length - 1;
-    for (var i = modele.length - 1; i >= 0; i--) {
-      if (/\d/.test(modele.charAt(i))) { sortie = texte.charAt(k) + sortie; k -= 1; }
-      else sortie = modele.charAt(i) + sortie;
-    }
-    return sortie;
-  }
-
-  function armerCompteurs(ctx) {
-    tous(SEL_COMPTEURS, ctx).forEach(function (el) {
-      if (parElement.has(el) || el.closest(HORS) || el.children.length || el.hasAttribute('data-sans-mouvement')) return;
-      var texte = el.textContent;
-      if (!/\d/.test(texte)) return;
-      /* milliers séparés par une virgule en anglais, par une espace insécable en français */
-      var morceaux = texte.split(/(\d(?:[\d,]|\u00a0(?=\d{3}))*)/);
-      var cibles = morceaux.map(function (m, i) { return i % 2 ? parseInt(m.replace(/[,\u00a0]/g, ''), 10) || 0 : 0; });
-      var d = doubler(el);
-      var ecrire = function (p) {
-        d.jeu.textContent = morceaux.map(function (m, i) { return i % 2 ? formater(cibles[i] * p, m) : m; }).join('');
-      };
-      ecrire(0);
-      var tween = null;
-      inscrire(el, function (delai, fin) {
-        var avance = { p: 0 };
-        var grand = Math.max.apply(null, cibles) > 999;
-        tween = gsap.to(avance, {
-          p: 1, duration: grand ? 2.2 : 1.5, delay: delai + .1, ease: 'power3.out',
-          onUpdate: function () { ecrire(avance.p); },
-          onComplete: function () { d.defaire(); fin(); }
-        });
-      }, function () { if (tween) tween.kill(); d.defaire(); });
-    });
-  }
-
-  /* 3.9 Parallaxe verticale légère, portée par ScrollTrigger (donc par le défilement doux) */
-  function armerParallaxes(ctx) {
-    tous('[data-parallaxe]', ctx).forEach(function (el) {
-      if (el.__mvParallaxe || el.closest(HORS) || sensibleRapide(el)) return;
-      var force = parseFloat(el.getAttribute('data-parallaxe'));
-      if (!isFinite(force) || !force) force = .12;
-      force = borne(force, -.6, .6);
-      el.__mvParallaxe = true;
-      gsap.fromTo(el, { y: function () { return force * window.innerHeight * .5; } }, {
-        y: function () { return -force * window.innerHeight * .5; }, ease: 'none',
-        scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true }
-      });
-    });
-  }
-
-  /* 3.10 Chaîne de l'appel final : la liaison se trace, les maillons se posent l'un après l'autre, le maillon carmin en dernier */
-  function armerChaine() {
-    var svg = doc.querySelector('.appel__chaine');
-    if (!svg || parElement.has(svg) || !rendu(svg)) return;
-    var liaisons = tous('.liaison', svg);
-    var retenus = tous('.maillon--retenu', svg);
-    var maillons = tous('.maillon', svg).filter(function (m) { return retenus.indexOf(m) < 0; });
-    if (!maillons.length) return;
-    gsap.set(maillons.concat(retenus), { scale: 0, transformOrigin: '50% 50%' });
-    if (avecTrace) gsap.set(liaisons, { drawSVG: '0%' }); else gsap.set(liaisons, { opacity: 0 });
-    var tl = null;
-    var nettoyer = function () {
-      gsap.set(maillons.concat(retenus), { clearProps: 'transform,transformOrigin' });
-      gsap.set(liaisons, { clearProps: 'strokeDasharray,strokeDashoffset,opacity' });
-    };
-    inscrire(svg, function (delai, fin) {
-      tl = gsap.timeline({ delay: delai + .15, onComplete: function () { nettoyer(); fin(); } });
-      if (avecTrace) tl.to(liaisons, { drawSVG: '100%', duration: 1.5, ease: courbeDouble }, 0);
-      else tl.to(liaisons, { opacity: 1, duration: .8 }, 0);
-      tl.to(maillons, { scale: 1, duration: .7, ease: 'back.out(2.2)', stagger: .085 }, .1);
-      tl.to(retenus, { scale: 1, duration: .9, ease: 'back.out(3)' }, .1 + maillons.length * .085 + .12);
-    }, function () { if (tl) tl.kill(); gsap.killTweensOf(maillons.concat(retenus, liaisons)); nettoyer(); });
-  }
-
   function armerTout(ctx) {
     armerBlocs(ctx);
-    armerTitres(ctx);
-    armerTextes(ctx);
-    armerCascades(ctx);
-    armerFilets(ctx);
-    armerCompteurs(ctx);
-    armerParallaxes(ctx);
-    if (!ctx) armerChaine();
   }
 
   /* 4. Premier écran des pages intérieures : une seule séquence, jouée quand le préchargeur ou le rideau a fini
-     trame, fil d'Ariane, surtitre, titre ligne par ligne, chapo, boutons, visuel ou repères, pied de l'ouverture */
+     fil d'Ariane, titre ligne par ligne, chapo, boutons, visuel ou repères, pied de l'ouverture */
 
   var hero = null;
   var decalageDepart = .1;
@@ -560,12 +346,6 @@
     var nettoyages = [];
     var t = 0;
     pieces.forEach(function (el) {
-      if (el.classList.contains('trame')) {
-        gsap.set(el, { opacity: 0 });
-        tl.to(el, { opacity: 1, duration: 1.8, ease: 'power1.out' }, 0);
-        nettoyages.push(function () { gsap.set(el, { clearProps: 'opacity' }); });
-        return;
-      }
       if (el.matches('h1, .titre-page') && SplitText && !el.hasAttribute('data-sans-split')) {
         var titre = armerTitre(el, true);
         if (titre) {
@@ -911,9 +691,7 @@
 
   function armerEntete() {
     var entete = doc.querySelector('[data-entete]');
-    var barre = doc.querySelector('[data-progression]');
     var fixe = !!doc.querySelector('.tec-sommaire, .tec-espace__visuel, [data-entete-fixe]');
-    var poserBarre = barre && !doc.querySelector('[data-tec-progression]') ? gsap.quickSetter(barre, 'scaleX') : null;
     var dernier = window.scrollY;
     var cumul = 0;
     var pastille = doc.querySelector('[data-maquette-pastille]');
@@ -934,7 +712,6 @@
       var d = y - dernier;
       dernier = y;
       if (lenis) limite = Math.max(1, lenis.limit);
-      if (poserBarre) poserBarre(borne(y / limite, 0, 1));
       if (y >= limite - 3) auBout();
       if (Math.abs(d) < .5) return;
       cumul = (d > 0) === (cumul > 0) ? cumul + d : d;
@@ -953,70 +730,27 @@
     suivre();
   }
 
-  /* 8. Pointeur fin : boutons aimantés, curseur réticule */
-
-  function armerAimants(ctx) {
-    if (!survolFin) return;
-    tous('.bouton, .burger, .fenetre__fermer', ctx).forEach(function (el) {
-      if (el.__mvAimant || el.classList.contains('bouton--bloc') || el.hasAttribute('data-sans-aimant') || el.closest('[data-sans-mouvement]')) return;
-      el.__mvAimant = true;
-      var versX = gsap.quickTo(el, 'x', { duration: .5, ease: 'power3.out' });
-      var versY = gsap.quickTo(el, 'y', { duration: .5, ease: 'power3.out' });
-      var centre = null;
-      el.addEventListener('pointerenter', function (e) {
-        if (e.pointerType && e.pointerType !== 'mouse') return;
-        var r = el.getBoundingClientRect();
-        centre = { x: r.left + r.width / 2 - (gsap.getProperty(el, 'x') || 0), y: r.top + r.height / 2 - (gsap.getProperty(el, 'y') || 0), l: r.width, h: r.height };
-      });
-      el.addEventListener('pointermove', function (e) {
-        if (!centre) return;
-        versX(borne((e.clientX - centre.x) * .24, -centre.l * .14, centre.l * .14));
-        versY(borne((e.clientY - centre.y) * .34, -centre.h * .2, centre.h * .2));
-      });
-      el.addEventListener('pointerleave', function () { centre = null; versX(0); versY(0); });
-    });
-  }
-
-  function armerCurseur() {
-    if (!survolFin || !racineCurseur) return;
+  /* Une étiquette suit le pointeur sur les éléments data-curseur="Texte" */
+  function armerEtiquette() {
     var etiquette = doc.querySelector('[data-curseur-etiquette]');
-    var versX = gsap.quickTo(racineCurseur, 'x', { duration: .28, ease: 'power3.out' });
-    var versY = gsap.quickTo(racineCurseur, 'y', { duration: .28, ease: 'power3.out' });
-    var suiteX = etiquette ? gsap.quickTo(etiquette, 'x', { duration: .5, ease: 'power3.out' }) : null;
-    var suiteY = etiquette ? gsap.quickTo(etiquette, 'y', { duration: .5, ease: 'power3.out' }) : null;
+    if (!survolFin || !etiquette) return;
+    var versX = gsap.quickTo(etiquette, 'x', { duration: .3, ease: 'power3.out' });
+    var versY = gsap.quickTo(etiquette, 'y', { duration: .3, ease: 'power3.out' });
     var vu = false;
-    var classes = function (lien, marque, discret) {
-      racineCurseur.classList.toggle('est-lien', lien && !marque);
-      racineCurseur.classList.toggle('est-etiquete', marque);
-      racineCurseur.classList.toggle('est-discret', discret);
-      if (etiquette) etiquette.classList.toggle('est-visible', marque && !discret);
-    };
     var regler = function (cible) {
       if (!cible || !cible.closest) return;
-      var discret = !!cible.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], iframe, dialog');
       var marque = cible.closest('[data-curseur]:not([data-curseur=""])');
-      var lien = !!cible.closest('a[href], button, summary, label, [role="button"], [role="tab"]');
-      if (marque && etiquette) etiquette.textContent = marque.getAttribute('data-curseur');
-      classes(lien, !!marque, discret);
+      if (marque && cible.closest('a[href], button, input, label, select, textarea, dialog')) marque = null;
+      if (marque) etiquette.textContent = marque.getAttribute('data-curseur');
+      etiquette.classList.toggle('est-visible', !!marque);
     };
-    racine.classList.add('curseur-actif');
     window.addEventListener('pointermove', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      if (!vu) {
-        vu = true;
-        gsap.set(racineCurseur, { x: e.clientX, y: e.clientY });
-        if (etiquette) gsap.set(etiquette, { x: e.clientX, y: e.clientY });
-        racineCurseur.classList.add('est-visible');
-        regler(e.target);
-      }
+      if (!vu) { vu = true; gsap.set(etiquette, { x: e.clientX, y: e.clientY }); regler(e.target); }
       versX(e.clientX); versY(e.clientY);
-      if (suiteX) { suiteX(e.clientX); suiteY(e.clientY); }
     }, { passive: true });
     doc.addEventListener('pointerover', function (e) { if (!e.pointerType || e.pointerType === 'mouse') regler(e.target); }, { passive: true });
-    doc.addEventListener('pointerdown', function () { racineCurseur.classList.add('est-appuye'); }, { passive: true });
-    doc.addEventListener('pointerup', function () { racineCurseur.classList.remove('est-appuye'); }, { passive: true });
-    racine.addEventListener('pointerleave', function () { racineCurseur.classList.remove('est-visible'); if (etiquette) etiquette.classList.remove('est-visible'); vu = false; });
-    doc.addEventListener('synboli:fenetre', function (e) { if (e.detail && e.detail.ouvert) classes(false, false, true); });
+    racine.addEventListener('pointerleave', function () { etiquette.classList.remove('est-visible'); vu = false; });
   }
 
   /* 9. Démarrage et filets de sécurité */
@@ -1038,7 +772,7 @@
   }
 
   M.rafraichir = function (ctx) {
-    try { armerTout(ctx || null); armerAimants(ctx || null); ST.refresh(); } catch (err) { /* le contenu reste à son état final */ }
+    try { armerTout(ctx || null); ST.refresh(); } catch (err) { /* le contenu reste à son état final */ }
   };
   M.poserTout = function () { poserTout(); if (hero) hero.poser(); };
   /* pour les contrôles : combien d'apparitions sont en attente (hors éléments non rendus), en cours, finies */
@@ -1060,8 +794,7 @@
     armerAncres();
     armerTransitions();
     armerEntete();
-    armerAimants(null);
-    armerCurseur();
+    armerEtiquette();
     window.addEventListener('beforeprint', M.poserTout);
 
     var parti = false;

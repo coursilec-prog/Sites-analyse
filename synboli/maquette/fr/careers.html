@@ -24,11 +24,10 @@
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=38a0226c">
-<link rel="stylesheet" href="../assets/css/motion.css?v=e8679ee0">
-<link rel="stylesheet" href="../assets/css/photos.css?v=30de2601">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=39434fde">
+<link rel="stylesheet" href="../assets/css/style.css?v=43831271">
+<link rel="stylesheet" href="../assets/css/motion.css?v=f3a2f517">
+<link rel="stylesheet" href="../assets/css/photos.css?v=57b1c4bd">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=33070652">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
 <link rel="stylesheet" href="../assets/css/relief3d.css?v=a4b0d6b1">
 <link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
@@ -36,8 +35,8 @@
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/pages.css?v=c7ac199a">
-<link rel="stylesheet" href="../assets/css/contact.css?v=fe070a6e">
+<link rel="stylesheet" href="../assets/css/pages.css?v=b75e17b8">
+<link rel="stylesheet" href="../assets/css/contact.css?v=35ecfa2c">
 <link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
 </head>
 <body data-sans-appel>
@@ -58,13 +57,12 @@
           <div class="mega mega--offres" id="panneau-offres" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
-                <p class="surtitre">Offres</p>
                 <p class="mega__titre">Deux façons de travailler avec nous</p>
-                <a class="lien-fleche" href="perform.html#compare">Comparer les deux offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="lien-fleche" href="perform.html#compare">Comparer les deux offres</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Améliorer un produit</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Vos données de R&amp;D deviennent un modèle qui vous dit quels essais mener, et lesquels écarter</span><span class="mega__livre">Base de données, modèle entraîné, logiciel</span></span></a></li>
-              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Répondre à une spécification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Un nouveau polymère conçu, synthétisé et testé dans notre laboratoire quand aucun matériau actuel ne convient</span><span class="mega__livre">Un polymère validé, jusqu’à 1 kg</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Améliorer un produit</span><span class="mega__nom">Perform</span><span class="mega__resume">Vos données de R&amp;D deviennent un modèle qui vous dit quels essais mener, et lesquels écarter</span><span class="mega__livre">Base de données, modèle entraîné, logiciel</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Répondre à une spécification</span><span class="mega__nom">Discover</span><span class="mega__resume">Un nouveau polymère conçu, synthétisé et testé dans notre laboratoire quand aucun matériau actuel ne convient</span><span class="mega__livre">Un polymère validé, jusqu’à 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -75,17 +73,16 @@
           <div class="mega" id="panneau-applications" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
-                <p class="surtitre">Applications</p>
-                <p class="mega__titre">Votre application, notre plateforme</p>
-                <a class="lien-fleche" href="challenge.html">Partir de votre application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Applications</p>
+                <a class="lien-fleche" href="challenge.html">Partir de votre application</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="../assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Énergie et batteries<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Électrolytes polymères, liants d’électrode et membranes</span></span></a></li>
-              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="../assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Traitement de l’eau<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Membranes de filtration, floculants et résines échangeuses d’ions</span></span></a></li>
-              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="../assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Enrobages et films de paillage qui ne laissent pas de microplastiques dans le sol</span></span></a></li>
-              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="../assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Adjuvants pour béton, mastics, mousses isolantes et revêtements de sol</span></span></a></li>
-              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="../assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharmaceutique<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymères pour l’administration de médicaments, du patch transdermique à l’hydrogel injectable</span></span></a></li>
-              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmétique<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Agents filmogènes biodégradables, hydrogels et polymères fixants</span></span></a></li>
+              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="../assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Énergie et batteries</span><span class="mega__resume">Électrolytes polymères, liants d’électrode et membranes</span></span></a></li>
+              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="../assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Traitement de l’eau</span><span class="mega__resume">Membranes de filtration, floculants et résines échangeuses d’ions</span></span></a></li>
+              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="../assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture</span><span class="mega__resume">Enrobages et films de paillage qui ne laissent pas de microplastiques dans le sol</span></span></a></li>
+              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="../assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction</span><span class="mega__resume">Adjuvants pour béton, mastics, mousses isolantes et revêtements de sol</span></span></a></li>
+              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="../assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharmaceutique</span><span class="mega__resume">Polymères pour l’administration de médicaments, du patch transdermique à l’hydrogel injectable</span></span></a></li>
+              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmétique</span><span class="mega__resume">Agents filmogènes biodégradables, hydrogels et polymères fixants</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -101,12 +98,11 @@
         <a class="langues__lien" href="../careers.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
       </div>
-      <a class="bouton bouton--petit entete__cta" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="bouton bouton--petit entete__cta" href="challenge.html">Soumettre un défi</a>
       <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__piste" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16"><path d="M13.2 9.9A5.8 5.8 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><span class="theme-bascule__disque"></span></span></button>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
   </div>
-  <span class="entete__progression" aria-hidden="true"><span data-progression></span></span>
 </header>
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
@@ -120,7 +116,7 @@
       <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
-      <p class="surtitre">Applications</p>
+      <p class="menu-mobile__titre">Applications</p>
       <ul class="menu-mobile__industries">
         <li><a href="energy.html">Énergie et batteries</a></li>
         <li><a href="water.html">Traitement de l’eau</a></li>
@@ -131,7 +127,7 @@
       </ul>
     </div>
     <div class="menu-mobile__bloc menu-mobile__actions">
-      <a class="bouton bouton--bloc" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="bouton bouton--bloc" href="challenge.html">Soumettre un défi</a>
       <div class="langues menu-mobile__langues" role="group" aria-label="Langue">
         <a class="langues__lien" href="../careers.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
@@ -157,7 +153,6 @@
 
   <!-- Ouverture : titre, chapo, repères mono -->
   <section class="ouverture-page car-ouverture ph-ouverture-duo" aria-labelledby="titre-page">
-    <div class="trame" aria-hidden="true"></div>
     <div class="conteneur conteneur--large ouverture-page__grille">
       <nav class="fil" aria-label="Fil d’Ariane">
         <ol>
@@ -166,11 +161,10 @@
         </ol>
       </nav>
       <div class="ouverture-page__texte">
-        <p class="surtitre" data-e="k3">Carrières</p>
-        <h1 class="titre-page" id="titre-page" data-e="k4">Rejoignez des chimistes et des chercheurs en IA <em>à Mérignac</em></h1>
+        <h1 class="titre-page" id="titre-page" data-e="k4">Rejoignez des chimistes et des chercheurs en IA à Mérignac</h1>
         <p class="chapo" data-e="k5">Nous concevons, synthétisons et testons de nouveaux polymères avec une chimie du bore brevetée et des modèles d’IA spécialisés, et l’équipe s’agrandit</p>
         <div class="boutons">
-          <a class="bouton" href="#roles"><span data-iso data-e="k6">Voir les postes ouverts</span><svg class="icone con-icone-bas" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton" href="#roles"><span data-iso data-e="k6">Voir les postes ouverts</span></a>
           <a class="bouton bouton--contour" href="#apply" data-postuler="" data-e="k7">Envoyer une candidature spontanée</a>
         </div>
       </div>
@@ -185,10 +179,10 @@
       </div>
     </div>
     <div class="conteneur conteneur--large ouverture-page__pied">
-      <ul class="con-reperes ph-reperes-rangee" aria-label="Repères">
-        <li><span class="con-reperes__point" aria-hidden="true"></span><span data-iso data-e="k9">6 postes ouverts</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="#i-molecule"/></svg><span data-iso data-e="k10">Chimie des polymères et IA</span></li>
-        <li><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg><span data-iso data-e="k11">Mérignac, près de Bordeaux</span></li>
+      <ul class="car-faits" aria-label="Repères">
+        <li data-e="k9">6 postes ouverts</li>
+        <li data-e="k10">Chimie des polymères et IA</li>
+        <li data-e="k11">Mérignac, près de Bordeaux</li>
       </ul>
     </div>
   </section>
@@ -198,8 +192,7 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k12">Pourquoi nous rejoindre</span></p>
-          <h2 class="titre-section" id="t-atouts" data-e="k13">La chimie et l’IA <em>dans la même boucle</em></h2>
+          <h2 class="titre-section" id="t-atouts" data-e="k13">Travailler chez Synboli</h2>
         </div>
         <div class="entete-section__texte">
           <p class="doux" data-e="k14">Synboli a été fondée par des chercheurs du CNRS et des experts en génie logiciel, et l’équipe travaille toujours ainsi, la chimie à côté du code</p>
@@ -217,31 +210,30 @@
       </figure>
 
       <ul class="car-atouts">
-        <li class="car-atout" data-revele>
-          <h3 class="titre-m" data-e="k15">Des problèmes difficiles, de vrais matériaux</h3>
+        <li class="car-atout">
+          <h3 class="titre-m" data-e="k15">Les sujets</h3>
           <p class="doux" data-e="k16">Concevez des polymères qui n’existent pas encore, pour les électrolytes de batterie, les revêtements sans PFAS, la cosmétique ou l’administration de médicaments</p>
         </li>
-        <li class="car-atout" data-revele style="--d:.06s">
-          <h3 class="titre-m" data-e="k17">Une technologie qui nous est propre</h3>
+        <li class="car-atout">
+          <h3 class="titre-m" data-e="k17">La chimie et les modèles</h3>
           <p class="doux" data-e="k18">Travaillez avec une chimie du bore brevetée, capable de produire presque tous les polymères vinyliques, et avec des modèles d’IA conçus pour les polymères</p>
         </li>
-        <li class="car-atout" data-revele style="--d:.12s">
-          <h3 class="titre-m" data-e="k19">Une équipe, une boucle</h3>
-          <p class="doux" data-e="k20">Chimistes et chercheurs en IA partagent les mêmes projets : les résultats du laboratoire entraînent les modèles, et les modèles choisissent les synthèses suivantes</p>
+        <li class="car-atout">
+          <h3 class="titre-m" data-e="k19">Le travail en équipe</h3>
+          <p class="doux" data-e="k20">Les résultats du laboratoire entraînent les modèles, et les modèles choisissent les synthèses suivantes</p>
         </li>
-        <li class="car-atout" data-revele style="--d:.18s">
+        <li class="car-atout">
           <h3 class="titre-m" data-e="k21">Salaire et avantages</h3>
           <p class="doux" data-e="k22">Une rémunération et des avantages attractifs, à la hauteur de ce que vous apportez à l’équipe</p>
         </li>
       </ul>
 
       <div class="duo duo--inverse car-labo">
-        <div class="duo__texte" data-revele>
-          <p class="surtitre" data-e="k23">Le laboratoire</p>
-          <h3 class="titre-l" data-e="k24">Un nouveau laboratoire <em>à Mérignac</em></h3>
+        <div class="duo__texte">
+          <h3 class="titre-l" data-e="k24">Notre nouveau laboratoire à Mérignac</h3>
           <div class="texte doux">
             <p data-e="k25">Notre laboratoire et nos bureaux ont ouvert en novembre 2025 au 10 rue Joule, à Mérignac, à l’ouest de Bordeaux</p>
-            <p data-e="k26">C’est ici que les polymères conçus par nos modèles sont synthétisés et testés, et c’est ici que se trouvent les six postes ouverts</p>
+            <p data-e="k26">Les polymères conçus par nos modèles y sont synthétisés et testés, et les six postes ouverts y sont basés</p>
           </div>
           <div class="car-labo__fiche">
             <p class="specs__titre"><span data-e="k27">Note de laboratoire</span><span data-e="k28">Mérignac</span></p>
@@ -281,34 +273,8 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k39">Postes ouverts</span></p>
-          <h2 class="titre-section" id="t-postes" data-e="k40">Postes <em>et stages</em></h2>
+          <h2 class="titre-section" id="t-postes" data-e="k40">Postes et stages ouverts</h2>
         </div>
-        <figure class="entete-section__texte car-chaine" data-chaine data-revele="fondu">
-          <svg class="car-chaine__svg" viewBox="0 0 560 140" aria-hidden="true" focusable="false">
-            <g class="car-chaine__liaisons">
-              <path class="car-liaison" data-equipe="chimie" pathLength="1" style="--i:0" d="M32 92L108 48"/>
-              <path class="car-liaison" data-equipe="chimie" pathLength="1" style="--i:1" d="M108 48L184 92"/>
-              <path class="car-liaison" data-equipe="chimie" pathLength="1" style="--i:2" d="M184 92L260 48"/>
-              <path class="car-liaison" pathLength="1" style="--i:3" d="M260 48L336 92"/>
-              <path class="car-liaison" data-equipe="ia" pathLength="1" style="--i:4" d="M336 92L412 48"/>
-              <path class="car-liaison car-liaison--future" data-equipe="business" style="--i:5" d="M412 48L524 92"/>
-            </g>
-            <g class="car-noeud car-noeud--chimie" data-equipe="chimie" style="--i:0"><path d="M32 101V116"/><circle class="car-noeud__pendant" cx="32" cy="122" r="6"/><circle class="car-noeud__coeur" cx="32" cy="92" r="9"/></g>
-            <g class="car-noeud car-noeud--chimie" data-equipe="chimie" style="--i:1"><path d="M108 39V24"/><circle class="car-noeud__pendant" cx="108" cy="18" r="6"/><circle class="car-noeud__coeur" cx="108" cy="48" r="9"/></g>
-            <g class="car-noeud car-noeud--chimie" data-equipe="chimie" style="--i:2"><path d="M184 101V116"/><circle class="car-noeud__pendant" cx="184" cy="122" r="6"/><circle class="car-noeud__coeur" cx="184" cy="92" r="9"/></g>
-            <g class="car-noeud car-noeud--chimie" data-equipe="chimie" style="--i:3"><path d="M260 39V24"/><circle class="car-noeud__pendant" cx="260" cy="18" r="6"/><circle class="car-noeud__coeur" cx="260" cy="48" r="9"/></g>
-            <g class="car-noeud car-noeud--ia" data-equipe="ia" style="--i:4"><path d="M336 101V116"/><circle class="car-noeud__pendant" cx="336" cy="122" r="6"/><circle class="car-noeud__coeur" cx="336" cy="92" r="9"/></g>
-            <g class="car-noeud car-noeud--ia" data-equipe="ia" style="--i:5"><path d="M412 39V24"/><circle class="car-noeud__pendant" cx="412" cy="18" r="6"/><circle class="car-noeud__coeur" cx="412" cy="48" r="9"/></g>
-            <g class="car-noeud car-noeud--business" data-equipe="business" style="--i:6"><path d="M524 101V116"/><circle class="car-noeud__pendant" cx="524" cy="122" r="6"/><circle class="car-noeud__coeur" cx="524" cy="92" r="9"/></g>
-          </svg>
-          <ul class="car-legende">
-            <li data-equipe="chimie"><span class="car-legende__marque" aria-hidden="true"></span><span data-iso data-e="k41">Chimie des polymères</span><span class="car-legende__n" data-edition data-e="k141">4</span></li>
-            <li data-equipe="ia"><span class="car-legende__marque" aria-hidden="true"></span><span data-iso data-e="k42">IA</span><span class="car-legende__n" data-edition data-e="k142">2</span></li>
-            <li data-equipe="business"><span class="car-legende__marque" aria-hidden="true"></span><span data-iso data-e="k43">Stage commercial<span class="car-legende__n">à partir de janvier 2027</span></span></li>
-          </ul>
-          <figcaption class="legende"><span data-e="k44">Postes ouverts par équipe, octobre 2026</span></figcaption>
-        </figure>
       </div>
 
       <div class="car-outils" data-outils hidden>
@@ -345,7 +311,7 @@
                   <div class="specs__ligne"><dt>Lieu</dt><dd>Laboratoire et bureaux, Mérignac</dd></div>
                 </dl>
                 <div class="car-poste__actions">
-                  <a class="bouton" href="#apply" data-postuler="senior-chemist">Postuler à ce poste<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                  <a class="bouton" href="#apply" data-postuler="senior-chemist">Postuler à ce poste</a>
                   <p class="petit doux">Un court formulaire en bas de page, déjà réglé sur ce poste</p>
                 </div>
               </div>
@@ -370,7 +336,7 @@
                   <div class="specs__ligne"><dt>Lieu</dt><dd>Laboratoire et bureaux, Mérignac</dd></div>
                 </dl>
                 <div class="car-poste__actions">
-                  <a class="bouton" href="#apply" data-postuler="ai-research-intern">Postuler à ce poste<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                  <a class="bouton" href="#apply" data-postuler="ai-research-intern">Postuler à ce poste</a>
                   <p class="petit doux">Un court formulaire en bas de page, déjà réglé sur ce poste</p>
                 </div>
               </div>
@@ -386,7 +352,7 @@
               <div class="car-poste__corps">
                 <div class="car-poste__texte">
                   <p class="mono car-poste__etiquette">Vos missions</p>
-                  <p>Prospection internationale : repérer les entreprises qui ont un défi matériau dans nos applications, et engager les premiers échanges</p>
+                  <p>Prospection internationale, pour repérer les entreprises qui ont un défi matériau dans nos applications, et engager les premiers échanges</p>
                   <p class="doux">Un travail avec l’équipe de développement commercial, entre le besoin du client et le laboratoire qui y répond</p>
                 </div>
                 <dl class="specs car-poste__specs">
@@ -395,7 +361,7 @@
                   <div class="specs__ligne"><dt>Début</dt><dd>À partir de janvier 2027</dd></div>
                 </dl>
                 <div class="car-poste__actions">
-                  <a class="bouton" href="#apply" data-postuler="international-sdr-internship">Postuler à ce poste<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                  <a class="bouton" href="#apply" data-postuler="international-sdr-internship">Postuler à ce poste</a>
                   <p class="petit doux">Un court formulaire en bas de page, déjà réglé sur ce poste</p>
                 </div>
               </div>
@@ -404,7 +370,7 @@
         </ul>
       </div>
       <p class="chapo car-vide" data-postes-vide data-sans-edition hidden>Aucun poste ouvert en ce moment, les <a class="lien" href="#apply">candidatures spontanées</a> sont les bienvenues</p>
-      <p class="car-total"><svg class="icone" aria-hidden="true"><use href="#i-chain"/></svg><span data-e="k104">6 postes ouverts à Mérignac, 4 en chimie des polymères et 2 en IA, <a class="lien" href="https://www.linkedin.com/company/synboli/" rel="noopener">liste complète sur LinkedIn</a></span></p>
+      <p class="car-total"><span data-e="k104">6 postes ouverts à Mérignac, 4 en chimie des polymères et 2 en IA, <a class="lien" href="https://www.linkedin.com/company/synboli/" rel="noopener">liste complète sur LinkedIn</a></span></p>
     </div>
   </section>
 
@@ -413,17 +379,16 @@
     <div class="conteneur conteneur--large">
       <div class="entete-section">
         <div class="entete-section__titre">
-          <p class="surtitre"><span data-iso data-e="k105">Notre recrutement</span></p>
-          <h2 class="titre-section" id="t-process" data-e="k106">De la candidature <em>à la décision</em></h2>
+          <h2 class="titre-section" id="t-process" data-e="k106">Notre recrutement</h2>
         </div>
         <div class="entete-section__texte">
           <p class="doux" data-e="k107">Ce qui suit votre candidature, pour un poste publié ou une candidature spontanée</p>
         </div>
       </div>
-      <ol class="etapes" style="--n:3" data-revele>
-        <li class="etape" style="--i:0"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k146">Étape 1</p><h3 class="etape__titre" data-e="k108">Candidature</h3><p class="etape__texte" data-e="k109">Remplissez le formulaire de cette page : quelques lignes sur le poste ou l’équipe qui vous intéresse, et un lien vers votre CV ou votre profil</p></li>
-        <li class="etape" style="--i:1"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k147">Étape 2</p><h3 class="etape__titre" data-e="k110">Entretiens avec l’équipe</h3><p class="etape__texte" data-e="k111">Rencontrez les chimistes, les chercheurs en IA ou les commerciaux avec qui vous travailleriez, et posez vos questions sur leur métier</p></li>
-        <li class="etape etape--retenue" style="--i:2"><span class="etape__noeud" aria-hidden="true"></span><p class="etape__num" data-e="k148">Étape 3</p><h3 class="etape__titre" data-e="k112">Décision</h3><p class="etape__texte" data-e="k113">Nous vous communiquons notre décision, avec une offre si l’envie est partagée</p></li>
+      <ol class="etapes" style="--n:3">
+        <li class="etape" style="--i:0"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k108">Candidature</h3><p class="etape__texte" data-e="k109">Remplissez le formulaire de cette page avec quelques lignes sur le poste ou l’équipe qui vous intéresse, et un lien vers votre CV ou votre profil</p></li>
+        <li class="etape" style="--i:1"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k110">Entretiens avec l’équipe</h3><p class="etape__texte" data-e="k111">Rencontrez les chimistes, les chercheurs en IA ou les commerciaux avec qui vous travailleriez, et posez vos questions sur leur métier</p></li>
+        <li class="etape etape--retenue" style="--i:2"><span class="etape__noeud" aria-hidden="true"></span><h3 class="etape__titre" data-e="k112">Décision</h3><p class="etape__texte" data-e="k113">Nous vous communiquons notre décision, avec une offre si l’envie est partagée</p></li>
       </ol>
     </div>
   </section>
@@ -432,8 +397,7 @@
   <section class="section car-candidature" id="apply" aria-labelledby="t-candidature">
     <div class="conteneur conteneur--large car-candidature__grille">
       <div class="car-candidature__texte">
-        <p class="surtitre"><span data-iso data-e="k120">Postuler</span></p>
-        <h2 class="titre-section" id="t-candidature" data-e="k121">Un poste publié <em>ou une candidature spontanée</em></h2>
+        <h2 class="titre-section" id="t-candidature" data-e="k121">Postuler</h2>
         <p class="doux" data-e="k122">Présentez ce que vous apporteriez à l’équipe de chimie, d’IA ou de développement commercial</p>
         <p class="doux petit" data-e="k123">Vous pouvez aussi écrire à <a class="lien" href="mailto:jobs@synboli.com">jobs@synboli.com</a>, avec votre CV en pièce jointe</p>
       </div>
@@ -479,7 +443,7 @@
             </div>
           </div>
           <div class="con-envoi">
-            <button class="bouton" type="submit"><span data-iso data-e="k129">Envoyer la candidature</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="bouton" type="submit"><span data-iso data-e="k129">Envoyer la candidature</span></button>
             <p class="con-mention"><svg class="icone" aria-hidden="true"><use href="#i-shield"/></svg><span data-e="k130">Cette maquette n’envoie rien à Synboli : votre candidature est gardée dans ce navigateur, visible dans le <a href="../dashboard/">tableau de bord</a>, et vous pouvez ensuite l’ouvrir en courriel</span></p>
           </div>
         </form>
@@ -493,7 +457,7 @@
             <div class="specs__ligne"><dt data-envoye-cle="sujet" data-e="k134">Objet</dt><dd data-envoye-sujet></dd></div>
           </dl>
           <div class="boutons">
-            <a class="bouton" href="../dashboard/#/demandes" data-envoye-tableau data-si="garde"><span data-iso data-e="k135">Voir dans le tableau de bord</span><svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="bouton" href="../dashboard/#/demandes" data-envoye-tableau data-si="garde"><span data-iso data-e="k135">Voir dans le tableau de bord</span></a>
             <a class="bouton bouton--contour" href="mailto:contact@synboli.com" data-envoye-lien><span data-iso data-e="k136">Ouvrir en courriel</span><svg class="icone" aria-hidden="true"><use href="#i-mail"/></svg></a>
             <button class="bouton bouton--contour" type="button" data-copier><span data-copier-repos data-e="k137">Copier le message</span><span data-copier-fait hidden>Message copié</span></button>
             <button class="bouton bouton--contour" type="button" data-modifier data-e="k138">Modifier la candidature</button>
@@ -509,10 +473,10 @@
   <section class="appel" aria-labelledby="appel-titre">
     <div class="conteneur conteneur--large appel__grille">
       <h2 class="appel__titre" id="appel-titre">Un défi matériau à relever ?</h2>
-      <div class="appel__suite" data-revele style="--d:.1s">
+      <div class="appel__suite">
         <p>Décrivez l’application et les propriétés recherchées, nos chimistes et notre équipe IA reviennent vers vous</p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton" href="challenge.html">Soumettre un défi</a>
           <a class="bouton bouton--contour" href="contact.html">Nous contacter</a>
         </div>
       </div>
@@ -598,9 +562,9 @@
           <div class="infolettre__champ">
             <label class="visuellement-cache" for="lettre-pied">Adresse électronique</label>
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nom@entreprise.com" required aria-describedby="lettre-pied-note">
-            <button class="infolettre__bouton" type="submit">S’inscrire<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="infolettre__bouton" type="submit">S’inscrire</button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">Votre adresse reste dans ce navigateur, cette maquette n’envoie rien : le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Votre adresse reste dans ce navigateur, cette maquette n’envoie rien, et le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Indiquez votre adresse électronique</span>
             <span data-cas="format" hidden>Saisissez une adresse de la forme nom@entreprise.com</span>
@@ -637,7 +601,7 @@
   <div class="fenetre__boite">
     <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="../assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
-    <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
+    <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli avec son logo, ses couleurs et sa police, le site officiel reste <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
       <p id="maquette-theme">Choisissez l’ambiance, le bouton en haut à droite permet d’en changer à tout moment</p>
       <div class="fenetre__themes">
@@ -645,7 +609,7 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
       </div>
     </div>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette</button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <ul class="fenetre__notes">
       <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
       <li>Les visualisations sont des illustrations</li>
@@ -656,14 +620,13 @@
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
-<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
   <aside class="annonce" data-modele="annonce" aria-label="Annonce">
     <div class="conteneur conteneur--large annonce__ligne">
       <p class="annonce__texte" data-annonce-texte></p>
-      <a class="annonce__lien" href="index.html"><span data-annonce-lien>En savoir plus</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>En savoir plus</span></a>
       <button class="annonce__fermer" type="button" aria-label="Fermer l’annonce"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
   </aside>
@@ -712,16 +675,14 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="../assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="../assets/js/contenu.js?v=061791b1" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="../assets/js/contenu.js?v=7c4a230d" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=f500257a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
-<script src="../assets/vendor/gsap/ScrambleTextPlugin.min.js" defer></script>
-<script src="../assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="../assets/js/motion.js?v=3702b08a" defer></script>
 <script src="../assets/js/photos.js?v=6d683fb2" defer></script>
 <script src="../assets/js/architecture.js?v=8895bfac" defer></script>
 <script type="module" src="../assets/js/relief3d.js?v=545c1c3f"></script>

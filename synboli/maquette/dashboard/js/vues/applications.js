@@ -23,7 +23,7 @@
   }
 
   const usageVide = () => ({ titre: '', texte: '', familles: [], proprietes: [] });
-  const TITRE = { fr: (n) => `${n}, <em>des polymères conçus pour vos exigences</em>`, en: (n) => `${n}, <em>polymers designed for your requirements</em>` };
+  const TITRE = { fr: (n) => n, en: (n) => n };
   const CHAPO = {
     fr: 'Nos modèles d’IA proposent de nouvelles structures, puis notre laboratoire les synthétise et les teste selon vos propriétés cibles',
     en: 'Our AI models propose new structures, then our lab synthesises and tests them against your target properties'
@@ -555,7 +555,7 @@
       else {
         ctl.appendChild(C.creer(`<p class="as-sous">${manques.length > 1 ? 'Il reste ' + manques.length + ' points à compléter' : 'Il reste un point à compléter'}</p>`));
         const ul = C.creer('<ul class="as-manques"></ul>');
-        manques.forEach((m) => { const li = C.creer(`<li><button type="button">${ech(m.texte)}${I.fleche}</button></li>`); li.firstElementChild.addEventListener('click', () => { etape = m.etape; dessiner(); }); ul.appendChild(li); });
+        manques.forEach((m) => { const li = C.creer(`<li><button type="button">${ech(m.texte)}</button></li>`); li.firstElementChild.addEventListener('click', () => { etape = m.etape; dessiner(); }); ul.appendChild(li); });
         ctl.appendChild(ul);
       }
       boite.prepend(blocPublication({
@@ -566,7 +566,7 @@
       }));
       zone.appendChild(boite);
     }
-    function bouton() { apres.innerHTML = etape === 3 ? (choix === 'publie' ? 'Créer la page' : 'Créer le brouillon') : 'Continuer' + I.fleche; }
+    function bouton() { apres.innerHTML = etape === 3 ? (choix === 'publie' ? 'Créer la page' : 'Créer le brouillon') : 'Continuer'; }
 
     function passer(vers) {
       if (etape === 0 && vers > 0) {

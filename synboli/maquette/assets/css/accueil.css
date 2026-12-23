@@ -157,7 +157,6 @@
   .frise__piste::before { top: -38px; bottom: -38px; }
 }
 .preuve { margin-top: clamp(64px, 8vw, 120px); align-items: start; }
-.preuve__texte .surtitre { margin-bottom: 1rem; }
 .preuve__texte h3 { margin-bottom: 1rem; }
 .preuve__texte .doux { max-width: 26em; }
 .echantillons { display: inline-flex; gap: 5px; margin-right: 12px; vertical-align: -1px; }
@@ -166,18 +165,18 @@
 /* d. Deux innovations : voir union3d.css
    e. Boucle : voir boucle3d.css */
 
-/* f. Deux offres : l'objet, le besoin, puis l'offre qui y répond ; les couleurs viennent de .ton-perform et .ton-discover */
+/* Deux offres : les couleurs viennent de .ton-perform et .ton-discover */
 .voies { position: relative; z-index: 1; display: grid; gap: 72px clamp(40px, 6vw, 112px); }
-.voie { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; }
+.voie { display: grid; align-content: start; min-width: 0; }
 /* emplacement de l'objet, dessiné par la toile commune aux deux colonnes (offres3d.js) ; sans elle, la figure plate */
 .voie__objet { display: grid; place-items: center; height: clamp(280px, 27vw, 420px); }
 .voie__figure { display: block; width: 100%; max-width: 440px; height: auto; transition: opacity .6s var(--courbe); }
-.voie__besoin { padding-block: clamp(14px, 1.6vw, 24px) clamp(20px, 2vw, 30px); font-size: clamp(1.5rem, 2.35vw, 2.125rem); font-weight: 400; line-height: 1.18; letter-spacing: -.022em; text-wrap: balance; color: var(--texte-doux); }
-.voie__besoin strong { font-weight: 500; color: var(--encre); }
-.voie__offre { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 18px; padding-top: clamp(20px, 2vw, 28px); border-top: 1px solid var(--ligne-forte); }
-.voie__tete { display: flex; align-items: center; gap: 16px; }
-.voie__promesse { max-width: 27em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.45; }
-.voie__promesse strong { font-weight: 600; }
+.voie__nom { margin-top: clamp(14px, 1.6vw, 24px); font-size: clamp(2rem, 3.4vw, 3.25rem); font-weight: 500; line-height: 1.06; letter-spacing: -.03em; }
+.voie__besoin { margin-top: 18px; font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.35; letter-spacing: -.014em; text-wrap: balance; }
+.voie__promesse { max-width: 30em; margin-top: 22px; font-size: 1.0625rem; line-height: 1.55; }
+.voie__points { display: grid; gap: 6px; align-content: start; margin-top: 18px; font-size: 1.0625rem; line-height: 1.5; color: var(--texte-doux); }
+.voie__liens { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 20px; }
+.voie__liens a { display: inline-flex; align-items: center; min-height: 44px; }
 .voie-lancer { fill: var(--offre-plein); }
 .voie-passer { fill: rgba(var(--acier-rgb), .5); }
 .voie-connu { fill: var(--encre); }
@@ -186,55 +185,30 @@
 .voie-rate { fill: none; stroke: var(--texte-doux); stroke-opacity: .32; }
 .voie-passe { fill: none; stroke: var(--offre); stroke-width: 2.5; stroke-linecap: round; }
 .voie-point { fill: var(--offre); stroke: var(--blanc); stroke-width: 1.5; }
-.voie__points { align-content: start; }
-.voie__points > li::before { border-color: var(--offre-texte); }
-.voie__liens { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 28px; padding-top: 10px; }
-.voie__defi { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; }
 @media (min-width: 900px) {
-  .voies { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; row-gap: 0; }
-  .voie { grid-row: 1 / span 3; grid-template-rows: subgrid; }
+  .voies { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
+  .voie { grid-row: span 6; grid-template-rows: subgrid; }
 }
 
 /* g. Industries : grandes lignes, photo qui suit le pointeur sur ordinateur, vignettes sur téléphone */
 
-/* h. Constructeur de défi : fiche de spécification qui se remplit au défilement */
+/* Constructeur de défi : la fiche d'exemple se remplit quand elle arrive à l'écran */
 .defi__grille { align-items: center; row-gap: 56px; }
-.defi__texte .surtitre { margin-bottom: 1.25rem; }
 .defi__texte .chapo { margin-top: 24px; }
-.defi__etapes { margin: 32px 0 36px; border-top: 1px solid var(--ligne-forte); }
-.defi__etapes li { display: flex; align-items: baseline; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--ligne-forte); font-weight: 500; }
+.defi__texte .bouton { margin-top: 36px; }
 .defi__figure { min-width: 0; }
-.fiche { padding: clamp(22px, 3vw, 36px); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--ombre-douce); --repere: rgba(var(--encre-rgb), .3); }
-.fiche__tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-.fiche__nom { display: flex; align-items: center; gap: 10px; color: var(--encre); }
-.fiche__nom .icone { width: 18px; height: 18px; color: var(--acier-fonce); }
-.fiche__ref { padding: 3px 10px; border: 1px solid var(--ligne-forte); border-radius: var(--pilule); font-size: .625rem; color: var(--texte-doux); }
-/* la chaîne se construit au dessus des lignes (offres3d.js) */
-.fiche__scene { height: clamp(180px, 17vw, 250px); margin-inline: calc(-1 * clamp(22px, 3vw, 36px)); }
+.fiche { padding: clamp(22px, 3vw, 36px); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--ombre-douce); }
+.fiche__scene { height: clamp(200px, 19vw, 280px); margin-inline: calc(-1 * clamp(22px, 3vw, 36px)); }
 .fiche__scene[data-etat3d="repli"] { display: none; }
-.fiche__specs { border-top: 1px solid var(--ligne); }
-.fiche__specs dd { position: relative; min-height: 1.45em; }
-.fiche__specs dd::before { content: ''; position: absolute; left: 0; top: 50%; width: min(70%, 180px); height: 9px; margin-top: -4.5px; border-radius: 2px;
-  background: var(--givre); opacity: 0; }
+.fiche__specs { border-top: 0; }
 .fiche__valeur { display: block; }
-.fiche__pied { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; }
-.fiche__etat { display: inline-flex; align-items: center; gap: 10px; color: var(--encre); }
-.fiche__point { width: 7px; height: 7px; border-radius: 50%; background: var(--carmin-point); }
-.fiche__bouton { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 16px; border-radius: var(--pilule); background: var(--encre);
-  color: var(--blanc); font-size: .875rem; font-weight: 500; }
-.fiche__bouton .icone { width: 16px; height: 16px; }
 .js [data-revele="fiche"] { opacity: 1; transform: none; }
-.js .fiche .fiche__valeur { opacity: 0; transform: translateX(-8px); transition: opacity .5s var(--courbe) calc(.5s + var(--i) * .5s), transform .6s var(--courbe) calc(.5s + var(--i) * .5s); }
-.js .fiche .fiche__specs dd::before { opacity: 1; transition: opacity .3s var(--courbe) calc(.45s + var(--i) * .5s); }
-.js .fiche .js .fiche :is(.fiche__etat, .fiche__bouton) { opacity: 0; transition: opacity .6s var(--courbe) 4s; }
-.js .fiche.est-visible .fiche__valeur { opacity: 1; transform: none; }
-.js .fiche.est-visible .fiche__specs dd::before { opacity: 0; }
-.js .fiche.est-visible .js .fiche.est-visible :is(.fiche__etat, .fiche__bouton) { opacity: 1; }
+.js .fiche .fiche__valeur { opacity: 0; transition: opacity .5s var(--courbe) calc(.5s + var(--i) * .5s); }
+.js .fiche.est-visible .fiche__valeur { opacity: 1; }
 
 /* i. Origine et écosystème : grille de logos à filets, puis rangée de preuves en texte */
 .origine__grille { align-items: start; row-gap: 48px; }
 .origine__texte { display: grid; gap: 18px; justify-items: start; }
-.origine__texte .surtitre { margin-bottom: 2px; }
 .origine__texte h2 { margin-bottom: 6px; }
 .origine__texte p { max-width: 26em; }
 .origine__texte .lien-fleche { margin-top: 8px; }
@@ -259,7 +233,6 @@
 
 /* j. Carrières */
 .carrieres__texte { display: grid; gap: 18px; justify-items: start; align-content: start; }
-.carrieres__texte .surtitre { margin-bottom: 2px; }
 .carrieres__texte h2 { margin-bottom: 6px; }
 .carrieres__texte .lien-fleche { margin-top: 8px; }
 .carrieres__postes { min-width: 0; }

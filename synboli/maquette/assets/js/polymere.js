@@ -73,7 +73,7 @@
       papier: lire('--papier', '#ffffff'),
       carmin: lire('--carmin', '#9f2436'),
       texteDoux: lire('--texte-doux', '#625d5d'),
-      mono: lire('--mono', "'Plex Mono', ui-monospace, monospace")
+      mono: lire('--police', "'Figtree', sans-serif")
     };
     return PALETTE;
   }
@@ -217,9 +217,9 @@
       this.ctx = c.getContext('2d');
       this.dpr = 1;
       this.lireReperes();
-      /* les chiffres des axes sont en Plex Mono : on redessine quand la police est prête */
+      /* les chiffres des axes sont en Figtree : on redessine quand la police est prête */
       if (document.fonts && document.fonts.load) {
-        document.fonts.load('10px "Plex Mono"').then(() => { this.fondPret = false; this.dessiner(); }, () => {});
+        document.fonts.load('10px Figtree').then(() => { this.fondPret = false; this.dessiner(); }, () => {});
       }
     }
     dimensionnerToile() {

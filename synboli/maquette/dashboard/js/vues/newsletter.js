@@ -76,7 +76,7 @@
 
   /* 2. Courriel */
 
-  const SANS = "Figtree, 'Helvetica Neue', Helvetica, Arial, sans-serif", MONO = "'IBM Plex Mono', Consolas, Menlo, 'Courier New', monospace";
+  const SANS = "Figtree, 'Helvetica Neue', Helvetica, Arial, sans-serif", MONO = SANS;
   const MOTS = {
     fr: { lettre: 'Lettre d’information', lire: 'Lire la suite', raison: 'Vous recevez ce message parce que vous êtes inscrit à la lettre d’information de Synboli', quitter: 'Se désinscrire', site: 'Voir le site', nouvelles: 'Dernières actualités' },
     en: { lettre: 'Newsletter', lire: 'Read more', raison: 'You receive this message because you subscribed to the Synboli newsletter', quitter: 'Unsubscribe', site: 'Visit the site', nouvelles: 'Latest news' }

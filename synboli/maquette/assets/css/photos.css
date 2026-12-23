@@ -30,16 +30,6 @@
   .plaque { --_ratio: var(--plaque-ratio-m, var(--plaque-ratio, 16 / 9)); --_pos: var(--plaque-pos-m, var(--plaque-pos, 50% 50%));
     --_zoom: var(--plaque-zoom-m, var(--plaque-zoom, 1)); }
 }
-.plaque::before { content: ''; grid-area: 1 / 1; margin: -7px; z-index: 2; pointer-events: none;
-  background:
-    linear-gradient(var(--repere), var(--repere)) 0 6px / 13px 1px no-repeat,
-    linear-gradient(var(--repere), var(--repere)) 6px 0 / 1px 13px no-repeat,
-    linear-gradient(var(--repere), var(--repere)) 100% 6px / 13px 1px no-repeat,
-    linear-gradient(var(--repere), var(--repere)) calc(100% - 6px) 0 / 1px 13px no-repeat,
-    linear-gradient(var(--repere), var(--repere)) 0 calc(100% - 6px) / 13px 1px no-repeat,
-    linear-gradient(var(--repere), var(--repere)) 6px 100% / 1px 13px no-repeat,
-    linear-gradient(var(--repere), var(--repere)) 100% calc(100% - 6px) / 13px 1px no-repeat,
-    linear-gradient(var(--repere), var(--repere)) calc(100% - 6px) 100% / 1px 13px no-repeat; }
 .plaque__cadre { grid-area: 1 / 1; position: relative; overflow: hidden; aspect-ratio: var(--_ratio); border-radius: 2px; background: var(--brume); isolation: isolate; }
 .plaque__cadre picture { display: contents; }
 .plaque__cadre :is(img, .photo-relief) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--_pos);
@@ -58,13 +48,9 @@
   filter: grayscale(calc(1 - var(--plaque-dev))) saturate(calc(1 - .18 * var(--plaque-dev))) contrast(calc(.7 + .34 * var(--plaque-dev))); opacity: calc(.1 + .9 * var(--plaque-dev));
   transform: translate3d(calc(var(--plaque-parx, 0) * 1% + var(--plaque-mx, 0) * 1px), calc(var(--plaque-par, 0) * 1% + var(--plaque-my, 0) * 1px), 0)
     scale(calc(var(--_zoom) * (1.09 + .07 * (1 - var(--plaque-dev))))); }
-/* le trait de lecture qui accompagne le bord du masque */
-.plaque--vive::after { content: ''; grid-area: 1 / 1; z-index: 3; pointer-events: none; border-right: 1px solid var(--acier);
-  transform: translateX(calc((var(--plaque-o) - 1) * 100%)); opacity: min(calc(var(--plaque-o) * 24), calc((1 - var(--plaque-o)) * 14)); }
 .plaque--vive.est-developpee .plaque__cadre { clip-path: none; }
 .plaque--vive.est-developpee .plaque__cadre :is(img, .photo-relief) { filter: saturate(.82) contrast(1.04); }
 .plaque--vive.est-developpee .plaque__cadre :is(img, .photo-relief) { opacity: 1; }
-.plaque--vive.est-developpee::after { content: none; }
 /* repli sans GSAP : photos.js pose plaque--css, puis est-revelee à l'entrée dans l'écran */
 .plaque--css { --plaque-o: 0; --plaque-dev: 0; transition: --plaque-o 1.2s var(--courbe), --plaque-dev 2s var(--courbe) .35s; }
 .plaque--css.est-revelee { --plaque-o: 1; --plaque-dev: 1; }
@@ -73,7 +59,6 @@
 .plaque--portrait { --plaque-ratio: 3 / 4; }
 .plaque--large { --plaque-ratio: 2 / 1; }
 .plaque--pleine { --plaque-ratio: 21 / 9; --plaque-ratio-m: 4 / 3; }
-.plaque--pleine::before { content: none; }
 .plaque--pleine .plaque__cadre { border-radius: 0; }
 .plaque--pleine > .legende { padding-inline: max(var(--marge), calc((100% - var(--conteneur-large)) / 2)); }
 .plaque--nuit, .section--nuit .plaque { --repere: rgba(var(--nuit-texte-rgb), .34); }
@@ -113,9 +98,7 @@
   background:
     radial-gradient(90% 40% at 100% 0%, rgba(var(--voile-rgb), .7) 0%, rgba(var(--voile-rgb), 0) 100%); }
 .tirage__accroche { position: relative; z-index: 3; margin-top: 32px; padding-inline: var(--marge); color: var(--encre); }
-.tirage__accroche .surtitre { margin-bottom: 1rem; color: var(--acier-fonce); }
 .tirage__titre { margin: 0; font-size: clamp(2.5rem, 11vw, 4.25rem); font-weight: 500; line-height: 1; letter-spacing: -.036em; text-wrap: wrap; }
-.tirage__titre em { font-style: normal; color: var(--texte-doux); }
 .tirage__ligne { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
 .tirage__ligne > span { display: block; }
 .tirage__note { position: relative; z-index: 3; margin-top: 30px; color: var(--encre); padding: 0 var(--marge) clamp(56px, 13vw, 88px); }
@@ -133,9 +116,8 @@
     radial-gradient(100% 90% at 100% 0%, rgba(var(--voile-rgb), .84) 0%, rgba(var(--voile-rgb), .5) 42%, rgba(var(--voile-rgb), 0) 70%),
     linear-gradient(to top, rgba(var(--voile-rgb), .5) 0%, rgba(var(--voile-rgb), 0) 24%); }
   .tirage__vitre .tirage__accroche { color: var(--nuit-texte); }
-  .tirage__vitre .tirage__accroche :is(.surtitre, em) { color: #a9c3cf; }
+  .tirage__vitre .tirage__accroche em { color: #a9c3cf; }
   .tirage__accroche { position: absolute; left: var(--tirage-bord); bottom: clamp(44px, 8.5vh, 96px); width: min(52%, 760px); margin: 0; padding: 0; }
-  .tirage__accroche .surtitre { margin-bottom: 1.5rem; }
   .tirage__titre { font-size: clamp(3.25rem, 5.6vw, 6rem); line-height: .98; }
   .tirage__ligne { white-space: nowrap; }
   /* la fiche du laboratoire : un carton plein à la couleur de la page */
@@ -186,8 +168,6 @@
     background: linear-gradient(to right, var(--ligne-tres) 1px, transparent 1px) 0 0 / calc((100% + var(--gouttiere)) / 12) 100%;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent); }
   .tirage--epingle .tirage__accroche--encre { display: block; z-index: 1; color: var(--encre); }
-  .tirage--epingle .tirage__accroche--encre .surtitre { color: var(--acier-fonce); }
-  .tirage--epingle .tirage__accroche--encre .tirage__titre em { color: var(--texte-doux); }
   .tirage--epingle .tirage__vitre { z-index: 2; will-change: clip-path;
     clip-path: inset(calc(var(--it) * (1 - var(--tirage-e))) calc(var(--ir) * (1 - var(--tirage-e)) + var(--fw) * (1 - var(--tirage-o)))
       calc(var(--ib) * (1 - var(--tirage-e))) calc(var(--il) * (1 - var(--tirage-e))) round 2px); }
@@ -244,8 +224,6 @@
 @media (min-width: 900px) {
   .ph-ouverture-duo .ouverture-page__texte { grid-column: 1 / span 7; }
   .ph-ouverture-duo .ouverture-page__aside { grid-column: 8 / span 5; }
-  .ph-reperes-rangee { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gouttiere); border-top: 0; }
-  .ph-reperes-rangee > li { border-top: 1px solid var(--ligne-forte); }
 }
 
 /* careers.html : la paillasse en grand, une plaque du laboratoire décalée à côté (grille .car-photos de contact.css) */

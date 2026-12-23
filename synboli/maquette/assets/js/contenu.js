@@ -457,7 +457,7 @@
       if (texte) corps.appendChild(bloc('p', '', texte));
       if (missions.length === 1) corps.appendChild(bloc('p', 'doux', missions[0]));
       else if (missions.length) {
-        var ul = bloc('ul', 'liste-reperes doux', '');
+        var ul = bloc('ul', 'liste-simple doux', '');
         missions.forEach(function (m) { ul.appendChild(bloc('li', '', m)); });
         corps.appendChild(ul);
       }

@@ -5,14 +5,6 @@
   var M = window.Magasin, A = window.Ambiance, D = document, R = D.documentElement;
   var role = 'administrateur', parti = false, collier = window.Matiere.collier(D.getElementById('collier'));
 
-  fetch('../assets/data/contenu.json').then(function (r) { return r.json(); }).catch(function () { return { pages: [] }; }).then(function (j) {
-    var textes = 0, images = 0;
-    j.pages.forEach(function (p) { (p.sections || []).forEach(function (s) { (s.champs || []).forEach(function (c) { if (c.type === 'image' || c.type === 'img') images++; else textes++; }); }); });
-    if (!textes) return;
-    var n = function (x) { return new Intl.NumberFormat('fr-FR').format(x).replace(/\s/g, '\u202f'); };
-    D.getElementById('mesures').innerHTML = [['Pages', j.pages.length], ['Textes', textes], ['Images', images], ['Langues', 2]].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + n(x[1]) + '</dd></div>'; }).join('');
-  });
-
   var boutons = Array.prototype.slice.call(D.querySelectorAll('#role button'));
   function choisir(b, focus) { role = b.dataset.role; boutons.forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); x.tabIndex = x === b ? 0 : -1; }); if (focus) b.focus(); }
   boutons.forEach(function (b, i) {

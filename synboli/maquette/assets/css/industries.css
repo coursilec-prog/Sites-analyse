@@ -10,13 +10,13 @@
 /* 1. Ouverture d'application : repères (use cases, familles) et ligne de repère (« Priority in 2026 », « Aim », « Open field ») */
 .ind-priorite { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px;
   font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
-.ind-priorite .pastille { flex: 0 0 auto; background: var(--blanc); }
 @media (min-width: 640px) { .ind-priorite { flex-wrap: nowrap; } }
-.ind-faits .ind-compte { font-family: var(--mono); font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 400; line-height: 1; letter-spacing: -.04em; }
 .ind-faits__familles { grid-column: 1 / -1; }
 .ind-faits__familles dd { padding-top: 2px; font-size: 1rem; }
-.ind-familles { gap: 6px; }
-.ind-familles .pastille { background: var(--blanc); white-space: normal; }
+/* familles de polymères : une simple énumération */
+:is(.ind-familles, .specs__ligne .pastilles) { gap: 0; }
+:is(.ind-familles, .specs__ligne .pastilles) .pastille { display: inline; min-height: 0; padding: 0; border: 0; font-size: inherit; line-height: inherit; white-space: normal; background: none; }
+:is(.ind-familles, .specs__ligne .pastilles) .pastille:not(:last-child)::after { content: ',\00a0'; }
 @media (min-width: 900px) {
   .ind-faits__familles { grid-column: span 2; }
 }
@@ -34,33 +34,24 @@
 .ind-app__nom { font-size: clamp(1.1875rem, 1.6vw, 1.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -.016em; text-wrap: balance; }
 .ind-app__meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-family: var(--police); font-size: .8125rem;
   line-height: 1.4; color: var(--texte-doux); }
-.ind-app__meta .pastille { min-height: 22px; padding: 2px 8px; font-size: .625rem; }
-.ind-app__signe { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ligne-forte);
-  border-radius: 50%; transition: background-color .3s, border-color .3s, color .3s; }
-.ind-app__signe .icone { display: none; width: 18px; height: 18px; transition: transform .45s var(--courbe); }
+.ind-app__signe { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; color: var(--texte-doux); }
+.ind-app__signe .icone { display: none; transform: rotate(-90deg); width: 18px; height: 18px; transition: transform .45s var(--courbe); }
 /* signe plus et moins dessiné en CSS (accordéon) */
 .ind-app__signe::before { content: ''; width: 14px; height: 14px; transition: background-size .35s var(--courbe), transform .35s var(--courbe);
   background: linear-gradient(currentColor, currentColor) center / 14px 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 14px no-repeat; }
-.ind-app__bouton[aria-expanded="true"] .ind-app__signe { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
 .ind-app__bouton[aria-expanded="true"] .ind-app__signe::before { background-size: 14px 1.5px, 1.5px 0; transform: rotate(180deg); }
 @media (hover: hover) { .ind-app__bouton:hover .ind-app__nom { color: var(--acier-fonce); } }
 
 /* Fiche d'une application */
 .ind-app__panneau { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 4px 0 36px; }
-.ind-panneau__haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .ind-panneau__titre { display: none; }
 .ind-panneau__besoin { max-width: 32em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.5; letter-spacing: -.006em; }
-.ind-panneau__note { position: relative; max-width: 34em; padding: 12px 16px 12px 34px; border-radius: var(--rayon); background: var(--givre);
-  font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
-.ind-panneau__point { position: absolute; left: 16px; top: 1.15em; width: 6px; height: 6px; border-radius: 50%; background: var(--carmin-point); }
+.ind-panneau__note { max-width: 34em; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
 .ind-panneau__specs { margin-top: 6px; }
 .ind-panneau__specs .specs__ligne { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 0; }
 .ind-panneau__specs dd { color: var(--encre); }
-.ind-panneau__specs .pastilles { gap: 6px; }
-.ind-panneau__specs .pastille, .specs__ligne .pastille { white-space: normal; }
 .ind-proprietes { display: grid; gap: 12px; }
-.ind-proprietes > li { position: relative; display: grid; gap: 2px; padding-left: 1.5rem; }
-.ind-proprietes > li::before { content: ''; position: absolute; left: 1px; top: .55em; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
+.ind-proprietes > li { position: relative; display: grid; gap: 2px; }
 .ind-propriete__nom { font-weight: 500; line-height: 1.4; }
 .ind-propriete__aide { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
 .ind-panneau__pied { margin-top: auto; padding-top: 6px; }
@@ -92,8 +83,7 @@
   .ind-apps.est-pret .ind-app__signe::before { display: none; }
   .ind-apps.est-pret .ind-app__signe .icone { display: block; }
   .ind-apps.est-pret .ind-app__bouton:hover .ind-app__signe .icone,
-  .ind-apps.est-pret .ind-app__bouton[aria-expanded="true"] .ind-app__signe .icone { transform: translateX(2px); }
-  .ind-apps.est-pret .ind-app__bouton:hover .ind-app__signe { border-color: var(--encre); }
+  .ind-apps.est-pret .ind-app__bouton[aria-expanded="true"] .ind-app__signe .icone { color: var(--encre); }
 
   .ind-apps.est-pret .ind-app__panneau { grid-column: 7 / span 6; grid-row: 1 / -1; align-self: start; gap: 20px; padding: clamp(28px, 3vw, 44px);
     border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--ombre-douce); }
@@ -123,8 +113,7 @@
 
 /* 5. Ce que Synboli apporte : deux innovations, note de laboratoire, les deux offres appliquées au secteur */
 .ind-apport { display: grid; gap: 40px var(--gouttiere); }
-.ind-innovation { display: grid; gap: 14px; align-content: start; padding-top: 22px; border-top: 1px solid var(--encre); }
-.ind-innovation__tete { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; color: var(--acier-fonce); }
+.ind-innovation { display: grid; gap: 14px; align-content: start; }
 .ind-innovation .doux { max-width: 28em; }
 .ind-preuve .lien-fleche { justify-self: start; margin-top: 6px; }
 @media (min-width: 640px) { .ind-apport { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ind-preuve { grid-column: 1 / -1; } }
@@ -137,32 +126,24 @@
 
 .ind-offres { margin-top: clamp(56px, 7vw, 104px); }
 .ind-offres__titre { padding-bottom: 12px; border-bottom: 1px solid var(--encre); font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--texte-doux); }
-.ind-offre { display: grid; grid-template-columns: 48px minmax(0, 1fr) 44px; gap: 4px 16px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--ligne);
+.ind-offre { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--ligne);
   color: inherit; text-decoration: none; transition: padding .45s var(--courbe); }
 .ind-offre .sceau { grid-row: 1 / span 2; }
 .ind-offre__besoin { grid-column: 2; align-self: end; font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--offre-texte); }
 .ind-offre__nom { grid-column: 2; align-self: start; font-size: clamp(1.1875rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.25; letter-spacing: -.014em; }
 .ind-offre__texte { grid-column: 1 / -1; max-width: 34em; margin-top: 12px; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
 .ind-offre__livre { grid-column: 1 / -1; display: inline-flex; align-items: baseline; gap: 10px; margin-top: 8px; font-size: .9375rem; font-weight: 500; line-height: 1.45; }
-.ind-offre__livre::before { content: ''; flex: 0 0 auto; width: 18px; height: 2px; transform: translateY(-.3em); background: var(--offre); }
-.ind-offre__fleche { grid-column: 3; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ligne-forte);
-  border-radius: 50%; transition: background-color .3s, border-color .3s, color .3s; }
-.ind-offre__fleche .icone { width: 18px; height: 18px; transition: transform .45s var(--courbe); }
-.ind-offre:hover .ind-offre__fleche { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
-.ind-offre:hover .ind-offre__fleche .icone { transform: translateX(2px); }
 @media (min-width: 900px) {
   .ind-offre { grid-template-columns: 48px repeat(11, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: var(--gouttiere); padding: 28px 0; }
   .ind-offre__besoin, .ind-offre__nom { grid-column: 2 / span 3; }
   .ind-offre__texte { grid-area: 1 / 5 / span 2 / span 4; margin: 0; }
   .ind-offre__livre { grid-area: 1 / 9 / span 2 / span 3; margin: 0; }
-  .ind-offre__fleche { grid-column: 12; justify-self: end; }
   .ind-offre:hover { padding-left: 12px; }
 }
 
 /* 6. Galerie « In this application » : petites figures légendées ; défilement à aimantation sur téléphone */
 .ind-galerie { display: grid; gap: 28px var(--gouttiere); }
 .ind-galerie__tete { display: grid; gap: 12px; align-content: start; }
-.ind-galerie__tete .surtitre { margin-bottom: 4px; }
 .ind-galerie__defile { min-width: 0; }
 .ind-galerie__defile:focus-visible { outline-offset: 4px; }
 .ind-galerie__defile > .ind-galerie__liste { display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 340px); gap: 16px; margin-inline: calc(-1 * var(--marge));

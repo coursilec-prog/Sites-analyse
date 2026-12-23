@@ -23,11 +23,10 @@
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/style.css?v=38a0226c">
-<link rel="stylesheet" href="../assets/css/motion.css?v=e8679ee0">
-<link rel="stylesheet" href="../assets/css/photos.css?v=30de2601">
-<link rel="stylesheet" href="../assets/css/architecture.css?v=39434fde">
+<link rel="stylesheet" href="../assets/css/style.css?v=43831271">
+<link rel="stylesheet" href="../assets/css/motion.css?v=f3a2f517">
+<link rel="stylesheet" href="../assets/css/photos.css?v=57b1c4bd">
+<link rel="stylesheet" href="../assets/css/architecture.css?v=33070652">
 <link rel="stylesheet" href="../assets/css/socle3d.css?v=0f5eabe2">
 <link rel="stylesheet" href="../assets/css/relief3d.css?v=a4b0d6b1">
 <link rel="stylesheet" href="../assets/css/sombre.css?v=c5b81b4c">
@@ -35,9 +34,9 @@
 <script>(function(w,d){var c=d.documentElement.classList,q=w.location.search,e=/[?&]edition=1/.test(q),a=/[?&]apercu=1/.test(q),v={};if(e)c.add('edition');if(a)c.add('apercu');try{v=(JSON.parse(w.localStorage.getItem('synboli.magasin.v1')||'{}')[e||a?'travail':'enligne'])||{}}catch(x){}if(/\/application(\.html)?$/.test(w.location.pathname)||Object.keys(v).some(function(k){var o=v[k];return o&&(k==='reglages'?o.contact||o.annonce||(o.masquees||[]).length:Object.keys(o).length)})){c.add('contenu-attente');w.setTimeout(function(){c.remove('contenu-attente')},3000)}})(window,document)</script>
 <script>(function(w,d){var c=d.documentElement.classList,vu=1,rideau=0;c.add('js');w.addEventListener('pagereveal',function(e){var p=null,s=d.documentElement.style;if(!e.viewTransition)return;try{p=w.sessionStorage.getItem('synboli-bille');w.sessionStorage.removeItem('synboli-bille')}catch(x){}if(!p)return;p=p.split(',').map(Number);var r=Math.ceil(Math.hypot(Math.max(p[0],innerWidth-p[0]),Math.max(p[1],innerHeight-p[1])));s.setProperty('--pt-x',p[0]+'px');s.setProperty('--pt-y',p[1]+'px');s.setProperty('--pt-r',r+'px');s.setProperty('--pt-e',(r/27).toFixed(2))});if(/[?&](capture|edition)=1/.test(location.search)){c.add('capture');w.addEventListener('pagereveal',function(e){var v=e.viewTransition,r=function(){};if(v){v.ready.catch(r);v.finished.catch(r);v.skipTransition()}});return}try{if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}try{vu=w.sessionStorage.getItem('synboli-entree');rideau=w.sessionStorage.getItem('synboli-rideau');if(rideau)w.sessionStorage.removeItem('synboli-rideau')}catch(e){}c.add('mouvement');if(!vu)c.add('prechargement');else if(rideau)c.add('rideau-entree');w.setTimeout(function(){var m=w.SynboliMotion;if(!c.contains('mouvement')||(m&&(m.pret||m.actif)))return;c.remove('mouvement','prechargement','rideau-entree');c.add('secours');if(w.Synboli&&w.Synboli.secours)w.Synboli.secours()},4500)})(window,document)</script>
 <!-- /tete -->
-<link rel="stylesheet" href="../assets/css/offres3d.css?v=101fc387">
-<link rel="stylesheet" href="../assets/css/challenge.css?v=b086ba4f">
-<script src="../assets/js/challenge.js?v=70ef4331" defer></script>
+<link rel="stylesheet" href="../assets/css/offres3d.css?v=f5308049">
+<link rel="stylesheet" href="../assets/css/challenge.css?v=e7bc0ec1">
+<script src="../assets/js/challenge.js?v=ddbd1074" defer></script>
 <link rel="stylesheet" href="../assets/css/francais.css?v=ca2b3b7f">
 </head>
 <body data-sans-appel>
@@ -58,13 +57,12 @@
           <div class="mega mega--offres" id="panneau-offres" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
-                <p class="surtitre">Offres</p>
                 <p class="mega__titre">Deux façons de travailler avec nous</p>
-                <a class="lien-fleche" href="perform.html#compare">Comparer les deux offres<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="lien-fleche" href="perform.html#compare">Comparer les deux offres</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Améliorer un produit</span><span class="mega__nom">Perform<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Vos données de R&amp;D deviennent un modèle qui vous dit quels essais mener, et lesquels écarter</span><span class="mega__livre">Base de données, modèle entraîné, logiciel</span></span></a></li>
-              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Répondre à une spécification</span><span class="mega__nom">Discover<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Un nouveau polymère conçu, synthétisé et testé dans notre laboratoire quand aucun matériau actuel ne convient</span><span class="mega__livre">Un polymère validé, jusqu’à 1 kg</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-perform" href="perform.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-perform"/></svg></span><span><span class="mega__num">Améliorer un produit</span><span class="mega__nom">Perform</span><span class="mega__resume">Vos données de R&amp;D deviennent un modèle qui vous dit quels essais mener, et lesquels écarter</span><span class="mega__livre">Base de données, modèle entraîné, logiciel</span></span></a></li>
+              <li><a class="mega__lien mega__offre ton-discover" href="discover.html"><span class="sceau"><svg class="icone" aria-hidden="true"><use href="#i-discover"/></svg></span><span><span class="mega__num">Répondre à une spécification</span><span class="mega__nom">Discover</span><span class="mega__resume">Un nouveau polymère conçu, synthétisé et testé dans notre laboratoire quand aucun matériau actuel ne convient</span><span class="mega__livre">Un polymère validé, jusqu’à 1 kg</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -75,17 +73,16 @@
           <div class="mega" id="panneau-applications" data-mega-panneau hidden>
             <div class="conteneur conteneur--large mega__grille">
               <div class="mega__intro">
-                <p class="surtitre">Applications</p>
-                <p class="mega__titre">Votre application, notre plateforme</p>
-                <a class="lien-fleche" href="challenge.html" aria-current="page">Partir de votre application<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <p class="mega__titre">Applications</p>
+                <a class="lien-fleche" href="challenge.html" aria-current="page">Partir de votre application</a>
               </div>
               <ul class="mega__liste">
-              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="../assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Énergie et batteries<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Électrolytes polymères, liants d’électrode et membranes</span></span></a></li>
-              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="../assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Traitement de l’eau<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Membranes de filtration, floculants et résines échangeuses d’ions</span></span></a></li>
-              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="../assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Enrobages et films de paillage qui ne laissent pas de microplastiques dans le sol</span></span></a></li>
-              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="../assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Adjuvants pour béton, mastics, mousses isolantes et revêtements de sol</span></span></a></li>
-              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="../assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharmaceutique<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Polymères pour l’administration de médicaments, du patch transdermique à l’hydrogel injectable</span></span></a></li>
-              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmétique<svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></span><span class="mega__resume">Agents filmogènes biodégradables, hydrogels et polymères fixants</span></span></a></li>
+              <li><a class="mega__lien" href="energy.html"><span class="mega__vignette"><img src="../assets/img/photos/batterie-vehicule.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Énergie et batteries</span><span class="mega__resume">Électrolytes polymères, liants d’électrode et membranes</span></span></a></li>
+              <li><a class="mega__lien" href="water.html"><span class="mega__vignette"><img src="../assets/img/presse/labo-tubes-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Traitement de l’eau</span><span class="mega__resume">Membranes de filtration, floculants et résines échangeuses d’ions</span></span></a></li>
+              <li><a class="mega__lien" href="agriculture.html"><span class="mega__vignette"><img src="../assets/img/photos/film-composite-vert.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Agriculture</span><span class="mega__resume">Enrobages et films de paillage qui ne laissent pas de microplastiques dans le sol</span></span></a></li>
+              <li><a class="mega__lien" href="construction.html"><span class="mega__vignette"><img src="../assets/img/photos/isolants.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Construction</span><span class="mega__resume">Adjuvants pour béton, mastics, mousses isolantes et revêtements de sol</span></span></a></li>
+              <li><a class="mega__lien" href="pharma.html"><span class="mega__vignette"><img src="../assets/img/photos/patch-transdermique.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Pharmaceutique</span><span class="mega__resume">Polymères pour l’administration de médicaments, du patch transdermique à l’hydrogel injectable</span></span></a></li>
+              <li><a class="mega__lien" href="cosmetics.html"><span class="mega__vignette"><img src="../assets/img/photos/rouge-a-levres.webp" width="640" height="319" alt="" loading="lazy" decoding="async"></span><span><span class="mega__nom">Cosmétique</span><span class="mega__resume">Agents filmogènes biodégradables, hydrogels et polymères fixants</span></span></a></li>
               </ul>
             </div>
           </div>
@@ -101,12 +98,11 @@
         <a class="langues__lien" href="../challenge.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
       </div>
-      <a class="bouton bouton--petit entete__cta" href="challenge.html" aria-current="page">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="bouton bouton--petit entete__cta" href="challenge.html" aria-current="page">Soumettre un défi</a>
       <button class="theme-bascule" type="button" data-theme-bascule aria-pressed="false" aria-label="Thème sombre"><span class="theme-bascule__piste" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg><svg viewBox="0 0 16 16"><path d="M13.2 9.9A5.8 5.8 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg><span class="theme-bascule__disque"></span></span></button>
       <button class="burger" type="button" data-burger aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="burger__traits" aria-hidden="true"></span></button>
     </div>
   </div>
-  <span class="entete__progression" aria-hidden="true"><span data-progression></span></span>
 </header>
 <div class="menu-mobile" id="menu-mobile" data-menu-mobile data-lenis-prevent hidden>
   <nav class="conteneur menu-mobile__corps" aria-label="Menu principal">
@@ -120,7 +116,7 @@
       <li><a href="contact.html"><span class="menu-mobile__mot"><span>Contact</span></span></a></li>
     </ul>
     <div class="menu-mobile__bloc">
-      <p class="surtitre">Applications</p>
+      <p class="menu-mobile__titre">Applications</p>
       <ul class="menu-mobile__industries">
         <li><a href="energy.html">Énergie et batteries</a></li>
         <li><a href="water.html">Traitement de l’eau</a></li>
@@ -131,7 +127,7 @@
       </ul>
     </div>
     <div class="menu-mobile__bloc menu-mobile__actions">
-      <a class="bouton bouton--bloc" href="challenge.html" aria-current="page">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="bouton bouton--bloc" href="challenge.html" aria-current="page">Soumettre un défi</a>
       <div class="langues menu-mobile__langues" role="group" aria-label="Langue">
         <a class="langues__lien" href="../challenge.html" hreflang="en" lang="en" aria-label="English">EN</a>
         <span class="langues__courant" lang="fr" aria-current="true">FR</span>
@@ -158,12 +154,11 @@
 
   <svg class="defi-symboles" aria-hidden="true" focusable="false">
     <symbol id="defi-i-coche" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></symbol>
-    <symbol id="defi-i-fleche" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></symbol>
   </svg>
 
   <section class="defi-ouverture" aria-labelledby="defi-titre">
-    <div class="defi-conteneur defi-ouverture-grille">
-      <div class="defi-ouverture-texte">
+    <div class="defi-conteneur">
+      <div>
         <nav class="defi-ariane" aria-label="Fil d’Ariane">
           <ol>
             <li><a href="index.html" data-e="k1">Accueil</a></li>
@@ -171,22 +166,9 @@
           </ol>
         </nav>
         <h1 id="defi-titre" data-e="k3">Décrivez votre défi matériau</h1>
-        <p class="defi-chapo" data-e="k4">Indiquez l’application, le cas d’usage et les propriétés attendues : vous obtenez une fiche de spécifications claire, l’offre Synboli adaptée, Perform ou Discover, et un cahier des charges prêt à envoyer</p>
+        <p class="defi-chapo" data-e="k4">Indiquez l’application, le cas d’usage et les propriétés attendues, et vous obtenez une fiche de spécifications et l’offre Synboli adaptée</p>
+        <p class="defi-duree" data-e="k155">Environ 2 minutes, et rien n’est envoyé sans votre accord</p>
       </div>
-      <ul class="defi-reperes">
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="16" cy="12" r="2.2"/><circle cx="21" cy="12" r="1.6"/><path d="M6.2 12h1.6M12.2 12h1.6M18.2 12h1.2"/></svg>
-          <span data-e="k5">4 étapes</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>
-          <span data-e="k6">Environ 2 minutes</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/></svg>
-          <span data-e="k7">Rien n’est envoyé sans votre accord</span>
-        </li>
-      </ul>
     </div>
   </section>
 
@@ -205,7 +187,7 @@
         </nav>
 
         <form class="defi-formulaire" novalidate autocomplete="off" data-formulaire>
-          <p class="defi-erreur" data-erreur hidden>Le formulaire n’a pas pu charger ses données : rechargez la page ou écrivez à <a href="mailto:contact@synboli.com">contact@synboli.com</a></p>
+          <p class="defi-erreur" data-erreur hidden>Le formulaire n’a pas pu charger ses données, rechargez la page ou écrivez à <a href="mailto:contact@synboli.com">contact@synboli.com</a></p>
 
           <section class="defi-etape" data-etape="1" aria-labelledby="defi-e1-titre">
             <header class="defi-etape-tete">
@@ -217,42 +199,36 @@
             <div class="defi-industries" role="radiogroup" aria-labelledby="defi-e1-titre">
               <label class="defi-industrie">
                 <input type="radio" name="industrie" value="energy">
-                <span class="defi-picto" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="15" width="32" height="18" rx="2"/><path d="M38 21h3a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-3"/><path d="M24 18l-5 7h6l-5 7"/></svg></span>
                 <span class="defi-industrie-nom" data-e="k14">Énergie et batteries</span>
                 <span class="defi-industrie-detail" data-e="k15">Électrolytes polymères, liants d’électrode et membranes</span>
                 <span class="defi-pastille" aria-hidden="true"></span>
               </label>
               <label class="defi-industrie">
                 <input type="radio" name="industrie" value="water">
-                <span class="defi-picto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 6c6 8 11 14 11 21a11 11 0 0 1-22 0c0-7 5-13 11-21z"/><path d="M18 28a6 6 0 0 0 5 6"/></svg></span>
                 <span class="defi-industrie-nom" data-e="k16">Traitement de l’eau</span>
                 <span class="defi-industrie-detail" data-e="k17">Membranes de filtration, floculants et résines échangeuses d’ions</span>
                 <span class="defi-pastille" aria-hidden="true"></span>
               </label>
               <label class="defi-industrie">
                 <input type="radio" name="industrie" value="agriculture">
-                <span class="defi-picto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 42V22"/><path d="M24 28c-9 0-13-5-13-12 8 0 13 4 13 12z"/><path d="M24 22c0-8 4-13 13-13 0 8-5 13-13 13z"/><path d="M12 42h24"/></svg></span>
                 <span class="defi-industrie-nom" data-e="k18">Agriculture</span>
                 <span class="defi-industrie-detail" data-e="k19">Enrobages et films de paillage qui ne laissent pas de microplastiques dans le sol</span>
                 <span class="defi-pastille" aria-hidden="true"></span>
               </label>
               <label class="defi-industrie">
                 <input type="radio" name="industrie" value="construction">
-                <span class="defi-picto" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="24" rx="1"/><path d="M7 20h34M7 28h34M18 12v8M30 12v8M12 20v8M24 20v8M36 20v8M18 28v8M30 28v8"/></svg></span>
                 <span class="defi-industrie-nom" data-e="k20">Construction</span>
                 <span class="defi-industrie-detail" data-e="k21">Matériaux de construction durables et économes en énergie</span>
                 <span class="defi-pastille" aria-hidden="true"></span>
               </label>
               <label class="defi-industrie">
                 <input type="radio" name="industrie" value="pharma">
-                <span class="defi-picto" aria-hidden="true"><svg viewBox="0 0 48 48"><g transform="rotate(-40 24 24)"><rect x="8" y="18" width="32" height="12" rx="6"/><path d="M24 18v12"/></g><circle cx="34" cy="37" r="1.6"/><circle cx="39.5" cy="32" r="1.2"/></svg></span>
                 <span class="defi-industrie-nom" data-e="k22">Pharmaceutique</span>
                 <span class="defi-industrie-detail" data-e="k23">Administration de médicaments, libération précise et biocompatibilité démontrée</span>
                 <span class="defi-pastille" aria-hidden="true"></span>
               </label>
               <label class="defi-industrie">
                 <input type="radio" name="industrie" value="cosmetics">
-                <span class="defi-picto" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="15" y="22" width="18" height="20" rx="3"/><path d="M19 22v-4h10v4"/><path d="M21 18v-6a3 3 0 0 1 6 0v6"/><path d="M15 33h18"/></svg></span>
                 <span class="defi-industrie-nom" data-e="k24">Cosmétique</span>
                 <span class="defi-industrie-detail" data-e="k25">Agents filmogènes, hydrogels et ingrédients biodégradables</span>
                 <span class="defi-pastille" aria-hidden="true"></span>
@@ -264,11 +240,11 @@
             <header class="defi-etape-tete">
               <p class="defi-etape-num" data-e="k141">Étape 2 sur 4</p>
               <h2 id="defi-e2-titre" tabindex="-1" data-e="k26">À quoi servira le polymère ?</h2>
-              <p class="defi-etape-aide" data-e="k27">Choisissez le cas d’usage le plus proche, ou décrivez le vôtre : les familles de polymères affichées sont les plus souvent employées</p>
+              <p class="defi-etape-aide" data-e="k27">Choisissez le cas d’usage le plus proche ou décrivez le vôtre, les familles de polymères affichées sont les plus souvent employées</p>
             </header>
             <p class="defi-alerte" data-alerte="2" aria-live="polite"></p>
             <div class="defi-vide" data-vide hidden>
-              <p data-e="k28">Choisissez d’abord une application : les cas d’usage en dépendent</p>
+              <p data-e="k28">Choisissez d’abord une application, les cas d’usage en dépendent</p>
               <button type="button" class="defi-bouton defi-bouton-trait" data-aller="1" data-e="k29">Aller à l’étape 1</button>
             </div>
             <div class="defi-applications" role="radiogroup" aria-labelledby="defi-e2-titre" data-applications></div>
@@ -278,16 +254,15 @@
             <header class="defi-etape-tete">
               <p class="defi-etape-num" data-e="k142">Étape 3 sur 4</p>
               <h2 id="defi-e3-titre" tabindex="-1" data-e="k30">Quelles propriétés comptent ?</h2>
-              <p class="defi-etape-aide" data-e="k31">Classez chaque propriété en Souhaité ou Indispensable, laissez les autres sur Non requis : peu de propriétés indispensables donnent une cible plus précise</p>
+              <p class="defi-etape-aide" data-e="k31">Classez les propriétés qui comptent en Souhaité ou Indispensable, peu d’indispensables donnent une cible plus précise</p>
             </header>
             <p class="defi-alerte" data-alerte="3" aria-live="polite"></p>
             <div class="defi-vide" data-vide hidden>
-              <p data-e="k32">Choisissez d’abord une application : les propriétés cibles en dépendent</p>
+              <p data-e="k32">Choisissez d’abord une application, les propriétés cibles en dépendent</p>
               <button type="button" class="defi-bouton defi-bouton-trait" data-aller="1" data-e="k33">Aller à l’étape 1</button>
             </div>
             <div class="defi-compteur" data-compteur>
               <span class="defi-compteur-nom" data-e="k34">Indispensable</span>
-              <span class="defi-pips" aria-hidden="true" data-pips></span>
               <span class="defi-compteur-texte" data-compteur-texte>0 sur 6</span>
             </div>
             <p class="defi-note-limite" data-limite aria-live="polite"></p>
@@ -297,12 +272,12 @@
           <section class="defi-etape" data-etape="4" aria-labelledby="defi-e4-titre" hidden>
             <header class="defi-etape-tete">
               <p class="defi-etape-num" data-e="k143">Étape 4 sur 4</p>
-              <h2 id="defi-e4-titre" tabindex="-1" data-e="k35">Quel point de départ, quelles limites ?</h2>
-              <p class="defi-etape-aide" data-e="k36">Seul le point de départ est obligatoire, le reste précise la proposition</p>
+              <h2 id="defi-e4-titre" tabindex="-1" data-e="k35">Quelles sont les contraintes ?</h2>
+              <p class="defi-etape-aide" data-e="k36">Seul le point de départ est obligatoire</p>
             </header>
             <p class="defi-alerte" data-alerte="4" aria-live="polite"></p>
             <div class="defi-manque" data-manque hidden>
-              <p data-e="k37">Pour établir le cahier des charges, complétez :</p>
+              <p data-e="k37">Pour obtenir le résultat, complétez</p>
               <ul data-manque-liste></ul>
             </div>
 
@@ -341,9 +316,9 @@
 
           <div class="defi-nav-etapes">
             <button type="button" class="defi-bouton defi-bouton-trait" data-precedent data-e="k44">Retour</button>
-            <button type="button" class="defi-bouton defi-bouton-plein" data-suivant><span data-suivant-texte>Continuer</span><svg class="defi-fleche" aria-hidden="true"><use href="#defi-i-fleche"/></svg></button>
+            <button type="button" class="defi-bouton defi-bouton-plein" data-suivant><span data-suivant-texte>Continuer</span></button>
           </div>
-          <noscript><p class="defi-noscript">Le formulaire a besoin de JavaScript : vous pouvez aussi écrire à <a href="mailto:contact@synboli.com">contact@synboli.com</a></p></noscript>
+          <noscript><p class="defi-noscript">Le formulaire a besoin de JavaScript, vous pouvez aussi écrire à <a href="mailto:contact@synboli.com">contact@synboli.com</a></p></noscript>
         </form>
       </div>
 
@@ -351,14 +326,13 @@
         <button type="button" class="defi-fiche-barre" aria-expanded="false" aria-controls="defi-fiche-panneau" data-fiche-ouvrir>
           <span class="defi-fiche-barre-texte">
             <span class="defi-fiche-barre-ref" data-ref>SYN CH</span>
-            <span class="defi-fiche-barre-compte"><span class="defi-jauge defi-jauge-mini" aria-hidden="true" data-jauge></span><span data-compte>0 sur 9 champs</span></span>
+            <span class="defi-fiche-barre-compte"><span data-compte>0 sur 9 champs</span></span>
           </span>
           <span class="defi-fiche-barre-action"><span data-iso data-e="k45">Voir la fiche</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg></span>
         </button>
         <div class="defi-fiche-panneau" id="defi-fiche-panneau" data-fiche-panneau>
           <div class="defi-fiche-cadre">
             <header class="defi-fiche-tete">
-              <img class="defi-fiche-symbole" src="../assets/img/symbole-synboli.svg" width="30" height="30" alt="">
               <div class="defi-fiche-titres">
                 <h2 id="defi-fiche-titre" data-e="k46">Fiche de spécifications</h2>
                 <p class="defi-fiche-meta"><span><span class="defi-fiche-meta-cle" data-e="k47">Réf</span> <span data-ref>SYN CH</span></span> <span><span class="defi-fiche-meta-cle" data-e="k48">Date</span> <span data-date></span></span></p>
@@ -368,21 +342,20 @@
             </header>
             <div class="defi-fiche-scene" data-offre3d="defi" aria-hidden="true"></div>
             <dl class="defi-lignes">
-              <div class="defi-ligne" data-champ="industry"><dt data-e="k49">Application</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k144">Étape 1</span></dd></div>
-              <div class="defi-ligne" data-champ="application"><dt data-e="k50">Cas d’usage</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k145">Étape 2</span></dd></div>
-              <div class="defi-ligne defi-ligne-derivee" data-champ="families"><dt data-e="k51">Familles de polymères</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k146">Étape 2</span></dd></div>
-              <div class="defi-ligne" data-champ="must"><dt data-e="k52">Indispensable</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k147">Étape 3</span></dd></div>
-              <div class="defi-ligne" data-champ="nice"><dt data-e="k53">Souhaité</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k148">Étape 3</span></dd></div>
-              <div class="defi-ligne" data-champ="start"><dt data-e="k54">Point de départ</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k149">Étape 4</span></dd></div>
-              <div class="defi-ligne" data-champ="regulatory"><dt data-e="k55">Réglementation</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k150">Étape 4</span></dd></div>
-              <div class="defi-ligne" data-champ="horizon"><dt data-e="k56">Échéance</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k151">Étape 4</span></dd></div>
-              <div class="defi-ligne" data-champ="records" hidden><dt data-e="k108">Essais déjà faits</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k152">Étape 4</span></dd></div>
-              <div class="defi-ligne" data-champ="quantity"><dt data-e="k109">Quantité souhaitée</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k153">Étape 4</span></dd></div>
-              <div class="defi-ligne" data-champ="notes"><dt data-e="k58">Notes</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k154">Étape 4</span></dd></div>
-              <div class="defi-ligne defi-ligne-offre" data-champ="offer"><dt data-e="k59">Offre recommandée</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente" data-e="k60">Après l’étape 4</span></dd></div>
+              <div class="defi-ligne" data-champ="industry"><dt data-e="k49">Application</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k156">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="application"><dt data-e="k50">Cas d’usage</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k157">À remplir</span></dd></div>
+              <div class="defi-ligne defi-ligne-derivee" data-champ="families"><dt data-e="k51">Familles de polymères</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k158">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="must"><dt data-e="k52">Indispensable</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k159">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="nice"><dt data-e="k53">Souhaité</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k160">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="start"><dt data-e="k54">Point de départ</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k161">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="regulatory"><dt data-e="k55">Réglementation</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k162">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="horizon"><dt data-e="k56">Échéance</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k163">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="records" hidden><dt data-e="k108">Essais déjà faits</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k164">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="quantity"><dt data-e="k109">Quantité souhaitée</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k165">À remplir</span></dd></div>
+              <div class="defi-ligne" data-champ="notes"><dt data-e="k58">Notes</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k166">À remplir</span></dd></div>
+              <div class="defi-ligne defi-ligne-offre" data-champ="offer"><dt data-e="k59">Offre recommandée</dt><dd><span class="defi-valeur" data-valeur></span><span class="defi-attente defi-masque" data-e="k167">À remplir</span></dd></div>
             </dl>
             <footer class="defi-fiche-pied">
-              <span class="defi-jauge" aria-hidden="true" data-jauge></span>
               <p class="defi-fiche-compte" data-compte>0 sur 9 champs</p>
               <button type="button" class="defi-lien-bouton" data-recommencer>Recommencer</button>
             </footer>
@@ -398,22 +371,13 @@
 
     <section class="defi-reco" aria-labelledby="defi-reco-titre">
       <div class="defi-conteneur">
-        <header class="defi-reco-tete">
-          <p class="defi-surtitre"><span data-iso data-e="k61">Résultat pour</span> <span data-ref>SYN CH</span></p>
-          <h2 id="defi-reco-titre" tabindex="-1" data-e="k62">Offre recommandée</h2>
-        </header>
-
         <div class="defi-reco-grille">
-          <article class="defi-offre" aria-labelledby="defi-offre-nom">
-            <p class="defi-offre-tete"><span class="sceau" aria-hidden="true"><svg class="icone" aria-hidden="true"><use href="#i-perform" data-offre-icone/></svg></span><span class="defi-offre-besoin" data-offre-besoin></span></p>
-            <h3 class="defi-offre-nom" id="defi-offre-nom" data-offre-nom></h3>
+          <article class="defi-offre" aria-labelledby="defi-reco-titre">
+            <h2 id="defi-reco-titre" tabindex="-1"><span data-e="k168">Nous recommandons</span> <span data-offre-nom></span></h2>
             <p class="defi-offre-resume" data-offre-resume></p>
-            <dl class="defi-offre-livre"><dt data-e="k110">Livré</dt><dd data-offre-livre></dd></dl>
+            <p class="defi-pourquoi-texte" data-offre-raison></p>
+            <dl class="defi-offre-livre"><dt data-e="k169">Ce que vous recevez</dt><dd data-offre-livre></dd></dl>
             <p class="defi-offre-lien"><a href="discover.html" data-offre-lien data-e="k63">Comprendre cette offre</a></p>
-            <div class="defi-pourquoi">
-              <p class="defi-pourquoi-titre" data-e="k64">Pourquoi cette offre</p>
-              <p class="defi-pourquoi-texte" data-offre-raison></p>
-            </div>
           </article>
 
           <div class="defi-reco-scene" data-offre3d="resultat" data-sans-mouvement aria-hidden="true"></div>
@@ -422,27 +386,26 @@
             <div class="defi-partage" data-pour="perform">
               <p class="defi-legende" data-e="k111">Qui fait quoi</p>
               <ul class="defi-partage-liste">
-                <li><svg class="icone" aria-hidden="true"><use href="#i-database"/></svg><span class="defi-partage-nom" data-e="k112">Vos données et vos essais</span><span class="defi-partage-texte" data-e="k113">Ils restent chez vous, du premier essai au dernier</span></li>
-                <li><svg class="icone" aria-hidden="true"><use href="#i-model"/></svg><span class="defi-partage-nom" data-e="k114">Le modèle</span><span class="defi-partage-texte" data-e="k115">Nous l’entraînons sur vos données de R&amp;D, il classe les essais à mener et ceux à écarter</span></li>
-                <li><svg class="icone" aria-hidden="true"><use href="#i-screen"/></svg><span class="defi-partage-nom" data-e="k116">Le logiciel</span><span class="defi-partage-texte" data-e="k117">Livré avec la base de données et le modèle entraîné, pour votre équipe</span></li>
+                <li><span class="defi-partage-nom" data-e="k112">Vos données et vos essais</span><span class="defi-partage-texte" data-e="k113">Ils restent chez vous pendant tout le projet</span></li>
+                <li><span class="defi-partage-nom" data-e="k114">Le modèle</span><span class="defi-partage-texte" data-e="k115">Nous l’entraînons sur vos données de R&amp;D, il classe les essais à mener et ceux à écarter</span></li>
+                <li><span class="defi-partage-nom" data-e="k116">Le logiciel</span><span class="defi-partage-texte" data-e="k117">Livré avec la base de données et le modèle entraîné, pour votre équipe</span></li>
               </ul>
             </div>
             <figure class="defi-frise" data-frise data-pour="discover">
-              <figcaption class="defi-legende"><span data-iso data-e="k118">Délai jusqu’au polymère optimisé</span></figcaption>
-              <div class="defi-frise-ligne defi-frise-classique">
-                <p class="defi-frise-nom" data-e="k66">Développement classique</p>
-                <div class="defi-frise-piste"><span class="defi-frise-barre"></span></div>
-                <p class="defi-frise-duree" data-e="k67">Années</p>
+              <figcaption class="defi-legende" data-e="k170">Combien de temps cela prend</figcaption>
+              <div class="defi-frise-ligne">
+                <p class="defi-frise-duree" data-e="k171">2 à 3 mois</p>
+                <p class="defi-frise-nom" data-e="k172">Échantillons testés</p>
+                <div class="defi-frise-piste" aria-hidden="true"><span class="defi-frise-plage" style="--a:2;--b:3"></span></div>
               </div>
-              <div class="defi-frise-ligne defi-frise-synboli" data-frise-synboli>
-                <p class="defi-frise-nom"><span data-iso data-e="k68">Synboli,</span> <span data-frise-offre></span></p>
-                <div class="defi-frise-piste"><span class="defi-frise-barre" data-frise-barre></span><span class="defi-frise-plage" data-frise-plage></span></div>
-                <p class="defi-frise-duree" data-frise-duree></p>
+              <div class="defi-frise-ligne">
+                <p class="defi-frise-duree" data-e="k173">6 à 9 mois</p>
+                <p class="defi-frise-nom" data-e="k174">Polymère optimisé</p>
+                <div class="defi-frise-piste" aria-hidden="true"><span class="defi-frise-plage" style="--a:6;--b:9"></span></div>
               </div>
               <div class="defi-frise-axe" aria-hidden="true">
-                <span style="--x:0">0</span><span style="--x:3">3</span><span style="--x:6">6</span><span style="--x:9">9</span><span style="--x:12" data-e="k105">12<span class="defi-frise-unite"> mois</span></span><span class="defi-frise-annees" data-e-copie="k67">Années</span>
+                <span style="--x:0">0</span><span style="--x:3">3</span><span style="--x:6">6</span><span style="--x:9">9</span><span style="--x:12" data-e="k175">12 mois</span>
               </div>
-              <p class="defi-frise-note" data-e="k69">Durée annoncée par Synboli pour un polymère optimisé, développement classique compté en années</p>
             </figure>
             <p class="defi-aussi"><span class="defi-aussi-titre" data-e="k70">À envisager aussi</span> <span class="defi-aussi-texte"><a href="perform.html" data-aussi-nom></a> <span data-aussi-raison></span></span></p>
             <p class="defi-preuve" data-preuve></p>
@@ -451,9 +414,9 @@
 
         <figure class="defi-entonnoir" data-entonnoir>
           <figcaption class="defi-legende">
-            <span data-pour="perform" data-e="k119">De tous les essais possibles à ceux qui valent la peine</span>
-            <span data-pour="discover" data-e="k120">Des candidats virtuels au polymère livré</span>
-            <span class="defi-illustration" data-e="k121">Illustration, pas une prédiction</span>
+            <span data-pour="perform" data-e="k119">Comment le modèle réduit le nombre d’essais</span>
+            <span data-pour="discover" data-e="k120">Comment les candidats mènent à un seul polymère</span>
+            <span class="defi-illustration" data-e="k121">Illustration</span>
           </figcaption>
           <div class="defi-entonnoir-scene">
             <svg class="defi-entonnoir-svg" data-entonnoir-svg aria-hidden="true" focusable="false"></svg>
@@ -461,7 +424,7 @@
               <li><span data-iso data-e="k122">Tous les essais possibles</span></li>
               <li><span data-iso data-e="k123">Classés par votre modèle</span></li>
               <li><span data-iso data-e="k124">Essais à mener</span></li>
-              <li><span data-iso data-e="k125">Meilleur résultat, confirmé par vos essais</span></li>
+              <li><span data-iso data-e="k125">Meilleur résultat, mesuré par votre équipe</span></li>
             </ol>
             <ol class="defi-entonnoir-etapes" data-pour="discover">
               <li><span data-iso data-e="k126">Candidats virtuels</span></li>
@@ -478,7 +441,7 @@
       <div class="defi-conteneur defi-brief-grille">
         <div class="defi-brief-intro">
           <h2 id="defi-brief-titre" data-e="k76">Le cahier des charges de votre défi</h2>
-          <p data-e="k77">Relisez, puis envoyez tel quel ou gardez une copie pour votre équipe</p>
+          <p data-e="k77">Vous pouvez l’envoyer tel quel ou en garder une copie pour votre équipe</p>
         </div>
 
         <article class="defi-doc" aria-label="Cahier des charges du défi" data-doc>
@@ -533,12 +496,12 @@
               <input class="saisie" id="defi-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required>
               <p class="champ__erreur" id="defi-email-erreur" hidden><span data-cas="vide">Indiquez votre courriel professionnel</span><span data-cas="format">Saisissez une adresse de la forme nom@entreprise.com</span></p>
             </div>
-            <button type="submit" class="defi-bouton defi-bouton-plein defi-bouton-large"><span data-e="k94">Envoyer à Synboli</span><svg class="defi-fleche" aria-hidden="true"><use href="#defi-i-fleche"/></svg></button>
+            <button type="submit" class="defi-bouton defi-bouton-plein defi-bouton-large"><span data-e="k94">Envoyer à Synboli</span></button>
           </form>
           <div class="defi-envoye" data-envoi-fait tabindex="-1" hidden>
-            <p class="defi-envoye-titre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l4.75 4.75L19.5 7"/></svg><span data-si="garde" data-e="k136">Votre cahier des charges est enregistré dans la démonstration</span><span data-si="refus" hidden>Votre navigateur refuse le stockage</span></p>
-            <p><span data-si="garde" data-e="k137">Visible dans le tableau de bord, dans ce navigateur seulement : rien n’a été envoyé à Synboli</span><span data-si="refus" hidden>Rien n’a pu être gardé dans la démonstration : le cahier des charges peut toujours s’ouvrir en courriel</span></p>
-            <a class="defi-bouton defi-bouton-plein defi-bouton-large" href="../dashboard/#/demandes" data-envoi-tableau data-si="garde"><span data-e="k138">Voir dans le tableau de bord</span><svg class="defi-fleche" aria-hidden="true"><use href="#defi-i-fleche"/></svg></a>
+            <p class="defi-envoye-titre"><span data-si="garde" data-e="k136">Votre cahier des charges est enregistré dans la démonstration</span><span data-si="refus" hidden>Votre navigateur refuse le stockage</span></p>
+            <p><span data-si="garde" data-e="k137">Vous pouvez le voir dans le tableau de bord, dans ce navigateur seulement, et rien n’a été envoyé à Synboli</span><span data-si="refus" hidden>Rien n’a pu être gardé dans la démonstration, mais le cahier des charges peut toujours s’ouvrir en courriel</span></p>
+            <a class="defi-bouton defi-bouton-plein defi-bouton-large" href="../dashboard/#/demandes" data-envoi-tableau data-si="garde"><span data-e="k138">Voir dans le tableau de bord</span></a>
           </div>
           <a class="defi-bouton defi-bouton-trait defi-bouton-large" href="mailto:contact@synboli.com" data-envoyer data-e="k139">Ouvrir ce cahier des charges en courriel</a>
           <div class="defi-actions-ligne">
@@ -546,10 +509,7 @@
             <button type="button" class="defi-bouton defi-bouton-trait" data-copier="lien"><span data-copier-texte>Copier le lien</span></button>
           </div>
           <button type="button" class="defi-bouton defi-bouton-trait defi-bouton-large" data-imprimer data-e="k96">Imprimer ou enregistrer en PDF</button>
-          <div class="defi-confidentialite">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
-            <p data-e="k97">Vos réponses restent dans cet onglet et dans son lien : un cahier des charges envoyé est gardé dans ce navigateur seulement, et rien n’arrive chez Synboli</p>
-          </div>
+          <p class="defi-confidentialite" data-e="k97">Vos réponses restent dans cet onglet et dans son lien, un cahier des charges envoyé est gardé dans ce navigateur seulement et rien n’arrive chez Synboli</p>
           <p class="defi-masque" aria-live="polite" data-copie-statut></p>
         </div>
       </div>
@@ -557,7 +517,7 @@
   </div>
 
   <section class="defi-suite" aria-labelledby="defi-suite-titre">
-    <div class="defi-conteneur">
+    <div class="defi-conteneur defi-suite-grille">
       <h2 id="defi-suite-titre" data-e="k98">Et ensuite</h2>
       <ol class="defi-suite-liste">
         <li>
@@ -585,10 +545,10 @@
   <section class="appel" aria-labelledby="appel-titre">
     <div class="conteneur conteneur--large appel__grille">
       <h2 class="appel__titre" id="appel-titre">Un défi matériau à relever ?</h2>
-      <div class="appel__suite" data-revele style="--d:.1s">
+      <div class="appel__suite">
         <p>Décrivez l’application et les propriétés recherchées, nos chimistes et notre équipe IA reviennent vers vous</p>
         <div class="boutons">
-          <a class="bouton" href="challenge.html" aria-current="page">Soumettre un défi<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="bouton" href="challenge.html" aria-current="page">Soumettre un défi</a>
           <a class="bouton bouton--contour" href="contact.html">Nous contacter</a>
         </div>
       </div>
@@ -674,9 +634,9 @@
           <div class="infolettre__champ">
             <label class="visuellement-cache" for="lettre-pied">Adresse électronique</label>
             <input class="infolettre__saisie" id="lettre-pied" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="nom@entreprise.com" required aria-describedby="lettre-pied-note">
-            <button class="infolettre__bouton" type="submit">S’inscrire<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="infolettre__bouton" type="submit">S’inscrire</button>
           </div>
-          <p class="infolettre__note" id="lettre-pied-note">Votre adresse reste dans ce navigateur, cette maquette n’envoie rien : le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
+          <p class="infolettre__note" id="lettre-pied-note">Votre adresse reste dans ce navigateur, cette maquette n’envoie rien, et le traitement de vos données est décrit dans la <a href="privacy.html">politique de confidentialité</a></p>
           <p class="infolettre__message" role="status" data-infolettre-message>
             <span data-cas="vide" hidden>Saisissez votre adresse électronique</span>
             <span data-cas="format" hidden>Saisissez une adresse de la forme nom@entreprise.com</span>
@@ -713,7 +673,7 @@
   <div class="fenetre__boite">
     <div class="fenetre__scene" data-relief="ambiance" data-sans-mouvement aria-hidden="true"><img class="boite3d__secours" src="../assets/img/matiere/symbole-relief-264.webp" alt="" width="264" height="264" loading="lazy" decoding="async"></div>
     <h2 class="titre-section" id="maquette-titre">Ce site est une maquette</h2>
-    <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli, avec son logo, ses couleurs et sa police : ce n’est pas le site officiel, qui reste <span class="insecable">synboli.com</span></p>
+    <p class="fenetre__chapo">Une proposition de refonte préparée pour Synboli avec son logo, ses couleurs et sa police, le site officiel reste <span class="insecable">synboli.com</span></p>
     <div class="fenetre__theme" role="group" aria-labelledby="maquette-theme">
       <p id="maquette-theme">Choisissez l’ambiance, le bouton en haut à droite permet d’en changer à tout moment</p>
       <div class="fenetre__themes">
@@ -721,7 +681,7 @@
         <button class="theme-carte theme-carte--sombre" type="button" data-theme-choix="sombre" aria-pressed="false"><span class="theme-carte__vue" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-carte__nom">Sombre</span></button>
       </div>
     </div>
-    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette<svg class="icone icone--fleche" aria-hidden="true"><use href="#i-arrow"/></svg></button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
+    <div class="boutons"><button class="bouton" type="button" data-fermer>Voir la maquette</button><a class="bouton bouton--contour" href="../dashboard/">Ouvrir le tableau de bord</a></div>
     <ul class="fenetre__notes">
       <li>Les textes reprennent les informations publiques de synboli.com et restent à valider</li>
       <li>Les visualisations sont des illustrations</li>
@@ -732,14 +692,13 @@
   </div>
 </dialog>
 <button class="pastille-maquette" type="button" data-maquette-pastille aria-haspopup="dialog" hidden>Maquette</button>
-<div class="curseur" data-curseur-racine aria-hidden="true"><span class="curseur__reticule"></span></div>
 <div class="curseur-etiquette" data-curseur-etiquette aria-hidden="true"></div>
 <!-- Modèles copiés par contenu.js, seulement quand le tableau de bord a publié du contenu : bandeau d'annonce, rappel d'aperçu, libellés des actualités et des postes -->
 <template data-modeles>
   <aside class="annonce" data-modele="annonce" aria-label="Annonce">
     <div class="conteneur conteneur--large annonce__ligne">
       <p class="annonce__texte" data-annonce-texte></p>
-      <a class="annonce__lien" href="index.html"><span data-annonce-lien>En savoir plus</span><svg class="icone" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="annonce__lien" href="index.html"><span data-annonce-lien>En savoir plus</span></a>
       <button class="annonce__fermer" type="button" aria-label="Fermer l’annonce"><svg class="icone" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
   </aside>
@@ -788,20 +747,18 @@
   <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M6.8 3.5h10.4a1.3 1.3 0 0 1 1.3 1.3v14.4a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3V4.8a1.3 1.3 0 0 1 1.3-1.3zM8.7 8.4l1 1 1.8-2M14 8.4h1.8M8.7 13.4l1 1 1.8-2M14 13.4h1.8"/></symbol>
 </svg>
 <script src="../assets/js/magasin.js?v=03634a6c" defer></script>
-<script src="../assets/js/contenu.js?v=061791b1" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=87a51b5a" defer></script>
+<script src="../assets/js/contenu.js?v=7c4a230d" data-edition-js="../assets/js/edition.js?v=004d0bbb" data-edition-css="../assets/css/edition.css?v=f500257a" defer></script>
 <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/gsap/SplitText.min.js" defer></script>
-<script src="../assets/vendor/gsap/ScrambleTextPlugin.min.js" defer></script>
-<script src="../assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="../assets/vendor/gsap/CustomEase.min.js" defer></script>
 <script src="../assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="../assets/js/main.js?v=90b48eda" defer></script>
-<script src="../assets/js/motion.js?v=92d1bce3" defer></script>
+<script src="../assets/js/motion.js?v=3702b08a" defer></script>
 <script src="../assets/js/photos.js?v=6d683fb2" defer></script>
 <script src="../assets/js/architecture.js?v=8895bfac" defer></script>
 <script type="module" src="../assets/js/relief3d.js?v=545c1c3f"></script>
 <!-- /pied -->
-<script type="module" src="../assets/js/offres3d.js?v=d2062d4a"></script>
+<script type="module" src="../assets/js/offres3d.js?v=10307fad"></script>
 </body>
 </html>

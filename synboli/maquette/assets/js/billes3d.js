@@ -1,57 +1,54 @@
-/* ==========================================================================
-   Synboli, billes pleines en grand nombre (billes3d.js, module ES)
-   --------------------------------------------------------------------------
-   Des milliers de billes satinées dans la lumière de socle3d.js, pour deux triangles chacune :
-   chaque bille est un carré tourné vers l'oeil où le shader calcule la vraie sphère (bord net à toute taille,
-   profondeur exacte, donc les billes et les bâtonnets se coupent juste)
+/* Synboli, billes pleines en grand nombre
 
-   Ce que la lumière du socle ne donne pas seule, chaque bille le reçoit de ses six voisines : ombre de contact,
-   ombre portée douce, reflet et couleur renvoyée. Une nappe d'ombre floue se pose sur la page, plus nette quand la bille s'en approche
+   Chaque bille est un carré tourné vers l'oeil, le shader y calcule la vraie sphère : deux triangles, un bord net à toute taille
+   et une profondeur exacte. Ses six voisines lui donnent l'ombre de contact, l'ombre portée et le reflet
 
-     const b = billes3D(c, 2400);
-     b.pos    Float32Array, 4 par bille : x, y, z dans le repère de la caméra, puis rayon
-     b.ton    Float32Array, 4 par bille : rouge, vert, bleu (linéaires), puis présence de 0 à 1 ; b.tonsChanges() après écriture
+     const b = billes3D(c, 2400, { reflets: 1 });
+     b.pos    4 par bille : x, y, z dans le repère de la caméra, puis rayon
+     b.ton    4 par bille : rouge, vert, bleu (linéaires), puis présence de 0 à 1 ; b.tonsChanges() après écriture
      b.voisines(i, [j, k, …])   six au plus ; b.voisinesChangees() après écriture
-     b.recevoir(m, l, p)        plan qui reçoit l'ombre : matrice de la caméra vers le plan (y : hauteur au dessus de lui), demi étendues
-     b.dessiner()               une fois par image, après avoir écrit pos : trie, envoie, peint la nappe d'ombre si b.force > 0
-     b.oeil                     réglages : focale (px), net (distance de netteté), ouverture (flou, px), brume [début, fin, force],
-                                proche [disparue, entière] : distances où une bille s'efface avant de toucher l'objectif
-     b.reserve([[x0, y0, x1, y1], …], marge, force, haut)   un ou deux rectangles de texte, en pixels, comptés à partir de haut :
-                                les billes rapetissent en y entrant
+     b.regler(i, flou, libre)   flou : part du flou de mise au point (0 : toujours nette) ; libre : ignore les zones de texte et l'ombre de b.ombrer
+     b.ombrer([i, j, …], nombre)   billes de devant qui portent leur ombre sur toutes les autres, 24 au plus
+     b.recevoir(m, l, p)        plan qui reçoit la nappe d'ombre : matrice de la caméra vers le plan, demi étendues
+     b.dessiner()               une fois par image, après avoir écrit pos
+     b.oeil                     focale (px), net (distance de netteté), ouverture (flou, px), avant (part du flou devant le net),
+                                brume [début, fin, force], proche [disparue, entière]
+     b.reserve([[x0, y0, x1, y1], …], marge, force, haut)   trois rectangles de texte au plus, en pixels : les billes y rapetissent
      b.theme()                  relit la couleur de la page
 
-   batonnets3D(c, n, couleur) : liaisons entre deux billes, repère de la caméra
-   ========================================================================== */
+   batonnets3D(c, n, couleur) : liaisons entre deux billes, dans le même repère */
 
-const VOISINES = 6, LARGE = 64;
+const VOISINES = 6, LARGE = 64, PORTEUSES = 24;
 
 const EN_TETE = `
 uniform highp sampler2D tPos; uniform highp sampler2D tTon; uniform highp sampler2D tVoisines;
-uniform vec4 uOeil; uniform vec4 uReserve; uniform vec4 uCadre; uniform vec4 uReserve2; uniform vec2 uProche;
+uniform vec4 uOeil; uniform vec4 uReserve; uniform vec4 uCadre; uniform vec4 uReserve2; uniform vec4 uReserve3; uniform vec2 uProche;
+uniform vec4 uPorte[${PORTEUSES}]; uniform int uPorteuses; uniform float uReflets;
 attribute float rang;
-flat varying vec4 vCentre; flat varying vec4 vTon; flat varying vec4 vReflet; flat varying vec4 vProche[${VOISINES}];
-varying vec3 vCarre;
+flat varying vec4 vCentre; flat varying vec4 vTon; flat varying vec4 vReflet; flat varying vec4 vProche[${VOISINES}]; flat varying float vStudio;
+varying vec3 vCarre; varying float vOmbre;
 ivec2 adresse(int i) { return ivec2(i % ${LARGE}, i / ${LARGE}); }
 `;
 const PROJETER = `
 int bi = int(rang + .5);
 vCentre = texelFetch(tPos, adresse(bi), 0); vTon = texelFetch(tTon, adresse(bi), 0);
+ivec2 bv = adresse(bi); bv.x *= 2;
+vec4 bj1 = texelFetch(tVoisines, bv, 0), bj2 = texelFetch(tVoisines, bv + ivec2(1, 0), 0);
+bool blibre = bj2.w > .5;
 /* zone de texte : les billes qui y entrent rapetissent jusqu'à disparaître */
-if (uCadre.w > 0.) {
+if (uCadre.w > 0. && !blibre) {
   vec4 bq = projectionMatrix * vec4(vCentre.xyz, 1.); vec2 be = (bq.xy / max(bq.w, .01) * vec2(.5, -.5) + .5) * uCadre.xy;
-  vec2 bo = max(uReserve.xy - be, be - uReserve.zw), bo2 = max(uReserve2.xy - be, be - uReserve2.zw);
-  float bh = min(length(max(bo, 0.)), length(max(bo2, 0.))) - max(vCentre.w * uOeil.x / max(-vCentre.z, .01) - 6., 0.);
+  vec2 bo = max(uReserve.xy - be, be - uReserve.zw), bo2 = max(uReserve2.xy - be, be - uReserve2.zw), bo3 = max(uReserve3.xy - be, be - uReserve3.zw);
+  float bh = min(min(length(max(bo, 0.)), length(max(bo2, 0.))), length(max(bo3, 0.))) - max(vCentre.w * uOeil.x / max(-vCentre.z, .01) - 6., 0.);
   vCentre.w *= mix(1., smoothstep(0., uCadre.z, bh), uCadre.w);
 }
 float br = vCentre.w, bz = max(-vCentre.z, .01);
 vTon.a *= smoothstep(uProche.x, uProche.y, bz);
 /* flou de mise au point : large devant, discret au loin */
-float bc = uOeil.z * abs(1. - uOeil.y / bz), brpx = br * uOeil.x / bz;
+float bc = uOeil.z * abs(1. - uOeil.y / bz) * (bz < uOeil.y ? uOeil.w : 1.) * (bj2.z < 0. ? 1. : bj2.z), brpx = br * uOeil.x / bz;
 float bflou = min(bc / max(brpx, .01), 3.);
 vReflet = vec4(0., 0., 0., bflou);
 float bpoids = 0.;
-ivec2 bv = adresse(bi); bv.x *= 2;
-vec4 bj1 = texelFetch(tVoisines, bv, 0), bj2 = texelFetch(tVoisines, bv + ivec2(1, 0), 0);
 for (int k = 0; k < ${VOISINES}; k++) {
   float j = k < 4 ? bj1[k] : bj2[k - 4];
   vec4 o = vec4(0.);
@@ -65,14 +62,22 @@ vReflet.rgb /= max(bpoids, .001);
 /* chaque bille reste un cercle parfait, même au bord d'un cadre large : on la regarde de face */
 float bext = br * (1. + bflou) + 1.5 * bz / uOeil.x;
 vCarre = vec3(position.xy * bext, 0.);
+vStudio = uReflets * smoothstep(5., 20., brpx) * (1. - smoothstep(.1, .8, bflou));
+/* ombre des billes de devant, décalée vers le bas à droite selon la distance */
+vOmbre = 1.;
+if (!blibre) for (int k = 0; k < uPorteuses; k++) {
+  vec4 o = uPorte[k]; float dz = o.z + bz; if (dz < .3) continue;
+  float f = bz / -o.z, r = o.w * f * 1.08 + dz * .045; vec2 e = vCentre.xy + vCarre.xy * .7 - o.xy * f - vec2(.1, -.17) * dz;
+  vOmbre *= 1. - .66 * smoothstep(r * 1.5, r * .5, length(e));
+}
 vec4 mvPosition = vec4(vCentre.xyz + vCarre, 1.);
 gl_Position = projectionMatrix * mvPosition;
 if (vTon.a < .004 || br < .002 || bz < br + .05) gl_Position = vec4(2., 2., 2., 1.);
 `;
 const EN_TETE_F = `
 uniform vec4 uOeil; uniform vec3 uBrume; uniform vec3 uPapier; uniform vec2 uProf; uniform vec2 uForce;
-flat varying vec4 vCentre; flat varying vec4 vTon; flat varying vec4 vReflet; flat varying vec4 vProche[${VOISINES}];
-varying vec3 vCarre;
+flat varying vec4 vCentre; flat varying vec4 vTon; flat varying vec4 vReflet; flat varying vec4 vProche[${VOISINES}]; flat varying float vStudio;
+varying vec3 vCarre; varying float vOmbre;
 vec3 vViewPosition;
 `;
 const SPHERE = `
@@ -100,12 +105,23 @@ for (int k = 0; k < ${VOISINES}; k++) {
 }
 bao = mix(1., bao, uForce.x); bom = mix(1., bom, uForce.y);
 vec3 bteinte = pow(vec3(bao), 1.35 - .6 * diffuseColor.rgb);
+bom *= vOmbre; bao *= .45 + .55 * vOmbre;
 reflectedLight.directDiffuse *= bom; reflectedLight.directSpecular *= bom;
 reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * bteinte + (1. - bao) * vReflet.rgb * diffuseColor.rgb * .3;
 reflectedLight.indirectSpecular = reflectedLight.indirectSpecular * (1. - brf * .8) * mix(1., bao, .6) + brf * vReflet.rgb * .035;
 #ifdef USE_CLEARCOAT
 clearcoatSpecularDirect *= bom; clearcoatSpecularIndirect = clearcoatSpecularIndirect * (1. - brf * .85) * mix(1., bao, .5) + brf * vReflet.rgb * .03;
 #endif
+/* sur les grosses billes : le reflet d'une fenêtre en haut à gauche, un second plus faible en bas à droite */
+if (vStudio > .01) {
+  float brs = vStudio * (1. - brf * .9) * mix(.35, 1., vOmbre);
+  float d1 = dot(bR, vec3(-.5495, .6394, .5377)); vec2 w1 = vec2(dot(bR, vec3(.6994, 0., .7148)), dot(bR, vec3(.457, .7689, -.4472))) / max(d1, .05);
+  vec2 q1 = abs(w1 - vec2(-.05 * w1.y, 0.)) - vec2(.2, .3); float s1 = length(max(q1, 0.)) + min(max(q1.x, q1.y), 0.) - .1;
+  float d2 = dot(bR, vec3(.7682, -.5121, .3841)); vec2 w2 = vec2(dot(bR, vec3(-.4472, 0., .8944)), dot(bR, vec3(.458, .8588, .229))) / max(d2, .05);
+  vec2 q2 = abs(w2) - vec2(.1, .5); float s2 = length(max(q2, 0.)) + min(max(q2.x, q2.y), 0.) - .09;
+  float blum = smoothstep(.05, -.05, s1) * step(0., d1) * (.42 + .5 * smoothstep(-.4, .4, w1.y)) + smoothstep(.12, -.08, s2) * step(0., d2) * .1;
+  reflectedLight.indirectSpecular += vec3(blum * brs);
+}
 `;
 const BRUME = `
 float bbr = smoothstep(uBrume.x, uBrume.y, -bp.z) * uBrume.z;
@@ -113,13 +129,14 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, uPapier, bbr);
 `;
 
 export function billes3D(c, n, options = {}) {
-  const T = c.T, o = { nappe: c.tactile ? 160 : 256, ...options };
+  const T = c.T, o = { nappe: c.tactile ? 160 : 256, reflets: 0, ...options };
   const lignes = Math.ceil(n / LARGE), place = LARGE * lignes;
   const pos = new Float32Array(place * 4), ton = new Float32Array(place * 4), vois = new Float32Array(place * 8).fill(-1);
   const texture = (d, l) => { const t = new T.DataTexture(d, l, lignes, T.RGBAFormat, T.FloatType); t.needsUpdate = true; return t; };
   const tPos = texture(pos, LARGE), tTon = texture(ton, LARGE), tVoisines = texture(vois, LARGE * 2);
-  const oeil = { focale: 900, net: 9, ouverture: 0, brume: [1e3, 2e3, 0], proche: [0, .01], contact: 1, portee: .95 };
-  const u = { tPos: { value: tPos }, tTon: { value: tTon }, tVoisines: { value: tVoisines }, uOeil: { value: new T.Vector4() }, uReserve: { value: new T.Vector4() }, uCadre: { value: new T.Vector4(0, 0, 0, 0) }, uReserve2: { value: new T.Vector4(-1e4, -1e4, -9e3, -9e3) }, uProche: { value: new T.Vector2() }, uBrume: { value: new T.Vector3() },
+  const oeil = { focale: 900, net: 9, ouverture: 0, avant: 1, brume: [1e3, 2e3, 0], proche: [0, .01], contact: 1, portee: .95 };
+  const u = { tPos: { value: tPos }, tTon: { value: tTon }, tVoisines: { value: tVoisines }, uOeil: { value: new T.Vector4() }, uReserve: { value: new T.Vector4() }, uCadre: { value: new T.Vector4(0, 0, 0, 0) }, uReserve2: { value: new T.Vector4(-1e4, -1e4, -9e3, -9e3) }, uReserve3: { value: new T.Vector4(-1e4, -1e4, -9e3, -9e3) },
+    uPorte: { value: Array.from({ length: PORTEUSES }, () => new T.Vector4()) }, uPorteuses: { value: 0 }, uReflets: { value: o.reflets }, uProche: { value: new T.Vector2() }, uBrume: { value: new T.Vector3() },
     uPapier: { value: new T.Vector3() }, uProf: { value: new T.Vector2() }, uForce: { value: new T.Vector2(1, 1) } };
 
   const geo = new T.InstancedBufferGeometry();
@@ -144,7 +161,7 @@ export function billes3D(c, n, options = {}) {
   };
   const maille = new T.Mesh(geo, mat); maille.frustumCulled = false; maille.renderOrder = 2; c.scene.add(maille);
 
-  /* nappe d'ombre : chaque bille y dépose une tache, large et pâle quand elle est haute, petite et dense quand elle touche le plan */
+  /* nappe d'ombre : chaque bille y dépose une tache, large et pâle si elle est haute, petite et dense si elle touche le plan */
   const encreOmbre = new T.Vector3(), plan = new T.Matrix4(), inverse = new T.Matrix4(), etendue = new T.Vector2(9, 9);
   const cible = new T.WebGLRenderTarget(o.nappe, o.nappe, { type: T.HalfFloatType, depthBuffer: false, format: T.RGBAFormat });
   const uo = { tPos: u.tPos, tTon: u.tTon, uPlan: { value: plan }, uEtendue: { value: etendue }, uFuite: { value: new T.Vector3(.3, -.35, .34) } };
@@ -164,17 +181,19 @@ export function billes3D(c, n, options = {}) {
 
   /* tri du fond vers l'avant, par cases : d² moins r², l'ordre exact d'occultation de sphères qui ne se coupent pas */
   const CASES = 4096, rangs = new Float32Array(n), compte = new Uint32Array(CASES + 1), cases = new Uint16Array(n);
-  let nb = 0;
+  const zones = [u.uReserve.value, u.uReserve2.value, u.uReserve3.value];
+  let nb = 0, porteuses = null;
   const b = {
     n, pos, ton, oeil, matiere: mat, fuite: uo.uFuite.value, force: .2,   /* fuite : dérive de l'ombre par unité de hauteur, puis flou */
     limite: n,                       /* billes dessinées : les dernières (la poussière) partent les premières sur un appareil lent */
-    voisines(i, l) { for (let k = 0; k < 8; k++) vois[i * 8 + k] = k < VOISINES && l && l[k] >= 0 ? l[k] : -1; },
+    voisines(i, l) { for (let k = 0; k < VOISINES; k++) vois[i * 8 + k] = l && l[k] >= 0 ? l[k] : -1; },
+    regler(i, flou, libre) { vois[i * 8 + 6] = flou; vois[i * 8 + 7] = libre ? 1 : -1; },
+    ombrer(l, k) { porteuses = l; u.uPorteuses.value = Math.min(k, PORTEUSES); },
     tonsChanges() { tTon.needsUpdate = true; },
     voisinesChangees() { tVoisines.needsUpdate = true; },
-    reserve(zones, marge = 60, force = 1, haut = 0) {
-      const p = u.uReserve.value, q = u.uReserve2.value, a = zones[0], d = zones[1];
-      if (a) p.set(a[0], a[1] - haut, a[2], a[3] - haut); if (d) q.set(d[0], d[1] - haut, d[2], d[3] - haut); else q.set(-1e4, -1e4, -9e3, -9e3);
-      u.uCadre.value.set(c.largeur, c.hauteur, marge, a ? force : 0);
+    reserve(l, marge = 60, force = 1, haut = 0) {
+      for (let k = 0; k < 3; k++) { const a = l[k]; if (a) zones[k].set(a[0], a[1] - haut, a[2], a[3] - haut); else zones[k].set(-1e4, -1e4, -9e3, -9e3); }
+      u.uCadre.value.set(c.largeur, c.hauteur, marge, l.length ? force : 0);
     },
     theme() {
       const p = c.teintes.papier.clone().convertLinearToSRGB(); u.uPapier.value.set(p.r, p.g, p.b);
@@ -192,7 +211,8 @@ export function billes3D(c, n, options = {}) {
       const r = rang.array; for (i = 0; i < m; i++) if (cases[i] !== 65535) r[compte[cases[i]]++] = i;
       rang.needsUpdate = true; geo.instanceCount = nb; tPos.needsUpdate = true;
       const p = c.camera.projectionMatrix.elements; u.uProf.value.set(p[10], p[14]);
-      u.uOeil.value.set(oeil.focale, oeil.net, oeil.ouverture, 0); u.uBrume.value.fromArray(oeil.brume); u.uProche.value.fromArray(oeil.proche); u.uForce.value.set(oeil.contact, oeil.portee);
+      u.uOeil.value.set(oeil.focale, oeil.net, oeil.ouverture, oeil.avant);
+      for (k = 0; k < u.uPorteuses.value; k++) { i = porteuses[k] * 4; u.uPorte.value[k].set(pos[i], pos[i + 1], pos[i + 2], pos[i + 3]); } u.uBrume.value.fromArray(oeil.brume); u.uProche.value.fromArray(oeil.proche); u.uForce.value.set(oeil.contact, oeil.portee);
       nappe.visible = b.force > .002;
       if (nappe.visible) {
         matNappe.uniforms.k.value = b.force;

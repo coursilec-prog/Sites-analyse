@@ -25,7 +25,7 @@
       PUBLIER] },
     { id: 'application', titre: 'Créer une page Application', texte: 'Une page complète à partir du modèle du site', icone: 'molecule', droit: 'modifier', etapes: [
       { route: '#/pages', cible: ['[data-guide=pages-nouvelle]'], titre: 'Partez du modèle', texte: 'Un nouveau secteur reprend la mise en page des Applications existantes', fait: vers('pages', 'nouvelle'), suite: '#/pages/nouvelle' },
-      { route: '#/pages/nouvelle', cible: ['[data-guide=pages-modele]'], titre: 'Décrivez le secteur', texte: 'Nom, accroche, usages, image : la page se construit avec vos réponses, sans une ligne de code' },
+      { route: '#/pages/nouvelle', cible: ['[data-guide=pages-modele]'], titre: 'Décrivez le secteur', texte: 'Nom, accroche, usages, image, la page se construit avec vos réponses' },
       { cible: ['#site', '#plus'], titre: 'Regardez avant de publier', texte: 'L’aperçu ouvre le site avec vos modifications, visibles de vous seul' },
       PUBLIER] }
   ];

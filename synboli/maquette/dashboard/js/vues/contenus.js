@@ -311,7 +311,7 @@
         e.preventDefault();
         if (e.shiftKey) document.execCommand('insertLineBreak'); else if (o.surEntree) o.surEntree(el);
       }
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'i')) { e.preventDefault(); formater(el, e.key === 'b' ? 'strong' : 'em'); envoyer(); }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === 'b') { e.preventDefault(); formater(el, 'strong'); envoyer(); }
       if (e.key === 'Escape') el.blur();
     });
     el.addEventListener('paste', (e) => {
@@ -413,7 +413,6 @@
     };
     if (o.riche && !o.sansForme) {
       const cible = () => active || saisies[T.langue === 'en' ? 'en' : 'fr'];
-      bouton('<span class="ct-outil__nuance">N</span>', 'Nuance : la sélection passe en gris, comme la fin des grands titres', () => cible().formater('em'), 'ct-outil--forme');
       bouton('<b>G</b>', 'Gras', () => cible().formater('strong'), 'ct-outil--forme');
     }
     let retour = null;

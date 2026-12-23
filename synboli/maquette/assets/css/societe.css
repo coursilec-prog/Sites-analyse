@@ -23,24 +23,16 @@
 .tec-piliers { position: relative; display: grid; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .tec-pilier { position: relative; }
 .tec-pilier + .tec-pilier { border-top: 1px solid var(--ligne); }
-.tec-pilier__lien { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 0 14px; align-items: start; padding: 22px 22px 24px 20px;
+.tec-pilier__lien { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 22px 22px 24px 20px;
   color: inherit; text-decoration: none; transition: background-color .35s var(--courbe); }
 .tec-pilier:first-child .tec-pilier__lien { border-radius: var(--rayon) var(--rayon) 0 0; }
 .tec-pilier:last-child .tec-pilier__lien { border-radius: 0 0 var(--rayon) var(--rayon); }
 .tec-pilier__corps { display: grid; gap: 6px; min-width: 0; }
 .tec-pilier__nom { font-size: 1.125rem; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; color: var(--encre); }
 .tec-pilier__texte { max-width: 30em; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }
-.tec-pilier__fleche { width: 18px; height: 18px; margin-top: 1px; color: var(--texte-doux); transition: transform .45s var(--courbe), color .3s; }
 .tec-pilier__lien:hover { background: var(--givre); }
-.tec-pilier__lien:hover .tec-pilier__fleche { color: var(--encre); transform: translateX(4px); }
 .tec-pilier__lien:focus-visible { outline-offset: -3px; }
-.tec-pilier--egal .tec-pilier__lien { background: var(--givre); }
-.tec-pilier--egal .tec-pilier__lien:hover { background: var(--brume); }
 /* signes « plus » et « égal » posés sur le filet, comme dans une équation */
-.tec-pilier--plus::before, .tec-pilier--egal::before { content: ''; position: absolute; z-index: 1; top: -13px; left: 15px; width: 25px; height: 25px;
-  border: 1px solid var(--ligne-forte); border-radius: 50%; --t: linear-gradient(var(--encre), var(--encre)); }
-.tec-pilier--plus::before { background: var(--t) center / 9px 1px no-repeat, var(--t) center / 1px 9px no-repeat, var(--blanc); }
-.tec-pilier--egal::before { background: var(--t) 50% calc(50% - 2px) / 9px 1px no-repeat, var(--t) 50% calc(50% + 2px) / 9px 1px no-repeat, var(--blanc); }
 
 /* 2. Sommaire : rangée de pilules sous l'ouverture sur téléphone, barre collante sous l'en tête dès 900 px
    main.js pose aria-current="true" sur le lien de la partie lue ; societe.js pose .est-colle et la progression de lecture */
@@ -54,8 +46,6 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
   border-radius: var(--pilule); color: var(--encre); font-size: .9375rem; text-decoration: none; white-space: nowrap;
   transition: background-color .3s, border-color .3s, color .3s; }
 .tec-sommaire__liste a[aria-current="true"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
-.tec-sommaire__progression { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; }
-.tec-sommaire__progression span { display: block; height: 100%; background: var(--encre); transform: scaleX(0); transform-origin: left center; }
 @media (min-width: 900px) {
   html:has(.tec-sommaire) { scroll-padding-top: calc(var(--entete-h) + 76px); }
   .tec-sommaire { position: sticky; top: var(--entete-h); transition: border-color .3s; }
@@ -84,7 +74,7 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 .tec-monomere__dessin path, .tec-monomere__dessin circle { vector-effect: non-scaling-stroke; }
 .tec-monomere__dessin .tec-monomere__vinyle { stroke: var(--acier-fonce); stroke-width: 1.9; transition: stroke .4s var(--courbe); }
 .tec-monomere__halo { fill: var(--brume); stroke: none; transition: fill .4s var(--courbe); }
-.tec-monomere__atome { fill: var(--encre); stroke: none; font-family: var(--mono); font-size: 9.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.tec-monomere__atome { fill: var(--encre); stroke: none; font-size: 9.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
 .tec-monomere__nom { font-size: 1.1875rem; font-weight: 500; line-height: 1.25; letter-spacing: -.012em; }
 .tec-monomere__exemple { font-size: .875rem; line-height: 1.45; color: var(--texte-doux); }
 @media (min-width: 640px) {
@@ -96,16 +86,12 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 
 /* 4. IA : quatre capacités, sous la conception inverse (chaine3d.css) */
 .tec-capacites { display: grid; gap: 40px var(--gouttiere); margin-top: clamp(64px, 7vw, 104px); }
-.tec-capacite { display: grid; gap: 12px; align-content: start; justify-items: start; padding-top: 22px; border-top: 1px solid var(--encre); }
-.tec-capacite .pictogramme { margin-bottom: 8px; }
+.tec-capacite { display: grid; gap: 12px; align-content: start; justify-items: start; }
 .tec-capacite p { max-width: 26em; color: var(--texte-doux); font-size: .9375rem; line-height: 1.55; }
 .tec-capacite .lien-fleche { margin-top: 6px; font-size: .9375rem; }
 @media (max-width: 639px) {
   .tec-capacites { gap: 0; }
-  .tec-capacite { grid-template-columns: 48px minmax(0, 1fr); gap: 8px 18px; padding-block: 22px 30px; }
-  .tec-capacite > * { grid-column: 2; }
-  .tec-capacite .pictogramme { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
-  .tec-capacite .titre-m { padding-top: 10px; }
+  .tec-capacite { gap: 8px; padding-block: 0 32px; }
 }
 @media (min-width: 640px) { .tec-capacites { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1080px) { .tec-capacites { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -125,9 +111,8 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 /* 8. Questions : titre à gauche, accordéons à droite */
 .tec-questions__grille { display: grid; gap: 40px var(--gouttiere); }
 .tec-questions__tete { display: grid; gap: 18px; align-content: start; }
-.tec-questions__tete .surtitre { margin-bottom: 2px; }
 .tec-questions__tete .doux { max-width: 22em; }
-.tec-questions__liste .liste-reperes { gap: .5rem; }
+.tec-questions__liste .liste-simple { gap: .5rem; }
 @media (min-width: 900px) {
   .tec-questions__grille { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
   .tec-questions__tete { grid-column: 1 / span 4; position: sticky; top: calc(var(--entete-h) + 96px); }
@@ -160,20 +145,15 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
   border: 1px solid rgba(var(--encre-rgb), .08); border-radius: var(--rayon); transition: border-color .35s var(--courbe), box-shadow .35s var(--courbe); }
 .soc-fondateur:hover { border-color: var(--ligne-forte); box-shadow: var(--ombre-douce); }
 .soc-fondateur__haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.soc-monogramme { width: 104px; height: 104px; overflow: visible; }
-.soc-monogramme__orbite { fill: none; stroke: var(--ligne-forte); stroke-width: 1; stroke-dasharray: 1.5 4.5; }
-.soc-monogramme__satellite { transform-box: view-box; transform-origin: 56px 56px; transform: rotate(-38deg); transition: transform 1.4s var(--courbe); }
-.soc-monogramme__satellite circle { fill: var(--blanc); stroke: var(--acier-fonce); stroke-width: 1.5; }
+.soc-monogramme { width: 104px; height: 104px; margin: -8px 0 0 -14px; }
 .soc-monogramme__disque { fill: var(--acier); transition: fill .45s var(--courbe); }
 .soc-monogramme__initiales { fill: var(--blanc); font-family: var(--police); font-size: 25px; font-weight: 500; letter-spacing: 0; text-anchor: middle; dominant-baseline: central; }
-.soc-fondateur:hover .soc-monogramme__satellite { transform: rotate(82deg); }
 .soc-fondateur:hover .soc-monogramme__disque { fill: var(--acier-fonce); }
 .soc-fondateur__nom { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.022em; }
 .soc-fondateur__role { font-family: var(--police); font-size: .8125rem; line-height: 1.5; color: var(--acier-fonce); }
 .soc-fondateur__texte { max-width: 30em; margin-bottom: 18px; font-size: .9375rem; line-height: 1.55; color: var(--texte-doux); }
 .soc-fondateur__domaine { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--ligne); font-family: var(--police);
   font-size: .8125rem; color: var(--encre); }
-.soc-fondateur__domaine .icone { width: 18px; height: 18px; color: var(--acier-fonce); }
 @media (min-width: 640px) and (max-width: 899px) {
   .soc-fondateur { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 24px; }
   .soc-fondateur > * { grid-column: 2; }
@@ -182,7 +162,6 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 @media (min-width: 900px) { .soc-fondateurs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .soc-equipe__pied { display: grid; gap: 24px var(--gouttiere); margin-top: clamp(48px, 6vw, 80px); padding-top: 28px; border-top: 1px solid var(--encre); }
 .soc-equipe__phrase { max-width: 20em; font-size: clamp(1.5rem, 2.1vw, 2rem); font-weight: 500; line-height: 1.14; letter-spacing: -.022em; }
-.soc-equipe__phrase em { font-style: normal; color: var(--texte-doux); }
 .soc-equipe__liens { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
 .soc-equipe__liens .icone:not(.icone--fleche, .icone--diagonale) { width: 18px; height: 18px; color: var(--acier-fonce); }
 @media (min-width: 900px) {
@@ -256,7 +235,6 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 .soc-fonds { display: grid; gap: 8px; align-content: space-between; min-width: 0; padding: clamp(24px, 3vw, 40px); }
 .soc-fonds + .soc-fonds { border-left: 1px solid var(--ligne); }
 .soc-fonds__role { display: inline-flex; align-items: center; gap: 8px; font-family: var(--police); font-size: .8125rem; color: var(--texte-doux); }
-.soc-fonds__role::before { content: ''; width: 7px; height: 7px; border: 1.5px solid var(--acier); border-radius: 50%; }
 .soc-fonds__nom { margin-top: clamp(16px, 3vw, 40px); font-size: clamp(2.25rem, 4.2vw, 4rem); font-weight: 600; line-height: .95; letter-spacing: -.045em; transition: color .35s; }
 .soc-fonds__fonds { font-family: var(--police); font-size: .875rem; color: var(--encre); }
 .soc-fonds:hover .soc-fonds__nom { color: var(--acier-fonce); }
@@ -294,7 +272,6 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 /* 14. Le lieu : texte et coordonnées à gauche, plan schématique dessiné (style instrument) à droite */
 .soc-lieu__grille { display: grid; gap: 48px var(--gouttiere); }
 .soc-lieu__texte { display: grid; gap: 18px; align-content: start; min-width: 0; }
-.soc-lieu__texte .surtitre { margin-bottom: 2px; }
 .soc-lieu__texte .doux { max-width: 26em; }
 .soc-lieu__coordonnees { margin-top: 18px; }
 @media (min-width: 900px) {
@@ -306,8 +283,6 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 .soc-plan__cadre { position: relative; overflow: hidden; background: var(--blanc); border: 1px solid var(--ligne); border-radius: var(--rayon); --repere: rgba(var(--encre-rgb), .3); }
 .soc-plan__cadre.reperes { overflow: visible; }
 .soc-plan__dessin { display: block; width: 100%; height: auto; border-radius: inherit; }
-.soc-plan__croix { fill: none; stroke: rgba(var(--encre-rgb), .1); stroke-width: 1; }
-.soc-plan__graduation { fill: none; stroke: var(--ligne-forte); stroke-width: 1; }
 .soc-plan__zone { fill: rgba(var(--acier-rgb), .1); stroke: rgba(var(--acier-fonce-rgb), .5); stroke-width: 1; stroke-dasharray: 3 4; }
 .soc-plan__zone--fine { fill: rgba(var(--acier-rgb), .07); }
 .soc-plan__fleuve { fill: none; stroke: var(--acier); stroke-width: 1.5; stroke-linecap: round; }
@@ -340,21 +315,13 @@ ol.tec-sommaire__liste { display: flex; gap: 8px; margin-inline: calc(-1 * var(-
 .soc-suite__liste { display: grid; border-top: 1px solid var(--encre); }
 .soc-suite__lien { position: relative; display: grid; gap: 10px; align-content: start; padding: 30px 72px 34px 0; border-bottom: 1px solid var(--ligne); color: inherit;
   text-decoration: none; }
-.soc-suite__etiquette { font-family: var(--police); font-size: .8125rem; color: var(--acier-fonce); }
 .soc-suite__titre { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -.034em; transition: transform .6s var(--courbe), color .3s; }
-.soc-suite__titre em { font-style: normal; color: var(--texte-doux); }
 .soc-suite__texte { max-width: 28em; color: var(--texte-doux); }
-.soc-suite__fleche { position: absolute; right: 0; top: 50%; display: grid; place-items: center; width: 56px; height: 56px; margin-top: -28px;
-  border: 1px solid var(--ligne-forte); border-radius: 50%; transition: background-color .3s, border-color .3s, color .3s; }
-.soc-suite__fleche .icone { width: 20px; height: 20px; transition: transform .45s var(--courbe); }
-.soc-suite__lien:hover .soc-suite__titre { transform: translateX(10px); }
-.soc-suite__lien:hover .soc-suite__fleche { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
-.soc-suite__lien:hover .soc-suite__fleche .icone { transform: translateX(2px); }
+.soc-suite__lien:hover .soc-suite__titre { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .14em; }
 @media (min-width: 900px) {
   .soc-suite__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .soc-suite__lien { padding-block: 40px 44px; border-bottom: 0; }
   .soc-suite__liste > li + li .soc-suite__lien { padding-left: var(--gouttiere); border-left: 1px solid var(--ligne); }
-  .soc-suite__liste > li:first-child .soc-suite__fleche { right: var(--gouttiere); }
   .soc-suite__liste > li:first-child .soc-suite__lien { padding-right: calc(72px + var(--gouttiere)); }
 }
 

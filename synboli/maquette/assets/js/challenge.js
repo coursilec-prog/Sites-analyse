@@ -1,20 +1,12 @@
 /* Synboli, constructeur de défi matériau (challenge.html)
 
-   Tout le texte affiché vient de challenge.html ou de assets/data/challenge.json, jamais de ce fichier
-
-   État : gardé dans le fragment de l'adresse (#i=pharma&a=patches&m=adhesion,biocompatibility&...)
-   Le fragment n'est jamais envoyé au serveur : la page n'enregistre rien tant qu'on n'a pas envoyé le brief,
-   gardé alors dans ce navigateur seulement (magasin.js, lu par le tableau de bord) ; un lien copié rouvre exactement le même défi
-     i application du menu (clé « industries » du JSON), a cas d'usage (ou autre), ao cas d'usage libre, m must have, n nice to have, s point de départ,
-     r contraintes, h horizon, d essais déjà faits, q quantité, t notes, e étape affichée, res résultat construit, ref référence
-
-   Règle de recommandation (le point de départ choisi à l'étape 4 mène à l'offre) :
-     data   un produit à améliorer et des données de R&D            Perform
-     spec   une spécification qu'aucun matériau actuel n'atteint    Discover
-   Les phrases « Why this offer » sont dans challenge.json, rubrique rules
-
-   Ce qui ne concerne qu'une offre porte data-pour="perform" ou data-pour="discover" dans challenge.html (question sur les essais
-   déjà faits ou sur la quantité, frise des durées, entonnoir) : majPour() n'affiche que ce qui répond au point de départ choisi */
+   Les textes viennent de challenge.html et de assets/data/challenge.json
+   Les réponses sont gardées dans le fragment de l'adresse, qui n'est jamais envoyé au serveur : un lien copié rouvre le même défi
+     i application, a cas d'usage (ou autre), ao cas d'usage libre, m must have, n nice to have, s point de départ, r contraintes,
+     h horizon, d essais déjà faits, q quantité, t notes, e étape affichée, res résultat construit, ref référence
+   Le brief envoyé est gardé dans ce navigateur (magasin.js) et lu par le tableau de bord
+   Le point de départ mène à l'offre : data pour Perform, spec pour Discover (rubrique rules du JSON)
+   Un élément data-pour="perform" ou data-pour="discover" ne s'affiche que pour cette offre */
 (function () {
   'use strict';
 
@@ -61,8 +53,9 @@
       .replace(/'/g, '\u2019');
   }
 
-  /* une valeur écrite après un deux points commence en minuscule */
-  function minuscule(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
+  /* en milieu de phrase, sauf pour un sigle (REACH, PFAS) */
+  function minuscule(t) { return /^.[A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }
+  function enumerer(liste) { return liste.map(function (t, k) { return k ? minuscule(t) : t; }).join(', '); }
 
   var D = null;
   var etat = { i: '', a: '', ao: '', m: [], n: [], s: '', r: [], h: '', d: '', q: '', t: '', e: 1, res: false, ref: '' };
@@ -71,7 +64,7 @@
   var annonce = $('[data-annonce]');
   var annonceOffre = $('[data-annonce-offre]');
 
-  /* ---------- Données ---------- */
+  /* Données */
 
   function industrie() {
     if (!D) return null;
@@ -107,7 +100,7 @@
     return new Intl.DateTimeFormat(francais ? 'fr-FR' : 'en-GB', { day: 'numeric', month: longue || francais ? 'long' : 'short', year: 'numeric' }).format(new Date());
   }
 
-  /* ---------- Validation et recommandation ---------- */
+  /* Validation et recommandation */
 
   function manque(n) {
     if (n === 1) return !etat.i;
@@ -134,7 +127,7 @@
     $$('[data-champ="quantity"], [data-doc-champ="quantity"]').forEach(function (x) { x.hidden = champPropre() !== 'quantity'; });
   }
 
-  /* ---------- Valeurs de la fiche ---------- */
+  /* Valeurs de la fiche */
 
   function valeurs() {
     var ind = industrie(), app = application();
@@ -146,7 +139,7 @@
       must: noms(etat.m),
       nice: noms(etat.n),
       start: nom(D.starts, etat.s),
-      regulatory: etat.r.map(function (id) { return nom(D.regulations, id); }).filter(Boolean).join(', '),
+      regulatory: enumerer(etat.r.map(function (id) { return nom(D.regulations, id); }).filter(Boolean)),
       horizon: nom(D.horizons, etat.h),
       records: etat.s === 'data' ? nom(D.records, etat.d) : '',
       quantity: etat.s === 'data' ? '' : nom(D.quantities, etat.q),
@@ -157,7 +150,7 @@
   var CHAMPS_COMPTES = ['industry', 'application', 'must', 'nice', 'start', 'regulatory', 'horizon', 'notes'];
   function rempli(v) { return Array.isArray(v) ? v.length > 0 : !!v; }
 
-  /* ---------- Rendu des étapes ---------- */
+  /* Rendu des étapes */
 
   function rendreApplications() {
     var zone = $('[data-applications]');
@@ -185,8 +178,8 @@
       corps.appendChild(d);
       if (app.families.length) {
         var f = el('span', 'defi-familles'); f.id = id + '-familles';
-        f.appendChild(el('span', 'defi-masque', D.fields.families));
-        app.families.forEach(function (x) { f.appendChild(el('span', 'defi-famille', x)); });
+        f.appendChild(el('span', 'defi-masque', D.fields.families + ' '));
+        f.appendChild(document.createTextNode(app.families.join(', ')));
         corps.appendChild(f);
       }
       label.appendChild(corps);
@@ -266,9 +259,6 @@
       label.appendChild(input);
       var offre = D.rules[s.id].offer;
       label.classList.add('ton-' + offre);
-      var ic = el('span', 'defi-depart-icone sceau'); ic.setAttribute('aria-hidden', 'true');
-      ic.appendChild(icone('i-' + offre, 'icone'));
-      label.appendChild(ic);
       var texte = el('span', 'defi-depart-texte');
       var n = el('span', 'defi-depart-nom', s.name); n.id = 'defi-d-' + s.id;
       var d = el('span', 'defi-depart-detail', soigne(s.detail)); d.id = 'defi-d-' + s.id + '-detail';
@@ -292,9 +282,6 @@
     segments($('[data-horizons]'), 'horizon', D.horizons.map(function (h) { return { value: h.id, label: h.name }; }), 'defi-h-');
     segments($('[data-essais]'), 'essais', D.records.map(function (q) { return { value: q.id, label: soigne(q.name) }; }), 'defi-r-');
     segments($('[data-quantites]'), 'quantite', D.quantities.map(function (q) { return { value: q.id, label: soigne(q.name) }; }), 'defi-q-');
-    var pips = $('[data-pips]');
-    for (var k = 0; k < D.mustLimit; k++) pips.appendChild(el('i'));
-    $$('[data-jauge]').forEach(function (j) { for (var k = 0; k < champsComptes().length; k++) j.appendChild(el('i')); });
   }
 
   /* reporte l'état dans les contrôles (après un rendu ou une restauration) */
@@ -334,7 +321,6 @@
     if (tiroir) tiroir.classList.toggle('est-ouvert', etat.a === 'autre');
     /* must have : limite douce */
     var n = etat.m.length, max = D.mustLimit;
-    $$('[data-pips] i').forEach(function (p, k) { p.classList.toggle('est-plein', k < n); });
     $('[data-compteur]').classList.toggle('est-depasse', n > max);
     $('[data-compteur-texte]').textContent = fmt(n > max ? D.ui.mustOver : D.ui.mustCount, { n: n, max: max });
     var limite = $('[data-limite]');
@@ -350,7 +336,7 @@
     majBoutonSuivant();
   }
 
-  /* ---------- Fiche de spécification ---------- */
+  /* Fiche de spécification */
 
   var premierRendu = true;
   var fileAnnonce = null, minuterieAnnonce = 0;
@@ -367,15 +353,8 @@
     if (offre) minuterieOffre = m; else minuterieAnnonce = m;
   }
 
-  function ecrireValeur(cible, valeur, champ) {
-    cible.textContent = '';
-    if (Array.isArray(valeur)) {
-      var ul = el('ul', 'defi-liste defi-liste-' + champ);
-      valeur.forEach(function (v) { ul.appendChild(el('li', null, v)); });
-      cible.appendChild(ul);
-    } else {
-      cible.textContent = soigne(valeur);
-    }
+  function ecrireValeur(cible, valeur) {
+    cible.textContent = soigne(Array.isArray(valeur) ? enumerer(valeur) : valeur);
   }
 
   function majFiche() {
@@ -388,7 +367,7 @@
       if (ligne.getAttribute('data-cle') === cle) return;
       ligne.setAttribute('data-cle', cle);
       var cible = $('[data-valeur]', ligne);
-      ecrireValeur(cible, valeur, champ);
+      ecrireValeur(cible, valeur);
       ligne.classList.toggle('est-rempli', rempli(valeur));
       if (!premierRendu && !calme) {
         cible.classList.remove('est-ecrit'); ligne.classList.remove('est-flash');
@@ -408,7 +387,6 @@
     var nb = comptes.filter(function (c) { return rempli(v[c]); }).length;
     var compte = fmt(D.ui.fieldsCount, { n: nb, total: comptes.length });
     $$('[data-compte]').forEach(function (x) { x.textContent = compte; });
-    $$('[data-jauge]').forEach(function (j) { $$('i', j).forEach(function (i, k) { i.classList.toggle('est-plein', k < nb); }); });
     var statut = $('[data-statut]');
     var pret = complet();
     statut.textContent = pret ? D.ui.status.ready : D.ui.status.draft;
@@ -436,18 +414,18 @@
     document.dispatchEvent(new CustomEvent('synboli:defi'));
   }
 
-  /* ---------- Brief : document imprimable, texte du courriel ---------- */
+  /* Brief : document imprimable, texte du courriel */
 
   function majDoc(v) {
     $$('[data-doc-champ]').forEach(function (ligne) {
       var champ = ligne.getAttribute('data-doc-champ');
       var valeur = v[champ];
       var dd = $('dd', ligne);
-      var texte = Array.isArray(valeur) ? valeur.join(', ') : valeur;
+      var texte = Array.isArray(valeur) ? enumerer(valeur) : valeur;
       dd.textContent = texte ? soigne(texte) : D.brief.empty;
       dd.classList.toggle('est-vide', !texte);
     });
-    var titre = [v.industry, v.application].filter(Boolean).join(', ');
+    var titre = enumerer([v.industry, v.application].filter(Boolean));
     $('[data-doc-titre]').textContent = soigne(titre);
     var r = etat.res ? reco : null;
     $('[data-doc-offre]').textContent = r ? soigne(r.offre.name + ', ' + r.offre.line) : D.brief.empty;
@@ -461,7 +439,7 @@
 
   function texteBrief(v) {
     var B = D.brief, F = D.fields, L = [];
-    var ligne = function (cle, val) { L.push(F[cle] + DEUX_POINTS + (Array.isArray(val) ? (val.join(', ') || B.empty) : (val || B.empty))); };
+    var ligne = function (cle, val) { L.push(F[cle] + DEUX_POINTS + (Array.isArray(val) ? (enumerer(val) || B.empty) : (val || B.empty))); };
     L.push(B.greeting, '', B.intro, '');
     L.push(B.reference + DEUX_POINTS + refTexte(), B.date + DEUX_POINTS + dateTexte(true), '');
     ligne('industry', v.industry); ligne('application', v.application); ligne('families', v.families); L.push('');
@@ -496,7 +474,7 @@
     return 'mailto:' + ((api && api.coordonnee && api.coordonnee('email')) || 'contact@synboli.com') + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(texteBrief(v));
   }
 
-  /* ---------- Envoi : le défi rejoint le tableau de bord de la démonstration, gardé dans ce navigateur (contenu.js) ---------- */
+  /* Envoi : la demande est gardée dans ce navigateur et visible dans le tableau de bord (contenu.js) */
 
   var envoi = $('[data-envoi]'), envoiFait = $('[data-envoi-fait]'), demande = null, commence = false;
 
@@ -539,7 +517,7 @@
     envoi.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') erreurEnvoi(e.target); });
   }
 
-  /* ---------- Résultat ---------- */
+  /* Résultat */
 
   var offreAffichee = '';
 
@@ -552,8 +530,6 @@
     var carte = $('.defi-offre');
     var change = offreAffichee && offreAffichee !== o.id;
     D.offers.forEach(function (x) { zone.classList.toggle('ton-' + x.id, x === o); });
-    $('[data-offre-icone]').setAttribute('href', '#i-' + o.id);
-    $('[data-offre-besoin]').textContent = o.need;
     $('[data-offre-nom]').textContent = o.name;
     $('[data-offre-livre]').textContent = soigne(o.delivered);
     $('[data-offre-resume]').textContent = soigne(o.summary);
@@ -575,18 +551,9 @@
       }
       offreAffichee = o.id;
     }
-    /* frise, seulement pour une offre qui annonce une durée : 12 mois occupent 72 % de la piste */
-    if (o.range) {
-      var ligne = $('[data-frise-synboli]');
-      $('[data-frise-offre]').textContent = o.name;
-      $('[data-frise-duree]').textContent = soigne(o.duration);
-      ligne.style.setProperty('--a', (o.range[0] / 12 * 72) + '%');
-      ligne.style.setProperty('--b', (o.range[1] / 12 * 72) + '%');
-      $('[data-frise-barre]').style.setProperty('--w', (o.range[0] / 12 * 72) + '%');
-    }
   }
 
-  /* ---------- Entonnoir (illustration) : des candidats au polymère livré pour Discover, des essais possibles aux essais à mener pour Perform ---------- */
+  /* Entonnoir : les candidats pour Discover, les essais possibles pour Perform */
 
   function aleatoire(graine) {
     var a = graine >>> 0;
@@ -711,7 +678,7 @@
     else entonnoir.attente = true;
   }
 
-  /* ---------- Navigation entre les étapes ---------- */
+  /* Navigation entre les étapes */
 
   function hauteurEntete() {
     return parseFloat(getComputedStyle(html).getPropertyValue('--entete-h')) || 76;
@@ -825,7 +792,7 @@
     $('#defi-reco-titre').focus({ preventScroll: true });
   }
 
-  /* ---------- Adresse partageable ---------- */
+  /* Adresse partageable */
 
   var minuterieURL = 0;
   function ecrireURL() {
@@ -882,7 +849,7 @@
     return true;
   }
 
-  /* ---------- Changements ---------- */
+  /* Changements */
 
   function changerIndustrie(id) {
     etat.i = id;
@@ -893,8 +860,6 @@
     rendreApplications();
     rendreProprietes();
     appliquerEntrees();
-    var picto = $('input[value="' + id + '"]', form).parentNode.querySelector('.defi-picto');
-    if (picto && !calme) { picto.classList.remove('est-pop'); void picto.offsetWidth; picto.classList.add('est-pop'); }
     if (etat.res) demanderEntonnoir();
   }
 
@@ -921,8 +886,6 @@
         }
       } else if (x.name === 'depart') {
         etat.s = x.value;
-        var ic = x.parentNode.querySelector('.defi-depart-icone');
-        if (ic && !calme) { ic.classList.remove('est-pop'); void ic.offsetWidth; ic.classList.add('est-pop'); }
       } else if (x.name === 'reglementation') {
         if (x.value === 'none' && x.checked) etat.r = ['none'];
         else {
@@ -1052,7 +1015,7 @@
     }, 2200);
   }
 
-  /* ---------- Fiche sur téléphone : barre résumé puis feuille ---------- */
+  /* Fiche sur téléphone : barre résumé puis feuille */
 
   var fiche = $('[data-fiche]');
   var barre = $('[data-fiche-ouvrir]');
@@ -1110,7 +1073,7 @@
     } else fiche.classList.add('est-visible');
   }
 
-  /* ---------- Apparitions du résultat ---------- */
+  /* Apparitions du résultat */
 
   function observerResultat() {
     var frise = $('[data-frise]');
@@ -1143,7 +1106,7 @@
     });
   }
 
-  /* ---------- Démarrage ---------- */
+  /* Démarrage */
 
   function demarrer(donnees) {
     D = donnees;

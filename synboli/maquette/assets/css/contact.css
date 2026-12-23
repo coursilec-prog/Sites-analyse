@@ -12,34 +12,29 @@
 .bouton:hover .con-icone-bas { transform: rotate(90deg) translateX(3px); }
 
 /* Repères d'ouverture (même famille que l'ouverture du constructeur de défi) :
-   <ul class="con-reperes"><li><svg class="icone">…</svg>Texte</li></ul>, ou un lien par ligne */
-.con-reperes { display: grid; border-top: 1px solid var(--ligne-forte); }
-.con-reperes > li { display: flex; align-items: center; gap: 14px; min-height: 52px; padding-block: 4px; border-bottom: 1px solid var(--ligne);
+   <ul class="con-liens"><li><svg class="icone">…</svg>Texte</li></ul>, ou un lien par ligne */
+.con-liens { display: grid; border-top: 1px solid var(--ligne-forte); }
+.con-liens > li { display: flex; align-items: center; gap: 14px; min-height: 52px; padding-block: 4px; border-bottom: 1px solid var(--ligne);
   font-family: var(--police); font-size: .875rem; line-height: 1.4; color: var(--encre); }
-.con-reperes .icone { width: 20px; height: 20px; color: var(--acier-fonce); }
-.con-reperes > li > a { display: flex; align-items: center; gap: 14px; flex: 1; min-height: 44px; color: inherit; text-decoration: none;
+.con-liens .icone { width: 20px; height: 20px; color: var(--acier-fonce); }
+.con-liens > li > a { display: flex; align-items: center; gap: 14px; flex: 1; min-height: 44px; color: inherit; text-decoration: none;
   font-size: .8125rem; letter-spacing: .02em; text-transform: none; transition: color .25s var(--courbe); }
-.con-reperes > li > a:hover { color: var(--acier-fonce); }
-.con-reperes .con-reperes__sortie { width: 16px; height: 16px; margin-left: auto; transition: transform .45s var(--courbe); }
-.con-reperes a:hover .con-reperes__sortie { transform: translate(2px, -2px); }
-.con-reperes__point { position: relative; display: grid; place-items: center; flex: 0 0 20px; height: 20px; }
-.con-reperes__point::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--carmin-point); }
-.con-reperes__point::after { content: ''; position: absolute; inset: 2px; border: 1px solid var(--carmin-point); border-radius: 50%; opacity: 0; }
-.js:not(.capture) .con-reperes__point::after { animation: con-pouls 2.8s var(--courbe) infinite; }
+.con-liens > li > a:hover { color: var(--acier-fonce); }
+.con-liens .con-liens__sortie { width: 16px; height: 16px; margin-left: auto; transition: transform .45s var(--courbe); }
+.con-liens a:hover .con-liens__sortie { transform: translate(2px, -2px); }
 @keyframes con-pouls { 0% { opacity: .55; transform: scale(.35); } 70%, 100% { opacity: 0; transform: scale(1.3); } }
 
 @keyframes con-entree { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* 2. Carrières : quatre raisons de nous rejoindre */
 .car-atouts { display: grid; gap: 40px var(--gouttiere); }
-.car-atout { display: grid; gap: 12px; align-content: start; padding-top: 20px; border-top: 1px solid var(--encre); }
+.car-atout { display: grid; gap: 12px; align-content: start; }
 .car-atout .doux { max-width: 24em; }
 @media (min-width: 640px) { .car-atouts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px var(--gouttiere); } }
 @media (min-width: 1080px) { .car-atouts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* 3. Laboratoire : texte, fiche et deux photos décalées (chacune bien en dessous de 560 px) */
 .car-labo { margin-top: clamp(88px, 11vw, 160px); }
-.car-labo .duo__texte .surtitre { margin-bottom: -4px; }
 .car-labo .texte { max-width: 30em; }
 .car-labo__fiche { justify-self: stretch; margin-top: 10px; }
 .car-photos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gouttiere); align-items: start; width: 100%; }
@@ -58,35 +53,7 @@
 
 /* 4. Chaîne des postes : six maillons par équipe, un septième en pointillés pour le stage qui commence plus tard
    Le filtre pose data-filtre sur la figure : les maillons des autres équipes s'effacent */
-.car-chaine { display: grid; gap: 18px; align-content: end; margin: 0; }
-.car-chaine__svg { width: 100%; max-width: 560px; height: auto; overflow: visible; }
-.car-liaison { fill: none; stroke: var(--acier); stroke-width: 1.5; stroke-linecap: round; transition: opacity .45s var(--courbe); }
-.car-liaison--future { stroke-dasharray: 2 6; }
-.car-noeud { transform-box: fill-box; transform-origin: center; transition: opacity .45s var(--courbe); }
-.car-noeud path { fill: none; stroke: var(--acier); stroke-width: 1.5; }
-.car-noeud__pendant { fill: var(--papier); stroke: var(--acier); stroke-width: 1.5; }
-.car-noeud__coeur { fill: var(--papier); stroke: var(--acier-fonce); stroke-width: 1.5; }
-.car-noeud--ia .car-noeud__coeur { fill: var(--acier); stroke: var(--acier); }
-.car-noeud--business .car-noeud__coeur, .car-noeud--business .car-noeud__pendant { stroke-dasharray: 3 3.3; }
-.car-noeud--business path { stroke-dasharray: 2 3; }
-.car-legende { display: flex; flex-wrap: wrap; gap: 10px 28px; font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--texte-doux); }
-.car-legende li { display: inline-flex; align-items: center; gap: 10px; transition: opacity .45s var(--courbe); }
-.car-legende__marque { flex: 0 0 auto; width: 12px; height: 12px; border: 1.5px solid var(--acier-fonce); border-radius: 50%; }
-.car-legende [data-equipe="ia"] .car-legende__marque { border-color: var(--acier); background: var(--acier); }
-.car-legende [data-equipe="business"] .car-legende__marque { border-style: dashed; }
-.car-legende__n { color: var(--encre); font-weight: 500; }
-[data-iso] > .car-legende__n { margin-left: 10px; }
-.car-chaine .legende { margin-top: 0; }
-.car-chaine[data-filtre] [data-equipe], .car-chaine[data-filtre] .car-liaison { opacity: .2; }
-.car-chaine[data-filtre="chimie"] [data-equipe="chimie"], .car-chaine[data-filtre="ia"] [data-equipe="ia"],
-.car-chaine[data-filtre="business"] [data-equipe="business"] { opacity: 1; }
 /* tracé à l'entrée dans l'écran : les liaisons se dessinent, les maillons apparaissent un à un */
-.js .car-chaine[data-revele] .car-liaison:not(.car-liaison--future) { stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition: stroke-dashoffset .8s var(--courbe) calc(.25s + var(--i, 0) * .12s), opacity .45s var(--courbe); }
-.js .car-chaine[data-revele] .car-noeud { transform: scale(0);
-  transition: transform .7s var(--courbe) calc(.15s + var(--i, 0) * .12s), opacity .45s var(--courbe); }
-.js .car-chaine[data-revele].est-visible .car-liaison { stroke-dashoffset: 0; }
-.js .car-chaine[data-revele].est-visible .car-noeud { transform: none; }
 @media (max-width: 899px) { .car-roles .entete-section { gap: 40px; } }
 
 /* 5. Filtre par équipe : pilules, un curseur encre glisse sous la pilule choisie (posé par contact.js) */
@@ -145,7 +112,6 @@
 /* 6 bis. Candidature : texte à gauche, formulaire à droite (mêmes champs et même confirmation que la page contact) */
 .car-candidature__grille { display: grid; gap: clamp(36px, 5vw, 56px) var(--gouttiere); }
 .car-candidature__texte { display: grid; gap: 1rem; align-content: start; }
-.car-candidature__texte .surtitre { margin-bottom: .25rem; }
 .car-candidature__texte > p:not(.surtitre) { max-width: 30em; }
 .car-candidature__corps { min-width: 0; }
 @media (min-width: 960px) {
@@ -163,34 +129,15 @@
   border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--blanc); }
 .con-voie > * { position: relative; z-index: 1; }
 .con-voie--defi { border-color: transparent; background: var(--brume); }
-.con-voie--defi::after { content: ''; position: absolute; top: 0; right: 0; width: min(52%, 420px); height: 100%; pointer-events: none; opacity: .7;
-  background: radial-gradient(circle, rgba(var(--acier-fonce-rgb), .28) 1px, transparent 1.5px) 0 0 / 18px 18px;
-  -webkit-mask-image: linear-gradient(to left, #000, transparent); mask-image: linear-gradient(to left, #000, transparent); }
-.con-voie__haut { display: flex; align-items: center; justify-content: space-between; gap: 16px; align-self: stretch; margin-bottom: 6px; }
-@media (max-width: 479px) { .con-voie__haut .pictogramme { display: none; } }
-.con-voie--defi .pictogramme { border-color: rgba(var(--encre-rgb), .2); background: var(--papier); }
-.con-voie__recommande { background: var(--papier); border-color: transparent; }
-.con-voie__label { color: var(--acier-fonce); }
 .con-voie__texte { max-width: 32em; color: var(--texte-doux); }
 .con-voie--defi .con-voie__texte { color: var(--texte-doux); }
-.con-voie__etapes { display: grid; align-self: stretch; gap: 0 var(--gouttiere); margin-top: 4px; }
-.con-voie__etapes li { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(var(--encre-rgb), .16); font-size: .9375rem; font-weight: 500; line-height: 1.35; }
-.con-voie__etapes li::before { content: ''; flex: 0 0 auto; align-self: center; width: 18px; height: 18px; background: url(../img/matiere/bille-acier.webp) center / contain no-repeat; }
-.con-voie__etapes li:nth-child(2)::before { background-image: url(../img/matiere/bille-sable.webp); }
-.con-voie__etapes li:nth-child(3)::before { background-image: url(../img/matiere/bille-carmin.webp); }
 .con-voie .boutons { margin-top: auto; padding-top: 14px; }
 .con-voie__sujets { display: flex; flex-wrap: wrap; gap: 8px; }
-.con-voie__sujets a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px 0 30px; border: 1px solid var(--ligne-forte);
+.con-voie__sujets a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--ligne-forte);
   border-radius: var(--pilule); color: var(--encre); font-family: var(--police); font-size: .8125rem; text-decoration: none;
   transition: border-color .25s var(--courbe), background-color .25s var(--courbe); }
-.con-voie__sujets a::before { content: ''; position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border: 1.5px solid var(--acier);
-  border-radius: 50%; transition: background-color .3s var(--courbe), border-color .3s var(--courbe), transform .45s var(--courbe); }
 .con-voie__sujets a:hover { border-color: var(--encre); background: var(--givre); }
-.con-voie__sujets a:hover::before { border-color: var(--carmin-point); background: var(--carmin-point); transform: scale(1.1); }
 @media (min-width: 640px) {
-  .con-voie__etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .con-voie__etapes li { display: grid; justify-items: start; gap: 8px; align-content: start; padding-top: 14px; }
-  .con-voie__etapes li::before { align-self: start; }
 }
 @media (min-width: 900px) {
   .con-voies { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -255,19 +202,11 @@
 
 /* 11. Plan schématique du lieu : style instrument, sans tuile externe ; libellés en HTML posés en pourcentage du cadre (repère de 400) */
 .con-lieu { display: grid; gap: 24px; align-content: start; min-width: 0; }
-.con-lieu > .surtitre { margin-bottom: -6px; }
 .con-plan { margin-top: 6px; }
 .con-plan__cadre { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid var(--ligne); border-radius: 2px; background: var(--blanc); }
 .con-plan__svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--acier); }
-.con-plan__trame { fill: none; stroke: rgba(var(--encre-rgb), .055); stroke-width: 1; }
-.con-plan__axe { fill: none; stroke: var(--ligne); stroke-width: 1; }
 .con-plan__anneau { fill: none; stroke: var(--acier); stroke-width: 1; stroke-dasharray: 2 5; }
 .con-plan__anneau--plein { stroke-dasharray: none; opacity: .6; }
-.con-plan__graduations path { fill: none; stroke: var(--acier-fonce); stroke-width: 1.25; stroke-linecap: round; }
-.con-plan__graduations .con-plan__graduation-fine { stroke-width: 1; opacity: .55; }
-.con-plan__balai { transform-box: view-box; transform-origin: 200px 200px; transform: rotate(-130deg); }
-.con-plan__balai-trait { fill: none; stroke: var(--acier); stroke-width: 1; opacity: .55; }
-.js:not(.capture) .con-plan__balai { animation: con-balai 12s linear infinite; }
 @keyframes con-balai { from { transform: rotate(-130deg); } to { transform: rotate(230deg); } }
 .con-plan__cap { fill: none; stroke: var(--encre); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
 .con-plan__renvoi { fill: none; stroke: var(--encre); stroke-width: 1; }
@@ -336,9 +275,12 @@
 
 /* 14. Mouvement réduit et capture : tout à l'état final, sans balayage ni onde */
 .capture .con-plan__balai, .capture .con-plan__onde { display: none; }
-.capture :is(.car-chaine, .car-filtre, .car-postes, .con-formulaire, .con-resume, .con-envoye, .err-chaine) *,
+.capture :is(.car-filtre, .car-postes, .con-formulaire, .con-resume, .con-envoye, .err-chaine) *,
 .capture :is(.con-resume, .con-envoye, .con-conseil) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .con-plan__balai, .con-plan__onde { display: none; }
-  .con-reperes__point::after, .err-chaine__droite, .err-chaine__manque, .err-chaine .err-liaison { animation: none !important; }
+  .err-chaine__droite, .err-chaine__manque, .err-chaine .err-liaison { animation: none !important; }
 }
+
+/* Carrières : trois faits sous le titre */
+.car-faits { display: flex; flex-wrap: wrap; gap: 6px 32px; font-size: 1.0625rem; }

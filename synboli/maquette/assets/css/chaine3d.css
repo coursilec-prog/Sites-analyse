@@ -91,7 +91,6 @@ ul.ch3-familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)
 @media (min-width: 900px) { .ch3-repli { padding: 120px 4% 150px; } }
 
 /* 4. Ouverture : les signes « plus » et « égal » des piliers se posent en tournant (variable animée par le script) */
-.tec-piliers.ch3-entree :is(.tec-pilier--plus, .tec-pilier--egal)::before { transform: scale(var(--ch3-signe, 1)) rotate(calc((1 - var(--ch3-signe, 1)) * -90deg)); }
 
 /* 5. Criblage en volume (criblage3d.js) : même mise en page que la boucle, scène collée et étapes à droite */
 .cr3 { position: relative; display: grid; --nuit: var(--papier); --nuit-rgb: var(--papier-rgb); --nuit-doux: var(--texte-doux); --acier-clair: var(--acier-fonce); }
@@ -111,7 +110,6 @@ ul.ch3-familles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)
 @media (min-width: 900px) { .cr3__haut { top: 30px; } }
 @media (max-width: 899px) { .cr3__compte { grid-template-columns: auto minmax(0, 11em); justify-content: start; align-items: center; gap: 12px; max-width: none; font-size: .875rem; } .cr3__axe { font-size: .75rem; } }
 ol.cr3__liste { margin: 0; padding: 0; list-style: none; }
-.b3__num .pastille { margin-left: 12px; vertical-align: 1px; }
 .cr3__etape { display: grid; align-content: center; justify-items: start; gap: 14px; min-height: 58svh; padding-block: 48px; }
 .cr3__etape :is(h3, p) { max-width: 26em; }
 .cr3__etape h3 { max-width: 13em; font-size: clamp(1.75rem, 2.6vw, 2.375rem); font-weight: 500; line-height: 1.1; letter-spacing: -.024em; text-wrap: balance; }
@@ -233,7 +231,7 @@ ol.fl__parcours { display: grid; align-content: start; margin: 0; padding: 0; li
 .ev-colonne { min-width: 0; }
 .ev-colonne__tete { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--encre); }
 .ev-colonne__lettre { display: inline-grid; place-items: center; flex: 0 0 auto; width: 26px; height: 26px; border: 1px solid var(--ligne-forte); border-radius: 50%;
-  font-family: var(--mono); font-size: .6875rem; color: var(--acier-fonce); }
+  font-size: .6875rem; color: var(--acier-fonce); }
 .ev-colonne__titre { flex: 1 1 auto; font-size: 1.25rem; font-weight: 500; letter-spacing: -.012em; line-height: 1.2; }
 .ev-colonne__tete .icone { flex: 0 0 auto; width: 20px; height: 20px; color: var(--acier-fonce); }
 .ev-colonne__texte { min-height: 3em; margin: 14px 0 6px; max-width: 30em; font-size: .9375rem; line-height: 1.5; color: var(--texte-doux); }

@@ -70,14 +70,14 @@
 .partage { max-width: 420px; border: 1px solid var(--ligne-forte); border-radius: var(--rayon); overflow: hidden; }
 .partage img { width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; }
 .partage > div { padding: 11px 14px 13px; background: var(--surface-2); } .partage small { color: var(--texte-pale); } .partage strong { display: block; line-height: 1.35; } .partage p { margin-top: 3px; color: var(--texte-doux); font-size: .8125rem; }
-.mesure { display: inline-flex; align-items: center; gap: 10px; font: 400 .8125rem/1 var(--mono); }
+.mesure { display: inline-flex; align-items: center; gap: 10px; font: 400 .8125rem/1 var(--police); }
 .mesure > span { position: relative; width: 84px; height: 3px; background: var(--ligne-forte); } .mesure > span::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--l); background: var(--vert); }
 .mesure--alerte { color: var(--cuivre-texte); } .mesure--alerte > span::after { background: var(--cuivre); }
 .table__fin { text-align: right; }
 
 /* Sauvegarde */
 .resume > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--ligne); } .resume > div:first-child { border-top: 0; }
-.resume dt { color: var(--texte-doux); } .resume dd { font-family: var(--mono); }
+.resume dt { color: var(--texte-doux); } .resume dd { font-family: var(--police); }
 .depot { flex: 1; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 190px; padding: 24px; border: 1px dashed var(--ligne-forte); border-radius: var(--rayon); text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .depot .ic { margin-bottom: 8px; color: var(--acier-texte); } .depot:hover, .depot--vise { border-color: var(--acier); background: var(--acier-fond); } .depot:focus-within { outline: 2px solid var(--anneau); outline-offset: 2px; }
 .zone-zero__ligne { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 18px; border-top: 1px solid var(--ligne); } .zone-zero__ligne:first-of-type { border-top: 0; }

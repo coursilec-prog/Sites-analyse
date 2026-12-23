@@ -14,7 +14,6 @@
 .ouverture-page { position: relative; padding-block: clamp(28px, 4.5vw, 64px) clamp(64px, 8vw, 120px); overflow: hidden; }
 .ouverture-page__grille { position: relative; display: grid; gap: 40px var(--gouttiere); }
 .ouverture-page__texte { display: grid; justify-items: start; min-width: 0; }
-.ouverture-page__texte .surtitre { margin-bottom: 1.25rem; }
 .ouverture-page .titre-page { max-width: 15em; }
 .ouverture-page .chapo { margin-top: clamp(20px, 2.4vw, 32px); }
 .ouverture-page .boutons { margin-top: clamp(28px, 3.2vw, 44px); }
@@ -51,27 +50,15 @@
 .section--nuit .fil { color: var(--nuit-doux); }
 .section--nuit .fil :is(a:hover, [aria-current="page"]) { color: var(--nuit-texte); }
 
-/* 2. Trame : fines colonnes de la grille en fond d'une ouverture ou d'une section, effacées en haut et en bas
-   <div class="trame" aria-hidden="true"></div> en premier enfant d'un bloc positionné */
-.trame { position: absolute; inset: 0; pointer-events: none; }
-.trame::before { content: ''; position: absolute; top: 0; bottom: 0; border-right: 1px solid var(--ligne-tres);
-  left: max(var(--marge), calc((100% - var(--conteneur-large)) / 2)); right: max(var(--marge), calc((100% - var(--conteneur-large)) / 2));
-  background: linear-gradient(to right, var(--ligne-tres) 1px, transparent 1px) 0 0 / calc((100% + var(--gouttiere)) / 4) 100%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 72%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 72%, transparent); }
-.section--nuit .trame::before { --ligne-tres: rgba(var(--nuit-texte-rgb), .06); }
-@media (min-width: 900px) { .trame::before { background-size: calc((100% + var(--gouttiere)) / 12) 100%; } }
-
 /* 3. Faits clés : uniquement des faits de la liste fermée (« 2 to 3 months », « 50 g », « €3,500,000 »)
    <dl class="faits" style="--colonnes:3"><div class="fait"><dt>Results in</dt><dd>2 to 3 months</dd></div> … </dl> */
 .faits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gouttiere); }
-.fait { display: grid; gap: 8px; align-content: start; padding-block: 16px 22px; border-top: 1px solid var(--encre); }
+.fait { display: grid; gap: 8px; align-content: start; padding-block: 16px 22px; }
 .fait dt { font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--texte-doux); }
 .fait dd { font-size: clamp(1.25rem, 1.9vw, 1.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .fait dd .doux { display: block; margin-top: 6px; font-size: .9375rem; font-weight: 400; line-height: 1.45; letter-spacing: 0; }
 .faits--un { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .faits { grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr)); } }
-.section--nuit .fait { border-color: var(--nuit-texte); }
 .section--nuit .fait dt { color: var(--nuit-doux); }
 
 /* 4. Sommaire de page (pages longues : technology, solutions) et colonne latérale
@@ -114,8 +101,7 @@
    une figure qui contient une .photo ne dépasse jamais 560 px et se cale contre le bord extérieur */
 .duo { display: grid; gap: 40px var(--gouttiere); align-items: center; }
 .duo__texte { display: grid; gap: 20px; justify-items: start; align-content: start; min-width: 0; }
-.duo__texte .surtitre { margin-bottom: 0; }
-.duo__texte .liste-reperes, .duo__texte .liste-coches, .duo__texte .liste-filets { justify-self: stretch; }
+.duo__texte .liste-simple, .duo__texte .liste-coches, .duo__texte .liste-filets { justify-self: stretch; }
 .duo__figure { min-width: 0; }
 .duo__figure:has(> .photo, > .cadre-visuel--carre) { width: 100%; max-width: 560px; }
 .duo__figure .photo { width: 100%; }
@@ -172,7 +158,7 @@
 .section--nuit .etape__texte { color: var(--nuit-doux); }
 
 /* 8. Applications d'une industrie : lignes de tableau éditorial
-   numéro, application et description, familles de polymères (.liste-reperes), propriétés visées (.pastilles) */
+   numéro, application et description, familles de polymères (.liste-simple), propriétés visées (.pastilles) */
 .applications__entete { display: none; }
 .applications > .application:first-child, .applications__entete + .application { border-top: 1px solid var(--encre); }
 .application { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px 12px; padding-block: 28px; border-bottom: 1px solid var(--ligne); }
@@ -228,13 +214,11 @@
 .encart__titre { display: flex; align-items: center; gap: 10px; font-family: var(--police); font-size: .8125rem; line-height: 1.4; color: var(--acier-fonce); }
 .encart__titre .icone { width: 18px; height: 18px; }
 .encart p:not(.encart__titre) { max-width: 34em; }
-.encart--trait { padding: 2px 0 2px 24px; border-left: 2px solid var(--acier); border-radius: 0; background: none !important; }
+.encart--trait { padding: 0; border-radius: 0; background: none !important; }
 .encart--nuit { background: var(--nuit) !important; color: var(--nuit-texte); }
 .encart--nuit .encart__titre { color: var(--acier-clair); }
 .encart--nuit .doux { color: var(--nuit-doux); }
 .declaration { max-width: 22em; font-size: clamp(1.75rem, 3.4vw, 3.25rem); font-weight: 500; line-height: 1.12; letter-spacing: -.028em; text-wrap: balance; }
-.declaration em { font-style: normal; color: var(--texte-doux); }
-.section--nuit .declaration em { color: var(--acier-clair); }
 
 /* 11. Grille des industries : six cartes liées (photo recadrée 16/9, nom, résumé)
    sur une page d'industrie, la carte de la page reçoit aria-current="page" (à poser dans le HTML) : elle s'efface */
@@ -257,7 +241,7 @@
 .personne { display: grid; gap: 8px; align-content: start; padding-top: 24px; border-top: 1px solid var(--encre); }
 .monogramme { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 14px; border: 1px solid var(--ligne-forte); border-radius: 50%;
   box-shadow: inset 0 0 0 7px var(--papier), inset 0 0 0 8px var(--ligne); background: var(--givre);
-  font-family: var(--mono); font-size: .875rem; font-weight: 500; letter-spacing: .08em; color: var(--acier-fonce); }
+  font-size: .875rem; font-weight: 500; letter-spacing: .08em; color: var(--acier-fonce); }
 .section--givre .monogramme { box-shadow: inset 0 0 0 7px var(--givre), inset 0 0 0 8px var(--ligne); background: var(--blanc); }
 .personne__nom { font-size: clamp(1.25rem, 1.6vw, 1.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -.016em; }
 .personne__role { font-family: var(--police); font-size: .8125rem; line-height: 1.5; color: var(--acier-fonce); }
@@ -279,18 +263,11 @@
    .bandeau--nuit pour le fond sombre ; l'appel final du pied reste en place, sauf <body data-sans-appel> */
 .bandeau { position: relative; display: grid; gap: 28px var(--gouttiere); align-items: end; padding: clamp(28px, 4.4vw, 64px); overflow: hidden;
   border-radius: var(--rayon); background: var(--brume); }
-.bandeau::after { content: ''; position: absolute; top: 0; right: 0; width: min(46%, 420px); height: 100%; pointer-events: none; opacity: .7;
-  background: radial-gradient(circle, rgba(var(--acier-fonce-rgb), .28) 1px, transparent 1.5px) 0 0 / 18px 18px;
-  -webkit-mask-image: linear-gradient(to left, #000, transparent); mask-image: linear-gradient(to left, #000, transparent); }
 .bandeau > * { position: relative; z-index: 1; }
-.bandeau .surtitre { margin-bottom: .875rem; }
 .bandeau__titre { max-width: 18em; font-size: clamp(1.625rem, 2.6vw, 2.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -.026em; }
-.bandeau__titre em { font-style: normal; color: var(--texte-doux); }
 .bandeau__texte p:not(.surtitre):not(.bandeau__titre) { max-width: 34em; margin-top: 14px; color: var(--texte-doux); }
 .bandeau--nuit { background: var(--nuit); color: var(--nuit-texte); }
-.bandeau--nuit::after { background-image: radial-gradient(circle, rgba(var(--acier-clair-rgb), .3) 1px, transparent 1.5px); }
-.bandeau--nuit .surtitre { color: var(--acier-clair); }
-.bandeau--nuit :is(.bandeau__titre em, p:not(.surtitre):not(.bandeau__titre)) { color: var(--nuit-doux); }
+.bandeau--nuit p:not(.bandeau__titre) { color: var(--nuit-doux); }
 @media (min-width: 900px) { .bandeau { grid-template-columns: minmax(0, 1fr) auto; } }
 
 /* 15. Suite de lecture : page précédente et page suivante en très grand (industries, technologie vers solutions) */
