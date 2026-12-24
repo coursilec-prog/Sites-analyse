@@ -818,6 +818,8 @@ export interface ShowcaseStop {
   roofless?: boolean;
   /** Evening, 0 to 1. */
   dusk?: number;
+  /** Only for the first stop: everything is there, then goes back to the bare land on the way to the second one. */
+  built?: boolean;
 }
 
 export interface ShowcaseOptions extends Pick<SceneOptions, 'reducedMotion' | 'lowPower' | 'background' | 'onDraw' | 'onContextLost' | 'onContextRestored'> {

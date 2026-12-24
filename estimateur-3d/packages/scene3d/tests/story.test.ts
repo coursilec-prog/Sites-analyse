@@ -70,6 +70,13 @@ describe('story of the property', () => {
     expect(pointAt([{}], 3)).toMatchObject({ from: 0, to: 0, works: 1 });
   });
 
+  it('may start from the finished property', () => {
+    const whole: Stop[] = [{ built: true }, ...STORY];
+    expect([0, 1, 6].map((at) => pointAt(whole, at).works)).toEqual([1, 0, 1]);
+    const known = layersOf(whole).map(({ id, turn }) => [id, turn]);
+    expect(known).toEqual(layers.map(({ id, turn }) => [id, turn]));
+  });
+
   it('looks at the domains of a stop', () => {
     const { azimuth, polar } = ZONES.photovoltaique as (typeof ZONES)[string];
     expect(sightOf({ look: ['photovoltaique'] }, model)).toMatchObject({ azimuth, polar });

@@ -123,6 +123,8 @@ const TRAVEL: Turn = [0.02, 0.62];
 const BUILD: Turn = [0.28, 0.96];
 /** What lifts or goes dark does it with the camera. */
 const TURN: Turn = [0.05, 0.6];
+/** Everything goes back to the bare land. */
+const UNDO: Turn = [0.04, 0.9];
 
 const share = ([from, to]: Turn, t: number): number => Math.min(1, Math.max(0, (t - from) / (to - from)));
 const smooth = (t: number): number => t * t * (3 - 2 * t);
@@ -134,13 +136,17 @@ function queue(count: number): Turn[] {
   return Array.from({ length: count }, (_, i): Turn => [i * step, Math.min(1, i * step + step * 1.6)]);
 }
 
+/** The works go from the first stop to the last one, or from the second one when all is there to begin with. */
+const startOf = (story: readonly Stop[]): number => (story[0]?.built && story.length > 2 ? 1 : 0);
+
 /** Layers of the property, with their turns in this story. What no stop builds is there from the start. */
 export function layersOf(story: readonly Stop[]): Layer[] {
-  const ways = Math.max(1, story.length - 1);
+  const start = startOf(story);
+  const ways = Math.max(1, story.length - 1 - start);
   const turns = new Map<string, Turn>();
   story.forEach(({ builds = [] }, stop) => {
-    if (stop === 0) return;
-    const way: Turn = [(stop - 1) / ways, stop / ways];
+    if (stop <= start) return;
+    const way: Turn = [(stop - 1 - start) / ways, (stop - start) / ways];
     queue(builds.length).forEach((turn, i) => turns.set(builds[i] as string, within(within(way, BUILD), turn)));
   });
   return [
@@ -210,7 +216,9 @@ export function pointAt(story: readonly Stop[], at: number): Point {
     const [a, b] = [value(story[from] as Stop), value(story[to] as Stop)];
     return a + (b - a) * turned;
   };
-  return { from, to, way: smooth(share(TRAVEL, u)), works: last ? t / last : 1, lid: mix((s) => (s.roofless ? 1 : 0)), dusk: mix((s) => s.dusk ?? 0) };
+  const start = startOf(story);
+  const works = t < start ? 1 - smooth(share(UNDO, u)) : last ? (t - start) / (last - start) : 1;
+  return { from, to, way: smooth(share(TRAVEL, u)), works, lid: mix((s) => (s.roofless ? 1 : 0)), dusk: mix((s) => s.dusk ?? 0) };
 }
 
 /* ----------------------------------------------------------------- pieces */
