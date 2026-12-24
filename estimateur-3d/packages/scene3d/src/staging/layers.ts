@@ -261,7 +261,7 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     { id: 'couverture', of: /^(roof-cover|tile-course|flat-membrane|coping)$/, come: 'lay', along: 'y', open: { up: 1.8, over: 0.44 }, time: 1.8 },
     { id: 'faitage', of: /^ridge-cap$/, come: 'drop', open: { up: 2.3, over: 0.48 }, time: 0.5 },
     { id: 'fenetres', of: /^(fenetre-de-toit|glass)$/, come: 'drop', open: { up: 2.5, over: 0.48 }, time: 0.6 },
-    { id: 'cheminee', of: /^chimney/, come: 'rise', time: 0.5 },
+    { id: 'cheminee', of: /^chimney/, come: 'rise', open: { up: 1.8, over: 0.44 }, time: 0.5 },
     { id: 'gouttieres', of: /^gutter$/, come: 'slide', open: { out: 0.7 }, time: 0.6 },
     GARDEN,
   ],

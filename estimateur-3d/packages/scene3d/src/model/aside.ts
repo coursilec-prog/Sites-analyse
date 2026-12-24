@@ -24,32 +24,49 @@ const MATERIALS: Record<string, MaterialSpec> = {
 
 /* -------------------------------------------------------------------- pit */
 
-/** The hole of a pool: earth around it, and the block of earth and turf that is taken out of it. */
-function pits(model: SceneModel): { walls: Part[]; plugs: { parts: Part[]; polys: PolyPart[] } } {
-  const walls: Part[] = [];
-  const plugs = { parts: [] as Part[], polys: [] as PolyPart[] };
+/** Turf left on the edge of a hole, and on the block of earth that is taken out of it. */
+const TURF = 0.07;
+
+/** The same outline, `d` metres inwards. */
+function inset(outline: readonly Point2[], d: number): Point2[] {
+  const at = (i: number): Point2 => outline[(i + outline.length) % outline.length] as Point2;
+  const turn = outline.reduce((sum, [x, y], i) => sum + x * at(i + 1)[1] - at(i + 1)[0] * y, 0) < 0 ? -1 : 1;
+  const inwards = (from: Point2, to: Point2): Point2 => {
+    const [x, y] = [to[0] - from[0], to[1] - from[1]];
+    const long = Math.hypot(x, y) || 1;
+    return [(-turn * y) / long, (turn * x) / long];
+  };
+  return outline.map((point, i): Point2 => {
+    const [a, b] = [inwards(at(i - 1), point), inwards(point, at(i + 1))];
+    const share = d / Math.max(0.5, 1 + a[0] * b[0] + a[1] * b[1]);
+    return [point[0] + (a[0] + b[0]) * share, point[1] + (a[1] + b[1]) * share];
+  });
+}
+
+/** The hole of a pool: earth on its sides and at the bottom, and the block of earth and turf that is taken out of it. */
+function pits(model: SceneModel): { walls: PolyPart[]; plugs: PolyPart[] } {
+  const walls: PolyPart[] = [];
+  const plugs: PolyPart[] = [];
   const lawn = model.polys.find((poly) => poly.mat === 'lawn' && poly.holes?.length);
   if (!lawn) return { walls, plugs };
-  const low = Math.min(...model.parts.map((part) => part.p[1] - part.s[1] / 2)) - 0.03;
+  const [x, top, z] = lawn.p;
+  let low = top;
+  for (const piece of [...model.parts, ...model.polys]) if (piece !== lawn) for (const corner of cornersOf(piece)) low = Math.min(low, corner[1]);
+  low -= 0.05;
   (lawn.holes ?? []).forEach((outline, i) => {
     const { holes: _, ...sheet } = lawn;
-    const turf: PolyPart = { ...sheet, key: `${lawn.key}:plug${i}`, outline };
-    const corners = cornersOf(turf);
-    const [xs, ys, zs] = [0, 1, 2].map((axis) => corners.map((c) => c[axis] as number)) as [number[], number[], number[]];
-    const [x0, x1, z0, z1] = [Math.min(...xs) - 0.06, Math.max(...xs) + 0.06, Math.min(...zs) - 0.06, Math.max(...zs) + 0.06];
-    const top = Math.min(...ys) - 0.015;
-    const [w, d, h, t] = [x1 - x0, z1 - z0, top - low, 0.08];
-    walls.push(
-      boxFrom('earth', [x0 - t, low, z0 - t], [w + 2 * t, h, t]),
-      boxFrom('earth', [x0 - t, low, z1], [w + 2 * t, h, t]),
-      boxFrom('earth', [x0 - t, low, z0], [t, h, d]),
-      boxFrom('earth', [x1, low, z0], [t, h, d]),
-      boxFrom('earth', [x0, low - t, z0], [w, t, d]),
-    );
-    plugs.parts.push(boxFrom('earth', [x0 + 0.08, low + 0.04, z0 + 0.08], [w - 0.16, h - 0.05, d - 0.16]));
-    plugs.polys.push(turf);
+    const cut = (name: string, mat: string, d: number, from: number, to: number): PolyPart => ({
+      ...sheet,
+      key: `${lawn.key}:${name}${i}:${to.toFixed(2)}`,
+      mat,
+      outline: inset(outline, d),
+      thickness: from - to,
+      p: [x, from, z],
+    });
+    walls.push({ ...cut('side', 'earth', 0, top - TURF, low), holes: [inset(outline, 0.03)] }, cut('bottom', 'earth', 0, low, low - 0.08));
+    plugs.push(cut('turf', 'lawn', 0.01, top, top - TURF), cut('plug', 'earth', 0.04, top - TURF, low + 0.03));
   });
-  return { walls: tagged('terre', walls), plugs: { parts: tagged('fouille', plugs.parts), polys: tagged('fouille', plugs.polys) } };
+  return { walls: tagged('terre', walls), plugs: tagged('fouille', plugs) };
 }
 
 /* ----------------------------------------------------------------- layers */
@@ -212,11 +229,11 @@ export function asideOf(model: SceneModel, params: ResolvedParams): Aside | null
   const solids = full.filter(({ shape, s, r }) => shape === 'box' && !r?.[0] && s[0] > 2.4 && s[1] > 2 && s[2] > 2.4);
   const attics = full.filter(({ shape, s }) => shape === 'wedge' && s[2] > 2.4);
   const blocks = params.preset === 'terrasse' ? model.parts.filter(({ mat, s }) => mat === 'deck-joint' && s[0] > 0.8 && s[2] > 0.8) : [];
-  const inside = [...walls, ...covered.parts, ...solids.flatMap(hollow), ...attics.flatMap(gables), ...joists(blocks), ...rails(model)];
-  if (!inside.length) return null;
+  const inside = [...covered.parts, ...solids.flatMap(hollow), ...attics.flatMap(gables), ...joists(blocks), ...rails(model)];
+  if (!inside.length && !walls.length) return null;
   return {
-    works: { parts: [...inside, ...plugs.parts], polys: [...covered.polys, ...plugs.polys] },
-    open: { parts: inside, polys: covered.polys },
+    works: { parts: inside, polys: [...covered.polys, ...walls, ...plugs] },
+    open: { parts: inside, polys: [...covered.polys, ...walls] },
     instead: new Set<Part | PolyPart>([
       ...solids,
       ...attics,

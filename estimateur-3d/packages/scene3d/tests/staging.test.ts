@@ -51,6 +51,22 @@ describe('block of land', () => {
     }
   });
 
+  it('holds the whole pit of a pool, whatever its shape', () => {
+    for (const shape of ['rectangle', 'roman', 'kidney'] as const) {
+      for (const deck of [0, 50]) {
+        const params = { ...defaultSceneParams(POOL), shape, deck, length: 10, width: 5, safety: 'slatted-cover', robot: true } as SceneParams;
+        const model = buildModel(resolveParams(params), 'studio', true);
+        const { works } = model.aside?.() ?? { works: { parts: [], polys: [] } };
+        const earth = works.polys.filter(({ tag }) => tag === 'terre' || tag === 'fouille');
+        expect(earth).toHaveLength(4);
+        const [x, y, z] = [0, 1, 2].map((axis) => earth.flatMap(cornersOf).map((corner) => corner[axis] as number)) as [number[], number[], number[]];
+        const { min, max } = model.bounds;
+        expect(Math.min(...y)).toBeGreaterThan(min[1]);
+        expect([Math.min(...x) > min[0], Math.max(...x) < max[0], Math.min(...z) > min[2], Math.max(...z) < max[2]]).toEqual([true, true, true, true]);
+      }
+    }
+  });
+
   it('is only there when it is asked for', () => {
     const p = params(PERGOLA);
     expect(buildModel(p, 'studio').land).toBeUndefined();
