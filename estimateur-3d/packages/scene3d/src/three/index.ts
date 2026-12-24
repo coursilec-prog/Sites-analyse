@@ -41,7 +41,8 @@ export function createScene(
     reducedMotion,
     interactive: opts.interactive ?? true,
     wheelZoom: opts.wheelZoom ?? true,
-    background: opts.background ?? '#eef2f5',
+    // Only a model on its block of land has an outline to be cut out along.
+    background: opts.background === 'transparent' && !(opts.look === 'studio' && opts.land) ? '#eef2f5' : (opts.background ?? '#eef2f5'),
     look: opts.look ?? 'plain',
     trees: opts.trees ?? true,
     staging,
@@ -142,7 +143,8 @@ export function createScene(
     ...(staging && {
       build: () => stage.build(),
       setProgress: (progress: number, led = false) => stage.setProgress(progress, led),
-      explode: (open: boolean) => stage.explode(open),
+      explode: (open: boolean | number, led = true) => (typeof open === 'number' ? stage.setOpening(open, led) : stage.explode(open)),
+      lean: (azimuth: number, polar: number) => stage.lean(azimuth, polar),
       highlight: (layers: readonly string[] | null) => stage.highlight(layers),
       anchors: (side?: 'left' | 'right') => stage.anchors(side),
       steps: () => stage.steps(),

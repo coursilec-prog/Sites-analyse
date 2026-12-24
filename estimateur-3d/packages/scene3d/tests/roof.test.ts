@@ -18,7 +18,7 @@ const SHAPES: RoofShape[] = ['gable', 'hip', 'flat', 'shed'];
 describe('roof parameters', () => {
   it('keeps a face of 10 to 80 m² sloping 0 to 45°, flat roofs level and facing south', () => {
     expect(resolveRoof(roof())).toEqual({
-      family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south', covering: null, modules: null, battery: false, timeOfDay: 13,
+      family: 'energy', preset: 'roof', roofShape: 'gable', panArea: 30, pitch: 30, facing: 'south', covering: null, modules: null, battery: false, southArrow: true, timeOfDay: 13,
     });
     expect(resolveRoof(roof({ panArea: 4, pitch: 60 }))).toMatchObject({ panArea: 10, pitch: 45 });
     expect(resolveRoof(roof({ panArea: 120, pitch: -5 }))).toMatchObject({ panArea: 80, pitch: 0 });

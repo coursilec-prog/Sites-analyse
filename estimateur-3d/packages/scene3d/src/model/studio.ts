@@ -409,11 +409,20 @@ function sliced(parts: readonly Part[], { min, max }: SceneModel['focus']): Part
   });
 }
 
-/** On a block of land, a fence is seen from higher and closer: its gate, and a panel or two on each side. */
-const GATE_VIEW = ({ min, max }: SceneModel['focus']): Pick<SceneModel, 'focus' | 'view'> => {
+/**
+ * On a block of land, a fence is seen from higher and closer: its gate, and a panel or two on each side.
+ * A longer fence has a longer block, by ten centimetres for each metre: the gate stays readable.
+ */
+const GATE_VIEW = ({ focus: { min, max }, bounds }: SceneModel, length: number): Pick<SceneModel, 'focus' | 'view'> => {
   const more = Math.max(0, max[0] - min[0] - 8.4);
-  return { focus: { min: [min[0] + more * 0.72, min[1], min[2]], max: [max[0] - more * 0.28, max[1], max[2]] }, view: { azimuth: 30, polar: 66 } };
+  const longer = Math.min(9, Math.max(0, length - 10) * 0.1);
+  const x0 = Math.max(bounds.min[0] + 0.3, min[0] + more * 0.72 - longer * 0.6);
+  const x1 = Math.min(bounds.max[0] - 0.3, max[0] - more * 0.28 + longer * 0.4);
+  return { focus: { min: [x0, min[1], min[2]], max: [x1, max[1], max[2]] }, view: { azimuth: 30, polar: 66 } };
 };
+
+/** White windows are lost on a light wall: an ochre render around them, and rooms in the shade behind their panes. */
+const AROUND_WINDOWS: Record<string, string> = { facade: '#cba888', 'interior-wall': '#8b857c', 'interior-floor': '#6d5b49' };
 
 /** Decor of a model; `params` tell which scene it is. `compact`: only what stands near the product. */
 export function studioModel(model: SceneModel, params: ResolvedParams, compact = false): SceneModel {
@@ -426,6 +435,7 @@ export function studioModel(model: SceneModel, params: ResolvedParams, compact =
   // Under a roof, a gable has no shadow of its own to cast; a road has none either, but the walls it is drawn with do.
   if (materials.wall) materials['decor-gable'] = { ...materials.wall, castShadow: false };
   if (materials.road) materials.road = { ...materials.road, castShadow: true };
+  if (preset === 'joinery') for (const [name, color] of Object.entries(AROUND_WINDOWS)) materials[name] = { ...(materials[name] as MaterialSpec), color };
   parts = planked(restyled(parts, polys));
   if (preset === 'bathroom') parts = seated(parts, polys, focus);
 
@@ -473,6 +483,7 @@ export function studioModel(model: SceneModel, params: ResolvedParams, compact =
   }
   if (house && !materials.gutter) parts.push(...drained(model, house));
   parts.push(...tagged(SEATS, furnished(model, preset)));
-  if (preset === 'cloture' && compact) return { ...model, parts, polys, materials, ...GATE_VIEW(focus) };
+  if (params.preset === 'cloture' && compact) return { ...model, parts, polys, materials, ...GATE_VIEW(model, params.length) };
+  if (preset === 'joinery' && compact) return { ...model, parts, polys, materials, view: { azimuth: 26, polar: 73 } };
   return { ...model, parts, polys, materials };
 }

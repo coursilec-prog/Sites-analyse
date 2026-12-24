@@ -138,9 +138,11 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
   const arrowX = hx * Math.cos(yaw) + hz * Math.sin(yaw);
   const arrowZ = -hx * Math.sin(yaw) + hz * Math.cos(yaw);
   // Shaft, then the head as two right triangles laid flat, apex towards the south.
-  parts.push(box('arrow', [arrowX, 0.02, arrowZ], [0.16, 0.04, 1.3]));
-  parts.push(wedge('arrow', [arrowX + 0.175, 0.02, arrowZ + 0.9], [0.35, 0.5, 0.04], [90 * DEG, 0, 0]));
-  parts.push(wedge('arrow', [arrowX - 0.175, 0.02, arrowZ + 0.9], [0.35, 0.5, 0.04], [-90 * DEG, 0, 180 * DEG]));
+  if (p.southArrow) {
+    parts.push(box('arrow', [arrowX, 0.02, arrowZ], [0.16, 0.04, 1.3]));
+    parts.push(wedge('arrow', [arrowX + 0.175, 0.02, arrowZ + 0.9], [0.35, 0.5, 0.04], [90 * DEG, 0, 0]));
+    parts.push(wedge('arrow', [arrowX - 0.175, 0.02, arrowZ + 0.9], [0.35, 0.5, 0.04], [-90 * DEG, 0, 180 * DEG]));
+  }
 
   const top = L.ridgeHeight + (L.shape === 'flat' ? ROOF.parapet + 0.6 : 0.3);
   return {

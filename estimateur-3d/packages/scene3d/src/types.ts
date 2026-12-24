@@ -277,6 +277,8 @@ export interface RoofParams {
   modules?: number | null;
   /** Storage battery against the side wall. Default false. */
   battery?: boolean;
+  /** Arrow on the ground that points south. Default true. */
+  southArrow?: boolean;
   /** Solar hour, 6–20. Default 13. */
   timeOfDay?: number;
 }
@@ -726,8 +728,11 @@ export interface SceneOptions {
   intro?: 'play' | 'wait';
   /** Called after each picture that is drawn: the page puts its labels in place, see `anchors()`. */
   onDraw?: () => void;
-  /** Page background behind the scene. Default `#eef2f5`. */
-  background?: HexColor;
+  /**
+   * Page background behind the scene. Default `#eef2f5`. `transparent`: a `studio` model on its block of `land`
+   * is cut out, and whatever the page draws under the canvas shows around it.
+   */
+  background?: HexColor | 'transparent';
   /** Called when the WebGL context is lost (the scene stops rendering) or restored. */
   onContextLost?: () => void;
   onContextRestored?: () => void;
@@ -779,14 +784,20 @@ export interface SceneHandle {
   /**
    * Bands of the canvas covered by the page (view buttons on top, figures at the bottom, labels on the
    * sides): the product is framed between them. They never take more than half the height, or the width.
+   * Negative: the picture runs over that side by as much, for a closer look.
    */
   setInsets?(insets: SceneInsets): void;
   /** Staged scenes: builds the model piece by piece, from the empty land. */
   build?(): void;
   /** Staged scenes: puts the works at a given point, 0 to 1. `led`: the camera follows. */
   setProgress?(progress: number, led?: boolean): void;
-  /** Staged scenes: opens the model layer by layer, or closes it. */
-  explode?(open: boolean): void;
+  /**
+   * Staged scenes: opens the model layer by layer, or closes it. A number opens it that far at once, 0 to 1,
+   * for a page that leads it; the camera follows unless `led` is false.
+   */
+  explode?(open: boolean | number, led?: boolean): void;
+  /** Staged scenes: leans over the model, in degrees, after the pointer or the page. */
+  lean?(azimuth: number, polar: number): void;
   /** Staged scenes: keeps the colours of these layers only. Null: all of them. */
   highlight?(layers: readonly string[] | null): void;
   /** Staged scenes: where each layer of the project is on screen, by its right end or its left one. */
@@ -824,8 +835,10 @@ export interface ShowcaseStop {
   built?: boolean;
 }
 
-export interface ShowcaseOptions extends Pick<SceneOptions, 'reducedMotion' | 'lowPower' | 'background' | 'onDraw' | 'onContextLost' | 'onContextRestored'> {
+export interface ShowcaseOptions extends Pick<SceneOptions, 'reducedMotion' | 'lowPower' | 'onDraw' | 'onContextLost' | 'onContextRestored'> {
   story: readonly ShowcaseStop[];
+  /** Page background behind the property. Default `#eef2f5`. */
+  background?: HexColor;
   /** Where the story starts, 0 by default. */
   at?: number;
   /** Colour of the page around the property once the evening has fallen. */

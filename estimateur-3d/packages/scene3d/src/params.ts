@@ -133,6 +133,7 @@ export function resolveRoof(p: RoofParams): ResolvedRoof {
     covering: p.covering ?? null,
     modules: p.modules == null ? null : Math.max(0, Math.round(p.modules)),
     battery: p.battery ?? false,
+    southArrow: p.southArrow ?? true,
     timeOfDay: clamp(p.timeOfDay ?? 13, 6, 20),
   };
 }
@@ -265,6 +266,13 @@ export function resolveVeranda(p: VerandaParams): ResolvedVeranda {
   };
 }
 
+/** What is drawn of a fence: its first metres. */
+export const drawnFence = (length: number): Pick<ResolvedFence, 'length' | 'drawnLength' | 'truncated'> => ({
+  length,
+  drawnLength: Math.min(length, MAX_DRAWN_FENCE_LENGTH),
+  truncated: length > MAX_DRAWN_FENCE_LENGTH,
+});
+
 export function resolveFence(p: FenceParams): ResolvedFence {
   const type = p.type ?? 'mesh-panel';
   const fallback =
@@ -275,7 +283,6 @@ export function resolveFence(p: FenceParams): ResolvedFence {
         : type === 'composite'
           ? DEFAULT_COLORS.composite
           : DEFAULT_COLORS.anthracite;
-  const length = clamp(p.length, 0, 200);
   const gate: ResolvedGate | null = p.gate
     ? {
         kind: p.gate.kind,
@@ -287,7 +294,7 @@ export function resolveFence(p: FenceParams): ResolvedFence {
   return {
     family: 'fence',
     preset: 'cloture',
-    length,
+    ...drawnFence(clamp(p.length, 0, 200)),
     height: clamp(p.height, 1, 2),
     type,
     color: safeColor(p.color, fallback),
@@ -296,8 +303,6 @@ export function resolveFence(p: FenceParams): ResolvedFence {
     pedestrianGate: p.pedestrianGate ?? false,
     pillars: p.pillars ?? true,
     timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
-    drawnLength: Math.min(length, MAX_DRAWN_FENCE_LENGTH),
-    truncated: length > MAX_DRAWN_FENCE_LENGTH,
   };
 }
 

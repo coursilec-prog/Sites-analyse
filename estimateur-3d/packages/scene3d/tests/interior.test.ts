@@ -49,8 +49,7 @@ describe('joinery', () => {
     const layout = joineryLayout(
       joinery({ items: [{ kind: 'window', count: 5 }, { kind: 'french-window', count: 2 }, { kind: 'entrance-door', count: 1 }] }),
     );
-    // At most 4 units per product: 4 of the 5 windows, the 2 French windows and the door.
-    expect(layout.units).toHaveLength(7);
+    expect(layout.units).toHaveLength(8);
     expect(layout.requested).toBe(8);
     for (const row of [0, 1]) {
       const units = layout.units.filter((unit) => unit.row === row).sort((a, b) => a.x0 - b.x0);
@@ -67,12 +66,21 @@ describe('joinery', () => {
     expect(layout.units.filter((unit) => unit.kind !== 'window').every((unit) => unit.row === 0 && unit.y0 === 0)).toBe(true);
   });
 
-  it('draws at most 8 units and says so', () => {
+  it('draws at most two storeys of six units and says so', () => {
     const p = joinery({ items: [{ kind: 'window', count: 12 }, { kind: 'bay', count: 4 }] });
     const layout = joineryLayout(p);
     expect(layout.requested).toBe(16);
     expect(layout.drawn).toBeLessThanOrEqual(JOINERY.drawn);
+    expect(joineryLayout(joinery({ items: [{ kind: 'window', count: 14 }] })).drawn).toBe(12);
     expect(plain(sceneNotice({ family: 'interior', preset: 'joinery' }, p))).toContain(`${layout.drawn} menuiseries dessinées sur 16`);
+  });
+
+  it('gets wider with the windows, in even rows', () => {
+    const facades = [1, 3, 6, 9, 12].map((count) => joineryLayout(joinery({ items: [{ kind: 'window', count }] })));
+    const widths = facades.map((layout) => layout.x1 - layout.x0);
+    expect(widths).toEqual([...widths].sort((a, b) => a - b));
+    expect(widths[4]).toBeGreaterThan(2 * JOINERY.minFacade);
+    expect([0, 1].map((row) => facades[2]!.units.filter((unit) => unit.row === row).length)).toEqual([3, 3]);
   });
 
   it('counts the leaves by width and opening', () => {

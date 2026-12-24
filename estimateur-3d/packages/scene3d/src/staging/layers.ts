@@ -269,7 +269,7 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
 
 /** Where to look from once the model is open. */
 export const TURNS: Partial<Record<PresetName, Turn>> = {
-  joinery: { azimuth: 16, polar: -4 },
+  joinery: { azimuth: 8, polar: -1 },
   immobilier: { polar: -14 },
   extension: { polar: -12 },
   toiture: { polar: 6 },

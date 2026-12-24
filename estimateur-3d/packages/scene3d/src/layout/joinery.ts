@@ -20,9 +20,10 @@ export const JOINERY = {
   head: 2.25,
   /** Lowest sill of a window above its floor. */
   minSill: 0.3,
-  perRow: 4,
-  perItem: 4,
-  drawn: 8,
+  /** Two storeys of six windows: the facade gets wider with what is asked. */
+  perRow: 6,
+  perItem: 12,
+  drawn: 12,
   /** Frame set back from the facade face (renovation on the existing frame). */
   setback: 0.1,
 } as const;

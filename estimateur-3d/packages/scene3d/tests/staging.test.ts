@@ -67,6 +67,21 @@ describe('block of land', () => {
     }
   });
 
+  it('gets longer with a fence, without losing sight of its gate', () => {
+    const FENCE: ScenePreset = { family: 'fence', preset: 'cloture' };
+    const blocks = [10, 40, 70, 100, 200].map((length) => onBlock(FENCE, { length, gate: { kind: 'sliding', width: 3.5 } }));
+    const spans = blocks.map(({ land }) => (land ? land.max[0] - land.min[0] : 0));
+    for (let i = 1; i < 4; i++) expect(spans[i]).toBeGreaterThan((spans[i - 1] as number) + 1);
+    expect(spans[4]).toBe(spans[3]);
+    expect(spans[4]).toBeLessThan(22);
+    for (const { parts, land } of blocks) {
+      const gate = parts.filter((part) => part.tag === 'portail').map(printOf);
+      expect(gate.length).toBeGreaterThan(0);
+      expect(Math.min(...gate.map((print) => print.x0))).toBeGreaterThan(land!.min[0]);
+      expect(Math.max(...gate.map((print) => print.x1))).toBeLessThan(land!.max[0]);
+    }
+  });
+
   it('is only there when it is asked for', () => {
     const p = params(PERGOLA);
     expect(buildModel(p, 'studio').land).toBeUndefined();

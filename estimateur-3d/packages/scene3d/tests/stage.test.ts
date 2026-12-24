@@ -22,4 +22,11 @@ describe('band left free by the page overlays', () => {
     expect(band.share).toBe(0.5);
     expect(band.shift).toBe(10);
   });
+
+  it('grows past the canvas over a negative overlay, by half its height at most', () => {
+    // Twenty pixels of garden run over the bottom: a closer look, the picture lower by half of them.
+    expect(freeBand(200, 0, -20)).toEqual({ share: 1.1, shift: 10 });
+    expect(freeBand(200, 30, -30)).toEqual({ share: 1, shift: 30 });
+    expect(freeBand(200, -150, -150).share).toBe(1.5);
+  });
 });
