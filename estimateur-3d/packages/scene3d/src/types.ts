@@ -741,6 +741,33 @@ export interface LayerAnchor {
   y: number;
 }
 
+/** Edge of some layers of the model on screen, for a page that lets the client pull it. */
+export interface LayerEdge {
+  /** Middle of the edge, in CSS pixels from the corner of the canvas. */
+  x: number;
+  y: number;
+  /** How far one more metre goes on screen, in CSS pixels. */
+  dx: number;
+  dy: number;
+  /** The model grows on both sides at once: the edge moves by half of what is added. */
+  centred: boolean;
+}
+
+/** Turn of a layer in the works, as shares of their time. */
+export interface LayerStep {
+  id: string;
+  from: number;
+  to: number;
+}
+
+/** Bands of the canvas covered by the page, in CSS pixels. */
+export interface SceneInsets {
+  top: number;
+  bottom: number;
+  left?: number;
+  right?: number;
+}
+
 export interface SceneHandle {
   /** Idempotent and cheap; call it on every form change. */
   update(params: SceneParams): void;
@@ -748,10 +775,10 @@ export interface SceneHandle {
   snapshot(): Promise<Blob>;
   setView?(view: SceneView): void;
   /**
-   * Bands of the canvas covered by the page (view buttons on top, figures at the bottom), in CSS
-   * pixels: the product is framed between them. Together they never take more than half the height.
+   * Bands of the canvas covered by the page (view buttons on top, figures at the bottom, labels on the
+   * sides): the product is framed between them. They never take more than half the height, or the width.
    */
-  setInsets?(insets: { top: number; bottom: number }): void;
+  setInsets?(insets: SceneInsets): void;
   /** Staged scenes: builds the model piece by piece, from the empty land. */
   build?(): void;
   /** Staged scenes: puts the works at a given point, 0 to 1. `led`: the camera follows. */
@@ -762,8 +789,65 @@ export interface SceneHandle {
   highlight?(layers: readonly string[] | null): void;
   /** Staged scenes: where each layer of the project is on screen. */
   anchors?(): LayerAnchor[];
+  /** Staged scenes: the layers in the order of the works, with their turns. */
+  steps?(): LayerStep[];
+  /** Staged scenes: where the right side (`x`) or the front (`z`) of these layers is on screen. */
+  edge?(layers: readonly string[], axis: 'x' | 'z'): LayerEdge | null;
+  /** Staged scenes: the client is pulling the model by an edge, the camera waits. */
+  hold?(on: boolean): void;
   /** Renderer counters of the last frame (budget checks, test bench). */
   getStats?(): SceneStats;
   /** Frees geometries, materials, textures and listeners. The canvas can be reused. */
+  dispose(): void;
+}
+
+/* --------------------------------------------------------------- showcase */
+
+/** A place where the story of the property stops: what it shows there, and what the way to it has built. */
+export interface ShowcaseStop {
+  /** Domains to frame there; the whole property without any. */
+  look?: readonly string[];
+  /** Angles of the camera, those that show the first domain best without them. */
+  azimuth?: number;
+  polar?: number;
+  /** Metres left free around the domains. */
+  room?: number;
+  /** Domains built on the way to this stop, one after the other; also `murs`, `interieur` and `jardin`. */
+  builds?: readonly string[];
+  /** The roof is lifted, and the rooms show. */
+  roofless?: boolean;
+  /** Evening, 0 to 1. */
+  dusk?: number;
+}
+
+export interface ShowcaseOptions extends Pick<SceneOptions, 'reducedMotion' | 'lowPower' | 'background' | 'onDraw' | 'onContextLost' | 'onContextRestored'> {
+  story: readonly ShowcaseStop[];
+  /** Where the story starts, 0 by default. */
+  at?: number;
+  /** Colour of the page around the property once the evening has fallen. */
+  nightBackground?: string;
+}
+
+export interface ShowcaseLabel extends LayerAnchor {
+  /** How much of the domain is there, 0 to 1. */
+  built: number;
+}
+
+export interface ShowcaseHandle {
+  /** Goes to a point of the story: 2.4 is on the way from the third stop to the fourth one. `now`: at once. */
+  go(at: number, now?: boolean): void;
+  /** Leans over the property, in degrees: after the pointer, or a finger. */
+  lean(azimuth: number, polar: number): void;
+  /** Where the story is on screen. */
+  readonly at: number;
+  /** Each domain on screen, in CSS pixels from the corner of the canvas. */
+  labels(): ShowcaseLabel[];
+  /** Domain under a point of the canvas. */
+  pick(x: number, y: number): string | null;
+  /** Keeps the colours of these domains only. Null: those of all of them. */
+  highlight(domains: readonly string[] | null): void;
+  setInsets(insets: SceneInsets): void;
+  snapshot(): Promise<Blob>;
+  getStats(): SceneStats;
   dispose(): void;
 }

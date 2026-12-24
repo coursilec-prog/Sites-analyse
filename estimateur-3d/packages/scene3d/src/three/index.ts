@@ -6,13 +6,17 @@
 import { buildModel, modelKit } from '../model/index';
 import type { ResolvedParams } from '../params';
 import { assertPresetMatches, resolveParams } from '../params';
-import type { SceneHandle, SceneOptions, SceneParams, ScenePreset, SceneView } from '../types';
+import type { SceneHandle, SceneInsets, SceneOptions, SceneParams, ScenePreset, SceneView } from '../types';
 import { LAYERS, TURNS } from '../staging/layers';
 import { Staging } from '../staging/staging';
 import { isLowPowerDevice, prefersReducedMotion } from '../webgl';
 import { Stage } from './stage';
 
-const TWEEN_MS = 550;
+/**
+ * How fast the values on screen go after those of the page: a spring that never goes past its goal. It
+ * starts and ends softly, and follows a slider that is being dragged.
+ */
+const PULL = 13;
 
 /** Values that are animated instead of applied at once, per preset. */
 function animated(p: ResolvedParams): number[] {
@@ -22,8 +26,6 @@ function animated(p: ResolvedParams): number[] {
 function withAnimated(p: ResolvedParams, v: readonly number[]): ResolvedParams {
   return modelKit(p.preset).withAnimated?.(p, v) ?? p;
 }
-
-const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export function createScene(
   canvas: HTMLCanvasElement,
@@ -52,8 +54,9 @@ export function createScene(
   let target = resolveParams(params);
   /** Animated values currently on screen. */
   let shown = animated(target);
-  let from = shown;
-  let tweenStart = -1;
+  let speed = shown.map(() => 0);
+  /** Time of the last step of the spring: 0 before its first one, -1 at rest. */
+  let last = -1;
   /** Everything except the animated values, to detect what an update changes. */
   const staticKey = (p: ResolvedParams): string => JSON.stringify(withAnimated(p, animated(p).map(() => 0)));
   let currentKey = '';
@@ -62,21 +65,27 @@ export function createScene(
   const rebuild = (how?: 'moving' | 'moved'): void => stage.setModel(buildModel(withAnimated(target, shown), opts.look, opts.land), how);
 
   stage.onFrame = (now) => {
-    if (tweenStart < 0) return false;
-    if (tweenStart === 0) tweenStart = now;
-    const t = Math.min(1, (now - tweenStart) / TWEEN_MS);
-    const goal = animated(target);
-    const k = ease(t);
-    shown = goal.map((g, i) => {
-      const f = from[i] ?? g;
-      return f + (g - f) * k;
+    if (last < 0) return false;
+    const dt = last === 0 ? 0.016 : Math.min(0.064, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    const fade = Math.exp(-PULL * dt);
+    let still = true;
+    shown = animated(target).map((goal, i) => {
+      const gap = (shown[i] ?? goal) - goal;
+      const push = (speed[i] ?? 0) + gap * PULL;
+      const next = (gap + push * dt) * fade;
+      speed[i] = ((speed[i] ?? 0) - push * PULL * dt) * fade;
+      const near = 0.002 * Math.max(1, Math.abs(goal));
+      if (Math.abs(next) < near && Math.abs(speed[i] ?? 0) < near * 8) {
+        speed[i] = 0;
+        return goal;
+      }
+      still = false;
+      return goal + next;
     });
-    if (t >= 1) {
-      shown = goal;
-      tweenStart = -1;
-    }
-    rebuild(tweenStart >= 0 ? 'moving' : 'moved');
-    return tweenStart >= 0;
+    if (still) last = -1;
+    rebuild(still ? 'moved' : 'moving');
+    return !still;
   };
 
   const apply = (next: SceneParams, first: boolean): void => {
@@ -89,7 +98,8 @@ export function createScene(
       // No animation: jump straight to the final state.
       const changed = first || moved || key !== currentKey;
       shown = goal;
-      tweenStart = -1;
+      speed = goal.map(() => 0);
+      last = -1;
       currentKey = key;
       if (changed) rebuild();
       return;
@@ -98,9 +108,8 @@ export function createScene(
       currentKey = key;
       rebuild();
     }
-    if (moved) {
-      from = shown;
-      tweenStart = 0;
+    if (moved && last < 0) {
+      last = 0;
       stage.invalidate();
     }
   };
@@ -124,8 +133,8 @@ export function createScene(
     setView(view: SceneView): void {
       stage.setView(view);
     },
-    setInsets(insets: { top: number; bottom: number }): void {
-      stage.setInsets(insets.top, insets.bottom);
+    setInsets(insets: SceneInsets): void {
+      stage.setInsets(insets);
     },
     getStats() {
       return stage.stats();
@@ -136,6 +145,9 @@ export function createScene(
       explode: (open: boolean) => stage.explode(open),
       highlight: (layers: readonly string[] | null) => stage.highlight(layers),
       anchors: () => stage.anchors(),
+      steps: () => stage.steps(),
+      edge: (layers: readonly string[], axis: 'x' | 'z') => stage.edge(layers, axis),
+      hold: (on: boolean) => stage.hold(on),
     }),
     dispose(): void {
       if (disposed) return;

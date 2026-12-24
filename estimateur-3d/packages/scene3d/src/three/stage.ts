@@ -18,11 +18,11 @@ import { sunPosition } from '../layout/sun';
 import { isLawn } from '../model/land';
 import type { Texture } from 'three';
 import type { SceneModel, Vec3 } from '../model/parts';
-import type { LayerAnchor, SceneOptions, SceneStats, SceneView } from '../types';
+import type { LayerAnchor, LayerEdge, LayerStep, SceneInsets, SceneOptions, SceneStats, SceneView } from '../types';
 import type { Turn } from '../staging/layers';
 import type { Staging } from '../staging/staging';
 import { WORKS_MS } from '../staging/staging';
-import { anchorsOf } from '../staging/works';
+import { anchorsOf, boxOf } from '../staging/works';
 import { grassSpots, groundLevel } from '../layout/site';
 import { StudioLand } from './land';
 import { roomEnvironment, skyEnvironment } from './light';
@@ -47,6 +47,11 @@ const OPENING_MS = 1300;
 
 type Angles = { azimuth: number; polar: number };
 
+/** What a camera looks at: its angles, and the points to keep in the picture. */
+export interface Look extends Angles {
+  points: readonly Vec3[];
+}
+
 /** Where the camera stands: its angles in degrees around the point it looks at, and how far from it. */
 interface Viewpoint extends Angles {
   distance: number;
@@ -60,18 +65,20 @@ const UNIT_BOX: Box = { min: [-1, 0, -1], max: [1, 1, 1] };
 const boxKey = (box: Box): string => `${box.min.join(',')};${box.max.join(',')}`;
 
 /**
- * Band of a canvas of `height` pixels left free by page overlays over its `top` and `bottom`: its share
- * of the height (never under half: larger overlays count proportionally less), and the shift in pixels
- * that brings the middle of the picture to the middle of the band (positive: down).
+ * Band of a canvas of `length` pixels left free by page overlays over its two ends, `before` (top or
+ * left) and `after`: its share of the length (never under half: larger overlays count proportionally
+ * less), and the shift in pixels that brings the middle of the picture to the middle of the band
+ * (positive: down, or to the right).
  */
-export function freeBand(height: number, top: number, bottom: number): { share: number; shift: number } {
-  if (height <= 0 || top + bottom <= 0) return { share: 1, shift: 0 };
-  const k = Math.min(1, height / 2 / (top + bottom));
-  return { share: (height - (top + bottom) * k) / height, shift: ((top - bottom) * k) / 2 };
+export function freeBand(length: number, before: number, after: number): { share: number; shift: number } {
+  if (length <= 0 || before + after <= 0) return { share: 1, shift: 0 };
+  const k = Math.min(1, length / 2 / (before + after));
+  return { share: (length - (before + after) * k) / length, shift: ((before - after) * k) / 2 };
 }
 
-/** Hour from which the « studio » look shows the evening. */
+/** Hour from which the « studio » look shows the evening, and the colour of its last light. */
 const EVENING = 19;
+const DUSK = new Color('#ff9f66');
 
 /** Strength of the lamps of the products. Negative: they are in the water, and light nothing else. */
 const LAMPS: Record<string, number> = { led: 2, 'deck-light': 1, 'pool-light': -1 };
@@ -155,14 +162,18 @@ export class Stage {
   private model: SceneModel | null = null;
   private cast = '';
   /** Camera on its way to a view. It starts with the first picture that is drawn. */
-  private flight: { from: Viewpoint; view: Angles; start: number; ms: number } | null = null;
+  private flight: { from: Viewpoint; view: Angles; zoom: number; start: number; ms: number } | null = null;
   /** Bands of the canvas covered by the page, in CSS pixels (see `setInsets`). */
-  private insets = { top: 0, bottom: 0 };
+  private insets = { top: 0, bottom: 0, left: 0, right: 0 };
+  /** The hand is on the model: the camera waits for it to let go (see `hold`). */
+  private held = false;
   private lightKey = '';
   private lastCalls = 0;
   private lastTriangles = 0;
   private peakCalls = 0;
   private rippleUntil = 0;
+  /** Called once the canvas has another size: who leads the camera puts it back in its place. */
+  onResize: (() => void) | null = null;
   /** Called at the start of every frame; returns true while an animation is running. */
   onFrame: ((now: number) => boolean) | null = null;
 
@@ -294,6 +305,24 @@ export class Stage {
     else if (!lawn) this.scene.background = studio.backdrop ??= backdrop(this.options.background);
   }
 
+  /**
+   * Lets the evening fall over a model drawn by day, 0 to 1: the sun goes down in strength and in colour,
+   * the lamps and the rooms light up, and the page around takes its own `background`. `lamp`: where the
+   * light of the rooms comes from, then its strength.
+   */
+  dusk(share: number, background: string, lamp: readonly [number, number, number, number]): void {
+    const { studio } = this;
+    if (this.disposed || !studio) return;
+    this.scene.environmentIntensity = 1 - 0.62 * share;
+    this.sun.color.set('#ffecd0').lerp(DUSK, share);
+    this.sun.intensity = 3.1 - 1.7 * share;
+    const { siteLamp, siteGlow } = studio.live.plan.uniforms;
+    siteLamp.value.set(lamp[0], lamp[1], lamp[2], lamp[3] * share);
+    siteGlow.value = 0.9 * share;
+    this.page.set(background);
+    this.invalidate();
+  }
+
   /** Has the graphics card prepare its programs while this side is busy with the drawings. */
   prepare(): void {
     if (this.studio) this.renderer.compile(this.scene, this.camera);
@@ -401,18 +430,18 @@ export class Stage {
    * Where to stand and where to look, from the given angles, so that the points to frame fill the picture:
    * around the middle of the focus box, or on a block, where their outline is centred.
    */
-  private fitFor(view: { azimuth: number; polar: number }): { distance: number; target: Vector3 } {
+  private fitFor(view: Angles, hull = this.hull): { distance: number; target: Vector3 } {
     const az = view.azimuth * DEG;
     const pol = view.polar * DEG;
     // Camera basis: `back` points from the target to the camera.
     const back = new Vector3(Math.sin(pol) * Math.sin(az), Math.cos(pol), Math.sin(pol) * Math.cos(az));
     const right = new Vector3(Math.cos(az), 0, -Math.sin(az));
     const up = new Vector3().crossVectors(back, right);
-    const tanH = Math.tan((FOV * DEG) / 2) * this.camera.aspect;
-    // Vertically, only the band left free by the page counts.
-    const tanV = Math.tan((FOV * DEG) / 2) * this.freeBand().share;
+    // Only the bands left free by the page count.
+    const { across, down } = this.freeBands();
+    const tanH = Math.tan((FOV * DEG) / 2) * this.camera.aspect * across.share;
+    const tanV = Math.tan((FOV * DEG) / 2) * down.share;
     const { min, max } = this.focus;
-    const { hull } = this;
     const points = hull ?? [min[0], max[0]].flatMap((x) => [min[1], max[1]].flatMap((y) => [min[2], max[2]].map((z): Vec3 => [x, y, z])));
     const corner = new Vector3();
     // How far the points reach on each side of the axis, brought to the plane of the target.
@@ -433,6 +462,7 @@ export class Stage {
 
   /** Re-fits the camera to the focus box. Keeps the user's orbit and zoom ratio unless `reset`. */
   private reframe(reset: boolean): void {
+    if (this.held && !reset) return;
     const previousFit = this.fitDistance;
     const { min, max } = this.focus;
     this.center.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
@@ -492,9 +522,44 @@ export class Stage {
     }
   }
 
-  /** Where the camera has to be to frame what is shown, from the angles of a view. */
-  private goal(view: Angles): Viewpoint {
-    return { ...view, ...this.fitFor(view) };
+  /** Where the camera has to be to frame what is shown, or the points it is given, from the angles of a view. */
+  private goal(view: Angles, points?: readonly Vec3[]): Viewpoint {
+    return { azimuth: view.azimuth, polar: view.polar, ...this.fitFor(view, points) };
+  }
+
+  /** Puts the camera between two looks, `k` from the first to the second, 0 to 1; `aside`: degrees added to both. */
+  travel(from: Look, to: Look, k: number, aside: Angles = { azimuth: 0, polar: 0 }): void {
+    if (this.disposed) return;
+    this.flight = null;
+    const turned = ({ azimuth, polar, points }: Look): Viewpoint => this.goal({ azimuth: azimuth + aside.azimuth, polar: Math.max(4, Math.min(88, polar + aside.polar)) }, points);
+    const start = turned(from);
+    const end = turned(to);
+    const t = Math.min(1, Math.max(0, k));
+    // Each metre counts more from close by: the camera comes nearer at an even pace.
+    this.look({ ...this.between(start, end, t), distance: start.distance * (end.distance / start.distance) ** t });
+    this.invalidate();
+  }
+
+  /**
+   * The hand of the client pulls the model by one of its edges: the camera stays where it is, or the edge
+   * would leave the finger. Once it is let go, the camera goes back to frame the model.
+   */
+  hold(on: boolean): void {
+    if (this.disposed || this.held === on) return;
+    this.held = on;
+    if (on) {
+      this.flight = null;
+      return;
+    }
+    const { azimuth, polar, distance } = this.viewpoint();
+    const ratio = distance / this.fitDistance;
+    const { min, max } = this.focus;
+    const from = this.viewpoint();
+    this.reframe(false);
+    this.look(from);
+    // The client who had come closer stays as close.
+    this.fly({ azimuth, polar }, FLIGHT_MS, from, Math.abs(ratio - 1) < 0.35 ? 1 : ratio);
+    this.center.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
   }
 
   /** Where the camera comes from when the model builds itself: farther, higher, nearly in front of it. */
@@ -503,14 +568,20 @@ export class Stage {
     return { azimuth: azimuth * 0.12, polar: Math.max(8, polar - 14), distance: distance * 1.32, target };
   }
 
-  private fly(view: Angles, ms: number, from = this.viewpoint()): void {
+  /** `zoom`: how far the camera ends, from the distance that frames the model. */
+  private fly(view: Angles, ms: number, from = this.viewpoint(), zoom = 1): void {
     if (this.options.reducedMotion || ms <= 0) {
       this.flight = null;
-      this.look(this.goal(view));
+      this.look(this.arrival({ view, zoom }));
     } else {
-      this.flight = { from, view, start: -1, ms };
+      this.flight = { from, view, zoom, start: -1, ms };
     }
     this.invalidate();
+  }
+
+  private arrival({ view, zoom }: { view: Angles; zoom: number }): Viewpoint {
+    const goal = this.goal(view);
+    return { ...goal, distance: goal.distance * zoom };
   }
 
   /** Moves the camera on its way. Returns false once it has arrived. */
@@ -520,7 +591,7 @@ export class Stage {
     if (flight.start < 0) flight.start = now;
     const t = Math.min(1, (now - flight.start) / flight.ms);
     if (t >= 1) this.flight = null;
-    this.look(this.between(flight.from, this.goal(flight.view), glide(t)));
+    this.look(this.between(flight.from, this.arrival(flight), glide(t)));
     return t < 1;
   }
 
@@ -606,12 +677,68 @@ export class Stage {
     const { staging } = this.options;
     if (!staging) return [];
     const { azimuth } = this.restView;
-    const point = new Vector3();
     this.camera.updateMatrixWorld();
-    return anchorsOf(staging.plan, staging.moment, azimuth).map(({ id, at }) => {
-      point.set(at[0], at[1], at[2]).project(this.camera);
-      return { id, x: ((point.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - point.y) / 2) * this.canvas.clientHeight };
+    return anchorsOf(staging.plan, staging.moment, azimuth).map(({ id, at }) => ({ id, ...this.onScreen(new Vector3(...at)) }));
+  }
+
+  /** Turn of each layer of the project in the works, 0 to 1, in the order in which they come. */
+  steps(): LayerStep[] {
+    const { staging } = this.options;
+    if (!staging) return [];
+    const { layers, turns } = staging.plan;
+    return layers.flatMap(({ id, site }, i) => {
+      const turn = turns[i];
+      return turn && !site ? [{ id, from: turn[0], to: turn[1] }] : [];
     });
+  }
+
+  /**
+   * Edge of some layers along an axis of the model, for a page that lets the client pull it: where it is
+   * on screen, and how far one metre goes there. `centred`: the other side moves as much, the other way.
+   */
+  edge(ids: readonly string[], axis: 'x' | 'z'): LayerEdge | null {
+    const { staging } = this.options;
+    if (!staging || this.disposed) return null;
+    const box = boxOf(staging.plan, ids);
+    if (!box) return null;
+    const { min, max } = box;
+    const middle = (i: 0 | 1 | 2): number => (min[i] + max[i]) / 2;
+    const at = new Vector3(axis === 'x' ? max[0] : middle(0), middle(1), axis === 'z' ? max[2] : middle(2));
+    const [low, high] = axis === 'x' ? [min[0], max[0]] : [min[2], max[2]];
+    this.camera.updateMatrixWorld();
+    const further = this.onScreen(at.clone().add(new Vector3(axis === 'x' ? 0.5 : 0, 0, axis === 'z' ? 0.5 : 0)));
+    const here = this.onScreen(at);
+    return { x: here.x, y: here.y, dx: (further.x - here.x) * 2, dy: (further.y - here.y) * 2, centred: Math.abs(low + high) < 0.1 * (high - low) };
+  }
+
+  /** A point of the scene in CSS pixels from the corner of the canvas. */
+  private onScreen(point: Vector3): { x: number; y: number } {
+    point.project(this.camera);
+    return { x: ((point.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - point.y) / 2) * this.canvas.clientHeight };
+  }
+
+  /** Points of the scene on screen, in CSS pixels; `front`: false behind the camera. */
+  locate(points: Readonly<Record<string, Vec3>>): Array<LayerAnchor & { front: boolean }> {
+    this.camera.updateMatrixWorld();
+    return Object.entries(points).map(([id, [x, y, z]]) => {
+      const point = new Vector3(x, y, z);
+      const front = point.clone().applyMatrix4(this.camera.matrixWorldInverse).z < -this.camera.near;
+      return { id, ...this.onScreen(point), front };
+    });
+  }
+
+  /** Line of sight through a point of the canvas, in CSS pixels from its corner: where it starts, where it goes. */
+  sight(x: number, y: number): { from: Vec3; way: Vec3 } {
+    this.camera.updateMatrixWorld();
+    const far = new Vector3((x / this.canvas.clientWidth) * 2 - 1, 1 - (y / this.canvas.clientHeight) * 2, 0.5).unproject(this.camera);
+    const { position } = this.camera;
+    const way = far.sub(position).normalize();
+    return { from: [position.x, position.y, position.z], way: [way.x, way.y, way.z] };
+  }
+
+  /** Has the staging drawn as the page has just set it. */
+  refresh(): void {
+    if (!this.disposed) this.restage();
   }
 
   /** The staging has moved: the pieces follow, and those that come or go are drawn or not. */
@@ -631,31 +758,33 @@ export class Stage {
 
   /**
    * Frames the focus box in the band of the canvas that the page leaves free (view buttons over its
-   * top, figures over its bottom): the camera is moved back, and the picture shifted to the middle of
-   * that band. The user's orbit and zoom ratio are kept.
+   * top, figures over its bottom, labels on its sides): the camera is moved back, and the picture
+   * shifted to the middle of that band. The user's orbit and zoom ratio are kept.
    */
-  setInsets(top: number, bottom: number): void {
+  setInsets({ top, bottom, left = 0, right = 0 }: SceneInsets): void {
     if (this.disposed) return;
-    const next = { top: Math.max(0, Math.round(top)), bottom: Math.max(0, Math.round(bottom)) };
-    if (next.top === this.insets.top && next.bottom === this.insets.bottom) return;
+    const whole = (v: number): number => Math.max(0, Math.round(v));
+    const next = { top: whole(top), bottom: whole(bottom), left: whole(left), right: whole(right) };
+    if (JSON.stringify(next) === JSON.stringify(this.insets)) return;
     this.insets = next;
     this.applyInsets();
     if (this.frameKey !== '') this.reframe(false);
     this.invalidate();
   }
 
-  private freeBand(): { share: number; shift: number } {
-    return freeBand(this.canvas.clientHeight, this.insets.top, this.insets.bottom);
+  private freeBands(): { across: { share: number; shift: number }; down: { share: number; shift: number } } {
+    const { top, bottom, left, right } = this.insets;
+    return { across: freeBand(this.canvas.clientWidth, left, right), down: freeBand(this.canvas.clientHeight, top, bottom) };
   }
 
   private applyInsets(): void {
     const width = this.canvas.clientWidth;
     const height = this.canvas.clientHeight;
     if (width === 0 || height === 0) return;
-    const { shift } = this.freeBand();
-    // A negative vertical offset moves the picture down by as much.
-    if (shift === 0) this.camera.clearViewOffset();
-    else this.camera.setViewOffset(width, height, 0, -shift, width, height);
+    const { across, down } = this.freeBands();
+    // A negative offset moves the picture down, or to the right, by as much.
+    if (across.shift === 0 && down.shift === 0) this.camera.clearViewOffset();
+    else this.camera.setViewOffset(width, height, -across.shift, -down.shift, width, height);
   }
 
   setView(view: SceneView): void {
@@ -714,6 +843,7 @@ export class Stage {
     this.camera.updateProjectionMatrix();
     this.applyInsets();
     if (this.frameKey !== '') this.reframe(false);
+    this.onResize?.();
     return true;
   }
 

@@ -222,14 +222,14 @@ export function planOf(model: SceneModel, layers: readonly Layer[]): Plan {
   let start = 0;
   let end = 0;
   const windows = members.map((pieces, index): [number, number] | null => {
-    if (!pieces.length) return null;
-    const time = layers[index]?.time ?? 1;
+    const { time = 1, turn: told } = layers[index] as Layer;
+    if (!pieces.length || told !== undefined) return null;
     const turn: [number, number] = [start, start + time];
     start += time * NEXT;
     end = Math.max(end, turn[1]);
     return turn;
   });
-  return { layers, moves, turns: windows.map((turn) => turn && [turn[0] / end, turn[1] / end]) };
+  return { layers, moves, turns: windows.map((turn, i) => layers[i]?.turn ?? (turn && [turn[0] / end, turn[1] / end])) };
 }
 
 /* ------------------------------------------------------------------ moments */
@@ -339,6 +339,21 @@ export function anchorsOf({ layers, moves, turns }: Plan, moment: Moment, azimut
     best[layer] = { score, at: [at[0] + open[0] * far + reach * 0.55 * cos, at[1] + open[1] * far, at[2] + open[2] * far - reach * 0.55 * sin] };
   }
   return best.flatMap((point, i) => (point ? [{ id: (layers[i] as Layer).id, at: point.at }] : []));
+}
+
+/** Box around the pieces of some layers, once they are in place. Null without any. */
+export function boxOf({ layers, moves }: Plan, ids: readonly string[]): { min: Vec3; max: Vec3 } | null {
+  const wanted = layers.map(({ id }) => ids.includes(id));
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  for (const { layer, at, half, leaving } of moves.values()) {
+    if (!wanted[layer] || leaving) continue;
+    for (const i of [0, 1, 2] as const) {
+      min[i] = Math.min(min[i], at[i] - half[i]);
+      max[i] = Math.max(max[i], at[i] + half[i]);
+    }
+  }
+  return min[0] <= max[0] ? { min, max } : null;
 }
 
 /** Points to frame once the model is open: those of the closed one, and its pieces where they go. */

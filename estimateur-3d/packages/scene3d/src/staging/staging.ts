@@ -71,16 +71,18 @@ export class Staging {
   private goneMaterials: SceneModel['materials'] = {};
   private progress = 1;
   private playing = false;
-  /** How far the model is open, and where that goes. */
+  /** How far the model is open, and where that goes: to the end, or as far as the page leads it. */
   private opening = 0;
   private open = false;
+  private led: number | null = null;
   private lit: ReadonlySet<string> | null = null;
   private last = -1;
 
-  /** `still`: every change is made at once. */
+  /** `still`: every change is made at once. `whole`: what the works add is drawn all the time, a story goes back and forth. */
   constructor(
     private readonly layers: readonly Layer[],
     private readonly still = false,
+    private readonly whole = false,
   ) {
     const all = (value: number): number[] => layers.map(() => value);
     this.moment = { come: all(1), open: all(0), pale: all(0), fresh: all(1), wave: all(1), leave: 1 };
@@ -147,7 +149,7 @@ export class Staging {
 
   /** What `drawn()` is made of at this moment: when it changes, the model has to be drawn again. */
   get cast(): string {
-    return `${this.progress < 1 ? 'works' : ''},${this.open || this.opening > 0 ? 'open' : ''},${this.gone.length}`;
+    return this.whole ? 'whole' : `${this.progress < 1 ? 'works' : ''},${this.open || this.opening > 0 ? 'open' : ''},${this.gone.length}`;
   }
 
   /** The model to draw: with what the works or the opening show, and with the pieces on their way out. */
@@ -155,7 +157,7 @@ export class Staging {
     const { model, gone } = this;
     if (!model) return null;
     const opened = this.open || this.opening > 0;
-    const aside = opened || this.progress < 1 ? this.aside(model) : null;
+    const aside = opened || this.whole || this.progress < 1 ? this.aside(model) : null;
     const extra = opened ? aside?.open : aside?.works;
     if (!extra && !gone.length) return model;
     const stays = (piece: Piece): boolean => !aside?.instead.has(piece);
@@ -212,9 +214,15 @@ export class Staging {
 
   /** Opens the model to show its layers, or closes it. */
   explode(open: boolean): void {
+    this.setOpening(open ? 1 : 0, !this.still);
+  }
+
+  /** Opens it as far as `share`, 0 to 1, at once or in its own time. */
+  setOpening(share: number, slowly = false): void {
     const { cast } = this;
-    this.open = open;
-    if (this.still) this.opening = open ? 1 : 0;
+    this.led = share;
+    this.open = share > 0;
+    if (!slowly) this.opening = share;
     if (cast !== this.cast) this.known = null;
     this.refresh(this.plan);
   }
@@ -237,7 +245,7 @@ export class Staging {
   /** Whether some piece is out of its place, hidden or pale: otherwise the model is drawn as it is. */
   get posed(): boolean {
     const { fresh, wave, pale, leave } = this.moment;
-    return this.progress < 1 || this.opening > 0 || this.open || leave < 1 || fresh.some((v) => v < 1) || wave.some((v) => v < 1) || pale.some((v) => v > 0);
+    return this.whole || this.progress < 1 || this.opening > 0 || this.open || leave < 1 || fresh.some((v) => v < 1) || wave.some((v) => v < 1) || pale.some((v) => v > 0);
   }
 
   /** Strength of the contact shades: they come with the works, and fade once the layers have left. */
@@ -263,7 +271,7 @@ export class Staging {
   /** Moves the clock to `now` (ms). Returns false when nothing moves any more. */
   tick(now: number): boolean {
     const { moment, cast } = this;
-    const goal = this.open ? 1 : 0;
+    const goal = this.led ?? 0;
     const running = this.playing || this.opening !== goal || moment.leave < 1 || [moment.fresh, moment.wave].some((list) => list.some((v) => v < 1)) || moment.pale.some((v, i) => v !== this.paleness(i));
     if (!running) {
       this.last = -1;

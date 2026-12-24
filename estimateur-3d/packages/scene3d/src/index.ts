@@ -6,7 +6,7 @@
  * dynamic import, so bundlers emit it as a separate on-demand chunk.
  */
 import { assertPresetMatches } from './params';
-import type { SceneHandle, SceneOptions, SceneParams, ScenePreset } from './types';
+import type { SceneHandle, SceneOptions, SceneParams, ScenePreset, ShowcaseHandle, ShowcaseOptions } from './types';
 import { canUseWebGL } from './webgl';
 
 export type * from './types';
@@ -40,4 +40,11 @@ export async function loadScene(
   if (!canUseWebGL()) throw new WebGLUnavailableError();
   const { createScene } = await import('./three/index');
   return createScene(canvas, preset, params, opts);
+}
+
+/** Mounts the property of the showcase, whose story the page tells (see `ShowcaseHandle`). Same rules as `loadScene`. */
+export async function loadShowcase(canvas: HTMLCanvasElement, opts: ShowcaseOptions): Promise<ShowcaseHandle> {
+  if (!canUseWebGL()) throw new WebGLUnavailableError();
+  const { createShowcase } = await import('./three/showcase');
+  return createShowcase(canvas, opts);
 }

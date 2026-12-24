@@ -18,6 +18,8 @@ export class SitePlan {
     siteFrame: { value: new Matrix4() },
     /** Lamps of the product once the evening has come: their place, then their strength. */
     siteLamp: { value: new Vector4(0, 0, 0, 0) },
+    /** Light of the lamps that are in the water, when others are lit around it. */
+    siteGlow: { value: 0 },
     /** Strength of the contact shade: they come with the pieces that cast them. */
     siteFade: { value: 1 },
   };
@@ -131,6 +133,7 @@ uniform sampler2D siteMap;
 uniform vec4 siteRect;
 uniform vec3 siteLevels;
 uniform vec4 siteLamp;
+uniform float siteGlow;
 uniform float siteFade;
 #ifdef STUDIO_BATCH
 varying vec4 vFinish;
@@ -228,7 +231,7 @@ normal = normalize( normal + normalize( vFaceU.xyz ) * sign( vFace.x ) * k.x + n
 const CONTACT = /* glsl */ `
 {
 #ifdef STUDIO_WATER
-reflectedLight.directDiffuse += max( 0.0, - siteLamp.w ) * diffuseColor.rgb;
+reflectedLight.directDiffuse += max( siteGlow, - siteLamp.w ) * diffuseColor.rgb;
 #else
 vec3 lamp = siteLamp.xyz - vSite.xyz;
 reflectedLight.directDiffuse += max( 0.0, siteLamp.w ) * vec3( 1.0, 0.6, 0.3 ) * diffuseColor.rgb * max( 0.0, dot( normal, mat3( viewMatrix ) * lamp ) ) / ( 0.2 + dot( lamp, lamp ) );

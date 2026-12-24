@@ -57,6 +57,8 @@ export interface Layer {
   site?: boolean;
   /** Share of the time of the works, 1 by default. */
   time?: number;
+  /** Its turn in the works, 0 to 1, when a story decides of it; null: there from the start. Otherwise layers follow each other. */
+  turn?: readonly [number, number] | null;
   /** Colour it takes once the model is open, and how much thicker its pipes get: thin and white, they would not show. */
   tint?: string;
   swell?: number;
