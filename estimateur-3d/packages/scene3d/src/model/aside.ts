@@ -213,6 +213,12 @@ function gables(wedge: Part): Part[] {
   });
 }
 
+/** The walls end against the back of the tiles: seen without them, they would go through the membrane. */
+function sunk<P extends Part | PolyPart>(piece: P, by: number): P {
+  const [x, y, z] = piece.p;
+  return 's' in piece ? { ...piece, p: [x, y - by / 2, z], s: [piece.s[0], piece.s[1] - by, piece.s[2]] } : { ...piece, p: [x, y - by, z] };
+}
+
 /** Volumes that open from above, by preset. */
 const OPENED: Partial<Record<ResolvedParams['preset'], RegExp>> = {
   immobilier: /^wall$/,
@@ -228,15 +234,20 @@ export function asideOf(model: SceneModel, params: ResolvedParams): Aside | null
   const full = walled ? model.parts.filter(({ mat }) => walled.test(mat)) : [];
   const solids = full.filter(({ shape, s, r }) => shape === 'box' && !r?.[0] && s[0] > 2.4 && s[1] > 2 && s[2] > 2.4);
   const attics = full.filter(({ shape, s }) => shape === 'wedge' && s[2] > 2.4);
+  const roofed = params.preset === 'toiture' && covered.polys.length > 0;
+  const under = roofed ? (ROOFING.battens + ROOFING.membrane + 0.015) / Math.cos((params.pitch * Math.PI) / 180) : 0;
+  const peaks = roofed ? model.polys.filter(({ mat }) => mat === 'wall') : [];
   const blocks = params.preset === 'terrasse' ? model.parts.filter(({ mat, s }) => mat === 'deck-joint' && s[0] > 0.8 && s[2] > 0.8) : [];
-  const inside = [...covered.parts, ...solids.flatMap(hollow), ...attics.flatMap(gables), ...joists(blocks), ...rails(model)];
+  const inside = [...covered.parts, ...solids.map((solid) => sunk(solid, under)).flatMap(hollow), ...attics.flatMap(gables), ...joists(blocks), ...rails(model)];
   if (!inside.length && !walls.length) return null;
+  const sheets = [...covered.polys, ...peaks.map((peak) => sunk(peak, under)), ...walls];
   return {
-    works: { parts: inside, polys: [...covered.polys, ...walls, ...plugs] },
-    open: { parts: inside, polys: [...covered.polys, ...walls] },
+    works: { parts: inside, polys: [...sheets, ...plugs] },
+    open: { parts: inside, polys: sheets },
     instead: new Set<Part | PolyPart>([
       ...solids,
       ...attics,
+      ...peaks,
       ...blocks,
       ...(solids.length ? model.parts.filter((part) => part.mat === 'roof-void') : []),
       ...(covered.polys.length ? model.polys.filter((poly) => poly.mat === 'roof-cover') : []),

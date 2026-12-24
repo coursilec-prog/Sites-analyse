@@ -53,6 +53,8 @@ export interface Layer {
   /** Order of its parts; found from their places when it is not said. */
   along?: 'x' | '-x' | 'y' | 'z' | '-z';
   open?: Open;
+  /** Its sheets are laid strip after strip, about this wide in metres, from their lowest edge up. */
+  strips?: number;
   /** Already there, or only there to give the scale: it has no name in the page. */
   site?: boolean;
   /** Share of the time of the works, 1 by default. */
@@ -257,11 +259,11 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     { id: 'charpente', of: /^(rafter|roof-void)$/, come: 'drop', along: 'x', open: { up: 0.5, over: 0.08 }, time: 0.9 },
     { id: 'cheminee', of: /^chimney/, come: 'rise', open: { up: 1.8, over: 0.44 }, time: 0.5 },
     { id: 'isolation', of: /^(sarking-board|insulation)$/, come: 'lay', along: 'x', open: { up: 0.8, over: 0.19 }, time: 0.8 },
-    { id: 'ecran', of: /^membrane$/, come: 'lay', along: 'y', open: { up: 1.1, over: 0.28 }, time: 0.8 },
+    { id: 'ecran', of: /^membrane$/, come: 'lay', along: 'y', strips: 1.5, open: { up: 1.1, over: 0.28 }, time: 0.8 },
     { id: 'liteaux', of: /^batten$/, come: 'lay', along: 'y', open: { up: 1.4, over: 0.35 }, time: 0.9 },
     { id: 'gouttieres', of: /^gutter$/, come: 'slide', open: { out: 0.7 }, time: 0.6 },
     { id: 'fenetres', of: /^(fenetre-de-toit|glass)$/, come: 'drop', open: { up: 2.5, over: 0.48 }, time: 0.6 },
-    { id: 'couverture', of: /^(roof-cover|tile-course|flat-membrane|coping)$/, come: 'lay', along: 'y', open: { up: 1.8, over: 0.44 }, time: 1.8 },
+    { id: 'couverture', of: /^(roof-cover|tile-course|flat-membrane|coping)$/, come: 'lay', along: 'y', strips: 0.7, open: { up: 1.8, over: 0.44 }, time: 1.8 },
     { id: 'faitage', of: /^ridge-cap$/, come: 'drop', open: { up: 2.3, over: 0.48 }, time: 0.5 },
     GARDEN,
   ],

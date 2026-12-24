@@ -5,6 +5,7 @@
 import type { Aside, MaterialSpec, PolyPart, SceneModel, Vec3 } from '../model/parts';
 import { layerOf } from './layers';
 import type { Layer, Piece } from './layers';
+import { stripsOf } from './strips';
 import { comeAt, openAt, openHull, planOf } from './works';
 import type { Moment, Plan } from './works';
 
@@ -159,14 +160,21 @@ export class Staging {
     const opened = this.open || this.opening > 0;
     const aside = opened || this.whole || this.progress < 1 ? this.aside(model) : null;
     const extra = opened ? aside?.open : aside?.works;
-    if (!extra && !gone.length) return model;
+    const laid = (this.whole || (!opened && this.progress < 1)) && this.layers.some(({ strips }) => strips);
+    if (!extra && !gone.length && !laid) return model;
     const stays = (piece: Piece): boolean => !aside?.instead.has(piece);
+    const polys = [...model.polys.filter(stays), ...(extra?.polys ?? [])];
     return {
       ...model,
       parts: [...model.parts.filter(stays), ...(extra?.parts ?? []), ...gone.flatMap((piece) => ('s' in piece ? [piece] : []))],
-      polys: [...model.polys.filter(stays), ...(extra?.polys ?? []), ...gone.flatMap((piece) => ('outline' in piece ? [piece as PolyPart] : []))],
+      polys: [...(laid ? polys.flatMap((poly) => this.strips(poly)) : polys), ...gone.flatMap((piece) => ('outline' in piece ? [piece as PolyPart] : []))],
       materials: { ...(gone.length ? this.goneMaterials : {}), ...aside?.materials, ...model.materials },
     };
+  }
+
+  private strips(sheet: PolyPart): PolyPart[] {
+    const { strips } = this.layers[layerOf(this.layers, sheet)] ?? {};
+    return strips ? stripsOf(sheet, strips) : [sheet];
   }
 
   private aside(model: SceneModel): Aside | null {

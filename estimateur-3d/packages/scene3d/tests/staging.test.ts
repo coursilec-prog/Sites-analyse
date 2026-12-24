@@ -3,10 +3,11 @@ import { defaultSceneParams, resolveParams } from '../src/index';
 import type { SceneParams, ScenePreset } from '../src/index';
 import { cornersOf, printOf } from '../src/layout/site';
 import { buildModel } from '../src/model/index';
-import type { Part, SceneModel, Vec3 } from '../src/model/parts';
+import type { Part, PolyPart, SceneModel, Vec3 } from '../src/model/parts';
 import { LAYERS, layerOf, strangers } from '../src/staging/layers';
 import type { Piece } from '../src/staging/layers';
 import { Staging, WORKS_MS } from '../src/staging/staging';
+import { stripsOf } from '../src/staging/strips';
 import { anchorsOf, standOf } from '../src/staging/works';
 import type { Stand } from '../src/staging/works';
 import { SCENES } from './scenes';
@@ -117,7 +118,13 @@ describe('layers', () => {
       expect(solid.length).toBeGreaterThan(0);
       const mats = new Set(solid.map((part) => part.mat));
       const walls = aside.open.parts.filter((part) => mats.has(part.mat) && part.shape === 'box');
-      box(walls).forEach((v, i) => expect(v).toBeCloseTo(box(solid)[i] as number, 6));
+      // Under a roof laid layer after layer, the walls stop a little below its tiles.
+      const sunk = preset === ROOF ? 0.1 : 0;
+      box(walls).forEach((v, i) => {
+        const lack = (box(solid)[i] as number) - v;
+        if (i === 3 && sunk) expect([lack > 0.03, lack < sunk]).toEqual([true, true]);
+        else expect(lack).toBeCloseTo(0, 6);
+      });
       expect(aside.open.parts.some((part) => part.tag === 'meuble')).toBe(true);
     }
   });
@@ -170,6 +177,83 @@ describe('works', () => {
     const laid = order(roof, 'charpente', 'isolation', 'ecran', 'liteaux', 'couverture');
     expect(laid.every(Number.isFinite)).toBe(true);
     expect([...laid].sort((a, b) => a - b)).toEqual(laid);
+  });
+
+  it('follow the order of a real site', () => {
+    const before = (preset: keyof typeof LAYERS, ...ids: string[]): void => {
+      const at = ids.map((id) => LAYERS[preset].findIndex((layer) => layer.id === id));
+      expect([preset, at.every((i) => i >= 0)]).toEqual([preset, true]);
+      expect([preset, [...at].sort((a, b) => a - b)]).toEqual([preset, at]);
+    };
+    before('piscine', 'terrassement', 'bassin', 'margelles', 'filtration', 'eau', 'securite');
+    before('toiture', 'charpente', 'cheminee', 'ecran', 'liteaux', 'gouttieres', 'fenetres', 'couverture', 'faitage');
+    before('extension', 'dalle', 'murs', 'toit', 'baies');
+    before('house-energy', 'ancienne', 'emetteurs', 'liaisons', 'unite');
+    before('joinery', 'appuis', 'cadres', 'vitrage', 'volets');
+    before('kitchen', 'meubles', 'plan', 'evier', 'credence', 'electromenager', 'facades');
+    before('bathroom', 'ancienne', 'receveur', 'robinetterie', 'paroi', 'sanitaires');
+  });
+
+  it('hide the top of the walls under the membrane, before the tiles are there', () => {
+    for (const more of [{}, { shape: 'hip' }, { shape: 'complex' }, { shape: 'shed' }, { insulation: 'sarking' }, { pitch: 25 }]) {
+      const model = onBlock(ROOF, { cutaway: 0, ...more });
+      const aside = model.aside?.();
+      const membrane = aside?.works.polys.find(({ mat }) => mat === 'membrane');
+      if (!aside || !membrane) throw new Error('no membrane');
+      // Over the front slope, seen from the side: how high the membrane is above each corner of a wall.
+      const [x, y, z] = membrane.p;
+      const pitch = (membrane.r?.[0] ?? 0) + Math.PI / 2;
+      const walls = [...aside.works.parts, ...aside.works.polys].filter((piece) => piece.mat === 'wall');
+      expect([more, membrane.r?.[1], walls.length > 2]).toEqual([more, 0, true]);
+      const over = walls.flatMap((wall) => cornersOf(wall)).filter((c) => c[2] > 0.5 && c[2] < z && Math.abs(c[0] - x) < 9).map((c) => y + (z - c[2]) * Math.tan(pitch) - c[1]);
+      expect([more, Math.min(...over) > 0]).toEqual([more, true]);
+    }
+  });
+
+  it('lay the tiles of a slope from the eave up, strip after strip, and end on one sheet', () => {
+    const roof = stagingOf(ROOF);
+    const model = onBlock(ROOF, { cutaway: 0 });
+    roof.follow(model);
+    roof.setProgress(0.99);
+    const sheets = ({ polys }: SceneModel): PolyPart[] => polys.filter(({ mat }) => mat === 'roof-cover');
+    const strips = sheets(roof.drawn() as SceneModel);
+    expect(strips.length).toBeGreaterThan(2 * sheets(model).length);
+    // The pieces that are drawn are those that move.
+    expect(strips.every((strip) => roof.plan.moves.has(strip))).toBe(true);
+    const slope = strips.filter(({ r }) => r?.[1] === strips[0]?.r?.[1]);
+    const starts = slope.map((strip) => roof.plan.moves.get(strip)?.from ?? NaN);
+    expect(starts.length).toBeGreaterThan(2);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(new Set(starts).size).toBe(starts.length);
+    roof.setProgress(1);
+    expect(roof.drawn()).toBe(model);
+  });
+});
+
+describe('strips of a sheet', () => {
+  const sheet = (outline: PolyPart['outline'], more: Partial<PolyPart> = {}): PolyPart => ({ key: 'sheet', mat: 'roof-cover', outline, thickness: 0.1, p: [0, 0, 0], ...more });
+  const area = (outline: PolyPart['outline']): number => outline.reduce((sum, [x, y], i) => sum + x * (outline[(i + 1) % outline.length]?.[1] ?? 0) - (outline[(i + 1) % outline.length]?.[0] ?? 0) * y, 0) / 2;
+  const SHAPES: Record<string, PolyPart['outline']> = {
+    'a slope': [[0, 0], [10, 0], [10, 4], [0, 4]],
+    'a hip': [[0, 0], [8, 0], [4, 5]],
+    'a slope cut by the valley of a wing': [[0, 0], [3, 0], [5, 2.4], [7, 0], [12, 0], [12, 4], [0, 4]],
+  };
+
+  it.each(Object.entries(SHAPES))('cover it all, once: %s', (_, outline) => {
+    const strips = stripsOf(sheet(outline), 0.8);
+    expect(strips.length).toBeGreaterThan(3);
+    expect(strips.reduce((sum, strip) => sum + area(strip.outline), 0)).toBeCloseTo(area(outline), 6);
+    expect(strips.every((strip) => area(strip.outline) > 0)).toBe(true);
+    expect(new Set(strips.map(({ key }) => key)).size).toBe(strips.length);
+  });
+
+  it('are the same from one picture to the next, and none for a small sheet or a sheet with a hole', () => {
+    const slope = sheet(SHAPES['a slope'] as PolyPart['outline']);
+    expect(stripsOf(slope, 0.8)).toBe(stripsOf(slope, 0.8));
+    const small = sheet([[0, 0], [2, 0], [2, 0.6], [0, 0.6]]);
+    expect(stripsOf(small, 0.8)).toEqual([small]);
+    const pierced = sheet(SHAPES['a slope'] as PolyPart['outline'], { holes: [[[1, 1], [2, 1], [2, 2]]] });
+    expect(stripsOf(pierced, 0.8)).toEqual([pierced]);
   });
 });
 
