@@ -7,6 +7,7 @@ import { firstOn } from '../showcase/pick';
 import type { Stop } from '../showcase/story';
 import { builtAt, layersOf, pointAt, sightOf, storyAside } from '../showcase/story';
 import { Staging } from '../staging/staging';
+import type { Vec3 } from '../model/parts';
 import type { SceneInsets, ShowcaseHandle, ShowcaseOptions } from '../types';
 import { isLowPowerDevice, prefersReducedMotion } from '../webgl';
 import { Color } from 'three';
@@ -16,8 +17,26 @@ import { Stage } from './stage';
 const PULL = 9;
 /** Light of the rooms in the evening: under the ceiling of the living room, then its strength. */
 const LAMP = [4.2, 2.3, -3.2, 9] as const;
-/** Where the label of a domain is tied: over the middle of its zone. */
-const LABELS = Object.fromEntries(Object.entries(ZONES).map(([id, { min, max }]) => [id, [(min[0] + max[0]) / 2, max[1], (min[2] + max[2]) / 2] as const]));
+/** Where the label of a domain is tied: on the piece itself, where the other ones leave it in sight. */
+const LABELS: Readonly<Record<string, Vec3>> = {
+  toiture: [-1.9, 3.9, -1],
+  photovoltaique: [4.85, 4.6, -1.95],
+  menuiseries: [-1.3, 1.4, 0.05],
+  veranda: [10.2, 2.9, -5.4],
+  extension: [-4.7, 3.2, -2.2],
+  pergola: [6, 2.6, 3.1],
+  terrasse: [9.9, 0.5, 1.6],
+  'piscine-spa': [3.8, 0, 5.5],
+  carport: [-9.4, 3.1, -2.2],
+  'cloture-portail': [-9.3, 1.2, 9.35],
+  'pompe-a-chaleur': [8.95, 1.5, -2.55],
+  climatisation: [8.75, 1.9, -0.9],
+  cuisine: [2.7, 6.1, -4.2],
+  'salle-de-bain': [-2.1, 6.1, -4.2],
+  'agence-immobiliere': [-5.4, 1.9, 8.55],
+};
+/** The rooms are under the roof: it lifts when the page points at one of them, and the label goes down to it. */
+const ROOMS: Readonly<Record<string, Vec3>> = { cuisine: [2.7, 1.2, -6.6], 'salle-de-bain': [-0.8, 1.2, -6.9] };
 
 export function createShowcase(canvas: HTMLCanvasElement, opts: ShowcaseOptions): ShowcaseHandle {
   const reducedMotion = opts.reducedMotion ?? prefersReducedMotion();
@@ -46,16 +65,17 @@ export function createShowcase(canvas: HTMLCanvasElement, opts: ShowcaseOptions)
 
   const sights = story.map((stop) => sightOf(stop, model));
   const paper = new Color();
-  /** What the page asks for, and what is on screen: place in the story, then how far the client leans over it. */
-  let goal: [number, number, number] = [opts.at ?? 0, 0, 0];
+  /** What the page asks for, and what is on screen: place in the story, how far the client leans over it, roof lifted for a room. */
+  let goal: [number, number, number, number] = [opts.at ?? 0, 0, 0, 0];
   let shown = goal;
   let last = -1;
   let drawn = '';
   let disposed = false;
 
   const show = (): void => {
-    const [at, azimuth, polar] = shown;
-    const { from, to, way, works, lid, dusk } = pointAt(story, at);
+    const [at, azimuth, polar, lifted] = shown;
+    const { from, to, way, works, lid: told, dusk } = pointAt(story, at);
+    const lid = Math.max(told, lifted);
     const key = `${works.toFixed(5)}|${lid.toFixed(4)}`;
     if (key !== drawn) {
       drawn = key;
@@ -76,7 +96,7 @@ export function createShowcase(canvas: HTMLCanvasElement, opts: ShowcaseOptions)
     const next = shown.map((value, i) => {
       const gap = (goal[i] as number) - value;
       return Math.abs(gap) < (i ? 0.01 : 0.0004) ? (goal[i] as number) : value + gap * k;
-    }) as [number, number, number];
+    }) as [number, number, number, number];
     shown = next;
     show();
     const moving = next.some((value, i) => value !== goal[i]);
@@ -84,7 +104,7 @@ export function createShowcase(canvas: HTMLCanvasElement, opts: ShowcaseOptions)
     return moving;
   };
   stage.onResize = show;
-  const move = (next: [number, number, number], now = reducedMotion): void => {
+  const move = (next: [number, number, number, number], now = reducedMotion): void => {
     if (disposed) return;
     goal = next;
     if (now) {
@@ -104,24 +124,33 @@ export function createShowcase(canvas: HTMLCanvasElement, opts: ShowcaseOptions)
   const there = (): Map<string, number> => builtAt(layers, pointAt(story, shown[0]).works);
 
   return {
-    go: (at, now) => move([at, goal[1], goal[2]], now),
-    lean: (azimuth, polar) => move([goal[0], azimuth, polar]),
+    go: (at, now) => move([at, goal[1], goal[2], goal[3]], now),
+    lean: (azimuth, polar) => move([goal[0], azimuth, polar, goal[3]]),
     get at() {
       return shown[0];
     },
     labels() {
       const built = there();
-      return stage.locate(LABELS).map(({ front, ...label }) => ({ ...label, built: front ? (built.get(label.id) ?? 1) : 0 }));
+      const low = shown[3];
+      const ties = { ...LABELS };
+      for (const [id, room] of Object.entries(ROOMS)) {
+        const roof = LABELS[id] ?? room;
+        ties[id] = [roof[0] + (room[0] - roof[0]) * low, roof[1] + (room[1] - roof[1]) * low, roof[2] + (room[2] - roof[2]) * low];
+      }
+      return stage.locate(ties).map(({ front, ...label }) => ({ ...label, built: front ? (built.get(label.id) ?? 1) : 0 }));
     },
     pick(x, y) {
       const { from, way } = stage.sight(x, y);
       const built = there();
-      const { lid } = pointAt(story, shown[0]);
+      const lid = Math.max(pointAt(story, shown[0]).lid, shown[3]);
       const lifted = (tag = ''): boolean => lid > 0.3 && (tag === 'toiture' || tag === 'photovoltaique');
       const piece = firstOn(model, from, way, ({ tag }) => (built.get(tag ?? '') ?? 1) > 0.5 && !lifted(tag));
       return piece?.tag && piece.tag in ZONES ? piece.tag : null;
     },
-    highlight: (domains) => stage.highlight(domains),
+    highlight(domains) {
+      stage.highlight(domains);
+      move([goal[0], goal[1], goal[2], domains?.some((id) => id in ROOMS) ? 1 : 0]);
+    },
     setInsets(insets: SceneInsets) {
       stage.setInsets(insets);
       show();
