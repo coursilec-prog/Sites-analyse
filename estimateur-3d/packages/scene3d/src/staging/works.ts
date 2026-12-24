@@ -317,28 +317,76 @@ export function passed(move: Move, wave: number): number {
   return clamp((wave - move.from) / (move.to - move.from));
 }
 
-/** A point of each layer of the project, where the page ties its label: on the right for this azimuth. */
-export function anchorsOf({ layers, moves, turns }: Plan, moment: Moment, azimuth: number): Array<{ id: string; at: Vec3 }> {
+/** End of a layer once the model is open: where it is while closed, what is added to it, seen from above. */
+interface Tip {
+  at: Vec3;
+  open: Vec3;
+}
+
+const known = new WeakMap<Plan, Tip[][]>();
+
+/** Outline of each layer seen from above, once the model is open. */
+function tipsOf(plan: Plan): Tip[][] {
+  const there = known.get(plan);
+  if (there) return there;
+  const { layers, moves, turns } = plan;
+  const corners = layers.map((): Tip[] => []);
+  for (const [piece, { layer, at, open, leaving }] of moves) {
+    if (layers[layer]?.site || !turns[layer] || leaving) continue;
+    // A little inside the piece: a label has to touch it.
+    for (const corner of cornersOf(piece)) corners[layer]?.push({ at: corner.map((v, i) => v + ((at[i] as number) - v) * 0.07) as unknown as Vec3, open });
+  }
+  const across = ({ at, open }: Tip): number => at[0] + open[0];
+  const along = ({ at, open }: Tip): number => at[2] + open[2];
+  const tips = corners.map((points) => {
+    // Corners one above the other are one end, at mid-height.
+    const ends = new Map<string, { tip: Tip; low: number; high: number }>();
+    for (const tip of points) {
+      const key = `${Math.round(across(tip) * 20)},${Math.round(along(tip) * 20)}`;
+      const end = ends.get(key);
+      if (!end) ends.set(key, { tip, low: tip.at[1], high: tip.at[1] });
+      else Object.assign(end, { low: Math.min(end.low, tip.at[1]), high: Math.max(end.high, tip.at[1]) });
+    }
+    const sorted = [...ends.values()]
+      .map(({ tip: { at, open }, low, high }): Tip => ({ at: [at[0], (low + high) / 2, at[2]], open }))
+      .sort((a, b) => across(a) - across(b) || along(a) - along(b));
+    // Convex outline, one half after the other.
+    const half = (list: readonly Tip[]): Tip[] => {
+      const kept: Tip[] = [];
+      for (const tip of list) {
+        for (; kept.length > 1; kept.pop()) {
+          const [a, b] = kept.slice(-2) as [Tip, Tip];
+          if ((across(b) - across(a)) * (along(tip) - along(a)) - (along(b) - along(a)) * (across(tip) - across(a)) > 0) break;
+        }
+        kept.push(tip);
+      }
+      return kept;
+    };
+    return [...half(sorted), ...half([...sorted].reverse())];
+  });
+  known.set(plan, tips);
+  return tips;
+}
+
+/**
+ * For each layer of the project, the point where the page ties its label: its end on one side of the
+ * picture, the right one for `side` 1, the left one for -1, seen from `azimuth`.
+ */
+export function anchorsOf(plan: Plan, moment: Moment, azimuth: number, side: 1 | -1 = 1): Array<{ id: string; at: Vec3 }> {
   const [sin, cos] = [Math.sin((azimuth * Math.PI) / 180), Math.cos((azimuth * Math.PI) / 180)];
-  const best = layers.map((): { score: number; at: Vec3 } | null => null);
-  const heights = layers.map(() => [0, 0] as [number, number]);
-  for (const { layer, at } of moves.values()) {
-    const height = heights[layer] as [number, number];
-    height[0] += at[1];
-    height[1]++;
-  }
-  for (const { layer, at, half, open } of moves.values()) {
-    if (layers[layer]?.site || !turns[layer]) continue;
-    const far = moment.open[layer] ?? 0;
-    const [sum, count] = heights[layer] as [number, number];
-    const reach = Math.abs(half[0] * cos) + Math.abs(half[2] * sin);
-    const [x, z] = [at[0] + open[0], at[2] + open[2]];
-    // The rightmost piece, among those at the height of the others and on the near side.
-    const score = x * cos - z * sin + reach * 0.5 + 0.25 * (x * sin + z * cos) - 0.5 * Math.abs(at[1] - sum / count);
-    if (score <= (best[layer]?.score ?? -Infinity)) continue;
-    best[layer] = { score, at: [at[0] + open[0] * far + reach * 0.55 * cos, at[1] + open[1] * far, at[2] + open[2] * far - reach * 0.55 * sin] };
-  }
-  return best.flatMap((point, i) => (point ? [{ id: (layers[i] as Layer).id, at: point.at }] : []));
+  return tipsOf(plan).flatMap((tips, i) => {
+    let best: Tip | null = null;
+    let score = -Infinity;
+    for (const tip of tips) {
+      const [x, z] = [tip.at[0] + tip.open[0], tip.at[2] + tip.open[2]];
+      const own = side * (x * cos - z * sin) + 0.08 * (x * sin + z * cos);
+      if (own > score) [best, score] = [tip, own];
+    }
+    if (!best) return [];
+    const { at, open } = best;
+    const far = moment.open[i] ?? 0;
+    return [{ id: (plan.layers[i] as Layer).id, at: [at[0] + open[0] * far, at[1] + open[1] * far, at[2] + open[2] * far] as Vec3 }];
+  });
 }
 
 /** Box around the pieces of some layers, once they are in place. Null without any. */

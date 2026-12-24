@@ -144,7 +144,7 @@ export function createScene(
       setProgress: (progress: number, led = false) => stage.setProgress(progress, led),
       explode: (open: boolean) => stage.explode(open),
       highlight: (layers: readonly string[] | null) => stage.highlight(layers),
-      anchors: () => stage.anchors(),
+      anchors: (side?: 'left' | 'right') => stage.anchors(side),
       steps: () => stage.steps(),
       edge: (layers: readonly string[], axis: 'x' | 'z') => stage.edge(layers, axis),
       hold: (on: boolean) => stage.hold(on),

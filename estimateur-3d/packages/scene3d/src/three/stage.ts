@@ -44,8 +44,11 @@ const VIEWS: Record<SceneView, { azimuth: number; polar: number }> = {
 /** Lengths of the flights of the camera, in ms: from a view to another, and around a model that opens. */
 const FLIGHT_MS = 850;
 const OPENING_MS = 1300;
+/** How long the camera takes to join the path of the works. */
+const JOIN_MS = 700;
 
 type Angles = { azimuth: number; polar: number };
+type Bands = Record<'top' | 'bottom' | 'left' | 'right', number>;
 
 /** What a camera looks at: its angles, and the points to keep in the picture. */
 export interface Look extends Angles {
@@ -164,7 +167,11 @@ export class Stage {
   /** Camera on its way to a view. It starts with the first picture that is drawn. */
   private flight: { from: Viewpoint; view: Angles; zoom: number; start: number; ms: number } | null = null;
   /** Bands of the canvas covered by the page, in CSS pixels (see `setInsets`). */
-  private insets = { top: 0, bottom: 0, left: 0, right: 0 };
+  private insets: Bands = { top: 0, bottom: 0, left: 0, right: 0 };
+  /** Bands to reach by the end of the flight: the picture slides there instead of jumping. */
+  private bands: { from: Bands; to: Bands } | null = null;
+  /** The page leads the works: the camera joins their path from where it was. */
+  private lead: { from: Viewpoint; start: number; progress: number } | null = null;
   /** The hand is on the model: the camera waits for it to let go (see `hold`). */
   private held = false;
   private lightKey = '';
@@ -488,6 +495,10 @@ export class Stage {
     }
     // A camera on its way finds its goal by itself.
     if (this.flight) return;
+    if (this.lead) {
+      this.follow(performance.now());
+      return;
+    }
     if (reset) {
       this.look({ ...this.restView, distance: d, target });
     } else {
@@ -548,7 +559,7 @@ export class Stage {
     if (this.disposed || this.held === on) return;
     this.held = on;
     if (on) {
-      this.flight = null;
+      this.settle();
       return;
     }
     const { azimuth, polar, distance } = this.viewpoint();
@@ -570,10 +581,12 @@ export class Stage {
 
   /** `zoom`: how far the camera ends, from the distance that frames the model. */
   private fly(view: Angles, ms: number, from = this.viewpoint(), zoom = 1): void {
+    this.lead = null;
     if (this.options.reducedMotion || ms <= 0) {
-      this.flight = null;
+      this.settle();
       this.look(this.arrival({ view, zoom }));
     } else {
+      this.slide(1);
       this.flight = { from, view, zoom, start: -1, ms };
     }
     this.invalidate();
@@ -591,8 +604,26 @@ export class Stage {
     if (flight.start < 0) flight.start = now;
     const t = Math.min(1, (now - flight.start) / flight.ms);
     if (t >= 1) this.flight = null;
+    this.slide(glide(t));
     this.look(this.between(flight.from, this.arrival(flight), glide(t)));
     return t < 1;
+  }
+
+  /** Brings the bands covered by the page to their new sizes, `k` of the way, 0 to 1. */
+  private slide(k: number): void {
+    if (!this.bands) return;
+    const { from, to } = this.bands;
+    const mix = (side: keyof Bands): number => from[side] + (to[side] - from[side]) * k;
+    this.insets = k >= 1 ? to : { top: mix('top'), bottom: mix('bottom'), left: mix('left'), right: mix('right') };
+    if (k >= 1) this.bands = null;
+    this.applyInsets();
+  }
+
+  /** The end of a flight, or of the path that the page led: what was on its way arrives. */
+  private settle(): void {
+    this.flight = null;
+    this.lead = null;
+    this.slide(1);
   }
 
   private between(from: Viewpoint, to: Viewpoint, k: number): Viewpoint {
@@ -603,7 +634,7 @@ export class Stage {
   }
 
   private readonly land = (): void => {
-    this.flight = null;
+    this.settle();
   };
 
   /* ------------------------------------------------------------- staging */
@@ -648,9 +679,24 @@ export class Stage {
     if (this.disposed || !staging) return;
     staging.setProgress(progress);
     this.restage();
-    if (!led) return;
-    this.flight = null;
-    this.look(this.between(this.threshold(), this.goal(this.defaultView), glide(Math.min(1, Math.max(0, progress)))));
+    if (!led) {
+      this.lead = null;
+      return;
+    }
+    const start = this.lead ? this.lead.start : performance.now();
+    const from = this.lead?.from ?? this.viewpoint();
+    this.settle();
+    this.lead = { from, start, progress: Math.min(1, Math.max(0, progress)) };
+    this.follow(performance.now());
+  }
+
+  /** The camera on the path of the works, which it joins softly. Returns false once it is there. */
+  private follow(now: number): boolean {
+    const { lead } = this;
+    if (!lead) return false;
+    const k = Math.min(1, Math.max(0, (now - lead.start) / JOIN_MS));
+    this.look(this.between(lead.from, this.between(this.threshold(), this.goal(this.defaultView), glide(lead.progress)), glide(k)));
+    return k < 1;
   }
 
   /** Opens the model layer by layer, or closes it. */
@@ -672,13 +718,13 @@ export class Stage {
     this.restage();
   }
 
-  /** Where the layers are on screen, in CSS pixels from the corner of the canvas. */
-  anchors(): LayerAnchor[] {
+  /** Where the layers are on screen, in CSS pixels from the corner of the canvas: their right end, or their left one. */
+  anchors(side: 'left' | 'right' = 'right'): LayerAnchor[] {
     const { staging } = this.options;
     if (!staging) return [];
-    const { azimuth } = this.restView;
+    const { azimuth } = this.viewpoint();
     this.camera.updateMatrixWorld();
-    return anchorsOf(staging.plan, staging.moment, azimuth).map(({ id, at }) => ({ id, ...this.onScreen(new Vector3(...at)) }));
+    return anchorsOf(staging.plan, staging.moment, azimuth, side === 'left' ? -1 : 1).map(({ id, at }) => ({ id, ...this.onScreen(new Vector3(...at)) }));
   }
 
   /** Turn of each layer of the project in the works, 0 to 1, in the order in which they come. */
@@ -708,7 +754,7 @@ export class Stage {
     this.camera.updateMatrixWorld();
     const further = this.onScreen(at.clone().add(new Vector3(axis === 'x' ? 0.5 : 0, 0, axis === 'z' ? 0.5 : 0)));
     const here = this.onScreen(at);
-    return { x: here.x, y: here.y, dx: (further.x - here.x) * 2, dy: (further.y - here.y) * 2, centred: Math.abs(low + high) < 0.1 * (high - low) };
+    return { x: here.x, y: here.y, dx: (further.x - here.x) * 2, dy: (further.y - here.y) * 2, centred: Math.abs(low + high) < 0.1 * (high - low), size: high - low };
   }
 
   /** A point of the scene in CSS pixels from the corner of the canvas. */
@@ -765,7 +811,12 @@ export class Stage {
     if (this.disposed) return;
     const whole = (v: number): number => Math.max(0, Math.round(v));
     const next = { top: whole(top), bottom: whole(bottom), left: whole(left), right: whole(right) };
-    if (JSON.stringify(next) === JSON.stringify(this.insets)) return;
+    if (JSON.stringify(next) === JSON.stringify(this.bands?.to ?? this.insets)) return;
+    if (this.flight) {
+      this.bands = { from: this.insets, to: next };
+      this.invalidate();
+      return;
+    }
     this.insets = next;
     this.applyInsets();
     if (this.frameKey !== '') this.reframe(false);
@@ -806,7 +857,7 @@ export class Stage {
     const { staging } = this.options;
     const staged = staging?.tick(now) ?? false;
     if (staged) this.restage();
-    const flying = this.steer(now);
+    const flying = this.steer(now) || (this.lead !== null && this.follow(now));
     // Water ripples drift on every drawn frame, and on their own for a short while after a change.
     const rippling = !this.options.reducedMotion && this.parts.drift(now) && now < this.rippleUntil;
     // With damping, update() keeps emitting `change` (→ invalidate) until the camera settles.

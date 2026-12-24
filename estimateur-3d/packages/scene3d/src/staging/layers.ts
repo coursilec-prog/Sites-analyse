@@ -230,13 +230,13 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
   bathroom: [
     { id: 'piece', of: /^(bath-floor|floor-joint)$/, come: 'lay', along: 'x', site: true, time: 0.9 },
     { id: 'murs', of: /^(bath-wall|wall-joint|wall-cut|window-frame|frosted|door-leaf|roof-slope)$/, come: 'rise', site: true, time: 0.9 },
+    { id: 'ancienne', of: /^ghost$/, come: 'grow', time: 0.5 },
     { id: 'receveur', of: /^(shower-floor|non-slip|wet-tile|tub-inner)$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
     { id: 'paroi', of: /^shower-glass$/, come: 'slide', open: { into: 0.9 }, time: 0.8 },
     { id: 'robinetterie', of: /^chrome$/, come: 'grow', open: { into: 0.25 }, time: 0.7 },
     { id: 'securite', of: /^(grab-bar|seat)$/, come: 'slide', open: { into: 0.5 }, time: 0.6 },
     { id: 'meuble', of: /^(vanity|mirror)$/, come: 'slide', open: { into: 0.55 }, time: 0.7 },
     { id: 'sanitaires', of: /^ceramic$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
-    { id: 'ancienne', of: /^ghost$/, come: 'grow', time: 0.5 },
     { id: 'deco', of: /^bath-mat$/, come: 'whole', site: true, time: 0.4 },
   ],
   extension: [

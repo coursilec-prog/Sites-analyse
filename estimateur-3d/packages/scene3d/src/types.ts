@@ -751,6 +751,8 @@ export interface LayerEdge {
   dy: number;
   /** The model grows on both sides at once: the edge moves by half of what is added. */
   centred: boolean;
+  /** Metres between this edge and the opposite one. */
+  size: number;
 }
 
 /** Turn of a layer in the works, as shares of their time. */
@@ -787,8 +789,8 @@ export interface SceneHandle {
   explode?(open: boolean): void;
   /** Staged scenes: keeps the colours of these layers only. Null: all of them. */
   highlight?(layers: readonly string[] | null): void;
-  /** Staged scenes: where each layer of the project is on screen. */
-  anchors?(): LayerAnchor[];
+  /** Staged scenes: where each layer of the project is on screen, by its right end or its left one. */
+  anchors?(side?: 'left' | 'right'): LayerAnchor[];
   /** Staged scenes: the layers in the order of the works, with their turns. */
   steps?(): LayerStep[];
   /** Staged scenes: where the right side (`x`) or the front (`z`) of these layers is on screen. */

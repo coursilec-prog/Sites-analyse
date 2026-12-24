@@ -118,14 +118,14 @@ describe('joinery', () => {
 
 describe('kitchen', () => {
   const LAYOUTS = ['straight', 'l-shape', 'u-shape', 'galley', 'island', 'peninsula'] as const;
-  const WALLS = [1.8, 2.4, 3.65, 6];
+  const WALLS = [1.8, 2.4, 3.65, 6, 10];
 
   it('keeps the runs, columns and island inside the room, without overlaps', () => {
     for (const layout of LAYOUTS) {
       for (const wallA of WALLS) {
         for (const wallB of WALLS) {
           for (const columns of [0, 2, 4]) {
-            const L = kitchenLayout(kitchen({ layout, wallA, wallB, wallC: 6 - wallB + 1.8, columns }));
+            const L = kitchenLayout(kitchen({ layout, wallA, wallB, wallC: 7.8 - Math.min(6, wallB), columns }));
             const rects: Rect[] = L.runs.map((run) => runRect(run, 0, run.length + run.columns * KITCHEN.column, 0, KITCHEN.depth));
             if (L.island) rects.push({ x0: L.island.x - L.island.length / 2, x1: L.island.x + L.island.length / 2, z0: L.island.z - KITCHEN.islandDepth / 2, z1: L.island.z + KITCHEN.islandDepth / 2 });
             const context = `${layout} ${wallA}/${wallB} ${columns}`;
