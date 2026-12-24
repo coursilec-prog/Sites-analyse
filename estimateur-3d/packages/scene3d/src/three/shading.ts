@@ -258,6 +258,16 @@ diffuseColor.a = a;
 }
 #endif`;
 
+/** Light on a floor: nothing but its own colour, fading from the middle of the sheet to its edges. */
+const HALO = /* glsl */ `
+#ifdef STUDIO_GLOW
+{
+float far = min( 1.0, length( vFace.xy / vFace.zw ) );
+diffuseColor.a *= step( 0.5, vSite.w ) * ( 1.0 - far ) * ( 1.0 - far ) * ( 1.0 + 2.0 * far );
+outgoingLight = diffuseColor.rgb;
+}
+#endif`;
+
 /**
  * An opaque pane shows a room: the line of sight is carried on to the floor, the ceiling, the walls
  * and the curtains of a box behind the window. A few lights slide over the glass as the view turns.
@@ -344,7 +354,7 @@ export interface StudioShader {
   /** Reflection of the sky, and radius of the edges in metres, when the finish is the one of the material. */
   env?: number;
   edge?: number;
-  matter?: 'leaf' | 'glass' | 'pane' | 'water' | undefined;
+  matter?: 'leaf' | 'glass' | 'pane' | 'water' | 'glow' | undefined;
   /** What the water needs to know of its basin: `waterFloor` and `waterDeep`. */
   basin?: Record<string, IUniform>;
 }
@@ -378,7 +388,7 @@ export function shadeStudio(material: MeshStandardMaterial, o: StudioShader): vo
       .replace('#include <metalnessmap_fragment>', FINISH)
       .replace('#include <normal_fragment_begin>', EDGES)
       .replace('#include <aomap_fragment>', CONTACT)
-      .replace('#include <opaque_fragment>', `${GLASS}${PANE}${WATER}\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `${GLASS}${HALO}${PANE}${WATER}\n#include <opaque_fragment>`);
   };
   material.customProgramCacheKey = () => `studio ${key}`;
 }

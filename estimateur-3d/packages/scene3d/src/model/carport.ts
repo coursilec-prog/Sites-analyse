@@ -1,17 +1,33 @@
 import type { ResolvedCarport } from '../params';
 import { SOLAR_MODULE, VEHICLES, carportFrame, carportHeightAt, carportRoof, solarLayout, spread } from '../layout/frame';
 import { VEHICLE_MATERIALS, vehicleParts } from './car';
-import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, pick, sideWall, structureMaterial } from './common';
+import type { Plan } from './common';
+import { FLOOR_MATERIALS, GLOW, GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, castSlab, glow, lighter, pavedYard, pick, sideWall, structureMaterial } from './common';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
 import { DEG, box, boxFrom, placeParts, wedge, tagged } from './parts';
+import { gutterParts } from './roof-parts';
 
 const ROOF_MATERIALS: Record<string, MaterialSpec> = {
   gravel: { kind: 'solid', color: SITE_COLORS.gravel, roughness: 1, receiveShadow: true },
   polycarbonate: { kind: 'translucent', color: '#dfe8ec', opacity: 0.55, castShadow: true },
   'roof-steel': { kind: 'solid', color: '#5d646b', roughness: 0.55, castShadow: true, receiveShadow: true },
+  'roof-core': { kind: 'solid', color: '#ecdfb4', roughness: 0.95, castShadow: true, receiveShadow: true },
+  'roof-lining': { kind: 'solid', color: '#f1f1ee', roughness: 0.5, receiveShadow: true },
+  led: { kind: 'emissive', color: '#fff3dc' },
+  'led-case': { kind: 'solid', color: '#e9eaea', roughness: 0.5, receiveShadow: true },
+  glow: GLOW,
   'pv-back': { kind: 'solid', color: '#b9bec3', roughness: 0.6, castShadow: true, receiveShadow: true },
   pv: { kind: 'solid', color: '#16233b', roughness: 0.22, castShadow: true },
 };
+
+/** Thickness of a sandwich panel. */
+const SANDWICH = 0.06;
+
+function carportFloor(floor: ResolvedCarport['floor'], plan: Plan): Part[] {
+  if (floor === 'concrete') return castSlab(plan);
+  if (floor === 'pavers') return pavedYard(plan);
+  return [boxFrom(floor === 'yard' ? 'old-yard' : 'gravel', [plan.x0, -GROUND_DROP, plan.z0], [plan.x1 - plan.x0, GROUND_DROP, plan.z1 - plan.z0])];
+}
 
 export function buildCarport(p: ResolvedCarport): SceneModel {
   const f = carportFrame(p);
@@ -34,7 +50,7 @@ export function buildCarport(p: ResolvedCarport): SceneModel {
   const frontTop = carportHeightAt(p, D) + bh + 0.15;
 
   /* Site. */
-  parts.push(boxFrom('gravel', [-W / 2 - 0.4, -GROUND_DROP, -0.4], [W + 0.8, GROUND_DROP, D + 2.6]));
+  parts.push(...tagged('sol', carportFloor(p.floor, { x0: -W / 2 - 0.4, x1: W / 2 + 0.4, z0: -0.4, z1: D + 2.2 })));
   if (houseLeft) parts.push(...sideWall(-W / 2, -1, -1.6, D + 1.6, frontTop + 0.7, HOUSE_DEPTH));
   if (wallRight) parts.push(...sideWall(W / 2, 1, -0.4, D + 0.4, frontTop + 0.25, 0.22));
 
@@ -71,6 +87,16 @@ export function buildCarport(p: ResolvedCarport): SceneModel {
     for (const u of spread(u0 + 0.03, u1 - 0.03, ribs)) {
       parts.push(box('roof-steel', onRoof(u, L / 2, deck + 0.028), [0.045, 0.035, roofL], tilt));
     }
+  } else if (p.roof === 'insulated') {
+    // White steel underneath, foam between, painted steel on top with ribs wider apart than a deck.
+    parts.push(box('roof-lining', onRoof(uMid, L / 2, deck + 0.004), [roofW, 0.008, roofL], tilt));
+    parts.push(box('roof-core', onRoof(uMid, L / 2, deck + 0.008 + SANDWICH / 2), [roofW, SANDWICH, roofL], tilt));
+    const top = deck + 0.008 + SANDWICH;
+    parts.push(box('roof-steel', onRoof(uMid, L / 2, top + 0.006), [roofW, 0.012, roofL], tilt));
+    const ribs = Math.max(2, Math.round(roofW / 0.5) + 1);
+    for (const u of spread(u0 + 0.05, u1 - 0.05, ribs)) {
+      parts.push(box('roof-steel', onRoof(u, L / 2, top + 0.03), [0.09, 0.04, roofL], tilt));
+    }
   } else {
     parts.push(box('pv-back', onRoof(uMid, L / 2, deck + 0.006), [roofW, 0.012, roofL], tilt));
     const layout = solarLayout(roofW, roofL);
@@ -84,6 +110,31 @@ export function buildCarport(p: ResolvedCarport): SceneModel {
         ),
       );
     }
+  }
+
+  /* Two battens under the front beam, seen from the entrance, and the detector that lights them. */
+  if (p.led) {
+    const zLed = D - s - 0.1;
+    const yLed = carportHeightAt(p, zLed) - 0.03;
+    const length = Math.min(1.5, (W - 2 * s) * 0.32);
+    for (const x of [-W / 4, W / 4]) {
+      parts.push(...tagged('eclairage', [box('led-case', [x, yLed + 0.02, zLed], [length + 0.04, 0.03, 0.09]), box('led', [x, yLed - 0.005, zLed], [length, 0.03, 0.06])]));
+      // The batten hangs from the slope behind the beam.
+      parts.push(...tagged('eclairage', [-1, 1].map((side) => box('led-case', [x + side * length * 0.4, yLed + 0.02 + bh / 2, zLed], [0.012, bh, 0.012]))));
+    }
+    // What they light on the ground, between the cars and the entrance.
+    for (const x of [-W / 4, W / 4]) parts.push(...tagged('eclairage', [glow(x, 0.014, D + 0.15, length + 2.2, 3.4)]));
+    const [post] = f.posts.filter((q) => q.z > D / 2).sort((a, b) => b.x - a.x);
+    if (post) parts.push(...tagged('eclairage', [box('led-case', [post.x, Math.min(2.05, p.height - 0.1), post.z + s / 2 + 0.03], [0.07, 0.1, 0.06])]));
+  }
+
+  /* Gutter along the rear edge, the low one, and its pipe down the right corner. */
+  if (p.gutter) {
+    const [, y, z] = onRoof(0, (L - roofL) / 2, deck);
+    const zGutter = z - 0.06;
+    // Beside the post, where it can be seen, or against it when a wall closes that side.
+    const xPipe = Math.min(u1 - 0.05, W / 2 + 0.07);
+    parts.push(...tagged('gouttiere', gutterParts('roof-gutter', [{ a: [u0, y, zGutter], b: [u1, y, zGutter], yaw: Math.PI }], [{ x: xPipe, z: s / 2, top: [xPipe, y, zGutter] }])));
   }
 
   /* Cladded sides: horizontal boards up to the low eave. */
@@ -118,8 +169,11 @@ export function buildCarport(p: ResolvedCarport): SceneModel {
     materials: {
       ...pick(houseLeft ? ['wall', 'plinth', 'roof-edge'] : []),
       ...ROOF_MATERIALS,
+      ...FLOOR_MATERIALS,
       ...VEHICLE_MATERIALS,
       structure: structureMaterial(p.color, p.material === 'wood' ? 'wood' : 'metal'),
+      // In the colour of the structure, like its brackets.
+      'roof-gutter': { kind: 'solid', color: lighter(p.color), roughness: 0.4, castShadow: true, receiveShadow: true },
     },
     focus: { min: [-W / 2 - 0.2, 0, -0.2], max: [W / 2 + 0.2, frontTop, zFront] },
     bounds: {

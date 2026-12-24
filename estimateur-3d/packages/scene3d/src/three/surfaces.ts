@@ -20,7 +20,7 @@ export interface Surface {
   edge?: number;
   /** How far apart the tones of two boards may be, 0 to 1. */
   tone?: number;
-  matter?: 'glass' | 'pane' | undefined;
+  matter?: 'glass' | 'pane' | 'glow' | undefined;
 }
 
 /** Boards of one floor or one fence: enough to tell them apart, not to make a pattern. */
@@ -51,20 +51,23 @@ export const LAWNS = /^(lawn|lawn-new|turf-\d)$/;
 
 const WOOD = /^(decor-wood|cladding|cladding-board|batten|rafter|planter|stool-seat|entrance-door|door|floor|floor-alt|kitchen-floor|bath-floor|vanity|plant-room|plant-lid)$/;
 const CHROME = /^(chrome|sink-steel|bar-handle|handle-steel|grab-bar)$/;
-const METAL = /^(gutter|new-roof|new-roof-seam|bay-frame|pv-rail)$/;
+const METAL = /^(gutter|roof-gutter|new-roof|new-roof-seam|bay-frame|pv-rail|scaffold|drain)$/;
 /** Masonry and floors: pieces of one surface, whose drawing must not start again at every joint. */
-const RENDER = /^(wall|facade|masonry|render|chimney|decor-gable|road)$/;
+const RENDER = /^(wall|facade|masonry|render|chimney|decor-gable|road|new-slab|base-plate|old-yard|paver-edge)$/;
 const PAVED = /^(slab|pad|pavement|sidewalk|paving|decor-paving)$/;
 const STONE = /^(coping|stone-sill|masonry-cap|doorstep|deck-masonry|trim|chimney-cap)$/;
 
 export function surfaceOf(id: string, spec: MaterialSpec): Surface {
   if (spec.kind === 'glass') return { matter: 'glass' };
+  if (id === 'glow') return { matter: 'glow' };
   if (spec.kind !== 'solid' || spec.grain === 'ripple') return {};
   // Rooms seen through real windows: the light of the sky hardly gets there.
   if (/^interior-/.test(id)) return { color: id === 'interior-floor' ? '#7c5f45' : '#8f877c', env: 0.2, edge: 0 };
   if (RENDER.test(id) || spec.grain === 'stucco') return { pattern: 'render', across: true, edge: 0, env: 0.3 };
   if (id === 'gravel' || id === 'yard' || spec.grain === 'aggregate') return { pattern: 'gravel', across: true, edge: 0, env: 0.2 };
   if (PAVED.test(id)) return { pattern: 'paving', across: true, edge: 0, env: 0.4, roughness: 0.85 };
+  if (id === 'pavers') return { pattern: 'pavers', across: true, edge: 0, env: 0.35, roughness: 0.9 };
+  if (id === 'floor-tile') return { pattern: 'stone', across: true, edge: 0, env: 0.8, roughness: 0.42 };
   if (STONE.test(id)) return { pattern: 'stone', across: true, edge: 0.008, env: 0.5, roughness: 0.8 };
   // The flat roof of a recent house is a membrane, not a covering.
   if (id === 'roof' && hsl(spec.color).s < 0.301) return { env: 0.4 };

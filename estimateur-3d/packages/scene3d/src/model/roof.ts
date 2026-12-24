@@ -10,7 +10,8 @@ import type { ResolvedRoof } from '../params';
 import { GROUND_DROP, SITE_COLORS, pick } from './common';
 import { COVERINGS } from './roofing';
 import type { MaterialSpec, Part, PolyPart, SceneModel, Vec3 } from './parts';
-import { box, DEG, placeParts, wedge } from './parts';
+import { box, boxFrom, cylinder, DEG, placeParts, tagged, wedge } from './parts';
+import { segmentCylinder } from './roof-parts';
 
 export const ROOF_MATERIALS: Record<string, MaterialSpec> = {
   tiles: { kind: 'solid', color: '#a65b40', roughness: 0.85, castShadow: true, receiveShadow: true },
@@ -20,7 +21,37 @@ export const ROOF_MATERIALS: Record<string, MaterialSpec> = {
   opening: { kind: 'solid', color: '#56616b', roughness: 0.5, receiveShadow: true },
   battery: { kind: 'solid', color: '#eceeef', roughness: 0.4, castShadow: true, receiveShadow: true },
   arrow: { kind: 'solid', color: '#c8452f', roughness: 0.7, receiveShadow: true },
+  scaffold: { kind: 'solid', color: '#c2c8cc', roughness: 0.4, castShadow: true, receiveShadow: true },
+  'scaffold-deck': { kind: 'solid', color: '#b98f5c', roughness: 0.85, castShadow: true, receiveShadow: true, surface: 'wood' },
+  'bird-guard': { kind: 'solid', color: '#33383d', roughness: 0.7, castShadow: true },
 };
+
+/** Scaffolding along the eave, in the frame of the house: two rows of uprights, a platform to work from, rails above the eave. */
+function scaffoldParts(width: number, z0: number, eave: number): Part[] {
+  const parts: Part[] = [];
+  const depth = 0.85;
+  const z1 = z0 + depth;
+  const half = width / 2;
+  const bays = Math.max(2, Math.ceil(width / 2.5));
+  const deck = eave - 0.85;
+  const top = eave + 0.95;
+  const tube = 0.055;
+  const xs = Array.from({ length: bays + 1 }, (_, i) => -half + tube / 2 + (i * (width - tube)) / bays);
+  for (const x of xs) {
+    for (const z of [z0, z1]) {
+      const height = z === z1 ? top : deck + 0.12;
+      parts.push(cylinder('scaffold', [x, height / 2, z], [tube, height, tube]));
+      parts.push(boxFrom('scaffold', [x - 0.08, 0, z - 0.08], [0.16, 0.02, 0.16]));
+    }
+    parts.push(segmentCylinder('scaffold', [x, deck - 0.05, z0], [x, deck - 0.05, z1], tube));
+  }
+  parts.push(boxFrom('scaffold-deck', [-half, deck - 0.02, z0 + 0.03], [width, 0.045, depth - 0.06]));
+  parts.push(boxFrom('scaffold-deck', [-half, deck + 0.025, z1 - 0.045], [width, 0.15, 0.025]));
+  for (const y of [deck + 0.5, deck + 1, top - 0.03]) parts.push(segmentCylinder('scaffold', [-half, y, z1], [half, y, z1], 0.045));
+  // Braces in the end bays only: the door stays free.
+  for (const [a, b] of [[xs[0], xs[1]], [xs[bays], xs[bays - 1]]] as Array<[number, number]>) parts.push(segmentCylinder('scaffold', [a, 0.15, z1], [b, deck - 0.1, z1], 0.045));
+  return tagged('echafaudage', parts);
+}
 
 /** Turns polygons of the house frame by `yaw` (radians) about the origin. */
 function placePolys(polys: readonly PolyPart[], yaw: number): PolyPart[] {
@@ -120,14 +151,32 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
     const lift = ROOF.rail + thick / 2;
     // On a hip face the modules sit above the extruded roof; elsewhere the slab top is the face plane.
     const base = L.shape === 'hip' ? t : 0;
-    for (const c of panels.centers) {
+    const { moduleU, moduleV, centers } = panels;
+    for (const c of centers) {
       const [, y, z] = along(c.v, base + lift);
-      house.push(box('pv-module', [c.u, y, z], [panels.moduleU, thick, panels.moduleV], [pitch, 0, 0]));
+      house.push(box('pv-module', [c.u, y, z], [moduleU, thick, moduleV], [pitch, 0, 0]));
+    }
+    if (p.birdGuard) {
+      // Closes the gap under every edge that has no other module beside it.
+      const near = (u: number, v: number): boolean => centers.some((q) => Math.abs(q.u - u) < moduleU * 0.55 && Math.abs(q.v - v) < moduleV * 0.55);
+      const guard = (u: number, v: number, s: Vec3): void => {
+        const [, y, z] = along(v, base + ROOF.rail / 2 + 0.01);
+        house.push(...tagged('grille', [box('bird-guard', [u, y, z], s, [pitch, 0, 0])]));
+      };
+      const [du, dv] = [moduleU + SOLAR_MODULE.gap, moduleV + SOLAR_MODULE.gap];
+      for (const c of centers) {
+        for (const side of [-1, 1]) {
+          if (!near(c.u + side * du, c.v)) guard(c.u + side * (moduleU / 2 + 0.012), c.v, [0.012, ROOF.rail + 0.02, moduleV + 0.03]);
+          if (!near(c.u, c.v + side * dv)) guard(c.u, c.v + side * (moduleV / 2 + 0.012), [moduleU + 0.03, ROOF.rail + 0.02, 0.012]);
+        }
+      }
     }
   }
 
   /* Battery against the right side wall, near the front. */
   if (p.battery) house.push(box('battery', [W / 2 + 0.14, 0.6, D / 2 - 0.9], [0.24, 1.2, 0.7]));
+
+  if (p.scaffold) house.push(...scaffoldParts(W, D / 2 + 0.32, H));
 
   /* House turned to its facing. The arrow sits at the front right of the house, as the camera
      sees it whatever the facing, but always points south (+Z). */

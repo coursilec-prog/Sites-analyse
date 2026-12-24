@@ -82,8 +82,9 @@ export function describePergola(p: ResolvedPergola): string {
     .filter((side) => p.sides[side] !== 'none')
     .map((side) => `${sideNames[side]} fermé${side === 'left' || side === 'right' ? '' : 'e'} par ${CLOSURE_TEXT[p.sides[side] as Exclude<SideClosure, 'none'>]}`);
   if (closed.length) sentences.push(`${capitalize(list(closed))}.`);
-  const options = [p.led ? 'éclairage LED' : '', p.heater ? 'chauffage infrarouge' : ''].filter(Boolean);
+  const options = [p.led ? 'éclairage LED' : '', p.heater ? 'chauffage infrarouge' : '', p.sensors ? 'capteurs de pluie et de vent' : ''].filter(Boolean);
   if (options.length) sentences.push(`${capitalize(list(options))}.`);
+  if (p.base !== 'terrace') sentences.push(p.base === 'pads' ? 'Un plot de béton sous chaque poteau.' : 'Dalle de béton sous la pergola.');
   return sentences.join(' ');
 }
 
@@ -101,8 +102,12 @@ export function describeCarport(p: ResolvedCarport): string {
     const modules = solarLayout(roof.width, roof.length).count;
     sentences.push(`Toit en pente de ${frame.pitch}° couvert de ${plural(modules, 'module photovoltaïque', 'modules photovoltaïques')}.`);
   } else {
-    sentences.push(`Toit en ${p.roof === 'polycarbonate' ? 'polycarbonate' : 'bac acier'}, en pente de ${frame.pitch}°.`);
+    const covering = { polycarbonate: 'polycarbonate', 'steel-deck': 'bac acier', insulated: 'panneaux isolés' }[p.roof];
+    sentences.push(`Toit en ${covering}, en pente de ${frame.pitch}°.`);
   }
+  if (p.floor !== 'gravel') sentences.push(`Sol ${{ yard: 'existant', concrete: 'en dalle de béton', pavers: 'en pavés' }[p.floor]}.`);
+  const fitted = [p.gutter ? "gouttière et descente à l'arrière" : '', p.led ? 'deux réglettes LED et leur détecteur' : ''].filter(Boolean);
+  if (fitted.length) sentences.push(`${capitalize(list(fitted))}.`);
   const walls = [
     p.sideWalls.left ? 'côté gauche' : '',
     p.sideWalls.right ? 'côté droit' : '',
@@ -123,6 +128,15 @@ export function describeVeranda(p: ResolvedVeranda): string {
   const roof = { glass: 'en verre', polycarbonate: 'en polycarbonate', insulated: 'plein isolé', mixed: 'mixte (panneaux pleins et vitrages)' }[p.roof];
   const opening = { sliding: 'coulissant', pocket: 'à galandage', hinged: 'à frappe' }[p.opening];
   const openingPlural = { sliding: 'coulissants', pocket: 'à galandage', hinged: 'à frappe' }[p.opening];
+  const comfort = [
+    p.floor === 'slab' ? 'dalle de béton neuve' : '',
+    p.tiles ? 'carrelage au sol' : '',
+    p.glazing === 'solar' ? 'vitrages à contrôle solaire' : p.glazing === 'triple' ? 'triple vitrage' : '',
+    p.blinds ? 'stores de toiture' : '',
+    p.shutters ? 'volets roulants' : '',
+    p.radiators > 0 ? plural(p.radiators, 'radiateur') : '',
+    p.spots ? 'spots sous les chevrons' : '',
+  ].filter(Boolean);
   return [
     `Véranda ${shape}, ${metres(p.width)} de large sur ${metres(p.depth)} d'avancée ` +
       `(environ ${formatNumber(layout.area, 1)}${NBSP}m²), structure en ${structure} ${colorName(p.color)}.`,
@@ -130,6 +144,7 @@ export function describeVeranda(p: ResolvedVeranda): string {
       `à ${metres(p.eaveHeight)} en bas de pente.`,
     `Face avant à ${p.leaves}${NBSP}${p.leaves > 1 ? `vantaux ${openingPlural}` : `vantail ${opening}`}` +
       (p.openAmount > 0.01 ? `, ouverts à ${formatNumber(p.openAmount * 100, 0)}${NBSP}%.` : '.'),
+    ...(comfort.length ? [`${capitalize(list(comfort))}.`] : []),
   ].join(' ');
 }
 
@@ -152,10 +167,12 @@ export function describeFence(p: ResolvedFence): string {
   if (p.gate) {
     const style = { solid: 'plein', open: 'ajouré', 'semi-open': 'semi-ajouré' }[p.gate.style];
     const state = p.gate.open < 0.01 ? 'fermé' : `ouvert à ${formatNumber(p.gate.open * 100, 0)}${NBSP}%`;
-    sentences.push(`Portail ${p.gate.kind === 'swing' ? 'battant' : 'coulissant'} ${style} de ${metres(p.gate.width)}, ${state}.`);
+    sentences.push(`Portail ${p.gate.kind === 'swing' ? 'battant' : 'coulissant'} ${style} de ${metres(p.gate.width)}${p.gate.motor ? ', motorisé' : ''}, ${state}.`);
   }
   if (p.pedestrianGate) sentences.push('Portillon piéton.');
   if (p.gate || p.pedestrianGate) sentences.push(p.pillars ? 'Piliers maçonnés.' : 'Poteaux métalliques.');
+  if (p.basePlates) sentences.push(`Plaques de béton de 25${NBSP}cm sous les panneaux.`);
+  if (p.slope) sentences.push('Terrain en pente, panneaux posés en paliers.');
   const notice = fenceNotice(p);
   if (notice) sentences.push(notice);
   return sentences.join(' ');
@@ -286,6 +303,8 @@ export function describeTerrace(p: ResolvedTerrace): string {
       railing.drawn > 0 ? `garde-corps sur ${metres(railing.drawn)}` : '',
       spots > 0 ? plural(spots, 'spot encastré', 'spots encastrés') : '',
       planterLayout(p) ? 'jardinière' : '',
+      p.drain ? 'caniveau au pied de la façade' : '',
+      p.slab && !p.raised ? 'pose sur dalle de béton' : '',
     ].filter(Boolean);
     if (extras.length) sentences.push(`${capitalize(list(extras))}.`);
   }
@@ -406,8 +425,8 @@ export function describeHouseEnergy(p: ResolvedHouseEnergy): string {
       ? `unité extérieure à ${plural(layout.unit.fans, 'ventilateur', 'ventilateurs')} sur le balcon`
       : `unité extérieure à ${plural(layout.unit.fans, 'ventilateur', 'ventilateurs')} contre le mur de droite, à ${metres(p.neighbourDistance)} de la haie en limite de propriété`,
   ];
-  const corner = [p.hotWaterTank ? "ballon d'eau chaude" : null, p.unitType === 'split' ? 'module intérieur' : null].filter(Boolean);
-  if (corner.length > 0) parts.push(`${corner.join(' et ')} dans le coin technique`);
+  const corner = [p.hotWaterTank ? "ballon d'eau chaude" : null, p.bufferTank ? 'ballon tampon' : null, p.unitType === 'split' ? 'module intérieur' : null].filter(Boolean);
+  if (corner.length > 0) parts.push(`${list(corner as string[])} dans le coin technique`);
   parts.push(p.emitters === 'underfloor' ? 'plancher chauffant' : plural(layout.radiators.length, 'radiateur', 'radiateurs'));
   if (p.oldHeating !== 'none') parts.push(p.oldHeating === 'boiler-and-tank' ? 'ancienne chaudière et cuve à fioul en gris, à déposer' : 'ancienne chaudière en gris, à déposer');
   return `${parts.join(`${NBSP}; `)}.`;
@@ -474,6 +493,8 @@ export function describeRoof(p: ResolvedRoof): string {
     );
   }
   if (p.battery) parts.push('batterie de stockage contre le mur de droite');
+  if (p.birdGuard && p.roofShape !== 'flat') parts.push('grille autour des panneaux contre les oiseaux');
+  if (p.scaffold) parts.push('échafaudage devant la façade');
   parts.push('flèche rouge au sol vers le sud');
   return `${parts.join(`${NBSP}; `)}.`;
 }

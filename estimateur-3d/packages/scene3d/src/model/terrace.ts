@@ -19,7 +19,7 @@ import {
   terraceZones,
 } from '../layout/ground';
 import { boardLayout, concreteBays, pathPieces, tileLayout } from '../layout/ground-detail';
-import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, facade, pick, structureMaterial } from './common';
+import { FLOOR_MATERIALS, GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, facade, pick, structureMaterial } from './common';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
 import { box, boxFrom, cylinder, tagged } from './parts';
 
@@ -124,6 +124,16 @@ export function buildTerrace(p: ResolvedTerrace): SceneModel {
     const edges = freeEdges(p);
     const t = decking ? DECK.boardThickness : concrete ? 0 : DECK.tileThickness;
     const slab = 0.12;
+    // A low deck on a slab: the concrete shows all around, and the deck stands on it.
+    const onSlab = p.slab && !p.raised && !concrete;
+    const foot = onSlab ? gy + 0.075 : gy;
+    if (onSlab) {
+      const over = 0.13;
+      for (const z of zones) {
+        const [x0, x1] = [z.x0 - (z.x0 > -L / 2 + 0.01 ? 0 : over), z.x1 + over];
+        parts.push(...tagged('dalle', [boxFrom('new-slab', [x0, gy - 0.05, z.z0], [x1 - x0, 0.05 + foot - gy, z.z1 - z.z0 + over])]));
+      }
+    }
 
     /* Body of the terrace and its surface. */
     for (const z of zones) {
@@ -137,7 +147,7 @@ export function buildTerrace(p: ResolvedTerrace): SceneModel {
         const zs = spaced(z.z0 + 0.3, z.z1 - 0.12, Math.max(2, Math.ceil(d / DECK.postSpacing) + 1));
         for (const x of xs) for (const zz of zs) parts.push(boxFrom('deck-frame', [x - 0.045, gy, zz - 0.045], [0.09, joistBottom - gy, 0.09]));
       } else if (decking) {
-        parts.push(boxFrom('deck-joint', [z.x0, gy, z.z0], [w, top - t - gy, d]));
+        parts.push(boxFrom('deck-joint', [z.x0, foot, z.z0], [w, top - t - foot, d]));
       } else if (p.raised) {
         // Masonry platform, the slab or the tiles on top.
         const base = concrete ? top - slab : top - t;
@@ -146,12 +156,12 @@ export function buildTerrace(p: ResolvedTerrace): SceneModel {
       } else if (concrete) {
         parts.push(boxFrom('concrete', [z.x0, gy, z.z0], [w, top - 0.005 - gy, d]));
       } else {
-        parts.push(boxFrom('deck-joint', [z.x0, gy, z.z0], [w, top - t - gy, d]));
+        parts.push(boxFrom('deck-joint', [z.x0, foot, z.z0], [w, top - t - foot, d]));
       }
     }
     if (decking) {
       for (const b of boardLayout(p)) parts.push(box(`deck-${b.tone}`, [(b.x0 + b.x1) / 2, top - t / 2, b.z], [b.x1 - b.x0, t, b.w]));
-      const y0 = p.raised ? top - t - DECK.joistHeight - 0.03 : gy + 0.01;
+      const y0 = p.raised ? top - t - DECK.joistHeight - 0.03 : foot + 0.01;
       parts.push(...fascia(edges, y0, top, 'deck-1'));
     } else if (concrete) {
       // Exposed-aggregate bays between saw cuts, the cuts as dark grooves.
@@ -188,6 +198,19 @@ export function buildTerrace(p: ResolvedTerrace): SceneModel {
         }
       }
       parts.push(...tagged('marches', steps));
+    }
+
+    /* Channel drain at the foot of the facade, in front of the French window: its frame and the bars of its grating. */
+    if (p.drain) {
+      const length = Math.min(5, doorSpan - 0.1);
+      const x0 = Math.max(-L / 2 + 0.05, Math.min(doorX - length / 2, L / 2 - 0.05 - length));
+      const [z0, wide] = [0.03, 0.15];
+      const bars = Math.round(length / 0.05);
+      parts.push(...tagged('caniveau', [
+        boxFrom('drain-slot', [x0, top - 0.004, z0], [length, 0.008, wide]),
+        ...[z0, z0 + wide - 0.016].map((z) => boxFrom('drain', [x0, top - 0.004, z], [length, 0.014, 0.016])),
+        ...Array.from({ length: bars + 1 }, (_, i) => box('drain', [x0 + 0.01 + (i * (length - 0.02)) / bars, top + 0.004, z0 + wide / 2], [0.02, 0.01, wide - 0.03])),
+      ]));
     }
 
     /* Railing: posts, handrail, bottom rail and balusters every 11 cm. */
@@ -271,6 +294,9 @@ export function buildTerrace(p: ResolvedTerrace): SceneModel {
   const pathTones = PATH_TONES[p.path && p.path.material !== 'gravel' ? p.path.material : 'pavers'];
   const materials: Record<string, MaterialSpec> = {
     ...pick(['wall', 'plinth', 'roof-edge', 'window-frame', 'window']),
+    ...FLOOR_MATERIALS,
+    drain: { kind: 'solid', color: '#c3c8cb', roughness: 0.4, receiveShadow: true },
+    'drain-slot': flat('#2f3336'),
     'deck-0': { ...solid(covering.tones[0], covering.roughness), ...(decking ? { surface: 'wood' as const } : {}) },
     'deck-1': { ...solid(covering.tones[1], covering.roughness), ...(decking ? { surface: 'wood' as const } : {}) },
     'deck-2': { ...solid(covering.tones[2], covering.roughness), ...(decking ? { surface: 'wood' as const } : {}) },

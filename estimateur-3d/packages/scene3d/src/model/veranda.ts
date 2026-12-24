@@ -2,9 +2,10 @@ import type { ResolvedVeranda } from '../params';
 import type { VerandaOpening } from '../types';
 import { rafterEnd, verandaHeightAt, verandaLayout } from '../layout/glazed';
 import { spread } from '../layout/frame';
-import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, facade, pick, structureMaterial } from './common';
+import { FLOOR_MATERIALS, GLOW, GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, castSlab, facade, glow, lighter, pick, structureMaterial, tiledFloor } from './common';
+import type { Plan } from './common';
 import type { MaterialSpec, Part, PolyPart, SceneModel } from './parts';
-import { DEG, box, boxFrom, placeParts, wedge } from './parts';
+import { DEG, box, boxFrom, cylinder, placeParts, tagged, wedge } from './parts';
 
 const HALF_PI = Math.PI / 2;
 const GLASS = 0.012;
@@ -12,6 +13,21 @@ const GLASS = 0.012;
 const ROOF_MATERIALS: Record<string, MaterialSpec> = {
   'roof-poly': { kind: 'translucent', color: '#e6edf0', opacity: 0.72 },
   'roof-panel': { kind: 'solid', color: '#e4e5e3', roughness: 0.6, castShadow: true, receiveShadow: true },
+};
+
+const COMFORT_MATERIALS: Record<string, MaterialSpec> = {
+  blind: { kind: 'solid', color: '#d9bf92', roughness: 1, castShadow: true, receiveShadow: true },
+  'blind-bar': { kind: 'solid', color: '#8d8472', roughness: 0.5 },
+  radiator: { kind: 'solid', color: '#f7f6f2', roughness: 0.4, castShadow: true, receiveShadow: true },
+  'radiator-line': { kind: 'solid', color: '#c9c7c0', roughness: 0.6 },
+  spot: { kind: 'emissive', color: '#ffe9bd' },
+  glow: GLOW,
+};
+
+/** Panes of the walls that are not clear: tinted against the sun, or three sheets thick and greener at the edge. */
+const FACADE_GLASS: Record<Exclude<ResolvedVeranda['glazing'], 'double'>, MaterialSpec> = {
+  solar: { kind: 'glass', color: '#6f8f9c', opacity: 0.52 },
+  triple: { kind: 'glass', color: '#a9d0bd', opacity: 0.4 },
 };
 
 /*
@@ -105,6 +121,46 @@ function leafRun(len: number, h: number, t: number, leaves: number, opening: Ver
   return parts;
 }
 
+/** Shutters along a face in the frame above, seen from the outside (z > 0): case, guides, slats a quarter of the way down. */
+function shutterRun(len: number, eave: number): Part[] {
+  const parts: Part[] = [];
+  const count = Math.max(1, Math.ceil(len / 3 - 0.05));
+  const w = len / count;
+  const [box0, depth] = [0.17, 0.15];
+  const under = eave - 0.04 - box0;
+  const down = under * 0.3;
+  for (let i = 0; i < count; i++) {
+    const x = (i + 0.5) * w;
+    parts.push(box('shutter', [x, under + box0 / 2, depth / 2], [w - 0.01, box0, depth]));
+    for (const side of [-1, 1]) parts.push(box('shutter', [x + side * (w / 2 - 0.03), under / 2, 0.035], [0.05, under, 0.05]));
+    parts.push(box('shutter-slat', [x, under - down / 2, 0.035], [w - 0.11, down, 0.014]));
+    const slats = Math.round(down / 0.09);
+    for (let k = 1; k <= slats; k++) parts.push(box('shutter', [x, under - (k * down) / slats, 0.043], [w - 0.11, k === slats ? 0.03 : 0.008, 0.006]));
+  }
+  return tagged('volets', parts);
+}
+
+/** One radiator, its back in the plane z = 0. */
+function radiator(w: number, h: number): Part[] {
+  const fins = Math.round(w / 0.11);
+  return [
+    box('radiator', [0, 0.14 + h / 2, 0.06], [w, h, 0.09]),
+    ...Array.from({ length: fins - 1 }, (_, i) => box('radiator-line', [-w / 2 + ((i + 1) * w) / fins, 0.14 + h / 2, 0.107], [0.012, h - 0.08, 0.006])),
+  ];
+}
+
+/** The first radiator stands along the panes of the right side, where the cold comes in; the others against the house, on each side of its door. */
+function radiatorParts(count: number, W: number, D: number, doorWidth: number, section: number, open: boolean): Part[] {
+  const free = (W - doorWidth) / 2 - section - 0.12;
+  // Beside a wide door there is only room for a tall and narrow one.
+  const [w, h] = free > 0.68 ? [Math.min(0.95, free), 0.58] : [Math.max(0.34, Math.min(0.5, free)), 1.5];
+  const aside = doorWidth / 2 + 0.08 + free / 2;
+  const along = placeParts(radiator(Math.min(1.1, D * 0.4), 0.58), [W / 2 - section - 0.02, 0, D * 0.6], -HALF_PI);
+  const beside = [aside, -aside].map((x) => placeParts(radiator(w, h), [x, 0, 0.012], 0));
+  // A veranda that turns the corner has no pane there.
+  return tagged('chauffage', (open ? [...beside, placeParts(radiator(0.95, 0.58), [-W / 2 + section + 0.02, 0, D * 0.6], HALF_PI)] : [along, ...beside]).slice(0, count).flat());
+}
+
 export function buildVeranda(p: ResolvedVeranda): SceneModel {
   const L = verandaLayout(p);
   const t = L.section;
@@ -122,17 +178,24 @@ export function buildVeranda(p: ResolvedVeranda): SceneModel {
   const polys: PolyPart[] = [];
 
   /* House and floor. */
+  const doorWidth = Math.min(2.4, W - 0.8);
   parts.push(
     ...facade({
       x0: -W / 2 - 2.4,
       x1: lShape ? W / 2 : W / 2 + 2.4,
       height: Hr + 0.9,
-      opening: { x: 0, width: Math.min(2.4, W - 0.8), height: 2.05 },
+      opening: { x: 0, width: doorWidth, height: 2.05 },
     }),
   );
   const xRight = lShape ? W / 2 + D : W / 2;
-  parts.push(boxFrom('slab', [-W / 2 - 0.3, -GROUND_DROP, 0], [xRight + W / 2 + 0.6, GROUND_DROP, D + 0.3]));
-  if (lShape) parts.push(boxFrom('slab', [W / 2, -GROUND_DROP, -Lw - 0.3], [D + 0.3, GROUND_DROP, Lw + 0.3]));
+  const cast = p.floor === 'slab';
+  const plates: Plan[] = [{ x0: -W / 2 - 0.3, x1: xRight + 0.3, z0: 0, z1: D + 0.3 }];
+  if (lShape) plates.push({ x0: W / 2, x1: xRight + 0.3, z0: -Lw - 0.3, z1: 0 });
+  for (const plate of plates) parts.push(...(cast ? tagged('dalle', castSlab(plate)) : [boxFrom('slab', [plate.x0, -GROUND_DROP, plate.z0], [plate.x1 - plate.x0, GROUND_DROP, plate.z1 - plate.z0])]));
+  if (p.tiles) {
+    parts.push(...tagged('carrelage', tiledFloor({ x0: -W / 2 + t, x1: xRight - t, z0: 0.01, z1: D - t }, 0.012)));
+    if (lShape) parts.push(...tagged('carrelage', tiledFloor({ x0: W / 2 + t, x1: xRight - t, z0: -Lw + t, z1: 0.01 }, 0.012)));
+  }
 
   /* Vertical faces. */
   const sideLen = D - cut;
@@ -162,6 +225,26 @@ export function buildVeranda(p: ResolvedVeranda): SceneModel {
     parts.push(box('structure', [W / 2 + D + 0.03, He + 0.02, (D - Lw) / 2], [0.13, 0.1, outer + 0.08]));
     parts.push(box('structure', [W / 2 + t / 2, Hr - t / 2, -Lw / 2], [t, t, Lw]));
   }
+
+  /* The panes of the walls, when they are not the clear ones of the roof. */
+  const tinted = p.glazing === 'double' ? null : FACADE_GLASS[p.glazing];
+  if (tinted) {
+    for (const [i, part] of parts.entries()) {
+      if (part.mat !== 'glass') continue;
+      const s = part.s;
+      const thin = Math.min(s[0], s[2]);
+      const size = (at: number): number => (s[at] === thin && p.glazing === 'triple' ? 0.036 : (s[at] as number));
+      parts[i] = { ...part, mat: 'facade-glass', s: [size(0), s[1], size(2)] };
+    }
+  }
+
+  /* Comfort: shutters outside, radiators, blinds and lights under the rafters. */
+  if (p.shutters) {
+    parts.push(...placeParts(shutterRun(L.frontWidth, He), [frontX0, 0, D], 0));
+    parts.push(...placeParts(shutterRun(sideLen, He), [-W / 2, 0, 0], -HALF_PI));
+    if (!lShape) parts.push(...placeParts(shutterRun(sideLen, He), [W / 2, 0, sideLen], HALF_PI));
+  }
+  parts.push(...radiatorParts(p.radiators, W, D, doorWidth, t, lShape));
 
   /* Roof: rafters, then the covering between them. */
   const rw = t * 0.7;
@@ -230,7 +313,35 @@ export function buildVeranda(p: ResolvedVeranda): SceneModel {
     });
   }
 
+  /** Point under the main roof, `below` metres from the underside of its rafters. */
+  const underRoof = (z: number, below: number): number => Hr - z * tan + lift - t / 2 / cos - below;
+  const inner = L.rafterXs.filter((x) => rafterEnd(p, cut, x) === D);
+  if (p.blinds) {
+    // Drawn from the wall: what is left open lets the room show.
+    const [z0, z1] = [t + 0.05, t + 0.05 + (D - 2 * t - 0.1) * 0.72];
+    const zMid = (z0 + z1) / 2;
+    inner.forEach((x0, i) => {
+      const x1 = inner[i + 1];
+      if (x1 === undefined) return;
+      const x = (x0 + x1) / 2;
+      parts.push(...tagged('stores', [
+        box('blind', [x, underRoof(zMid, 0.03), zMid], [x1 - x0 - 0.03, 0.008, (z1 - z0) / cos], [phi, 0, 0]),
+        box('blind-bar', [x, underRoof(z1, 0.03), z1], [x1 - x0 - 0.02, 0.03, 0.035], [phi, 0, 0]),
+      ]));
+    });
+  }
+  if (p.spots) {
+    const lit = inner.length > 3 ? inner.filter((_, i) => i % 2 === 1 && i < inner.length - 1) : inner.slice(1, -1);
+    const rows = spread(D * 0.24, D * 0.76, D > 3.4 ? 3 : 2);
+    for (const x of lit.length > 0 ? lit : [0]) {
+      for (const z of rows) {
+        parts.push(...tagged('eclairage', [cylinder('spot', [x, underRoof(z, 0.012), z], [0.1, 0.024, 0.1], [phi, 0, 0]), glow(x, 0.016, z, 1.9)]));
+      }
+    }
+  }
+
   const finish = p.structure === 'wood' ? 'wood' : p.structure === 'pvc' ? 'pvc' : 'metal';
+  const shutter = structureMaterial(p.structure === 'wood' ? '#e9e5dc' : p.color, 'metal');
   const zBack = lShape ? -Lw - 0.1 : -0.1;
   return {
     parts,
@@ -238,6 +349,11 @@ export function buildVeranda(p: ResolvedVeranda): SceneModel {
     materials: {
       ...pick(['slab', 'glass', 'wall', 'plinth', 'roof-edge', 'window-frame', 'window']),
       ...ROOF_MATERIALS,
+      ...FLOOR_MATERIALS,
+      ...COMFORT_MATERIALS,
+      ...(tinted ? { 'facade-glass': tinted } : {}),
+      shutter,
+      'shutter-slat': { ...shutter, color: lighter(shutter.color) },
       structure: structureMaterial(p.color, finish),
     },
     focus: { min: [-W / 2 - 0.15, 0, zBack], max: [xRight + 0.15, Hr + 0.1, D + 0.3] },

@@ -19,7 +19,9 @@ const AROUND: Margins = { left: 1.9, back: 1.1, right: 1, front: 1.1 };
 const ROOM: Margins = { left: 0.2, back: 0.2, right: 0.2, front: 0.2 };
 
 /** Drawn at the level of the ground: it neither stands on the block nor makes it larger. */
-const FLAT = /^(road|sidewalk|line|pavement|paving|gravel|lawn|yard|decor-paving|decor-stone|arrow|measure)$/;
+const FLAT = /^(road|sidewalk|line|pavement|paving|pavers|paver-edge|gravel|lawn|yard|old-yard|decor-paving|decor-stone|arrow|measure)$/;
+/** The same for a floor laid with the project, whatever it is made of. */
+const isFlat = ({ mat, tag }: { mat: string; tag?: string }): boolean => FLAT.test(mat) || tag === 'sol';
 export const isLawn = ({ ground }: SceneModel): boolean => ground.color === SITE_COLORS.lawn || ground.color === SITE_COLORS.meadow;
 
 const round = (v: number): number => Math.round(v * 20) / 20;
@@ -37,7 +39,7 @@ export function landOf(model: SceneModel, ground: number, street = false): Land 
   for (const part of model.parts) {
     const print = printOf(part);
     low = Math.min(low, print.y0);
-    if (FLAT.test(part.mat)) continue;
+    if (isFlat(part)) continue;
     if (!endless) {
       lo[0] = Math.min(lo[0] as number, print.x0);
       hi[0] = Math.max(hi[0] as number, print.x1);
@@ -81,7 +83,7 @@ export function hullOf(points: Iterable<Vec3>): Vec3[] {
 function frameOf(parts: readonly Part[], polys: readonly PolyPart[], { min, max, depth }: Land, ground: number): Vec3[] {
   const points: Vec3[] = [];
   for (const x of [min[0], max[0]]) for (const z of [min[1], max[1]]) points.push([x, ground, z], [x, ground - depth, z]);
-  for (const part of [...parts, ...polys]) if (!FLAT.test(part.mat)) points.push(...cornersOf(part));
+  for (const part of [...parts, ...polys]) if (!isFlat(part)) points.push(...cornersOf(part));
   return hullOf(points);
 }
 
@@ -106,7 +108,7 @@ function cut(part: Part, print: Print, { min, max }: Land, inset: number): Part 
 /** The arrow that shows the south, beside the house rather than out in the garden. */
 function nearer(parts: readonly Part[]): Part[] {
   const arrow = parts.filter((part) => part.mat === 'arrow');
-  const others = parts.filter((part) => !FLAT.test(part.mat)).map(printOf);
+  const others = parts.filter((part) => !isFlat(part)).map(printOf);
   if (!arrow.length || !others.length) return [...parts];
   const prints = arrow.map(printOf);
   const dx = Math.max(...others.map((print) => print.x1)) + 0.12 - Math.min(...prints.map((print) => print.x0));

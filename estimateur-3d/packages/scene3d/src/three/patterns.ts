@@ -3,7 +3,7 @@ import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 import type { Texture } from 'three';
 import { random } from './random';
 
-export type Pattern = 'clay-tile' | 'flat-tile' | 'slate' | 'shingle' | 'wood' | 'solar' | 'render' | 'stone' | 'paving' | 'gravel' | 'gloss';
+export type Pattern = 'clay-tile' | 'flat-tile' | 'slate' | 'shingle' | 'wood' | 'solar' | 'render' | 'stone' | 'paving' | 'pavers' | 'gravel' | 'gloss';
 
 /** When a drawing is made: at once, or while the graphics card is busy with its programs. */
 export type Later = (job: () => void) => void;
@@ -220,6 +220,26 @@ function stone(slabs: number): (ctx: Pen, next: Dice) => void {
   };
 }
 
+/** Small concrete pavers, 20 by 10 cm, in a running bond: each on its own shade, its edges worn round. */
+function pavers(ctx: Pen, next: Dice): void {
+  const [cols, rows] = [6, 12];
+  const [w, h] = [SIDE / cols, SIDE / rows];
+  fill(ctx, '#8d857b');
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const tone = tint(212 + next() * 40, (next() - 0.3) * 14);
+      // The paver that crosses the right edge comes back on the left.
+      for (const x of r % 2 === 0 ? [c * w] : [c * w + w / 2, c * w + w / 2 - SIDE]) {
+        fill(ctx, tone, x + 1.8, r * h + 1.8, w - 3.6, h - 3.6);
+        fill(ctx, 'rgba(255,255,255,.3)', x + 1.8, r * h + 1.8, w - 3.6, 2);
+        fill(ctx, 'rgba(50,42,34,.22)', x + 1.8, (r + 1) * h - 4.4, w - 3.6, 2.6);
+      }
+    }
+  }
+  clouds(ctx, next, 9, 0.05);
+  grain(ctx, next, 0.08);
+}
+
 /** Pebbles side by side, each on its own shade. */
 function gravel(ctx: Pen, next: Dice): void {
   fill(ctx, '#aaa298');
@@ -261,6 +281,7 @@ const DRAWINGS: Record<Pattern, readonly [(ctx: Pen, next: Dice) => void, number
   render: [render, 2.4, 1207],
   stone: [stone(1), 1.6, 3111],
   paving: [stone(3), 1.8, 3113],
+  pavers: [pavers, 1.2, 7411],
   gravel: [gravel, 1.2, 6021],
   gloss: [gloss, 1, 1],
 };

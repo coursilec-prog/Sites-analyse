@@ -44,12 +44,14 @@ export interface BathroomLayout {
   ghost: Placed | null;
   basins: Placed | null;
   wc: Placed | null;
+  /** Towel radiator, on a free part of a full wall. */
+  towel: Placed | null;
   /** Door in the left wall, at the front; null when the bathing area leaves no passage there: the
    *  door is then on the open front side, not drawn. */
   door: { z0: number; z1: number } | null;
   window: { wall: 'back' | 'roof'; x: number; width: number } | null;
   /** Fittings asked for that do not fit in the room. */
-  omitted: Array<'shower' | 'basins' | 'wc'>;
+  omitted: Array<'shower' | 'basins' | 'wc' | 'towel'>;
 }
 
 interface Segment {
@@ -212,5 +214,13 @@ export function bathroomLayout(p: ResolvedBathroom): BathroomLayout {
     window = { wall: 'back', x, width: Math.min(0.8, W / 3) };
   }
 
-  return { width: W, depth: D, notch, bathtub, shower, ghost, basins: placedBasins, wc, door, window, omitted };
+  // Last: it takes what is left of the back wall, then of the side wall that the picture shows best.
+  let towel: Placed | null = null;
+  if (p.towelRail) {
+    const fromLeft = placedBasins?.wall === 'right' || wc?.wall === 'right';
+    for (const length of [0.5, 0.4]) towel ??= take(fromLeft ? ['back', 'right', 'left'] : ['back', 'left', 'right'], length, 0.12, [...segments, ...sides]);
+    if (!towel) omitted.push('towel');
+  }
+
+  return { width: W, depth: D, notch, bathtub, shower, ghost, basins: placedBasins, wc, towel, door, window, omitted };
 }

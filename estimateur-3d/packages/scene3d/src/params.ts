@@ -133,6 +133,8 @@ export function resolveRoof(p: RoofParams): ResolvedRoof {
     covering: p.covering ?? null,
     modules: p.modules == null ? null : Math.max(0, Math.round(p.modules)),
     battery: p.battery ?? false,
+    scaffold: p.scaffold ?? false,
+    birdGuard: p.birdGuard ?? false,
     southArrow: p.southArrow ?? true,
     timeOfDay: clamp(p.timeOfDay ?? 13, 6, 20),
   };
@@ -178,6 +180,7 @@ export function resolveHouseEnergy(p: HouseEnergyParams): ResolvedHouseEnergy {
     unitType: p.unitType ?? 'split',
     powerKw: clamp(p.powerKw ?? 8, 2, 30),
     oldHeating: p.oldHeating ?? 'none',
+    bufferTank: p.bufferTank ?? false,
     neighbourDistance: clamp(p.neighbourDistance ?? 4, 1, 15),
     timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
   };
@@ -206,6 +209,8 @@ export function resolvePergola(p: PergolaParams): ResolvedPergola {
     },
     led: p.led ?? false,
     heater: p.heater ?? false,
+    sensors: p.sensors ?? false,
+    base: p.base ?? 'terrace',
     timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
   };
 }
@@ -234,6 +239,9 @@ export function resolveCarport(p: CarportParams): ResolvedCarport {
       back: walls.back ?? false,
     },
     noCenterPost: p.noCenterPost ?? false,
+    floor: p.floor ?? 'gravel',
+    led: p.led ?? false,
+    gutter: p.gutter ?? false,
     timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
   };
 }
@@ -262,6 +270,13 @@ export function resolveVeranda(p: VerandaParams): ResolvedVeranda {
     leaves: Math.round(clamp(p.leaves ?? 3, 1, 8)),
     opening: p.opening ?? 'sliding',
     openAmount: clamp(p.openAmount ?? 0, 0, 1),
+    floor: p.floor ?? 'existing',
+    tiles: p.tiles ?? false,
+    glazing: p.glazing ?? 'double',
+    blinds: p.blinds ?? false,
+    shutters: p.shutters ?? false,
+    radiators: Math.round(clamp(p.radiators ?? 0, 0, 3)),
+    spots: p.spots ?? false,
     timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
   };
 }
@@ -289,6 +304,7 @@ export function resolveFence(p: FenceParams): ResolvedFence {
         width: clamp(p.gate.width, 2.5, 6),
         style: p.gate.style ?? 'semi-open',
         open: clamp(p.gate.open ?? 0, 0, 1),
+        motor: p.gate.motor ?? false,
       }
     : null;
   return {
@@ -302,6 +318,8 @@ export function resolveFence(p: FenceParams): ResolvedFence {
     privacyStrips: p.privacyStrips ?? false,
     pedestrianGate: p.pedestrianGate ?? false,
     pillars: p.pillars ?? true,
+    basePlates: p.basePlates ?? false,
+    slope: p.slope ?? false,
     timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
   };
 }
@@ -354,6 +372,8 @@ export function resolveTerrace(p: TerraceParams): ResolvedTerrace {
     railing: clamp(p.railing ?? 0, 0, 60),
     steps: Math.round(clamp(p.steps ?? 0, 0, 10)),
     lights: Math.round(clamp(p.lights ?? 0, 0, 20)),
+    drain: p.drain ?? false,
+    slab: p.slab ?? false,
     planter: p.planter ?? false,
     lawn: clamp(p.lawn ?? 0, 0, 2000),
     lawnKind: p.lawnKind ?? 'seeded',

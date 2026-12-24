@@ -414,12 +414,12 @@ export class PartRenderer {
     return spec;
   }
 
-  /** Null in a scene that is not live, and for the matters with a shader of their own: water, lawn. */
+  /** Null in a scene that is not live, and for the matters with a shader of their own: water, lawn, light on a floor. */
   private lookOf(id: string, spec: MaterialSpec): Look | null {
     const known = this.looks.get(id);
     if (known !== undefined) return known;
     let look: Look | null = null;
-    if (this.live && spec.grain !== 'ripple' && !LAWNS.test(id)) {
+    if (this.live && spec.grain !== 'ripple' && id !== 'glow' && !LAWNS.test(id)) {
       const surface = surfaceOf(id, spec);
       const { pattern, matter = '' } = surface;
       const way = pattern === 'wood' ? Way.board : pattern === 'solar' || pattern === 'gloss' ? Way.face : pattern && !surface.across ? Way.corner : Way.across;

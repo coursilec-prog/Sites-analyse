@@ -1,9 +1,9 @@
 import type { ResolvedPergola } from '../params';
 import type { PergolaSide, SideClosure } from '../types';
 import { PERGOLA, louverLayout, pergolaFrame, rafterPositions, spread } from '../layout/frame';
-import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, facade, pick, structureMaterial } from './common';
+import { FLOOR_MATERIALS, GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, castSlab, facade, pick, structureMaterial } from './common';
 import type { MaterialSpec, Part, SceneModel } from './parts';
-import { DEG, box, boxFrom } from './parts';
+import { DEG, box, boxFrom, cylinder, sphere, tagged } from './parts';
 
 const CLOSURE_MATERIALS: Record<string, MaterialSpec> = {
   zip: { kind: 'translucent', color: '#6d7377', opacity: 0.62, castShadow: true },
@@ -12,7 +12,22 @@ const CLOSURE_MATERIALS: Record<string, MaterialSpec> = {
   led: { kind: 'emissive', color: '#fff1c9' },
   'heater-body': { kind: 'solid', color: '#2a2a2c', roughness: 0.5, castShadow: true },
   'heater-glow': { kind: 'emissive', color: '#ff7a3c' },
+  sensor: { kind: 'solid', color: '#f4f3f0', roughness: 0.45, castShadow: true, receiveShadow: true },
+  'sensor-cup': { kind: 'solid', color: '#34383c', roughness: 0.5, castShadow: true },
 };
+
+/** Wind gauge on its mast, and a rain sensor beside it; they stand on a beam. */
+function sensorParts(x: number, y: number, z: number): Part[] {
+  const cups = [0.4, 0.4 + (2 * Math.PI) / 3, 0.4 + (4 * Math.PI) / 3];
+  return tagged('capteurs', [
+    cylinder('sensor', [x, y + 0.15, z], [0.028, 0.3, 0.028]),
+    cylinder('sensor', [x, y + 0.32, z], [0.06, 0.05, 0.06]),
+    ...cups.map((a) => box('sensor-cup', [x + Math.cos(a) * 0.06, y + 0.33, z - Math.sin(a) * 0.06], [0.12, 0.012, 0.012], [0, a, 0])),
+    ...cups.map((a) => sphere('sensor-cup', [x + Math.cos(a) * 0.13, y + 0.33, z - Math.sin(a) * 0.13], [0.062, 0.062, 0.062])),
+    box('sensor', [x - 0.24, y + 0.03, z], [0.13, 0.06, 0.1]),
+    sphere('sensor-cup', [x - 0.24, y + 0.062, z], [0.075, 0.04, 0.075]),
+  ]);
+}
 
 /** Parts closing one rectangular opening, in a local frame: x along the opening, z = 0 its plane. */
 function closure(kind: SideClosure, length: number, height: number): Part[] {
@@ -74,7 +89,11 @@ export function buildPergola(p: ResolvedPergola): SceneModel {
   /* Site: slab and facade. */
   const walled = p.mount === 'wall';
   const zBack = walled ? 0 : -0.4;
-  parts.push(boxFrom('slab', [-W / 2 - 0.4, -GROUND_DROP, zBack], [W + 0.8, GROUND_DROP, D + 0.4 - zBack]));
+  // On pads there is no floor: the lawn comes up to the level of the posts.
+  const pads = p.base === 'pads';
+  if (p.base === 'terrace') parts.push(boxFrom('slab', [-W / 2 - 0.4, -GROUND_DROP, zBack], [W + 0.8, GROUND_DROP, D + 0.4 - zBack]));
+  else if (p.base === 'slab') parts.push(...tagged('sol', castSlab({ x0: -W / 2 - 0.4, x1: W / 2 + 0.4, z0: zBack, z1: D + 0.4 })));
+  else for (const post of frame.posts) parts.push(...tagged('sol', [boxFrom('new-slab', [post.x - 0.24, -0.2, post.z - 0.24], [0.48, 0.235, 0.48])]));
   if (walled) {
     parts.push(
       ...facade({
@@ -161,6 +180,8 @@ export function buildPergola(p: ResolvedPergola): SceneModel {
     parts.push(box('heater-glow', [0, H - 0.09, ps + 0.1], [Math.min(1.0, W / 3 - 0.1), 0.012, 0.09]));
   }
 
+  if (p.sensors) parts.push(...sensorParts(W / 2 - ps / 2, H + bh, D - ps / 2));
+
   /* Closed sides. */
   const sideLen = D - ps - (walled ? 0 : ps);
   const sideZ = (walled ? 0 : ps) + sideLen / 2;
@@ -172,6 +193,7 @@ export function buildPergola(p: ResolvedPergola): SceneModel {
   const materials: Record<string, MaterialSpec> = {
     ...pick(['slab', 'glass', ...(walled ? ['wall', 'plinth', 'roof-edge', 'window-frame', 'window'] : [])]),
     ...CLOSURE_MATERIALS,
+    ...FLOOR_MATERIALS,
     structure: structureMaterial(p.color, wood ? 'wood' : 'metal'),
     louver: structureMaterial(p.color, 'metal'),
   };
@@ -185,7 +207,7 @@ export function buildPergola(p: ResolvedPergola): SceneModel {
     bounds: walled
       ? { min: [-W / 2 - 2.5, -GROUND_DROP, -HOUSE_DEPTH - 0.3], max: [W / 2 + 2.5, H + bh + 1.0, D + 0.5] }
       : { min: [-W / 2 - 0.5, -GROUND_DROP, -0.5], max: [W / 2 + 0.5, top, D + 0.5] },
-    ground: { color: SITE_COLORS.lawn, y: -GROUND_DROP },
+    ground: { color: SITE_COLORS.lawn, y: pads ? 0 : -GROUND_DROP },
     timeOfDay: p.timeOfDay,
     ...(walled ? { maxAzimuth: 100 } : {}),
   };

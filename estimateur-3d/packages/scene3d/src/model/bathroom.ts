@@ -11,7 +11,7 @@ import { SITE_COLORS, pick } from './common';
 import type { Hole } from './interior';
 import { wallWithHoles } from './interior';
 import type { MaterialSpec, Part, SceneModel } from './parts';
-import { box, boxFrom, cylinder, wedge } from './parts';
+import { box, boxFrom, cylinder, tagged, wedge } from './parts';
 
 const T = 0.1;
 const CUT = 1.1;
@@ -231,6 +231,26 @@ function wcParts(p: ResolvedBathroom, w: Placed, W: number, out: Part[]): void {
   }
 }
 
+/** Two uprights, bars in groups, and the towel that tells what it is. */
+function towelParts(t: Placed, W: number, top: number, out: Part[]): void {
+  const f = frameOf(t, W);
+  const len = lengthOf(t);
+  const bottom = Math.max(0.3, top - 1.15);
+  const rail: Part[] = [];
+  for (const u of [0.02, len - 0.02]) {
+    const [x, z] = f.point(u, 0.07);
+    rail.push(cylinder('chrome', [x, (bottom + top) / 2, z], [0.034, top - bottom, 0.034]));
+  }
+  const rows = Math.floor((top - bottom - 0.08) / 0.055);
+  for (let i = 0; i <= rows; i++) {
+    // A gap every five bars, where a towel slips in.
+    if (i % 6 === 5) continue;
+    out.push(...tagged('seche-serviettes', [slab('chrome', f.rect(0.02, len - 0.02, 0.06, 0.082), bottom + 0.04 + i * 0.055 - 0.011, bottom + 0.04 + i * 0.055 + 0.011)]));
+  }
+  rail.push(slab('bath-mat', f.rect(0.07, len - 0.07, 0.084, 0.1), top - 0.72, top - 0.3));
+  out.push(...tagged('seche-serviettes', rail));
+}
+
 function bathtubParts(p: ResolvedBathroom, t: Placed, W: number, out: Part[], mat: string): void {
   const f = frameOf(t, W);
   const len = lengthOf(t);
@@ -368,6 +388,12 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
   // No mirror on the right wall, cut low for the view, nor on the knee wall under a slope.
   if (L.basins) basinParts(p, L.basins, W, L.basins.wall === 'left' || (L.basins.wall === 'back' && !attic), parts);
   if (L.wc) wcParts(p, L.wc, W, parts);
+  if (L.towel) {
+    const { wall, x0, x1 } = L.towel;
+    // Under the window, or under the edge of the wall that is cut for the view.
+    const under = windowHole && wall === 'back' && x1 > windowHole.x0 - 0.05 && x0 < windowHole.x1 + 0.05;
+    towelParts(L.towel, W, wall === 'right' ? CUT - 0.06 : under ? WINDOW_Y[0] - 0.06 : attic && wall === 'back' ? BATHROOM.kneeWall - 0.05 : 1.7, parts);
+  }
   // Bath mat in front of the bath or shower.
   const front = L.shower ?? L.bathtub;
   if (front && front.wall === 'back') {
@@ -396,6 +422,6 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
     ground: { color: SITE_COLORS.slab, y: -0.06 },
     timeOfDay: p.timeOfDay,
     // Fittings against the right wall would be hidden behind it: seen from the front, and higher.
-    view: L.basins?.wall === 'right' || L.wc?.wall === 'right' ? { azimuth: -14, polar: 46 } : { azimuth: 30, polar: 52 },
+    view: [L.basins, L.wc, L.towel].some((fitting) => fitting?.wall === 'right') ? { azimuth: -14, polar: 46 } : { azimuth: 30, polar: 52 },
   };
 }

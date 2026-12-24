@@ -36,6 +36,7 @@ export function resolveBathroom(p: BathroomParams): ResolvedBathroom {
     floor: oneOf(FLOORS, p.floor, 'tiles'),
     range: oneOf(RANGES, p.range, 'comfort'),
     safety,
+    towelRail: p.towelRail === true,
     timeOfDay: clamp(num(p.timeOfDay, 11), 6, 20),
   };
 }
@@ -72,7 +73,7 @@ const SAFETY_TEXT: Record<BathroomSafety, string> = {
   thermostatic: 'mitigeur thermostatique',
   'non-slip': 'sol de douche antidérapant',
 };
-const OMITTED_TEXT: Record<BathroomLayout['omitted'][number], string> = { shower: 'la douche', basins: 'le lavabo', wc: 'le WC' };
+const OMITTED_TEXT: Record<BathroomLayout['omitted'][number], string> = { shower: 'la douche', basins: 'le lavabo', wc: 'le WC', towel: 'le sèche-serviettes' };
 type BathroomLayout = ReturnType<typeof bathroomLayout>;
 
 function list(items: string[]): string {
@@ -92,6 +93,7 @@ export function describeBathroom(p: ResolvedBathroom): string {
   parts.push(`${WALL_TEXT[p.walls]}, ${FLOOR_TEXT[p.floor]}`);
   const safety = p.safety.filter((item) => !(item === 'pivot-door' && p.bathing === 'safe-shower'));
   if (safety.length > 0) parts.push(list(safety.map((item) => SAFETY_TEXT[item])));
+  if (layout.towel) parts.push('sèche-serviettes');
   return `${parts.join(`${NBSP}; `)}.`;
 }
 

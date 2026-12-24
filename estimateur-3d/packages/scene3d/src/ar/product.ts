@@ -14,12 +14,14 @@ import { arMode } from './support';
 
 /** Material ids drawn around each product. A name the list does not know stays: better one piece too many. */
 const HOUSE = 'wall|plinth|roof-edge|window-frame|window';
+/** The ground of a shelter, and the light on it: the client has a floor. */
+const FLOOR = 'slab|new-slab|slab-joint|gravel|old-yard|pavers|paver-edge|glow';
 const SITE: Partial<Record<PresetName, RegExp>> = {
-  pergola: new RegExp(`^(${HOUSE}|slab)$`),
-  carport: new RegExp(`^(${HOUSE}|gravel|car-.*)$`),
+  pergola: new RegExp(`^(${HOUSE}|${FLOOR})$`),
+  carport: new RegExp(`^(${HOUSE}|${FLOOR}|car-.*)$`),
   // The slab stays: it is the floor of the room.
-  veranda: new RegExp(`^(${HOUSE})$`),
-  cloture: /^(pavement|road|gravel|ghost-.*)$/,
+  veranda: new RegExp(`^(${HOUSE}|glow)$`),
+  cloture: /^(pavement|road|gravel|lawn|ghost-.*)$/,
   terrasse: new RegExp(`^(${HOUSE}|lawn-new|turf-.*)$`),
   piscine: new RegExp(`^(${HOUSE}|doorstep|lawn)$`),
   // `glass` is the kitchen window; the glazed doors of the appliances have their own name.

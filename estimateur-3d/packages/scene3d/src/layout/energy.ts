@@ -32,6 +32,7 @@ export interface HouseEnergyLayout {
   depth: number;
   radiators: Placement[];
   tank: { x: number; z: number } | null;
+  bufferTank: { x: number; z: number } | null;
   indoorModule: { x: number; z: number } | null;
   oldBoiler: { x: number; z: number } | null;
   oilTank: { x: number; z: number } | null;
@@ -65,6 +66,8 @@ export function houseEnergyLayout(p: ResolvedHouseEnergy): HouseEnergyLayout {
   const tank = p.hotWaterTank ? { x: inX0 + 0.45, z: inZ0 + 0.45 } : null;
   const indoorModule = p.unitType === 'split' ? { x: inX0 + (tank ? 1.25 : 0.5), z: inZ0 + 0.2 } : null;
   let cursor = inX0 + (tank ? 0.95 : 0.1) + (indoorModule ? 0.75 : 0);
+  const bufferTank = p.bufferTank ? { x: cursor + 0.3, z: inZ0 + 0.34 } : null;
+  if (bufferTank) cursor += 0.65;
   const oldBoiler = p.oldHeating === 'none' ? null : { x: cursor + 0.45, z: inZ0 + 0.3 };
   if (oldBoiler) cursor += 0.95;
   const oilTank = p.oldHeating === 'boiler-and-tank' ? { x: cursor + 0.85, z: inZ0 + 0.55 } : null;
@@ -104,5 +107,5 @@ export function houseEnergyLayout(p: ResolvedHouseEnergy): HouseEnergyLayout {
     unit = { ...size, fans, x: W / 2 + 0.25 + size.depth / 2, z: -D / 2 + 1.6, yaw: Math.PI / 2, y: 0.12 };
     propertyLine = { x: unit.x + size.depth / 2 + p.neighbourDistance, distance: p.neighbourDistance };
   }
-  return { storeys, width: W, depth: D, radiators, tank, indoorModule, oldBoiler, oilTank, unit, balcony, propertyLine };
+  return { storeys, width: W, depth: D, radiators, tank, bufferTank, indoorModule, oldBoiler, oilTank, unit, balcony, propertyLine };
 }

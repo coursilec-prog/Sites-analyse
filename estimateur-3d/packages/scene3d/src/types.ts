@@ -58,12 +58,19 @@ export interface PergolaParams {
   led?: boolean;
   /** Infrared heater under the back beam. */
   heater?: boolean;
+  /** Rain and wind sensors on the front beam. Default false. */
+  sensors?: boolean;
+  /** What the posts stand on: the terrace that is already there, a slab cast for them, or a concrete pad each. Default `terrace`. */
+  base?: 'terrace' | 'slab' | 'pads';
   /** Solar hour, 6–20, drives the sun direction and the cast shadow. Default 15. */
   timeOfDay?: number;
 }
 
 export type CarportMaterial = 'aluminium' | 'wood' | 'steel';
-export type CarportRoof = 'polycarbonate' | 'steel-deck' | 'solar';
+/** `insulated`: sandwich panels, two steel skins around a foam core. */
+export type CarportRoof = 'polycarbonate' | 'steel-deck' | 'insulated' | 'solar';
+/** `yard`: the hard ground that is already there. */
+export type CarportFloor = 'yard' | 'gravel' | 'concrete' | 'pavers';
 /** `wall`: one house wall on the left side. `between-walls`: walls on both sides, no posts. */
 export type CarportMount = 'freestanding' | 'wall' | 'between-walls';
 export type VehicleKind = 'car' | 'van';
@@ -93,6 +100,12 @@ export interface CarportParams {
   sideWalls?: { left?: boolean; right?: boolean; back?: boolean };
   /** Remove the centre post row of wide carports ("sans poteau central"). */
   noCenterPost?: boolean;
+  /** Ground under the roof. Default `gravel`. */
+  floor?: CarportFloor;
+  /** Two LED battens on the front beam and their motion detector. Default false. */
+  led?: boolean;
+  /** Gutter along the low edge of the roof, and its downpipe. Default false. */
+  gutter?: boolean;
   /** Solar hour, 6–20. Default 15. */
   timeOfDay?: number;
 }
@@ -131,6 +144,20 @@ export interface VerandaParams {
   opening?: VerandaOpening;
   /** How far the leaves are open, 0–1. Animated. Default 0. */
   openAmount?: number;
+  /** `existing`: the slab that is already there. `slab`: cast for the project. Default `existing`. */
+  floor?: 'existing' | 'slab';
+  /** Tiles laid on the slab. Default false. */
+  tiles?: boolean;
+  /** Panes of the walls: clear, tinted against the sun, or triple. Default `double`. */
+  glazing?: 'double' | 'solar' | 'triple';
+  /** Fabric blinds under the whole roof. Default false. */
+  blinds?: boolean;
+  /** Roller shutters outside the glazed sides, drawn partly down. Default false. */
+  shutters?: boolean;
+  /** Radiators against the wall of the house, 0–3. Default 0. */
+  radiators?: number;
+  /** Spotlights under the rafters. Default false. */
+  spots?: boolean;
   /** Solar hour, 6–20. Default 15. */
   timeOfDay?: number;
 }
@@ -151,6 +178,8 @@ export interface GateParams {
   style?: GateStyle;
   /** Opening fraction, 0 (closed) to 1 (fully open). Animated. Default 0. */
   open?: number;
+  /** Opens by itself: arms or a drive on the leaves, and a flashing light. Default false. */
+  motor?: boolean;
 }
 
 export interface FenceParams {
@@ -175,6 +204,10 @@ export interface FenceParams {
   pedestrianGate?: boolean;
   /** Masonry pillars around the gates (otherwise metal posts). Default true. */
   pillars?: boolean;
+  /** Concrete plates, 25 cm high, between the posts under the panels. Default false. */
+  basePlates?: boolean;
+  /** Land that rises away from the gates: the panels climb it in steps ("redans"). Default false. */
+  slope?: boolean;
   /** Solar hour, 6–20. Default 15. */
   timeOfDay?: number;
 }
@@ -209,6 +242,8 @@ export interface HouseEnergyParams {
   powerKw?: number;
   /** Default `none`. */
   oldHeating?: OldHeating;
+  /** Small buffer tank beside the hot-water tank. Default false. */
+  bufferTank?: boolean;
   /** Outdoor unit to property line, 1–15 m (noise). Default 4. */
   neighbourDistance?: number;
   /** Solar hour, 6–20. Default 15. */
@@ -277,6 +312,10 @@ export interface RoofParams {
   modules?: number | null;
   /** Storage battery against the side wall. Default false. */
   battery?: boolean;
+  /** Scaffolding in front of the equipped side, up to the eave. Default false. */
+  scaffold?: boolean;
+  /** Mesh around the modules that keeps the birds out. Default false. */
+  birdGuard?: boolean;
   /** Arrow on the ground that points south. Default true. */
   southArrow?: boolean;
   /** Solar hour, 6–20. Default 13. */
@@ -371,6 +410,10 @@ export interface TerraceParams {
   steps?: number;
   /** Recessed light points along the edges, 0–20. */
   lights?: number;
+  /** Channel drain along the facade, under a grating, 5 m at most. Default false. */
+  drain?: boolean;
+  /** Low deck laid on a concrete slab that shows around it, instead of the ground. Default false. */
+  slab?: boolean;
   /** Planter box at a corner of the terrace. */
   planter?: boolean;
   /** New lawn in front of the terrace, 0–2 000 m². At most `MAX_DRAWN_LAWN_AREA` m² are drawn. */
@@ -581,6 +624,8 @@ export interface BathroomParams {
   range?: BathroomRange;
   /** Safety equipment, each at most once. Default none. */
   safety?: BathroomSafety[];
+  /** Chrome towel radiator on a free part of a wall. Default false. */
+  towelRail?: boolean;
   /** Solar hour, 6–20. Default 11. */
   timeOfDay?: number;
 }

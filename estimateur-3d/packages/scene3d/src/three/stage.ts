@@ -87,11 +87,14 @@ const EVENING = 19;
 const DUSK = new Color('#ff9f66');
 
 /** Strength of the lamps of the products. Negative: they are in the water, and light nothing else. */
-const LAMPS: Record<string, number> = { led: 2, 'deck-light': 1, 'pool-light': -1 };
+const LAMPS: Record<string, number> = { led: 2, spot: 2, 'deck-light': 1, 'pool-light': -1 };
 
 /** One light for all the lamps of a product, over the middle of it: where it is, then its strength, 0 by day. */
 export function lampOf({ focus: { min, max }, parts, timeOfDay }: SceneModel): [number, number, number, number] {
-  return [(min[0] + max[0]) / 2, max[1] - 0.2, (min[2] + max[2]) / 2, timeOfDay > EVENING ? parts.reduce((lit, { mat }) => LAMPS[mat] ?? lit, 0) : 0];
+  // Spots hang under a roof: their light stays below it.
+  const spots = parts.filter(({ mat }) => mat === 'spot');
+  const y = spots.length ? spots.reduce((sum, { p }) => sum + p[1], 0) / spots.length - 0.5 : max[1] - 0.2;
+  return [(min[0] + max[0]) / 2, y, (min[2] + max[2]) / 2, timeOfDay > EVENING ? parts.reduce((lit, { mat }) => LAMPS[mat] ?? lit, 0) : 0];
 }
 
 export interface ResolvedOptions {

@@ -9,7 +9,7 @@ import { spread } from '../layout/frame';
 import type { ResolvedHouseEnergy } from '../params';
 import { GROUND_DROP, SITE_COLORS, pick } from './common';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
-import { box, boxFrom, cylinder } from './parts';
+import { box, boxFrom, cylinder, tagged } from './parts';
 
 export const ENERGY_MATERIALS: Record<string, MaterialSpec> = {
   floor: { kind: 'solid', color: '#cdb594', roughness: 0.8, receiveShadow: true },
@@ -18,6 +18,7 @@ export const ENERGY_MATERIALS: Record<string, MaterialSpec> = {
   loop: { kind: 'solid', color: '#d9734e', roughness: 0.6, receiveShadow: true },
   appliance: { kind: 'solid', color: '#f1f2f0', roughness: 0.4, castShadow: true, receiveShadow: true },
   'appliance-trim': { kind: 'solid', color: '#5c6670', roughness: 0.5, castShadow: true },
+  'buffer-tank': { kind: 'solid', color: '#c3cfd8', roughness: 0.4, castShadow: true, receiveShadow: true },
   unit: { kind: 'solid', color: '#e9ebea', roughness: 0.45, castShadow: true, receiveShadow: true },
   fan: { kind: 'solid', color: '#2f353b', roughness: 0.6 },
   pipe: { kind: 'solid', color: '#b87333', roughness: 0.4, castShadow: true },
@@ -105,6 +106,17 @@ export function buildHouseEnergy(p: ResolvedHouseEnergy): SceneModel {
   if (L.tank) {
     parts.push(cylinder('appliance', [L.tank.x, 0.9, L.tank.z], [0.6, 1.7, 0.6]));
     parts.push(cylinder('appliance-trim', [L.tank.x, 1.76, L.tank.z], [0.5, 0.04, 0.5]));
+  }
+  if (L.bufferTank) {
+    // Smaller than the hot-water tank, on feet, with its gauge and the two lines that come out of its top.
+    const { x, z } = L.bufferTank;
+    parts.push(...tagged('tampon', [
+      cylinder('buffer-tank', [x, 0.62, z], [0.5, 1, 0.5]),
+      cylinder('appliance-trim', [x, 1.14, z], [0.4, 0.04, 0.4]),
+      box('appliance-trim', [x, 0.86, z + 0.252], [0.1, 0.1, 0.012]),
+      ...[-0.1, 0.1].map((at) => cylinder('pipe', [x + at, 1.29, z], [0.04, 0.28, 0.04])),
+      ...[[-0.15, -0.12], [0.15, -0.12], [0, 0.17]].map(([dx = 0, dz = 0]) => cylinder('appliance-trim', [x + dx, 0.06, z + dz], [0.05, 0.12, 0.05])),
+    ]));
   }
   if (L.indoorModule) {
     parts.push(box('appliance', [L.indoorModule.x, 1.25, L.indoorModule.z], [0.5, 0.8, 0.36]));
