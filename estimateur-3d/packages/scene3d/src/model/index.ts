@@ -1,7 +1,10 @@
 import type { ResolvedParams } from '../params';
 import { MODELS } from './presets/registry';
 import type { ModelKit } from './presets/types';
+import { asideOf } from './aside';
+import { onLand } from './land';
 import type { SceneModel } from './parts';
+import { groundLevel } from '../layout/site';
 import { studioModel } from './studio';
 
 /**
@@ -14,9 +17,16 @@ export function modelKit(preset: string): ModelKit {
   return kit;
 }
 
-/** Pure: resolved params → renderer-agnostic scene description, with its decor for the « studio » look. */
-export function buildModel(params: ResolvedParams, look: 'plain' | 'studio' = 'plain'): SceneModel {
+/**
+ * Pure: resolved params → renderer-agnostic scene description, with its decor for the « studio » look.
+ * `land`: on a block cut out of the garden.
+ */
+export function buildModel(params: ResolvedParams, look: 'plain' | 'studio' = 'plain', land = false): SceneModel {
   const studio = look === 'studio';
   const model = modelKit(params.preset).build(params, studio);
-  return studio ? studioModel(model, params) : model;
+  if (!studio) return model;
+  const dressed = studioModel(model, params, land);
+  if (!land) return dressed;
+  const landed = onLand(dressed, groundLevel(dressed), params.preset === 'cloture');
+  return { ...landed, aside: () => asideOf(landed, params) };
 }

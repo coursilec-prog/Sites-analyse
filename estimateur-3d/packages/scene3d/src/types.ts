@@ -712,11 +712,33 @@ export interface SceneOptions {
   look?: 'plain' | 'studio';
   /** Trees and shrubs around an outdoor scene in the `studio` look (default true). */
   trees?: boolean;
+  /** In the `studio` look, the scene stands on a block of land, like an architect's model, in front of the plain page. */
+  land?: boolean;
+  /**
+   * In the `studio` look, the model is staged: it can build itself piece by piece (`build`), open to show
+   * its layers (`explode`), and what a choice adds comes in instead of appearing. Off by default.
+   */
+  staging?: boolean;
+  /**
+   * First picture of a staged scene: `play` builds the model at once, `wait` shows the empty land until
+   * `build()` or `setProgress()`. Default: the finished model. Without effect with `reducedMotion`.
+   */
+  intro?: 'play' | 'wait';
+  /** Called after each picture that is drawn: the page puts its labels in place, see `anchors()`. */
+  onDraw?: () => void;
   /** Page background behind the scene. Default `#eef2f5`. */
   background?: HexColor;
   /** Called when the WebGL context is lost (the scene stops rendering) or restored. */
   onContextLost?: () => void;
   onContextRestored?: () => void;
+}
+
+/** Point of a layer of the model on screen, in CSS pixels from the corner of the canvas. */
+export interface LayerAnchor {
+  /** Name of the layer, see `staging/layers.ts`. */
+  id: string;
+  x: number;
+  y: number;
 }
 
 export interface SceneHandle {
@@ -730,6 +752,16 @@ export interface SceneHandle {
    * pixels: the product is framed between them. Together they never take more than half the height.
    */
   setInsets?(insets: { top: number; bottom: number }): void;
+  /** Staged scenes: builds the model piece by piece, from the empty land. */
+  build?(): void;
+  /** Staged scenes: puts the works at a given point, 0 to 1. `led`: the camera follows. */
+  setProgress?(progress: number, led?: boolean): void;
+  /** Staged scenes: opens the model layer by layer, or closes it. */
+  explode?(open: boolean): void;
+  /** Staged scenes: keeps the colours of these layers only. Null: all of them. */
+  highlight?(layers: readonly string[] | null): void;
+  /** Staged scenes: where each layer of the project is on screen. */
+  anchors?(): LayerAnchor[];
   /** Renderer counters of the last frame (budget checks, test bench). */
   getStats?(): SceneStats;
   /** Frees geometries, materials, textures and listeners. The canvas can be reused. */

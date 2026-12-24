@@ -16,7 +16,7 @@ import {
   SphereGeometry,
   Vector2,
 } from 'three';
-import type { Texture } from 'three';
+import type { BufferGeometry, Texture } from 'three';
 import { canvas2d, drawn, fill, now } from './patterns';
 import type { Later } from './patterns';
 import { random } from './random';
@@ -240,7 +240,8 @@ function blades(ctx: CanvasRenderingContext2D, next: () => number): void {
 }
 
 export class StudioGround {
-  readonly mesh: Mesh<PlaneGeometry, MeshStandardMaterial>;
+  readonly mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
+  private readonly plane = new PlaneGeometry(1, 1);
   readonly fade: Fade = { center: { value: new Vector2() }, radius: { value: 1 } };
   readonly grass: Texture;
 
@@ -251,7 +252,7 @@ export class StudioGround {
     later: Later = now,
   ) {
     this.grass = drawn(fine ? 1024 : 512, LAWN_TILE, 20261222, later, blades);
-    this.mesh = new Mesh(new PlaneGeometry(1, 1), new MeshStandardMaterial({ roughness: 1, depthWrite: false }));
+    this.mesh = new Mesh<BufferGeometry, MeshStandardMaterial>(this.plane, new MeshStandardMaterial({ roughness: 1, depthWrite: false }));
     fadeOut(this.mesh.material, this.fade);
     shadeStudio(this.mesh.material, { plan, env: 0.25 });
     this.mesh.rotation.x = -Math.PI / 2;
@@ -268,10 +269,19 @@ export class StudioGround {
       material.map = map;
       material.needsUpdate = true;
     }
+    this.mesh.geometry = this.plane;
     this.mesh.position.set(x, y, z);
     this.mesh.scale.setScalar(radius * 2);
     this.fade.center.value.set(x, z);
     this.fade.radius.value = radius;
+  }
+
+  /** The ground stops at an outline, `top`: that of a block of land. */
+  bound(top: BufferGeometry): void {
+    this.mesh.geometry = top;
+    this.mesh.position.setX(0).setZ(0);
+    this.mesh.scale.setScalar(1);
+    this.fade.radius.value = 1e5;
   }
 
   /** Grass on a surface of the model (the lawn around a pool), continuous with the ground. */
@@ -281,7 +291,7 @@ export class StudioGround {
   }
 
   dispose(): void {
-    this.mesh.geometry.dispose();
+    this.plane.dispose();
     this.mesh.material.dispose();
     this.grass.dispose();
     this.plan.dispose();

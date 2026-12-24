@@ -5,9 +5,9 @@
  */
 import { rotate } from '../layout/site';
 import type { ResolvedParams } from '../params';
-import { SITE_MATERIALS, facade } from './common';
+import { HOUSE_DEPTH, SITE_MATERIALS, facade } from './common';
 import type { MaterialSpec, Part, PolyPart, SceneModel, Vec3 } from './parts';
-import { box, boxFrom, placeParts, sphere, wedge } from './parts';
+import { box, boxFrom, placeParts, sphere, tagged, wedge } from './parts';
 import { gutterParts } from './roof-parts';
 
 const HALF_PI = Math.PI / 2;
@@ -33,6 +33,9 @@ const DECOR: Record<string, MaterialSpec> = {
 };
 
 /* ------------------------------------------------------------- furniture */
+
+/** What the furniture is told to be, whatever it is made of. */
+const SEATS = 'meuble';
 
 /** Material, middle of the foot (x, y, z), size, tilt. */
 type Row = readonly [mat: string, x: number, y: number, z: number, w: number, h: number, d: number, tilt?: number];
@@ -63,11 +66,13 @@ const BED: readonly Row[] = [
   ...[-1, 1].map((i): Row => ['decor-trim', i * 0.4, 0.5, -0.72, 0.62, 0.1, 0.4]),
 ];
 
-function table(length: number, seats: number, at: Vec3, yaw = 0): Part[] {
+export function table(length: number, seats: number, at: Vec3, yaw = 0): Part[] {
   const out = lay([...legs('decor-frame', length - 0.1, 0.8, 0.7, 0.05), ['decor-wood', 0, 0.7, 0, length, 0.04, 0.9]], [0, 0, 0]);
   for (let i = 0; i < seats; i++) for (const side of [-1, 1]) out.push(...lay(CHAIR, [((i + 0.5) / seats - 0.5) * (length - 0.1), 0, side * -0.62], side < 0 ? Math.PI : 0));
-  return placeParts(out, at, yaw);
+  return tagged(SEATS, placeParts(out, at, yaw));
 }
+
+export const bedroom = (at: Vec3): Part[] => tagged(SEATS, lay(BED, [at[0], at[1], at[2] - 0.1]));
 
 /* ------------------------------------------------------------------ cars */
 
@@ -353,11 +358,11 @@ function furnished({ parts, focus }: SceneModel, preset: string): Part[] {
 }
 
 /** Sofa on its rug in front of a low table, and a place to eat further on. */
-const living = (x: number, z: number, dining: number | null): Part[] => [
+export const living = (x: number, z: number, dining: number | null): Part[] => tagged(SEATS, [
   ...lay([['decor-cushion', 0, 0, 0.5, 2.6, 0.02, 1.9], ['decor-wood', 0, 0.02, 0.75, 1.1, 0.3, 0.6]], [x, 0.05, z]),
   ...lay(SOFA, [x, 0.05, z - 0.55]),
   ...(dining === null ? [] : table(1.6, 2, [dining, 0.05, z])),
-];
+]);
 
 /** Boards of a wooden floor, each on its own tone; the lines that stood for their joints are gone. */
 function planked(parts: Part[]): Part[] {
@@ -375,12 +380,47 @@ function planked(parts: Part[]): Part[] {
   return [...parts.filter((p) => p !== floor && p.mat !== 'floor-joint'), ...boards];
 }
 
-/** Decor of a model; `params` tell which scene it is. */
-export function studioModel(model: SceneModel, params: ResolvedParams): SceneModel {
+/** Depth of the house behind a product on a block of land, and its length on each side of the product. */
+const SLICE = { depth: 2.4, aside: 0.85 };
+
+/**
+ * A house cut down to what its product needs: on a block of land the whole of it is in the picture, and
+ * a large one would make the product small.
+ */
+function sliced(parts: readonly Part[], { min, max }: SceneModel['focus']): Part[] {
+  const less = HOUSE_DEPTH - SLICE.depth;
+  return parts.map((part) => {
+    const { mat, p, s, r } = part;
+    if (r || !/^(wall|plinth|roof-edge)$/.test(mat)) return part;
+    const over = mat === 'roof-edge' ? 0.25 : 0;
+    let [x0, x1, z0, z1] = [p[0] - s[0] / 2, p[0] + s[0] / 2, p[2] - s[2] / 2, p[2] + s[2] / 2];
+    if (Math.abs(z0 + HOUSE_DEPTH) < 0.1 && z1 < 0.5) {
+      // Behind the product.
+      z0 += less;
+      x0 = Math.max(x0, min[0] - SLICE.aside - over);
+      x1 = Math.min(x1, max[0] + SLICE.aside + over);
+    } else if (Math.abs(s[0] - HOUSE_DEPTH - (mat === 'roof-edge' ? 0.4 : 0)) < 0.05 && x1 < (min[0] + max[0]) / 2) {
+      // On its left.
+      x0 += less;
+    } else {
+      return part;
+    }
+    return { ...part, p: [(x0 + x1) / 2, p[1], (z0 + z1) / 2], s: [x1 - x0, s[1], z1 - z0] };
+  });
+}
+
+/** On a block of land, a fence is seen from higher and closer: its gate, and a panel or two on each side. */
+const GATE_VIEW = ({ min, max }: SceneModel['focus']): Pick<SceneModel, 'focus' | 'view'> => {
+  const more = Math.max(0, max[0] - min[0] - 8.4);
+  return { focus: { min: [min[0] + more * 0.72, min[1], min[2]], max: [max[0] - more * 0.28, max[1], max[2]] }, view: { azimuth: 30, polar: 66 } };
+};
+
+/** Decor of a model; `params` tell which scene it is. `compact`: only what stands near the product. */
+export function studioModel(model: SceneModel, params: ResolvedParams, compact = false): SceneModel {
   const { preset } = params;
   const { focus } = model;
   const ground = model.polys.find((poly) => poly.mat === 'lawn')?.p[1] ?? model.ground.y;
-  let parts = preset === 'roof' ? underEaves(model) : model.parts.slice();
+  let parts = preset === 'roof' ? underEaves(model) : compact ? sliced(model.parts, focus) : model.parts.slice();
   const polys: PolyPart[] = model.polys.slice();
   const materials = { ...DECOR, ...model.materials };
   // Under a roof, a gable has no shadow of its own to cast; a road has none either, but the walls it is drawn with do.
@@ -389,7 +429,7 @@ export function studioModel(model: SceneModel, params: ResolvedParams): SceneMod
   parts = planked(restyled(parts, polys));
   if (preset === 'bathroom') parts = seated(parts, polys, focus);
 
-  if (preset === 'cloture') {
+  if (preset === 'cloture' && !compact) {
     // The house that the fence belongs to, at the end of its driveway.
     const [x0, z] = [focus.min[0] - 7, -11];
     const drive = parts.find((p) => p.mat === 'gravel');
@@ -432,6 +472,7 @@ export function studioModel(model: SceneModel, params: ResolvedParams): SceneMod
     if (!lid || lid.s[2] < 2) parts.push(...approach(openings, ground));
   }
   if (house && !materials.gutter) parts.push(...drained(model, house));
-  parts.push(...furnished(model, preset));
+  parts.push(...tagged(SEATS, furnished(model, preset)));
+  if (preset === 'cloture' && compact) return { ...model, parts, polys, materials, ...GATE_VIEW(focus) };
   return { ...model, parts, polys, materials };
 }

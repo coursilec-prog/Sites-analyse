@@ -21,7 +21,7 @@ import {
 import { boardLayout, concreteBays, pathPieces, tileLayout } from '../layout/ground-detail';
 import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, facade, pick, structureMaterial } from './common';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
-import { box, boxFrom, cylinder } from './parts';
+import { box, boxFrom, cylinder, tagged } from './parts';
 
 /** Indicative shades of each covering, the colour seen in its joints and, for decking, of its frame. */
 const COVERINGS: Record<TerraceMaterial, { tones: readonly [string, string, string]; joint: string; frame: string; roughness: number }> = {
@@ -174,18 +174,20 @@ export function buildTerrace(p: ResolvedTerrace): SceneModel {
     if (stairs) {
       const body = decking ? 'deck-1' : concrete ? 'concrete' : p.raised ? 'deck-masonry' : 'deck-joint';
       const x0 = stairs.x - stairs.width / 2;
+      const steps: Part[] = [];
       for (let i = 1; i <= stairs.count; i++) {
         const y = top - i * stairs.rise;
         const z0 = stairs.z + (i - 1) * stairs.tread;
-        parts.push(boxFrom(body, [x0, gy, z0], [stairs.width, y - t - gy, stairs.tread]));
+        steps.push(boxFrom(body, [x0, gy, z0], [stairs.width, y - t - gy, stairs.tread]));
         if (decking) {
           const bw = (stairs.tread - DECK.boardGap) / 2;
-          parts.push(boxFrom('deck-0', [x0, y - t, z0], [stairs.width, t, bw]));
-          parts.push(boxFrom('deck-2', [x0, y - t, z0 + bw + DECK.boardGap], [stairs.width, t, bw]));
+          steps.push(boxFrom('deck-0', [x0, y - t, z0], [stairs.width, t, bw]));
+          steps.push(boxFrom('deck-2', [x0, y - t, z0 + bw + DECK.boardGap], [stairs.width, t, bw]));
         } else if (!concrete) {
-          parts.push(boxFrom('deck-0', [x0 + 0.005, y - t, z0 + 0.005], [stairs.width - 0.01, t, stairs.tread - 0.01]));
+          steps.push(boxFrom('deck-0', [x0 + 0.005, y - t, z0 + 0.005], [stairs.width - 0.01, t, stairs.tread - 0.01]));
         }
       }
+      parts.push(...tagged('marches', steps));
     }
 
     /* Railing: posts, handrail, bottom rail and balusters every 11 cm. */

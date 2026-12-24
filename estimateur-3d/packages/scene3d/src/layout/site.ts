@@ -4,7 +4,7 @@
  * it or hangs over it. Also the plan of the grass, to plant blades along the edges of what is built.
  * Pure and deterministic: whatever part of a model is given, the shade is the one of these parts.
  */
-import type { MaterialSpec, Part, PolyPart, SceneModel } from '../model/parts';
+import type { Land, MaterialSpec, Part, PolyPart, SceneModel } from '../model/parts';
 
 export interface SiteShade {
   /** Corner of the plan and its size, in metres. */
@@ -21,7 +21,7 @@ export interface SiteShade {
 }
 
 /** Shadow of a part on the plan: its bounds and its height range. */
-interface Print {
+export interface Print {
   x0: number;
   x1: number;
   z0: number;
@@ -52,6 +52,19 @@ export function rotate(r: readonly [number, number, number], x: number, y: numbe
 const EPS = 1e-4;
 const squared = (a: number): boolean => Math.abs(Math.sin(2 * a)) < 1e-3;
 const nowhere = (): Print => ({ x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y0: Infinity, y1: -Infinity, row: null });
+
+/** Corners of a part or of the outline of a polygon, in the space of the model. */
+export function cornersOf(part: Part | PolyPart): Array<[number, number, number]> {
+  const { p } = part;
+  const r = part.r ?? [0, 0, 0];
+  const place = (x: number, y: number, z: number): [number, number, number] => {
+    const [a, b, c] = rotate(r, x, y, z);
+    return [p[0] + a, p[1] + b, p[2] + c];
+  };
+  if ('outline' in part) return part.outline.flatMap(([x, y]) => [place(x, y, 0), place(x, y, part.thickness)]);
+  const [x, y, z] = [part.s[0] / 2, part.s[1] / 2, part.s[2] / 2];
+  return [-x, x].flatMap((a) => [-y, y].flatMap((b) => [-z, z].map((c) => place(a, b, c))));
+}
 
 /** Rows across outlines, holes included. */
 const across = (lines: readonly Line[]) => (z: number): number[] =>
@@ -209,6 +222,12 @@ function planOf(model: SceneModel, margin: number, cells: number): Plan {
   return new Plan(x0, z0, cell, Math.max(2, Math.ceil((x1 - x0) / cell)), Math.max(2, Math.ceil((z1 - z0) / cell)));
 }
 
+/** Whether a point of the plan is on a block of land, `inset` metres from its edge. */
+export function within({ min, max, radius }: Land, x: number, z: number, inset = 0.07): boolean {
+  const over = (v: number, lo: number, hi: number): number => Math.max(0, lo + radius - v, v - hi + radius);
+  return Math.hypot(over(x, min[0], max[0]), over(z, min[1], max[1])) < radius - inset;
+}
+
 /** Height of the ground that carries the product: the lawn around a pool, else the ground plane. */
 export function groundLevel(model: SceneModel): number {
   const lawn = model.polys.find((poly) => poly.mat === 'lawn');
@@ -318,7 +337,8 @@ export function grassSpots(model: SceneModel, max: number): GrassSpot[] {
   for (const part of model.parts) cover(printOf(part), part.mat);
   // The lawn around a pool is the ground itself; its hole is covered by the coping and the water.
   for (const poly of model.polys) if (poly.mat !== 'lawn') cover(printOfPoly(poly), poly.mat);
-  const at = (x: number, z: number): number => built.at(Math.floor((x - built.x) / built.cell), Math.floor((z - built.z) / built.cell));
+  // The edge of a block of land has its fringe too, and nothing grows beyond.
+  const at = (x: number, z: number): number => (model.land && !within(model.land, x, z) ? 1 : built.at(Math.floor((x - built.x) / built.cell), Math.floor((z - built.z) / built.cell)));
   const fringe: GrassSpot[] = [];
   const meadow: GrassSpot[] = [];
   for (let j = Math.ceil(built.z / PITCH); j * PITCH < built.z + built.rows * built.cell; j++) {

@@ -12,7 +12,7 @@ import type { ResolvedRoofing } from '../params';
 import type { RoofCovering } from '../types';
 import { GROUND_DROP, SITE_COLORS, pick } from './common';
 import type { MaterialSpec, Part, PolyPart, SceneModel, Vec3 } from './parts';
-import { DEG, box, boxFrom, wedge } from './parts';
+import { DEG, box, boxFrom, wedge, tagged } from './parts';
 import { courses, facePoly, faceBox, gableTriangle, gutterParts, holeOf, segmentBox } from './roof-parts';
 
 /** Covering colour, course colour, course spacing along the slope (0 = standing seams). */
@@ -138,8 +138,10 @@ export function buildToiture(p: ResolvedRoofing): SceneModel {
 
     /* Dormers and roof windows. */
     for (const item of L.items) {
-      if (item.kind === 'window') roofWindow(parts, item.face, item.u, item.v);
-      else dormer(parts, item.face, item.u, item.v);
+      const own: Part[] = [];
+      if (item.kind === 'window') roofWindow(own, item.face, item.u, item.v);
+      else dormer(own, item.face, item.u, item.v);
+      parts.push(...tagged('fenetre-de-toit', own));
     }
     for (const c of L.chimneys) chimney(parts, c.x, c.z, H, c.top);
     parts.push(...gutterParts('gutter', L.gutters, L.downpipes));

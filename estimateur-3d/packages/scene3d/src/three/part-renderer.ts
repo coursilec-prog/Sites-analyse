@@ -26,8 +26,12 @@ import {
   Vector3,
 } from 'three';
 import type { BufferAttribute, Object3D, Texture } from 'three';
-import type { MaterialSpec, Part, PartShape, PolyPart, SceneModel } from '../model/parts';
+import type { MaterialSpec, Part, PartShape, PolyPart, SceneModel, Vec3 } from '../model/parts';
 import { siteShade } from '../layout/site';
+import type { Piece } from '../staging/layers';
+import type { Staging } from '../staging/staging';
+import { passed, standOf } from '../staging/works';
+import type { Move, Stand } from '../staging/works';
 import { Foliage, bushGeometry, hedgeGeometry } from './foliage';
 import { PatternLibrary, now } from './patterns';
 import type { Later } from './patterns';
@@ -190,11 +194,17 @@ export class Live {
   }
 }
 
+/** What one instance draws: a part, an outline, or a block of a hedge. */
+type Drawn = Pick<Part, 'mat' | 'p' | 's' | 'r'>;
+
 interface Slot {
   mesh: InstancedMesh;
   capacity: number;
   /** Its geometry is an outline of the model. */
   own: boolean;
+  /** What it draws, and the pieces of the model behind. */
+  parts: readonly Drawn[];
+  of: readonly Piece[];
 }
 
 interface MaterialEntry {
@@ -217,7 +227,8 @@ interface Batch {
   spec: MaterialSpec;
   look: Look | null;
   shape: Shape3d | PolyPart;
-  parts: Array<Pick<Part, 'mat' | 'p' | 's' | 'r'>>;
+  parts: Drawn[];
+  of: Piece[];
 }
 
 const tmpMatrix = new Matrix4();
@@ -225,7 +236,13 @@ const tmpPosition = new Vector3();
 const tmpScale = new Vector3();
 const tmpQuaternion = new Quaternion();
 const tmpEuler = new Euler(0, 0, 0, 'YXZ');
+const tmpFoot = new Vector3();
+const tmpColor = new Color();
+const tmpStand: Stand = { d: [0, 0, 0], s: [1, 1, 1] };
 const IDENTITY = new Quaternion();
+/** What the pieces that are not looked at turn to: the clay of a model without colours. */
+const tmpTint = new Color();
+const CLAY = new Color('#e4ded3');
 /** Edges of a part softened by default, in metres. */
 const EDGE = 0.006;
 /** Batch of everything that grows. */
@@ -294,7 +311,7 @@ export class PartRenderer {
   private readonly slots = new Map<string, Slot>();
   private readonly looks = new Map<string, Look | null>();
   private readonly materials = new Map<string, MaterialEntry>();
-  private readonly polys = new Map<string, { mesh: Mesh; geometry: BufferGeometry; key: string }>();
+  private readonly polys = new Map<string, { mesh: Mesh; geometry: BufferGeometry; key: string; of: PolyPart }>();
   private stucco: Texture | null = null;
   private aggregate: Texture | null = null;
   private ripple: Texture | null = null;
@@ -314,6 +331,8 @@ export class PartRenderer {
     /** Grass of the « studio » look; its presence turns that look on. */
     private readonly studio: Pick<StudioGround, 'dress'> | null = null,
     private readonly live: Live | null = null,
+    /** Tells where each piece is while the model builds itself or opens. */
+    private readonly staging: Staging | null = null,
   ) {
     this.plan = live?.plan ?? new SitePlan();
     this.patterns = new PatternLibrary(live?.fine, live?.later);
@@ -339,20 +358,26 @@ export class PartRenderer {
       const key = `${look?.batch ?? id}|${typeof shape === 'string' ? shape : shape.key}`;
       let batch = batches.get(key);
       if (!batch) {
-        batch = { material: this.materialOf(id, spec, look), spec, look, shape, parts: [] };
+        batch = { material: this.materialOf(id, spec, look), spec, look, shape, parts: [], of: [] };
         batches.set(key, batch);
       }
       return batch;
     };
     for (const part of model.parts) {
       const batch = batchOf(part.mat, (look) => (look?.batch !== LEAVES ? part.shape : /hedge/.test(part.mat) ? 'hedge' : 'bush'));
-      if (batch.shape === 'hedge') batch.parts.push(...planted(part));
-      else batch.parts.push(part);
+      const drawn = batch.shape === 'hedge' ? planted(part) : [part];
+      for (const one of drawn) {
+        batch.parts.push(one);
+        batch.of.push(part);
+      }
     }
     // Instances too in a live scene: the program of the other parts serves them, and two cars are one.
     for (const poly of model.polys) {
       // The water tells its own depth: the tinted sheet halfway down is only for the plain drawing.
-      if (poly.mat !== 'water-deep' && this.lookOf(poly.mat, this.specOf(model, poly.mat))) batchOf(poly.mat, () => poly).parts.push({ ...poly, s: [1, 1, 1] });
+      if (poly.mat === 'water-deep' || !this.lookOf(poly.mat, this.specOf(model, poly.mat))) continue;
+      const batch = batchOf(poly.mat, () => poly);
+      batch.parts.push({ ...poly, s: [1, 1, 1] });
+      batch.of.push(poly);
     }
     if (this.water) this.fathom(model);
 
@@ -452,7 +477,7 @@ export class PartRenderer {
     mesh.renderOrder = spec.kind === 'glass' || spec.kind === 'translucent' ? 2 : 0;
   }
 
-  private syncBatch(key: string, { material, spec, look, shape, parts }: Batch): void {
+  private syncBatch(key: string, { material, spec, look, shape, parts, of }: Batch): void {
     let slot = this.slots.get(key);
     if (!slot || slot.capacity < parts.length) {
       if (slot) this.drop(slot);
@@ -464,11 +489,26 @@ export class PartRenderer {
       mesh.frustumCulled = false;
       if (this.studio) mesh.onBeforeRender = this.follow;
       this.scene.add(mesh);
-      slot = { mesh, capacity, own };
+      slot = { mesh, capacity, own, parts, of };
       this.slots.set(key, slot);
     }
     const { mesh } = slot;
+    slot.parts = parts;
+    slot.of = of;
     this.place(mesh, material, spec, look);
+    mesh.count = parts.length;
+    mesh.visible = true;
+    this.lay(slot);
+  }
+
+  /** The pieces have moved: writes again where they are, and their colours. */
+  repose(): void {
+    for (const slot of this.slots.values()) if (slot.mesh.visible) this.lay(slot);
+    for (const { mesh, of } of this.polys.values()) this.standPoly(mesh, of);
+  }
+
+  /** Writes the place and the colour of the parts of a slot, as the staging has them at this moment. */
+  private lay({ mesh, parts, of }: Slot): void {
     parts.forEach((part, i) => {
       tmpPosition.set(part.p[0], part.p[1], part.p[2]);
       tmpScale.set(part.s[0], part.s[1], part.s[2]);
@@ -478,21 +518,50 @@ export class PartRenderer {
       } else {
         tmpQuaternion.copy(IDENTITY);
       }
+      const piece = of[i] as Piece;
+      const move = this.moveOf(piece);
+      if (move) this.stand(move, tmpPosition, tmpQuaternion, tmpScale, part === piece || 'outline' in piece ? move.foot : [0, -part.s[1] / 2, 0]);
       tmpMatrix.compose(tmpPosition, tmpQuaternion, tmpScale);
       mesh.setMatrixAt(i, tmpMatrix);
-      this.finish(mesh, i, part.mat);
+      this.finish(mesh, i, part.mat, move);
     });
-    mesh.count = parts.length;
-    mesh.visible = true;
     mesh.instanceMatrix.needsUpdate = true;
     this.finished(mesh);
   }
 
+  /** Null when everything is in its place, with its own colours. */
+  private moveOf(piece: Piece): Move | null {
+    return this.staging?.posed ? (this.staging.plan.moves.get(piece) ?? null) : null;
+  }
+
+  /** Moves and resizes something from its place to where it is at this moment. */
+  private stand(move: Move, position: Vector3, turn: Quaternion, scale: Vector3, foot: Vec3): void {
+    const { staging } = this;
+    if (!staging) return;
+    const { d, s } = standOf(move, staging.moment, tmpStand);
+    if (s[0] !== 1 || s[1] !== 1 || s[2] !== 1) {
+      position.add(tmpFoot.set(foot[0] * (1 - s[0]), foot[1] * (1 - s[1]), foot[2] * (1 - s[2])).applyQuaternion(turn));
+      scale.set(scale.x * s[0], scale.y * s[1], scale.z * s[2]);
+    }
+    position.set(position.x + d[0], position.y + d[1], position.z + d[2]);
+  }
+
   /** Writes the colour and the finish of a part of a live scene. */
-  private finish(mesh: InstancedMesh, i: number, id: string): void {
+  private finish(mesh: InstancedMesh, i: number, id: string, move: Move | null): void {
     const look = this.looks.get(id);
     if (!look) return;
-    mesh.setColorAt(i, look.color);
+    if (move && this.staging) {
+      const { moment, tints, plan } = this.staging;
+      const wave = moment.wave[move.layer] ?? 1;
+      const old = wave < 1 ? tints.get(id) : undefined;
+      const tint = plan.layers[move.layer]?.tint;
+      tmpColor.copy(look.color);
+      if (old) tmpColor.set(old).lerp(look.color, passed(move, wave));
+      if (tint) tmpColor.lerp(tmpTint.set(tint), 0.9 * (moment.open[move.layer] ?? 0));
+      mesh.setColorAt(i, tmpColor.lerp(CLAY, 0.86 * (moment.pale[move.layer] ?? 0)));
+    } else {
+      mesh.setColorAt(i, look.color);
+    }
     (mesh.geometry.getAttribute('finish') as InstancedBufferAttribute | undefined)?.setXYZW(i, ...look.finish);
   }
 
@@ -530,16 +599,24 @@ export class PartRenderer {
         mesh.frustumCulled = false;
         if (this.studio) mesh.onBeforeRender = this.follow;
         this.scene.add(mesh);
-        entry = { mesh, geometry, key: poly.key };
+        entry = { mesh, geometry, key: poly.key, of: poly };
         this.polys.set(id, entry);
       }
       const { mesh } = entry;
+      entry.of = poly;
       this.place(mesh, material, spec, null);
-      mesh.position.set(poly.p[0], poly.p[1], poly.p[2]);
-      const r = poly.r ?? [0, 0, 0];
-      mesh.rotation.set(r[0], r[1], r[2], 'YXZ');
+      this.standPoly(mesh, poly);
     });
     for (const [id, entry] of this.polys) if (!seen.has(id)) this.dropPoly(id, entry);
+  }
+
+  private standPoly(mesh: Mesh, poly: PolyPart): void {
+    mesh.position.set(poly.p[0], poly.p[1], poly.p[2]);
+    const r = poly.r ?? [0, 0, 0];
+    mesh.rotation.set(r[0], r[1], r[2], 'YXZ');
+    mesh.scale.set(1, 1, 1);
+    const move = this.moveOf(poly);
+    if (move) this.stand(move, mesh.position, mesh.quaternion, mesh.scale, move.foot);
   }
 
   private dropPoly(id: string, { mesh, geometry }: { mesh: Mesh; geometry: BufferGeometry }): void {

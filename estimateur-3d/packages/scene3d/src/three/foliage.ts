@@ -6,7 +6,7 @@
 import { BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3 } from 'three';
 import type { BufferAttribute, Scene, Texture } from 'three';
 import type { GrassSpot } from '../layout/site';
-import type { SceneModel } from '../model/parts';
+import type { Land, SceneModel } from '../model/parts';
 import { drawn, fill, now } from './patterns';
 import type { Later } from './patterns';
 import { random } from './random';
@@ -260,6 +260,22 @@ export function treeSpots(bounds: Box, azimuth = 30): TreeSpot[] {
   ];
 }
 
+/** Trees and shrubs of a block of land: in the far corners of the usual point of view, on what is left free. */
+export function landSpots({ min, max }: Land, height: number, azimuth = 30): TreeSpot[] {
+  const h = Math.min(5.4, Math.max(2.6, height * 0.8));
+  const side = azimuth < -10 ? -1 : 1;
+  const at = (fromLeft: number, fromBack: number, size: number, shrub: boolean): TreeSpot => ({ x: side > 0 ? min[0] + fromLeft : max[0] - fromLeft, z: min[1] + fromBack, height: size, shrub });
+  const [w, d] = [max[0] - min[0], max[1] - min[1]];
+  return [
+    at(1.15, 1.2, h, false),
+    at(1, d * 0.42, h * 0.62, false),
+    at(0.85, d * 0.42 + 1.3, 0.95, true),
+    at(1.1, d * 0.42 + 2.2, 0.68, true),
+    at(w - 0.75, 0.8, 1.05, true),
+    at(w - 1.6, 0.7, 0.75, true),
+  ];
+}
+
 export class StudioTrees {
   private readonly leaves: InstancedMesh<BufferGeometry, MeshStandardMaterial>;
   private readonly limbs: InstancedMesh<BufferGeometry, MeshStandardMaterial>;
@@ -277,11 +293,11 @@ export class StudioTrees {
   }
 
   /** Returns true when the trees moved. */
-  sync(bounds: Box, ground: number, shown: boolean, azimuth?: number): boolean {
+  sync(bounds: Box, ground: number, shown: boolean, azimuth?: number, land?: Land | null): boolean {
     // Rounded: the trees do not shiver while a slider moves by a few centimetres.
     const round = (v: number): number => Math.round(v * 2) / 2;
     const box: Box = { min: [round(bounds.min[0]), 0, round(bounds.min[2])], max: [round(bounds.max[0]), round(bounds.max[1]), round(bounds.max[2])] };
-    const key = shown ? `${box.min.join()};${box.max.join()};${ground};${azimuth ?? ''}` : 'none';
+    const key = shown ? `${box.min.join()};${box.max.join()};${ground};${azimuth ?? ''};${land ? `${land.min.join()};${land.max.join()}` : ''}` : 'none';
     if (key === this.key) return false;
     this.key = key;
     const matrix = new Matrix4();
@@ -299,7 +315,7 @@ export class StudioTrees {
       this.limbs.setMatrixAt(t, matrix);
       this.limbs.setColorAt(t++, bark);
     };
-    (shown ? treeSpots(box, azimuth) : []).forEach((spot, index) => {
+    (shown ? (land ? landSpots(land, box.max[1], azimuth) : treeSpots(box, azimuth)) : []).forEach((spot, index) => {
       const next = random(977 + index * 131);
       const { height: h } = spot;
       const root = new Vector3(spot.x, ground, spot.z);

@@ -3,7 +3,7 @@ import { SOLAR_MODULE, VEHICLES, carportFrame, carportHeightAt, carportRoof, sol
 import { VEHICLE_MATERIALS, vehicleParts } from './car';
 import { GROUND_DROP, HOUSE_DEPTH, SITE_COLORS, pick, sideWall, structureMaterial } from './common';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
-import { DEG, box, boxFrom, placeParts, wedge } from './parts';
+import { DEG, box, boxFrom, placeParts, wedge, tagged } from './parts';
 
 const ROOF_MATERIALS: Record<string, MaterialSpec> = {
   gravel: { kind: 'solid', color: SITE_COLORS.gravel, roughness: 1, receiveShadow: true },
@@ -91,14 +91,14 @@ export function buildCarport(p: ResolvedCarport): SceneModel {
   const boardYs = spread(0.1 + board / 2, p.height - board / 2 - 0.02, Math.max(2, Math.floor((p.height - 0.1) / (board + 0.012))));
   const clad = (x: number | null): void => {
     for (const y of boardYs) {
-      if (x === null) parts.push(box('structure', [0, y, s / 2], [W - 2 * s, board, 0.025]));
-      else parts.push(box('structure', [x, y, D / 2], [0.025, board, D - 2 * s]));
+      if (x === null) parts.push(...tagged('rangement', [box('structure', [0, y, s / 2], [W - 2 * s, board, 0.025])]));
+      else parts.push(...tagged('paroi', [box('structure', [x, y, D / 2], [0.025, board, D - 2 * s])]));
     }
   };
   // Triangle between the top board and the sloped beam.
   const rise = (D - 2 * s) * Math.tan(phi);
   const gable = (x: number): void => {
-    parts.push(wedge('structure', [x, p.height + rise / 2 - 0.02, D / 2], [D - 2 * s, rise, 0.025], [0, Math.PI / 2, 0]));
+    parts.push(...tagged('paroi', [wedge('structure', [x, p.height + rise / 2 - 0.02, D / 2], [D - 2 * s, rise, 0.025], [0, Math.PI / 2, 0])]));
   };
   if (p.sideWalls.left) gable(-W / 2 + s / 2);
   if (p.sideWalls.right) gable(W / 2 - s / 2);

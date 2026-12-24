@@ -26,6 +26,8 @@ export interface Part {
   s: Vec3;
   /** Rotation in radians, [pitch X, yaw Y, roll Z], applied as yaw · pitch · roll. */
   r?: Vec3;
+  /** Which piece of the project it belongs to, when its material does not tell (see `staging/layers.ts`). */
+  tag?: string;
 }
 
 /** A flat polygon extruded by `thickness` along its local +Z, then rotated and moved. */
@@ -42,6 +44,18 @@ export interface PolyPart {
   bevel?: number;
   p: Vec3;
   r?: Vec3;
+  /** As for `Part.tag`. */
+  tag?: string;
+}
+
+/** Block of land cut out of its garden, like the base of an architect's model. */
+export interface Land {
+  /** Corners of the block, in metres. */
+  min: readonly [x: number, z: number];
+  max: readonly [x: number, z: number];
+  /** Rounding of its corners seen from above, and how deep the earth is cut. */
+  radius: number;
+  depth: number;
 }
 
 export type MaterialKind =
@@ -73,12 +87,23 @@ export interface MaterialSpec {
   surface?: 'wood';
 }
 
+/** Pieces that a model only shows while it builds itself or once it is open (see `aside.ts`). */
+export interface Aside {
+  works: { parts: Part[]; polys: PolyPart[] };
+  open: { parts: Part[]; polys: PolyPart[] };
+  /** Pieces of the model that these ones replace. */
+  instead: ReadonlySet<Part | PolyPart>;
+  materials: Record<string, MaterialSpec>;
+}
+
 export interface SceneModel {
   parts: Part[];
   polys: PolyPart[];
   materials: Record<string, MaterialSpec>;
   /** Box framed by the default view (the product, without its surroundings). */
   focus: { min: Vec3; max: Vec3 };
+  /** Points that the default view keeps in the picture, instead of the corners of `focus`. */
+  frame?: readonly Vec3[];
   /** Everything that casts or receives a shadow; also the limit of the zoom-out. */
   bounds: { min: Vec3; max: Vec3 };
   /** Colour of the infinite ground plane at y = 0 minus `groundDrop`. */
@@ -89,6 +114,10 @@ export interface SceneModel {
   maxAzimuth?: number;
   /** Default camera angles in degrees, when the standard three-quarter view does not suit. */
   view?: { azimuth: number; polar: number };
+  /** When set, the « studio » look draws this block of land instead of a garden without end. */
+  land?: Land;
+  /** Worked out when it is asked for: most models are only looked at. */
+  aside?: () => Aside | null;
 }
 
 /* -------------------------------------------------------------- helpers */
@@ -131,6 +160,9 @@ export function placeParts(parts: readonly Part[], origin: Vec3, yaw: number): P
     };
   });
 }
+
+/** The same pieces, told to belong to a piece of the project (see `staging/layers.ts`). */
+export const tagged = <T extends Part | PolyPart>(tag: string, pieces: readonly T[]): T[] => pieces.map((piece) => ({ ...piece, tag }));
 
 export function countParts(model: SceneModel, mat: string, shape?: PartShape): number {
   let n = 0;

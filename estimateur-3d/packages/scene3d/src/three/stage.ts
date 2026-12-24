@@ -15,14 +15,20 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { sunPosition } from '../layout/sun';
-import { SITE_COLORS } from '../model/common';
+import { isLawn } from '../model/land';
 import type { Texture } from 'three';
-import type { SceneModel } from '../model/parts';
-import type { SceneOptions, SceneStats, SceneView } from '../types';
-import { grassSpots } from '../layout/site';
+import type { SceneModel, Vec3 } from '../model/parts';
+import type { LayerAnchor, SceneOptions, SceneStats, SceneView } from '../types';
+import type { Turn } from '../staging/layers';
+import type { Staging } from '../staging/staging';
+import { WORKS_MS } from '../staging/staging';
+import { anchorsOf } from '../staging/works';
+import { grassSpots, groundLevel } from '../layout/site';
+import { StudioLand } from './land';
 import { roomEnvironment, skyEnvironment } from './light';
 import type { Environment } from './light';
 import { Live, PartRenderer } from './part-renderer';
+import { landSpots } from './foliage';
 import { STUDIO_LAWN, StudioGrass, StudioGround, StudioSky, StudioTrees, backdrop } from './studio';
 
 const DEG = Math.PI / 180;
@@ -34,6 +40,20 @@ const VIEWS: Record<SceneView, { azimuth: number; polar: number }> = {
   top: { azimuth: 0, polar: 3 },
   front: { azimuth: 0, polar: 86 },
 };
+
+/** Lengths of the flights of the camera, in ms: from a view to another, and around a model that opens. */
+const FLIGHT_MS = 850;
+const OPENING_MS = 1300;
+
+type Angles = { azimuth: number; polar: number };
+
+/** Where the camera stands: its angles in degrees around the point it looks at, and how far from it. */
+interface Viewpoint extends Angles {
+  distance: number;
+  target: Vector3;
+}
+
+const glide = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2);
 
 type Box = SceneModel['bounds'];
 const UNIT_BOX: Box = { min: [-1, 0, -1], max: [1, 1, 1] };
@@ -69,6 +89,11 @@ export interface ResolvedOptions {
   background: string;
   look: 'plain' | 'studio';
   trees: boolean;
+  /** Clock of the works and of the layers, for a scene that has them. */
+  staging: Staging | null;
+  /** How the camera turns when the model opens. */
+  turn: Turn | null;
+  onDraw: (() => void) | undefined;
   onContextLost: (() => void) | undefined;
   onContextRestored: (() => void) | undefined;
 }
@@ -77,6 +102,8 @@ export interface ResolvedOptions {
 interface Studio {
   live: Live;
   ground: StudioGround;
+  /** Block of land under the models that have one. */
+  block: StudioLand;
   trees: StudioTrees;
   grass: StudioGrass;
   /** Garden around the scene, for those that stand on a lawn. */
@@ -107,6 +134,8 @@ export class Stage {
   private readonly observer: ResizeObserver;
   private readonly target = new Vector3();
   private readonly center = new Vector3();
+  /** Colour of the page behind the scene. */
+  private readonly page: Color;
 
   private frame = 0;
   private frames = 0;
@@ -117,7 +146,16 @@ export class Stage {
   private viewKey = '';
   private focus: Box = UNIT_BOX;
   private bounds: Box = UNIT_BOX;
-  private defaultView = VIEWS.default;
+  /** Points to keep in the picture, instead of the corners of the focus box. */
+  private hull: readonly Vec3[] | null = null;
+  /** Whether the model stands on a block of land: nothing else is drawn around it. */
+  private onBlock = false;
+  private defaultView: Angles = VIEWS.default;
+  /** The model on screen, once it has come and as long as it is closed; which pieces are drawn, see `Staging.cast`. */
+  private model: SceneModel | null = null;
+  private cast = '';
+  /** Camera on its way to a view. It starts with the first picture that is drawn. */
+  private flight: { from: Viewpoint; view: Angles; start: number; ms: number } | null = null;
   /** Bands of the canvas covered by the page, in CSS pixels (see `setInsets`). */
   private insets = { top: 0, bottom: 0 };
   private lightKey = '';
@@ -138,7 +176,7 @@ export class Stage {
     this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
 
-    const background = new Color(options.background);
+    const background = this.page = new Color(options.background);
     this.scene.background = background;
     this.fog = new Fog(background, 50, 200);
     this.scene.fog = this.fog;
@@ -159,7 +197,7 @@ export class Stage {
     this.scene.add(this.ground);
 
     this.studio = options.look === 'studio' ? this.dressStudio(lowPower) : null;
-    this.parts = new PartRenderer(this.scene, lowPower, this.studio?.ground ?? null, this.studio?.live ?? null);
+    this.parts = new PartRenderer(this.scene, lowPower, this.studio?.ground ?? null, this.studio?.live ?? null, options.staging);
 
     canvas.addEventListener('webglcontextlost', this.onContextLost);
     canvas.addEventListener('webglcontextrestored', this.onContextRestored);
@@ -180,6 +218,8 @@ export class Stage {
       controls.minPolarAngle = 2 * DEG;
       controls.maxPolarAngle = 88 * DEG; // never under the ground
       controls.addEventListener('change', this.invalidate);
+      // The hand takes the camera wherever it is.
+      controls.addEventListener('start', this.land);
       this.controls = controls;
     } else {
       this.controls = null;
@@ -207,21 +247,27 @@ export class Stage {
     const live = new Live(undefined, !lowPower, later);
     const ground = new StudioGround(live.plan, !lowPower, later);
     this.scene.add(ground.mesh);
+    const block = new StudioLand(this.scene, live.plan, STUDIO_LAWN);
     const trees = new StudioTrees(this.scene, live.foliage);
     const grass = new StudioGrass(this.scene, live.foliage, 700);
-    return { live, ground, trees, grass, sky: null, light: null, backdrop: null, jobs };
+    return { live, ground, block, trees, grass, sky: null, light: null, backdrop: null, jobs };
   }
 
   /** Ground, garden, light and plants around a model. */
   private syncStudio(studio: Studio, model: SceneModel): void {
-    const lawn = model.ground.color === SITE_COLORS.lawn || model.ground.color === SITE_COLORS.meadow;
+    const lawn = isLawn(model);
+    const land = model.land ?? null;
     const { min, max } = this.bounds;
-    const { y } = model.ground;
+    const y = land ? groundLevel(model) : model.ground.y;
     const x = (min[0] + max[0]) / 2;
     const z = (min[2] + max[2]) / 2;
     const radius = Math.hypot(max[0] - min[0], max[2] - min[2]) * (lawn ? 1.9 : 1.6) + 6;
-    studio.ground.set(lawn ? STUDIO_LAWN : '#dad9d6', lawn, x, y, z, radius);
-    if (studio.trees.sync(this.bounds, y, lawn && this.options.trees, model.view?.azimuth)) this.lightKey = '';
+    studio.ground.set(lawn ? STUDIO_LAWN : land ? '#f1ede5' : '#dad9d6', lawn, x, y, z, radius);
+    if (studio.block.sync(land, y, lawn)) this.lightKey = '';
+    if (land) studio.ground.bound(studio.block.top);
+    // The lawn around a pool is a part of the model: on a block, it is the turf itself.
+    studio.ground.mesh.visible = !land || !model.polys.some((poly) => poly.mat === 'lawn');
+    if (studio.trees.sync(this.bounds, y, lawn && this.options.trees, model.view?.azimuth, land)) this.lightKey = '';
     studio.jobs.push(() => studio.grass.sync(lawn ? grassSpots(model, studio.grass.max) : [], STUDIO_LAWN));
     if (studio.light?.open !== lawn) {
       studio.light?.environment.dispose();
@@ -235,16 +281,17 @@ export class Stage {
     this.sun.color.set(evening ? '#ffa869' : lawn ? '#ffecd0' : '#fff6ec');
     this.sun.intensity = lawn ? 3.1 : 1.9;
     studio.live.plan.uniforms.siteLamp.value.set(...lampOf(model));
-    if (lawn && !studio.sky) {
+    if (lawn && !land && !studio.sky) {
       studio.sky = new StudioSky(this.options.background, studio.live.fine, studio.live.later);
       this.scene.add(studio.sky.mesh);
     }
     if (studio.sky) {
       studio.sky.draw(evening);
-      studio.sky.mesh.visible = lawn;
+      studio.sky.mesh.visible = lawn && !land;
       studio.sky.set(x, y, z, radius);
     }
-    if (!lawn) this.scene.background = studio.backdrop ??= backdrop(this.options.background);
+    if (land) this.scene.background = this.page;
+    else if (!lawn) this.scene.background = studio.backdrop ??= backdrop(this.options.background);
   }
 
   /** Has the graphics card prepare its programs while this side is busy with the drawings. */
@@ -254,10 +301,15 @@ export class Stage {
 
   /* --------------------------------------------------------------- model */
 
-  /** `moving`: a dimension is being animated, other models follow at once. */
-  setModel(model: SceneModel, moving = false): void {
+  /** `how`: what brought this model, a choice or a dimension that is being animated (see `Staging`). */
+  setModel(model: SceneModel, how: 'changed' | 'moving' | 'moved' = 'changed'): void {
     if (this.disposed) return;
-    this.parts.sync(model, moving);
+    const { staging } = this.options;
+    this.model = model;
+    staging?.follow(model, how);
+    this.cast = staging?.cast ?? '';
+    this.parts.sync(staging?.drawn() ?? model, how === 'moving');
+    this.fade();
 
     const viewKey = model.view ? `${model.view.azimuth},${model.view.polar}` : '';
     const frameKey = `${boxKey(model.focus)}|${boxKey(model.bounds)}|${model.maxAzimuth ?? ''}`;
@@ -268,7 +320,9 @@ export class Stage {
       this.viewKey = viewKey;
       this.defaultView = model.view ?? VIEWS.default;
       this.focus = model.focus;
+      this.hull = this.hullOf(model);
       this.bounds = model.bounds;
+      this.onBlock = !!model.land;
       this.reframe(reset);
       this.lightKey = '';
       if (this.controls) {
@@ -295,7 +349,7 @@ export class Stage {
   /** What the shadows cover: the scene, and in the « studio » look the trees around it. */
   private shadowBox(): Box {
     const { min, max } = this.bounds;
-    if (!this.studio) return this.bounds;
+    if (!this.studio || this.onBlock) return this.bounds;
     return { min: [min[0] - 6, min[1], min[2] - 5.5], max: [max[0] + 5, Math.max(max[1], 5), max[2] + 1] };
   }
 
@@ -343,8 +397,11 @@ export class Stage {
     cam.updateProjectionMatrix();
   }
 
-  /** Distance from which the focus box fills the frame when seen from the given angles. */
-  private fitFor(view: { azimuth: number; polar: number }): number {
+  /**
+   * Where to stand and where to look, from the given angles, so that the points to frame fill the picture:
+   * around the middle of the focus box, or on a block, where their outline is centred.
+   */
+  private fitFor(view: { azimuth: number; polar: number }): { distance: number; target: Vector3 } {
     const az = view.azimuth * DEG;
     const pol = view.polar * DEG;
     // Camera basis: `back` points from the target to the camera.
@@ -355,18 +412,23 @@ export class Stage {
     // Vertically, only the band left free by the page counts.
     const tanV = Math.tan((FOV * DEG) / 2) * this.freeBand().share;
     const { min, max } = this.focus;
+    const { hull } = this;
+    const points = hull ?? [min[0], max[0]].flatMap((x) => [min[1], max[1]].flatMap((y) => [min[2], max[2]].map((z): Vec3 => [x, y, z])));
     const corner = new Vector3();
-    let distance = 0;
-    for (const x of [min[0], max[0]]) {
-      for (const y of [min[1], max[1]]) {
-        for (const z of [min[2], max[2]]) {
-          corner.set(x, y, z).sub(this.center);
-          const needed = corner.dot(back) + Math.max(Math.abs(corner.dot(right)) / tanH, Math.abs(corner.dot(up)) / tanV);
-          distance = Math.max(distance, needed);
-        }
-      }
+    // How far the points reach on each side of the axis, brought to the plane of the target.
+    const reach = { right: -Infinity, left: -Infinity, up: -Infinity, down: -Infinity };
+    for (const [x, y, z] of points) {
+      corner.set(x, y, z).sub(this.center);
+      const [a, b, c] = [corner.dot(right), corner.dot(up), corner.dot(back)];
+      reach.right = Math.max(reach.right, a + tanH * c);
+      reach.left = Math.max(reach.left, tanH * c - a);
+      reach.up = Math.max(reach.up, b + tanV * c);
+      reach.down = Math.max(reach.down, tanV * c - b);
     }
-    return distance * 1.04;
+    const target = this.center.clone();
+    if (!hull) return { target, distance: Math.max(reach.right / tanH, reach.left / tanH, reach.up / tanV, reach.down / tanV) * 1.04 };
+    target.addScaledVector(right, (reach.right - reach.left) / 2).addScaledVector(up, (reach.up - reach.down) / 2);
+    return { target, distance: Math.max((reach.right + reach.left) / 2 / tanH, (reach.up + reach.down) / 2 / tanV) * 1.06 };
   }
 
   /** Re-fits the camera to the focus box. Keeps the user's orbit and zoom ratio unless `reset`. */
@@ -374,8 +436,8 @@ export class Stage {
     const previousFit = this.fitDistance;
     const { min, max } = this.focus;
     this.center.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
-    this.fitDistance = this.fitFor(this.defaultView);
-    const d = this.fitDistance;
+    const { distance: d, target } = this.fitFor(this.restView);
+    this.fitDistance = d;
 
     // Zooming out may reveal the whole scene, even when the default view frames only a part of it.
     const b = this.bounds;
@@ -389,34 +451,182 @@ export class Stage {
     this.camera.far = farthest * 8;
     this.camera.near = Math.max(0.05, d * 0.02);
 
-    if (reset) {
-      this.target.copy(this.center);
-      this.place(this.defaultView.azimuth, this.defaultView.polar, d);
-    } else {
-      const offset = this.camera.position.clone().sub(this.target);
-      offset.multiplyScalar(d / previousFit);
-      this.target.copy(this.center);
-      this.camera.position.copy(this.target).add(offset);
-      this.camera.lookAt(this.target);
-    }
     this.camera.updateProjectionMatrix();
     if (this.controls) {
-      this.controls.target.copy(this.target);
       this.controls.minDistance = d * 0.35;
       this.controls.maxDistance = farthest;
+    }
+    // A camera on its way finds its goal by itself.
+    if (this.flight) return;
+    if (reset) {
+      this.look({ ...this.restView, distance: d, target });
+    } else {
+      const { azimuth, polar, distance } = this.viewpoint();
+      this.look({ azimuth, polar, distance: (distance * d) / previousFit, target });
+    }
+  }
+
+  /* -------------------------------------------------------------- camera */
+
+  /** Where the camera is now. */
+  private viewpoint(): Viewpoint {
+    const offset = this.camera.position.clone().sub(this.target);
+    const distance = offset.length() || 1;
+    return { azimuth: Math.atan2(offset.x, offset.z) / DEG, polar: Math.acos(offset.y / distance) / DEG, distance, target: this.target.clone() };
+  }
+
+  /** Puts the camera somewhere, at once. */
+  private look({ azimuth, polar, distance, target }: Viewpoint): void {
+    const az = azimuth * DEG;
+    const pol = polar * DEG;
+    this.target.copy(target);
+    this.camera.position.set(
+      target.x + distance * Math.sin(pol) * Math.sin(az),
+      target.y + distance * Math.cos(pol),
+      target.z + distance * Math.sin(pol) * Math.cos(az),
+    );
+    this.camera.lookAt(target);
+    if (this.controls) {
+      this.controls.target.copy(target);
       this.controls.update();
     }
   }
 
-  private place(azimuthDeg: number, polarDeg: number, distance: number): void {
-    const az = azimuthDeg * DEG;
-    const pol = polarDeg * DEG;
-    this.camera.position.set(
-      this.target.x + distance * Math.sin(pol) * Math.sin(az),
-      this.target.y + distance * Math.cos(pol),
-      this.target.z + distance * Math.sin(pol) * Math.cos(az),
-    );
-    this.camera.lookAt(this.target);
+  /** Where the camera has to be to frame what is shown, from the angles of a view. */
+  private goal(view: Angles): Viewpoint {
+    return { ...view, ...this.fitFor(view) };
+  }
+
+  /** Where the camera comes from when the model builds itself: farther, higher, nearly in front of it. */
+  private threshold(): Viewpoint {
+    const { azimuth, polar, distance, target } = this.goal(this.defaultView);
+    return { azimuth: azimuth * 0.12, polar: Math.max(8, polar - 14), distance: distance * 1.32, target };
+  }
+
+  private fly(view: Angles, ms: number, from = this.viewpoint()): void {
+    if (this.options.reducedMotion || ms <= 0) {
+      this.flight = null;
+      this.look(this.goal(view));
+    } else {
+      this.flight = { from, view, start: -1, ms };
+    }
+    this.invalidate();
+  }
+
+  /** Moves the camera on its way. Returns false once it has arrived. */
+  private steer(now: number): boolean {
+    const { flight } = this;
+    if (!flight) return false;
+    if (flight.start < 0) flight.start = now;
+    const t = Math.min(1, (now - flight.start) / flight.ms);
+    if (t >= 1) this.flight = null;
+    this.look(this.between(flight.from, this.goal(flight.view), glide(t)));
+    return t < 1;
+  }
+
+  private between(from: Viewpoint, to: Viewpoint, k: number): Viewpoint {
+    const mix = (a: number, b: number): number => a + (b - a) * k;
+    // The shortest way around.
+    const turn = ((((to.azimuth - from.azimuth) % 360) + 540) % 360) - 180;
+    return { azimuth: from.azimuth + turn * k, polar: mix(from.polar, to.polar), distance: mix(from.distance, to.distance), target: from.target.clone().lerp(to.target, k) };
+  }
+
+  private readonly land = (): void => {
+    this.flight = null;
+  };
+
+  /* ------------------------------------------------------------- staging */
+
+  /** Points to keep in the picture: those of the model, or of its layers once they are apart. */
+  private hullOf(model: SceneModel): readonly Vec3[] | null {
+    const { staging, trees } = this.options;
+    const { land, frame } = model;
+    const points = staging?.isOpen ? staging.hull() : frame;
+    if (!points || !land) return points ?? null;
+    const ground = groundLevel(model);
+    const tops = trees && isLawn(model) ? landSpots(land, Math.round(model.bounds.max[1]), model.view?.azimuth) : [];
+    return [...points, ...tops.map(({ x, z, height }): Vec3 => [x, ground + height * 0.94, z])];
+  }
+
+  /** The view a scene starts from, or the one that shows its layers best once they are apart. */
+  private get restView(): Angles {
+    const { azimuth, polar } = this.defaultView;
+    const { staging, turn } = this.options;
+    if (!staging?.isOpen || !turn) return this.defaultView;
+    return { azimuth: azimuth + (azimuth < 0 ? -1 : 1) * (turn.azimuth ?? 0), polar: Math.max(20, Math.min(84, polar + (turn.polar ?? 0))) };
+  }
+
+  /** The contact shades follow the pieces that cast them. */
+  private fade(): void {
+    if (this.studio) this.studio.live.plan.uniforms.siteFade.value = this.options.staging?.shade ?? 1;
+  }
+
+  /** Plays the works from the start: the pieces come one after the other, and the camera with them. */
+  build(): void {
+    const { staging } = this.options;
+    if (this.disposed || !staging) return;
+    staging.play();
+    this.restage();
+    this.fly(this.defaultView, WORKS_MS + 500, this.threshold());
+    if (this.flight) this.look(this.threshold());
+  }
+
+  /** Puts the works at a given point, 0 to 1, with the camera on its way when `led`. */
+  setProgress(progress: number, led: boolean): void {
+    const { staging } = this.options;
+    if (this.disposed || !staging) return;
+    staging.setProgress(progress);
+    this.restage();
+    if (!led) return;
+    this.flight = null;
+    this.look(this.between(this.threshold(), this.goal(this.defaultView), glide(Math.min(1, Math.max(0, progress)))));
+  }
+
+  /** Opens the model layer by layer, or closes it. */
+  explode(open: boolean): void {
+    const { staging } = this.options;
+    if (this.disposed || !staging || !this.model || staging.isOpen === open) return;
+    staging.explode(open);
+    this.restage();
+    this.hull = this.hullOf(this.model);
+    this.fitDistance = this.goal(this.restView).distance;
+    if (this.controls) this.controls.maxDistance = Math.max(this.controls.maxDistance, this.fitDistance * 1.3);
+    this.fly(this.restView, OPENING_MS);
+  }
+
+  highlight(ids: readonly string[] | null): void {
+    const { staging } = this.options;
+    if (this.disposed || !staging) return;
+    staging.highlight(ids);
+    this.restage();
+  }
+
+  /** Where the layers are on screen, in CSS pixels from the corner of the canvas. */
+  anchors(): LayerAnchor[] {
+    const { staging } = this.options;
+    if (!staging) return [];
+    const { azimuth } = this.restView;
+    const point = new Vector3();
+    this.camera.updateMatrixWorld();
+    return anchorsOf(staging.plan, staging.moment, azimuth).map(({ id, at }) => {
+      point.set(at[0], at[1], at[2]).project(this.camera);
+      return { id, x: ((point.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - point.y) / 2) * this.canvas.clientHeight };
+    });
+  }
+
+  /** The staging has moved: the pieces follow, and those that come or go are drawn or not. */
+  private restage(): void {
+    const { staging } = this.options;
+    const drawn = staging && staging.cast !== this.cast ? staging.drawn() : null;
+    if (staging && drawn) {
+      this.cast = staging.cast;
+      this.parts.sync(drawn);
+    } else {
+      this.parts.repose();
+    }
+    this.fade();
+    this.renderer.shadowMap.needsUpdate = true;
+    this.invalidate();
   }
 
   /**
@@ -450,10 +660,7 @@ export class Stage {
 
   setView(view: SceneView): void {
     if (this.disposed) return;
-    const v = view === 'default' ? this.defaultView : VIEWS[view];
-    this.place(v.azimuth, v.polar, this.fitFor(v));
-    this.controls?.update();
-    this.invalidate();
+    this.fly(view === 'default' ? this.restView : VIEWS[view], this.options.staging ? FLIGHT_MS : 0);
   }
 
   /* -------------------------------------------------------------- render */
@@ -467,12 +674,16 @@ export class Stage {
     this.frame = 0;
     if (this.lost || this.disposed) return;
     const animating = this.onFrame ? this.onFrame(now) : false;
+    const { staging } = this.options;
+    const staged = staging?.tick(now) ?? false;
+    if (staged) this.restage();
+    const flying = this.steer(now);
     // Water ripples drift on every drawn frame, and on their own for a short while after a change.
     const rippling = !this.options.reducedMotion && this.parts.drift(now) && now < this.rippleUntil;
     // With damping, update() keeps emitting `change` (→ invalidate) until the camera settles.
     this.controls?.update();
     this.draw();
-    if (animating || rippling) this.invalidate();
+    if (animating || staged || flying || rippling) this.invalidate();
   };
 
   private draw(): void {
@@ -482,6 +693,7 @@ export class Stage {
     this.lastCalls = this.renderer.info.render.calls;
     this.lastTriangles = this.renderer.info.render.triangles;
     this.peakCalls = Math.max(this.peakCalls, this.lastCalls);
+    this.options.onDraw?.();
   }
 
   /** Synchronous render, outside the animation frame (first frame, resize, snapshot). */
@@ -511,12 +723,33 @@ export class Stage {
         reject(new Error('scene3d: no live WebGL context to snapshot'));
         return;
       }
-      // The drawing buffer is only guaranteed until the end of the task that rendered it.
+      const shoot = (): void => {
+        // The drawing buffer is only guaranteed until the end of the task that rendered it.
+        this.renderNow();
+        this.canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('scene3d: the canvas could not be encoded'));
+        }, 'image/png');
+      };
+      const { staging } = this.options;
+      if (!staging || !this.model || !(staging.posed || this.flight)) {
+        shoot();
+        return;
+      }
+      // A picture to keep shows the finished model, whatever is being played.
+      const { hull, flight, model } = this;
+      const kept = this.viewpoint();
+      staging.finished(() => {
+        this.hull = this.hullOf(model);
+        this.restage();
+        this.look(this.goal(this.defaultView));
+        shoot();
+      });
+      this.hull = hull;
+      this.restage();
+      this.look(kept);
+      this.flight = flight;
       this.renderNow();
-      this.canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('scene3d: the canvas could not be encoded'));
-      }, 'image/png');
     });
   }
 
@@ -565,12 +798,13 @@ export class Stage {
     this.canvas.removeEventListener('wheel', this.onWheel, { capture: true });
     if (this.controls) {
       this.controls.removeEventListener('change', this.invalidate);
+      this.controls.removeEventListener('start', this.land);
       this.controls.dispose();
     }
     this.parts.dispose();
     const { studio } = this;
     if (studio) {
-      for (const piece of [studio.trees, studio.grass, studio.sky, studio.ground, studio.light?.environment, studio.backdrop, studio.live]) piece?.dispose();
+      for (const piece of [studio.trees, studio.grass, studio.block, studio.sky, studio.ground, studio.light?.environment, studio.backdrop, studio.live]) piece?.dispose();
     }
     this.ground.geometry.dispose();
     this.ground.material.dispose();

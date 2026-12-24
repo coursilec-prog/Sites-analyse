@@ -7,6 +7,8 @@ import { buildModel, modelKit } from '../model/index';
 import type { ResolvedParams } from '../params';
 import { assertPresetMatches, resolveParams } from '../params';
 import type { SceneHandle, SceneOptions, SceneParams, ScenePreset, SceneView } from '../types';
+import { LAYERS, TURNS } from '../staging/layers';
+import { Staging } from '../staging/staging';
 import { isLowPowerDevice, prefersReducedMotion } from '../webgl';
 import { Stage } from './stage';
 
@@ -31,6 +33,7 @@ export function createScene(
 ): SceneHandle {
   assertPresetMatches(preset, params);
   const reducedMotion = opts.reducedMotion ?? prefersReducedMotion();
+  const staging = opts.staging && opts.look === 'studio' ? new Staging(LAYERS[preset.preset], reducedMotion) : null;
   const stage = new Stage(canvas, {
     lowPower: opts.lowPower ?? isLowPowerDevice(),
     reducedMotion,
@@ -39,6 +42,9 @@ export function createScene(
     background: opts.background ?? '#eef2f5',
     look: opts.look ?? 'plain',
     trees: opts.trees ?? true,
+    staging,
+    turn: TURNS[preset.preset] ?? null,
+    onDraw: opts.onDraw,
     onContextLost: opts.onContextLost,
     onContextRestored: opts.onContextRestored,
   });
@@ -53,7 +59,7 @@ export function createScene(
   let currentKey = '';
   let disposed = false;
 
-  const rebuild = (): void => stage.setModel(buildModel(withAnimated(target, shown), opts.look), tweenStart >= 0);
+  const rebuild = (how?: 'moving' | 'moved'): void => stage.setModel(buildModel(withAnimated(target, shown), opts.look, opts.land), how);
 
   stage.onFrame = (now) => {
     if (tweenStart < 0) return false;
@@ -69,7 +75,7 @@ export function createScene(
       shown = goal;
       tweenStart = -1;
     }
-    rebuild();
+    rebuild(tweenStart >= 0 ? 'moving' : 'moved');
     return tweenStart >= 0;
   };
 
@@ -100,6 +106,10 @@ export function createScene(
   };
 
   apply(params, true);
+  if (opts.intro && !reducedMotion) {
+    if (opts.intro === 'play') stage.build();
+    else stage.setProgress(0, true);
+  }
   stage.prepare();
   stage.renderNow();
 
@@ -120,6 +130,13 @@ export function createScene(
     getStats() {
       return stage.stats();
     },
+    ...(staging && {
+      build: () => stage.build(),
+      setProgress: (progress: number, led = false) => stage.setProgress(progress, led),
+      explode: (open: boolean) => stage.explode(open),
+      highlight: (layers: readonly string[] | null) => stage.highlight(layers),
+      anchors: () => stage.anchors(),
+    }),
     dispose(): void {
       if (disposed) return;
       disposed = true;

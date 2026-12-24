@@ -18,6 +18,8 @@ export class SitePlan {
     siteFrame: { value: new Matrix4() },
     /** Lamps of the product once the evening has come: their place, then their strength. */
     siteLamp: { value: new Vector4(0, 0, 0, 0) },
+    /** Strength of the contact shade: they come with the pieces that cast them. */
+    siteFade: { value: 1 },
   };
 
   set(shade: SiteShade): void {
@@ -129,6 +131,7 @@ uniform sampler2D siteMap;
 uniform vec4 siteRect;
 uniform vec3 siteLevels;
 uniform vec4 siteLamp;
+uniform float siteFade;
 #ifdef STUDIO_BATCH
 varying vec4 vFinish;
 #else
@@ -147,7 +150,7 @@ vec4 s = texture2D( siteMap, ( spot.xz - siteRect.xy ) * siteRect.zw );
 vec3 over = spot.y - siteLevels + 0.02;
 float flatness = clamp( spot.w, 0.0, 1.0 );
 vec3 near = s.rgb * step( 0.0, over ) * exp( - over / mix( 0.3, 0.06, flatness ) );
-return clamp( max( near.r, max( near.g, near.b ) ) + max( 0.0, s.a - 0.55 ) * 0.9 * ( 1.0 - flatness ), 0.0, 0.88 );
+return siteFade * clamp( max( near.r, max( near.g, near.b ) ) + max( 0.0, s.a - 0.55 ) * 0.9 * ( 1.0 - flatness ), 0.0, 0.88 );
 }`;
 
 /** Nine taps weighted like a tent over five texels: a soft edge without the grain of the random disc. */

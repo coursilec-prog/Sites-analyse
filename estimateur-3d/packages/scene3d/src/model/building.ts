@@ -206,7 +206,7 @@ function buildHouse(p: ResolvedProperty, L: HouseLayout): SceneModel {
   });
   parts.push(box('window-frame', [L.doorX, 1.11, 0.015], [1.12, 2.22, 0.05]));
   parts.push(box('door', [L.doorX, 1.05, 0.035], [0.94, 2.1, 0.04]));
-  if (L.pitch > 0) parts.push(box('roof-edge', [L.doorX, 2.42, 0.45], [1.5, 0.08, 0.9]));
+  if (L.pitch > 0) parts.push({ ...box('roof-edge', [L.doorX, 2.42, 0.45], [1.5, 0.08, 0.9]), tag: 'auvent' });
 
   /* Garage, terrace, balcony, car. */
   if (L.garage) {
