@@ -649,6 +649,7 @@ async function mount(): Promise<void> {
     try {
       handle = await loadScene(canvas, preset, params, {
         lowPower,
+        look: query.get('look') === 'studio' ? 'studio' : 'plain',
         ...(reducedMotion === undefined ? {} : { reducedMotion }),
       });
       mode = 'webgl';
@@ -790,6 +791,8 @@ interface Bench {
   select(name: PresetName, patch?: State): Promise<void>;
   view(view: SceneView): void;
   snapshotSize(): Promise<{ size: number; type: string; signature: string }>;
+  /** Mean of the three channels over the whole picture, 0 to 255. */
+  brightness(): Promise<number>;
   mount(): Promise<void>;
   unmount(): void;
 }
@@ -824,6 +827,15 @@ window.__bench = {
     const blob = await handle.snapshot();
     const head = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
     return { size: blob.size, type: blob.type, signature: Array.from(head).join(',') };
+  },
+  async brightness() {
+    if (!handle) throw new Error('no scene');
+    const image = await createImageBitmap(await handle.snapshot());
+    const small = new OffscreenCanvas(64, 40).getContext('2d');
+    if (!small) throw new Error('no canvas');
+    small.drawImage(image, 0, 0, 64, 40);
+    const { data } = small.getImageData(0, 0, 64, 40);
+    return data.reduce((sum, v, i) => (i % 4 === 3 ? sum : sum + v), 0) / (64 * 40 * 3);
   },
   mount,
   unmount,

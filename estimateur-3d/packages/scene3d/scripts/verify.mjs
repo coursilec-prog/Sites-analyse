@@ -1,6 +1,7 @@
 // Runtime checks in a real (headless) Chromium: draw calls, snapshot, dispose / remount,
 // update() leaks, render on demand, reduced motion, context loss, pixel ratio cap, SVG fallback.
-// Usage: node scripts/verify.mjs
+// Usage: node scripts/verify.mjs [--studio] [--general] [presets…]
+// `--studio`: that look only. Presets: only the checks made for each of them. `--general`: only the others.
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { WEBGL_ARGS, benchUrl, chromium, openBench, packageDir, settle, startBench } from './bench-server.mjs';
@@ -142,30 +143,39 @@ const SWEEPS = {
   }),
 };
 
+/** Presets and looks to check: all of them, or those given on the command line. */
+const LOOKS = ['plain', 'studio'].filter((look) => !process.argv.includes('--studio') || look === 'studio');
+const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+const generalOnly = process.argv.includes('--general');
+for (const list of [HEAVY, SWEEPS]) for (const name of Object.keys(list)) if (generalOnly || (only.length > 0 && !only.includes(name))) delete list[name];
+/** The checks that do not depend on a preset. */
+const general = generalOnly || only.length === 0;
+
 const server = await startBench();
 const browser = await chromium.launch({ args: WEBGL_ARGS });
 await mkdir(resolve(packageDir, 'dev/shots'), { recursive: true });
 
 try {
-  /* 1. Draw calls, in normal and weak-device mode. */
-  for (const [preset, params] of Object.entries(HEAVY)) {
-    for (const low of ['0', '1']) {
-      const page = await openBench(browser, benchUrl(preset, params, { rm: '1', bare: '1', low }), DESKTOP);
-      // Orbit once so that a frame without the shadow pass is counted too.
-      await page.evaluate(() => window.__bench.view('front'));
-      await settle(page);
-      const stats = await page.evaluate(() => window.__bench.stats());
-      check(
-        `draw calls ${preset}${low === '1' ? ' (appareil faible)' : ''}`,
-        stats.peakDrawCalls <= 100 && page.errors.length === 0,
-        `max ${stats.peakDrawCalls} avec ombres, ${stats.drawCalls} en orbite, ${stats.triangles} triangles`,
-      );
-      await page.context().close();
-    }
+  /*
+   * 1. Draw calls, in both looks, in normal and weak-device mode. The two modes do not run the same
+   * programs: one that does not compile only leaves a line in the console, and a hole in the picture.
+   */
+  for (const [preset, params, look, low] of Object.entries(HEAVY).flatMap(([name, heavy]) => LOOKS.flatMap((look) => ['0', '1'].map((low) => [name, heavy, look, low])))) {
+    const page = await openBench(browser, benchUrl(preset, params, { rm: '1', bare: '1', low, look }), DESKTOP);
+    // Orbit once so that a frame without the shadow pass is counted too.
+    await page.evaluate(() => window.__bench.view('front'));
+    await settle(page);
+    const stats = await page.evaluate(() => window.__bench.stats());
+    check(
+      `draw calls ${preset}, ${look}${low === '1' ? ' (appareil faible)' : ''}`,
+      stats.peakDrawCalls <= 100 && page.errors.length === 0,
+      `max ${stats.peakDrawCalls} avec ombres, ${stats.drawCalls} en orbite, ${stats.triangles} triangles${page.errors.length ? ` ; ${page.errors[0].slice(0, 300)}` : ''}`,
+    );
+    await page.context().close();
   }
 
   /* 2. snapshot() returns a real PNG. */
-  {
+  if (general) {
     const page = await openBench(browser, benchUrl('veranda', {}, { rm: '1', bare: '1' }), DESKTOP);
     const shot = await page.evaluate(() => window.__bench.snapshotSize());
     const png = shot.signature === '137,80,78,71,13,10,26,10';
@@ -178,7 +188,7 @@ try {
   }
 
   /* 3. dispose() then remount on the same canvas, several times, and switch preset. */
-  {
+  if (general) {
     const page = await openBench(browser, benchUrl('pergola', {}, { rm: '1', bare: '1' }), DESKTOP);
     for (let i = 0; i < 3; i++) {
       await page.evaluate(() => window.__bench.mount());
@@ -197,8 +207,8 @@ try {
   }
 
   /* 4. 50 successive update() calls: GPU resource counts must not grow. */
-  for (const [preset, sweep] of Object.entries(SWEEPS)) {
-    const page = await openBench(browser, benchUrl(preset, {}, { rm: '1', bare: '1' }), DESKTOP);
+  for (const [preset, sweep, look] of Object.entries(SWEEPS).flatMap(([name, sweep]) => LOOKS.map((look) => [name, sweep, look]))) {
+    const page = await openBench(browser, benchUrl(preset, {}, { rm: '1', bare: '1', look }), DESKTOP);
     const samples = [];
     for (let i = 0; i < 50; i++) {
       await page.evaluate((patch) => window.__bench.set(patch), sweep(i));
@@ -220,7 +230,7 @@ try {
     const maxT2 = Math.max(...second.map((s) => s.textures));
     const last = second[49];
     check(
-      `50 update() sans fuite : ${preset}`,
+      `50 update() sans fuite : ${preset}, ${look}`,
       maxG2 <= maxG && maxT2 <= maxT && last.geometries === samples[49].geometries && page.errors.length === 0,
       `géométries ≤ ${maxG} (2e passe ≤ ${maxG2}), textures ≤ ${maxT} (2e passe ≤ ${maxT2}), fin : ${last.geometries} / ${last.textures}`,
     );
@@ -228,7 +238,7 @@ try {
   }
 
   /* 5. Render on demand, animation, reduced motion. */
-  {
+  if (general) {
     const page = await openBench(browser, benchUrl('pergola', {}, { bare: '1', rm: '0' }), DESKTOP);
     const before = (await page.evaluate(() => window.__bench.stats())).frames;
     await sleep(700);
@@ -287,7 +297,7 @@ try {
   }
 
   /* 6. WebGL context loss and restoration. */
-  {
+  if (general) {
     const page = await openBench(browser, benchUrl('carport', {}, { rm: '1', bare: '1' }), DESKTOP);
     const before = await page.evaluate(() => window.__bench.snapshotSize());
     await page.evaluate(() => {
@@ -313,8 +323,26 @@ try {
     await page.context().close();
   }
 
+  /* 6 bis. The light of the « studio » look must come back too. */
+  if (general) {
+    const page = await openBench(browser, benchUrl('pergola', {}, { rm: '1', bare: '1', look: 'studio' }), DESKTOP);
+    const light = () => page.evaluate(() => window.__bench.brightness());
+    const before = await light();
+    await page.evaluate(() => {
+      window.__lose = document.getElementById('scene').getContext('webgl2').getExtension('WEBGL_lose_context');
+      window.__lose.loseContext();
+    });
+    await sleep(300);
+    await page.evaluate(() => window.__lose.restoreContext());
+    await sleep(500);
+    await settle(page);
+    const after = await light();
+    check('lumière du rendu « studio » après une perte de contexte', Math.abs(after - before) < 1.5, `${before.toFixed(1)} puis ${after.toFixed(1)} sur 255`);
+    await page.context().close();
+  }
+
   /* 7. Pixel ratio caps. */
-  {
+  if (general) {
     const hi = await openBench(browser, benchUrl('pergola', {}, { rm: '1', bare: '1' }), { width: 400, height: 400, dpr: 3 });
     const normal = (await hi.evaluate(() => window.__bench.stats())).pixelRatio;
     await hi.context().close();
@@ -325,7 +353,7 @@ try {
   }
 
   /* 8. Resize follows the canvas. */
-  {
+  if (general) {
     const page = await openBench(browser, benchUrl('veranda', {}, { rm: '1', bare: '1' }), DESKTOP);
     await page.setViewportSize({ width: 700, height: 500 });
     await sleep(300);
@@ -341,7 +369,8 @@ try {
 }
 
 /* 9. SVG fallback when WebGL is unavailable. */
-{
+if (!general) await server.close();
+else {
   const noGl = await chromium.launch({ args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-webgl', '--disable-webgl2'] });
   try {
     for (const preset of ['pergola', 'carport', 'veranda', 'cloture', 'house-energy', 'floorplan', 'roof', 'immobilier', 'terrasse', 'piscine', 'joinery', 'kitchen', 'bathroom', 'toiture', 'extension']) {

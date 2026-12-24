@@ -38,6 +38,8 @@ export interface PolyPart {
   /** Openings through the polygon (a ring: the pool coping, a deck around a pool). */
   holes?: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
   thickness: number;
+  /** Rounding of the edges, taken from the outline and the thickness. The facets are then smoothed. */
+  bevel?: number;
   p: Vec3;
   r?: Vec3;
 }

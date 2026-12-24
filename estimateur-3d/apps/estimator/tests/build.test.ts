@@ -21,22 +21,24 @@ const INITIAL_JS_TARGET = 72 * 1024;
  * Strings that only the code of one trade holds: its texts (core), its scene description or 2D
  * drawing and its scene adapter (initial chunk), its 3D model (3D chunk). A build holds the markers
  * of its own trade and none of the others' (see build/trades.ts).
+ * The renderer names some materials of every trade to give them their finish (three/surfaces.ts):
+ * those names are no use as markers.
  */
 const TRADE_MARKERS: Record<string, { initial: string[]; scene: string[] }> = {
   pergola: { initial: ['pour un modèle en kit, puis 1 à 3 jours de pose', 'Toile déployée à ', 'toile-retractable'], scene: ['heater-glow'] },
   carport: { initial: ['Toit en panneaux solaires', 'Vue de face schématique. Profondeur ', 'parois-laterales'], scene: ['pv-back'] },
   veranda: { initial: ["Dépose de l'ancienne véranda", ' Retour en L non représenté sur ce schéma.', 'pan-coupe'], scene: ['roof-poly'] },
-  cloture: { initial: ['Motorisation du portail, posée', 'Piliers maçonnés.', 'grillage-rigide'], scene: ['masonry-cap'] },
+  cloture: { initial: ['Motorisation du portail, posée', 'Piliers maçonnés.', 'grillage-rigide'], scene: ['fence-strip'] },
   pac: { initial: ['Désembouage du circuit de chauffage', 'Vue de face schématique : logement, coin technique et unité extérieure', 'radiateurs-fonte-acier'], scene: ['underfloor'] },
   climatisation: { initial: ['Puissance de climatisation recommandée', 'Plan schématique vu de dessus : pièces', 'encastrees'], scene: ['trunking'] },
-  photovoltaique: { initial: ['Batterie de stockage', 'Pan de toiture déplié au-dessus de la façade, ', 'sud-est-ouest'], scene: ['pv-rail'] },
+  photovoltaique: { initial: ['Batterie de stockage', 'Pan de toiture déplié au-dessus de la façade, ', 'sud-est-ouest'], scene: ['flat-roof'] },
   immobilier: { initial: ['Stationnement ou cave', 'Maison sans terrain, en bord de rue.', 'apres-2012'], scene: ['garage-door'] },
   terrasse: { initial: ['Drainage sous la terrasse', 'Dalles de longueurs variées posées en rangs.', 'pin-traite'], scene: ['deck-frame'] },
   piscine: { initial: ['Piscine en kit de blocs', 'Alarme de piscine posée sur la margelle.', 'liner-black'], scene: ['coping-joint'] },
   menuiseries: { initial: ['Évacuation des anciennes menuiseries', 'Façade de maison sur deux niveaux en vue de face', 'retardateur'], scene: ['shutter-slat'] },
-  cuisine: { initial: ['Dépose et évacuation de l’ancienne cuisine', 'Cuisine en deux rangées face à face', 'bois-massif'], scene: ['stool-seat'] },
-  'salle-de-bain': { initial: ['Revêtement antidérapant (classement PN18 ou PN24)', 'dessinée en transparence', 'baignoire-douche'], scene: ['tub-inner'] },
-  extension: { initial: ['Jonction avec la toiture existante', 'accolée au pignon droit', 'maison-ossature-bois'], scene: ['cladding-board'] },
+  cuisine: { initial: ['Dépose et évacuation de l’ancienne cuisine', 'Cuisine en deux rangées face à face', 'bois-massif'], scene: ['stool-metal'] },
+  'salle-de-bain': { initial: ['Revêtement antidérapant (classement PN18 ou PN24)', 'dessinée en transparence', 'baignoire-douche'], scene: ['bath-mat'] },
+  extension: { initial: ['Jonction avec la toiture existante', 'accolée au pignon droit', 'maison-ossature-bois'], scene: ['house-ridge'] },
   toiture: { initial: ["Dépose de l'ancienne couverture", 'montre les couches de la toiture', 'refection-sarking'], scene: ['sarking-board'] },
 };
 

@@ -1,5 +1,5 @@
 /** Helpers shared by the scenes of the interior family (joinery, kitchen, bathroom). */
-import type { Part } from './parts';
+import type { Part, PolyPart } from './parts';
 import { boxFrom } from './parts';
 
 export interface Hole {
@@ -29,6 +29,13 @@ export function wallWithHoles(mat: string, x0: number, x1: number, y0: number, y
     if (y1 > y + 1e-6) parts.push(boxFrom(mat, [a, y, z0], [b - a, y1 - y, depth]));
   }
   return parts;
+}
+
+/** The same wall in one piece: no thread of light or shade between two strips. */
+export function pierced(mat: string, x0: number, x1: number, y0: number, y1: number, z0: number, depth: number, holes: readonly Hole[]): PolyPart {
+  const outline = (h: Hole): Array<[number, number]> => [[h.x0, h.y0], [h.x1, h.y0], [h.x1, h.y1], [h.x0, h.y1]];
+  const wall = { x0, x1, y0, y1 };
+  return { key: JSON.stringify([wall, holes]), mat, outline: outline(wall), holes: holes.map(outline), thickness: depth, p: [0, 0, z0] };
 }
 
 /** Darker (factor < 1) or lighter (factor > 1, towards white) shade of a `#rrggbb` colour. */

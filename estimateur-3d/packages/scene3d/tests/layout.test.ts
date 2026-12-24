@@ -335,7 +335,8 @@ describe('light entry', () => {
     const index = readFileSync(join(src, 'index.ts'), 'utf8');
     expect(index).toContain("await import('./three/index')");
     for (const file of files(src)) {
-      if (file.includes(`${join(src, 'three')}`)) continue;
+      // Same for the models at home (ar/): what the entry loads of them is checked in ar.test.ts.
+      if ([join(src, 'three'), join(src, 'ar')].some((dir) => file.startsWith(dir))) continue;
       const code = readFileSync(file, 'utf8');
       expect(code, file).not.toMatch(/from ['"]three/);
       expect(code, file).not.toMatch(/from ['"]\.\.?\/three\//);

@@ -8,7 +8,7 @@ import { JOINERY, JOINERY_PROFILES, joineryLayout, leafMotion, unitAmount } from
 import type { JoineryUnit } from '../layout/joinery';
 import type { ResolvedJoinery } from '../params';
 import { GROUND_DROP, SITE_COLORS, pick, structureMaterial } from './common';
-import { shade, wallWithHoles } from './interior';
+import { pierced, shade, wallWithHoles } from './interior';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
 import { boxFrom, box, placeParts, sphere, wedge } from './parts';
 
@@ -155,7 +155,7 @@ function unitParts(p: ResolvedJoinery, u: JoineryUnit): Part[] {
   return parts;
 }
 
-export function buildJoinery(p: ResolvedJoinery): SceneModel {
+export function buildJoinery(p: ResolvedJoinery, whole = false): SceneModel {
   const L = joineryLayout(p);
   const T = JOINERY.wall;
   const D = JOINERY.houseDepth;
@@ -164,8 +164,10 @@ export function buildJoinery(p: ResolvedJoinery): SceneModel {
   const holes = L.units.map((u) => ({ x0: u.x0, x1: u.x1, y0: u.y0, y1: u.y1 }));
 
   /* Facade with its holes, plinth band, side walls with their gables, back wall. */
-  parts.push(...wallWithHoles('facade', L.x0, L.x1, 0, top, -T, T, holes));
-  parts.push(boxFrom('facade', [L.x0, -GROUND_DROP, -T], [L.x1 - L.x0, GROUND_DROP, T]));
+  if (!whole) {
+    parts.push(...wallWithHoles('facade', L.x0, L.x1, 0, top, -T, T, holes));
+    parts.push(boxFrom('facade', [L.x0, -GROUND_DROP, -T], [L.x1 - L.x0, GROUND_DROP, T]));
+  }
   for (const unit of L.units.filter((u) => u.row === 0 && u.y0 === 0)) {
     parts.push(boxFrom('stone-sill', [unit.x0 - 0.05, -GROUND_DROP, -T], [unit.x1 - unit.x0 + 0.1, GROUND_DROP + 0.005, T + 0.06]));
   }
@@ -223,7 +225,7 @@ export function buildJoinery(p: ResolvedJoinery): SceneModel {
   const roofTop = top + rise + 0.3;
   return {
     parts,
-    polys: [],
+    polys: whole ? [pierced('facade', L.x0, L.x1, -GROUND_DROP, top, -T, T, holes)] : [],
     materials,
     // The ridge stays in frame: a roof cut by the top edge reads as a cropped picture.
     focus: { min: [L.x0 - 0.3, 0, -0.3], max: [L.x1 + 0.3, top + rise + 0.2, 0.4] },

@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { packageDir } from './bench-server.mjs';
+import { squeezeGlsl } from './squeeze-glsl.mjs';
 
 const BUDGET_3D = 250 * 1024;
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} Ko`;
@@ -25,6 +26,7 @@ await build({
   configFile: false,
   root: packageDir,
   logLevel: 'warn',
+  plugins: [squeezeGlsl()],
   build: {
     outDir: 'dist/lib',
     emptyOutDir: true,

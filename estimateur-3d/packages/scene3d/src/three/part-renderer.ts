@@ -2,12 +2,15 @@ import {
   BoxGeometry,
   BufferGeometry,
   CanvasTexture,
+  Color,
   CylinderGeometry,
+  DataTexture,
   DoubleSide,
   Euler,
   ExtrudeGeometry,
   Float32BufferAttribute,
   FrontSide,
+  InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
   Mesh,
@@ -22,12 +25,16 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import type { Material, Scene, Texture } from 'three';
-import type { MaterialSpec, Part, PartShape, SceneModel } from '../model/parts';
-import { PatternLibrary } from './studio';
+import type { BufferAttribute, Object3D, Texture } from 'three';
+import type { MaterialSpec, Part, PartShape, PolyPart, SceneModel } from '../model/parts';
+import { siteShade } from '../layout/site';
+import { Foliage, bushGeometry, hedgeGeometry } from './foliage';
+import { PatternLibrary, now } from './patterns';
+import type { Later } from './patterns';
+import { SitePlan, Way, shadeStudio } from './shading';
 import type { StudioGround } from './studio';
 import { STUDIO_LAWN } from './studio';
-import { layInMetres, surfaceOf } from './surfaces';
+import { BOARDS, LAWNS, PLANTED, layInMetres, surfaceOf } from './surfaces';
 
 /** Right-triangle prism, see `PartShape` in model/parts.ts. */
 function wedgeGeometry(): BufferGeometry {
@@ -157,14 +164,60 @@ function rippleTexture(): Texture {
   return texture;
 }
 
+/** Shapes drawn from cards of leaves in the « studio » look, on top of those of the models. */
+type Shape3d = PartShape | 'bush' | 'hedge';
+
+/**
+ * A scene that is only looked at: contact shades filled at every `sync`, plants with their leaves, and
+ * parts of the same matter drawn together whatever their material. Nearly all of them share one
+ * program, which is what a first image waits for on a phone.
+ */
+export class Live {
+  readonly foliage: Foliage;
+
+  /** `fine`: drawings for a large screen. `later`: when they are made. */
+  constructor(
+    readonly plan: SitePlan = new SitePlan(),
+    readonly fine = true,
+    readonly later: Later = now,
+  ) {
+    this.foliage = new Foliage(plan, fine, later);
+  }
+
+  dispose(): void {
+    this.foliage.dispose();
+    this.plan.dispose();
+  }
+}
+
 interface Slot {
   mesh: InstancedMesh;
   capacity: number;
+  /** Its geometry is an outline of the model. */
+  own: boolean;
 }
 
 interface MaterialEntry {
   material: MeshStandardMaterial;
   signature: string;
+}
+
+/** Colour and finish of a material id in a live scene. */
+interface Look {
+  /** Name shared by the materials that are drawn together. */
+  batch: string;
+  casts: boolean;
+  color: Color;
+  finish: readonly [number, number, number, number];
+}
+
+/** Parts drawn together: one material and one shape. */
+interface Batch {
+  material: MeshStandardMaterial;
+  spec: MaterialSpec;
+  look: Look | null;
+  shape: Shape3d | PolyPart;
+  parts: Array<Pick<Part, 'mat' | 'p' | 's' | 'r'>>;
 }
 
 const tmpMatrix = new Matrix4();
@@ -173,6 +226,62 @@ const tmpScale = new Vector3();
 const tmpQuaternion = new Quaternion();
 const tmpEuler = new Euler(0, 0, 0, 'YXZ');
 const IDENTITY = new Quaternion();
+/** Edges of a part softened by default, in metres. */
+const EDGE = 0.006;
+/** Batch of everything that grows. */
+const LEAVES = 'leaves';
+
+/** Long hedges are planted block by block: a stretched leaf no longer looks like one. */
+function planted(part: Part): Part[] {
+  const [x, y, z] = part.s;
+  const along = x >= z ? x : z;
+  const n = Math.max(1, Math.min(24, Math.round(along / Math.max(0.45, Math.min(y, Math.min(x, z) * 1.6)))));
+  if (n === 1) return [part];
+  const yaw = part.r?.[1] ?? 0;
+  const way: [number, number] = x >= z ? [Math.cos(yaw), -Math.sin(yaw)] : [Math.sin(yaw), Math.cos(yaw)];
+  return Array.from({ length: n }, (_, i) => {
+    const at = ((i + 0.5) / n - 0.5) * along;
+    return { ...part, p: [part.p[0] + way[0] * at, part.p[1], part.p[2] + way[1] * at], s: x >= z ? [x / n, y, z] : [x, y, z / n] };
+  });
+}
+
+/** Room for the finish of each instance. */
+function withFinish(geometry: BufferGeometry, room: number): BufferGeometry {
+  geometry.setAttribute('finish', new InstancedBufferAttribute(new Float32Array(room * 4), 4));
+  return geometry;
+}
+
+/** Outline cut out of a sheet, with rounded edges when the part asks for them. */
+function extruded({ outline, holes = [], thickness, bevel = 0 }: PolyPart): BufferGeometry {
+  const shape = new Shape(outline.map(([x, y]) => new Vector2(x, y)));
+  for (const hole of holes) shape.holes.push(new Path(hole.map(([x, y]) => new Vector2(x, y))));
+  if (!bevel) return new ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+  const geometry = new ExtrudeGeometry(shape, { depth: thickness - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2 }).translate(0, 0, bevel);
+  // Facets that meet at less than 45 degrees share their normals: a body, not a cut stone.
+  const { position, normal } = geometry.attributes as Record<string, BufferAttribute>;
+  const at = (of: BufferAttribute | undefined, i: number): Vector3 => new Vector3().fromBufferAttribute(of as BufferAttribute, i);
+  const corners = new Map<string, Vector3[]>();
+  const facets = Array.from({ length: position?.count ?? 0 }, (_, i) => {
+    const key = at(position, i).multiplyScalar(1000).round().toArray().join();
+    const facet = at(normal, i);
+    if (!corners.has(key)) corners.set(key, []);
+    corners.get(key)?.push(facet);
+    return [key, facet] as const;
+  });
+  facets.forEach(([key, facet], i) => {
+    const sum = new Vector3();
+    for (const other of corners.get(key) ?? []) if (facet.dot(other) > 0.7) sum.add(other);
+    normal?.setXYZ(i, ...sum.normalize().toArray());
+  });
+  return geometry;
+}
+
+/** White, for the parts without a drawing: with or without one, the graphics card needs two programs. */
+function plainMap(): Texture {
+  const texture = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  texture.needsUpdate = true;
+  return texture;
+}
 
 /**
  * Turns a SceneModel into Three.js objects: one InstancedMesh per
@@ -180,134 +289,266 @@ const IDENTITY = new Quaternion();
  */
 export class PartRenderer {
   private readonly geometries: Record<PartShape, BufferGeometry>;
+  private bush: BufferGeometry | null = null;
+  private hedge: BufferGeometry | null = null;
   private readonly slots = new Map<string, Slot>();
+  private readonly looks = new Map<string, Look | null>();
   private readonly materials = new Map<string, MaterialEntry>();
-  private readonly polys = new Map<string, { mesh: Mesh; geometry: ExtrudeGeometry; key: string }>();
+  private readonly polys = new Map<string, { mesh: Mesh; geometry: BufferGeometry; key: string }>();
   private stucco: Texture | null = null;
   private aggregate: Texture | null = null;
   private ripple: Texture | null = null;
-  private readonly patterns = new PatternLibrary();
+  private plain: Texture | null = null;
+  private readonly patterns: PatternLibrary;
+  private readonly plan: SitePlan;
   /** Whether the current model shows water, and the ripple clock in seconds. */
   private water = false;
   private rippleTime = 0;
   private rippleLast = -1;
+  /** Bottom of the pool under x = 0, its slope along x, the clock of the ripples; colour of the depths. */
+  private readonly basin = { waterFloor: { value: new Vector3() }, waterDeep: { value: new Color() } };
 
   constructor(
-    private readonly scene: Scene,
+    private readonly scene: Object3D,
     private readonly lowPower: boolean,
     /** Grass of the « studio » look; its presence turns that look on. */
-    private readonly studio: StudioGround | null = null,
+    private readonly studio: Pick<StudioGround, 'dress'> | null = null,
+    private readonly live: Live | null = null,
   ) {
+    this.plan = live?.plan ?? new SitePlan();
+    this.patterns = new PatternLibrary(live?.fine, live?.later);
     this.geometries = {
       box: new BoxGeometry(1, 1, 1),
       cylinder: new CylinderGeometry(0.5, 0.5, 1, lowPower ? 14 : 20),
       wedge: wedgeGeometry(),
       sphere: new SphereGeometry(0.5, lowPower ? 10 : 14, lowPower ? 7 : 10),
     };
+    // Only boxes have edges to soften: elsewhere the attribute is missing, and reads as zero.
+    if (studio) this.geometries.box.setAttribute('facet', new Float32BufferAttribute(new Float32Array(24).fill(1), 1));
   }
 
-  sync(model: SceneModel): void {
+  /** `quick`: while a dimension is moving, the contact shades are only sketched. */
+  sync(model: SceneModel, quick = false): void {
     this.water = Object.values(model.materials).some((spec) => spec.grain === 'ripple');
-    const groups = new Map<string, Part[]>();
+    this.looks.clear();
+    const batches = new Map<string, Batch>();
+    const batchOf = (id: string, shapeOf: (look: Look | null) => Batch['shape']): Batch => {
+      const spec = this.specOf(model, id);
+      const look = this.lookOf(id, spec);
+      const shape = shapeOf(look);
+      const key = `${look?.batch ?? id}|${typeof shape === 'string' ? shape : shape.key}`;
+      let batch = batches.get(key);
+      if (!batch) {
+        batch = { material: this.materialOf(id, spec, look), spec, look, shape, parts: [] };
+        batches.set(key, batch);
+      }
+      return batch;
+    };
     for (const part of model.parts) {
-      const key = `${part.mat}|${part.shape}`;
-      const list = groups.get(key);
-      if (list) list.push(part);
-      else groups.set(key, [part]);
+      const batch = batchOf(part.mat, (look) => (look?.batch !== LEAVES ? part.shape : /hedge/.test(part.mat) ? 'hedge' : 'bush'));
+      if (batch.shape === 'hedge') batch.parts.push(...planted(part));
+      else batch.parts.push(part);
     }
+    // Instances too in a live scene: the program of the other parts serves them, and two cars are one.
+    for (const poly of model.polys) {
+      // The water tells its own depth: the tinted sheet halfway down is only for the plain drawing.
+      if (poly.mat !== 'water-deep' && this.lookOf(poly.mat, this.specOf(model, poly.mat))) batchOf(poly.mat, () => poly).parts.push({ ...poly, s: [1, 1, 1] });
+    }
+    if (this.water) this.fathom(model);
 
     for (const slot of this.slots.values()) {
       slot.mesh.count = 0;
       slot.mesh.visible = false;
     }
-
-    for (const [key, list] of groups) {
-      const first = list[0];
-      if (!first) continue;
-      const spec = model.materials[first.mat];
-      if (!spec) throw new Error(`scene3d: unknown material "${first.mat}"`);
-      const material = this.material(first.mat, spec);
-      let slot = this.slots.get(key);
-      if (!slot || slot.capacity < list.length) {
-        if (slot) {
-          this.scene.remove(slot.mesh);
-          slot.mesh.dispose();
-        }
-        const capacity = Math.ceil(list.length * 1.3) + 2;
-        const mesh = new InstancedMesh(this.geometries[first.shape], material, capacity);
-        mesh.frustumCulled = false;
-        this.scene.add(mesh);
-        slot = { mesh, capacity };
-        this.slots.set(key, slot);
+    for (const [key, batch] of batches) this.syncBatch(key, batch);
+    // The outlines change with every dimension: those of before would pile up.
+    for (const [key, slot] of this.slots) {
+      if (slot.own && !batches.has(key)) {
+        this.drop(slot);
+        this.slots.delete(key);
       }
-      const { mesh } = slot;
-      mesh.material = material;
-      mesh.castShadow = spec.castShadow ?? false;
-      mesh.receiveShadow = spec.receiveShadow ?? false;
-      mesh.renderOrder = spec.kind === 'glass' || spec.kind === 'translucent' ? 2 : 0;
-      for (let i = 0; i < list.length; i++) {
-        const part = list[i];
-        if (!part) continue;
-        tmpPosition.set(part.p[0], part.p[1], part.p[2]);
-        tmpScale.set(part.s[0], part.s[1], part.s[2]);
-        if (part.r) {
-          tmpEuler.set(part.r[0], part.r[1], part.r[2], 'YXZ');
-          tmpQuaternion.setFromEuler(tmpEuler);
-        } else {
-          tmpQuaternion.copy(IDENTITY);
-        }
-        tmpMatrix.compose(tmpPosition, tmpQuaternion, tmpScale);
-        mesh.setMatrixAt(i, tmpMatrix);
-      }
-      mesh.count = list.length;
-      mesh.visible = true;
-      mesh.instanceMatrix.needsUpdate = true;
     }
-
     this.syncPolys(model);
+    const { live } = this;
+    if (live) live.later(() => live.plan.set(siteShade(model, quick || !live.fine ? 96 : undefined)));
   }
 
+  /** Tells the water how deep it is. */
+  private fathom({ parts, polys, materials }: SceneModel): void {
+    const floor = parts.find((part) => part.mat === 'pool-floor');
+    const deep = polys.find((poly) => poly.mat === 'water-deep');
+    const slope = Math.tan(floor?.r?.[2] ?? 0);
+    const { waterFloor, waterDeep } = this.basin;
+    waterFloor.value.setX(floor ? floor.p[1] + floor.s[1] / 2 - floor.p[0] * slope : (deep?.p[1] ?? 0) - 0.3).setY(slope);
+    waterDeep.value.set(materials['water-deep']?.color ?? '#1f8fb0');
+  }
+
+  private specOf(model: SceneModel, id: string): MaterialSpec {
+    const spec = model.materials[id];
+    if (!spec) throw new Error(`scene3d: unknown material "${id}"`);
+    return spec;
+  }
+
+  /** Null in a scene that is not live, and for the matters with a shader of their own: water, lawn. */
+  private lookOf(id: string, spec: MaterialSpec): Look | null {
+    const known = this.looks.get(id);
+    if (known !== undefined) return known;
+    let look: Look | null = null;
+    if (this.live && spec.grain !== 'ripple' && !LAWNS.test(id)) {
+      const surface = surfaceOf(id, spec);
+      const { pattern, matter = '' } = surface;
+      const way = pattern === 'wood' ? Way.board : pattern === 'solar' || pattern === 'gloss' ? Way.face : pattern && !surface.across ? Way.corner : Way.across;
+      const solid = spec.kind === 'solid';
+      const clear = spec.kind === 'glass' || spec.kind === 'translucent';
+      // Plain parts all cast a shadow: one batch instead of two.
+      const casts = solid && !matter && (!pattern || !!spec.castShadow);
+      look = {
+        // A lamp has its own light; colours, finishes and transparency belong to the parts.
+        batch: PLANTED.test(id) ? LEAVES : clear ? '*clear' : `*${solid ? '' : spec.color},${pattern ?? ''},${matter},${casts}`,
+        casts,
+        color: new Color(surface.color ?? spec.color),
+        finish: [
+          surface.roughness ?? spec.roughness ?? (matter === 'glass' ? 0.08 : 0.7),
+          clear ? (spec.opacity ?? (matter ? 0.1 : 0.5)) : (surface.metalness ?? spec.metalness ?? 0),
+          (surface.env ?? (solid || matter ? 1 : 0)) + 2 * way,
+          surface.edge ?? (solid ? EDGE : 0),
+        ],
+      };
+    }
+    this.looks.set(id, look);
+    return look;
+  }
+
+  private materialOf(id: string, spec: MaterialSpec, look: Look | null): MeshStandardMaterial {
+    const { live } = this;
+    if (!look || !live) return this.material(id, spec);
+    if (look.batch === LEAVES) return live.foliage.material;
+    let entry = this.materials.get(look.batch);
+    if (!entry) {
+      const { pattern, matter } = surfaceOf(id, spec);
+      const material = new MeshStandardMaterial({ map: pattern ? this.patterns.get(pattern) : (this.plain ??= plainMap()) });
+      const clear = look.batch === '*clear';
+      if (spec.kind === 'emissive') material.emissive.set(spec.color);
+      // Both faces of a pane at once: two passes would cost two calls for the same picture.
+      else if (clear) Object.assign(material, { transparent: true, depthWrite: false, side: DoubleSide, forceSinglePass: true });
+      shadeStudio(material, { plan: this.plan, batch: true, tone: BOARDS, matter: clear ? 'glass' : matter });
+      entry = { material, signature: '' };
+      this.materials.set(look.batch, entry);
+    }
+    return entry.material;
+  }
+
+  private geometryOf(shape: Batch['shape']): BufferGeometry {
+    if (typeof shape !== 'string') return extruded(shape);
+    if (shape === 'bush') return (this.bush ??= bushGeometry());
+    if (shape === 'hedge') return (this.hedge ??= hedgeGeometry());
+    return this.geometries[shape];
+  }
+
+  private place(mesh: Mesh | InstancedMesh, material: MeshStandardMaterial, spec: MaterialSpec, look: Look | null): void {
+    mesh.material = material;
+    mesh.castShadow = look?.casts ?? spec.castShadow ?? false;
+    mesh.receiveShadow = look ? spec.kind === 'solid' : (spec.receiveShadow ?? false);
+    mesh.renderOrder = spec.kind === 'glass' || spec.kind === 'translucent' ? 2 : 0;
+  }
+
+  private syncBatch(key: string, { material, spec, look, shape, parts }: Batch): void {
+    let slot = this.slots.get(key);
+    if (!slot || slot.capacity < parts.length) {
+      if (slot) this.drop(slot);
+      const own = typeof shape !== 'string';
+      const capacity = own ? parts.length : Math.ceil(parts.length * 1.3) + 2;
+      const geometry = this.geometryOf(shape);
+      // Its buffers are its own, or the first slot to go would take those of the others with it.
+      const mesh = new InstancedMesh(key.startsWith('*') ? withFinish(own ? geometry : geometry.clone(), capacity) : geometry, material, capacity);
+      mesh.frustumCulled = false;
+      if (this.studio) mesh.onBeforeRender = this.follow;
+      this.scene.add(mesh);
+      slot = { mesh, capacity, own };
+      this.slots.set(key, slot);
+    }
+    const { mesh } = slot;
+    this.place(mesh, material, spec, look);
+    parts.forEach((part, i) => {
+      tmpPosition.set(part.p[0], part.p[1], part.p[2]);
+      tmpScale.set(part.s[0], part.s[1], part.s[2]);
+      if (part.r) {
+        tmpEuler.set(part.r[0], part.r[1], part.r[2], 'YXZ');
+        tmpQuaternion.setFromEuler(tmpEuler);
+      } else {
+        tmpQuaternion.copy(IDENTITY);
+      }
+      tmpMatrix.compose(tmpPosition, tmpQuaternion, tmpScale);
+      mesh.setMatrixAt(i, tmpMatrix);
+      this.finish(mesh, i, part.mat);
+    });
+    mesh.count = parts.length;
+    mesh.visible = true;
+    mesh.instanceMatrix.needsUpdate = true;
+    this.finished(mesh);
+  }
+
+  /** Writes the colour and the finish of a part of a live scene. */
+  private finish(mesh: InstancedMesh, i: number, id: string): void {
+    const look = this.looks.get(id);
+    if (!look) return;
+    mesh.setColorAt(i, look.color);
+    (mesh.geometry.getAttribute('finish') as InstancedBufferAttribute | undefined)?.setXYZW(i, ...look.finish);
+  }
+
+  private finished(mesh: InstancedMesh): void {
+    const finish = mesh.geometry.getAttribute('finish') as InstancedBufferAttribute | undefined;
+    if (finish) finish.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
+
+  private drop({ mesh }: Slot): void {
+    this.scene.remove(mesh);
+    if (mesh.geometry.hasAttribute('finish')) mesh.geometry.dispose();
+    mesh.dispose();
+  }
+
+  /** The contact shades are laid out in the space of the model, wherever its group is moved. */
+  private readonly follow = (): void => {
+    this.plan.uniforms.siteFrame.value.copy(this.scene.matrixWorld).invert();
+  };
+
+  /** Polygons with a mesh of their own: all of them when the scene is not live, else the water and the lawn. */
   private syncPolys(model: SceneModel): void {
     const seen = new Set<string>();
     model.polys.forEach((poly, index) => {
+      const spec = this.specOf(model, poly.mat);
+      if (this.lookOf(poly.mat, spec)) return;
       const id = `poly${index}`;
       seen.add(id);
-      const spec = model.materials[poly.mat];
-      if (!spec) throw new Error(`scene3d: unknown material "${poly.mat}"`);
       const material = this.material(poly.mat, spec);
       let entry = this.polys.get(id);
       if (!entry || entry.key !== poly.key) {
-        if (entry) {
-          this.scene.remove(entry.mesh);
-          entry.geometry.dispose();
-        }
-        const shape = new Shape(poly.outline.map(([x, y]) => new Vector2(x, y)));
-        for (const hole of poly.holes ?? []) shape.holes.push(new Path(hole.map(([x, y]) => new Vector2(x, y))));
-        const geometry = new ExtrudeGeometry(shape, { depth: poly.thickness, bevelEnabled: false });
+        if (entry) this.dropPoly(id, entry);
+        const geometry = extruded(poly);
         const mesh = new Mesh(geometry, material);
         mesh.frustumCulled = false;
+        if (this.studio) mesh.onBeforeRender = this.follow;
         this.scene.add(mesh);
         entry = { mesh, geometry, key: poly.key };
         this.polys.set(id, entry);
       }
       const { mesh } = entry;
-      mesh.material = material;
-      mesh.castShadow = spec.castShadow ?? false;
-      mesh.receiveShadow = spec.receiveShadow ?? false;
-      mesh.renderOrder = spec.kind === 'glass' || spec.kind === 'translucent' ? 2 : 0;
+      this.place(mesh, material, spec, null);
       mesh.position.set(poly.p[0], poly.p[1], poly.p[2]);
       const r = poly.r ?? [0, 0, 0];
       mesh.rotation.set(r[0], r[1], r[2], 'YXZ');
     });
-    for (const [id, entry] of this.polys) {
-      if (seen.has(id)) continue;
-      this.scene.remove(entry.mesh);
-      entry.geometry.dispose();
-      this.polys.delete(id);
-    }
+    for (const [id, entry] of this.polys) if (!seen.has(id)) this.dropPoly(id, entry);
   }
 
-  private material(id: string, spec: MaterialSpec): Material {
+  private dropPoly(id: string, { mesh, geometry }: { mesh: Mesh; geometry: BufferGeometry }): void {
+    this.scene.remove(mesh);
+    geometry.dispose();
+    this.polys.delete(id);
+  }
+
+  private material(id: string, spec: MaterialSpec): MeshStandardMaterial {
     const signature = JSON.stringify(spec);
     let entry = this.materials.get(id);
     if (entry && entry.signature === signature) return entry.material;
@@ -347,6 +588,11 @@ export class PartRenderer {
       m.emissive.set(spec.color);
       m.emissiveIntensity = 1;
     }
+    if (this.studio) {
+      this.dress(m, id, spec);
+      m.needsUpdate = true;
+      return m;
+    }
     if (spec.grain === 'stucco') {
       this.stucco ??= stuccoTexture();
       m.map = this.stucco;
@@ -358,30 +604,39 @@ export class PartRenderer {
       m.normalMap = this.ripple;
       m.normalScale.set(0.6, 0.6);
     }
-    if (this.studio) this.dress(m, id, spec);
     m.needsUpdate = true;
     return m;
   }
 
-  /** « Studio » look: pattern, relief and reflections of the matter behind a material id. */
+  /** « Studio » look, one material per id: pattern, relief and reflections of the matter behind it. */
   private dress(m: MeshStandardMaterial, id: string, spec: MaterialSpec): void {
     const surface = surfaceOf(id, spec);
     if (surface.color) m.color.set(surface.color);
     if (surface.roughness !== undefined) m.roughness = surface.roughness;
     if (surface.metalness !== undefined) m.metalness = surface.metalness;
-    m.envMapIntensity = surface.env ?? 0.85;
-    if (spec.grain) return;
-    if (id === 'lawn') {
-      m.color.set(STUDIO_LAWN);
+    // Starts again from the shader of three: a material may be dressed several times.
+    m.onBeforeCompile = () => undefined;
+    m.customProgramCacheKey = () => '';
+    if (spec.grain === 'ripple') {
+      this.ripple ??= rippleTexture();
+      m.normalMap = this.ripple;
+      m.normalScale.set(0.6, 0.6);
+      if (this.live) {
+        shadeStudio(m, { plan: this.plan, matter: 'water', basin: this.basin });
+        return;
+      }
+    }
+    if (LAWNS.test(id)) {
+      if (id === 'lawn') m.color.set(STUDIO_LAWN);
       this.studio?.dress(m);
+      shadeStudio(m, { plan: this.plan, env: 0.25 });
       return;
     }
-    const maps = surface.pattern ? this.patterns.get(surface.pattern) : null;
-    m.map = maps?.map ?? null;
-    m.bumpMap = maps && maps.bumpScale > 0 ? maps.bump : null;
-    m.bumpScale = maps?.bumpScale ?? 1;
+    const { pattern, across, tone } = surface;
+    m.map = pattern ? this.patterns.get(pattern) : null;
     // Panels keep one drawing per module; everything else is laid out in metres.
-    if (maps && surface.pattern !== 'solar') layInMetres(m, surface.pattern === 'wood');
+    if (pattern && pattern !== 'solar' && pattern !== 'gloss' && !across) layInMetres(m, pattern === 'wood');
+    shadeStudio(m, { plan: this.plan, env: surface.env, edge: surface.edge ?? EDGE, across, tone, matter: m instanceof MeshPhysicalMaterial ? undefined : surface.matter });
   }
 
   /**
@@ -394,29 +649,20 @@ export class PartRenderer {
     this.rippleLast = now;
     this.rippleTime += dt / 1000;
     this.ripple.offset.set(this.rippleTime * 0.03, this.rippleTime * 0.018);
+    this.basin.waterFloor.value.z = this.rippleTime;
     return true;
   }
 
   dispose(): void {
-    for (const slot of this.slots.values()) {
-      this.scene.remove(slot.mesh);
-      slot.mesh.dispose();
-    }
+    for (const slot of this.slots.values()) this.drop(slot);
     this.slots.clear();
-    for (const entry of this.polys.values()) {
-      this.scene.remove(entry.mesh);
-      entry.geometry.dispose();
-    }
-    this.polys.clear();
+    for (const [id, entry] of this.polys) this.dropPoly(id, entry);
     for (const entry of this.materials.values()) entry.material.dispose();
     this.materials.clear();
-    this.stucco?.dispose();
-    this.stucco = null;
-    this.aggregate?.dispose();
-    this.aggregate = null;
-    this.ripple?.dispose();
-    this.ripple = null;
+    for (const texture of [this.stucco, this.aggregate, this.ripple, this.plain]) texture?.dispose();
+    this.stucco = this.aggregate = this.ripple = this.plain = null;
     this.patterns.dispose();
-    for (const geometry of Object.values(this.geometries)) geometry.dispose();
+    if (!this.live) this.plan.dispose();
+    for (const geometry of [...Object.values(this.geometries), this.bush, this.hedge]) geometry?.dispose();
   }
 }

@@ -53,7 +53,7 @@ export function createScene(
   let currentKey = '';
   let disposed = false;
 
-  const rebuild = (): void => stage.setModel(buildModel(withAnimated(target, shown)));
+  const rebuild = (): void => stage.setModel(buildModel(withAnimated(target, shown), opts.look), tweenStart >= 0);
 
   stage.onFrame = (now) => {
     if (tweenStart < 0) return false;
@@ -100,6 +100,7 @@ export function createScene(
   };
 
   apply(params, true);
+  stage.prepare();
   stage.renderNow();
 
   return {

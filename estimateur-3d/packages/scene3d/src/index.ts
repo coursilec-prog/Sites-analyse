@@ -15,6 +15,7 @@ export { MAX_DRAWN_FENCE_LENGTH, MAX_DRAWN_PLOT, defaultSceneParams, resolvePara
 export { MAX_DRAWN_LAWN_AREA, MAX_DRAWN_PATH_LENGTH } from './params';
 export { describeScene, sceneNotice } from './describe';
 export { renderFallbackSvg } from './fallback-svg';
+export * from './ar/index';
 
 /** Thrown (as a rejection) by `loadScene` when no WebGL context is available. */
 export class WebGLUnavailableError extends Error {

@@ -16,10 +16,14 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { sunPosition } from '../layout/sun';
 import { SITE_COLORS } from '../model/common';
+import type { Texture } from 'three';
 import type { SceneModel } from '../model/parts';
 import type { SceneOptions, SceneStats, SceneView } from '../types';
-import { PartRenderer } from './part-renderer';
-import { STUDIO_LAWN, StudioGround, StudioTrees, backdrop, skyEnvironment } from './studio';
+import { grassSpots } from '../layout/site';
+import { roomEnvironment, skyEnvironment } from './light';
+import type { Environment } from './light';
+import { Live, PartRenderer } from './part-renderer';
+import { STUDIO_LAWN, StudioGrass, StudioGround, StudioSky, StudioTrees, backdrop } from './studio';
 
 const DEG = Math.PI / 180;
 const FOV = 35;
@@ -46,6 +50,17 @@ export function freeBand(height: number, top: number, bottom: number): { share: 
   return { share: (height - (top + bottom) * k) / height, shift: ((top - bottom) * k) / 2 };
 }
 
+/** Hour from which the « studio » look shows the evening. */
+const EVENING = 19;
+
+/** Strength of the lamps of the products. Negative: they are in the water, and light nothing else. */
+const LAMPS: Record<string, number> = { led: 2, 'deck-light': 1, 'pool-light': -1 };
+
+/** One light for all the lamps of a product, over the middle of it: where it is, then its strength, 0 by day. */
+export function lampOf({ focus: { min, max }, parts, timeOfDay }: SceneModel): [number, number, number, number] {
+  return [(min[0] + max[0]) / 2, max[1] - 0.2, (min[2] + max[2]) / 2, timeOfDay > EVENING ? parts.reduce((lit, { mat }) => LAMPS[mat] ?? lit, 0) : 0];
+}
+
 export interface ResolvedOptions {
   lowPower: boolean;
   reducedMotion: boolean;
@@ -56,6 +71,21 @@ export interface ResolvedOptions {
   trees: boolean;
   onContextLost: (() => void) | undefined;
   onContextRestored: (() => void) | undefined;
+}
+
+/** Pieces of the « studio » look around the parts of the model. */
+interface Studio {
+  live: Live;
+  ground: StudioGround;
+  trees: StudioTrees;
+  grass: StudioGrass;
+  /** Garden around the scene, for those that stand on a lawn. */
+  sky: StudioSky | null;
+  /** Light of the sky or of a room, the first time a scene needs it. */
+  light: { open: boolean; environment: Environment } | null;
+  backdrop: Texture | null;
+  /** Drawings to be made before the next picture. */
+  jobs: Array<() => void>;
 }
 
 /**
@@ -72,7 +102,7 @@ export class Stage {
   private readonly fog: Fog;
   private readonly parts: PartRenderer;
   /** Pieces of the « studio » look, or null. */
-  private readonly studio: { ground: StudioGround; trees: StudioTrees; dispose: () => void } | null;
+  private readonly studio: Studio | null;
   private readonly controls: OrbitControls | null;
   private readonly observer: ResizeObserver;
   private readonly target = new Vector3();
@@ -129,7 +159,7 @@ export class Stage {
     this.scene.add(this.ground);
 
     this.studio = options.look === 'studio' ? this.dressStudio(lowPower) : null;
-    this.parts = new PartRenderer(this.scene, lowPower, this.studio?.ground ?? null);
+    this.parts = new PartRenderer(this.scene, lowPower, this.studio?.ground ?? null, this.studio?.live ?? null);
 
     canvas.addEventListener('webglcontextlost', this.onContextLost);
     canvas.addEventListener('webglcontextrestored', this.onContextRestored);
@@ -137,7 +167,11 @@ export class Stage {
     if (options.interactive) {
       // Registered before the controls so that it can swallow wheel events first.
       if (!options.wheelZoom) canvas.addEventListener('wheel', this.onWheel, { capture: true, passive: true });
+      // The controls take every touch for themselves. The style sheet of the page keeps the last word: with
+      // `touch-action: pan-y`, the finger still scrolls the page, and turns the scene sideways.
+      const { touchAction } = getComputedStyle(canvas);
       const controls = new OrbitControls(this.camera, canvas);
+      if (touchAction !== 'auto') canvas.style.touchAction = touchAction;
       controls.enablePan = false;
       controls.enableDamping = !options.reducedMotion;
       controls.dampingFactor = 0.12;
@@ -158,43 +192,72 @@ export class Stage {
     this.resize();
   }
 
-  /** Tone mapping, sky light, softer shadows, fading ground and trees. */
-  private dressStudio(lowPower: boolean): { ground: StudioGround; trees: StudioTrees; dispose: () => void } {
+  /** Tone mapping, softer shadows, fading ground, trees and grass. */
+  private dressStudio(lowPower: boolean): Studio {
     this.renderer.toneMapping = NeutralToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
-    const environment = skyEnvironment(this.renderer);
-    const background = backdrop(this.options.background);
-    this.scene.environment = environment.texture;
-    this.scene.environmentIntensity = 0.62;
-    this.scene.background = background;
+    this.renderer.toneMappingExposure = 1.08;
     this.scene.fog = null;
-    this.hemisphere.intensity = 0.32;
-    this.sun.color.set('#ffeed3');
-    this.sun.intensity = 2.9;
+    this.hemisphere.intensity = 0.25;
     this.sun.shadow.mapSize.setScalar(lowPower ? 1024 : 2048);
-    this.sun.shadow.radius = 3.5;
-    this.sun.shadow.intensity = 0.86;
-    this.ground.visible = false;
-    const ground = new StudioGround();
+    this.sun.shadow.intensity = 0.9;
+    // Out of the scene, or its program would be prepared for nothing.
+    this.scene.remove(this.ground);
+    const jobs: Array<() => void> = [];
+    const later = (job: () => void): void => void jobs.push(job);
+    const live = new Live(undefined, !lowPower, later);
+    const ground = new StudioGround(live.plan, !lowPower, later);
     this.scene.add(ground.mesh);
-    const trees = new StudioTrees(this.scene);
-    return {
-      ground,
-      trees,
-      dispose: () => {
-        ground.dispose();
-        trees.dispose();
-        environment.dispose();
-        background.dispose();
-      },
-    };
+    const trees = new StudioTrees(this.scene, live.foliage);
+    const grass = new StudioGrass(this.scene, live.foliage, 700);
+    return { live, ground, trees, grass, sky: null, light: null, backdrop: null, jobs };
+  }
+
+  /** Ground, garden, light and plants around a model. */
+  private syncStudio(studio: Studio, model: SceneModel): void {
+    const lawn = model.ground.color === SITE_COLORS.lawn || model.ground.color === SITE_COLORS.meadow;
+    const { min, max } = this.bounds;
+    const { y } = model.ground;
+    const x = (min[0] + max[0]) / 2;
+    const z = (min[2] + max[2]) / 2;
+    const radius = Math.hypot(max[0] - min[0], max[2] - min[2]) * (lawn ? 1.9 : 1.6) + 6;
+    studio.ground.set(lawn ? STUDIO_LAWN : '#dad9d6', lawn, x, y, z, radius);
+    if (studio.trees.sync(this.bounds, y, lawn && this.options.trees, model.view?.azimuth)) this.lightKey = '';
+    studio.jobs.push(() => studio.grass.sync(lawn ? grassSpots(model, studio.grass.max) : [], STUDIO_LAWN));
+    if (studio.light?.open !== lawn) {
+      studio.light?.environment.dispose();
+      studio.light = { open: lawn, environment: lawn ? skyEnvironment() : roomEnvironment() };
+      this.scene.environment = studio.light.environment.texture;
+    }
+    // Lit lamps show in the evening: a low sun, half the sky, and their own light on what is around them.
+    const evening = lawn && model.timeOfDay > EVENING;
+    this.scene.environmentIntensity = evening ? 0.5 : 1;
+    // Warm and strong outside; in a room, white and softer: colours are chosen there.
+    this.sun.color.set(evening ? '#ffa869' : lawn ? '#ffecd0' : '#fff6ec');
+    this.sun.intensity = lawn ? 3.1 : 1.9;
+    studio.live.plan.uniforms.siteLamp.value.set(...lampOf(model));
+    if (lawn && !studio.sky) {
+      studio.sky = new StudioSky(this.options.background, studio.live.fine, studio.live.later);
+      this.scene.add(studio.sky.mesh);
+    }
+    if (studio.sky) {
+      studio.sky.draw(evening);
+      studio.sky.mesh.visible = lawn;
+      studio.sky.set(x, y, z, radius);
+    }
+    if (!lawn) this.scene.background = studio.backdrop ??= backdrop(this.options.background);
+  }
+
+  /** Has the graphics card prepare its programs while this side is busy with the drawings. */
+  prepare(): void {
+    if (this.studio) this.renderer.compile(this.scene, this.camera);
   }
 
   /* --------------------------------------------------------------- model */
 
-  setModel(model: SceneModel): void {
+  /** `moving`: a dimension is being animated, other models follow at once. */
+  setModel(model: SceneModel, moving = false): void {
     if (this.disposed) return;
-    this.parts.sync(model);
+    this.parts.sync(model, moving);
 
     const viewKey = model.view ? `${model.view.azimuth},${model.view.polar}` : '';
     const frameKey = `${boxKey(model.focus)}|${boxKey(model.bounds)}|${model.maxAzimuth ?? ''}`;
@@ -217,13 +280,7 @@ export class Stage {
 
     this.ground.material.color.set(model.ground.color);
     this.ground.position.y = model.ground.y;
-    if (this.studio) {
-      const lawn = model.ground.color === SITE_COLORS.lawn || model.ground.color === SITE_COLORS.meadow;
-      const { min, max } = this.bounds;
-      const radius = Math.hypot(max[0] - min[0], max[2] - min[2]) * (lawn ? 3.2 : 1.6) + 6;
-      this.studio.ground.set(lawn ? STUDIO_LAWN : model.ground.color, lawn, (min[0] + max[0]) / 2, model.ground.y, (min[2] + max[2]) / 2, radius);
-      if (this.studio.trees.sync(this.bounds, model.ground.y, lawn && this.options.trees, model.view?.azimuth)) this.lightKey = '';
-    }
+    if (this.studio) this.syncStudio(this.studio, model);
 
     const lightKey = `${model.timeOfDay}`;
     if (lightKey !== this.lightKey) {
@@ -419,6 +476,7 @@ export class Stage {
   };
 
   private draw(): void {
+    for (const job of this.studio?.jobs.splice(0) ?? []) job();
     this.renderer.render(this.scene, this.camera);
     this.frames++;
     this.lastCalls = this.renderer.info.render.calls;
@@ -510,7 +568,10 @@ export class Stage {
       this.controls.dispose();
     }
     this.parts.dispose();
-    this.studio?.dispose();
+    const { studio } = this;
+    if (studio) {
+      for (const piece of [studio.trees, studio.grass, studio.sky, studio.ground, studio.light?.environment, studio.backdrop, studio.live]) piece?.dispose();
+    }
     this.ground.geometry.dispose();
     this.ground.material.dispose();
     this.sun.shadow.dispose();
