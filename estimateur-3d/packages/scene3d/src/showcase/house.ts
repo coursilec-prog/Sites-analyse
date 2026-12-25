@@ -281,9 +281,11 @@ function joinery(): Kit {
   // The windows of the back look the other way.
   const mirrored = BACK_WINDOWS.map(({ x0, x1, ...hole }): Hole => ({ ...hole, x0: -x1, x1: -x0 }));
   const back = together(...mirrored.map((hole) => together(windowUnit(hole), kit(dressing(hole, false)))));
-  const { x0, x1, y1 } = VERANDA_DOOR;
-  const arch = dressing({ x0: -x1, x1: -x0, y0: FLOOR, y1 }, false, true);
-  return together(place(front, [0, 0, HOUSE.z1]), place(back, [0, 0, HOUSE.z0], Math.PI), place(kit([...arch, threshold({ x0: -x1, x1: -x0, y0: FLOOR, y1 }, 0.03)]), [HOUSE.x1, 0, 0], HALF_PI));
+  // The living room is closed before there is a veranda.
+  const passage: Hole = { x0: -VERANDA_DOOR.x1, x1: -VERANDA_DOOR.x0, y0: FLOOR, y1: VERANDA_DOOR.y1 };
+  const patio = unit({ kind: 'bay', width: passage.x1 - passage.x0, height: passage.y1 - FLOOR - 0.008, opening: 'sliding' }, 'structure');
+  const side = together(place(patio, [(passage.x0 + passage.x1) / 2, FLOOR + 0.004, 0]), kit([...dressing(passage, false, true), threshold(passage, 0.03)]));
+  return together(place(front, [0, 0, HOUSE.z1]), place(back, [0, 0, HOUSE.z0], Math.PI), place(side, [HOUSE.x1, 0, 0], HALF_PI));
 }
 
 /* ---------------------------------------------------------------- rooms */
