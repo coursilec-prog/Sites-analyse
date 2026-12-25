@@ -123,7 +123,7 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     { id: 'toit', of: /^polycarbonate$/, come: 'lay', along: 'x', open: { up: 0.7, over: 0.2 }, tint: '#7fb9d3', time: 1.3 },
     { id: 'toit', of: /^(roof-(steel|core|lining)|pv|pv-back)$/, come: 'lay', along: 'x', open: { up: 0.7, over: 0.2 }, time: 1.3 },
     { id: 'gouttiere', of: /^gouttiere$/, come: 'slide', open: { up: 0.5, over: 0.15 }, time: 0.5 },
-    { id: 'eclairage', of: /^eclairage$/, come: 'grow', open: { front: 0.6 }, time: 0.5 },
+    { id: 'eclairage', of: /^eclairage$/, tip: /^led/, come: 'grow', open: { front: 0.6 }, time: 0.5 },
     CARS,
   ],
   veranda: [
@@ -135,7 +135,7 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     { id: 'vitrage', of: /^(facade-)?glass$/, come: 'slide', along: 'x', open: { out: 0.95 }, time: 1.2 },
     { id: 'carrelage', of: /^carrelage$/, come: 'lay', along: 'x', open: { up: 0.22 }, time: 0.8 },
     { id: 'stores', of: /^stores$/, come: 'lay', along: 'x', open: { up: 0.12, over: 0.04 }, time: 0.8 },
-    { id: 'eclairage', of: /^eclairage$/, come: 'grow', along: 'x', open: { up: 0.24 }, time: 0.5 },
+    { id: 'eclairage', of: /^eclairage$/, tip: /^spot$/, come: 'grow', along: 'x', open: { up: 0.24 }, time: 0.5 },
     { id: 'chauffage', of: /^chauffage$/, come: 'slide', open: { front: 0.5, up: 0.3 }, time: 0.5 },
     { id: 'volets', of: /^volets$/, come: 'drop', along: 'x', open: { out: 1.7 }, time: 0.8 },
     FURNITURE,

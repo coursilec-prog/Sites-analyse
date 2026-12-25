@@ -154,6 +154,8 @@ export function planOf(model: SceneModel, layers: readonly Layer[]): Plan {
   const { min, max } = model.focus;
   const middle = [(min[0] + max[0]) / 2, (min[2] + max[2]) / 2] as const;
   const deep = max[2] - min[2];
+  // The front of the project: a house can look elsewhere than its plot.
+  const ahead = ((model.front?.azimuth ?? 0) * Math.PI) / 180;
   const room = !isLawn(model);
   const ground = model.ground.y;
   const members = layers.map((): Array<{ piece: Piece; extent: Extent }> => []);
@@ -213,7 +215,11 @@ export function planOf(model: SceneModel, layers: readonly Layer[]): Plan {
         at: [0, 1, 2].map((i) => ((extent.min[i] as number) + (extent.max[i] as number)) / 2) as unknown as Vec3,
         half: [0, 1, 2].map((i) => ((extent.max[i] as number) - (extent.min[i] as number)) / 2) as unknown as Vec3,
         away: away[come],
-        open: [hx * side + slope[0] * lift + right, up + over * deep + slope[1] * lift, hz * side + slope[2] * lift + front],
+        open: [
+          hx * side + slope[0] * lift + right * Math.cos(ahead) + front * Math.sin(ahead),
+          up + over * deep + slope[1] * lift,
+          hz * side + slope[2] * lift - right * Math.sin(ahead) + front * Math.cos(ahead),
+        ],
         ...(layer.swell && { swell: [0, 1, 2].map((i) => (i === longest ? 1 : (layer.swell as number))) as unknown as Vec3 }),
       });
     });
