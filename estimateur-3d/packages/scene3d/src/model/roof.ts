@@ -211,6 +211,7 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
     timeOfDay: p.timeOfDay,
     view: { azimuth: L.yaw + 28, polar: 58 },
     // On a flat roof, the modules hide behind the parapet.
-    ...(L.shape === 'flat' ? { front: 56 } : {}),
+    // Facing the panels, wherever the house looks.
+    front: { azimuth: L.yaw, polar: L.shape === 'flat' ? 56 : 80 },
   };
 }

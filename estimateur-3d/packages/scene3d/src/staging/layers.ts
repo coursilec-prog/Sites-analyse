@@ -49,6 +49,8 @@ export interface Layer {
   id: string;
   /** Tags or materials of its parts, or a closer look at them. */
   of: RegExp | ((name: string, piece: Piece) => boolean);
+  /** Materials that hold its label, when some of its parts would mislead: the vanity rather than its mirror. */
+  tip?: RegExp;
   come: Come;
   /** Order of its parts; found from their places when it is not said. */
   along?: 'x' | '-x' | 'y' | 'z' | '-z';
@@ -166,7 +168,8 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     ...HOUSE,
     { id: 'pelouse', of: /^lawn$/, come: 'stay', site: true, time: 0.1 },
     { id: 'terrassement', of: /^(fouille|terre)$/, come: 'dig', time: 0.8 },
-    { id: 'bassin', of: /^(pool-wall|pool-floor|pool-line|spa-shell|spa-skirt|spa-slab|spa-pillow|pool-light|skimmer)$/, come: 'rise', open: { up: 1.75 }, time: 1.2 },
+    { id: 'bassin', of: /^(pool-wall|pool-floor|pool-line|spa-shell|spa-skirt|spa-slab|spa-pillow|skimmer)$/, come: 'rise', open: { up: 1.75 }, time: 1.2 },
+    { id: 'projecteurs', of: /^pool-light$/, come: 'grow', open: { up: 1.75 }, time: 0.4 },
     { id: 'margelles', of: /^(coping|coping-joint)$/, come: 'lay', open: { up: 3.2 }, time: 0.9 },
     { id: 'plage', of: /^deck-/, come: 'lay', open: { up: 0.35 }, time: 1.3 },
     { id: 'filtration', of: /^plant-/, come: 'whole', open: { up: 0.4, right: 0.4 }, time: 0.7 },
@@ -248,13 +251,15 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     { id: 'piece', of: /^(bath-floor|floor-joint)$/, come: 'lay', along: 'x', site: true, time: 0.9 },
     { id: 'murs', of: /^(bath-wall|wall-joint|wall-cut|window-frame|frosted|door-leaf|roof-slope)$/, come: 'rise', site: true, time: 0.9 },
     { id: 'ancienne', of: /^ghost$/, come: 'grow', time: 0.5 },
-    { id: 'receveur', of: /^(shower-floor|non-slip|wet-tile|tub-inner)$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
+    { id: 'receveur', of: /^(receveur|wet-tile)$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
+    { id: 'baignoire', of: /^baignoire$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
     { id: 'sol', of: /^sol$/, come: 'spread', time: 0.7 },
     { id: 'robinetterie', of: /^chrome$/, come: 'grow', open: { into: 0.25 }, time: 0.7 },
     { id: 'paroi', of: /^shower-glass$/, come: 'slide', open: { into: 0.9 }, time: 0.8 },
     { id: 'securite', of: /^(grab-bar|seat)$/, come: 'slide', open: { into: 0.5 }, time: 0.6 },
-    { id: 'meuble', of: /^(vanity|mirror)$/, come: 'slide', open: { into: 0.55 }, time: 0.7 },
-    { id: 'sanitaires', of: /^ceramic$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
+    { id: 'meuble', of: /^vasque$/, tip: /^(vanity|ceramic)$/, come: 'slide', open: { into: 0.55 }, time: 0.7 },
+    { id: 'sanitaires', of: /^wc$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
+    { id: 'barre', of: /^barre$/, come: 'slide', open: { into: 0.5 }, time: 0.5 },
     { id: 'seche-serviettes', of: /^seche-serviettes$/, come: 'slide', open: { into: 0.5 }, time: 0.5 },
     { id: 'deco', of: /^bath-mat$/, come: 'whole', site: true, time: 0.4 },
   ],

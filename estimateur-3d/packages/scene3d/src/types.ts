@@ -594,7 +594,8 @@ export type BathroomWalls = 'tiles' | 'panels' | 'paint';
 export type BathroomFloor = 'tiles' | 'vinyl';
 export type BathroomRange = 'essential' | 'comfort' | 'premium';
 export type BathroomWc = 'wall-hung' | 'floor' | 'none';
-export type BathroomSafety = 'seat' | 'grab-bars' | 'pivot-door' | 'thermostatic' | 'non-slip';
+/** `wc-bar`: one bar by the WC; `grab-bars`: there, and in the shower or over the bath. */
+export type BathroomSafety = 'seat' | 'grab-bars' | 'wc-bar' | 'pivot-door' | 'thermostatic' | 'non-slip';
 
 /**
  * Bathroom cut open at the front: walls with a door and a window, fittings placed on fixed

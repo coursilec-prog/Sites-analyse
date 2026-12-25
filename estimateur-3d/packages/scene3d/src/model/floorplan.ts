@@ -138,6 +138,6 @@ export function buildFloorplan(p: ResolvedFloorplan): SceneModel {
     ground: { color: p.housing === 'apartment' ? SITE_COLORS.slab : SITE_COLORS.lawn, y: -GROUND_DROP },
     timeOfDay: p.timeOfDay,
     view: { azimuth: 28, polar: 50 },
-    front: 44,
+    front: { polar: 44 },
   };
 }

@@ -14,7 +14,7 @@ const WALLS: readonly BathroomWalls[] = ['tiles', 'panels', 'paint'];
 const FLOORS: readonly BathroomFloor[] = ['tiles', 'vinyl'];
 const RANGES: readonly BathroomRange[] = ['essential', 'comfort', 'premium'];
 const WCS: readonly BathroomWc[] = ['wall-hung', 'floor', 'none'];
-const SAFETY: readonly BathroomSafety[] = ['seat', 'grab-bars', 'pivot-door', 'thermostatic', 'non-slip'];
+const SAFETY: readonly BathroomSafety[] = ['seat', 'grab-bars', 'wc-bar', 'pivot-door', 'thermostatic', 'non-slip'];
 
 const oneOf = <T extends string>(values: readonly T[], value: unknown, fallback: T): T =>
   typeof value === 'string' && (values as readonly string[]).includes(value) ? (value as T) : fallback;
@@ -69,6 +69,7 @@ const RANGE_TEXT: Record<BathroomRange, string> = {
 const SAFETY_TEXT: Record<BathroomSafety, string> = {
   seat: 'siège de douche rabattable',
   'grab-bars': 'barres d’appui',
+  'wc-bar': 'barre d’appui près du WC',
   'pivot-door': 'porte de douche pivotante',
   thermostatic: 'mitigeur thermostatique',
   'non-slip': 'sol de douche antidérapant',

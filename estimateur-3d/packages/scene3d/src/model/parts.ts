@@ -114,8 +114,8 @@ export interface SceneModel {
   maxAzimuth?: number;
   /** Default camera angles in degrees, when the standard three-quarter view does not suit. */
   view?: { azimuth: number; polar: number };
-  /** Height of the camera in the front view, in degrees from the vertical, when what counts lies flat or behind a wall. */
-  front?: number;
+  /** Camera of the front view, in degrees: lower than usual when what counts lies flat or behind a wall, turned towards it. */
+  front?: { azimuth?: number; polar?: number };
   /** When set, the « studio » look draws this block of land instead of a garden without end. */
   land?: Land;
   /** Worked out when it is asked for: most models are only looked at. */

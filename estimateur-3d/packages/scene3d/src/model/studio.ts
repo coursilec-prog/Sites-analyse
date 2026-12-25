@@ -135,7 +135,7 @@ function seated(parts: Part[], polys: PolyPart[], { min, max }: SceneModel['focu
   const back = hung ? 0.46 : 0.42;
   for (const [y, h, w, l, v, bevel] of hung ? HUNG : STANDING) {
     const round = Array.from({ length: 10 }, (_, k): [number, number] => [(-w / 2) * Math.cos((k * Math.PI) / 9), 0.6 * w * (1 - Math.sin((k * Math.PI) / 9)) - l]);
-    polys.push({ key: `wc-${y}-${h}`, mat: 'ceramic', outline: [[-w / 2, 0], ...round, [w / 2, 0]], thickness: h, bevel, p: [seat.p[0] + (v - back) * Math.sin(yaw), y, seat.p[2] + (v - back) * Math.cos(yaw)], r: [-HALF_PI, yaw, 0] });
+    polys.push({ key: `wc-${y}-${h}`, mat: 'ceramic', ...(seat.tag ? { tag: seat.tag } : {}), outline: [[-w / 2, 0], ...round, [w / 2, 0]], thickness: h, bevel, p: [seat.p[0] + (v - back) * Math.sin(yaw), y, seat.p[2] + (v - back) * Math.cos(yaw)], r: [-HALF_PI, yaw, 0] });
   }
   return parts.filter((p) => !close(p));
 }

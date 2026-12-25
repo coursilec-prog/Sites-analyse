@@ -317,12 +317,12 @@ export function buildVeranda(p: ResolvedVeranda): SceneModel {
   const underRoof = (z: number, below: number): number => Hr - z * tan + lift - t / 2 / cos - below;
   const inner = L.rafterXs.filter((x) => rafterEnd(p, cut, x) === D);
   if (p.blinds) {
-    // Drawn from the wall: what is left open lets the room show.
+    // Under the glazed bays only, drawn from the wall: what is left open lets the room show.
     const [z0, z1] = [t + 0.05, t + 0.05 + (D - 2 * t - 0.1) * 0.72];
     const zMid = (z0 + z1) / 2;
-    inner.forEach((x0, i) => {
-      const x1 = inner[i + 1];
-      if (x1 === undefined) return;
+    L.rafterXs.forEach((x0, i) => {
+      const x1 = L.rafterXs[i + 1];
+      if (x1 === undefined || !inner.includes(x0) || !inner.includes(x1) || covering(i).mat === 'roof-panel') return;
       const x = (x0 + x1) / 2;
       parts.push(...tagged('stores', [
         box('blind', [x, underRoof(zMid, 0.03), zMid], [x1 - x0 - 0.03, 0.008, (z1 - z0) / cos], [phi, 0, 0]),

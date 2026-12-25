@@ -110,14 +110,16 @@ function showerParts(p: ResolvedBathroom, s: Placed, W: number, ceil: (z: number
   const depth = s.wall === 'back' ? s.z1 - s.z0 : s.x1 - s.x0;
   const nonSlip = p.safety.includes('non-slip');
   if (p.bathing === 'walk-in') {
-    out.push(slab(nonSlip ? 'non-slip' : 'shower-floor', f.rect(0.02, len - 0.02, 0.02, depth - 0.02), 0, 0.006));
-    out.push(slab('chrome', f.rect(0.08, len - 0.08, 0.05, 0.1), 0.006, 0.01));
+    out.push(...tagged('receveur', [
+      slab(nonSlip ? 'non-slip' : 'shower-floor', f.rect(0.02, len - 0.02, 0.02, depth - 0.02), 0, 0.006),
+      slab('chrome', f.rect(0.08, len - 0.08, 0.05, 0.1), 0.006, 0.01),
+    ]));
   } else {
     const h = p.bathing === 'safe-shower' ? 0.03 : 0.045;
-    out.push(slab('ceramic', f.rect(0, len, 0, depth), 0, h));
-    if (nonSlip) out.push(slab('non-slip', f.rect(0.05, len - 0.05, 0.05, depth - 0.05), h, h + 0.003));
     const [dx, dz] = f.point(len / 2, depth / 2);
-    out.push(cylinder('chrome', [dx, h + 0.004, dz], [0.11, 0.004, 0.11]));
+    const tray = [slab('ceramic', f.rect(0, len, 0, depth), 0, h), cylinder('chrome', [dx, h + 0.004, dz], [0.11, 0.004, 0.11])];
+    if (nonSlip) tray.push(slab('non-slip', f.rect(0.05, len - 0.05, 0.05, depth - 0.05), h, h + 0.003));
+    out.push(...tagged('receveur', tray));
   }
   // Glass on the room side: a fixed panel, a pivoting door, or a walk-in screen.
   const pivot = p.bathing === 'safe-shower' || p.safety.includes('pivot-door');
@@ -170,7 +172,9 @@ function showerParts(p: ResolvedBathroom, s: Placed, W: number, ceil: (z: number
   }
 }
 
-function basinParts(p: ResolvedBathroom, b: Placed, W: number, mirror: boolean, out: Part[]): void {
+/** One piece of the project: basins, taps, furniture and mirror come and go together. */
+function basinParts(p: ResolvedBathroom, b: Placed, W: number, mirror: boolean): Part[] {
+  const out: Part[] = [];
   const f = frameOf(b, W);
   const len = lengthOf(b);
   const count = p.doubleBasin ? 2 : 1;
@@ -206,12 +210,13 @@ function basinParts(p: ResolvedBathroom, b: Placed, W: number, mirror: boolean, 
     out.push(box('chrome', [sx, 1.04, sz], [0.025, 0.025, 0.12], [0, f.yaw, 0]));
   }
   // Mirror, lit for the premium range.
-  if (!mirror) return;
-  out.push(slab('mirror', f.rect(0.05, len - 0.05, 0, 0.015), 1.1, 1.85));
-  if (p.range === 'premium') out.push(slab('led', f.rect(0.08, len - 0.08, 0.015, 0.025), 1.08, 1.1));
+  if (mirror) out.push(slab('mirror', f.rect(0.05, len - 0.05, 0, 0.015), 1.1, 1.85));
+  if (mirror && p.range === 'premium') out.push(slab('led', f.rect(0.08, len - 0.08, 0.015, 0.025), 1.08, 1.1));
+  return tagged('vasque', out);
 }
 
-function wcParts(p: ResolvedBathroom, w: Placed, W: number, out: Part[]): void {
+function wcParts(p: ResolvedBathroom, w: Placed, W: number): Part[] {
+  const out: Part[] = [];
   const f = frameOf(w, W);
   const u = lengthOf(w) / 2;
   if (p.wc === 'wall-hung') {
@@ -225,10 +230,12 @@ function wcParts(p: ResolvedBathroom, w: Placed, W: number, out: Part[]): void {
     out.push(slab('ceramic', f.rect(u - 0.19, u + 0.19, 0.16, 0.68), 0.4, 0.43));
     out.push(slab('chrome', f.rect(u - 0.04, u + 0.04, 0.06, 0.12), 0.8, 0.81));
   }
-  if (p.safety.includes('grab-bars')) {
+  const pieces = tagged('wc', out);
+  if (p.safety.includes('grab-bars') || p.safety.includes('wc-bar')) {
     const [gx, gz] = f.point(u + 0.38, 0.06);
-    out.push(box('grab-bar', [gx, 0.75, gz], [0.035, 0.6, 0.035]));
+    pieces.push(...tagged('barre', [box('grab-bar', [gx, 0.75, gz], [0.035, 0.6, 0.035])]));
   }
+  return pieces;
 }
 
 /** Two uprights, bars in groups, and the towel that tells what it is. */
@@ -255,11 +262,16 @@ function bathtubParts(p: ResolvedBathroom, t: Placed, W: number, out: Part[], ma
   const f = frameOf(t, W);
   const len = lengthOf(t);
   const depth = t.z1 - t.z0;
-  out.push(slab(mat, f.rect(0, len, 0, depth), 0, 0.55));
-  if (mat === 'ghost') return;
-  out.push(slab('tub-inner', f.rect(0.08, len - 0.08, 0.08, depth - 0.08), 0.55, 0.552));
+  if (mat === 'ghost') {
+    out.push(slab(mat, f.rect(0, len, 0, depth), 0, 0.55));
+    return;
+  }
   const [mx, mz] = f.point(len / 2, 0.03);
-  out.push(box('chrome', [mx, 0.72, mz], [0.22, 0.05, 0.05], [0, f.yaw, 0]));
+  out.push(...tagged('baignoire', [
+    slab(mat, f.rect(0, len, 0, depth), 0, 0.55),
+    slab('tub-inner', f.rect(0.08, len - 0.08, 0.08, depth - 0.08), 0.55, 0.552),
+    box('chrome', [mx, 0.72, mz], [0.22, 0.05, 0.05], [0, f.yaw, 0]),
+  ]));
   if (p.safety.includes('grab-bars')) {
     const [gx, gz] = f.point(len / 2, 0.05);
     out.push(box('grab-bar', [gx, 0.85, gz], [0.6, 0.035, 0.035], [0, f.yaw, 0]));
@@ -391,8 +403,8 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
   const ceil = (z: number): number => (attic && z < run ? BATHROOM.kneeWall + (z * (H - BATHROOM.kneeWall)) / run : H);
   if (L.shower) showerParts(p, L.shower, W, ceil, parts);
   // No mirror on the right wall, cut low for the view, nor on the knee wall under a slope.
-  if (L.basins) basinParts(p, L.basins, W, L.basins.wall === 'left' || (L.basins.wall === 'back' && !attic), parts);
-  if (L.wc) wcParts(p, L.wc, W, parts);
+  if (L.basins) parts.push(...basinParts(p, L.basins, W, L.basins.wall === 'left' || (L.basins.wall === 'back' && !attic)));
+  if (L.wc) parts.push(...wcParts(p, L.wc, W));
   if (L.towel) {
     const { wall, x0, x1 } = L.towel;
     // Under the window, or under the edge of the wall that is cut for the view.

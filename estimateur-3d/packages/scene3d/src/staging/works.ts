@@ -332,7 +332,7 @@ function tipsOf(plan: Plan): Tip[][] {
   const { layers, moves, turns } = plan;
   const corners = layers.map((): Tip[] => []);
   for (const [piece, { layer, at, open, leaving }] of moves) {
-    if (layers[layer]?.site || !turns[layer] || leaving) continue;
+    if (layers[layer]?.site || !turns[layer] || leaving || !(layers[layer]?.tip?.test(piece.mat) ?? true)) continue;
     // A little inside the piece: a label has to touch it.
     for (const corner of cornersOf(piece)) corners[layer]?.push({ at: corner.map((v, i) => v + ((at[i] as number) - v) * 0.07) as unknown as Vec3, open });
   }

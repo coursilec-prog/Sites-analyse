@@ -440,6 +440,6 @@ export function buildPool(p: ResolvedPool): SceneModel {
     timeOfDay: p.timeOfDay,
     maxAzimuth: 100,
     view: { azimuth: 30, polar: 56 },
-    front: 60,
+    front: { polar: 60 },
   };
 }
