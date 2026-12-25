@@ -10,7 +10,7 @@ import type { ResolvedJoinery } from '../params';
 import { GROUND_DROP, SITE_COLORS, pick, structureMaterial } from './common';
 import { pierced, shade, wallWithHoles } from './interior';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
-import { boxFrom, box, placeParts, sphere, wedge } from './parts';
+import { boxFrom, box, placeParts, sphere, tagged, wedge } from './parts';
 
 const ROOF_PITCH = 35 * (Math.PI / 180);
 const EAVE = 0.45;
@@ -142,8 +142,11 @@ function unitParts(p: ResolvedJoinery, u: JoineryUnit): Part[] {
 
   if (u.shutter) {
     const h = u.y1 - u.y0;
-    parts.push(boxFrom('joinery-out', [u.x0 - 0.04, u.y1, 0], [w + 0.08, 0.2, 0.2]));
-    for (const x of [u.x0 - 0.035, u.x1 - 0.005]) parts.push(boxFrom('joinery-out', [x, u.y0, 0], [0.04, h, 0.07]));
+    // The box and its guides take the colour of the frames; they come and go with the shutter.
+    parts.push(...tagged('shutter', [
+      boxFrom('joinery-out', [u.x0 - 0.04, u.y1, 0], [w + 0.08, 0.2, 0.2]),
+      ...[u.x0 - 0.035, u.x1 - 0.005].map((x) => boxFrom('joinery-out', [x, u.y0, 0], [0.04, h, 0.07])),
+    ]));
     const apron = h * p.motion.shutter;
     if (apron > 0.01) {
       parts.push(boxFrom('shutter', [u.x0 + 0.005, u.y1 - apron, 0.02], [w - 0.01, apron, 0.02]));

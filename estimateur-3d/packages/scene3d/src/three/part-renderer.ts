@@ -422,7 +422,7 @@ export class PartRenderer {
     if (this.live && spec.grain !== 'ripple' && id !== 'glow' && !LAWNS.test(id)) {
       const surface = surfaceOf(id, spec);
       const { pattern, matter = '' } = surface;
-      const way = pattern === 'wood' ? Way.board : pattern === 'solar' || pattern === 'gloss' ? Way.face : pattern && !surface.across ? Way.corner : Way.across;
+      const way = pattern === 'wood' ? Way.board : pattern === 'solar' || pattern === 'solar-black' || pattern === 'gloss' ? Way.face : pattern && !surface.across ? Way.corner : Way.across;
       const solid = spec.kind === 'solid';
       const clear = spec.kind === 'glass' || spec.kind === 'translucent';
       // Plain parts all cast a shadow: one batch instead of two.
@@ -712,7 +712,7 @@ export class PartRenderer {
     const { pattern, across, tone } = surface;
     m.map = pattern ? this.patterns.get(pattern) : null;
     // Panels keep one drawing per module; everything else is laid out in metres.
-    if (pattern && pattern !== 'solar' && pattern !== 'gloss' && !across) layInMetres(m, pattern === 'wood');
+    if (pattern && pattern !== 'solar' && pattern !== 'solar-black' && pattern !== 'gloss' && !across) layInMetres(m, pattern === 'wood');
     shadeStudio(m, { plan: this.plan, env: surface.env, edge: surface.edge ?? EDGE, across, tone, matter: m instanceof MeshPhysicalMaterial ? undefined : surface.matter });
   }
 

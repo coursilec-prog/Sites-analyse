@@ -3,7 +3,7 @@ import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 import type { Texture } from 'three';
 import { random } from './random';
 
-export type Pattern = 'clay-tile' | 'flat-tile' | 'slate' | 'shingle' | 'wood' | 'solar' | 'render' | 'stone' | 'paving' | 'pavers' | 'gravel' | 'gloss';
+export type Pattern = 'clay-tile' | 'flat-tile' | 'slate' | 'shingle' | 'wood' | 'solar' | 'solar-black' | 'render' | 'stone' | 'paving' | 'pavers' | 'gravel' | 'gloss';
 
 /** When a drawing is made: at once, or while the graphics card is busy with its programs. */
 export type Later = (job: () => void) => void;
@@ -172,23 +172,26 @@ function wood(ctx: Pen, next: Dice): void {
   }
 }
 
-/** Monocrystalline panel: aluminium frame, thin grid, dark blue cells. */
-function solar(ctx: Pen): void {
-  fill(ctx, '#c3cad2');
-  fill(ctx, '#51617d', 7, 5, SIDE - 14, SIDE - 10);
+/** Colours of a panel: frame, grid between the cells, each cell from corner to corner, its wires. */
+type Cells = readonly [frame: string, grid: string, from: string, to: string, wires: string];
+
+/** Monocrystalline panel: a frame, a thin grid, dark cells. */
+const solar = ([frame, grid, from, to, wires]: Cells) => (ctx: Pen): void => {
+  fill(ctx, frame);
+  fill(ctx, grid, 7, 5, SIDE - 14, SIDE - 10);
   const w = (SIDE - 22) / 6;
   const h = (SIDE - 18) / 10;
   for (let k = 0; k < 60; k++) {
     const x = 11 + (k % 6) * w;
     const y = 9 + Math.floor(k / 6) * h;
     const g = ctx.createLinearGradient(x, y, x + w, y + h);
-    g.addColorStop(0, '#2c4470');
-    g.addColorStop(1, '#1c2f54');
+    g.addColorStop(0, from);
+    g.addColorStop(1, to);
     ctx.fillStyle = g;
     ctx.fillRect(x + 2.5, y + 2, w - 5, h - 4);
-    for (let i = 1; i < 4; i++) fill(ctx, 'rgba(190,205,230,.28)', x + (w * i) / 4, y + 2, 1.4, h - 4);
+    for (let i = 1; i < 4; i++) fill(ctx, wires, x + (w * i) / 4, y + 2, 1.4, h - 4);
   }
-}
+};
 
 /** Coat of render: a fine grain, hardly a cloud. */
 function render(ctx: Pen, next: Dice): void {
@@ -277,7 +280,8 @@ const DRAWINGS: Record<Pattern, readonly [(ctx: Pen, next: Dice) => void, number
   slate: [roof('slate'), ROOFS.slate.metres, 4314],
   shingle: [roof('shingle'), ROOFS.shingle.metres, 4318],
   wood: [wood, 1, 8080],
-  solar: [solar, 1, 1],
+  solar: [solar(['#c3cad2', '#51617d', '#2c4470', '#1c2f54', 'rgba(190,205,230,.28)']), 1, 1],
+  'solar-black': [solar(['#6d747c', '#33383f', '#3a4048', '#23272c', 'rgba(200,210,225,.22)']), 1, 1],
   render: [render, 2.4, 1207],
   stone: [stone(1), 1.6, 3111],
   paving: [stone(3), 1.8, 3113],

@@ -129,9 +129,10 @@ export function resolveRoof(p: RoofParams): ResolvedRoof {
     // A set number of modules may need more room than a filled face.
     panArea: clamp(Number.isFinite(p.panArea) ? (p.panArea as number) : 30, 10, p.modules == null ? 80 : 140),
     pitch: flat ? 0 : clamp(Number.isFinite(p.pitch) ? (p.pitch as number) : 30, 0, 45),
-    facing: flat ? 'south' : (p.facing ?? 'south'),
+    facing: p.facing ?? 'south',
     covering: p.covering ?? null,
     modules: p.modules == null ? null : Math.max(0, Math.round(p.modules)),
+    blackModules: p.blackModules ?? false,
     battery: p.battery ?? false,
     scaffold: p.scaffold ?? false,
     birdGuard: p.birdGuard ?? false,

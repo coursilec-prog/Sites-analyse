@@ -471,6 +471,7 @@ const ROOF_SHAPES: Record<ResolvedRoof['roofShape'], string> = {
   shed: 'toit à un seul pan',
 };
 const FACINGS: Record<ResolvedRoof['facing'], string> = { south: 'au sud', 'south-east': 'au sud-est', 'east-west': "à l'est" };
+const TOWARDS: Record<ResolvedRoof['facing'], string> = { south: 'le sud', 'south-east': 'le sud-est', 'east-west': "l'est" };
 
 export function describeRoof(p: ResolvedRoof): string {
   const layout = roofLayout(p);
@@ -488,7 +489,7 @@ export function describeRoof(p: ResolvedRoof): string {
     const rows = plural(panels.rows, 'rangée');
     parts.push(
       p.roofShape === 'flat'
-        ? `${modules} sur supports inclinés à ${ROOF.flatTilt}° vers le sud, en ${rows} espacées, à ${metres(ROOF.flatMargin)} des bords`
+        ? `${modules} sur supports inclinés à ${ROOF.flatTilt}° vers ${TOWARDS[p.facing]}, en ${rows} espacées, à ${metres(ROOF.flatMargin)} des bords`
         : `${modules} en ${rows}, à ${formatNumber(ROOF.margin * 100, 0)}${NBSP}cm des bords${p.roofShape === 'hip' ? ', sous les arêtiers' : ''}`,
     );
   }
@@ -512,6 +513,11 @@ export function floorplanNotice(_p: ResolvedFloorplan, params: FloorplanParams):
 
 export function roofNotice(p: ResolvedRoof): string | null {
   if (p.facing === 'south') return null;
+  if (p.roofShape === 'flat') {
+    return p.facing === 'south-east'
+      ? `Panneaux orientés au sud-est ou au sud-ouest${NBSP}: ils sont représentés au sud-est.`
+      : `Panneaux orientés à l'est ou à l'ouest${NBSP}: ils sont représentés à l'est.`;
+  }
   return p.facing === 'south-east'
     ? `Pan orienté au sud-est ou au sud-ouest${NBSP}: il est représenté au sud-est.`
     : `Pan orienté à l'est ou à l'ouest${NBSP}: il est représenté à l'est.`;

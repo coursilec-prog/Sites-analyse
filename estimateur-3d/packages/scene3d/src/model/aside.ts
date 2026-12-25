@@ -144,7 +144,7 @@ function joists(blocks: readonly Part[]): Part[] {
 /** Rails under the modules that lie on a sloping roof: two for each row. */
 function rails(model: SceneModel): Part[] {
   const rows = new Map<string, Part[]>();
-  for (const part of model.parts) if (part.mat === 'pv-module' && Math.abs(part.r?.[0] ?? 0) > 0.2) {
+  for (const part of model.parts) if (/^pv-(module|black)$/.test(part.mat) && Math.abs(part.r?.[0] ?? 0) > 0.2) {
     // A row has one height, on one slope.
     const key = `${part.p[1].toFixed(2)}|${(part.r?.[1] ?? 0).toFixed(2)}`;
     rows.set(key, [...(rows.get(key) ?? []), part]);

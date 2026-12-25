@@ -196,8 +196,12 @@ export function bathroomLayout(p: ResolvedBathroom): BathroomLayout {
   if (!placedBasins) omitted.push('basins');
   let wc: Placed | null = null;
   if (p.wc !== 'none') {
-    // 80 cm of wall for the WC: the bowl and its clearance on both sides.
-    const spot = take(['right', 'left', 'back'], 0.8, p.wc === 'wall-hung' ? 0.75 : 0.7, [...sides, ...segments]);
+    // 80 cm of wall for the WC: the bowl and its clearance on both sides. A tight room keeps the
+    // 70 cm that it needs at the least, up to the door if it has to.
+    const deep = p.wc === 'wall-hung' ? 0.75 : 0.7;
+    const spot = take(['right', 'left', 'back'], 0.8, deep, [...sides, ...segments])
+      ?? take(['right', 'left', 'back'], 0.7, deep, [...sides, ...segments])
+      ?? take(['left'], 0.7, deep, door ? [{ wall: 'left', from: leftSide.from, to: door.z0 - 0.005 }] : []);
     if (spot) {
       wc = spot;
     } else {

@@ -76,6 +76,7 @@ export function surfaceOf(id: string, spec: MaterialSpec): Surface {
   if (PLANTED.test(id)) return { color: LEAVES[id.replace('decor-', '')] ?? spec.color, env: 0.4 };
   if (/^(window|opening)$/.test(id)) return { matter: 'pane', color: '#a7bfce', roughness: 0.08, metalness: 0.55, edge: 0 };
   if (/^(pv|pv-module|solar-cell)$/.test(id)) return { pattern: 'solar', color: '#e9edf5', roughness: 0.5, metalness: 0, edge: 0 };
+  if (id === 'pv-black') return { pattern: 'solar-black', color: '#f2f4f7', roughness: 0.45, metalness: 0, edge: 0 };
   if (CHROME.test(id)) return { color: '#e3e8eb', roughness: 0.22, metalness: 0.9, env: 1.3 };
   if (/^(mirror|black-glass)$/.test(id)) return { pattern: 'gloss', color: id === 'mirror' ? '#d3dfe2' : '#40474d', roughness: 0.08 };
   if (/^(ceramic|sink-basin|tub-inner)$/.test(id)) return { roughness: 0.15, edge: 0.05 };

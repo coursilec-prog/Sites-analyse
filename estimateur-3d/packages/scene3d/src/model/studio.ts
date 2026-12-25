@@ -127,13 +127,16 @@ const STANDING: typeof HUNG = [
 
 /** Rounded bowl and seat in place of their boxes, on the same spot. */
 function seated(parts: Part[], polys: PolyPart[], { min, max }: SceneModel['focus']): Part[] {
-  const seat = parts.find(({ mat, p, s }) => mat === 'ceramic' && s[1] < 0.035 && p[1] > 0.4 && p[1] < 0.5);
+  const seat = parts.find(({ mat, p, s }) => mat === 'ceramic' && s[1] < 0.035 && p[1] > 0.4 && p[1] < 0.6);
   if (!seat) return parts;
-  const close = ({ mat, p }: Part): boolean => mat === 'ceramic' && p[1] < 0.5 && Math.hypot(p[0] - seat.p[0], p[2] - seat.p[2]) < 0.1;
+  const close = ({ mat, p }: Part): boolean => mat === 'ceramic' && p[1] < 0.6 && Math.hypot(p[0] - seat.p[0], p[2] - seat.p[2]) < 0.1;
   const hung = parts.some((p) => close(p) && Math.abs(p.s[1] - 0.12) < 0.01);
   const yaw = seat.s[2] > seat.s[0] ? 0 : seat.p[0] > (min[0] + max[0]) / 2 ? -HALF_PI : HALF_PI;
   const back = hung ? 0.46 : 0.42;
-  for (const [y, h, w, l, v, bevel] of hung ? HUNG : STANDING) {
+  // A raised bowl: its foot takes the extra height.
+  const up = hung ? 0 : Math.max(0, seat.p[1] - 0.415);
+  for (const [low, high, w, l, v, bevel] of hung ? HUNG : STANDING) {
+    const [y, h] = low ? [low + up, high] : [low, high + up];
     const round = Array.from({ length: 10 }, (_, k): [number, number] => [(-w / 2) * Math.cos((k * Math.PI) / 9), 0.6 * w * (1 - Math.sin((k * Math.PI) / 9)) - l]);
     polys.push({ key: `wc-${y}-${h}`, mat: 'ceramic', ...(seat.tag ? { tag: seat.tag } : {}), outline: [[-w / 2, 0], ...round, [w / 2, 0]], thickness: h, bevel, p: [seat.p[0] + (v - back) * Math.sin(yaw), y, seat.p[2] + (v - back) * Math.cos(yaw)], r: [-HALF_PI, yaw, 0] });
   }

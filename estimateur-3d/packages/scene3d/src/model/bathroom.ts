@@ -41,7 +41,7 @@ const WALL_FINISH: Record<ResolvedBathroom['walls'], { color: string; roughness:
   panels: { color: '#d8d0c4', roughness: 0.35 },
   paint: { color: '#e9dfd0', roughness: 0.9 },
 };
-const VANITY: Record<ResolvedBathroom['range'], string> = { essential: '#f4f2ed', comfort: '#c9a57b', premium: '#5d4433' };
+const VANITY: Record<ResolvedBathroom['range'], string> = { essential: '#f1f1f0', comfort: '#c9a57b', premium: '#5d4433' };
 
 /** Local frame of a fitting against its wall: `u` along the wall, `v` into the room. */
 interface Frame {
@@ -179,12 +179,14 @@ function basinParts(p: ResolvedBathroom, b: Placed, W: number, mirror: boolean):
   const len = lengthOf(b);
   const count = p.doubleBasin ? 2 : 1;
   if (p.range === 'essential') {
+    // A plain unit on its plinth, two doors under each basin.
+    out.push(slab('wall-cut', f.rect(0.02, len - 0.02, 0, 0.4), 0, 0.08));
+    out.push(slab('vanity', f.rect(0, len, 0, 0.44), 0.08, 0.82));
+    out.push(slab('ceramic', f.rect(-0.01, len + 0.01, 0, 0.46), 0.82, 0.85));
+    for (let i = 1; i < 2 * count; i++) out.push(slab('wall-cut', f.rect((len * i) / (2 * count) - 0.003, (len * i) / (2 * count) + 0.003, 0.44, 0.442), 0.1, 0.8));
     for (let i = 0; i < count; i++) {
       const u = (len * (i + 0.5)) / count;
-      out.push(slab('ceramic', f.rect(u - 0.27, u + 0.27, 0, 0.44), 0.7, 0.86));
-      out.push(slab('tub-inner', f.rect(u - 0.18, u + 0.18, 0.1, 0.36), 0.86, 0.862));
-      const [px, pz] = f.point(u, 0.18);
-      out.push(cylinder('ceramic', [px, 0.35, pz], [0.18, 0.7, 0.18]));
+      out.push(slab('tub-inner', f.rect(u - 0.18, u + 0.18, 0.12, 0.38), 0.85, 0.852));
     }
   } else {
     out.push(slab('vanity', f.rect(0, len, 0, 0.46), 0.32, 0.82));
@@ -225,10 +227,11 @@ function wcParts(p: ResolvedBathroom, w: Placed, W: number): Part[] {
     out.push(slab('ceramic', f.rect(u - 0.18, u + 0.18, 0.22, 0.7), 0.42, 0.44));
     out.push(slab('chrome', f.rect(u - 0.1, u + 0.1, 0.2, 0.21), 0.95, 1.08));
   } else {
-    out.push(slab('ceramic', f.rect(u - 0.19, u + 0.19, 0, 0.18), 0.4, 0.8));
-    out.push(slab('ceramic', f.rect(u - 0.15, u + 0.15, 0.1, 0.62), 0, 0.4));
-    out.push(slab('ceramic', f.rect(u - 0.19, u + 0.19, 0.16, 0.68), 0.4, 0.43));
-    out.push(slab('chrome', f.rect(u - 0.04, u + 0.04, 0.06, 0.12), 0.8, 0.81));
+    const seat = p.wc === 'raised' ? 0.5 : 0.4;
+    out.push(slab('ceramic', f.rect(u - 0.19, u + 0.19, 0, 0.18), seat, seat + 0.4));
+    out.push(slab('ceramic', f.rect(u - 0.15, u + 0.15, 0.1, 0.62), 0, seat));
+    out.push(slab('ceramic', f.rect(u - 0.19, u + 0.19, 0.16, 0.68), seat, seat + 0.03));
+    out.push(slab('chrome', f.rect(u - 0.04, u + 0.04, 0.06, 0.12), seat + 0.4, seat + 0.41));
   }
   const pieces = tagged('wc', out);
   if (p.safety.includes('grab-bars') || p.safety.includes('wc-bar')) {

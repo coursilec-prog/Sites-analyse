@@ -13,7 +13,7 @@ const BATHING: readonly BathroomBathing[] = ['walk-in', 'low-tray', 'safe-shower
 const WALLS: readonly BathroomWalls[] = ['tiles', 'panels', 'paint'];
 const FLOORS: readonly BathroomFloor[] = ['tiles', 'vinyl'];
 const RANGES: readonly BathroomRange[] = ['essential', 'comfort', 'premium'];
-const WCS: readonly BathroomWc[] = ['wall-hung', 'floor', 'none'];
+const WCS: readonly BathroomWc[] = ['wall-hung', 'raised', 'floor', 'none'];
 const SAFETY: readonly BathroomSafety[] = ['seat', 'grab-bars', 'wc-bar', 'pivot-door', 'thermostatic', 'non-slip'];
 
 const oneOf = <T extends string>(values: readonly T[], value: unknown, fallback: T): T =>
@@ -62,7 +62,7 @@ const WALL_TEXT: Record<BathroomWalls, string> = {
 };
 const FLOOR_TEXT: Record<BathroomFloor, string> = { tiles: 'sol carrelé', vinyl: 'sol vinyle imitation parquet' };
 const RANGE_TEXT: Record<BathroomRange, string> = {
-  essential: 'lavabo sur colonne',
+  essential: 'meuble vasque simple et miroir',
   comfort: 'meuble vasque et miroir',
   premium: 'meuble vasque haut de gamme, vasque posée et miroir lumineux',
 };
@@ -90,7 +90,7 @@ export function describeBathroom(p: ResolvedBathroom): string {
   const bathing = BATHING_TEXT[p.bathing];
   parts.push(p.replacedBathtub ? `${bathing} à la place de l’ancienne baignoire, dessinée en transparence` : bathing);
   if (layout.basins) parts.push(p.doubleBasin ? `${RANGE_TEXT[p.range]}, double vasque` : RANGE_TEXT[p.range]);
-  if (layout.wc) parts.push(p.wc === 'wall-hung' ? 'WC suspendu' : 'WC au sol');
+  if (layout.wc) parts.push(p.wc === 'wall-hung' ? 'WC suspendu' : p.wc === 'raised' ? 'WC surélevé' : 'WC au sol');
   parts.push(`${WALL_TEXT[p.walls]}, ${FLOOR_TEXT[p.floor]}`);
   const safety = p.safety.filter((item) => !(item === 'pivot-door' && p.bathing === 'safe-shower'));
   if (safety.length > 0) parts.push(list(safety.map((item) => SAFETY_TEXT[item])));

@@ -302,14 +302,16 @@ export interface RoofParams {
   roofShape?: RoofShape;
   /** Area of the equipped face, 10–80 m² (the whole roof when flat). Default 30. */
   panArea?: number;
-  /** Roof pitch, 0–45°. Ignored when flat (modules on 10° frames facing south). Default 30. */
+  /** Roof pitch, 0–45°. Ignored when flat (modules on 10° frames). Default 30. */
   pitch?: number;
-  /** Default `south`. Ignored when flat. */
+  /** Side that the modules look at: the house turns with them. Default `south`. */
   facing?: RoofFacing;
   /** Covering of a pitched roof. Default: clay tiles. */
   covering?: RoofCovering | null;
   /** Exact number of modules, laid out in centred rows, as many as the face can carry. Default: the face is filled. */
   modules?: number | null;
+  /** Black cells in a black frame instead of blue ones in an aluminium frame. Default false. */
+  blackModules?: boolean;
   /** Storage battery against the side wall. Default false. */
   battery?: boolean;
   /** Scaffolding in front of the equipped side, up to the eave. Default false. */
@@ -593,7 +595,8 @@ export type BathroomBathing = 'walk-in' | 'low-tray' | 'safe-shower' | 'bathtub'
 export type BathroomWalls = 'tiles' | 'panels' | 'paint';
 export type BathroomFloor = 'tiles' | 'vinyl';
 export type BathroomRange = 'essential' | 'comfort' | 'premium';
-export type BathroomWc = 'wall-hung' | 'floor' | 'none';
+/** `raised`: on the floor, its seat 10 cm higher. */
+export type BathroomWc = 'wall-hung' | 'raised' | 'floor' | 'none';
 /** `wc-bar`: one bar by the WC; `grab-bars`: there, and in the shower or over the bath. */
 export type BathroomSafety = 'seat' | 'grab-bars' | 'wc-bar' | 'pivot-door' | 'thermostatic' | 'non-slip';
 

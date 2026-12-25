@@ -207,7 +207,7 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     { id: 'toit-plat', of: /^flat-roof$/, come: 'drop', site: true, time: 0.5 },
     { id: 'echafaudage', of: /^echafaudage$/, come: 'rise', along: 'x', open: { front: 1.6 }, time: 0.8 },
     { id: 'rails', of: /^(pv-rail|solin)$/, come: 'lay', along: 'x', open: { lift: 0.8 }, time: 0.9 },
-    { id: 'panneaux', of: /^pv-module$/, come: 'lay', along: 'x', open: { lift: 2.1 }, time: 2 },
+    { id: 'panneaux', of: /^pv-(module|black)$/, come: 'lay', along: 'x', open: { lift: 2.1 }, time: 2 },
     { id: 'grille', of: /^grille$/, come: 'grow', open: { lift: 1.45 }, time: 0.6 },
     { id: 'batterie', of: /^battery$/, come: 'slide', open: { front: 0.9 }, time: 0.6 },
     { id: 'soleil', of: /^arrow$/, come: 'grow', site: true, time: 0.4 },

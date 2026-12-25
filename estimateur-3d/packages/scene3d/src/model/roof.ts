@@ -17,6 +17,7 @@ export const ROOF_MATERIALS: Record<string, MaterialSpec> = {
   tiles: { kind: 'solid', color: '#a65b40', roughness: 0.85, castShadow: true, receiveShadow: true },
   'flat-roof': { kind: 'solid', color: '#8e9297', roughness: 0.95, receiveShadow: true },
   'pv-module': { kind: 'solid', color: '#16233b', roughness: 0.6, castShadow: true, receiveShadow: true },
+  'pv-black': { kind: 'solid', color: '#17191c', roughness: 0.55, castShadow: true, receiveShadow: true },
   'pv-rail': { kind: 'solid', color: '#c3c8cd', roughness: 0.4, metalness: 0.6, castShadow: true },
   opening: { kind: 'solid', color: '#56616b', roughness: 0.5, receiveShadow: true },
   battery: { kind: 'solid', color: '#eceeef', roughness: 0.4, castShadow: true, receiveShadow: true },
@@ -134,13 +135,14 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
 
   /* Modules. */
   const thick = SOLAR_MODULE.thickness;
+  const module = p.blackModules ? 'pv-black' : 'pv-module';
   if (L.shape === 'flat') {
     const tilt = ROOF.flatTilt * DEG;
     const rowWidth = panels.columns * panels.moduleU + (panels.columns - 1) * SOLAR_MODULE.gap;
     const rows = new Set<number>();
     for (const c of panels.centers) {
       const z = D / 2 - c.v;
-      house.push(box('pv-module', [c.u, H + 0.1 + 0.18 + (panels.moduleV / 2) * Math.sin(tilt), z], [panels.moduleU, thick, panels.moduleV], [tilt, 0, 0]));
+      house.push(box(module, [c.u, H + 0.1 + 0.18 + (panels.moduleV / 2) * Math.sin(tilt), z], [panels.moduleU, thick, panels.moduleV], [tilt, 0, 0]));
       rows.add(c.v);
     }
     for (const v of rows) {
@@ -154,7 +156,7 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
     const { moduleU, moduleV, centers } = panels;
     for (const c of centers) {
       const [, y, z] = along(c.v, base + lift);
-      house.push(box('pv-module', [c.u, y, z], [moduleU, thick, moduleV], [pitch, 0, 0]));
+      house.push(box(module, [c.u, y, z], [moduleU, thick, moduleV], [pitch, 0, 0]));
     }
     if (p.birdGuard) {
       // Closes the gap under every edge that has no other module beside it.
