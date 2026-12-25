@@ -210,5 +210,7 @@ export function buildRoof(p: ResolvedRoof): SceneModel {
     ground: { color: SITE_COLORS.lawn, y: -GROUND_DROP },
     timeOfDay: p.timeOfDay,
     view: { azimuth: L.yaw + 28, polar: 58 },
+    // On a flat roof, the modules hide behind the parapet.
+    ...(L.shape === 'flat' ? { front: 56 } : {}),
   };
 }

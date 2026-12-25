@@ -280,15 +280,20 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
   const floorRects = notch
     ? [{ x0: 0, x1: W, z0: 0, z1: notch.z0 }, { x0: 0, x1: notch.x0, z0: notch.z0, z1: D }]
     : [{ x0: 0, x1: W, z0: 0, z1: D }];
-  for (const r of floorRects) parts.push(slab('bath-floor', r, -0.05, 0));
+  // A vinyl sheet is laid on the floor that is there, over the whole room.
+  const sheet = p.floor === 'vinyl' ? 0.003 : 0;
+  const cover: Part[] = [];
   for (const r of floorRects) {
-    if (p.floor === 'tiles') {
+    parts.push(slab('bath-floor', r, -0.05, -sheet));
+    if (!sheet) {
       for (let x = 0.45; x < r.x1 - 0.05; x += 0.45) if (x > r.x0 + 0.05) parts.push(slab('floor-joint', { x0: x - 0.002, x1: x + 0.002, z0: r.z0, z1: r.z1 }, 0, 0.001));
       for (let z = 0.45; z < r.z1 - 0.05; z += 0.45) if (z > r.z0 + 0.05) parts.push(slab('floor-joint', { x0: r.x0, x1: r.x1, z0: z - 0.002, z1: z + 0.002 }, 0, 0.001));
     } else {
-      for (let z = 0.18; z < r.z1 - 0.05; z += 0.18) if (z > r.z0 + 0.05) parts.push(slab('floor-joint', { x0: r.x0, x1: r.x1, z0: z - 0.0015, z1: z + 0.0015 }, 0, 0.001));
+      cover.push(slab('vinyl-floor', r, -sheet, 0));
+      for (let z = 0.18; z < r.z1 - 0.05; z += 0.18) if (z > r.z0 + 0.05) cover.push(slab('vinyl-joint', { x0: r.x0, x1: r.x1, z0: z - 0.0015, z1: z + 0.0015 }, 0, 0.001));
     }
   }
+  parts.push(...tagged('sol', cover));
 
   /* Walls. Attic: a knee wall at the back and a slope at 45° up to the full height. */
   const run = attic ? Math.min(H - BATHROOM.kneeWall, Math.max(0.5, (L.door?.z0 ?? D) - 0.1)) : 0;
@@ -408,8 +413,10 @@ export function buildBathroom(p: ResolvedBathroom): SceneModel {
     'bath-wall': { kind: 'solid', color: finish.color, roughness: finish.roughness, castShadow: true, receiveShadow: true },
     'wall-joint': { kind: 'solid', color: p.walls === 'panels' ? '#a59b8e' : '#c9c4bb', roughness: 0.9 },
     'wet-tile': { kind: 'solid', color: '#e6eef0', roughness: 0.3, receiveShadow: true },
-    'bath-floor': { kind: 'solid', color: p.floor === 'tiles' ? '#cfc8bd' : '#b99c7a', roughness: p.floor === 'tiles' ? 0.45 : 0.7, receiveShadow: true },
-    'floor-joint': { kind: 'solid', color: p.floor === 'tiles' ? '#a9a296' : '#9a7f60', roughness: 0.9, receiveShadow: true },
+    'bath-floor': { kind: 'solid', color: '#cfc8bd', roughness: 0.45, receiveShadow: true },
+    'floor-joint': { kind: 'solid', color: '#a9a296', roughness: 0.9, receiveShadow: true },
+    'vinyl-floor': { kind: 'solid', color: '#b99c7a', roughness: 0.7, receiveShadow: true },
+    'vinyl-joint': { kind: 'solid', color: '#9a7f60', roughness: 0.9, receiveShadow: true },
     'shower-floor': { kind: 'solid', color: p.floor === 'tiles' ? '#c4bdb2' : '#c9c3ba', roughness: 0.6, receiveShadow: true },
     vanity: { kind: 'solid', color: VANITY[p.range], roughness: 0.55, castShadow: true, receiveShadow: true },
   };

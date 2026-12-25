@@ -237,6 +237,10 @@ export function roofingLayout(p: ResolvedRoofing): RoofingLayout {
     if (width > 0.8 && v1 - v0 > 0.8) cut = { u0: right - width, u1: right, v0, v1 };
   }
 
+  /* Chimneys along the ridge, between the hips. */
+  const ridgeHalf = kind === 'hip' ? Math.max(0, W / 2 - D / 2) : W / 2 - 1.2;
+  const chimneyXs = Array.from({ length: p.chimneys }, (_, i) => -ridgeHalf + ((2 * ridgeHalf) * (i + 1)) / (p.chimneys + 1));
+
   /* Dormers then roof windows in a row on the front face, left of the cutaway. */
   const items: RoofItem[] = [];
   let dormers = 0;
@@ -269,25 +273,27 @@ export function roofingLayout(p: ResolvedRoofing): RoofingLayout {
     if (rest > 0 && back) {
       const blen = faceLength(back);
       const bspan = spanAt(back.outline, 1, blen * 0.45);
-      const centresBack = row((bspan?.[0] ?? 0) + 0.6, (bspan?.[1] ?? 0) - 0.6, Array.from({ length: rest }, () => R.window.width), R.window.gap);
+      const [from, to] = [(bspan?.[0] ?? 0) + 0.6, (bspan?.[1] ?? 0) - 0.6];
+      // They stand on both sides of the stacks, which come out on this slope: never behind or against them.
+      const room = R.chimney.size / 2 + 0.25;
+      const stacks = chimneyXs.map((x) => -x).sort((m, n) => m - n);
+      const free = [...stacks, to + room].map((x, i): { a: number; b: number; widths: number[] } => ({ a: i === 0 ? from : (stacks[i - 1] as number) + room, b: x - room, widths: [] }));
+      const left = (stretch: (typeof free)[number]): number => stretch.b - stretch.a - stretch.widths.length * (R.window.width + R.window.gap);
+      for (let i = 0; i < rest; i++) free.reduce((best, stretch) => (left(stretch) > left(best) + 1e-9 ? stretch : best)).widths.push(R.window.width);
+      const centresBack = free.flatMap(({ a, b, widths }) => row(a, b, widths, R.window.gap));
       for (const u of centresBack) items.push({ kind: 'window', face: back, u, v: blen * 0.45 });
       windowsDrawn += centresBack.length;
     }
   }
 
   /* Chimneys just behind the ridge (near the high edge of a single face). */
-  const chimneys: Chimney[] = [];
-  if (p.chimneys > 0) {
-    const ridgeHalf = kind === 'hip' ? Math.max(0, W / 2 - D / 2) : W / 2 - 1.2;
-    const xs = Array.from({ length: p.chimneys }, (_, i) => -ridgeHalf + ((2 * ridgeHalf) * (i + 1)) / (p.chimneys + 1));
-    for (const x of xs) {
-      const z = kind === 'shed' ? -D / 2 + 0.8 : -0.7;
-      // Height of the roof plane on the uphill side of the stack.
-      const uphill = z - R.chimney.size / 2;
-      const surface = kind === 'shed' ? eaveY + (D / 2 + o - uphill) * tan : main.ridgeHeight - (Math.abs(z) - R.chimney.size / 2) * tan;
-      chimneys.push({ x, z, top: surface + R.chimney.above + 0.2 });
-    }
-  }
+  const chimneys = chimneyXs.map((x): Chimney => {
+    const z = kind === 'shed' ? -D / 2 + 0.8 : -0.7;
+    // Height of the roof plane on the uphill side of the stack.
+    const uphill = z - R.chimney.size / 2;
+    const surface = kind === 'shed' ? eaveY + (D / 2 + o - uphill) * tan : main.ridgeHeight - (Math.abs(z) - R.chimney.size / 2) * tan;
+    return { x, z, top: surface + R.chimney.above + 0.2 };
+  });
 
   return {
     width: W,

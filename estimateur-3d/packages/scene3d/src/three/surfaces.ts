@@ -49,7 +49,7 @@ export const PLANTED = /^(decor-)?(shrub|hedge|crown|plant|plant-top|plant-leaf)
 /** Lawns, old and new: drawn by the ground of the scene. */
 export const LAWNS = /^(lawn|lawn-new|turf-\d)$/;
 
-const WOOD = /^(decor-wood|cladding|cladding-board|batten|rafter|planter|stool-seat|entrance-door|door|floor|floor-alt|kitchen-floor|bath-floor|vanity|plant-room|plant-lid)$/;
+const WOOD = /^(decor-wood|cladding|cladding-board|batten|rafter|planter|stool-seat|entrance-door|door|floor|floor-alt|kitchen-floor|bath-floor|vinyl-floor|vanity|plant-room|plant-lid)$/;
 const CHROME = /^(chrome|sink-steel|bar-handle|handle-steel|grab-bar)$/;
 const METAL = /^(gutter|roof-gutter|new-roof|new-roof-seam|bay-frame|pv-rail|scaffold|drain)$/;
 /** Masonry and floors: pieces of one surface, whose drawing must not start again at every joint. */

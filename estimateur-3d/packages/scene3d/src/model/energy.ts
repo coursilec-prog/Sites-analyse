@@ -188,5 +188,6 @@ export function buildHouseEnergy(p: ResolvedHouseEnergy): SceneModel {
     ground: { color: SITE_COLORS.lawn, y: -GROUND_DROP },
     timeOfDay: p.timeOfDay,
     view: { azimuth: 28, polar: 58 },
+    front: 50,
   };
 }

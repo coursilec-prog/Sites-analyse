@@ -345,5 +345,6 @@ export function buildTerrace(p: ResolvedTerrace): SceneModel {
     timeOfDay: p.timeOfDay,
     maxAzimuth: 100,
     view: { azimuth: 30, polar: 58 },
+    front: 62,
   };
 }

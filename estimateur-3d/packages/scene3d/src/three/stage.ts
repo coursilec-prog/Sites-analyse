@@ -168,6 +168,7 @@ export class Stage {
   /** Whether the model stands on a block of land: nothing else is drawn around it. */
   private onBlock = false;
   private defaultView: Angles = VIEWS.default;
+  private frontPolar = VIEWS.front.polar;
   /** The model on screen, once it has come and as long as it is closed; which pieces are drawn, see `Staging.cast`. */
   private model: SceneModel | null = null;
   private cast = '';
@@ -363,6 +364,7 @@ export class Stage {
     this.parts.sync(staging?.drawn() ?? model, how === 'moving');
     this.fade();
 
+    this.frontPolar = model.front ?? VIEWS.front.polar;
     const viewKey = model.view ? `${model.view.azimuth},${model.view.polar}` : '';
     const frameKey = `${boxKey(model.focus)}|${boxKey(model.bounds)}|${model.maxAzimuth ?? ''}`;
     if (frameKey !== this.frameKey || viewKey !== this.viewKey) {
@@ -915,7 +917,7 @@ export class Stage {
 
   setView(view: SceneView): void {
     if (this.disposed) return;
-    this.fly(view === 'default' ? this.restView : VIEWS[view], this.options.staging ? FLIGHT_MS : 0);
+    this.fly(view === 'default' ? this.restView : view === 'front' ? { ...VIEWS.front, polar: this.frontPolar } : VIEWS[view], this.options.staging ? FLIGHT_MS : 0);
   }
 
   /* -------------------------------------------------------------- render */
