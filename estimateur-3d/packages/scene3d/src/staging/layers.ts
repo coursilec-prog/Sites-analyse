@@ -55,10 +55,14 @@ export interface Layer {
   /** Order of its parts; found from their places when it is not said. */
   along?: 'x' | '-x' | 'y' | 'z' | '-z';
   open?: Open;
+  /** Its parts make one object, which leaves by its own thin side: a rail with its bars. */
+  one?: boolean;
   /** Its sheets are laid strip after strip, about this wide in metres, from their lowest edge up. */
   strips?: number;
   /** Already there, or only there to give the scale: it has no name in the page. */
   site?: boolean;
+  /** It has a name in the page all the same: the walls of a room that is done up. */
+  known?: boolean;
   /** Share of the time of the works, 1 by default. */
   time?: number;
   /** Its turn in the works, 0 to 1, when a story decides of it; null: there from the start. Otherwise layers follow each other. */
@@ -80,6 +84,7 @@ const tilted = (p: Piece): boolean => !!p.r && (Math.abs(Math.sin(p.r[0])) > 0.0
 const upright = (p: Piece): boolean => 's' in p && !tilted(p) && p.s[1] > 2 * Math.max(p.s[0], p.s[2]);
 const small = (p: Piece): boolean => 's' in p && p.s[0] * p.s[2] < 3;
 const high = (p: Piece): boolean => p.p[1] > 1.3;
+const hung = (p: Piece): boolean => 's' in p && p.p[1] - p.s[1] / 2 > 1.2;
 const thick = (p: Piece): boolean => 's' in p && Math.min(p.s[0], p.s[2]) > 0.035;
 const named = (of: RegExp, more: (p: Piece) => boolean) => (name: string, p: Piece): boolean => of.test(name) && more(p);
 
@@ -158,7 +163,7 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     { id: 'structure', of: /^(deck-frame|deck-masonry|concrete|lambourde|plot)$/, come: 'lay', along: 'x', open: { up: 0.12 } },
     { id: 'marches', of: /^marches$/, come: 'slide', open: { front: 0.9 }, time: 0.7 },
     { id: 'revetement', of: /^(deck-\d|deck-joint|concrete-joint)$/, come: 'lay', open: { up: 0.5, over: 0.38 }, time: 2 },
-    { id: 'caniveau', of: /^caniveau$/, come: 'slide', open: { up: 0.75, over: 0.5 }, time: 0.5 },
+    { id: 'caniveau', of: /^caniveau$/, come: 'slide', open: { up: 0.62, over: 0.38, front: 0.4 }, time: 0.5 },
     { id: 'garde-corps', of: /^railing$/, come: 'rise', along: 'x', open: { up: 0.9, over: 0.46 } },
     { id: 'eclairage', of: /^deck-light$/, come: 'grow', open: { up: 0.85, over: 0.42 }, time: 0.5 },
     { id: 'jardin', of: /^(lawn-new|turf-|path-|gravel|planter|soil|plant)/, come: 'lay', time: 0.8 },
@@ -169,7 +174,7 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     { id: 'pelouse', of: /^lawn$/, come: 'stay', site: true, time: 0.1 },
     { id: 'terrassement', of: /^(fouille|terre)$/, come: 'dig', time: 0.8 },
     { id: 'bassin', of: /^(pool-wall|pool-floor|pool-line|spa-shell|spa-skirt|spa-slab|spa-pillow|skimmer)$/, come: 'rise', open: { up: 1.75 }, time: 1.2 },
-    { id: 'projecteurs', of: /^pool-light$/, come: 'grow', open: { up: 1.75 }, time: 0.4 },
+    { id: 'projecteurs', of: /^pool-light$/, come: 'grow', open: { up: 3.5 }, time: 0.4 },
     { id: 'margelles', of: /^(coping|coping-joint)$/, come: 'lay', open: { up: 3.2 }, time: 0.9 },
     { id: 'plage', of: /^deck-/, come: 'lay', open: { up: 0.35 }, time: 1.3 },
     { id: 'filtration', of: /^plant-/, come: 'whole', open: { up: 0.4, right: 0.4 }, time: 0.7 },
@@ -239,6 +244,8 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
   kitchen: [
     { id: 'piece', of: /^(kitchen-floor|floor-joint)$/, come: 'lay', along: 'x', site: true, time: 0.9 },
     { id: 'murs', of: /^(room-wall|window-frame|glass)$/, come: 'rise', site: true, time: 0.8 },
+    // Wall units leave with their doors: the splashback shows.
+    { id: 'meubles', of: named(/^carcass$/, hung), come: 'slide', along: 'x', open: { up: 0.72 }, time: 1.4 },
     { id: 'meubles', of: /^carcass$/, come: 'slide', along: 'x', time: 1.4 },
     { id: 'plan', of: /^worktop$/, come: 'drop', along: 'x', open: { up: 0.22, into: 0.12 }, time: 0.9 },
     { id: 'evier', of: /^sink-/, come: 'drop', open: { up: 0.5, into: 0.12 }, time: 0.5 },
@@ -250,18 +257,18 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
   ],
   bathroom: [
     { id: 'piece', of: /^(bath-floor|floor-joint)$/, come: 'lay', along: 'x', site: true, time: 0.9 },
-    { id: 'murs', of: /^(bath-wall|wall-joint|wall-cut|window-frame|frosted|door-leaf|roof-slope)$/, come: 'rise', site: true, time: 0.9 },
+    { id: 'murs', of: /^(bath-wall|wall-joint|wall-cut|window-frame|frosted|door-leaf|roof-slope)$/, tip: /^bath-wall$/, come: 'rise', site: true, known: true, time: 0.9 },
     { id: 'ancienne', of: /^ghost$/, come: 'grow', time: 0.5 },
     { id: 'receveur', of: /^(receveur|wet-tile)$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
-    { id: 'baignoire', of: /^baignoire$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
+    { id: 'baignoire', of: /^baignoire$/, tip: /^(ceramic|ghost)$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
     { id: 'sol', of: /^sol$/, come: 'spread', time: 0.7 },
     { id: 'robinetterie', of: /^chrome$/, come: 'grow', open: { into: 0.25 }, time: 0.7 },
     { id: 'paroi', of: /^shower-glass$/, come: 'slide', open: { into: 0.9 }, time: 0.8 },
     { id: 'securite', of: /^(grab-bar|seat)$/, come: 'slide', open: { into: 0.5 }, time: 0.6 },
     { id: 'meuble', of: /^vasque$/, tip: /^(vanity|ceramic)$/, come: 'slide', open: { into: 0.55 }, time: 0.7 },
     { id: 'sanitaires', of: /^wc$/, come: 'drop', open: { up: 0.3 }, time: 0.8 },
-    { id: 'barre', of: /^barre$/, come: 'slide', open: { into: 0.5 }, time: 0.5 },
-    { id: 'seche-serviettes', of: /^seche-serviettes$/, come: 'slide', open: { into: 0.5 }, time: 0.5 },
+    { id: 'barre', of: /^barre$/, come: 'slide', open: { into: 0.5 }, one: true, time: 0.5 },
+    { id: 'seche-serviettes', of: /^seche-serviettes$/, come: 'slide', open: { into: 0.5 }, one: true, time: 0.5 },
     { id: 'deco', of: /^bath-mat$/, come: 'whole', site: true, time: 0.4 },
   ],
   extension: [

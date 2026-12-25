@@ -802,7 +802,8 @@ export class Stage {
     if (!staging) return [];
     const { azimuth } = this.viewpoint();
     this.camera.updateMatrixWorld();
-    return anchorsOf(staging.plan, staging.moment, azimuth, side === 'left' ? -1 : 1).map(({ id, at }) => ({ id, ...this.onScreen(new Vector3(...at)) }));
+    const { x, y, z } = this.camera.position;
+    return anchorsOf(staging.plan, staging.moment, azimuth, side === 'left' ? -1 : 1, [x, y, z]).map(({ at, ...rest }) => ({ ...rest, ...this.onScreen(new Vector3(...at)) }));
   }
 
   /** Turn of each layer of the project in the works, 0 to 1, in the order in which they come. */

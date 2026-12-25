@@ -6,6 +6,7 @@ import { buildModel } from '../src/model/index';
 import type { Part, PolyPart, SceneModel, Vec3 } from '../src/model/parts';
 import { LAYERS, layerOf, strangers } from '../src/staging/layers';
 import type { Piece } from '../src/staging/layers';
+import { hiddenFrom } from '../src/staging/sight';
 import { Staging, WORKS_MS } from '../src/staging/staging';
 import { stripsOf } from '../src/staging/strips';
 import { anchorsOf, standOf } from '../src/staging/works';
@@ -299,10 +300,60 @@ describe('opening', () => {
       staging.follow(model);
       staging.explode(true);
       const anchors = anchorsOf(staging.plan, staging.moment, 30);
-      const there = new Set(pieces(staging.drawn() as SceneModel).map((piece) => layers[layerOf(layers, piece)]).filter((layer) => layer && !layer.site));
-      expect(anchors.map(({ id }) => id).sort()).toEqual([...there].map((layer) => layer?.id).sort());
+      const there = new Set(pieces(staging.drawn() as SceneModel).map((piece) => layers[layerOf(layers, piece)]).filter((layer) => layer && (!layer.site || layer.known)));
+      expect(anchors.map(({ id }) => id).sort()).toEqual([...new Set([...there].map((layer) => layer?.id))].sort());
       for (const { at } of anchors) expect(at.every(Number.isFinite)).toBe(true);
     }
+  });
+});
+
+describe('ends of the layers that the eye reaches', () => {
+  /** Where the default view looks from, far enough to see all of the model. */
+  const eyeOf = (model: SceneModel): Vec3 => {
+    const { azimuth = 30, polar = 60 } = model.view ?? {};
+    const { min, max } = model.focus;
+    const [a, b] = [(azimuth * Math.PI) / 180, (polar * Math.PI) / 180];
+    const far = 2.2 * Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) + 4;
+    const middle = min.map((v, i) => (v + (max[i] as number)) / 2) as unknown as Vec3;
+    return [middle[0] + far * Math.sin(b) * Math.sin(a), middle[1] + far * Math.cos(b), middle[2] + far * Math.sin(b) * Math.cos(a)];
+  };
+  it('keep a label off what another piece hides, whenever there is a choice', () => {
+    let moved = 0;
+    for (const [, p] of SCENES) {
+      const model = buildModel(p, 'studio', true);
+      const staging = new Staging(LAYERS[p.preset], true);
+      staging.follow(model);
+      staging.explode(true);
+      const eye = eyeOf(model);
+      const azimuth = model.view?.azimuth ?? 30;
+      for (const side of [1, -1] as const) {
+        const blind = anchorsOf(staging.plan, staging.moment, azimuth, side);
+        const seen = anchorsOf(staging.plan, staging.moment, azimuth, side, eye);
+        expect(seen.map(({ id }) => id)).toEqual(blind.map(({ id }) => id));
+        seen.forEach(({ at, hidden, id }, i) => {
+          const layer = staging.plan.layers.findIndex((l) => l.id === id);
+          if (!hidden) expect(hiddenFrom(staging.plan, staging.moment, eye, at, layer), `${p.preset} ${id}`).toBe(false);
+          else expect(at).toEqual(blind[i]?.at);
+          if (at !== blind[i]?.at && !hidden && at.some((v, k) => v !== blind[i]?.at[k])) moved++;
+        });
+      }
+    }
+    expect(moved).toBeGreaterThan(5);
+  });
+  it('see through glass, not through walls', () => {
+    const wall = { shape: 'box', mat: 'wall', p: [0, 1, 0], s: [2, 2, 0.2] } as const;
+    const pane = { shape: 'box', mat: 'glass', p: [5, 1, 0], s: [2, 2, 0.02] } as const;
+    const plan = {
+      layers: [{ id: 'a', of: /a/, come: 'stay' }, { id: 'b', of: /b/, come: 'stay' }],
+      moves: new Map([wall, pane].map((piece) => [piece, { layer: 0, open: [0, 0, 0] }])),
+      turns: [null, null],
+      clear: new Set(['glass']),
+    } as unknown as Parameters<typeof hiddenFrom>[0];
+    const moment = { open: [1, 1] } as unknown as Parameters<typeof hiddenFrom>[1];
+    expect(hiddenFrom(plan, moment, [0, 1, 5], [0, 1, -3], 1)).toBe(true);
+    expect(hiddenFrom(plan, moment, [0, 1, 5], [0, 1, -3], 0)).toBe(false);
+    expect(hiddenFrom(plan, moment, [5, 1, 5], [5, 1, -3], 1)).toBe(false);
+    expect(hiddenFrom(plan, moment, [0, 1, 5], [0, 1, 3], 1)).toBe(false);
   });
 });
 

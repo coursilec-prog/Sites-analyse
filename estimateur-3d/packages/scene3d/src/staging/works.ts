@@ -6,6 +6,7 @@ import { cornersOf } from '../layout/site';
 import { hullOf, isLawn } from '../model/land';
 import type { SceneModel, Vec3 } from '../model/parts';
 import { layerOf } from './layers';
+import { hiddenFrom } from './sight';
 import type { Come, Layer, Piece } from './layers';
 
 /** What a piece does. Distances are in metres, along the axes of the scene unless said otherwise. */
@@ -37,6 +38,8 @@ export interface Plan {
   layers: readonly Layer[];
   moves: ReadonlyMap<Piece, Move>;
   turns: ReadonlyArray<readonly [number, number] | null>;
+  /** Materials one sees through: what stands behind them is not hidden. */
+  clear: ReadonlySet<string>;
 }
 
 /** Share of the time of a layer after which the next one starts. */
@@ -105,6 +108,13 @@ function facing(piece: Piece, { min, max, half }: Extent, from: readonly [number
   }
   const long = Math.hypot(x, z);
   return long < 0.3 ? [0, 1] : [x / long, z / long];
+}
+
+/** The same for several pieces that make one object. */
+function facingOf(pieces: ReadonlyArray<{ extent: Extent }>, from: readonly [number, number]): readonly [number, number] {
+  const [min, max] = [Math.min, Math.max].map((pick, k) => [0, 1, 2].map((i) => pick(...pieces.map(({ extent }) => (k ? extent.max : extent.min)[i] as number)))) as [number[], number[]];
+  const all: Piece = { shape: 'box', mat: '', p: min.map((v, i) => (v + (max[i] as number)) / 2) as unknown as Vec3, s: min.map((v, i) => (max[i] as number) - v) as unknown as Vec3 };
+  return facing(all, extentOf(all), from);
 }
 
 /** Where the piece stands among those of its layer, as a length: they come in that order. */
@@ -179,10 +189,11 @@ export function planOf(model: SceneModel, layers: readonly Layer[]): Plan {
     const [first, last] = [Math.min(...places), Math.max(...places)];
     // Many pieces come one after the other, a few of them nearly together.
     const own = pieces.length > 40 ? 0.34 : pieces.length > 8 ? 0.45 : 0.62;
+    const single = layer.one && pieces.length > 0 ? facingOf(pieces, middle) : null;
     pieces.forEach(({ piece, extent }, i) => {
       const from = last - first < 0.02 ? 0 : (((places[i] as number) - first) / (last - first)) * (1 - own);
       const come = comeOf(layer, piece, extent, ground);
-      const [hx, hz] = facing(piece, extent, middle);
+      const [hx, hz] = single ?? facing(piece, extent, middle);
       const { half, middle: m } = extent;
       const poly = 'outline' in piece;
       const object = objects?.[i] ?? piece.p;
@@ -235,7 +246,8 @@ export function planOf(model: SceneModel, layers: readonly Layer[]): Plan {
     end = Math.max(end, turn[1]);
     return turn;
   });
-  return { layers, moves, turns: windows.map((turn, i) => layers[i]?.turn ?? (turn && [turn[0] / end, turn[1] / end])) };
+  const clear = new Set(Object.entries(model.materials).flatMap(([id, { kind, opacity = 1 }]) => (kind === 'glass' || (kind === 'translucent' && opacity < 0.7 && !/^water/.test(id)) ? [id] : [])));
+  return { layers, moves, turns: windows.map((turn, i) => layers[i]?.turn ?? (turn && [turn[0] / end, turn[1] / end])), clear };
 }
 
 /* ------------------------------------------------------------------ moments */
@@ -330,6 +342,44 @@ interface Tip {
 }
 
 const known = new WeakMap<Plan, Tip[][]>();
+const within = new WeakMap<Plan, Tip[][]>();
+
+/** Points along the pieces of each layer, for when its ends are out of sight: a splashback between two columns. */
+function middlesOf(plan: Plan): Tip[][] {
+  const there = within.get(plan);
+  if (there) return there;
+  const { layers, moves } = plan;
+  const members = layers.map((): Array<[Piece, Move]> => []);
+  for (const [piece, move] of moves) if (!move.leaving && (layers[move.layer]?.tip?.test(piece.mat) ?? true)) members[move.layer]?.push([piece, move]);
+  const points = members.map((own) => {
+    const step = Math.ceil(own.length / 12);
+    return own.filter((_, i) => i % step === 0).flatMap(([piece, { at, half, open }]) => {
+      // The middle of a ring is not on it.
+      if ('outline' in piece && piece.holes?.length) return [];
+      // Along its longest side, seen from above.
+      const long = half[0] >= half[2] ? 0 : 2;
+      const straight = !piece.r || Math.abs(Math.sin(2 * piece.r[1])) < 0.05;
+      const parts = !('outline' in piece) && straight && half[long] > 0.6 ? [-0.7, -0.35, 0, 0.35, 0.7] : [0];
+      return parts.map((k): Tip => ({ at: at.map((v, i) => (i === long ? v + k * half[long] : v)) as unknown as Vec3, open }));
+    });
+  });
+  within.set(plan, points);
+  return points;
+}
+
+/** Whether the eye reached these ends, once asked, since it last moved enough to look again. */
+const sights = new WeakMap<Plan, { eye: Vec3; open: number; seen: Array<Map<Tip, boolean>> }>();
+/** Points tried before a layer is said to be hidden. */
+const TRIES = 24;
+
+function sightOf(plan: Plan, moment: Moment, eye: Vec3): Array<Map<Tip, boolean>> {
+  const open = moment.open.reduce((sum, far) => sum + far, 0);
+  const last = sights.get(plan);
+  if (last && Math.abs(last.open - open) < 0.05 && Math.hypot(...eye.map((v, i) => v - (last.eye[i] as number))) < 0.04 * Math.hypot(...eye)) return last.seen;
+  const seen = plan.layers.map(() => new Map<Tip, boolean>());
+  sights.set(plan, { eye, open, seen });
+  return seen;
+}
 
 /** Outline of each layer seen from above, once the model is open. */
 function tipsOf(plan: Plan): Tip[][] {
@@ -338,9 +388,13 @@ function tipsOf(plan: Plan): Tip[][] {
   const { layers, moves, turns } = plan;
   const corners = layers.map((): Tip[] => []);
   for (const [piece, { layer, at, open, leaving }] of moves) {
-    if (layers[layer]?.site || !turns[layer] || leaving || !(layers[layer]?.tip?.test(piece.mat) ?? true)) continue;
+    const { site, known: named, tip } = layers[layer] as Layer;
+    if ((site && !named) || !turns[layer] || leaving || !(tip?.test(piece.mat) ?? true)) continue;
     // A little inside the piece: a label has to touch it.
-    for (const corner of cornersOf(piece)) corners[layer]?.push({ at: corner.map((v, i) => v + ((at[i] as number) - v) * 0.07) as unknown as Vec3, open });
+    for (const corner of cornersOf(piece)) {
+      const inside = Math.min(0.07, 0.06 / Math.max(1e-6, Math.hypot(...corner.map((v, i) => (at[i] as number) - v))));
+      corners[layer]?.push({ at: corner.map((v, i) => v + ((at[i] as number) - v) * inside) as unknown as Vec3, open });
+    }
   }
   const across = ({ at, open }: Tip): number => at[0] + open[0];
   const along = ({ at, open }: Tip): number => at[2] + open[2];
@@ -376,23 +430,42 @@ function tipsOf(plan: Plan): Tip[][] {
 
 /**
  * For each layer of the project, the point where the page ties its label: its end on one side of the
- * picture, the right one for `side` 1, the left one for -1, seen from `azimuth`.
+ * picture, the right one for `side` 1, the left one for -1, seen from `azimuth`. With an `eye`, an end
+ * that it reaches is preferred; `hidden` when there is none.
  */
-export function anchorsOf(plan: Plan, moment: Moment, azimuth: number, side: 1 | -1 = 1): Array<{ id: string; at: Vec3 }> {
+export function anchorsOf(plan: Plan, moment: Moment, azimuth: number, side: 1 | -1 = 1, eye?: Vec3): Array<{ id: string; at: Vec3; hidden?: boolean }> {
   const [sin, cos] = [Math.sin((azimuth * Math.PI) / 180), Math.cos((azimuth * Math.PI) / 180)];
-  return tipsOf(plan).flatMap((tips, i) => {
-    let best: Tip | null = null;
-    let score = -Infinity;
-    for (const tip of tips) {
-      const [x, z] = [tip.at[0] + tip.open[0], tip.at[2] + tip.open[2]];
-      const own = side * (x * cos - z * sin) + 0.08 * (x * sin + z * cos);
-      if (own > score) [best, score] = [tip, own];
-    }
-    if (!best) return [];
-    const { at, open } = best;
+  const seen = eye && sightOf(plan, moment, eye);
+  const found = tipsOf(plan).flatMap((tips, i): Array<{ id: string; at: Vec3; hidden?: boolean; score: number }> => {
+    if (!tips.length) return [];
     const far = moment.open[i] ?? 0;
-    return [{ id: (plan.layers[i] as Layer).id, at: [at[0] + open[0] * far, at[1] + open[1] * far, at[2] + open[2] * far] as Vec3 }];
+    const placeOfTip = ({ at, open }: Tip): Vec3 => [at[0] + open[0] * far, at[1] + open[1] * far, at[2] + open[2] * far];
+    const own = ({ at, open }: Tip): number => side * ((at[0] + open[0]) * cos - (at[2] + open[2]) * sin) + 0.08 * ((at[0] + open[0]) * sin + (at[2] + open[2]) * cos);
+    const id = (plan.layers[i] as Layer).id;
+    if (!seen || !eye) {
+      const end = tips.reduce((most, tip) => (own(tip) > own(most) ? tip : most));
+      return [{ id, at: placeOfTip(end), score: own(end) }];
+    }
+    // From the end of that side inwards, until one is in sight.
+    const there = seen[i] as Map<Tip, boolean>;
+    const points = [...tips, ...(middlesOf(plan)[i] as Tip[])].map((tip) => ({ tip, score: own(tip) })).sort((a, b) => b.score - a.score);
+    const step = Math.ceil(points.length / TRIES);
+    for (let k = 0; k < points.length; k += step) {
+      const { tip, score } = points[k] as { tip: Tip; score: number };
+      const at = placeOfTip(tip);
+      if (!there.has(tip)) there.set(tip, !hiddenFrom(plan, moment, eye, at, i));
+      if (there.get(tip)) return [{ id, at, score }];
+    }
+    const { tip, score } = points[0] as { tip: Tip; score: number };
+    return [{ id, at: placeOfTip(tip), hidden: true, score }];
   });
+  // Two entries of the table can hold the same layer: wall units and base units.
+  const best = new Map<string, (typeof found)[number]>();
+  for (const anchor of found) {
+    const rival = best.get(anchor.id);
+    if (!rival || (rival.hidden && !anchor.hidden) || (rival.hidden === anchor.hidden && anchor.score > rival.score)) best.set(anchor.id, anchor);
+  }
+  return [...best.values()].map(({ id, at, hidden }) => ({ id, at, ...(hidden && { hidden }) }));
 }
 
 /** Box around the pieces of some layers, once they are in place. Null without any. */

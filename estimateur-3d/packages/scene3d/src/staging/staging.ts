@@ -186,7 +186,7 @@ export class Staging {
   get plan(): Plan {
     if (this.known) return this.known;
     const drawn = this.drawn();
-    const plan: Plan = drawn ? planOf(drawn, this.layers) : { layers: this.layers, moves: new Map(), turns: this.layers.map(() => null) };
+    const plan: Plan = drawn ? planOf(drawn, this.layers) : { layers: this.layers, moves: new Map(), turns: this.layers.map(() => null), clear: new Set() };
     if (this.newLayers.size || this.newKeys.size) {
       for (const [piece, move] of plan.moves) if (this.newLayers.has(move.layer) || this.newKeys.has(keyOf(piece))) move.fresh = true;
     }

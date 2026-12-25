@@ -800,6 +800,8 @@ export interface LayerAnchor {
   id: string;
   x: number;
   y: number;
+  /** Other pieces stand in front of all of it. */
+  hidden?: boolean;
 }
 
 /** Edge of some layers of the model on screen, for a page that lets the client pull it. */
