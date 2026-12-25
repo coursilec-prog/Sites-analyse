@@ -23,6 +23,7 @@ import type {
   PergolaSide,
   PoolParams,
   PropertyParams,
+  PropertyParking,
   ScenePreset,
   SceneParams,
   SideClosure,
@@ -80,7 +81,8 @@ export type ResolvedFence = Omit<Resolved<FenceParams>, 'gate'> & {
 export type ResolvedHouseEnergy = Resolved<HouseEnergyParams>;
 export type ResolvedFloorplan = Omit<Resolved<FloorplanParams>, 'rooms'> & { rooms: Array<Required<FloorplanRoom>> };
 export type ResolvedRoof = Resolved<RoofParams, 'covering' | 'modules'> & { covering: RoofCovering | null; modules: number | null };
-export type ResolvedProperty = Resolved<PropertyParams> & {
+export type ResolvedProperty = Omit<Resolved<PropertyParams>, 'parking'> & {
+  parking: PropertyParking | null;
   /** Plot area actually drawn (≤ MAX_DRAWN_PLOT). */
   drawnPlot: number;
   plotTruncated: boolean;
@@ -342,7 +344,8 @@ export function resolveProperty(p: PropertyParams): ResolvedProperty {
     balcony: p.balcony ?? false,
     terrace: p.terrace ?? false,
     garden: p.garden ?? false,
-    parking: p.parking ?? false,
+    parking: p.parking === true ? (p.kind === 'house' ? 'both' : 'space') : p.parking || null,
+    outbuilding: p.kind === 'house' && (p.outbuilding ?? false),
     timeOfDay: clamp(p.timeOfDay ?? 15, 6, 20),
     drawnPlot: Math.min(plot, MAX_DRAWN_PLOT),
     plotTruncated: plot > MAX_DRAWN_PLOT,

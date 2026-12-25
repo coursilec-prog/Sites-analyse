@@ -268,8 +268,9 @@ function eavesOf(model: SceneModel): Array<{ a: Vec3; b: Vec3; yaw: number }> {
     const yaw = Math.atan2(from[2] - to[2], to[0] - from[0]);
     out.push({ a: from, b: to, yaw });
   };
-  for (const { mat: id, shape, p, r, s } of model.parts) {
-    if (!r || shape !== 'box' || !ROOF.test(id) || Math.abs(r[0]) < 0.05) continue;
+  for (const { mat: id, shape, p, r, s, tag } of model.parts) {
+    // An outbuilding does without gutters.
+    if (!r || shape !== 'box' || tag === 'annexe' || !ROOF.test(id) || Math.abs(r[0]) < 0.05) continue;
     const z = (Math.sign(r[0]) * s[2]) / 2;
     edge(p, r, [(-Math.sign(z) * s[0]) / 2, s[1] / 2, z], [(Math.sign(z) * s[0]) / 2, s[1] / 2, z]);
   }

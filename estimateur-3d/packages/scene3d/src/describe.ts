@@ -132,7 +132,7 @@ export function describeVeranda(p: ResolvedVeranda): string {
     p.floor === 'slab' ? 'dalle de béton neuve' : '',
     p.tiles ? 'carrelage au sol' : '',
     p.glazing === 'solar' ? 'vitrages à contrôle solaire' : p.glazing === 'triple' ? 'triple vitrage' : '',
-    p.blinds ? 'stores de toiture' : '',
+    p.blinds && p.roof !== 'insulated' ? 'stores de toiture' : '',
     p.shutters ? 'volets roulants' : '',
     p.radiators > 0 ? plural(p.radiators, 'radiateur') : '',
     p.spots ? 'spots sous les chevrons' : '',
@@ -223,6 +223,8 @@ export function describeProperty(p: ResolvedProperty): string {
     );
     const extras = [
       layout.garage ? 'garage attenant' : '',
+      layout.space ? 'place de stationnement à côté de la maison' : '',
+      layout.shed ? 'dépendance au fond du jardin' : '',
       layout.terrace ? 'terrasse devant la maison' : '',
       layout.balcony ? "balcon à l'étage" : '',
     ].filter(Boolean);
@@ -243,7 +245,7 @@ export function describeProperty(p: ResolvedProperty): string {
             ? 'balcon'
             : '';
     const garden = layout.garden ? (layout.garden.kind === 'private' ? 'jardin privatif' : "espace vert devant l'immeuble") : '';
-    const extras = [outdoor, garden, layout.parking ? "place de stationnement à côté de l'immeuble" : ''].filter(Boolean);
+    const extras = [outdoor, garden, layout.box ? "garage fermé à côté de l'immeuble" : '', layout.parking ? "place de stationnement à côté de l'immeuble" : ''].filter(Boolean);
     if (extras.length) sentences.push(`${capitalize(list(extras))}.`);
   }
   const notice = propertyNotice(p);

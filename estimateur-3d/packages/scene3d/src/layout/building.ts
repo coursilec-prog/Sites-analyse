@@ -129,6 +129,7 @@ export const STREET = { sidewalk: 1.8, road: 6.5 } as const;
 
 export const HOUSE_STOREY = 2.7;
 export const GARAGE = { width: 3.4, depth: 6, height: 2.6 } as const;
+export const SHED = { width: 3.6, depth: 3, height: 2.1 } as const;
 const TERRACE_DEPTH = 3.2;
 const BALCONY = { width: 2.6, depth: 1.2 } as const;
 
@@ -149,6 +150,10 @@ export interface HouseLayout {
   /** Shutters fit only when the windows are far enough apart. */
   shutters: boolean;
   garage: Rect | null;
+  /** Where a car stands beside a house without a garage. */
+  space: Rect | null;
+  /** Small outbuilding at the end of the garden. */
+  shed: Rect | null;
   terrace: Rect | null;
   /** Upstairs balcony, centred on a window of the first floor. */
   balcony: { x: number; width: number; depth: number } | null;
@@ -216,9 +221,10 @@ export function houseLayout(p: ResolvedProperty): HouseLayout {
   });
   const shutters = look.shutter !== null && spacing >= 2 * window.width + 0.3;
 
-  const garage: Rect | null = p.parking
+  const garage: Rect | null = p.parking === 'garage' || p.parking === 'both'
     ? { x0: width / 2, x1: width / 2 + GARAGE.width, z0: -Math.min(depth, GARAGE.depth), z1: 0 }
     : null;
+  const space: Rect | null = p.parking === 'space' ? { x0: width / 2 + 0.6, x1: width / 2 + 3.4, z0: -Math.min(depth, 5.6), z1: 0 } : null;
   const terraceWidth = Math.min(width * 0.55, 6);
   const terrace: Rect | null = p.terrace ? { x0: -width / 2 - 0.4, x1: -width / 2 + terraceWidth, z0: 0, z1: TERRACE_DEPTH } : null;
   const upstairs = windows[1];
@@ -227,7 +233,7 @@ export function houseLayout(p: ResolvedProperty): HouseLayout {
     p.balcony && upstairs ? { x: balconyX, width: Math.min(BALCONY.width + (window.width - 1.1), width - 1), depth: BALCONY.depth } : null;
 
   const left = terrace ? terrace.x0 : -width / 2;
-  const right = garage ? garage.x1 : width / 2;
+  const right = (garage ?? space)?.x1 ?? width / 2;
   let plot: Rect | null = null;
   let front: number;
   if (p.drawnPlot > 0) {
@@ -247,8 +253,18 @@ export function houseLayout(p: ResolvedProperty): HouseLayout {
   }
 
   const path: Rect = { x0: doorX - 0.6, x1: doorX + 0.6, z0: 0, z1: front };
-  const driveway: Rect | null = garage ? { x0: garage.x0 + 0.3, x1: garage.x1 - 0.3, z0: 0, z1: front } : null;
-  const car = garage && front >= 5.4 ? { x: (garage.x0 + garage.x1) / 2, z: front / 2 } : null;
+  const driveway: Rect | null = garage ? { x0: garage.x0 + 0.3, x1: garage.x1 - 0.3, z0: 0, z1: front } : space ? { ...space, z0: 0, z1: front } : null;
+  const car = garage
+    ? p.parking === 'both' && front >= 5.4 ? { x: (garage.x0 + garage.x1) / 2, z: front / 2 } : null
+    : space ? { x: (space.x0 + space.x1) / 2, z: (space.z0 + space.z1) / 2 + 0.2 } : null;
+
+  let shed: Rect | null = null;
+  if (plot && p.outbuilding) {
+    const x1 = plot.x1 - 1.3;
+    const z0 = plot.z0 + 1.3;
+    const rect: Rect = { x0: x1 - SHED.width, x1, z0, z1: z0 + SHED.depth };
+    if (!overlaps(rect, { x0: left - 1, x1: right + 1, z0: -depth - 1, z1: front })) shed = rect;
+  }
 
   const trees: HouseLayout['trees'] = [];
   if (plot && p.garden) {
@@ -267,7 +283,7 @@ export function houseLayout(p: ResolvedProperty): HouseLayout {
     for (const [x, z] of candidates) {
       if (trees.length >= wanted) break;
       const crown: Rect = { x0: x - size / 2, x1: x + size / 2, z0: z - size / 2, z1: z + size / 2 };
-      const clash = [house, path, ...(driveway ? [driveway] : [])].some((rect) => overlaps(rect, crown));
+      const clash = [house, path, ...(driveway ? [driveway] : []), ...(shed ? [{ x0: shed.x0 - 0.6, x1: shed.x1 + 0.6, z0: shed.z0, z1: shed.z1 + 1.2 }] : [])].some((rect) => overlaps(rect, crown));
       const inside = crown.x0 >= plot.x0 && crown.x1 <= plot.x1 && crown.z0 >= plot.z0 && crown.z1 <= plot.z1;
       if (!clash && inside && !trees.some((tree) => Math.hypot(tree.x - x, tree.z - z) < size)) trees.push({ x, z, size });
     }
@@ -288,6 +304,8 @@ export function houseLayout(p: ResolvedProperty): HouseLayout {
     doorX,
     shutters,
     garage,
+    space,
+    shed,
     terrace,
     balcony,
     plot,
@@ -335,6 +353,8 @@ export interface BuildingLayout {
   backBalcony: { x0: number; x1: number; depth: number } | null;
   /** Lawn in front of the building: the flat's own garden, or a shared one. */
   garden: { kind: 'private' | 'shared'; rects: Rect[] } | null;
+  /** Closed garage beside the building, its door towards the street. */
+  box: Rect | null;
   parking: Rect | null;
   car: { x: number; z: number } | null;
   setback: number;
@@ -396,7 +416,9 @@ export function buildingLayout(p: ResolvedProperty): BuildingLayout {
             ],
           };
   }
-  const parking: Rect | null = p.parking ? { x0: width / 2 + 0.8, x1: width / 2 + 3.8, z0: -1.5, z1: SETBACK } : null;
+  const box: Rect | null = p.parking === 'garage' || p.parking === 'both' ? { x0: width / 2 + 0.8, x1: width / 2 + 0.8 + GARAGE.width, z0: -GARAGE.depth, z1: 0 } : null;
+  const beside = box?.x1 ?? width / 2;
+  const parking: Rect | null = p.parking === 'space' || p.parking === 'both' ? { x0: beside + 0.8, x1: beside + 3.8, z0: -1.5, z1: SETBACK } : null;
   const car = parking ? { x: (parking.x0 + parking.x1) / 2, z: (parking.z0 + parking.z1) / 2 } : null;
   const top = wallTop + roofRise + 0.2;
   return {
@@ -417,9 +439,10 @@ export function buildingLayout(p: ResolvedProperty): BuildingLayout {
     outdoor,
     backBalcony,
     garden,
+    box,
     parking,
     car,
     setback: SETBACK,
-    street: { z0: SETBACK, sidewalk: STREET.sidewalk, road: STREET.road, x0: -width / 2 - 8, x1: (parking ? parking.x1 : width / 2) + 8 },
+    street: { z0: SETBACK, sidewalk: STREET.sidewalk, road: STREET.road, x0: -width / 2 - 8, x1: ((parking ?? box)?.x1 ?? width / 2) + 8 },
   };
 }

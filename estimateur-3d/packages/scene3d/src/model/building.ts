@@ -1,10 +1,10 @@
 import type { ResolvedProperty } from '../params';
 import type { BuildingLayout, HouseLayout, Rect, StreetLayout, WindowSpec } from '../layout/building';
-import { HOUSE_STOREY, STYLE_LOOKS, buildingLayout, houseLayout } from '../layout/building';
+import { GARAGE, HOUSE_STOREY, SHED, STYLE_LOOKS, buildingLayout, houseLayout } from '../layout/building';
 import { VEHICLE_MATERIALS, vehicleParts } from './car';
 import { GROUND_DROP, SITE_COLORS } from './common';
 import type { MaterialSpec, Part, SceneModel, Vec3 } from './parts';
-import { DEG, box, boxFrom, cylinder, placeParts, sphere, wedge } from './parts';
+import { DEG, box, boxFrom, cylinder, placeParts, sphere, tagged, wedge } from './parts';
 
 const HALF_PI = Math.PI / 2;
 
@@ -147,6 +147,30 @@ function tree(x: number, z: number, size: number): Part[] {
   ];
 }
 
+/** A closed garage: walls, a flat roof, a door in four panels on its street side. */
+function garageParts(g: Rect): Part[] {
+  const w = g.x1 - g.x0;
+  const x = (g.x0 + g.x1) / 2;
+  return tagged('garage', [
+    boxFrom('wall', [g.x0, -GROUND_DROP, g.z0], [w, GARAGE.height + GROUND_DROP, g.z1 - g.z0]),
+    boxFrom('roof-edge', [g.x0 - 0.05, GARAGE.height, g.z0 - 0.05], [w + 0.1, 0.14, g.z1 - g.z0 + 0.1]),
+    box('window-frame', [x, 1.1, g.z1 + 0.015], [2.6, 2.2, 0.05]),
+    box('garage-door', [x, 1.05, g.z1 + 0.035], [2.4, 2.1, 0.04]),
+    ...[0.55, 1.05, 1.55].map((y) => box('window-frame', [x, y, g.z1 + 0.058], [2.4, 0.03, 0.008])),
+  ]);
+}
+
+/** Small outbuilding in the manner of the house, its door towards it. */
+function shedParts(s: Rect, pitch: number): Part[] {
+  const [w, d] = [s.x1 - s.x0, s.z1 - s.z0];
+  return tagged('annexe', placeParts([
+    boxFrom('wall', [-w / 2, -GROUND_DROP, -d], [w, SHED.height + GROUND_DROP, d]),
+    ...(pitch > 0 ? gableRoof(w, -d, 0, SHED.height, pitch, 0.2) : flatRoof(w, -d, 0, SHED.height, 0.25)),
+    box('shutter', [0, 0.98, 0.02], [1.5, 1.96, 0.05]),
+    box('window-frame', [0, 0.98, 0.047], [0.03, 1.96, 0.008]),
+  ], [(s.x0 + s.x1) / 2, 0, s.z1], 0));
+}
+
 /* ------------------------------------------------------------------ house */
 
 function buildHouse(p: ResolvedProperty, L: HouseLayout): SceneModel {
@@ -210,15 +234,10 @@ function buildHouse(p: ResolvedProperty, L: HouseLayout): SceneModel {
 
   /* Garage, terrace, balcony, car. */
   if (L.garage) {
-    const g = L.garage;
-    const gw = g.x1 - g.x0;
-    const gx = (g.x0 + g.x1) / 2;
-    parts.push(boxFrom('wall', [g.x0, -GROUND_DROP, g.z0], [gw, 2.6 + GROUND_DROP, g.z1 - g.z0]));
-    parts.push(boxFrom('roof-edge', [g.x0 - 0.05, 2.6, g.z0 - 0.05], [gw + 0.1, 0.14, g.z1 - g.z0 + 0.1]));
-    parts.push(box('window-frame', [gx, 1.1, 0.015], [2.6, 2.2, 0.05]));
-    parts.push(box('garage-door', [gx, 1.05, 0.035], [2.4, 2.1, 0.04]));
-    for (const y of [0.55, 1.05, 1.55]) parts.push(box('window-frame', [gx, y, 0.058], [2.4, 0.03, 0.008]));
+    parts.push(...garageParts(L.garage));
   }
+  if (L.space) parts.push({ ...plate('paving', L.space, 0), tag: 'garage-place' });
+  if (L.shed) parts.push(...shedParts(L.shed, L.pitch));
   if (L.terrace) parts.push(plate('deck', L.terrace, 0.12));
   if (L.balcony) {
     const b = L.balcony;
@@ -229,7 +248,7 @@ function buildHouse(p: ResolvedProperty, L: HouseLayout): SceneModel {
   if (L.car) parts.push(...placeParts(vehicleParts('car', 0), [L.car.x, 0, L.car.z], Math.PI));
 
   const left = Math.min(-W / 2, L.terrace?.x0 ?? 0) - 0.4;
-  const right = (L.garage ? L.garage.x1 : W / 2) + 0.4;
+  const right = ((L.garage ?? L.space)?.x1 ?? W / 2) + 0.4;
   const front = Math.max(L.terrace?.z1 ?? 0, L.balcony?.depth ?? 0, L.car ? L.car.z + 2.3 : 0, 0.6) + 0.4;
   const plot = L.plot;
   return {
@@ -269,7 +288,7 @@ function mansard(L: BuildingLayout): Part[] {
       const zFace = dir === 1 ? -0.2 : -D + 0.2;
       // The lower part of the dormer disappears in the slope; its window stays above it.
       parts.push(box('roof', [x, y + 0.2 + dormer.height / 2, zFace - dir * 0.45], [dormer.width + 0.4, dormer.height + 0.6, 0.9]));
-      parts.push(...windowParts(x, y + 0.75, { width: dormer.width, height: dormer.height - 0.3, sill: 0 }, zFace, dir, 'window', false));
+      parts.push(...tagged('lucarne', windowParts(x, y + 0.75, { width: dormer.width, height: dormer.height - 0.3, sill: 0 }, zFace, dir, 'window', false)));
     }
   }
   return parts;
@@ -296,7 +315,7 @@ function buildBuilding(p: ResolvedProperty, L: BuildingLayout): SceneModel {
   const parts: Part[] = [];
 
   /* Front yard, garden, parking, street. */
-  const xRight = L.parking ? L.parking.x1 : W / 2;
+  const xRight = (L.parking ?? L.box)?.x1 ?? W / 2;
   parts.push(plate('paving', { x0: -W / 2 - 2, x1: xRight + 1, z0: -D - 2, z1: L.setback }, 0));
   if (L.garden) {
     for (const rect of L.garden.rects) {
@@ -311,8 +330,14 @@ function buildBuilding(p: ResolvedProperty, L: BuildingLayout): SceneModel {
   }
   if (L.parking) {
     const r = L.parking;
-    parts.push(plate('road', r, 0.004));
-    for (const x of [r.x0 + 0.05, r.x1 - 0.05]) parts.push(boxFrom('line', [x - 0.05, 0.004, r.z0], [0.1, 0.006, r.z1 - r.z0 - 0.3]));
+    parts.push(...tagged('garage-place', [
+      plate('road', r, 0.004),
+      ...[r.x0 + 0.05, r.x1 - 0.05].map((x) => boxFrom('line', [x - 0.05, 0.004, r.z0], [0.1, 0.006, r.z1 - r.z0 - 0.3])),
+    ]));
+  }
+  if (L.box) {
+    parts.push(plate('road', { x0: L.box.x0 + 0.3, x1: L.box.x1 - 0.3, z0: L.box.z1, z1: L.setback }, 0.004));
+    parts.push(...garageParts(L.box));
   }
   if (L.car) parts.push(...placeParts(vehicleParts('car', 1), [L.car.x, 0.004, L.car.z], 0));
   parts.push(...streetParts(L.street));
@@ -349,7 +374,7 @@ function buildBuilding(p: ResolvedProperty, L: BuildingLayout): SceneModel {
   const doorH = Math.min(2.6, (L.levels[1] ?? 3) - 0.4);
   parts.push(box('window-frame', [L.entranceX, doorH / 2 + 0.05, 0.015], [1.9, doorH + 0.1, 0.05]));
   parts.push(box('door', [L.entranceX, doorH / 2, 0.035], [1.7, doorH, 0.04]));
-  parts.push(box('roof-edge', [L.entranceX, doorH + 0.35, 0.6], [2.6, 0.1, 1.2]));
+  parts.push({ ...box('roof-edge', [L.entranceX, doorH + 0.35, 0.6], [2.6, 0.1, 1.2]), tag: 'auvent' });
 
   /* The flat: outline on both facades, outdoor spaces. */
   parts.push(...outline(flat.x0, flat.x1, flat.y0, flat.y1, 0, 1), ...outline(flat.x0, flat.x1, flat.y0, flat.y1, -D, -1));

@@ -438,6 +438,34 @@ describe('property models', () => {
     // One instanced mesh per (material, shape): well under the draw-call budget, shadows included.
     expect(new Set(model.parts.map((part) => `${part.mat}|${part.shape}`)).size + model.polys.length).toBeLessThanOrEqual(40);
   });
+  it('draws exactly the parking that goes with the property', () => {
+    const at = (parking: PropertyParams['parking'], o: Partial<PropertyParams> = {}) => houseLayout(resolveProperty(house({ storeys: 1, parking, ...o })));
+    expect(at(true)).toEqual(at('both'));
+    // A garage alone has no car on its drive, a space alone has its car and no garage.
+    expect([at('garage').garage, at('garage').space, at('garage').car].map(Boolean)).toEqual([true, false, false]);
+    expect([at('space').garage, at('space').space, at('space').car].map(Boolean)).toEqual([false, true, true]);
+    expect([at('both').garage, at('both').space, at('both').car].map(Boolean)).toEqual([true, false, true]);
+    const below = (parking: PropertyParams['parking']) => buildingLayout(resolveProperty(flat({ parking })));
+    expect(below(true)).toEqual(below('space'));
+    expect([below('garage').box, below('garage').parking, below('garage').car].map(Boolean)).toEqual([true, false, false]);
+    expect([below('space').box, below('space').parking, below('space').car].map(Boolean)).toEqual([false, true, true]);
+    // Side by side, without touching.
+    const { box, parking } = below('both');
+    expect(parking?.x0).toBeGreaterThan(box?.x1 ?? Infinity);
+    expect(buildModel(resolveProperty(flat({ parking: 'garage' }))).parts.filter((p) => p.mat === 'garage-door')).toHaveLength(1);
+  });
+  it('puts an outbuilding at the end of the garden, away from the house, or none', () => {
+    const { shed, plot, depth, garage, trees } = houseLayout(resolveProperty(house({ storeys: 1, garden: true, outbuilding: true, parking: 'garage' })));
+    if (!shed || !plot) throw new Error('no outbuilding');
+    expect(shed.x1).toBeLessThan(plot.x1);
+    expect(shed.z0).toBeGreaterThan(plot.z0);
+    expect(shed.z1).toBeLessThan(-depth);
+    expect(shed.z1).toBeLessThan(garage?.z0 ?? 0);
+    for (const t of trees) expect(t.x > shed.x0 && t.x < shed.x1 && t.z > shed.z0 && t.z < shed.z1).toBe(false);
+    // The plot is too small for one, or there is no plot at all.
+    expect(houseLayout(resolveProperty(house({ storeys: 1, area: 200, plot: 260, outbuilding: true }))).shed).toBeNull();
+    expect(resolveProperty(flat({ outbuilding: true })).outbuilding).toBe(false);
+  });
   it('lights the windows of the flat only', () => {
     const model = buildModel(resolveProperty(flat({ rooms: 3 })));
     // Three windows on each of the two long facades.
@@ -457,6 +485,8 @@ describe('property description and fallback', () => {
     expect(plain(describeScene(PROPERTY, house({ storeys: 1, parking: true, plot: 600, garden: true })))).toMatch(
       /^Maison de plain-pied de style pavillonnaire d'environ 110 m² habitables, 5 pièces, toit de tuiles à deux pentes\. Terrain d'environ 600 m², avec jardin et arbres\. Garage attenant\.$/,
     );
+    expect(plain(describeScene(PROPERTY, house({ storeys: 1, parking: 'space', plot: 600, garden: true, outbuilding: true })))).toMatch(/Place de stationnement à côté de la maison(,| et) dépendance au fond du jardin\.$/);
+    expect(plain(describeScene(PROPERTY, flat({ parking: 'garage' })))).toMatch(/Garage fermé à côté de l'immeuble\.$/);
     const text = plain(describeScene(PROPERTY, flat({ floor: 0, balcony: true, garden: true })));
     expect(text).toContain("Appartement d'environ 65 m², 3 pièces, au rez-de-chaussée d'un immeuble de résidence à toit de tuiles de 4 niveaux.");
     expect(text).toContain('Balcon et jardin privatif.');

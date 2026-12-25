@@ -150,7 +150,7 @@ export interface VerandaParams {
   tiles?: boolean;
   /** Panes of the walls: clear, tinted against the sun, or triple. Default `double`. */
   glazing?: 'double' | 'solar' | 'triple';
-  /** Fabric blinds under the whole roof. Default false. */
+  /** Fabric blinds under the glazed bays of the roof: none under solid panels. Default false. */
   blinds?: boolean;
   /** Roller shutters outside the glazed sides, drawn partly down. Default false. */
   shutters?: boolean;
@@ -335,6 +335,7 @@ export type PropertyKind = 'house' | 'apartment';
  * `postwar` (1948–1974), `suburban` (1975–2012), `contemporary` (after 2012).
  */
 export type BuildingStyle = 'traditional' | 'postwar' | 'suburban' | 'contemporary';
+export type PropertyParking = 'garage' | 'space' | 'both';
 
 /**
  * A property to value: a schematic house, or a building with the flat highlighted. Only the
@@ -365,8 +366,14 @@ export interface PropertyParams {
   terrace?: boolean;
   /** Garden: lawn and trees on the plot; a lawn in front of the building for a flat. */
   garden?: boolean;
-  /** Parking: an attached garage for a house, a parking space beside the building for a flat. */
-  parking?: boolean;
+  /**
+   * Parking. `true`: for a house, an attached garage and a car on its drive; for a flat, a space
+   * beside the building. Or exactly what goes with it: a closed `garage` (for a flat, a box beside
+   * the building), an open `space` with its car, `both`.
+   */
+  parking?: boolean | PropertyParking;
+  /** House: a small outbuilding at the end of the garden, when the plot has room for it. Ignored for a flat. */
+  outbuilding?: boolean;
   /** Solar hour, 6–20. Default 15. */
   timeOfDay?: number;
 }
