@@ -19,6 +19,8 @@ export const FLOORPLAN_MATERIALS: Record<string, MaterialSpec> = {
   trunking: { kind: 'solid', color: '#f7f6f1', roughness: 0.5, castShadow: true },
   duct: { kind: 'solid', color: '#b9bec2', roughness: 0.6, castShadow: true },
   grille: { kind: 'solid', color: '#6b737a', roughness: 0.6 },
+  // What carries the outdoor unit on its wall: it comes and leaves with it.
+  bracket: { kind: 'solid', color: '#4a4f55', roughness: 0.5, castShadow: true },
   // Piece of roof carrying the outdoor unit, see-through so that the room below stays readable.
   roof: { kind: 'translucent', color: '#7b6f68', opacity: 0.55 },
 };
@@ -99,7 +101,7 @@ export function buildFloorplan(p: ResolvedFloorplan): SceneModel {
     }
     if (p.outdoor === 'ground') parts.push(box('pad', [u.x, 0.05, u.z], [u.depth + 0.3, 0.1, u.width + 0.3]));
     if (p.outdoor === 'wall') {
-      for (const dz of [-0.3, 0.3]) parts.push(box('railing', [u.x - 0.04, u.y - 0.03, u.z + dz], [u.depth + 0.2, 0.05, 0.04]));
+      for (const dz of [-0.3, 0.3]) parts.push(box('bracket', [u.x - 0.04, u.y - 0.03, u.z + dz], [u.depth + 0.2, 0.05, 0.04]));
     }
   }
   for (const b of L.balconies) {

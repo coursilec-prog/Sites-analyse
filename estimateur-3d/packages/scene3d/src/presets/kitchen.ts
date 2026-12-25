@@ -26,6 +26,8 @@ export function resolveKitchen(p: KitchenParams): ResolvedKitchen {
     preset: 'kitchen',
     layout: oneOf(LAYOUTS, p.layout, 'l-shape'),
     withIsland: p.withIsland ?? false,
+    islandMax: clamp(num(p.islandMax, 2.4), 1.2, 3),
+    handles: p.handles !== false,
     wallA: clamp(num(p.wallA, 3.6), 1.8, 10),
     wallB: clamp(num(p.wallB, 2.4), 1.8, 6),
     wallC: clamp(num(p.wallC, 2.4), 1.8, 6),

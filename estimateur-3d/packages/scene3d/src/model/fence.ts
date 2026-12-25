@@ -1,6 +1,6 @@
 import type { ResolvedFence } from '../params';
 import type { GateStyle } from '../types';
-import { FENCE_MODULES, fenceLayout } from '../layout/fence';
+import { FENCE_MODULES, GATE_POST_WIDTH, fenceLayout } from '../layout/fence';
 import type { FencePanel } from '../layout/fence';
 import { spread } from '../layout/frame';
 import { SITE_COLORS, structureMaterial } from './common';
@@ -91,7 +91,7 @@ export function wallHeight(height: number): number {
  * One gate leaf in its local frame: hinge (or leading edge) at x = 0, leaf
  * towards +X, centred on z = 0.
  */
-function leafParts(width: number, height: number, style: GateStyle): Part[] {
+function leafParts(width: number, height: number, style: GateStyle, mat: string): Part[] {
   const parts: Part[] = [];
   const f = 0.06; // frame section
   const y0 = GAP + 0.02;
@@ -119,7 +119,7 @@ function leafParts(width: number, height: number, style: GateStyle): Part[] {
       parts.push(boxFrom('fence', [x - 0.0125, barY0, -0.0125], [0.025, barH, 0.025]));
     }
   }
-  return parts;
+  return parts.map((part) => ({ ...part, mat }));
 }
 
 /** Land that climbs along a stretch of fence, away from the gates: slices thin enough to look smooth. */
@@ -167,6 +167,8 @@ export function buildFence(p: ResolvedFence): SceneModel {
   const wall = railing ? wallHeight(H) : 0;
   // Composite boards sit between dark aluminium posts; other types use one colour throughout.
   const postMat = p.type === 'composite' ? 'fence-post' : 'fence';
+  // Gates are aluminium whatever the fence is made of: beside wood or composite they are dark, like the posts.
+  const gateMat = p.type === 'composite' || p.type === 'wood' ? 'fence-post' : 'fence';
 
   /* Site: pavement on the street side, driveway through the gate. */
   const run = layout.xMax - layout.xMin + 12;
@@ -211,14 +213,14 @@ export function buildFence(p: ResolvedFence): SceneModel {
   /* Pillars or gate posts. */
   const pw = layout.pillarWidth;
   const pillarH = layout.gateHeight + (p.pillars ? 0.18 : 0.06);
-  for (const x of layout.pillarXs) {
-    if (p.pillars) {
+  layout.pillarXs.forEach((x, i) => {
+    if (p.pillars && (i < 2 || !layout.gate)) {
       parts.push(boxFrom('masonry', [x - pw / 2, 0, -pw / 2], [pw, pillarH, pw]));
       parts.push(boxFrom('masonry-cap', [x - pw / 2 - 0.035, pillarH, -pw / 2 - 0.035], [pw + 0.07, 0.05, pw + 0.07]));
     } else {
-      parts.push(boxFrom('fence', [x - pw / 2, 0, -pw / 2], [pw, pillarH, pw]));
+      parts.push(boxFrom(gateMat, [x - GATE_POST_WIDTH / 2, 0, -GATE_POST_WIDTH / 2], [GATE_POST_WIDTH, layout.gateHeight + 0.06, GATE_POST_WIDTH]));
     }
-  }
+  });
 
   /* Vehicle gate. */
   if (layout.gate && p.gate) {
@@ -228,16 +230,16 @@ export function buildFence(p: ResolvedFence): SceneModel {
       const leaf = (x1 - x0) / 2 - gap * 1.5;
       const angle = (p.gate.open * Math.PI) / 2;
       // Leaves open inwards (−Z), never over the street.
-      parts.push(...tagged('portail', placeParts(leafParts(leaf, layout.gateHeight, p.gate.style), [x0 + gap, 0, 0], angle)));
-      parts.push(...tagged('portail', placeParts(leafParts(leaf, layout.gateHeight, p.gate.style), [x1 - gap, 0, 0], Math.PI - angle)));
+      parts.push(...tagged('portail', placeParts(leafParts(leaf, layout.gateHeight, p.gate.style, gateMat), [x0 + gap, 0, 0], angle)));
+      parts.push(...tagged('portail', placeParts(leafParts(leaf, layout.gateHeight, p.gate.style, gateMat), [x1 - gap, 0, 0], Math.PI - angle)));
     } else {
       // One leaf sliding behind the fence, towards the left.
       const leaf = x1 - x0 + 0.3;
       const travel = (x1 - x0 + 0.1) * p.gate.open;
       const z = -(pw / 2 + 0.06);
-      parts.push(...tagged('portail', placeParts(leafParts(leaf, layout.gateHeight, p.gate.style), [x0 - 0.15 - travel, 0, z], 0)));
-      parts.push(...tagged('portail-rail', [boxFrom('fence', [x0 - 0.15 - (x1 - x0), 0.012, z - 0.03], [2 * (x1 - x0) + 0.3, 0.02, 0.06])]));
-      parts.push(...tagged('portail-poteau', [boxFrom('fence', [x1 + 0.02, 0, z - 0.14], [0.08, layout.gateHeight + 0.05, 0.08])]));
+      parts.push(...tagged('portail', placeParts(leafParts(leaf, layout.gateHeight, p.gate.style, gateMat), [x0 - 0.15 - travel, 0, z], 0)));
+      parts.push(...tagged('portail-rail', [boxFrom(gateMat, [x0 - 0.15 - (x1 - x0), 0.012, z - 0.03], [2 * (x1 - x0) + 0.3, 0.02, 0.06])]));
+      parts.push(...tagged('portail-poteau', [boxFrom(gateMat, [x1 + 0.02, 0, z - 0.14], [0.08, layout.gateHeight + 0.05, 0.08])]));
     }
     if (p.gate.motor) {
       const { kind, open } = p.gate;
@@ -249,7 +251,7 @@ export function buildFence(p: ResolvedFence): SceneModel {
   if (layout.pedestrian) {
     const { x0, x1 } = layout.pedestrian;
     const style: GateStyle = p.gate ? p.gate.style : 'semi-open';
-    parts.push(...tagged('portillon', placeParts(leafParts(x1 - x0 - 0.04, layout.gateHeight, style), [x0 + 0.02, 0, 0], 0)));
+    parts.push(...tagged('portillon', placeParts(leafParts(x1 - x0 - 0.04, layout.gateHeight, style, gateMat), [x0 + 0.02, 0, 0], 0)));
   }
 
   const wood = p.type === 'wood';

@@ -204,7 +204,7 @@ export const LAYERS: Readonly<Record<PresetName, readonly Layer[]>> = {
     FURNITURE,
     { id: 'unites', of: /^(appliance|appliance-trim|unit-dark|grille)$/, come: 'slide', along: 'x', open: { up: 2.4 }, tint: '#6db7d8', time: 1 },
     { id: 'liaisons', of: /^(trunking|pipe)$/, come: 'grow', along: 'x', open: { up: 2.4 }, tint: '#2f8fba', swell: 1.6, time: 1.2 },
-    { id: 'groupe', of: /^(unit|fan|pad)$/, come: 'slide', open: { up: 2.4 }, time: 0.9 },
+    { id: 'groupe', of: /^(unit|bracket|fan|pad)$/, come: 'slide', open: { up: 2.4 }, time: 0.9 },
     { id: 'balcon', of: /^(railing|roof)$/, come: 'rise', site: true, time: 0.4 },
   ],
   roof: [

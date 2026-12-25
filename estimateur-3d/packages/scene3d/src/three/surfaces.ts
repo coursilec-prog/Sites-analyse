@@ -71,7 +71,7 @@ export function surfaceOf(id: string, spec: MaterialSpec): Surface {
   if (STONE.test(id)) return { pattern: 'stone', across: true, edge: 0.008, env: 0.5, roughness: 0.8 };
   // The flat roof of a recent house is a membrane, not a covering.
   if (id === 'roof' && hsl(spec.color).s < 0.301) return { env: 0.4 };
-  if (/^(roof|roof-cover|house-roof|roof-tiles|tiles|decor-roof)$/.test(id)) return { edge: 0, ...covering(spec) };
+  if (/^(roof|roof-cover|house-roof|new-roof-tiles|roof-tiles|tiles|decor-roof)$/.test(id)) return { edge: 0, ...covering(spec) };
   if (id === 'tile-course') return { env: 0.3 };
   if (PLANTED.test(id)) return { color: LEAVES[id.replace('decor-', '')] ?? spec.color, env: 0.4 };
   if (/^(window|opening)$/.test(id)) return { matter: 'pane', color: '#a7bfce', roughness: 0.08, metalness: 0.55, edge: 0 };

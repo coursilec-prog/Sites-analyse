@@ -31,6 +31,10 @@ export interface HouseEnergyLayout {
   width: number;
   depth: number;
   radiators: Placement[];
+  /** Windows of the two full walls: over the radiators, and there without them, for the house stays the same whatever heats it. */
+  windows: Placement[];
+  /** Where the technical corner ends along the back wall. */
+  corner: number;
   tank: { x: number; z: number } | null;
   bufferTank: { x: number; z: number } | null;
   indoorModule: { x: number; z: number } | null;
@@ -68,31 +72,30 @@ export function houseEnergyLayout(p: ResolvedHouseEnergy): HouseEnergyLayout {
   let cursor = inX0 + (tank ? 0.95 : 0.1) + (indoorModule ? 0.75 : 0);
   const bufferTank = p.bufferTank ? { x: cursor + 0.3, z: inZ0 + 0.34 } : null;
   if (bufferTank) cursor += 0.65;
-  const oldBoiler = p.oldHeating === 'none' ? null : { x: cursor + 0.45, z: inZ0 + 0.3 };
+  const oldBoiler = /boiler/.test(p.oldHeating) ? { x: cursor + 0.45, z: inZ0 + 0.3 } : null;
   if (oldBoiler) cursor += 0.95;
-  const oilTank = p.oldHeating === 'boiler-and-tank' ? { x: cursor + 0.85, z: inZ0 + 0.55 } : null;
+  const oilTank = /tank/.test(p.oldHeating) ? { x: cursor + 0.85, z: inZ0 + 0.55 } : null;
   if (oilTank) cursor += 1.8;
 
   /*
    * Radiators under the windows of the back wall (after the technical corner) and of the left wall,
    * each wall taking its share by length, within what fits (0.9 m radiator, 0.4 m apart).
    */
-  const radiators: Placement[] = [];
-  if (p.emitters === 'radiators') {
-    const count = radiatorCount((W * D) | 0);
-    const backFrom = Math.max(cursor + 0.4, inX0 + 1.2);
-    const backTo = W / 2 - t - 0.9;
-    const leftFrom = inZ0 + 1.2;
-    const leftTo = D / 2 - t - 0.5;
-    const fits = (length: number): number => (length >= 0.9 ? Math.floor((length + 0.4) / 1.3) : 0);
-    const backRoom = fits(backTo - backFrom);
-    const leftRoom = fits(leftTo - leftFrom);
-    const backShare = backRoom === 0 ? 0 : Math.round((count * (backTo - backFrom)) / (backTo - backFrom + Math.max(0, leftTo - leftFrom)));
-    const onBack = Math.min(backRoom, Math.max(backRoom > 0 ? 1 : 0, backShare));
-    const onLeft = Math.min(leftRoom, count - onBack);
-    if (onBack > 0) for (const x of spread(backFrom + 0.45, backTo - 0.45, onBack)) radiators.push({ x, z: inZ0 + 0.08, yaw: 0 });
-    if (onLeft > 0) for (const z of spread(leftFrom + 0.45, leftTo - 0.45, onLeft)) radiators.push({ x: inX0 + 0.08, z, yaw: Math.PI / 2 });
-  }
+  const windows: Placement[] = [];
+  const count = radiatorCount((W * D) | 0);
+  const backFrom = Math.max(cursor + 0.4, inX0 + 1.2);
+  const backTo = W / 2 - t - 0.9;
+  const leftFrom = inZ0 + 1.2;
+  const leftTo = D / 2 - t - 0.5;
+  const fits = (length: number): number => (length >= 0.9 ? Math.floor((length + 0.4) / 1.3) : 0);
+  const backRoom = fits(backTo - backFrom);
+  const leftRoom = fits(leftTo - leftFrom);
+  const backShare = backRoom === 0 ? 0 : Math.round((count * (backTo - backFrom)) / (backTo - backFrom + Math.max(0, leftTo - leftFrom)));
+  const onBack = Math.min(backRoom, Math.max(backRoom > 0 ? 1 : 0, backShare));
+  const onLeft = Math.min(leftRoom, count - onBack);
+  if (onBack > 0) for (const x of spread(backFrom + 0.45, backTo - 0.45, onBack)) windows.push({ x, z: inZ0 + 0.08, yaw: 0 });
+  if (onLeft > 0) for (const z of spread(leftFrom + 0.45, leftTo - 0.45, onLeft)) windows.push({ x: inX0 + 0.08, z, yaw: Math.PI / 2 });
+  const radiators = p.emitters === 'radiators' ? windows : [];
 
   /* Outdoor unit: against the right wall for a house, on a balcony for an apartment. */
   const fans = p.powerKw > ONE_FAN_MAX_KW ? 2 : 1;
@@ -107,5 +110,5 @@ export function houseEnergyLayout(p: ResolvedHouseEnergy): HouseEnergyLayout {
     unit = { ...size, fans, x: W / 2 + 0.25 + size.depth / 2, z: -D / 2 + 1.6, yaw: Math.PI / 2, y: 0.12 };
     propertyLine = { x: unit.x + size.depth / 2 + p.neighbourDistance, distance: p.neighbourDistance };
   }
-  return { storeys, width: W, depth: D, radiators, tank, bufferTank, indoorModule, oldBoiler, oilTank, unit, balcony, propertyLine };
+  return { storeys, width: W, depth: D, radiators, windows, corner: cursor, tank, bufferTank, indoorModule, oldBoiler, oilTank, unit, balcony, propertyLine };
 }

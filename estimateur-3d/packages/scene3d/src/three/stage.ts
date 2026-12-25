@@ -169,6 +169,8 @@ export class Stage {
   private onBlock = false;
   private defaultView: Angles = VIEWS.default;
   private frontView = VIEWS.front;
+  /** The view last asked for. A change of size is framed for it, not for the whole. */
+  private asked: SceneView = 'default';
   /** The model on screen, once it has come and as long as it is closed; which pieces are drawn, see `Staging.cast`. */
   private model: SceneModel | null = null;
   private cast = '';
@@ -488,10 +490,11 @@ export class Stage {
   /** Re-fits the camera to the focus box. Keeps the user's orbit and zoom ratio unless `reset`. */
   private reframe(reset: boolean): void {
     if (this.held && !reset) return;
+    if (reset) this.asked = 'default';
     const previousFit = this.fitDistance;
     const { min, max } = this.focus;
     this.center.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
-    const { distance: d, target } = this.fitFor(this.restView);
+    const { distance: d, target } = this.fitFor(this.askedView);
     this.fitDistance = d;
 
     // Zooming out may reveal the whole scene, even when the default view frames only a part of it.
@@ -674,6 +677,10 @@ export class Stage {
     return this.options.staging?.isOpen ? this.openView : this.defaultView;
   }
 
+  private get askedView(): Angles {
+    return this.asked === 'default' ? this.restView : this.asked === 'front' ? this.frontView : VIEWS[this.asked];
+  }
+
   private get openView(): Angles {
     const { azimuth, polar } = this.defaultView;
     const { turn } = this.options;
@@ -690,6 +697,7 @@ export class Stage {
   build(): void {
     const { staging } = this.options;
     if (this.disposed || !staging) return;
+    this.asked = 'default';
     staging.play();
     this.restage();
     this.fly(this.defaultView, WORKS_MS + 500, this.threshold());
@@ -700,6 +708,7 @@ export class Stage {
   setProgress(progress: number, led: boolean): void {
     const { staging } = this.options;
     if (this.disposed || !staging) return;
+    if (led) this.asked = 'default';
     staging.setProgress(progress);
     this.restage();
     const share = glide(Math.min(1, Math.max(0, progress)));
@@ -732,6 +741,7 @@ export class Stage {
   explode(open: boolean): void {
     const { staging } = this.options;
     if (this.disposed || !staging || !this.model || staging.isOpen === open) return;
+    this.asked = 'default';
     staging.explode(open);
     this.reopen(this.model);
     this.fly(this.restView, OPENING_MS);
@@ -918,7 +928,9 @@ export class Stage {
 
   setView(view: SceneView): void {
     if (this.disposed) return;
-    this.fly(view === 'default' ? this.restView : view === 'front' ? this.frontView : VIEWS[view], this.options.staging ? FLIGHT_MS : 0);
+    this.asked = view;
+    this.fitDistance = this.fitFor(this.askedView).distance;
+    this.fly(this.askedView, this.options.staging ? FLIGHT_MS : 0);
   }
 
   /* -------------------------------------------------------------- render */

@@ -14,6 +14,8 @@ export const FENCE_MODULES: Record<FenceType, { panel: number; post: number }> =
 };
 
 export const PEDESTRIAN_GATE_WIDTH = 1;
+/** Metal post of a gate, when no pillar holds it. */
+export const GATE_POST_WIDTH = 0.14;
 /** Share of the fence drawn on the left of the gates (the rest is on the right). */
 const LEFT_SHARE = 0.62;
 
@@ -96,7 +98,7 @@ function segment(from: number, dir: -1 | 1, length: number, module: number, trun
 
 export function fenceLayout(p: ResolvedFence): FenceLayout {
   const { panel: module } = FENCE_MODULES[p.type];
-  const pillarWidth = p.pillars ? 0.4 : 0.14;
+  const pillarWidth = p.pillars ? 0.4 : GATE_POST_WIDTH;
   const gateHeight = Math.min(2.1, Math.max(1.2, p.height + 0.1));
   const hasOpening = p.gate !== null || p.pedestrianGate;
 
@@ -117,8 +119,10 @@ export function fenceLayout(p: ResolvedFence): FenceLayout {
     if (p.pedestrianGate) {
       pedestrian = { x0: cursor, x1: cursor + PEDESTRIAN_GATE_WIDTH };
       cursor += PEDESTRIAN_GATE_WIDTH;
-      pillarXs.push(cursor + pillarWidth / 2);
-      cursor += pillarWidth;
+      // Two pillars hold the vehicle gate; the small one beside it closes on a metal post.
+      const post = p.gate ? GATE_POST_WIDTH : pillarWidth;
+      pillarXs.push(cursor + post / 2);
+      cursor += post;
     }
   }
   const groupWidth = cursor;

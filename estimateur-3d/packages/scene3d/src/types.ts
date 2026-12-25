@@ -219,7 +219,7 @@ export type FenceSceneParams = FenceParams;
 export type HousingKind = 'house' | 'apartment';
 export type HeatEmitter = 'radiators' | 'underfloor';
 /** Heating replaced by the heat pump, drawn greyed out ("to remove"). */
-export type OldHeating = 'none' | 'boiler' | 'boiler-and-tank';
+export type OldHeating = 'none' | 'boiler' | 'tank' | 'boiler-and-tank';
 
 /**
  * Cutaway house with an air-to-water heat pump: outdoor unit on its pad, hot-water tank and
@@ -579,6 +579,10 @@ export interface KitchenParams {
   island?: KitchenIsland;
   /** An island in front of a straight, L or U kitchen (the `island` layout always has one). Default false. */
   withIsland?: boolean;
+  /** Longest an added island is drawn, 1.2 to 3 m. Default 2.4. */
+  islandMax?: number;
+  /** Bar handles on the fronts. Default true; false draws plain fronts, the oven keeps its own. */
+  handles?: boolean;
   /** Default `melamine`. */
   fronts?: KitchenFronts;
   /** Front colour. Default white. */

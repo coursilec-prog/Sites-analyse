@@ -430,7 +430,7 @@ export function describeHouseEnergy(p: ResolvedHouseEnergy): string {
   const corner = [p.hotWaterTank ? "ballon d'eau chaude" : null, p.bufferTank ? 'ballon tampon' : null, p.unitType === 'split' ? 'module intérieur' : null].filter(Boolean);
   if (corner.length > 0) parts.push(`${list(corner as string[])} dans le coin technique`);
   parts.push(p.emitters === 'underfloor' ? 'plancher chauffant' : plural(layout.radiators.length, 'radiateur', 'radiateurs'));
-  if (p.oldHeating !== 'none') parts.push(p.oldHeating === 'boiler-and-tank' ? 'ancienne chaudière et cuve à fioul en gris, à déposer' : 'ancienne chaudière en gris, à déposer');
+  if (p.oldHeating !== 'none') parts.push(`${{ boiler: 'ancienne chaudière', tank: 'ancienne cuve à fioul', 'boiler-and-tank': 'ancienne chaudière et cuve à fioul' }[p.oldHeating]} en gris, à déposer`);
   return `${parts.join(`${NBSP}; `)}.`;
 }
 

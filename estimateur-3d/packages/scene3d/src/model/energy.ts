@@ -56,25 +56,28 @@ export function buildHouseEnergy(p: ResolvedHouseEnergy): SceneModel {
   parts.push(...wall(-W / 2, D / 2, W / 2, D / 2, HOUSE.cutHeight));
   parts.push(...wall(W / 2, -D / 2, W / 2, D / 2, HOUSE.cutHeight));
   const windowY = 1.55;
-  for (const r of L.radiators) {
+  for (const r of L.windows) {
     const onBack = r.yaw === 0;
     const pos: Vec3 = onBack ? [r.x, windowY, -D / 2 + t / 2 + 0.005] : [-W / 2 + t / 2 + 0.005, windowY, r.z];
     parts.push(box('window', pos, onBack ? [1.0, 1.1, t + 0.02] : [t + 0.02, 1.1, 1.0]));
   }
-  if (L.radiators.length === 0) {
+  if (L.windows.length === 0) {
     for (const x of spread(-W / 4, W / 2 - 1.5, 2)) parts.push(box('window', [x, windowY, -D / 2 + t / 2 + 0.005], [1.0, 1.1, t + 0.02]));
     for (const z of spread(-D / 4, D / 2 - 1.2, 2)) parts.push(box('window', [-W / 2 + t / 2 + 0.005, windowY, z], [t + 0.02, 1.1, 1.0]));
   }
 
-  /* Rooms: low partitions between the windows of the back wall, with their doorways. */
+  /* Rooms: low partitions between the windows of the back wall, with their doorways; none too narrow for a bed. */
   if (p.housing === 'house') {
-    const xs = L.radiators.filter((r) => r.yaw === 0).map((r) => r.x).sort((a, b) => a - b);
+    const xs = L.windows.filter((r) => r.yaw === 0).map((r) => r.x).sort((a, b) => a - b);
     const windows = xs.length > 1 ? xs : [-W / 4, W / 2 - 1.5];
     const between = windows.slice(1).map((x, i) => (x + (windows[i] as number)) / 2);
-    const nearest = (target: number): number => between.reduce((best, x) => (Math.abs(x - target) < Math.abs(best - target) ? x : best));
+    const least = 2.35 + t;
+    const free = between.filter((x) => x > Math.max(-W / 2 + 2, L.corner + 0.2) && x < W / 2 - least);
+    const nearest = (target: number, of: number[]): number[] => [...of].sort((a, b) => Math.abs(a - target) - Math.abs(b - target)).slice(0, 1);
     const zMid = -D / 2 + D * 0.5;
     const door = 0.9;
-    const splits = [...new Set([nearest(-W * 0.14), nearest(W * 0.2)])].filter((x) => x > -W / 2 + 2 && x < W / 2 - 1.8);
+    const splits = nearest(-W * 0.14, free);
+    splits.push(...nearest(W * 0.2, free.filter((x) => splits.every((first) => x - first >= least))));
     splits.forEach((x, i) => {
       parts.push(...wall(x, -D / 2 + t / 2, x, zMid, HOUSE.cutHeight));
       const end = splits[i + 1] ?? W / 2 - t / 2;

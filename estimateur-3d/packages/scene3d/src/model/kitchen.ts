@@ -80,7 +80,7 @@ function baseUnit(p: ResolvedKitchen, run: KitchenRun, t0: number, t1: number, s
     parts.push(...front(p, run, t0, t1, top - 0.12, top, FRONT_D));
     parts.push(hBar(run, mid, top - 0.05, FRONT_D));
     parts.push(slab('black-glass', runRect(run, t0 + 0.01, t1 - 0.01, FRONT_D, FRONT_D + 0.02), K.plinth + 0.02, top - 0.13));
-    parts.push(hBar(run, mid, top - 0.17, FRONT_D + 0.002));
+    parts.push({ ...hBar(run, mid, top - 0.17, FRONT_D + 0.002), tag: 'oven' });
   } else if (t1 - t0 > 0.61) {
     parts.push(...front(p, run, t0, mid, K.plinth, top, FRONT_D), ...front(p, run, mid, t1, K.plinth, top, FRONT_D));
     parts.push(vBar(run, mid - 0.04, top - 0.2, top - 0.04, FRONT_D), vBar(run, mid + 0.04, top - 0.2, top - 0.04, FRONT_D));
@@ -116,7 +116,7 @@ function column(p: ResolvedKitchen, run: KitchenRun, t0: number, t1: number, ove
     parts.push(...front(p, run, t0, t1, K.plinth, 0.78, FRONT_D), ...front(p, run, t0, t1, 1.78, top, FRONT_D));
     parts.push(slab('black-glass', runRect(run, t0 + 0.01, t1 - 0.01, FRONT_D, FRONT_D + 0.02), 0.8, 1.38));
     parts.push(slab('black-glass', runRect(run, t0 + 0.01, t1 - 0.01, FRONT_D, FRONT_D + 0.02), 1.4, 1.76));
-    parts.push(hBar(run, (t0 + t1) / 2, 1.33, FRONT_D + 0.002));
+    parts.push({ ...hBar(run, (t0 + t1) / 2, 1.33, FRONT_D + 0.002), tag: 'oven' });
     parts.push(vBar(run, t1 - 0.04, 0.55, 0.74, FRONT_D), vBar(run, t1 - 0.04, 1.82, 2, FRONT_D));
   } else {
     parts.push(...front(p, run, t0, t1, K.plinth, 1.3, FRONT_D), ...front(p, run, t0, t1, 1.3, top, FRONT_D));
@@ -318,7 +318,7 @@ export function buildKitchen(p: ResolvedKitchen): SceneModel {
   const columnsFront = L.runs.some((run) => run.columns > 0 && run.dir[1] !== 0 && run.start[0] > 0);
   const sideWalls = p.layout === 'u-shape' || p.layout === 'galley' || p.layout === 'straight';
   return {
-    parts,
+    parts: p.handles ? parts : parts.filter((x) => x.mat !== 'bar-handle' || x.tag !== undefined),
     polys: [],
     materials,
     focus: { min: [left, 0, -WALL_T], max: [W + (L.walls.right > 0 ? WALL_T : 0), K.wallHeight, D] },

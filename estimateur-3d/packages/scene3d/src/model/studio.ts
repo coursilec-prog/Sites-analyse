@@ -428,12 +428,15 @@ const GATE_VIEW = ({ focus: { min, max }, bounds }: SceneModel, length: number):
 /** White windows are lost on a light wall: an ochre render around them, and rooms in the shade behind their panes. */
 const AROUND_WINDOWS: Record<string, string> = { facade: '#cba888', 'interior-wall': '#8b857c', 'interior-floor': '#6d5b49' };
 
+/** Scenes that are a home themselves: no house stands behind what they show. */
+const HOME = /^(floorplan|house-energy|immobilier|kitchen|bathroom)$/;
+
 /** Decor of a model; `params` tell which scene it is. `compact`: only what stands near the product. */
 export function studioModel(model: SceneModel, params: ResolvedParams, compact = false): SceneModel {
   const { preset } = params;
   const { focus } = model;
   const ground = model.polys.find((poly) => poly.mat === 'lawn')?.p[1] ?? model.ground.y;
-  let parts = preset === 'roof' ? underEaves(model) : compact ? sliced(model.parts, focus) : model.parts.slice();
+  let parts = preset === 'roof' ? underEaves(model) : compact && !HOME.test(preset) ? sliced(model.parts, focus) : model.parts.slice();
   const polys: PolyPart[] = model.polys.slice();
   const materials = { ...DECOR, ...model.materials };
   // Under a roof, a gable has no shadow of its own to cast; a road has none either, but the walls it is drawn with do.
@@ -458,7 +461,7 @@ export function studioModel(model: SceneModel, params: ResolvedParams, compact =
   // The house of the windows is two side walls and a pierced front.
   if (house && preset === 'joinery') house = { ...house, p: [0, house.p[1], house.p[2]], s: [house.s[0] + 2 * Math.abs(house.p[0]), house.s[1], house.s[2] + 0.6] };
   const lid = biggest(parts, /^roof-edge$/);
-  if (house && !/^(floorplan|house-energy|immobilier|kitchen|bathroom)$/.test(preset)) {
+  if (house && !HOME.test(preset)) {
     const face = house.p[2] + house.s[2] / 2;
     if (lid && lid.s[2] > 2 && lid.s[0] > 2) {
       const [left, right] = [house.p[0] - house.s[0] / 2, house.p[0] + house.s[0] / 2];

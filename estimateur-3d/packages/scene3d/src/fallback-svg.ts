@@ -6,7 +6,7 @@ import { describeScene, floorText, formatNumber, squareMetres } from './describe
 import { HOUSE_STOREY, STYLE_LOOKS, buildingLayout, houseLayout } from './layout/building';
 import { HOUSE, houseEnergyLayout } from './layout/energy';
 import { FLOORPLAN, floorplanLayout } from './layout/floorplan';
-import { fenceLayout } from './layout/fence';
+import { GATE_POST_WIDTH, fenceLayout } from './layout/fence';
 import { VEHICLES, carportFrame, carportHeightAt, pergolaFrame } from './layout/frame';
 import { verandaLayout } from './layout/glazed';
 import { ROOF, roofLayout } from './layout/roof';
@@ -220,18 +220,22 @@ export function fence(p: ResolvedFence, s: Sketch): string {
       s.line(segment.ghostFrom, H, x1, H, ' stroke-dasharray="8 6"').line(segment.ghostFrom, 0.05, x1, 0.05, ' stroke-dasharray="8 6"');
     }
   }
-  const pw = layout.pillarWidth;
-  for (const x of layout.pillarXs) s.rect(x - pw / 2, 0, pw, layout.gateHeight + 0.18, p.pillars ? '#ddd5c6' : p.color);
+  const gateColor = p.type === 'wood' || p.type === 'composite' ? '#3b3f43' : p.color;
+  layout.pillarXs.forEach((x, i) => {
+    const masonry = p.pillars && (i < 2 || !layout.gate);
+    const pw = masonry ? layout.pillarWidth : GATE_POST_WIDTH;
+    s.rect(x - pw / 2, 0, pw, layout.gateHeight + (masonry ? 0.18 : 0.06), masonry ? '#ddd5c6' : gateColor);
+  });
   if (layout.gate) {
     const { x0, x1 } = layout.gate;
     const leaves = p.gate?.kind === 'swing' ? 2 : 1;
     const lw = (x1 - x0) / leaves;
-    for (let i = 0; i < leaves; i++) s.rect(x0 + i * lw, 0.07, lw, layout.gateHeight - 0.07, p.color, INK, ' fill-opacity="0.6"');
+    for (let i = 0; i < leaves; i++) s.rect(x0 + i * lw, 0.07, lw, layout.gateHeight - 0.07, gateColor, INK, ' fill-opacity="0.6"');
     s.note((x0 + x1) / 2, layout.gateHeight + 0.45, `Portail ${m(x1 - x0)}`);
   }
   if (layout.pedestrian) {
     const { x0, x1 } = layout.pedestrian;
-    s.rect(x0, 0.07, x1 - x0, layout.gateHeight - 0.07, p.color, INK, ' fill-opacity="0.6"');
+    s.rect(x0, 0.07, x1 - x0, layout.gateHeight - 0.07, gateColor, INK, ' fill-opacity="0.6"');
   }
   s.height(layout.xMin, H, m(H));
   if (p.length > 0) s.width(layout.xMin, layout.xMax, p.truncated ? `${m(MAX_DRAWN_FENCE_LENGTH)} représentés sur ${m(p.length)}` : `Clôture ${m(p.length)}`);
@@ -321,7 +325,7 @@ export function roof(p: ResolvedRoof, s: Sketch): string {
     s.rect(-W / 2, H, W, pan.length, flat ? '#cfcac0' : '#b5654a');
   }
   const depth = flat ? panels.moduleV * Math.cos((ROOF.flatTilt * Math.PI) / 180) : panels.moduleV;
-  for (const c of panels.centers) s.rect(c.u - panels.moduleU / 2, H + c.v - depth / 2, panels.moduleU, depth, '#16233b', '#8fa3b8');
+  for (const c of panels.centers) s.rect(c.u - panels.moduleU / 2, H + c.v - depth / 2, panels.moduleU, depth, p.blackModules ? '#121316' : '#16233b', p.blackModules ? '#4c4f55' : '#8fa3b8');
   s.note(
     0,
     H / 2,

@@ -25,6 +25,9 @@ const MATERIALS: Record<string, MaterialSpec> = {
   'house-roof': solid('#a65b40', 0.85),
   'house-ridge': solid('#7d412d', 0.85),
   'new-roof': solid('#7c848a', 0.5),
+  /* tiled two-face roof of the new volume: its own names, so that it lifts and lands with it, not with the house */
+  'new-roof-tiles': solid('#a65b40', 0.85),
+  'new-roof-ridge': solid('#7d412d', 0.85),
   'new-roof-seam': solid('#9da5ab', 0.45, false),
   cladding: solid('#b78d5f', 0.85),
   'cladding-board': solid('#9b7048', 0.85),
@@ -241,8 +244,8 @@ export function buildExtension(p: ResolvedExtension): SceneModel {
     flatRoof(parts, v, edge, attached);
   } else {
     const tiles = p.roof === 'gable';
-    roofParts(parts, polys, L.roof.faces, tiles ? 'house-roof' : 'new-roof', !tiles);
-    if (tiles) for (const [a, b] of L.roof.ridges) parts.push(segmentBox('house-ridge', [a[0], a[1] + 0.09, a[2]], [b[0], b[1] + 0.09, b[2]], 0.26, 0.1));
+    roofParts(parts, polys, L.roof.faces, tiles ? 'new-roof-tiles' : 'new-roof', !tiles);
+    if (tiles) for (const [a, b] of L.roof.ridges) parts.push(segmentBox('new-roof-ridge', [a[0], a[1] + 0.09, a[2]], [b[0], b[1] + 0.09, b[2]], 0.26, 0.1));
     if (p.roof === 'shed' && !attached) {
       const rise = (v.z1 - v.z0) * Math.tan((L.roofPitch * Math.PI) / 180) - VOLUME.structure / Math.cos((L.roofPitch * Math.PI) / 180);
       if (rise > 0.05) parts.push(box(edge, [(v.x0 + v.x1) / 2, v.y1 + rise / 2, v.z0 + 0.1], [v.x1 - v.x0 - 0.4, rise, 0.2]));
