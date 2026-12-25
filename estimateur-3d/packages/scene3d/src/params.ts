@@ -340,6 +340,7 @@ export function resolveProperty(p: PropertyParams): ResolvedProperty {
     storeys: Math.round(clamp(p.storeys ?? 2, 1, 3)),
     plot,
     floor: Math.round(clamp(p.floor ?? 2, 0, 40)),
+    topFloor: p.topFloor ?? false,
     style: p.style !== undefined && BUILDING_STYLES.includes(p.style) ? p.style : 'suburban',
     balcony: p.balcony ?? false,
     terrace: p.terrace ?? false,

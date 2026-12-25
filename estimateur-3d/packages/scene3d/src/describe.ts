@@ -232,7 +232,7 @@ export function describeProperty(p: ResolvedProperty): string {
   } else {
     const layout = buildingLayout(p);
     sentences.push(
-      `Appartement d'environ ${squareMetres(p.area)}, ${plural(p.rooms, 'pièce')}, ${floorText(p.floor)} ` +
+      `Appartement d'environ ${squareMetres(p.area)}, ${plural(p.rooms, 'pièce')}, ${p.topFloor ? 'au dernier étage' : floorText(p.floor)} ` +
         `d'un immeuble ${BUILDING_STYLE[p.style]} de ${layout.storeys}${NBSP}niveaux.`,
     );
     sentences.push("L'appartement est signalé par ses fenêtres éclairées et un cadre orange sur les façades.");

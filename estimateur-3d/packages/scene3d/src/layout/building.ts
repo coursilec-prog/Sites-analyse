@@ -363,8 +363,10 @@ export interface BuildingLayout {
 
 export function buildingLayout(p: ResolvedProperty): BuildingLayout {
   const look = STYLE_LOOKS[p.style];
-  const storeys = Math.max(look.typicalStoreys, p.floor + 2);
-  const facadeStoreys = look.buildingRoof === 'mansard' ? storeys - 1 : storeys;
+  const attic = look.buildingRoof === 'mansard' ? 1 : 0;
+  // One storey above the flat at the least, unless it is the last one below the roof.
+  const storeys = p.topFloor ? p.floor + 1 + attic : Math.max(look.typicalStoreys, p.floor + 2);
+  const facadeStoreys = storeys - attic;
   const levels: number[] = [];
   for (let k = 0; k <= facadeStoreys; k++) levels.push(k === 0 ? 0 : look.groundHeight + (k - 1) * look.storeyHeight);
   const wallTop = (levels[facadeStoreys] ?? 0) + 0.3;

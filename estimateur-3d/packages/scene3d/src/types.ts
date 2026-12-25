@@ -358,6 +358,8 @@ export interface PropertyParams {
   plot?: number;
   /** Flat: floor, 0 (ground floor) to 40. The building has at least one storey above. Default 2. Ignored for a house. */
   floor?: number;
+  /** Flat: nothing above it but the roof, whatever its floor. Default false. */
+  topFloor?: boolean;
   /** Default `suburban`. */
   style?: BuildingStyle;
   /** Balcony: upstairs on a house of two storeys or more, in front of the flat. */
